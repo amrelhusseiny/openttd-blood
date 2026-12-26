@@ -1,0 +1,69 @@
+// Industry administration commands (deity).
+// port of: src/industry_cmd.cpp::CmdIndustrySetFlags, CmdIndustrySetExclusivity,
+//          CmdIndustrySetProduction
+namespace engine
+
+/// port of: src/industry_cmd.cpp::Industry::GetIfValid lookup (active industry IDs)
+pub fn find_industry_index(st: CommandState, id: u16) -> Option<u64> {
+    let i = 0u64
+    while i < st.industries.len() {
+        if !st.industries[i].removed && st.industries[i].id == id { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+/// port of: src/industry_cmd.cpp::CmdIndustrySetFlags
+pub fn cmd_industry_set_flags(mut st: CommandState, flags: DoCommandFlags, ind_id: u16, ctlflags: u8) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+
+    let idx = if find_industry_index(st, ind_id) is .Some(i) { i } else { return cmd_error() }
+    // IndustryControlFlags::IsValid: only bits 0..IndustryControlFlag::End (4) are valid.
+    if (ctlflags & 0xF0u8) != 0u8 { return cmd_error() }
+
+    if flags.test(DoCommandFlag.Execute) {
+        st.industries[idx].ctlflags = ctlflags
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/industry_cmd.cpp::CmdIndustrySetProduction
+pub fn cmd_industry_set_production(mut st: CommandState, flags: DoCommandFlags, ind_id: u16, prod_level: u8, show_news: bool) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+    if prod_level < PRODLEVEL_MINIMUM || prod_level > PRODLEVEL_MAXIMUM { return cmd_error() }
+
+    let idx = if find_industry_index(st, ind_id) is .Some(i) { i } else { return cmd_error() }
+
+    if flags.test(DoCommandFlag.Execute) {
+        st.industries[idx].ctlflags = st.industries[idx].ctlflags | (1u8 << 3u8) // ExternalProdLevel
+        st.industries[idx].prod_level = prod_level
+        recompute_production_multipliers(mut st, idx)
+
+        // Show news message if requested. In C++ the comparison after assigning
+        // prod_level above is always false, so no news is generated. The custom
+        // encoded news string is also only used by that unreachable branch.
+        let _ = show_news
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/industry_cmd.cpp::CmdIndustrySetExclusivity
+pub fn cmd_industry_set_exclusivity(mut st: CommandState, flags: DoCommandFlags, ind_id: u16, company_id: u8, consumer: bool) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+
+    let idx = if find_industry_index(st, ind_id) is .Some(i) { i } else { return cmd_error() }
+
+    if company_id != OWNER_NONE && company_id != INVALID_OWNER && company_id != OWNER_DEITY &&
+        !st.company_valid_id(company_id) {
+        return cmd_error()
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if consumer {
+            st.industries[idx].exclusive_consumer = company_id
+        } else {
+            st.industries[idx].exclusive_supplier = company_id
+        }
+    }
+    return CommandCost.new()
+}

@@ -189,6 +189,25 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY CLOSURE OK saves=1 months=360 checkpoints=16`;
   `C6_CLOSURE_GOLDENS_DETERMINISTIC`.
 
+### C6 industry deity command increment
+- `engine/industry_commands.blood` ports `CmdIndustrySetFlags`,
+  `CmdIndustrySetExclusivity`, `CmdIndustrySetProduction` and active-ID lookup
+  (`find_industry_index`); `engine/command.blood` adds matching `CommandArgs`
+  variants and dispatch for command IDs 49, 50 and 52.
+- Oracle command injection adds `industry-set-flags-post`,
+  `industry-set-exclusivity-post` and `industry-set-production-post`
+  (documented in `oracle/FORMAT.md`, synced into the oracle patch).
+- `oracle/scripts/make_c6_industry_cmd_golden.sh` generates a 30-command
+  `OTTD-RECORD 1` golden on `toyland.sav` plus `OTTD-INDSTATE 1` checkpoints
+  after flags (`ctlflags=5`), exclusivity (`supplier=0/consumer=16`) and
+  production (`prod_level=16`, external flag bit, recomputed rates), covering
+  invalid IDs, invalid companies and out-of-range production levels.
+- `tools/c6-verify` decodes the recorded command arguments, replays all 30
+  commands through `engine.post_command`, compares costs/error strings/failure
+  flags/recorded company and checks the four state snapshots plus RNG.
+- Evidence: `C6 INDUSTRY COMMANDS OK record=30 states=4`;
+  `C6_INDCMD_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
@@ -205,5 +224,6 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Daily random `ChangeIndustryProduction(i, false)` economy loop,
   `_economy.industry_daily_change_counter`, news/report calls, industry
   callback production/change paths, original-economy daily verification,
-  processing abandonment closure deletion, cargo delivery/acceptance, industry
-  construction and commands/actions, NewGRF translation/layouts.
+  cargo delivery/acceptance, `CmdBuildIndustry`/`CmdFundIndustry`/
+  `CmdIndustrySetText` and encoded-string command arguments, other industry
+  construction/actions, NewGRF translation/layouts.

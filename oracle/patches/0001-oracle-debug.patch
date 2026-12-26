@@ -792,10 +792,10 @@ index 0000000..cee7f72
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..964ad4d
+index 0000000..a23c805
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,328 @@
+@@ -0,0 +1,361 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -815,6 +815,7 @@ index 0000000..964ad4d
 +#include "town_cmd.h"
 +#include "misc_cmd.h"
 +#include "landscape_cmd.h"
++#include "industry_cmd.h"
 +#include "newgrf_station.h"
 +#include "newgrf_roadstop.h"
 +#include "engine_type.h"
@@ -1112,6 +1113,38 @@ index 0000000..964ad4d
 +		Axis axis = static_cast<Axis>(ArgU32(args, 3));
 +		Command<Commands::BuildShipDepot>::Post(tile, axis);
 +		return true;
++	}
++	if (name == "industry-set-flags-post") {
++		IndustryID ind = IndustryID(static_cast<uint16_t>(ArgU32(args, 2)));
++		IndustryControlFlags ctlflags(static_cast<uint8_t>(ArgU32(args, 3)));
++		uint32_t err = ArgU32(args, 4, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::IndustrySetFlags>::Post(StringID(err), ind, ctlflags);
++		_current_company = saved;
++		return ok;
++	}
++	if (name == "industry-set-exclusivity-post") {
++		IndustryID ind = IndustryID(static_cast<uint16_t>(ArgU32(args, 2)));
++		Owner company_id = Owner(static_cast<uint8_t>(ArgU32(args, 3)));
++		bool consumer = ArgInt(args, 4) != 0;
++		uint32_t err = ArgU32(args, 5, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::IndustrySetExclusivity>::Post(StringID(err), ind, company_id, consumer);
++		_current_company = saved;
++		return ok;
++	}
++	if (name == "industry-set-production-post") {
++		IndustryID ind = IndustryID(static_cast<uint16_t>(ArgU32(args, 2)));
++		uint8_t prod_level = static_cast<uint8_t>(ArgU32(args, 3));
++		bool show_news = ArgInt(args, 4) != 0;
++		uint32_t err = ArgU32(args, 5, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::IndustrySetProduction>::Post(StringID(err), ind, prod_level, show_news, EncodedString{});
++		_current_company = saved;
++		return ok;
 +	}
 +	if (name == "build-vehicle") {
 +		TileIndex tile = TileIndex(ArgU32(args, 2));

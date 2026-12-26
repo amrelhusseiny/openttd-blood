@@ -557,3 +557,17 @@
   `C6_CLOSURE_GOLDENS_DETERMINISTIC`; `C6 INDUSTRY RUNTIME OK saves=4
   ticks=10000 months=84`; `blood test -> passed=48 failed=0`; prior
   CMD/CONTENT/C4/C5/C6 checks and `PATCH_SYNCED` re-verified.
+
+- **C6 industry deity command increment**: Ported `CmdIndustrySetFlags`,
+  `CmdIndustrySetExclusivity`, `CmdIndustrySetProduction` and active industry
+  lookup in `engine/industry_commands.blood`, with `CommandArgs` variants and
+  dispatch for commands 49/50/52 in `engine/command.blood`. Added oracle
+  injection ops `industry-set-flags-post`, `industry-set-exclusivity-post` and
+  `industry-set-production-post`, synced into the oracle patch and documented
+  in `oracle/FORMAT.md`. Added deterministic `make_c6_industry_cmd_golden.sh`
+  producing a 30-command record and four INDSTATE checkpoints on toyland.sav,
+  and extended `tools/c6-verify` to decode/replay the record and verify costs,
+  errors, company, state and RNG. Evidence:
+  `C6 INDUSTRY COMMANDS OK record=30 states=4`;
+  `C6_INDCMD_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
+  re-run.

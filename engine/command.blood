@@ -17,9 +17,10 @@ pub const STR_ERROR_MAXIMUM_PERMITTED_LOAN: u32 = 0xFC3u32
 pub const STR_ERROR_LOAN_ALREADY_REPAID: u32 = 0xFC5u32
 pub const STR_ERROR_CURRENCY_REQUIRED: u32 = 0xFC6u32
 
-/// port of: src/company_type.h::COMPANY_SPECTATOR, OWNER_DEITY
+/// port of: src/company_type.h::OWNER_NONE, OWNER_WATER, OWNER_DEITY, INVALID_OWNER
 pub const COMPANY_SPECTATOR: u8 = 255u8
 pub const OWNER_DEITY: u8 = 0x12u8
+pub const INVALID_OWNER: u8 = 0xFFu8
 /// port of: src/company_base.h::COMPANY_MAX_LOAN_DEFAULT
 pub const COMPANY_MAX_LOAN_DEFAULT: i64 = std.i64.MIN
 /// port of: src/economy_type.h::LOAN_INTERVAL, MAX_LOAN_LIMIT
@@ -831,6 +832,9 @@ pub enum CommandArgs {
     BuildRoad { pieces: u8, rt: u8, toggle: u8, town_id: u16 },
     BuildBridge { start_tile: u32, transport_type: u8, bridge_type: u8, rail_type: u8, road_type: u8 },
     BuildTunnel { transport_type: u8, rail_type: u8, road_type: u8 },
+    IndustrySetFlags { ind_id: u16, ctlflags: u8 },
+    IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
+    IndustrySetProduction { ind_id: u16, prod_level: u8, show_news: bool },
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -1049,6 +1053,18 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 88u64 { // Commands::ChangeBankBalance
         if args is CommandArgs.ChangeBankBalance { tile, delta, company, expenses_type } {
             return cmd_change_bank_balance(mut st, flags, tile, delta, company, expenses_type)
+        }
+    } else if cmd == 49u64 { // Commands::IndustrySetFlags
+        if args is CommandArgs.IndustrySetFlags { ind_id, ctlflags } {
+            return cmd_industry_set_flags(mut st, flags, ind_id, ctlflags)
+        }
+    } else if cmd == 50u64 { // Commands::IndustrySetExclusivity
+        if args is CommandArgs.IndustrySetExclusivity { ind_id, company_id, consumer } {
+            return cmd_industry_set_exclusivity(mut st, flags, ind_id, company_id, consumer)
+        }
+    } else if cmd == 52u64 { // Commands::IndustrySetProduction
+        if args is CommandArgs.IndustrySetProduction { ind_id, prod_level, show_news } {
+            return cmd_industry_set_production(mut st, flags, ind_id, prod_level, show_news)
         }
     }
     fail std.Malformed { at: cmd }

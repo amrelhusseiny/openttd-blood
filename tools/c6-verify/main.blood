@@ -538,6 +538,161 @@ priv fn verify_runtime_golden(root: str, name: str) -> bool needs { std.sys.Fs, 
     return true
 }
 
+struct CmdRecordLine {
+    company: u8,
+    cmd_id: u64,
+    args_hex: str,
+    test_cost: i64,
+    test_failed: bool,
+    test_err: u32,
+    exec_cost: i64,
+    exec_failed: bool,
+    exec_err: u32,
+    failed: bool,
+}
+
+priv fn parse_cmd_record(text: str) -> Vec<CmdRecordLine> fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 4u64 || lines[0] != "OTTD-RECORD 1" { fail std.Malformed { at: 0 } }
+    let out: Vec<CmdRecordLine> = []
+    let i = 2u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("cmd ") {
+            let p = line.split(" ")
+            if p.len() != 16u64 { fail std.Malformed { at: i } }
+            out.push(CmdRecordLine {
+                company: parse_u64_or0(p[5]).to_u8(),
+                cmd_id: parse_u64_or0(p[6]),
+                args_hex: p[8].clone(),
+                test_cost: parse_i64_or0(p[9]),
+                test_failed: parse_u64_or0(p[10]) != 0u64,
+                test_err: parse_u64_or0(p[11]).to_u32(),
+                exec_cost: parse_i64_or0(p[12]),
+                exec_failed: parse_u64_or0(p[13]) != 0u64,
+                exec_err: parse_u64_or0(p[14]).to_u32(),
+                failed: parse_u64_or0(p[15]) != 0u64,
+            })
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn hex_val(c: u8) -> u8 {
+    if c >= 48u8 && c <= 57u8 { return c - 48u8 }
+    if c >= 97u8 && c <= 102u8 { return c - 97u8 + 10u8 }
+    if c >= 65u8 && c <= 70u8 { return c - 65u8 + 10u8 }
+    return 0u8
+}
+
+priv fn decode_hex_bytes(s: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i * 2u64 + 1u64 < s.len() {
+        out.push((hex_val(s.byte(i * 2u64)) << 4u8) | hex_val(s.byte(i * 2u64 + 1u64)))
+        i += 1u64
+    }
+    return out
+}
+
+priv fn verify_industry_commands(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let name = "toyland"
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_cmd_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack_industries = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack_industries)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+    st.add_company(0u8, 100000i64, 1950i32, false)
+    st.set_current_company(0u8)
+
+    if !compare_state_file(st, "${root}/oracle/golden/c6_ind_cmd_before.txt", "indcmd_before") {
+        return false
+    }
+
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_cmd.record") catch { _ => return false }
+    let records = parse_cmd_record(record_text) catch { _ => return false }
+    if records.len() != 30u64 { return false }
+
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        let bytes = decode_hex_bytes(r.args_hex)
+        let cargs = engine.CommandArgs.None
+        if r.cmd_id == 49u64 {
+            if bytes.len() != 3u64 { return false }
+            let ind_id = bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16)
+            cargs = engine.CommandArgs.IndustrySetFlags { ind_id: ind_id, ctlflags: bytes[2u64] }
+        } else if r.cmd_id == 50u64 {
+            if bytes.len() != 4u64 { return false }
+            let ind_id = bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16)
+            cargs = engine.CommandArgs.IndustrySetExclusivity {
+                ind_id: ind_id, company_id: bytes[2u64], consumer: bytes[3u64] != 0u8,
+            }
+        } else if r.cmd_id == 52u64 {
+            if bytes.len() != 5u64 || bytes[4u64] != 0u8 { return false }
+            let ind_id = bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16)
+            cargs = engine.CommandArgs.IndustrySetProduction {
+                ind_id: ind_id, prod_level: bytes[2u64], show_news: bytes[3u64] != 0u8,
+            }
+        } else {
+            return false
+        }
+        let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else { return false }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        st.set_current_company(engine.OWNER_DEITY)
+        let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, 0u32, cargs) catch { _ => return false }
+        st.set_current_company(0u8)
+        if outcome.rejected_before() { return false }
+        if r.company != outcome.record_company() { return false }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C6 INDCMD FAIL step ${ri} cmd ${r.cmd_id}: test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return false
+        }
+        if ri == 7u64 {
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_cmd_flags.txt", "indcmd_flags") { return false }
+        } else if ri == 20u64 {
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_cmd_excl.txt", "indcmd_excl") { return false }
+        } else if ri == 29u64 {
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_cmd_prod.txt", "indcmd_prod") { return false }
+        }
+        ri += 1u64
+    }
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_cmd_after.c4settings", "indcmd_after") {
+        return false
+    }
+    return true
+}
+
 priv fn closure_checkpoint(i: u64) -> bool {
     return i == 1u64 || i == 3u64 || i == 12u64 || i == 24u64 || i == 36u64 ||
         i == 48u64 || i == 84u64 || i == 120u64 || i == 180u64 || i == 185u64 ||
@@ -702,5 +857,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY CLOSURE OK saves=1 months=360 checkpoints=16\n") catch { _ => return 2u8 }
+    if !verify_industry_commands(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY COMMANDS OK record=30 states=4\n") catch { _ => return 2u8 }
     return 0u8
 }
