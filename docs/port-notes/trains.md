@@ -81,9 +81,11 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
 - `CmdBuildRailWagon` base free-wagon path: railtype compatibility check,
   depot placement, `WAGON|FREE_WAGON` subtype, cargo/capacity/railtypes,
   service date/build year/query sprite, one `Random()` call for `random_bits`
-  and default group. Identical free-wagon linking via `CmdMoveRailVehicle`
-  is gated explicitly (adding a second free wagon of the same engine type on
-  one depot tile fails until the consist/move increment).
+  and default group. Identical free-wagon chains are linked through the
+  ported `CmdMoveRailVehicle`/`Vehicle::SetNext`/`RemoveFromConsist`/
+  `InsertInConsist`/`NormaliseSubtypes` subset, and `NormalizeTrainVehInDepot`
+  attaches free chains when an engine is built with `use_free_vehicles`.
+  The runtime tracks `TrackBits{Track::Depot}` (`0x80`) exactly.
 - `CmdBuildVehicle` rail-depot path: depot and ownership checks, engine
   buildability/error ID, cargo validation, expense cost, default-cargo
   validity, refitting detection, vehicle pool capacity/unit-number checks,
@@ -141,13 +143,23 @@ PASS capacity 40) + wagon 28 (cost 1335, MAIL capacity 30), unavailable wagon
 engine 0 + wagon 27, and invalid cargo 254 error. Final state verifies both
 free wagons' cargo types/capacities.
 
+`oracle/scripts/make_c7_wagon_consist_golden.sh` generates a deterministic
+7-command flat.sav consist golden: engine 0, three wagon-27s linked into a
+free chain, wagon 28 as a separate chain, then a second engine 0 built with
+`use_free=1` normalizing both free chains after it (engine 9 -> wagon8 ->
+wagon5 -> wagon6 -> wagon7; engine4 standalone). Oracle `dump-vehicle-detail`
+(`OTTD-VEHICLES 1`) records every scalar, `TrackBits::Depot`, random bits,
+subtype, value, and next/prev/first/last chain links; `tools/c7-verify`
+compares the complete detail list before and after.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/114/115. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
-(index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit)
-in addition to command test/exec costs, errors, company, RNG, map checksum
+(index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
+for `c7_wagon_consist` it compares the full `OTTD-VEHICLES 1` detail list.
+Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
 Evidence:
@@ -160,6 +172,7 @@ C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok
 C7 TRAIN BUILD OK record=12 map=ok money_ok
 C7 TRAIN SELL OK record=12 map=ok money_ok
 C7 WAGON BUILD OK record=11 map=ok money_ok
+C7 WAGON CONSIST OK record=7 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -174,14 +187,19 @@ C7 WAGON BUILD OK record=11 map=ok money_ok
   cargo multipliers are not yet ported.
 - Multihead (`RAILVEH_MULTIHEAD`), articulated parts
   (`AddArticulatedParts`/`CountArticulatedParts` callback paths),
-  `GetCapacityOfArticulatedParts`, `ConsistChanged`, `UpdateTrainGroupID`,
-  `CheckConsistencyOfArticulatedVehicle`, `UpdatePosition` tile hash,
-  `NormalizeTrainVehInDepot`, `CmdMoveRailVehicle`/free-wagon linking,
-  `TestVehicleBuildProbability` NewGRF callback paths and
-  `OrderBackup`/group statistics hooks are not ported (unsupported paths fail
-  explicitly or are documented gaps). Free-wagon builds support one wagon per
-  engine type/tile; `use_free_vehicles` does not yet attach existing free
-  wagons to a newly built engine.
+  `GetCapacityOfArticulatedParts`, `ConsistChanged` cached values/capacity,
+  `UpdateTrainGroupID`, `CheckConsistencyOfArticulatedVehicle`,
+  `UpdatePosition` tile hash, `TestVehicleBuildProbability` NewGRF callback
+  paths and `OrderBackup`/group statistics hooks are not ported (unsupported
+  paths fail explicitly or are documented gaps).
+- `CmdMoveRailVehicle` is ported only for moving whole non-multihead chains
+  between two chains (used by free-wagon linking and `NormalizeTrainVehInDepot`);
+  implicit destination search (`FindGoodVehiclePos`), splitting/moving single
+  non-head wagons, moving into/out of a train for drag UI, max train length
+  validation and command dispatch are not yet ported.
+- `CmdSellRailWagon`/`CmdSellVehicle` for linked chains (`sell_chain=false`
+  head removal with unit/order transfer, or `sell_chain=true` multi-vehicle
+  deletion) are not ported; only single free-standing engines/free wagons sell.
 - Full `CmdRefitVehicle`/`RefitVehicle` capacity/refit-mask handling for
   engines with cargo capacity, aircraft mail capacity and refit costs beyond
   base `EngineInfo.refit_cost` are not ported.

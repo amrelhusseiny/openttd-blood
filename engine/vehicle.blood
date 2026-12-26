@@ -195,6 +195,11 @@ pub fn Vehicle.cargo_type(v: Vehicle) -> u8 { return v.cargo_type }
 pub fn Vehicle.cargo_count(v: Vehicle) -> u32 { return v.cargo_count }
 pub fn Vehicle.cargo_cap(v: Vehicle) -> u16 { return v.cargo_cap }
 pub fn Vehicle.profit_this_year(v: Vehicle) -> i64 { return v.profit_this_year }
+pub fn Vehicle.profit_last_year(v: Vehicle) -> i64 { return v.profit_last_year }
+pub fn Vehicle.chain_next(v: Vehicle) -> u32 { return v.next }
+pub fn Vehicle.chain_previous(v: Vehicle) -> u32 { return v.previous }
+pub fn Vehicle.chain_first(v: Vehicle) -> u32 { return v.first }
+pub fn Vehicle.chain_last(v: Vehicle) -> u32 { return v.last }
 pub fn Vehicle.engine_type(v: Vehicle) -> u16 { return v.engine_type }
 pub fn Vehicle.unitnumber(v: Vehicle) -> u16 { return v.unitnumber }
 pub fn Vehicle.value(v: Vehicle) -> i64 { return v.value }

@@ -37,6 +37,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `dump-state PATH` | Write a state dump including hash line. |
 | `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |
 | `dump-command-state PATH` | Write an `OTTD-CMDSTATE 1` command/company/pause snapshot (below). |
+| `dump-vehicle-detail PATH` | Write an `OTTD-VEHICLES 1` snapshot with detailed vehicle scalar fields and chain links (below). |
 | `tile-loop TILE` | Run the ported tile-loop proc for tile index `TILE` on the current map and game tick (used for C4 clear/tree/water loop goldens). |
 | `tree-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Trees()` `N` times (used for C4 periodic tree-spread goldens). |
 | `town-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Town()` `N` times (used for the C5 town tick golden). |
@@ -83,6 +84,32 @@ tiles <uint>
 
 One line per tile in ascending tile index order, all raw `TileBase` fields
 (`type`, `height`, `m1`..`m5`) and `TileExtended` fields (`m6`..`m8`).
+
+## OTTD-VEHICLES 1 (text)
+
+Deterministic detailed vehicle snapshot produced by `dump-vehicle-detail PATH`
+(used by train/vehicle goldens to verify hidden transport state, chain links,
+unit numbers, random bits and depot state):
+
+```
+OTTD-VEHICLES 1
+vehicles <count>
+vehicle <id> type <VehicleType> subtype <uint8> tile <TileIndex> dest <TileIndex>
+    x <int32> y <int32> z <int32> dir <Direction> owner <Owner>
+    engine <EngineID> unit <uint16> speed <uint16> cargo_type <CargoType>
+    cargo <uint32> cargo_cap <uint16> refit_cap <uint16>
+    profit <int64> profit_last <int64> value <int64>
+    reliability <uint16> rel_spd <uint16> max_age <int32>
+    service_date <int32> service_date_ngrf <int32> service_interval <uint16>
+    build_year <int32> random <uint16> group <GroupID>
+    vehstatus <uint8> vehicle_flags <uint16>
+    rail_flags <uint16> railtypes <uint64> track <uint8>
+    spritenum <uint8> next <VehicleID> prev <VehicleID>
+    first <VehicleID> last <VehicleID>
+```
+
+Null pointers are printed as `4294967295`. For non-train vehicles `rail_flags`
+and `railtypes` are `0` and `track` is `255`.
 
 ## OTTD-STATE 1 (text)
 

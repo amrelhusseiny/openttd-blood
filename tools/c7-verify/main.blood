@@ -228,6 +228,61 @@ priv fn compare_vehicles(st: engine.CommandState, path: str, tag: str) -> bool n
     return true
 }
 
+priv fn vehicle_ref_id(id: u32) -> u64 {
+    if id == engine.INVALID_VEHICLE_ID { return 4294967295u64 }
+    return id.to_u64()
+}
+
+priv fn compare_vehicle_detail(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let lines = text.lines()
+    let want_count = 0u64
+    let want_lines: Vec<str> = []
+    let i = 0u64
+    while i < lines.len() {
+        let line = lines[i].clone()
+        if line.starts_with("vehicles ") {
+            let p = line.split(" ")
+            if p.len() >= 2u64 { want_count = parse_u64_or0(p[1]) }
+        } else if line.starts_with("vehicle ") {
+            want_lines.push(line)
+        }
+        i += 1u64
+    }
+    let got_count = st.vehicle_active_count()
+    if got_count != want_count {
+        std.sys.Stdio.write_out("${tag} FAIL vehicle detail count ${got_count} != ${want_count}\n") catch { _ => () }
+        return false
+    }
+    let got_lines: Vec<str> = []
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active {
+            let is_train = v.vtype() == engine.VEHICLE_TYPE_TRAIN
+            let track = if is_train { v.track().to_u64() } else { 255u64 }
+            let rail_flags = if is_train { v.rail_flags().to_u64() } else { 0u64 }
+            let railtypes = if is_train { v.railtypes() } else { 0u64 }
+            let line = "vehicle ${v.index()} type ${v.vtype().to_u64()} subtype ${v.subtype().to_u64()} tile ${v.tile().to_u64()} dest ${v.dest_tile().to_u64()} x ${v.x_pos()} y ${v.y_pos()} z ${v.z_pos()} dir ${v.direction().to_u64()} owner ${v.owner().to_u64()} engine ${v.engine_type().to_u64()} unit ${v.unitnumber().to_u64()} speed ${v.cur_speed().to_u64()} cargo_type ${v.cargo_type().to_u64()} cargo ${v.cargo_count().to_u64()} cargo_cap ${v.cargo_cap().to_u64()} refit_cap ${v.refit_cap().to_u64()} profit ${v.profit_this_year()} profit_last ${v.profit_last_year()} value ${v.value()} reliability ${v.reliability().to_u64()} rel_spd ${v.reliability_spd_dec().to_u64()} max_age ${v.max_age()} service_date ${v.date_of_last_service()} service_date_ngrf ${v.date_of_last_service_newgrf()} service_interval ${v.service_interval().to_u64()} build_year ${v.build_year()} random ${v.random_bits().to_u64()} group ${v.group_id().to_u64()} vehstatus ${v.vehstatus().to_u64()} vehicle_flags ${v.vehicle_flags().to_u64()} rail_flags ${rail_flags} railtypes ${railtypes} track ${track} spritenum ${v.spritenum().to_u64()} next ${vehicle_ref_id(v.chain_next())} prev ${vehicle_ref_id(v.chain_previous())} first ${vehicle_ref_id(v.chain_first())} last ${vehicle_ref_id(v.chain_last())}"
+            got_lines.push(line)
+        }
+        vi += 1u64
+    }
+    if got_lines.len() != want_lines.len() {
+        std.sys.Stdio.write_out("${tag} FAIL vehicle detail line count ${got_lines.len()} != ${want_lines.len()}\n") catch { _ => () }
+        return false
+    }
+    let ci = 0u64
+    while ci < got_lines.len() {
+        if got_lines[ci] != want_lines[ci] {
+            std.sys.Stdio.write_out("${tag} FAIL vehicle detail ${ci}\n  got  ${got_lines[ci]}\n  want ${want_lines[ci]}\n") catch { _ => () }
+            return false
+        }
+        ci += 1u64
+    }
+    return true
+}
+
 priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
     let tiles: Vec<engine.Tile> = []
     let i = 0u64
@@ -287,6 +342,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_before.mapchecksum", "${tag} before") { return false }
     if prefix == "c7_train_build" || prefix == "c7_train_sell" || prefix == "c7_wagon_build" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_before.state", "${tag} before") { return false }
+    }
+    if prefix == "c7_wagon_consist" {
+        if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_before.vehicles", "${tag} before") { return false }
     }
 
     let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
@@ -468,6 +526,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_train_build" || prefix == "c7_train_sell" || prefix == "c7_wagon_build" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_after.state", "${tag} after") { return false }
     }
+    if prefix == "c7_wagon_consist" {
+        if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_after.vehicles", "${tag} after") { return false }
+    }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
     return true
 }
@@ -487,5 +548,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_train_build", "C7 TRAIN BUILD", 12u64) { return 1u8 }
     if !verify_case(root, "c7_train_sell", "C7 TRAIN SELL", 12u64) { return 1u8 }
     if !verify_case(root, "c7_wagon_build", "C7 WAGON BUILD", 11u64) { return 1u8 }
+    if !verify_case(root, "c7_wagon_consist", "C7 WAGON CONSIST", 7u64) { return 1u8 }
     return 0u8
 }

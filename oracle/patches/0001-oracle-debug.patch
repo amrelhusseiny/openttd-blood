@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..fee2558
+index 0000000..5695e5c
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,580 @@
+@@ -0,0 +1,639 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -214,6 +214,7 @@ index 0000000..fee2558
 +#include "company_base.h"
 +#include "company_func.h"
 +#include "vehicle_base.h"
++#include "train.h"
 +#include "town.h"
 +#include "industry.h"
 +#include "station_base.h"
@@ -521,6 +522,64 @@ index 0000000..fee2558
 +	out << StateHashHex() << "\n";
 +}
 +
++static unsigned VehiclePtrId(const Vehicle *v)
++{
++	return v != nullptr ? v->index.base() : 0xFFFFFFFFu;
++}
++
++/** Dump detailed vehicle scalar/chain state (OTTD-VEHICLES 1). */
++void DumpVehicleDetail(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-VEHICLES 1\n";
++	uint count = 0;
++	for (const Vehicle *v : Vehicle::Iterate()) { (void)v; count++; }
++	out << "vehicles " << count << "\n";
++	for (const Vehicle *v : Vehicle::Iterate()) {
++		bool is_train = v->type == VehicleType::Train;
++		const Train *t = is_train ? static_cast<const Train *>(v) : nullptr;
++		out << "vehicle " << v->index.base()
++		    << " type " << static_cast<unsigned>(v->type)
++		    << " subtype " << static_cast<unsigned>(v->subtype)
++		    << " tile " << v->tile.base()
++		    << " dest " << v->dest_tile.base()
++		    << " x " << v->x_pos << " y " << v->y_pos << " z " << v->z_pos
++		    << " dir " << static_cast<unsigned>(v->direction)
++		    << " owner " << static_cast<unsigned>(v->owner.base())
++		    << " engine " << v->engine_type.base()
++		    << " unit " << v->unitnumber
++		    << " speed " << v->cur_speed
++		    << " cargo_type " << static_cast<unsigned>(v->cargo_type)
++		    << " cargo " << v->cargo.TotalCount()
++		    << " cargo_cap " << v->cargo_cap
++		    << " refit_cap " << v->refit_cap
++		    << " profit " << v->profit_this_year
++		    << " profit_last " << v->profit_last_year
++		    << " value " << v->value
++		    << " reliability " << v->reliability
++		    << " rel_spd " << v->reliability_spd_dec
++		    << " max_age " << v->max_age.base()
++		    << " service_date " << v->date_of_last_service.base()
++		    << " service_date_ngrf " << v->date_of_last_service_newgrf.base()
++		    << " service_interval " << v->service_interval
++		    << " build_year " << v->build_year.base()
++		    << " random " << v->random_bits
++		    << " group " << v->group_id.base()
++		    << " vehstatus " << static_cast<unsigned>(v->vehstatus.base())
++		    << " vehicle_flags " << v->vehicle_flags.base()
++		    << " rail_flags " << (is_train ? static_cast<unsigned>(t->flags.base()) : 0u)
++		    << " railtypes " << (is_train ? static_cast<unsigned long long>(t->railtypes.base()) : 0ull)
++		    << " track " << (is_train ? t->track.base() : 255u)
++		    << " spritenum " << static_cast<unsigned>(v->spritenum)
++		    << " next " << VehiclePtrId(v->Next())
++		    << " prev " << VehiclePtrId(v->Previous())
++		    << " first " << VehiclePtrId(v->First())
++		    << " last " << VehiclePtrId(v->Last())
++		    << "\n";
++	}
++}
++
 +void DumpCommandState(const std::string &path)
 +{
 +	std::ofstream out(path, std::ios::binary | std::ios::trunc);
@@ -783,10 +842,10 @@ index 0000000..fee2558
 +} // namespace Oracle
 diff --git a/src/oracle.h b/src/oracle.h
 new file mode 100644
-index 0000000..f1b917b
+index 0000000..0d98fb5
 --- /dev/null
 +++ b/src/oracle.h
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,79 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -828,6 +887,9 @@ index 0000000..f1b917b
 +
 +/** Dump command-related company/pause state (OTTD-CMDSTATE 1). */
 +void DumpCommandState(const std::string &path);
++
++/** Dump detailed vehicle scalar/chain state (OTTD-VEHICLES 1). */
++void DumpVehicleDetail(const std::string &path);
 +
 +/** Dump construction settings used by terrain commands (OTTD-C4SETTINGS 1). */
 +void DumpC4Settings(const std::string &path);
@@ -1440,10 +1502,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..f337a4f
+index 0000000..4c04722
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,698 @@
+@@ -0,0 +1,700 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -2093,6 +2155,8 @@ index 0000000..f337a4f
 +			if (tok.size() > 1) Oracle::DumpMapChecksum(tok[1]);
 +		} else if (op == "dump-command-state") {
 +			if (tok.size() > 1) Oracle::DumpCommandState(tok[1]);
++		} else if (op == "dump-vehicle-detail") {
++			if (tok.size() > 1) Oracle::DumpVehicleDetail(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
 +		} else if (op == "dump-town-state") {

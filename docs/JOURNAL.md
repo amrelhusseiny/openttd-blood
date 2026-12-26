@@ -833,3 +833,15 @@
   Evidence: `C7 WAGON BUILD OK record=11 map=ok money_ok`;
   `C7_WAGON_BUILD_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60
   failed=0`.
+
+- **C7 free-wagon consists and engine normalization increment**: Ported
+  `Vehicle::SetNext`, `GetFreeWagonsInDepot`, `RemoveFromConsist`,
+  `InsertInConsist`, `NormaliseSubtypes`, `NormaliseTrainHead` unit
+  assignment, `CmdMoveRailVehicle` whole-chain move subset and
+  `NormalizeTrainVehInDepot`; wired same-type free-wagon linking and
+  engine `use_free_vehicles` attach, corrected `TrackBits::Depot` to `0x80`.
+  Added oracle `dump-vehicle-detail` (`OTTD-VEHICLES 1`, synced and
+  documented), deterministic 7-command flat consist golden and c7-verify
+  full-detail comparison. Evidence: `C7 WAGON CONSIST OK record=7 map=ok
+  money_ok`; `C7_WAGON_CONSIST_GOLDENS_DETERMINISTIC`; `blood test` ->
+  `passed=60 failed=0`.

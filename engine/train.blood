@@ -37,17 +37,6 @@ fn cmd_build_rail_wagon(
         return (cmd_error(), .None)
     }
     if flags.test(DoCommandFlag.Execute) {
-        // Connecting identical free-wagon chains uses CmdMoveRailVehicle; handled later.
-        let vi = 0u64
-        while vi < st.vehicles.len() {
-            let ov = st.vehicles[vi]
-            if ov.active && ov.vtype == VEHICLE_TYPE_TRAIN && ov.tile == tile &&
-                (ov.vehstatus & VEHSTATE_CRASHED) == 0u8 &&
-                (ov.subtype & GVSF_FREE_WAGON) != 0u8 && ov.engine_type == eid {
-                fail std.Malformed { at: vi }
-            }
-            vi += 1u64
-        }
         let alloc = vehicle_allocate(mut st, VEHICLE_TYPE_TRAIN)
         if alloc is .None { return (cmd_error(), .None) }
         let new_id = if alloc is .Some(i) { i } else { return (cmd_error(), .None) }
@@ -67,7 +56,7 @@ fn cmd_build_rail_wagon(
         mut_v.y_pos = y
         mut_v.z_pos = z
         mut_v.owner = st.current_company
-        mut_v.track = 7u8 // Track::Depot
+        mut_v.track = 0x80u8 // TrackBits{Track::Depot}
         mut_v.vehstatus = VEHSTATE_HIDDEN | VEHSTATE_DEFAULT_PALETTE
         mut_v.subtype = mut_v.subtype | GVSF_WAGON | GVSF_FREE_WAGON
         mut_v.cargo_type = e.cargo_type
@@ -81,6 +70,22 @@ fn cmd_build_rail_wagon(
         mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
         mut_v.group_id = 0xFFFEu16
         st.vehicles[new_id.to_u64()] = mut_v
+
+        // Try to connect the new wagon to an existing free chain of the same engine type.
+        let free_list = get_free_wagons_in_depot(st, tile)
+        let fi = 0u64
+        while fi < free_list.len() {
+            let vehicle = free_list[fi]
+            fi += 1u64
+            if vehicle == new_id { continue }
+            if st.vehicles[vehicle.to_u64()].engine_type != eid { continue }
+            let w_first = vehicle_first(st, st.vehicles[vehicle.to_u64()])
+            if w_first.index == new_id { continue }
+            let w_last = st.vehicles[vehicle.to_u64()].last
+            let exec_flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+            let moved = cmd_move_rail_vehicle(mut st, exec_flags, new_id, w_last, true)?
+            if moved.succeeded() { break }
+        }
         return (CommandCost.new(), .Some(new_id))
     }
     return (CommandCost.new(), .None)
@@ -127,7 +132,7 @@ fn cmd_build_rail_vehicle(
         mut_v.x_pos = x
         mut_v.y_pos = y
         mut_v.z_pos = z
-        mut_v.track = 7u8 // Track::Depot
+        mut_v.track = 0x80u8 // TrackBits{Track::Depot}
         mut_v.vehstatus = VEHSTATE_HIDDEN | VEHSTATE_STOPPED | VEHSTATE_DEFAULT_PALETTE
         mut_v.spritenum = e.image_index
         mut_v.cargo_type = e.cargo_type
@@ -249,7 +254,13 @@ pub fn cmd_build_vehicle(
                 value.add_cost(cc.get_cost())
             }
             // Non-refitted capacity tuple fields do not alter vehicle state for base engines.
-            let _ = use_free_vehicles
+            if flags.test(DoCommandFlag.Execute) {
+                let v = st.vehicles[vid.to_u64()]
+                if use_free_vehicles && !flags.test(DoCommandFlag.AutoReplace) &&
+                    (v.subtype & GVSF_ENGINE) != 0u8 {
+                    normalize_train_veh_in_depot(mut st, vid)
+                }
+            }
             if subflags.test(DoCommandFlag.Execute) {
                 let v = st.vehicles[vid.to_u64()]
                 use_unit_id(mut st, v.owner, vtype, unit_num)
@@ -295,7 +306,7 @@ fn train_chain_in_depot(st: CommandState, front: Vehicle) -> bool {
     let cur = front
     let guard = 0u64
     loop {
-        if cur.track != 7u8 || cur.tile != front.tile { return false }
+        if cur.track != 0x80u8 || cur.tile != front.tile { return false }
         if cur.next == INVALID_VEHICLE_ID { break }
         guard += 1u64
         if guard > 100000u64 { return false }
@@ -311,6 +322,183 @@ fn vehicle_is_stopped_in_depot(st: CommandState, front: Vehicle) -> bool {
         return false
     }
     return train_chain_in_depot(st, front)
+}
+
+/// port of: src/vehicle.cpp::Vehicle::SetNext
+fn vehicle_set_next(mut st: CommandState, this_id: u32, next_id: u32) {
+    let old_next = st.vehicles[this_id.to_u64()].next
+    if old_next != INVALID_VEHICLE_ID {
+        let v = old_next
+        while v != INVALID_VEHICLE_ID {
+            let mv = st.vehicles[v.to_u64()]
+            mv.first = old_next
+            st.vehicles[v.to_u64()] = mv
+            v = st.vehicles[v.to_u64()].next
+        }
+        let mn = st.vehicles[old_next.to_u64()]
+        mn.previous = INVALID_VEHICLE_ID
+        st.vehicles[old_next.to_u64()] = mn
+    }
+    let mt = st.vehicles[this_id.to_u64()]
+    mt.next = next_id
+    st.vehicles[this_id.to_u64()] = mt
+    if next_id != INVALID_VEHICLE_ID {
+        let np = st.vehicles[next_id.to_u64()].previous
+        if np != INVALID_VEHICLE_ID {
+            let mp = st.vehicles[np.to_u64()]
+            mp.next = INVALID_VEHICLE_ID
+            st.vehicles[np.to_u64()] = mp
+        }
+        let mn = st.vehicles[next_id.to_u64()]
+        mn.previous = this_id
+        st.vehicles[next_id.to_u64()] = mn
+        let first_id = st.vehicles[this_id.to_u64()].first
+        let v = next_id
+        while v != INVALID_VEHICLE_ID {
+            let mv = st.vehicles[v.to_u64()]
+            mv.first = first_id
+            st.vehicles[v.to_u64()] = mv
+            v = st.vehicles[v.to_u64()].next
+        }
+    }
+    let mut_last = this_id
+    while st.vehicles[mut_last.to_u64()].next != INVALID_VEHICLE_ID {
+        mut_last = st.vehicles[mut_last.to_u64()].next
+    }
+    let first_id = st.vehicles[this_id.to_u64()].first
+    let v = first_id
+    while v != INVALID_VEHICLE_ID {
+        let mv = st.vehicles[v.to_u64()]
+        mv.last = mut_last
+        st.vehicles[v.to_u64()] = mv
+        v = st.vehicles[v.to_u64()].next
+    }
+}
+
+/// port of: src/train_cmd.cpp::GetFreeWagonsInDepot (vehicle index order)
+fn get_free_wagons_in_depot(st: CommandState, tile: u32) -> Vec<u32> {
+    let out: Vec<u32> = []
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.vtype == VEHICLE_TYPE_TRAIN && v.tile == tile &&
+            (v.vehstatus & VEHSTATE_CRASHED) == 0u8 &&
+            (v.subtype & GVSF_FREE_WAGON) != 0u8 {
+            out.push(v.index)
+        }
+        i += 1u64
+    }
+    return out
+}
+
+/// port of: src/train_cmd.cpp::RemoveFromConsist (move_chain path)
+fn remove_from_consist(mut st: CommandState, src_id: u32, move_chain: bool) {
+    let _ = move_chain
+    let tail = src_id
+    while st.vehicles[tail.to_u64()].next != INVALID_VEHICLE_ID {
+        tail = st.vehicles[tail.to_u64()].next
+    }
+    let prev = st.vehicles[src_id.to_u64()].previous
+    let after = st.vehicles[tail.to_u64()].next
+    if prev != INVALID_VEHICLE_ID {
+        vehicle_set_next(mut st, prev, after)
+    }
+    vehicle_set_next(mut st, tail, INVALID_VEHICLE_ID)
+}
+
+/// port of: src/train_cmd.cpp::InsertInConsist
+fn insert_in_consist(mut st: CommandState, dst_id: u32, chain_id: u32) {
+    let chain_last = st.vehicles[chain_id.to_u64()].last
+    let dst_next = st.vehicles[dst_id.to_u64()].next
+    vehicle_set_next(mut st, chain_last, dst_next)
+    vehicle_set_next(mut st, dst_id, chain_id)
+}
+
+/// port of: src/train_cmd.cpp::NormaliseSubtypes
+fn normalise_train_subtypes(mut st: CommandState, chain_id: u32) {
+    if chain_id == INVALID_VEHICLE_ID { return }
+    let head = st.vehicles[chain_id.to_u64()]
+    if (head.subtype & GVSF_WAGON) != 0u8 {
+        head.subtype = head.subtype | GVSF_FREE_WAGON
+    } else {
+        head.subtype = head.subtype | GVSF_FRONT
+    }
+    st.vehicles[chain_id.to_u64()] = head
+    let v = st.vehicles[chain_id.to_u64()].next
+    while v != INVALID_VEHICLE_ID {
+        let mv = st.vehicles[v.to_u64()]
+        mv.subtype = mv.subtype & (~(GVSF_FREE_WAGON | GVSF_FRONT))
+        st.vehicles[v.to_u64()] = mv
+        v = st.vehicles[v.to_u64()].next
+    }
+}
+
+/// port of: src/train_cmd.cpp::NormaliseTrainHead (base unit assignment subset)
+fn normalise_train_head(mut st: CommandState, head_id: u32) {
+    if head_id == INVALID_VEHICLE_ID { return }
+    let head = st.vehicles[head_id.to_u64()]
+    if (head.subtype & GVSF_FRONT) == 0u8 { return }
+    if head.unitnumber != 0u16 { return }
+    let unit = get_free_unit_number(st, VEHICLE_TYPE_TRAIN)
+    if unit != 0xFFFFu16 {
+        let mut_h = st.vehicles[head_id.to_u64()]
+        mut_h.unitnumber = unit
+        st.vehicles[head_id.to_u64()] = mut_h
+        use_unit_id(mut st, mut_h.owner, VEHICLE_TYPE_TRAIN, unit)
+    }
+}
+
+/// port of: src/train_cmd.cpp::CmdMoveRailVehicle (append moved chain after destination)
+fn cmd_move_rail_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, src_id: u32, dst_id: u32, move_chain: bool,
+) -> CommandCost fails { std.Malformed } {
+    let sopt = vehicle_by_id(st, src_id)
+    if sopt is .None { return cmd_error() }
+    let src = if sopt is .Some(x) { x } else { return cmd_error() }
+    if src.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if (src.vehstatus & VEHSTATE_CRASHED) != 0u8 { return cmd_error() }
+    if dst_id == INVALID_VEHICLE_ID { fail std.Malformed { at: src_id.to_u64() } }
+    let dopt = vehicle_by_id(st, dst_id)
+    if dopt is .None { return cmd_error() }
+    let dst = if dopt is .Some(x) { x } else { return cmd_error() }
+    if dst.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if (dst.vehstatus & VEHSTATE_CRASHED) != 0u8 { return cmd_error() }
+    if src_id == dst_id { return CommandCost.new() }
+    if src.vtype != VEHICLE_TYPE_TRAIN || dst.vtype != VEHICLE_TYPE_TRAIN {
+        fail std.Malformed { at: src_id.to_u64() }
+    }
+    if !move_chain { fail std.Malformed { at: src_id.to_u64() } }
+    let src_head = vehicle_first(st, src)
+    let dst_head = vehicle_first(st, dst)
+    if dst_head.tile != src_head.tile { return cmd_error() }
+    if src_head.index == dst_head.index { return CommandCost.new() }
+    if src.index != src_head.index { fail std.Malformed { at: src_id.to_u64() } }
+    if !vehicle_is_stopped_in_depot(st, src_head) || !vehicle_is_stopped_in_depot(st, dst_head) {
+        return CommandCost.error(0x1029u32)
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        remove_from_consist(mut st, src_id, true)
+        insert_in_consist(mut st, dst_id, src_id)
+        normalise_train_subtypes(mut st, dst_head.index)
+        normalise_train_head(mut st, dst_head.index)
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/train_cmd.cpp::NormalizeTrainVehInDepot
+fn normalize_train_veh_in_depot(mut st: CommandState, engine_id: u32) {
+    let tile = st.vehicles[engine_id.to_u64()].tile
+    let free_list = get_free_wagons_in_depot(st, tile)
+    let exec_flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+    let fi = 0u64
+    while fi < free_list.len() {
+        let vehicle = free_list[fi]
+        fi += 1u64
+        let ret = cmd_move_rail_vehicle(mut st, exec_flags, vehicle, engine_id, true) catch {
+            _ => return
+        }
+        if ret.failed() { break }
+    }
 }
 
 /// port of: src/train_cmd.cpp::CmdSellRailWagon (single free-standing train engine subset)

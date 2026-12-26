@@ -314,6 +314,21 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 WAGON BUILD OK record=11 map=ok money_ok`;
   `C7_WAGON_BUILD_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 free-wagon consists and engine normalization increment
+- Ported `Vehicle::SetNext`, `GetFreeWagonsInDepot`, `RemoveFromConsist`,
+  `InsertInConsist`, `NormaliseSubtypes`, `NormaliseTrainHead` unit
+  assignment, `CmdMoveRailVehicle` whole-chain move subset and
+  `NormalizeTrainVehInDepot`; wired same-type free-wagon linking in
+  `CmdBuildRailWagon` and `use_free_vehicles` attach in `CmdBuildVehicle`.
+  Corrected runtime `TrackBits{Track::Depot}` representation to `0x80`.
+- Oracle instrumentation adds `dump-vehicle-detail` (`OTTD-VEHICLES 1`, synced
+  and documented) recording detailed vehicle scalars and chain links.
+  Added deterministic 7-command flat `c7_wagon_consist` golden (free chain
+  linking + two-chain normalization on a second engine) and extended
+  `tools/c7-verify` to compare the full detail list before/after.
+- Evidence: `C7 WAGON CONSIST OK record=7 map=ok money_ok`;
+  `C7_WAGON_CONSIST_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -345,7 +360,7 @@ on the corpus saves and rail command record goldens.
   `CmdConvertRail` station tiles, YAPF/pathfinding, NewGRF railtypes and rail
   UI remain unported. Train build/depot path now covers base single-head
   engine purchase with saved engine availability; wagons, multiheads,
-  articulated parts, full refit capacities, free-wagon linking/consists,
-  engine normalization of free wagons, train chains/movement/orders, general
-  chained/multihead sales, train save loading fields, YAPF and train/signal
-  interaction remain unported (see `docs/port-notes/trains.md`).
+  articulated parts, full refit capacities, `ConsistChanged` caches and
+  capacity updates, train movement/orders/tick, general chained/multihead
+  sales, moving non-head/split chains, train save loading fields, YAPF and
+  train/signal interaction remain unported (see `docs/port-notes/trains.md`).
