@@ -1,0 +1,69 @@
+// Verifies a 1M-value oracle RNG sequence file against the Blood Randomizer.
+// File format: one 8-hex-digit lowercase value per line (9 bytes per line).
+namespace engine
+
+priv fn hex_digit(c: u8) -> u32 {
+    if c >= '0' && c <= '9' { return (c - '0').to_u32() }
+    if c >= 'a' && c <= 'f' { return (c - 'a').to_u32() + 10u32 }
+    if c >= 'A' && c <= 'F' { return (c - 'A').to_u32() + 10u32 }
+    return 0xFFFFFFFFu32
+}
+
+pub fn verify_rng_file(bytes: [u8], seed: u32) -> u64 {
+    if bytes.len() % 9u64 != 0u64 { return 0u64 }
+    let n = bytes.len() / 9u64
+    let r = Randomizer { state0: 0u32, state1: 0u32 }
+    r.set_seed(seed)
+    let i = 0u64
+    while i < n {
+        let v: u32 = 0u32
+        let j = 0u64
+        while j < 8u64 {
+            let d = hex_digit(bytes[i * 9u64 + j])
+            if d == 0xFFFFFFFFu32 { return 0u64 }
+            v = (v << 4u32) | d
+            j += 1u64
+        }
+        let got = r.next()
+        if got != v { return i + 1u64 }
+        i += 1u64
+    }
+    return n + 1u64
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    if args.len() < 2 {
+        std.sys.Stdio.write_out("usage: rng_verify FILE SEED\n") catch { _ => return 2u8 }
+        return 2u8
+    }
+    let bytes = std.sys.Fs.read(args[0]) catch { _ => return 2u8 }
+    let seed: u64 = if args.len() >= 2 {
+        std.num.parse_u64(args[1]) catch { _ => 12345u64 }
+    } else {
+        12345u64
+    }
+    let total = bytes.len() / 9u64
+    let result = verify_rng_file(bytes.view_of(), seed.to_u32())
+    if result == total + 1u64 && total > 0u64 {
+        std.sys.Stdio.write_out("RNG OK: verified ${total} values\n") catch { _ => return 2u8 }
+        return 0u8
+    }
+    let line = if result == 0u64 { 0u64 } else { result }
+    std.sys.Stdio.write_out("RNG MISMATCH at value index ${line}\n") catch { _ => return 2u8 }
+    return 1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}
+
+test "rng verifier hex parsing" {
+    assert hex_digit(48u8) == 0u32
+    assert hex_digit(57u8) == 9u32
+    assert hex_digit(97u8) == 10u32
+    assert hex_digit(102u8) == 15u32
+    assert hex_digit(120u8) == 0xFFFFFFFFu32
+}

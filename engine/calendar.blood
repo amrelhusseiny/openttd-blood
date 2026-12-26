@@ -208,3 +208,38 @@ test "economy timer steps 74 ticks per day" {
     assert t.date == 101i32
     assert t.date_fract == 0u16
 }
+
+test "30-day and 1-year date fields match oracle goldens" {
+    // Initial state after loading oracle/saves/temperate.sav.
+    let e = EconomyTimer { date: 712223i32, date_fract: 2u16, year: 1950i32, month: 0u8, days_since_last_month: 0u32 }
+    e.economy_timer_set_date(712223i32, 2u16)
+    let c = CalendarTimer { date: 712223i32, date_fract: 2u16, sub_date_fract: 0u16, year: 1950i32, month: 0u8 }
+    c.calendar_timer_set_date(712223i32, 2u16)
+    let ticks: u64 = 0u64
+    while e.date < 712253i32 {
+        e.economy_timer_elapsed()
+        c.calendar_timer_elapsed(12u16)
+        ticks += 1u64
+    }
+    // oracle/golden/temperate_30d.state: date 712253, date_fract 0, year 1950, month 0
+    assert ticks == 2218u64
+    assert e.date == 712253i32
+    assert e.date_fract == 0u16
+    assert e.year == 1950i32
+    assert e.month == 0u8
+    assert c.date == 712253i32
+    assert c.date_fract == 0u16
+    assert c.year == 1950i32
+    assert c.month == 0u8
+    while e.date < 712588i32 {
+        e.economy_timer_elapsed()
+        c.calendar_timer_elapsed(12u16)
+    }
+    // oracle/golden/temperate_1y.state: date 712588, date_fract 0, year 1951, month 0
+    assert e.date == 712588i32
+    assert e.year == 1951i32
+    assert e.month == 0u8
+    assert c.date == 712588i32
+    assert c.year == 1951i32
+    assert c.month == 0u8
+}
