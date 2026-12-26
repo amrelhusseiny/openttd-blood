@@ -439,3 +439,17 @@
   120 ticks. Evidence:
   `C5 TOWNGROW_HOUSE OK ticks=120 map_tiles=16384 towns=8 rng=1298245521,2025429648`,
   `C4 OK record=38 ... towngrow_house=1`.
+
+- **C5 10,000-tick town growth increment**: Ported road bridge construction
+  (`CmdBuildBridge` new-build subset with bridge specs/availability/slope/
+  foundation/ramp/middle tiles), road tunnel construction (`CmdBuildTunnel`
+  slope/length/terraform/ramp fields), bridge/tunnel command dispatch,
+  `GrowTownWithBridge` full scan/CanRoadContinue/spiral/bridge selection,
+  `GrowTownWithTunnel` full mountain/obstruction scanning and build attempt,
+  tunnel/bridge walking in `GrowTownInTile`/`GrowTownAtRoad`, `GetAnyRoadBits`
+  and `GetTownRoadBits` for bridge/tunnel tiles, `RemoveRoad`/`ClearTile_Road`/
+  `TerraformTile_Road`, `TerraformTownTile`/`LevelTownLand` and base town/road
+  terraform procs, plus rectangle `SpiralTileSequence`. Extended
+  `c5_towngrow_house` golden to 10,000 ticks. Evidence:
+  `C5 TOWNGROW_HOUSE OK ticks=10000 map_tiles=16384 towns=8 rng=2360196983,2310446376`,
+  `C4 OK record=38 ... towngrow_house=1`.

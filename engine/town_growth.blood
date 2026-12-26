@@ -23,7 +23,7 @@ fn town_distance_from_edge(map: GameMap, tile: u32) -> u32 {
 }
 
 /// port of: src/road.cpp::CleanUpRoadBits (Clear/Trees/Normal-Road subset)
-fn cleanup_road_bits(st: CommandState, tile: u32, org_rb: u8) -> u8 {
+fn cleanup_road_bits(st: CommandState, tile: u32, org_rb: u8) -> u8 fails { std.Malformed } {
     if !is_valid_tile(st.map, tile) { return 0u8 }
     let rb = org_rb
     let dir = 0u8
@@ -40,7 +40,8 @@ fn cleanup_road_bits(st: CommandState, tile: u32, org_rb: u8) -> u8 {
                     if is_normal_road_tile(st.map, nb) {
                         mut_conn = true
                     } else {
-                        let nrb = get_road_bits(st.map, nb, ROADTRAMTYPE_ROAD) | get_road_bits(st.map, nb, ROADTRAMTYPE_TRAM)
+                        let nrb = get_any_road_bits(st.map, nb, ROADTRAMTYPE_ROAD, false)? |
+                            get_any_road_bits(st.map, nb, ROADTRAMTYPE_TRAM, false)?
                         mut_conn = (nrb & mirror_road_bits(target_rb)) != 0u8
                     }
                 } else if ty == TILE_WATER {
@@ -55,7 +56,7 @@ fn cleanup_road_bits(st: CommandState, tile: u32, org_rb: u8) -> u8 {
 }
 
 /// port of: src/town_cmd.cpp::IsNeighbourRoadTile
-fn is_neighbour_road_tile(st: CommandState, tile: u32, dir: u8, dist_multi: u32) -> bool {
+fn is_neighbour_road_tile(st: CommandState, tile: u32, dir: u8, dist_multi: u32) -> bool fails { std.Malformed } {
     if !is_valid_tile(st.map, tile) { return false }
     let right = (dir + 1u8) & 3u8
     let left = (dir + 3u8) & 3u8
@@ -74,7 +75,7 @@ fn is_neighbour_road_tile(st: CommandState, tile: u32, dir: u8, dist_multi: u32)
         if (mut_pos & 2u32) != 0u32 { mut_cur += dv }
         let t = tile_add(tile, mut_cur)
         if is_valid_tile(st.map, t) {
-            let rb = get_town_road_bits(st.map, t)
+            let rb = get_town_road_bits(st.map, t)?
             let want = diag_dir_to_road_bits(if (mut_pos & 2u32) != 0u32 { dir } else { rev })
             if (rb & want) != 0u8 { return true }
         }
@@ -87,7 +88,7 @@ fn is_neighbour_road_tile(st: CommandState, tile: u32, dir: u8, dist_multi: u32)
 fn is_road_allowed_here(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> bool fails { std.Malformed } {
     if town_distance_from_edge(st.map, tile) == 0u32 { return false }
     if is_bridge_above(st.map, tile) && get_bridge_axis(st.map, tile) == diag_dir_to_axis(dir) { return false }
-    if get_town_road_bits(st.map, tile) == 0u8 {
+    if get_town_road_bits(st.map, tile)? == 0u8 {
         let pieces = if dir == DIAGDIR_NW || dir == DIAGDIR_SE { ROAD_Y } else { ROAD_X }
         let test_flags = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
         let ret = do_command_at(mut st, 26u64, test_flags, tile,
@@ -98,7 +99,7 @@ fn is_road_allowed_here(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> b
         }
     }
     let cur_slope = get_tile_slope(st.map, tile) // Foundation proc default None
-    let ret = !is_neighbour_road_tile(st, tile, dir, if st.towns[tid.to_u64()].layout == 0u8 { 1u32 } else { 2u32 })
+    let ret = !is_neighbour_road_tile(st, tile, dir, if st.towns[tid.to_u64()].layout == 0u8 { 1u32 } else { 2u32 })?
     if cur_slope == SLOPE_FLAT { return ret }
     let desired = if dir == DIAGDIR_NW || dir == DIAGDIR_SE { SLOPE_NW } else { SLOPE_NE }
     if desired != cur_slope && complement_slope(desired) != cur_slope {
@@ -166,10 +167,34 @@ fn inclined_slope_for_dir(dir: u8) -> u8 {
     return SLOPE_NW
 }
 
+/// port of: src/town_cmd.cpp::CanRoadContinueIntoNextTile
+fn can_road_continue_into_next_tile(mut st: CommandState, tid: u16, tile: u32, road_dir: u8) -> bool fails { std.Malformed } {
+    let off = tile_offs_by_diag_dir(road_dir)
+    let next_tile = tile_add(tile, tile_diff_xy(st.map, off.0, off.1))
+    let rcmd = diag_dir_to_road_bits(reverse_diag_dir(road_dir))
+    if !is_valid_tile(st.map, next_tile) { return false }
+    let ty = get_tile_type(st.map, next_tile)
+    if ty == TILE_TUNNELBRIDGE {
+        return get_tunnel_bridge_transport_type(st.map, next_tile) == 1u8 &&
+            get_tunnel_bridge_direction(st.map, next_tile) == road_dir
+    }
+    if ty == TILE_STATION { fail std.Malformed { at: next_tile.to_u64() } }
+    if ty == TILE_ROAD {
+        if !is_road_depot(st.map, next_tile) { return false }
+        let depot_dir = st.map.tiles[next_tile.to_u64()].m5 & 0x03u8
+        return depot_dir == reverse_diag_dir(road_dir)
+    }
+    if ty == TILE_RAILWAY && !st.terrain.allow_town_level_crossings { return false }
+    let tf = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+    let ret = do_command_at(mut st, 26u64, tf, next_tile,
+        CommandArgs.BuildRoad { pieces: rcmd, rt: ROADTYPE_ROAD, toggle: 0u8, town_id: tid })?
+    return ret.succeeded()
+}
+
 fn grow_town_with_bridge(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> bool fails { std.Malformed } {
     let slope = get_tile_slope(st.map, tile)
     if slope != SLOPE_FLAT && (slope & inclined_slope_for_dir(dir)) != 0u8 { return false }
-    if (get_town_road_bits(st.map, tile_add_by_diag_dir(st.map, tile, reverse_diag_dir(dir))) & diag_dir_to_road_bits(dir)) == 0u8 { return false }
+    if (get_town_road_bits(st.map, tile_add_by_diag_dir(st.map, tile, reverse_diag_dir(dir)))? & diag_dir_to_road_bits(dir)) == 0u8 { return false }
     let mut_length = 0u32
     let mut_bt = tile
     let off = tile_offs_by_diag_dir(dir)
@@ -195,26 +220,97 @@ fn grow_town_with_bridge(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> 
         if !mut_go { break }
     }
     if mut_length == 1u32 { return false }
-    fail std.Malformed { at: mut_bt.to_u64() }
+    if !can_road_continue_into_next_tile(mut st, tid, mut_bt, dir)? { return false }
+    if slope != SLOPE_FLAT {
+        let seq = spiral_tile_sequence_rect(st.map, tile, mut_length, 0u32, 0u32)
+        let si = 0u64
+        while si < seq.len() {
+            let search = seq[si]
+            if is_bridge_tile(st.map, search) &&
+                get_tunnel_bridge_transport_type(st.map, search) == 1u8 &&
+                (get_tile_slope(st.map, search) & inclined_slope_for_dir(reverse_diag_dir(dir))) != 0u8 {
+                return false
+            }
+            si += 1u64
+        }
+    }
+    let rt = ROADTYPE_ROAD
+    let times = 0u8
+    while times <= 22u8 {
+        let bridge_type = st.random_next_range(12u32).to_u8()
+        let test_flags = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+        let ret = do_command_at(mut st, 5u64, test_flags, tile,
+            CommandArgs.BuildBridge { start_tile: mut_bt, transport_type: 1u8, bridge_type: bridge_type,
+                rail_type: 0xFFu8, road_type: rt })? 
+        if ret.succeeded() {
+            let exec_flags = test_flags.set(DoCommandFlag.Execute)
+            let _ = do_command_at(mut st, 5u64, exec_flags, tile,
+                CommandArgs.BuildBridge { start_tile: mut_bt, transport_type: 1u8, bridge_type: bridge_type,
+                    rail_type: 0xFFu8, road_type: rt })? 
+            return true
+        }
+        times += 1u8
+    }
+    return false
 }
 
 fn grow_town_with_tunnel(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> bool fails { std.Malformed } {
-    let _ = tid
     let slope = get_tile_slope(st.map, tile)
-    let want = inclined_slope_for_dir(dir)
-    if slope != want { return false }
-    fail std.Malformed { at: tile.to_u64() }
+    if slope != inclined_slope_for_dir(dir) { return false }
+    let back = tile_add_by_diag_dir(st.map, tile, reverse_diag_dir(dir))
+    if (get_town_road_bits(st.map, back)? & diag_dir_to_road_bits(dir)) == 0u8 { return false }
+    let mut_max_len = 0i32
+    if can_road_continue_into_next_tile(mut st, tid, tile, dir)? {
+        let slope_tile = tile
+        let t = 0u8
+        while t < 4u8 {
+            if !is_valid_tile(st.map, slope_tile) { return false }
+            let sl = get_tile_slope(st.map, slope_tile)
+            if sl != inclined_slope_for_dir(dir) && !is_steep_slope(sl) && !is_slope_with_one_corner_raised(sl) {
+                return false
+            }
+            slope_tile = tile_add_by_diag_dir(st.map, slope_tile, dir)
+            t += 1u8
+        }
+        mut_max_len = (st.towns[tid.to_u64()].population / 1000u32).to_i32() + 7i32
+    } else {
+        mut_max_len = 5i32
+    }
+    let mut_len = 0u32
+    let tunnel_tile = tile
+    loop {
+        if mut_len.to_i32() >= mut_max_len { return false }
+        mut_len += 1u32
+        tunnel_tile = tile_add_by_diag_dir(st.map, tunnel_tile, dir)
+        if !(is_valid_tile(st.map, tunnel_tile) && get_tile_z(st.map, tile) != get_tile_z(st.map, tunnel_tile)) {
+            break
+        }
+    }
+    if mut_len == 1u32 { return false }
+    if !can_road_continue_into_next_tile(mut st, tid, tunnel_tile, dir)? { return false }
+    let tf = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+    let ret = do_command_at(mut st, 13u64, tf, tile,
+        CommandArgs.BuildTunnel { transport_type: 1u8, rail_type: 0xFFu8, road_type: ROADTYPE_ROAD })? 
+    if ret.succeeded() {
+        let ef = tf.set(DoCommandFlag.Execute)
+        let _ = do_command_at(mut st, 13u64, ef, tile,
+            CommandArgs.BuildTunnel { transport_type: 1u8, rail_type: 0xFFu8, road_type: ROADTYPE_ROAD })? 
+        return true
+    }
+    return false
 }
 
-fn can_follow_road(st: CommandState, tile: u32, dir: u8, allow_roads: bool) -> bool {
+fn can_follow_road(st: CommandState, tile: u32, dir: u8, allow_roads: bool) -> bool fails { std.Malformed } {
     let off = tile_offs_by_diag_dir(dir)
     let target = tile_add(tile, tile_diff_xy(st.map, off.0, off.1))
     if !is_valid_tile(st.map, target) { return false }
     if has_tile_water_ground(st.map, target) { return false }
-    let target_rb = get_town_road_bits(st.map, target)
+    let target_rb = get_town_road_bits(st.map, target)?
     if allow_roads {
         let ty = get_tile_type(st.map, target)
         if ty == TILE_ROAD { return target_rb != 0u8 }
+        if ty == TILE_STATION { fail std.Malformed { at: target.to_u64() } }
+        if ty == TILE_TUNNELBRIDGE { return get_tunnel_bridge_transport_type(st.map, target) == 1u8 }
         if ty == TILE_HOUSE || ty == TILE_INDUSTRY || ty == TILE_OBJECT { return false }
         return true
     }
@@ -508,10 +604,12 @@ fn grow_town_in_tile(mut st: CommandState, tid: u16, tile_in: u32, cur_rb_in: u8
         mut_rcmd = diag_dir_to_road_bits(reverse_diag_dir(mut_target_dir))
     } else {
         let allow_house = true
-        let mut_reach = mut_tile
-        if is_tile_type(st.map, mut_reach, TILE_TUNNELBRIDGE) {
-            // Tunnel/bridge walking belongs to later road bridge/tunnel subsystem.
-            fail std.Malformed { at: mut_reach.to_u64() }
+        if is_tile_type(st.map, mut_tile, TILE_TUNNELBRIDGE) {
+            if get_tunnel_bridge_transport_type(st.map, mut_tile) == 1u8 &&
+                (mut_target_dir != 4u8 || town_growth_chance16(mut st, 1u32, 2u32)) {
+                mut_tile = get_other_tunnel_bridge_end(st.map, mut_tile)
+            }
+            return (GROW_CONTINUE, mut_tile)
         }
         mut_target_dir = st.random_next_range(4u32).to_u8()
         let target_rb = diag_dir_to_road_bits(mut_target_dir)
@@ -551,7 +649,7 @@ fn grow_town_in_tile(mut st: CommandState, tid: u16, tile_in: u32, cur_rb_in: u8
         if !town_can_grow_road(st.map, mut_tile) { return (mut_result, mut_tile) }
     }
     if has_tile_water_ground(st.map, mut_tile) { return (GROW_STOPPED, mut_tile) }
-    mut_rcmd = cleanup_road_bits(st, mut_tile, mut_rcmd)
+    mut_rcmd = cleanup_road_bits(st, mut_tile, mut_rcmd)?
     if mut_rcmd == 0u8 { return (GROW_STOPPED, mut_tile) }
     if grow_town_with_bridge(mut st, tid, mut_tile, mut_target_dir)? { return (GROW_SUCCEED, mut_tile) }
     if grow_town_with_tunnel(mut st, tid, mut_tile, mut_target_dir)? { return (GROW_SUCCEED, mut_tile) }
@@ -567,7 +665,7 @@ fn grow_town_at_road(mut st: CommandState, tid: u16, tile_in: u32, allow_roads: 
     let mut_tile = tile_in
     let mut_target = 4u8
     loop {
-        let cur_rb0 = get_town_road_bits(st.map, mut_tile)
+        let cur_rb0 = get_town_road_bits(st.map, mut_tile)?
         let res = grow_town_in_tile(mut st, tid, mut_tile, cur_rb0, mut_target, allow_roads)?
         let result = res.0
         mut_tile = res.1
@@ -588,7 +686,7 @@ fn grow_town_at_road(mut st: CommandState, tid: u16, tile_in: u32, allow_roads: 
                     if (mut_cur_rb & mut_tbits) != 0u8 { break }
                 }
                 mut_cur_rb = mut_cur_rb & (~mut_tbits)
-                if can_follow_road(st, mut_tile, mut_target, allow_roads) { break }
+                if can_follow_road(st, mut_tile, mut_target, allow_roads)? { break }
             }
         }
         mut_tile = tile_add_by_diag_dir(st.map, mut_tile, mut_target)
@@ -611,7 +709,7 @@ pub fn grow_town_impl(mut st: CommandState, tid: u16, allow_roads: bool) -> bool
     let mut_tile = base
     let mut_i = 0u64
     while mut_i < coords.len() {
-        if get_town_road_bits(st.map, mut_tile) != 0u8 {
+        if get_town_road_bits(st.map, mut_tile)? != 0u8 {
             let ok = grow_town_at_road(mut st, tid, mut_tile, allow_roads)?
             st.set_current_company(saved_company)
             return ok

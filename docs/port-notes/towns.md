@@ -237,13 +237,41 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - Extended `c5_towngrow_house` golden to 120 ticks: the additional 60 ticks
   exercise coast-road construction, non-flooding water neighbour cleanup,
   road removal during leveling and later growth from the expanded network.
-- Evidence: `C5 TOWNGROW_HOUSE OK ticks=120 map_tiles=16384 towns=8 rng=1298245521,2025429648`;
+- `engine/road.blood`, `engine/map.blood` and `engine/command.blood` port road
+  bridge and tunnel construction for town growth:
+  `GetTunnelBridgeLength`, `GetBridgeType`, `SetBridgeMiddle`,
+  `GetOtherTunnelBridgeEnd`, `MakeRoadBridgeRamp`, `MakeRoadTunnel`,
+  `CmdBuildBridge` (new-build subset with base bridge specs, availability,
+  slope/foundation checks, clear-start/end, middle bridge bits, ramp fields),
+  `CmdBuildTunnel` (road tunnel slope/length/clear/terraform/ramp fields), and
+  bridge/tunnel command dispatch (commands 5 and 13). Road `GetAnyRoadBits`
+  now covers normal/crossing/depot/tunnelbridge (straight entrance), and
+  `GetTownRoadBits` uses it so growth can traverse bridge/tunnel tiles.
+- `engine/road.blood` also ports `RemoveRoad`/`ClearTile_Road` and
+  `TerraformTile_Road`, `GetRoadFoundation` and `CheckRoadSlope` with
+  `CmdBuildRoad` slope/foundation/road-type/owner handling. `engine/town_growth.blood`
+  completes `GrowTownWithBridge` (slope/water scan, `CanRoadContinueIntoNextTile`,
+  non-flat redundant bridge spiral search, random bridge-type loop) and
+  `GrowTownWithTunnel` (incline/connectable check, mountain vs obstruction
+  length, end height scan, continuation check, BuildTunnel test/execute), plus
+  the tunnel/bridge traversal branch in `GrowTownInTile` and
+  `CleanUpRoadBits` connectivity.
+- `engine/terrain.blood` adds `TerraformTownTile`/`LevelTownLand` and base
+  `TerraformTile_Town`/`TerraformTile_Road` dispatch; `engine/tilearea.blood`
+  adds the rectangle `SpiralTileSequence` wrapper used by bridge redundancy
+  checks.
+- `oracle/scripts/make_c5_towngrow_house_golden.sh` now records 10,000 town
+  ticks: beyond 120 ticks the run builds bridges and tunnels across rivers,
+  extends roads at bridge ramps, places houses, clears/levels terrain and
+  exercises RNG-heavy road-walking growth across the town network.
+- Evidence: `C5 TOWNGROW_HOUSE OK ticks=10000 map_tiles=16384 towns=8 rng=2360196983,2310446376`;
   `C4 OK record=38 ... towngrow_house=1`.
-- Remaining: actual bridge/tunnel command construction and bridge type
-  selection, rail-crossing cleanup (`IsPossibleCrossing`), rail/station/
-  industry/object/tunnelbridge terraform procs, NewGRF house callbacks/HIDS,
-  non-Original layouts, road types other than road type 0, station/tunnel-road
-  cleanup details.
+- Remaining: bridge replacement/removal/town-bridge upgrade rating branches,
+  rail/water bridges/aqueducts, rail/water tunnels, rail-crossing cleanup
+  (`IsPossibleCrossing`), rail/station/industry/object/tunnelbridge terraform
+  procs, NewGRF house callbacks/HIDS, non-Original layouts, road types other
+  than road type 0, station/tunnel-road road clearing details, and
+  `max_bridge_length`/`max_tunnel_length` settings (corpus-default 64 used).
 
 ## Current gaps
 

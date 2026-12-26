@@ -859,6 +859,12 @@ pub fn get_bridge_axis(map: GameMap, tile: u32) -> u8 {
     return ((map.tiles[tile.to_u64()].tile_type >> 2u8) & 0x03u8) - 1u8
 }
 
+/// port of: src/tunnelbridge_map.h::GetOtherTunnelBridgeEnd
+pub fn get_other_tunnel_bridge_end(map: GameMap, tile: u32) -> u32 {
+    if is_tunnel(map, tile) { return get_other_tunnel_end(map, tile) }
+    return get_other_bridge_end(map, tile)
+}
+
 /// port of: src/tunnel_map.cpp::GetOtherTunnelEnd
 pub fn get_other_tunnel_end(map: GameMap, start: u32) -> u32 {
     let dir = get_tunnel_bridge_direction(map, start)
@@ -895,6 +901,31 @@ pub fn is_tunnel_in_way(map: GameMap, tile: u32, z: i32) -> bool {
     let d1 = if tile_x(map, tile) > (map_max_x(map) / 2u32) { DIAGDIR_NE } else { DIAGDIR_SW }
     let d2 = if tile_y(map, tile) > (map_max_y(map) / 2u32) { DIAGDIR_NW } else { DIAGDIR_SE }
     return is_tunnel_in_way_dir(map, tile, z, d1) || is_tunnel_in_way_dir(map, tile, z, d2)
+}
+
+/// port of: src/tunnelbridge.h::GetTunnelBridgeLength
+pub fn get_tunnel_bridge_length(map: GameMap, begin: u32, end: u32) -> u32 {
+    let x1 = tile_x(map, begin).to_i64()
+    let y1 = tile_y(map, begin).to_i64()
+    let x2 = tile_x(map, end).to_i64()
+    let y2 = tile_y(map, end).to_i64()
+    let mut_d = x2 + y2 - x1 - y1
+    if mut_d < 0i64 { mut_d = -mut_d }
+    return (mut_d - 1i64).to_u32()
+}
+
+/// port of: src/bridge_map.h::GetBridgeType
+pub fn get_bridge_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m6 >> 2u8) & 0x0Fu8
+}
+
+/// port of: src/bridge_map.h::SetBridgeMiddle
+pub fn set_bridge_middle(mut map: GameMap, tile: u32, axis: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        tile_type: t.tile_type | (1u8 << (2u8 + axis)),
+        ..t
+    }
 }
 
 /// port of: src/bridge_map.cpp::GetBridgeEnd

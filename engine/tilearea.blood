@@ -123,6 +123,18 @@ pub fn spiral_tile_sequence(map: GameMap, center: u32, diameter: u32) -> Vec<u32
     return out
 }
 
+/// port of: src/tilearea_spiral.cpp SpiralTileSequence(start_north, radius, w, h)
+pub fn spiral_tile_sequence_rect(map: GameMap, start_north: u32, radius: u32, w: u32, h: u32) -> Vec<u32> {
+    let out: Vec<u32> = []
+    let it = spiral_iterator_rect(map, start_north, radius, w, h)
+    while !it.is_end() {
+        out.push(tile_xy(map, it.x.to_u32(), it.y.to_u32()))
+        spiral_increment(mut it)
+        spiral_skip_outside_map(mut it, map)
+    }
+    return out
+}
+
 test "SpiralTileSequence matches C++ odd/even/minimum cases" {
     let map = GameMap.new(64u32, 64u32)
     let center = tile_xy(map, 1u32, 1u32)
