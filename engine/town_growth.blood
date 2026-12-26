@@ -83,7 +83,7 @@ fn is_road_allowed_here(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> b
         let ret = do_command_at(mut st, 26u64, test_flags, tile,
             CommandArgs.BuildRoad { pieces: pieces, rt: ROADTYPE_ROAD, toggle: 0u8, town_id: tid })? 
         if ret.failed() {
-            let ret2 = do_command_at(mut st, 4u64, test_flags, tile, CommandArgs.None)?
+            let ret2 = do_command_at(mut st, 4u64, test_flags, tile, CommandArgs.None) catch { _ => return false }
             if ret2.failed() { return false }
         }
     }
@@ -205,7 +205,7 @@ fn can_build_house_here(mut st: CommandState, tile: u32, noslope: bool) -> bool 
     if !road_types_allow_house_here(st, tile) { return false }
     if is_bridge_above(st.map, tile) { return false }
     let flags = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
-    let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None) catch { _ => return false }
     return ret.succeeded()
 }
 

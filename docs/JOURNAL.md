@@ -390,14 +390,15 @@
   `engine/town.blood`. Added three-tick `c5_towngrow_house` oracle golden
   (road at 13598 then house id 26 at 13346) and verifier replay checking
   costs/errors, RNG, full map and town state. Evidence:
-  `C5 TOWNGROW_HOUSE OK ticks=3 map_tiles=16384 towns=8 rng=1045989105,1553242933`,
-  `C4 OK record=38 ... towngrow_house=1`.
+  `C5 TOWNGROW_HOUSE OK ticks=12 map_tiles=16384 towns=8 rng=4046430855,221610853`,
+  `C4 OK record=38 ... towngrow_house=1` after extending the golden to 12
+  ticks (multiple roads/houses, tree clearing) and adding Trees clear support
+  in the flat BuildRoad subset plus normal-road Auto clear rejection.
 
-- **C5 building-count increment**: Added per-town `building_id_count`,
-  initialized during cache rebuild, incremented per placed house tile via
-  `IncreaseBuildingCount` semantics, decremented via `DecreaseBuildingCount`
-  during house clearing, and consulted in `TryBuildTownHouse` capacity checks.
-  Verified the 3-tick `c5_towngrow_house` house-placement golden still matches
-  exactly (`C5 TOWNGROW_HOUSE OK ... rng=1045989105,1553242933`); a longer
-  12-tick probe reaches still-unported growth branches and is tracked as an
-  open gap.
+- **C5 building-count/multi-tick increment**: Added per-town
+  `building_id_count`, initialized during cache rebuild, incremented per
+  placed house tile, decremented during house clearing, and consulted in
+  `TryBuildTownHouse`; extended flat `CmdBuildRoad` to clear trees and added
+  normal-road Auto clear rejection. Extended `c5_towngrow_house` to 12 ticks;
+  evidence: `C5 TOWNGROW_HOUSE OK ticks=12 map_tiles=16384 towns=8
+  rng=4046430855,221610853`.

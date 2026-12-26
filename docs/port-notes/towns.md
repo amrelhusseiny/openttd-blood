@@ -185,11 +185,12 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   rebuilding town caches after load and after house construction.
   `CommandState` tracks `year` (default 1950) for house min/max year checks.
 - `oracle/scripts/make_c5_towngrow_house_golden.sh` records growth rate setup
-  and three town ticks; tick 1 builds road at 13598, tick 3 clears tree tile
-  13346 and builds house id 26, incrementing town houses 21->22 while
-  population stays 470. `tools/c4-verify::verify_town_grow_house` replays and
-  verifies command cost/error, RNG, full map and town state.
-- Evidence: `C5 TOWNGROW_HOUSE OK ticks=3 map_tiles=16384 towns=8 rng=1045989105,1553242933`;
+  and twelve town ticks; this builds multiple roads (clearing tree tiles),
+  places two houses (including id 26 at 13346 and id 25 at 13089), updates
+  town houses/population and exercises building-count/radius updates across
+  repeated growth attempts. `tools/c4-verify::verify_town_grow_house` replays
+  and verifies command cost/error, RNG, full map and town state.
+- Evidence: `C5 TOWNGROW_HOUSE OK ticks=12 map_tiles=16384 towns=8 rng=4046430855,221610853`;
   `C4 OK ... towngrow_house=1`.
 - Town building ID counts are tracked in `Town.building_id_count`:
   `InitializeBuildingCounts` sizing is done in `RebuildTownCaches`,

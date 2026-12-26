@@ -288,7 +288,7 @@ pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pi
     let ty = get_tile_type(st.map, tile)
     let mut_need_clear = false
     let mut_existing = 0u8
-    if ty == TILE_CLEAR {
+    if ty == TILE_CLEAR || ty == TILE_TREES {
         mut_need_clear = true
     } else if ty == TILE_ROAD && is_normal_road(st.map, tile) && has_road_type_road(st.map, tile) {
         mut_existing = get_road_bits(st.map, tile, ROADTRAMTYPE_ROAD)
@@ -372,4 +372,15 @@ test "town road growth helpers" {
     st.set_random(123u32, 456u32)
     let bits = gen_random_road_bits(mut st)
     assert road_bits_count(bits) == 2i32
+}
+
+/// port of: src/road_cmd.cpp::ClearTile_Road (normal-road Auto multi-bit rejection subset)
+pub fn clear_tile_road(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    if is_normal_road_tile(st.map, tile) {
+        let b = get_all_road_bits(st.map, tile)
+        if road_bits_count(b) > 1i32 || flags.test(DoCommandFlag.Auto) {
+            if road_bits_count(b) > 1i32 { return CommandCost.error(0x104Du32) }
+        }
+    }
+    fail std.Malformed { at: tile.to_u64() }
 }
