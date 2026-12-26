@@ -736,3 +736,12 @@
   16-command coast/grass flat golden; extended `tools/c7-verify`. Evidence:
   `C7 RAIL TRACK OK record=16 map=ok money_ok`;
   `C7_RAIL_TRACK_GOLDENS_DETERMINISTIC`; `blood test passed=53 failed=0`.
+
+- **C7 rail depot and ClearTile_Rail increment**: Ported
+  `CmdBuildTrainDepot`, `RemoveTrainDepot`, `ClearTile_Rail`,
+  `CanBuildDepotByTileh`, depot prices/helpers and command 7 dispatch;
+  added Company `avail_railtypes` default rail-only check so unavailable
+  railtypes fail like the 1950 corpus. Added deterministic 15-command flat
+  depot golden and extended `tools/c7-verify`. Evidence:
+  `C7 RAIL DEPOT OK record=15 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=54 failed=0`.

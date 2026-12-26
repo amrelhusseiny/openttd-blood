@@ -10,6 +10,10 @@ pub const STR_ERROR_MUST_REMOVE_SIGNALS_FIRST: u32 = 0x103Fu32
 pub const STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK: u32 = 0x1046u32
 pub const STR_ERROR_THERE_IS_NO_RAILROAD_TRACK: u32 = 0x104Au32
 pub const STR_ERROR_CAN_T_REMOVE_RAILROAD_TRACK: u32 = 0x1047u32
+pub const STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT: u32 = 0x1020u32
+pub const STR_ERROR_MUST_REMOVE_RAILROAD_TRACK: u32 = 0x1041u32
+pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_TRAIN_DEPOT: u32 = 0x1077u32
+pub const STR_ERROR_AREA_IS_OWNED_BY_ANOTHER: u32 = 0xFADu32
 
 /// port of: src/rail_type.h::RailType
 pub const RAILTYPE_RAIL: u8 = 0u8
@@ -198,9 +202,9 @@ pub fn rail_clear_cost(st: CommandState, railtype: u8) -> i64 {
     return if clear_price > limit { clear_price } else { limit }
 }
 
-/// port of: src/rail.cpp::ValParamRailType (base types; availability date gap)
-pub fn val_param_rail_type(railtype: u8) -> bool {
-    return railtype < RAILTYPE_END && railtype < 4u8
+/// port of: src/rail.cpp::ValParamRailType (company avail_railtypes subset; engine/date introduction gap)
+pub fn val_param_rail_type(st: CommandState, railtype: u8) -> bool {
+    return railtype < RAILTYPE_END && st.company_has_rail_type(st.current_company, railtype)
 }
 
 /// port of: src/rail_map.h::GetRailTileType
@@ -567,7 +571,7 @@ fn cmd_rail_track_helper(
     railtype: u8, track: u8, remove: bool, auto_remove_signals: bool, fail_on_obstacle: bool,
 ) -> CommandCost fails { std.Malformed } {
     let total_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
-    if (!remove && !val_param_rail_type(railtype)) || !is_valid_track(track) { return cmd_error() }
+    if (!remove && !val_param_rail_type(st, railtype)) || !is_valid_track(track) { return cmd_error() }
     let msize = map_size(st.map)
     if end_tile >= msize || tile_in >= msize { return cmd_error() }
     let validated = validate_auto_drag(st.map, track_to_trackdir(track), tile_in, end_tile)
@@ -679,12 +683,140 @@ pub fn cmd_remove_single_rail(
     return cost
 }
 
+/// port of: src/depot_func.h::CanBuildDepotByTileh
+pub fn can_build_depot_by_tileh(dir: u8, tileh: u8) -> bool {
+    let entrance_corners = inclined_slope(dir)
+    if is_steep_slope(tileh) {
+        return (tileh & entrance_corners) == entrance_corners
+    }
+    return (tileh & entrance_corners) != 0u8
+}
+
+/// port of: src/rail_cmd.cpp::RemoveTrainDepot (map/depot-pool subset)
+fn remove_train_depot(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    if st.current_company != OWNER_WATER {
+        let ret = check_tile_ownership(st, st.map, tile)
+        if ret.failed() { return ret }
+    }
+    let ret = ensure_no_vehicle_on_ground(mut st, tile)
+    if ret.failed() { return ret }
+    if flags.test(DoCommandFlag.Execute) {
+        // Reservation/train and infrastructure updates belong to C7 trains/C12 finance.
+        let did = get_depot_index(st.map, tile)
+        depot_delete(mut st, did)
+        do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+    }
+    let p = if PRICE_CLEAR_DEPOT_TRAIN.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_DEPOT_TRAIN.to_u64()] } else { 0i64 }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, p)
+}
+
+/// port of: src/rail_cmd.cpp::ClearTile_Rail (plain-rail/depot subset)
+pub fn clear_tile_rail(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    if flags.test(DoCommandFlag.Auto) {
+        if !is_tile_owner(st.map, tile, st.current_company) {
+            return CommandCost.error(STR_ERROR_AREA_IS_OWNED_BY_ANOTHER)
+        }
+        if is_plain_rail(st.map, tile) {
+            return CommandCost.error(STR_ERROR_MUST_REMOVE_RAILROAD_TRACK)
+        }
+        return CommandCost.error(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED)
+    }
+    let rtt = get_rail_tile_type(st.map, tile)
+    if rtt == RAILTILE_SIGNALS || rtt == RAILTILE_NORMAL {
+        let tileh = get_tile_slope(st.map, tile)
+        let water_ground = get_rail_ground_type(st.map, tile) == RAIL_GROUND_HALFTILE_WATER &&
+            is_slope_with_one_corner_raised(tileh)
+        let bits = get_track_bits(st.map, tile)
+        let track = 0u8
+        while track < TRACK_END {
+            if (bits & track_to_trackbit(track)) != 0u8 {
+                let ret = do_command_at(mut st, 3u64, flags, tile, CommandArgs.RemoveRail { track: track })?
+                if ret.failed() { return ret }
+                cost.add_cost(ret.get_cost())
+            }
+            track += 1u8
+        }
+        if water_ground && !flags.test(DoCommandFlag.Bankrupt) && st.company_valid_id(st.current_company) {
+            let ret = ensure_no_vehicle_on_ground(mut st, tile)
+            if ret.failed() { return ret }
+            if flags.test(DoCommandFlag.Execute) {
+                do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+            }
+            let p = if PRICE_CLEAR_WATER.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_WATER.to_u64()] } else { 0i64 }
+            cost.add_cost(p)
+        }
+        return cost
+    }
+    if rtt == RAILTILE_DEPOT {
+        return remove_train_depot(mut st, tile, flags)?
+    }
+    return cmd_error()
+}
+
+/// port of: src/rail_cmd.cpp::CmdBuildTrainDepot (map/depot-pool subset)
+pub fn cmd_build_train_depot(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, railtype: u8, dir: u8,
+) -> CommandCost fails { std.Malformed } {
+    if !val_param_rail_type(st, railtype) || !is_valid_diag_dir(dir) { return cmd_error() }
+    let tileh = get_tile_slope(st.map, tile)
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    if tileh != SLOPE_FLAT {
+        if !st.terrain.build_on_slopes { return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED) }
+        if !can_build_depot_by_tileh(dir, tileh) { return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION) }
+        cost.add_cost(st.price(PRICE_BUILD_FOUNDATION))
+    }
+
+    let rotate_existing_depot = false
+    if is_rail_depot_tile(st.map, tile) && railtype == get_rail_type(st.map, tile) {
+        let ret = check_tile_ownership(st, st.map, tile)
+        if ret.failed() { return ret }
+        let old_dir = get_rail_depot_direction(st.map, tile)
+        if dir == old_dir { return CommandCost.new() }
+        let ret2 = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret2.failed() { return ret2 }
+        // Depot reservation/train lookup belongs to C7 trains.
+        rotate_existing_depot = true
+    }
+
+    if !rotate_existing_depot {
+        let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+        cost.add_command_cost(ret)
+        if cost.failed() { return cost }
+        if is_bridge_above(st.map, tile) {
+            let height_diff = get_tile_max_z(st.map, tile) + 3i32 -
+                get_bridge_height(st.map, get_southern_bridge_end(st.map, tile))
+            if height_diff > 0i32 {
+                return command_cost_with_param(STR_ERROR_BRIDGE_TOO_LOW_FOR_TRAIN_DEPOT,
+                    (height_diff * TILE_HEIGHT_STEP).to_u64())
+            }
+        }
+        if !depot_can_allocate(st) { return cmd_error() }
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if rotate_existing_depot {
+            set_depot_reservation(mut st.map, tile, false)
+            set_rail_depot_exit_direction(mut st.map, tile, dir)
+        } else {
+            if depot_create(mut st, tile) is .Some(did) {
+                make_rail_depot(mut st.map, st.terrain, tile, st.current_company, did, dir, railtype)
+                // MakeDefaultName(d) name/town assignment belongs to C5/C12.
+            }
+        }
+        // Signal buffer/YAPF/train hooks belong to later C7 increments.
+    }
+    cost.add_cost(st.price(PRICE_BUILD_DEPOT_TRAIN))
+    cost.add_cost(rail_build_cost(st, railtype))
+    return cost
+}
+
 /// port of: src/rail_cmd.cpp::CmdBuildSingleRail (base clear/plain-rail subset)
 pub fn cmd_build_single_rail(
     mut st: CommandState, flags: DoCommandFlags, tile: u32,
     railtype: u8, track: u8, auto_remove_signals: bool,
 ) -> CommandCost fails { std.Malformed } {
-    if !val_param_rail_type(railtype) || !is_valid_track(track) { return cmd_error() }
+    if !val_param_rail_type(st, railtype) || !is_valid_track(track) { return cmd_error() }
     let tileh = get_tile_slope(st.map, tile)
     let trackbit = track_to_trackbit(track)
     let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
@@ -792,6 +924,18 @@ test "rail clear/remove roundtrip updates tile to clear ground" {
     set_track_reservation(mut map, tile, TRACK_BIT_Y)
     assert get_rail_reservation_track_bits(map, tile) == TRACK_BIT_Y
     assert has_signal_on_track(map, tile, TRACK_X) == false
+}
+
+test "rail depot slope direction check" {
+    assert is_valid_diag_dir(DIAGDIR_NE)
+    assert !is_valid_diag_dir(4u8)
+    assert inclined_slope(DIAGDIR_NE) == SLOPE_NE
+    assert inclined_slope(DIAGDIR_NW) == SLOPE_NW
+    assert can_build_depot_by_tileh(DIAGDIR_NE, SLOPE_NE)
+    assert can_build_depot_by_tileh(DIAGDIR_NE, SLOPE_N)
+    assert !can_build_depot_by_tileh(DIAGDIR_NE, SLOPE_SW)
+    assert can_build_depot_by_tileh(DIAGDIR_NE, SLOPE_STEEP | SLOPE_SEN)
+    assert !can_build_depot_by_tileh(DIAGDIR_NE, SLOPE_STEEP | SLOPE_NWS)
 }
 
 test "rail map accessors match MakeRailNormal/MakeRailDepot" {

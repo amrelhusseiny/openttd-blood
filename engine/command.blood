@@ -400,6 +400,7 @@ pub struct Company {
     terraform_limit: u32,
     clear_limit: u32,
     tree_limit: u32,
+    avail_railtypes: u64,
 }
 
 /// port of: src/openttd.h::PauseMode bitset
@@ -532,6 +533,7 @@ pub fn Company.max_loan_raw(c: Company) -> i64 { return c.max_loan }
 pub fn Company.terraform_limit(c: Company) -> u32 { return c.terraform_limit }
 pub fn Company.clear_limit(c: Company) -> u32 { return c.clear_limit }
 pub fn Company.tree_limit(c: Company) -> u32 { return c.tree_limit }
+pub fn Company.avail_railtypes(c: Company) -> u64 { return c.avail_railtypes }
 
 pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugurated: i32, is_ai: bool) {
     st.companies.push(Company {
@@ -544,6 +546,8 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
         terraform_limit: 4096u32 << 16u32,
         clear_limit: 4096u32 << 16u32,
         tree_limit: 4096u32 << 16u32,
+        // Base rail availability for the default corpus year; engine/date introduction is a C7 gap.
+        avail_railtypes: 0x01u64,
     })
 }
 
@@ -558,6 +562,13 @@ pub fn CommandState.economy_max_loan(st: CommandState) -> i64 { return st.econom
 pub fn CommandState.set_economy_max_loan(mut st: CommandState, amount: i64) { st.economy_max_loan = amount }
 pub fn CommandState.set_command_pause_level(mut st: CommandState, level: u8) { st.command_pause_level = level }
 pub fn CommandState.set_infinite_money(mut st: CommandState, enabled: bool) { st.infinite_money = enabled }
+pub fn CommandState.company_has_rail_type(st: CommandState, id: u8, railtype: u8) -> bool {
+    if railtype >= 64u8 { return false }
+    if find_company_index(st, id) is .Some(i) {
+        return (st.companies[i].avail_railtypes & (1u64 << railtype.to_u64())) != 0u64
+    }
+    return false
+}
 pub fn CommandState.set_map(mut st: CommandState, move map: GameMap) { st.map = map }
 pub fn CommandState.set_terrain(mut st: CommandState, terrain: TerrainSettings) { st.terrain = terrain }
 pub fn CommandState.set_prices(mut st: CommandState, move prices: Vec<i64>) { st.prices = prices }
@@ -880,6 +891,7 @@ pub enum CommandArgs {
     BuildRailLong { end_tile: u32, start_tile: u32, railtype: u8, track: u8, auto_remove: bool, fail_on_obstacle: bool },
     RemoveRail { track: u8 },
     RemoveRailLong { end_tile: u32, start_tile: u32, track: u8 },
+    BuildRailDepot { railtype: u8, dir: u8 },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1053,6 +1065,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 3u64 { // Commands::RemoveRail
         if args is CommandArgs.RemoveRail { track } {
             return cmd_remove_single_rail(mut st, flags, tile, track)?
+        }
+    } else if cmd == 7u64 { // Commands::BuildRailDepot
+        if args is CommandArgs.BuildRailDepot { railtype, dir } {
+            return cmd_build_train_depot(mut st, flags, tile, railtype, dir)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

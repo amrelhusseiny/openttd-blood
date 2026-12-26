@@ -88,11 +88,36 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL TRACK OK record=16 map=ok money_ok`;
   `C7_RAIL_TRACK_GOLDENS_DETERMINISTIC`; `blood test passed=53 failed=0`.
 
+### C7 rail depot and ClearTile_Rail increment
+- `engine/rail.blood` adds `CanBuildDepotByTileh`,
+  `CmdBuildTrainDepot` (new depot build/clear/rotate and railtype/ownership/
+  slope checks), `RemoveTrainDepot`, and `ClearTile_Rail` (Auto ownership/
+  plain-rail/building errors, plain-rail track removal loop plus water-ground
+  clearing, and depot removal). `engine/terrain.blood` routes TILE_RAILWAY
+  clearance to it.
+- `engine/map.blood` adds `IsValidDiagDirection`, `InclinedSlope`, and
+  `TILE_HEIGHT_STEP`; `engine/economy.blood` adds `PRICE_BUILD_DEPOT_TRAIN`
+  (5) and `PRICE_CLEAR_DEPOT_TRAIN` (30); `engine/water.blood` exposes
+  `EnsureNoVehicleOnGround` (vehicle subsystem stub).
+- `engine/command.blood` adds `CommandArgs.BuildRailDepot` and command 7
+  dispatch, plus `Company.avail_railtypes` (default bit 0 rail only) so
+  `ValParamRailType` checks the current company's available rail types (matches
+  1950 flat corpus; engine introduction/date recomputation remains a gap).
+- `oracle/scripts/make_c7_rail_depot_golden.sh` generates a deterministic
+  15-command flat.sav record: depot build, same-direction no-op, rotation,
+  same tile other-railtype reject, depot-on-plain-rail Auto clear reject,
+  invalid railtype/diagonal/availability rejects, clear depot (cost 60),
+  clear empty grass, failed unavailable monorail depot, crossing clear via
+  `ClearTile_Rail` (two remove costs), fresh depot on cleared tile and final
+  depot clear. `tools/c7-verify` replays commands 2/4/7 plus the existing
+  records.
+- Evidence: `C7 RAIL DEPOT OK record=15 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=54 failed=0`.
+
 ## Remaining gaps
-- Company rail availability dates/`avail_railtypes` and
-  `ValParamRailType` currently allow base rail types 0..3 without date/
-  company availability checks; infrastructure rail counters are not updated
-  (C12 company finance).
+- Company `avail_railtypes` is initialized to base rail only for the current
+  corpus year; `GetCompanyRailTypes` engine availability/date introduction and
+  infrastructure rail counters (C12 company finance) remain unported.
 - `CmdBuildSingleRail` rail-tile signal auto-removal and railtype conversion
   branches, rail/road level crossings, water/coast docking (`CheckForDockingTile`
   and station ownership checks) and non-flat subset coverage need dedicated
@@ -101,5 +126,6 @@ on the corpus saves and rail command record goldens.
   reservation bits are preserved where tested.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
-  tiles; depots, signals, conversion, train vehicles, YAPF/pathfinding,
-  NewGRF railtypes and rail UI remain unported.
+  tiles; depots are covered by the 15-command golden; signals, conversion,
+  train vehicles, YAPF/pathfinding, NewGRF railtypes and rail UI remain
+  unported.

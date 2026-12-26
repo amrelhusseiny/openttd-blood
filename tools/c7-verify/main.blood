@@ -256,6 +256,12 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         } else if r.cmd_id == 3u64 && bytes.len() == 5u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.RemoveRail { track: bytes[4u64] }
+        } else if r.cmd_id == 4u64 && bytes.len() == 4u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.None
+        } else if r.cmd_id == 7u64 && bytes.len() == 6u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildRailDepot { railtype: bytes[4u64], dir: bytes[5u64] }
         } else {
             std.sys.Stdio.write_out("${tag} FAIL decode step ${ri} cmd=${r.cmd_id} len=${bytes.len()}\n") catch { _ => () }
             return false
@@ -307,5 +313,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
     if !verify_case(root, "c7_rail_build", "C7 RAIL BUILD", 5u64) { return 1u8 }
     if !verify_case(root, "c7_rail_track", "C7 RAIL TRACK", 16u64) { return 1u8 }
+    if !verify_case(root, "c7_rail_depot", "C7 RAIL DEPOT", 15u64) { return 1u8 }
     return 0u8
 }

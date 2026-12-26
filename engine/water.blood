@@ -113,7 +113,7 @@ pub fn make_lock(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: 
 }
 
 /// port of: src/vehicle.cpp::EnsureNoVehicleOnGround (vehicle list belongs to C7-C10)
-fn ensure_no_vehicle_on_ground(mut st: CommandState, tile: u32) -> CommandCost {
+pub fn ensure_no_vehicle_on_ground(mut st: CommandState, tile: u32) -> CommandCost {
     let _ = st
     let _ = tile
     return CommandCost.new()

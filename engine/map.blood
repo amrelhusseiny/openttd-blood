@@ -9,6 +9,7 @@ pub const TILE_SIZE: u32 = 16u32
 pub const TILE_UNIT_MASK: u32 = 15u32
 pub const TILE_PIXELS: u32 = 32u32
 pub const TILE_HEIGHT: i32 = 8i32
+pub const TILE_HEIGHT_STEP: i32 = 50i32
 pub const MAX_TILE_HEIGHT: i32 = 255i32
 pub const TILE_TYPE_BITS: u8 = 4u8
 pub const INVALID_TILE: u32 = 0xFFFFFFFFu32
@@ -1259,6 +1260,18 @@ pub fn ortho_diagonal_tiles(map: GameMap, corner1: u32, corner2: u32, diagonal: 
         }
     }
     return out
+}
+
+/// port of: src/direction_func.h::IsValidDiagDirection
+pub fn is_valid_diag_dir(d: u8) -> bool { return d < 4u8 }
+
+/// port of: src/slope_func.h::InclinedSlope
+pub fn inclined_slope(dir: u8) -> u8 {
+    if dir == DIAGDIR_NE { return SLOPE_NE }
+    if dir == DIAGDIR_SE { return SLOPE_SE }
+    if dir == DIAGDIR_SW { return SLOPE_SW }
+    if dir == DIAGDIR_NW { return SLOPE_NW }
+    return SLOPE_FLAT
 }
 
 /// port of: src/slope_func.h::GetInclinedSlopeDirection
