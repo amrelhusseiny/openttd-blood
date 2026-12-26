@@ -120,7 +120,7 @@ fn ensure_no_vehicle_on_ground(mut st: CommandState, tile: u32) -> CommandCost {
 }
 
 /// port of: src/water_cmd.cpp::MakeWaterKeepingClass
-fn make_water_keeping_class(mut st: CommandState, tile: u32, owner: u8) {
+pub fn make_water_keeping_class(mut st: CommandState, tile: u32, owner: u8) {
     let wc = get_water_class(st.map, tile)
     let sz = get_tile_slope_z(st.map, tile)
     let mut_wc = wc

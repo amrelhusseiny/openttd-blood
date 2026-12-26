@@ -168,6 +168,27 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY RUNTIME OK saves=4 ticks=10000 months=84`;
   `C6_INDUSTRY_RUNTIME_DETERMINISTIC`; `blood test -> passed=48 failed=0`.
 
+### C6 monthly closure deletion increment
+- `engine/industry_production.blood` ports base `Industry::~Industry` cleanup as
+  `delete_industry`: convert industry-owned tiles to water/clear via
+  `MakeWaterKeepingClass(tile, OWNER_NONE)`, clear `PlantFields` ownership in
+  the expanded 21-tile area (`SetIndustryIndexOfField(..., Invalid)`), and mark
+  the runtime industry removed while preserving pool IDs/order. The monthly
+  callback now deletes industries whose `prod_level` is `PRODLEVEL_CLOSURE`
+  instead of failing.
+- `engine/industry.blood` adds the runtime `removed` state; tick/monthly loops,
+  closure-protection counts and verifier comparisons iterate only active
+  industries by original ID.
+- Oracle script `oracle/scripts/make_c6_industry_closure_golden.sh` advances
+  `temperate.sav` 360 months with `OTTD-INDSTATE 1`, `OTTD-C4SETTINGS 1` and
+  `OTTD-MAPCHECKSUM 1` checkpoints around the first smooth-economy closure at
+  month 186 (industry ID 8 removed, IDs 9/10 preserved), and is byte-identical
+  on regeneration.
+- `tools/c6-verify` replays all 360 months and checks active industry list,
+  IDs/fields/histories, monthly RNG and map checksum at 16 checkpoints.
+- Evidence: `C6 INDUSTRY CLOSURE OK saves=1 months=360 checkpoints=16`;
+  `C6_CLOSURE_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
@@ -177,10 +198,10 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   the committed corpus saves contain no lumber-mill type 25, so the lumber
   cutting branch is not exercised by oracle goldens; NewGRF `SpecialEffect`
   callbacks remain unported.
-- Industry closure deletion in the monthly timer (`delete i` map water
-  conversion/destructor) is not ported yet: base corpus industries in the
-  tick/monthly golden are protected from closure by type count; unported
-  closure paths fail explicitly instead of faking disappearance.
+- `Industry::~Industry` still omits station-side destructor effects (neutral
+  station docking cleanup, oil-rig station deletion, station cargo/subsidy/news
+  bookkeeping and cargo-packet invalidation) and the `PlantFields` field
+  ownership cleanup path is not exercised by the corpus closure save.
 - Daily random `ChangeIndustryProduction(i, false)` economy loop,
   `_economy.industry_daily_change_counter`, news/report calls, industry
   callback production/change paths, original-economy daily verification,

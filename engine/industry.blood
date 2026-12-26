@@ -60,6 +60,7 @@ pub struct Industry {
     text: str,
     random: u16,
     psa: u32,
+    removed: bool,
 }
 
 /// port of: src/industry.h::Industry constructed from save-loaded fields
@@ -91,6 +92,7 @@ pub fn Industry.new(id: u16, tile: u32) -> Industry {
         text: "".clone(),
         random: 0u16,
         psa: 0u32,
+        removed: false,
     }
 }
 
@@ -99,6 +101,7 @@ pub fn Industry.location_tile(i: Industry) -> u32 { return i.location_tile }
 pub fn Industry.itype(i: Industry) -> u8 { return i.itype }
 pub fn Industry.prod_level(i: Industry) -> u8 { return i.prod_level }
 pub fn Industry.counter(i: Industry) -> u16 { return i.counter }
+pub fn Industry.removed(i: Industry) -> bool { return i.removed }
 
 /// port of: src/industry.h::Industry::TileBelongsToIndustry
 pub fn industry_tile_belongs_to_industry(map: GameMap, tile: u32, index: u16) -> bool {

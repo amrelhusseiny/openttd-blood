@@ -257,7 +257,7 @@ priv fn to_engine_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry
 }
 
 priv fn compare_industry(s: engine.Industry, w: OracleIndustry) -> bool {
-    if s.itype.to_u64() != w.itype || s.location_tile.to_u64() != w.tile ||
+    if s.id.to_u64() != w.id || s.itype.to_u64() != w.itype || s.location_tile.to_u64() != w.tile ||
         s.location_w.to_u64() != w.w || s.location_h.to_u64() != w.h ||
         s.town.to_u64() != w.town || s.neutral_station.to_u64() != w.neutral_station ||
         s.prod_level.to_u64() != w.prod || s.counter.to_u64() != w.counter ||
@@ -391,19 +391,31 @@ priv fn compare_map_checksum(st: engine.CommandState, path: str, tag: str) -> bo
 priv fn compare_state_file(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     let text = std.sys.Fs.read_text(path) catch { _ => return false }
     let wanted = parse_oracle_industries(text) catch { _ => return false }
-    if st.industries.len() != wanted.len() {
-        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} count ${st.industries.len()} != ${wanted.len()}\n") catch { _ => () }
+    let active = 0u64
+    let ai = 0u64
+    while ai < st.industries.len() {
+        if !st.industries[ai].removed { active += 1u64 }
+        ai += 1u64
+    }
+    if active != wanted.len() {
+        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} count ${active} != ${wanted.len()}\n") catch { _ => () }
         return false
     }
     let j = 0u64
-    while j < wanted.len() {
-        let s = st.industries[j]
+    let si = 0u64
+    while si < st.industries.len() {
+        if st.industries[si].removed {
+            si += 1u64
+            continue
+        }
+        let s = st.industries[si]
         let w = wanted[j]
         if !compare_industry(s, w) {
             std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} ind ${j} id=${s.id}/${w.id} type=${s.itype}/${w.itype} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} lpy=${s.last_prod_year}/${w.last_prod_year} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()}\n") catch { _ => () }
             return false
         }
         j += 1u64
+        si += 1u64
     }
     return true
 }
@@ -526,6 +538,81 @@ priv fn verify_runtime_golden(root: str, name: str) -> bool needs { std.sys.Fs, 
     return true
 }
 
+priv fn closure_checkpoint(i: u64) -> bool {
+    return i == 1u64 || i == 3u64 || i == 12u64 || i == 24u64 || i == 36u64 ||
+        i == 48u64 || i == 84u64 || i == 120u64 || i == 180u64 || i == 185u64 ||
+        i == 186u64 || i == 187u64 || i == 192u64 || i == 240u64 || i == 300u64 ||
+        i == 360u64
+}
+
+priv fn verify_closure_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let name = "temperate"
+    let prefix = "${root}/oracle/golden/c6_ind_closure_temperate"
+    let before_text = std.sys.Fs.read_text("${prefix}_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+
+    if !compare_map_checksum(st, "${prefix}_initial.mapchecksum", "closure_initial") { return false }
+    if !compare_state_file(st, "${prefix}_initial.txt", "closure_initial") { return false }
+
+    let yesr = 1950i32
+    let mnth = 1u32
+    let i = 1u64
+    while i <= 360u64 {
+        let days = days_in_month(yesr, mnth)
+        if mnth == 12u32 {
+            yesr += 1i32
+            mnth = 1u32
+        } else {
+            mnth += 1u32
+        }
+        let month_index = (mnth - 1u32).to_u8()
+        st.set_economy_date(yesr, month_index, days)
+        engine.industry_monthly(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("C6 CLOSURE FAIL temperate month g${i} engine failure\n") catch { _ => () }
+                return false
+            }
+        }
+        if closure_checkpoint(i) {
+            let step = "g${i}"
+            if !compare_c4_rng(st, "${prefix}_${step}.c4settings", "closure_${step}") { return false }
+            if !compare_map_checksum(st, "${prefix}_${step}.mapchecksum", "closure_${step}") { return false }
+            if !compare_state_file(st, "${prefix}_${step}.txt", "closure_${step}") { return false }
+        }
+        i += 1u64
+    }
+    return true
+}
+
 priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
     let tiles: Vec<engine.Tile> = []
     let i = 0u64
@@ -611,5 +698,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         n += 1u64
     }
     std.sys.Stdio.write_out("C6 INDUSTRY RUNTIME OK saves=4 ticks=10000 months=84\n") catch { _ => return 2u8 }
+    if !verify_closure_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY CLOSURE OK saves=1 months=360 checkpoints=16\n") catch { _ => return 2u8 }
     return 0u8
 }

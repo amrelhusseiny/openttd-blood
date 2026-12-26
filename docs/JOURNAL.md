@@ -542,3 +542,18 @@
   parity. Evidence: `C6 INDUSTRY RUNTIME OK saves=4 ticks=10000 months=84`,
   `C6_INDUSTRY_RUNTIME_DETERMINISTIC`, `blood test -> passed=48 failed=0`;
   C4/C5/C6 prior checks and `PATCH_SYNCED` re-verified.
+
+- **C6 monthly closure deletion increment**: Ported base
+  `Industry::~Industry` map cleanup (`delete_industry`) into
+  `engine/industry_production.blood`: industry tiles convert through
+  `MakeWaterKeepingClass(..., OWNER_NONE)`, `PlantFields` field ownership is
+  cleared in the expanded 21-tile area, and runtime industries are marked
+  removed while preserving original IDs/order for active iteration. The
+  monthly callback now runs closure deletion instead of failing. Added
+  `oracle/scripts/make_c6_industry_closure_golden.sh` (temperate 360 months,
+  checkpoints around first closure at month 186) and extended `tools/c6-verify`
+  to replay it checking active IDs/fields, RNG and map checksums. Evidence:
+  `C6 INDUSTRY CLOSURE OK saves=1 months=360 checkpoints=16`;
+  `C6_CLOSURE_GOLDENS_DETERMINISTIC`; `C6 INDUSTRY RUNTIME OK saves=4
+  ticks=10000 months=84`; `blood test -> passed=48 failed=0`; prior
+  CMD/CONTENT/C4/C5/C6 checks and `PATCH_SYNCED` re-verified.

@@ -353,6 +353,10 @@ pub fn on_tick_industry(mut st: CommandState) fails { std.Malformed } {
     if st.game_mode == GameMode.Editor { return }
     let i = 0u64
     while i < st.industries.len() {
+        if st.industries[i].removed {
+            i += 1u64
+            continue
+        }
         produce_industry_goods(mut st, i)?
         let id = st.industries[i].id.to_u64()
         if ((st.tick + id) % DAY_TICKS.to_u64()) == 0u64 {
@@ -430,7 +434,7 @@ fn check_industry_close_down_protection(st: CommandState, itype: u8) -> bool {
     let count = 0u32
     let i = 0u64
     while i < st.industries.len() {
-        if st.industries[i].itype == itype { count += 1u32 }
+        if !st.industries[i].removed && st.industries[i].itype == itype { count += 1u32 }
         i += 1u64
     }
     return (behaviour & BEHAVIOUR_CAN_CLOSE_LAST_INSTANCE) == 0i64 && count <= 1u32
@@ -597,16 +601,84 @@ pub fn change_industry_production(mut st: CommandState, idx: u64, monthly: bool)
     }
 }
 
+/// port of: src/industry_cmd.cpp::Industry::~Industry (base tile/field cleanup subset)
+pub fn delete_industry(mut st: CommandState, idx: u64) fails { std.Malformed } {
+    let w = st.industries[idx].location_w
+    let h = st.industries[idx].location_h
+    let tile0 = st.industries[idx].location_tile
+    let id = st.industries[idx].id
+    let neutral = st.industries[idx].neutral_station
+    if w == 0u8 || h == 0u8 {
+        st.industries[idx].removed = true
+        return
+    }
+    if neutral != INVALID_INDUSTRY_REF {
+        // ClearDockingTilesCheckingNeighbours belongs to the station subsystem.
+        fail std.Malformed { at: neutral.to_u64() }
+    }
+
+    let x0 = tile_x(st.map, tile0)
+    let y0 = tile_y(st.map, tile0)
+    let yy = 0u32
+    while yy < h.to_u32() {
+        let xx = 0u32
+        while xx < w.to_u32() {
+            let cur = tile_xy(st.map, x0 + xx, y0 + yy)
+            if is_tile_type(st.map, cur, TILE_INDUSTRY) {
+                if get_industry_index(st.map, cur) == id {
+                    make_water_keeping_class(mut st, cur, OWNER_NONE)
+                }
+            } else if is_tile_type(st.map, cur, TILE_STATION) {
+                // DeleteOilRig belongs to the station subsystem.
+                fail std.Malformed { at: cur.to_u64() }
+            }
+            xx += 1u32
+        }
+        yy += 1u32
+    }
+
+    let itype = st.industries[idx].itype.to_u64()
+    if itype < st.industries_pack.industries.len() &&
+        (st.industries_pack.industries[itype].behaviour & BEHAVIOUR_PLANT_FIELDS) != 0i64 {
+        let sx = if x0 > 21u32 { x0 - 21u32 } else { 0u32 }
+        let sy = if y0 > 21u32 { y0 - 21u32 } else { 0u32 }
+        let ex_nat = x0 + 21u32
+        let ey_nat = y0 + 21u32
+        let ex = if ex_nat < map_size_x(st.map) { ex_nat } else { map_size_x(st.map) }
+        let ey = if ey_nat < map_size_y(st.map) { ey_nat } else { map_size_y(st.map) }
+        let cy = sy
+        while cy < ey {
+            let cx = sx
+            while cx < ex {
+                let cur = tile_xy(st.map, cx, cy)
+                if is_tile_type(st.map, cur, TILE_CLEAR) &&
+                    is_clear_ground(st.map, cur, CLEAR_FIELDS) &&
+                    get_industry_index_of_field(st.map, cur) == id {
+                    set_industry_index_of_field(mut st.map, cur, 0xFFFFu16)
+                }
+                cx += 1u32
+            }
+            cy += 1u32
+        }
+    }
+
+    st.industries[idx].removed = true
+}
+
 /// port of: src/industry_cmd.cpp::_economy_industries_monthly callback body (minus UI/news)
 pub fn industry_monthly(mut st: CommandState) fails { std.Malformed } {
     let i = 0u64
     while i < st.industries.len() {
+        if st.industries[i].removed {
+            i += 1u64
+            continue
+        }
         update_industry_statistics(mut st, i)
         if st.industries[i].prod_level == PRODLEVEL_CLOSURE {
-            // delete i in the C++ monthly loop is not ported yet (closure/deletion gap).
-            fail std.Malformed { at: i }
+            delete_industry(mut st, i)?
+        } else {
+            change_industry_production(mut st, i, true)?
         }
-        change_industry_production(mut st, i, true)?
         i += 1u64
     }
 }
