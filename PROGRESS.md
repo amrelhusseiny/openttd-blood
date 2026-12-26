@@ -11,10 +11,10 @@ by hand with real command output. Overall: **A1 in progress**.
 | A4 | Test corpus + goldens | PASS | 11 saves + maps/states + 30d/365d goldens in `oracle/saves/` and `oracle/golden/`; `oracle/saves/MANIFEST.md` |
 | B1 | GRF decoder | NOT STARTED | |
 | B2 | Savegame reader | PASS | `saveload/savegame.blood` OTTX/XZ + chunk walker + map chunks; `/tmp/verify_maps oracle/saves` -> 11/11 `MAP OK`, `maps verified: 11/11`; oracle `load-raw` map dumps 11/11 identical (0 differing fields). Non-map chunks skipped (documented in port-notes/saveload.md) |
-| B3 | Content extraction | NOT STARTED | `tools/content-extract` not started |
+| B3 | Content extraction | IN PROGRESS | `content/base/commands.txt` extracted by Blood tool from C++ tables; 146/146 IDs/procs/flags match oracle `oracle/golden/cmdtable.txt` (0 diffs); `engine/content.blood` loader test passes; engines/industries/houses/economy tables pending |
 | C1 | RNG sequence | PASS | `oracle/golden/rng_1m.txt` (sha256 `fcf09c0e…`, two oracle runs identical); `/tmp/rng_verify` -> `RNG OK: verified 1000000 values`; `blood test engine` passed=7 |
 | C2 | Date/calendar/economy timers | IN PROGRESS | `engine/calendar.blood` date fields match oracle 30d/1y goldens (test passes); timer callback dispatch not yet ported (see PORT_GAPS) |
-| C3 | Command system | NOT STARTED | |
+| C3 | Command system | IN PROGRESS | command registry table (146 IDs/flags/procs) verified vs oracle cmd-table; test/execute/cost/error parity for every command pending |
 | C4 | Terraform, clear, trees, water | NOT STARTED | |
 | C5 | Towns | NOT STARTED | |
 | C6 | Industries | NOT STARTED | |

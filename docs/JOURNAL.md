@@ -67,3 +67,13 @@
   (0 differing fields); oracle `load-raw` map dumps also match all 11 saved
   maps. Non-map state chunks (DATE/VEHS/CITY/INDY/STNN/PLYR/...) are walked
   and skipped, not yet decoded.
+- **B3/C3 (partial)**: `tools/content-extract` in Blood parses
+  `src/command_type.h` and every `src/*.h` `DEF_CMD_TRAIT` entry and generates
+  `content/base/commands.txt` (146 commands, FNV-1a64
+  `8071fb7af620e5da`). Oracle `cmd-table` dump in
+  `oracle/golden/cmdtable.txt` has 146 commands; Blood extraction matches all
+  146 IDs, proc names and numeric flags with 0 differences. `engine/content.blood`
+  loads the pack and asserts oracle-recorded IDs (MoneyCheat=87, PlantTree=33,
+  Pause=71, flags=1025); note proc-name ordering differs from enum-name only
+  in display (the pack stores both). Other B3 tables (engines, industries,
+  houses, full economy constants) remain to be extracted.

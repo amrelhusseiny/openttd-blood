@@ -797,10 +797,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..f0aefcb
+index 0000000..893f17a
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,413 @@
+@@ -0,0 +1,424 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1169,6 +1169,17 @@ index 0000000..f0aefcb
 +		} else if (op == "at") {
 +			uint64_t target = tok.size() > 1 ? ParseU64(tok[1]) : 0;
 +			while (Oracle::Frame() < target) this->RunTick();
++		} else if (op == "cmd-table") {
++			if (tok.size() > 1) {
++				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);
++				out << "OTTD-CMDTABLE 1\n";
++				out << "count " << static_cast<unsigned>(Commands::End) << "\n";
++				for (unsigned i = 0; i < static_cast<unsigned>(Commands::End); i++) {
++					Commands c = static_cast<Commands>(i);
++					auto flags = GetCommandFlags(c);
++					out << i << "\t" << GetCommandName(c) << "\t" << static_cast<unsigned>(flags.base()) << "\n";
++				}
++			}
 +		} else if (op == "rng-seq") {
 +			if (tok.size() > 3) Oracle::DumpRngSequence(tok[1], ParseU64(tok[2]), static_cast<uint32_t>(ParseU64(tok[3])));
 +		} else if (op == "dump-map") {
