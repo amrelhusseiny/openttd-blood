@@ -710,3 +710,10 @@
   checkpoints; extended tools/c6-verify replay. Evidence:
   `C6 INDUSTRY CUSTOMGEN OK states=2 industries=21 builder_ok`;
   `C6_CUSTOM_GOLDENS_DETERMINISTIC`; full C6 verifier suite passes.
+
+- **C6 farm destructor field-cleanup increment**: Added deterministic
+  flat.sav build-farm then editor ClearTile_Industry golden verifying
+  Industry::~Industry field ownership cleanup and tile removal with
+  before/built/cleared checkpoints and record costs. Extended tools/c6-verify
+  replay. Evidence: `C6 INDUSTRY FARMDEL OK record=2 states=3`;
+  `C6_FARMDEL_GOLDENS_DETERMINISTIC`; full C6 verifier suite passes.

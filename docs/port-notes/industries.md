@@ -462,6 +462,18 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY CUSTOMGEN OK states=2 industries=21 builder_ok`;
   `C6_CUSTOM_GOLDENS_DETERMINISTIC`.
 
+### C6 farm destructor / field-ownership cleanup increment
+- `oracle/scripts/make_c6_industry_farmdel_golden.sh` builds a flat farm,
+  switches to editor mode, then clears its tile through command 4
+  (`CmdLandscapeClear`/`ClearTile_Industry`), triggering `Industry::~Industry`
+  field cleanup over the expanded 21-tile area (clearing `PlantFields`
+  industry indices) and tile removal. A 2-command record and before/built/
+  cleared C4/map/INDSTATE checkpoints are deterministic.
+- `tools/c6-verify` replays build + editor clear, checking costs/errors,
+  RNG, map checksum and post-destructor industry list/state.
+- Evidence: `C6 INDUSTRY FARMDEL OK record=2 states=3`;
+  `C6_FARMDEL_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -474,10 +486,10 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   (construction + tree cutting + waiting cargo); the `_industry_sound_ctr` /
   lumber-mill sound sequence state and NewGRF `SpecialEffect` callbacks remain
   unported (sound is a headless gap).
-- `Industry::~Industry` still omits station-side destructor effects (neutral
+- `Industry::~Industry` verifies base tile removal and `PlantFields` field
+  ownership cleanup, but still omits station-side destructor effects (neutral
   station docking cleanup, oil-rig station deletion, station cargo/subsidy/news
-  bookkeeping and cargo-packet invalidation) and the `PlantFields` field
-  ownership cleanup path is not exercised by the corpus closure save.
+  bookkeeping and cargo-packet invalidation).
 - The daily-loop golden uses `IndustryDensity::FundedOnly` for the daily-only
   path; normal-density builder placement is verified separately in the
   builder golden. Builder news/`AdvertiseIndustryOpening`/window invalidations
