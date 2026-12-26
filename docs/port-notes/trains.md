@@ -120,6 +120,17 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   (`IsWholeTrainInsideDepot` early return), with unsupported moving/partial
   reversal paths failing explicitly.
 
+### Move rail vehicle (`CmdMoveRailVehicle` command 39)
+
+- `cmd_move_rail_vehicle_command` command 39 wrapper plus expanded
+  `CmdMoveRailVehicle` whole-chain subset: source/destination train/owner/
+  crashed checks, same-head no-op, both-chain depot-stopped checks, moving
+  either a whole source chain or a non-head tail chain (`move_chain=true`),
+  `RemoveFromConsist`/`InsertInConsist`, subtype/head normalization of both
+  remaining source and destination chains. Implicit destination search,
+  single-vehicle moves (`move_chain=false`), multihead/articulated moves and
+  chain length/limit validation remain gated gaps.
+
 ## Verification
 
 `oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
@@ -179,14 +190,21 @@ consist: toggles `Flipped` on the engine and wagons (detail `rail_flags` 16),
 toggles the engine back, verifies whole-train depot reversal is a no-op, and
 checks invalid/effect IDs (`CMD_ERROR`).
 
+`oracle/scripts/make_c7_move_golden.sh` generates a deterministic 12-command
+flat.sav move-chain golden: two engines, a two-wagon chain and a separate
+wagon; attach chain after engine4; attach separate wagon after engine5; move
+tail subchain 6->7 from engine4 after engine5 producing
+engine5->wagon6->wagon7->wagon8; same-chain no-op; invalid dest/src errors.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/35/41/114/115. For `c7_train_build`,
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/39/41/114/115. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
-for `c7_wagon_consist`, `c7_consist_sell` and `c7_reverse` it compares the
-full `OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale).
+for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse` and `c7_move` it
+compares the full `OTTD-VEHICLES 1` detail list (plus mid-run consist
+snapshots for sale).
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -203,6 +221,7 @@ C7 WAGON BUILD OK record=11 map=ok money_ok
 C7 WAGON CONSIST OK record=7 map=ok money_ok
 C7 CONSIST SELL OK record=10 map=ok money_ok
 C7 REVERSE OK record=12 map=ok money_ok
+C7 MOVE OK record=12 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -222,11 +241,12 @@ C7 REVERSE OK record=12 map=ok money_ok
   `UpdatePosition` tile hash, `TestVehicleBuildProbability` NewGRF callback
   paths and `OrderBackup`/group statistics hooks are not ported (unsupported
   paths fail explicitly or are documented gaps).
-- `CmdMoveRailVehicle` is ported only for moving whole non-multihead chains
-  between two chains (used by free-wagon linking and `NormalizeTrainVehInDepot`);
-  implicit destination search (`FindGoodVehiclePos`), splitting/moving single
-  non-head wagons, moving into/out of a train for drag UI, max train length
-  validation and command dispatch are not yet ported.
+- `CmdMoveRailVehicle` is ported for moving whole non-multihead chains
+  (`move_chain=true`, whole chain or tail subchain) between two chains,
+  including command 39 dispatch; implicit destination search
+  (`FindGoodVehiclePos`), single-vehicle moves (`move_chain=false`),
+  multihead/articulated moves, max train length validation and drag UI remain
+  not yet ported.
 - `CmdReverseTrainDirection` whole-train reversal outside an all-in-depot
   train (moving reversal/backing up, `Reversing` flag, crossing updates,
   reservations, pathfinding) and multiheaded/articulated single-unit reversal

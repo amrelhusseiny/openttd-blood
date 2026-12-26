@@ -917,6 +917,7 @@ pub enum CommandArgs {
     BuildVehicle { engine_id: u16, use_free: bool, cargo: u8, client_id: u8 },
     SellVehicle { v_id: u32, sell_chain: bool, backup_order: bool, client_id: u8 },
     ReverseTrainDirection { veh_id: u32, reverse_single: bool },
+    MoveRailVehicle { src_veh: u32, dest_veh: u32, move_chain: bool },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1132,6 +1133,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 41u64 { // Commands::ReverseTrainDirection
         if args is CommandArgs.ReverseTrainDirection { veh_id, reverse_single } {
             return cmd_reverse_train_direction(mut st, flags, veh_id, reverse_single)?
+        }
+    } else if cmd == 39u64 { // Commands::MoveRailVehicle
+        if args is CommandArgs.MoveRailVehicle { src_veh, dest_veh, move_chain } {
+            return cmd_move_rail_vehicle_command(mut st, flags, src_veh, dest_veh, move_chain)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

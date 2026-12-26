@@ -351,6 +351,15 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 REVERSE OK record=12 map=ok money_ok`;
   `C7_REVERSE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 move rail vehicle command increment
+- Extended `CmdMoveRailVehicle` whole-chain subset to move non-head tail
+  chains and normalize both source and destination heads, added command 39
+  dispatch, oracle `move-rail-vehicle-post` (synced), deterministic
+  12-command flat golden covering chain attach/tail-split/no-op/errors, and
+  c7-verify detail comparison.
+- Evidence: `C7 MOVE OK record=12 map=ok money_ok`;
+  `C7_MOVE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and

@@ -927,10 +927,10 @@ index 0000000..0d98fb5
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..aa109d3
+index 0000000..0abf2de
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,535 @@
+@@ -0,0 +1,544 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1445,6 +1445,15 @@ index 0000000..aa109d3
 +		bool use_free = ArgInt(args, 4) != 0;
 +		CargoType cargo = static_cast<CargoType>(ArgU32(args, 5));
 +		(void)Command<Commands::BuildVehicle>::Post(STR_ERROR_CAN_T_BUY_TRAIN, tile, eid, use_free, cargo, ClientID::Invalid);
++		return true;
++	}
++	if (name == "move-rail-vehicle-post") {
++		VehicleID src_veh = VehicleID(ArgU32(args, 2));
++		VehicleID dest_veh = VehicleID(ArgU32(args, 3));
++		bool move_chain = ArgInt(args, 4) != 0;
++		Vehicle *v = Vehicle::GetIfValid(src_veh);
++		TileIndex location = (v != nullptr && v->type == VehicleType::Train) ? v->tile : TileIndex(0);
++		(void)Command<Commands::MoveRailVehicle>::Post(STR_ERROR_CAN_T_MOVE_VEHICLE, location, src_veh, dest_veh, move_chain);
 +		return true;
 +	}
 +	if (name == "reverse-train-post") {

@@ -478,17 +478,32 @@ fn cmd_move_rail_vehicle(
     let dst_head = vehicle_first(st, dst)
     if dst_head.tile != src_head.tile { return cmd_error() }
     if src_head.index == dst_head.index { return CommandCost.new() }
-    if src.index != src_head.index { fail std.Malformed { at: src_id.to_u64() } }
     if !vehicle_is_stopped_in_depot(st, src_head) || !vehicle_is_stopped_in_depot(st, dst_head) {
         return CommandCost.error(STR_ERROR_TRAINS_CAN_ONLY_BE_ALTERED_INSIDE_A_DEPOT)
     }
     if flags.test(DoCommandFlag.Execute) {
+        let remaining_src_head = if src.index == src_head.index { INVALID_VEHICLE_ID } else { src_head.index }
         remove_from_consist(mut st, src_id, true)
         insert_in_consist(mut st, dst_id, src_id)
+        if remaining_src_head != INVALID_VEHICLE_ID {
+            normalise_train_subtypes(mut st, remaining_src_head)
+            normalise_train_head(mut st, remaining_src_head)
+        }
         normalise_train_subtypes(mut st, dst_head.index)
         normalise_train_head(mut st, dst_head.index)
     }
     return CommandCost.new()
+}
+
+/// port of: src/train_cmd.cpp::CmdMoveRailVehicle (command wrapper)
+pub fn cmd_move_rail_vehicle_command(
+    mut st: CommandState, flags: DoCommandFlags, src_veh: u32, dest_veh: u32, move_chain: bool,
+) -> CommandCost fails { std.Malformed } {
+    let sopt = vehicle_by_id(st, src_veh)
+    if sopt is .None { return cmd_error() }
+    let src = if sopt is .Some(x) { x } else { return cmd_error() }
+    if src.vtype != VEHICLE_TYPE_TRAIN { return cmd_error() }
+    return cmd_move_rail_vehicle(mut st, flags, src_veh, dest_veh, move_chain)?
 }
 
 /// port of: src/train_cmd.cpp::NormalizeTrainVehInDepot
