@@ -965,3 +965,12 @@
   release. Evidence: `C7 TRAIN MOVE CROSSING OK record=5 ticks=1000
   map=ok money_ok`; `DETERMINISTIC_CROSSING`; `blood test` ->
   `passed=60 failed=0`.
+
+- **C7 signal-chain movement golden**: Added deterministic 10-command
+  600-tick `c7_train_move_signals` golden over a block/entry/exit/combo
+  presignal chain with train departure, passage, line-end reversal and return,
+  sampling state every 10 ticks. No engine changes were needed; the existing
+  conventional-signal exploration/state update and `TrainController` paths
+  match the oracle map checksums, train detail/motion, RNG and money at all
+  61 checkpoints. Evidence: `C7 TRAIN MOVE SIGNALS OK record=9 ticks=600
+  map=ok money_ok`; `blood test` -> `passed=60 failed=0`.

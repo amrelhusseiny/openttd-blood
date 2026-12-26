@@ -506,7 +506,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_cache" {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_before.cache", "${tag} before", false) { return false }
     }
-    if prefix == "c7_train_move" || prefix == "c7_train_move_wagon" || prefix == "c7_train_move_reverse" || prefix == "c7_train_move_reverse_wagon" || prefix == "c7_train_move_signal" || prefix == "c7_train_move_signal_red" || prefix == "c7_train_move_curve" || prefix == "c7_train_move_bridge" || prefix == "c7_train_move_tunnel" || prefix == "c7_train_move_crossing" {
+    if prefix == "c7_train_move" || prefix == "c7_train_move_wagon" || prefix == "c7_train_move_reverse" || prefix == "c7_train_move_reverse_wagon" || prefix == "c7_train_move_signal" || prefix == "c7_train_move_signal_red" || prefix == "c7_train_move_curve" || prefix == "c7_train_move_bridge" || prefix == "c7_train_move_tunnel" || prefix == "c7_train_move_crossing" || prefix == "c7_train_move_signals" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_before.vehicles", "${tag} before", true) { return false }
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_before.cache", "${tag} before", true) { return false }
         if !compare_train_motion(st, "${root}/oracle/golden/${prefix}_before.motion", "${tag} before") { return false }
@@ -916,6 +916,20 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=1200 map=ok money_ok\n") catch { _ => return false }
         return true
     }
+    if prefix == "c7_train_move_signals" {
+        if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
+        let sig_tick = 10u64
+        while sig_tick <= 600u64 {
+            engine.vehicle_ticks(mut st, 10u64) catch {
+                std.Malformed { at } => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks signals ${sig_tick} at=${at}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${sig_tick}"
+            if !compare_move_checkpoint(root, st, tag, prefix, suffix) { return false }
+            sig_tick += 10u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
     if prefix == "c7_train_move_reverse_wagon" {
         if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
         engine.vehicle_ticks(mut st, 100u64) catch {
@@ -1012,5 +1026,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_train_move_bridge", "C7 TRAIN MOVE BRIDGE", 11u64) { return 1u8 }
     if !verify_case(root, "c7_train_move_tunnel", "C7 TRAIN MOVE TUNNEL", 9u64) { return 1u8 }
     if !verify_case(root, "c7_train_move_crossing", "C7 TRAIN MOVE CROSSING", 5u64) { return 1u8 }
+    if !verify_case(root, "c7_train_move_signals", "C7 TRAIN MOVE SIGNALS", 9u64) { return 1u8 }
     return 0u8
 }

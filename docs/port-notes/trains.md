@@ -438,10 +438,12 @@ C7 TRAIN MOVE CROSSING OK record=5 ticks=1000 map=ok money_ok
   block-signal segment updates and red-signal stopping with a second train
   (via frame-timed command replay), rail bridge and inclined-tunnel traversal,
   and level-crossing entry/pass/barrier-release on a single-tile crossing
-  with reservation/barred update hooks. Still missing: `TrainController`
-  invalid-rail handling, red-signal reverse-at-signal/wait-oneway/twoway
-  force-proceed branches, signal exit/combo/PBS semantics beyond the
-  convention block subset, junctions/YAPF path selection (`ChooseTrainTrack`
+  with reservation/barred update hooks, plus a 600-tick block/entry/exit/combo
+  presignal-chain pass/reverse golden sampled every 10 ticks. Still missing:
+  `TrainController` invalid-rail handling, red-signal
+  reverse-at-signal/wait-oneway/twoway force-proceed branches,
+  exit/combo/PBS train-state semantics beyond the conventional presignal
+  subset, junctions/YAPF path selection (`ChooseTrainTrack`
   multi-track/force-reservation and `ExtendTrainReservation`), multi-track
   adjacent level-crossing update goldens and crossing sound/UI hooks,
   station/waypoint entry and orders/loading, collision/crash effects, train
