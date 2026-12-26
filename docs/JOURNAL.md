@@ -305,3 +305,17 @@
   Evidence: `/tmp/c4_verify` ->
   `C5 HOUSE OK record=4 map_tiles=16384 towns=8 rng=109102511,3162215359 money=98033`,
   `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3 editor_river=1 house_clear=4`.
+
+- **C5 town growth state/deity commands increment**: Ported
+  `src/town.h::TownTicksToGameTicks` and `src/town_cmd.cpp`
+  `UpdateTownGrowCounter`, `GetNormalGrowthRate`, `UpdateTownGrowthRate`,
+  `UpdateTownGrowth`, `FindFirstCargoWithTownAcceptanceEffect`,
+  `CmdTownCargoGoal`, `CmdTownGrowthRate`; integrated `CargoesPack` and town
+  growth setting fields into engine state, with active climate cargo
+  resolution from `cargoes.txt` (temperate correctly lacks Food/Water effects).
+  Added oracle `town-cargo-goal-post`/`town-growth-rate-post` injections and
+  `make_c5_towncmd_golden.sh` with 9 recorded commands. Extended
+  `tools/c4-verify::verify_town_cmds` to compare costs/errors, RNG, map and
+  town flags/growth_rate/grow_counter/goal/population/houses. Evidence:
+  `C5 TOWNCMD OK record=9 map_tiles=16384 towns=8 rng=532884953,1895541926`,
+  `C4 OK record=38 ... house_clear=4 town_cmds=9`; oracle patch resynced.

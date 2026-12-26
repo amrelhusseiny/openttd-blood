@@ -692,10 +692,10 @@ index 0000000..cee7f72
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..615d4eb
+index 0000000..84f5449
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,295 @@
+@@ -0,0 +1,317 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -712,6 +712,7 @@ index 0000000..615d4eb
 +#include "terraform_cmd.h"
 +#include "vehicle_cmd.h"
 +#include "water_cmd.h"
++#include "town_cmd.h"
 +#include "misc_cmd.h"
 +#include "landscape_cmd.h"
 +#include "newgrf_station.h"
@@ -859,6 +860,27 @@ index 0000000..615d4eb
 +		TileIndex tile = TileIndex(ArgU32(args, 2));
 +		uint32_t err = ArgU32(args, 3, 0);
 +		return Command<Commands::BuildLock>::Post(StringID(err), tile);
++	}
++	if (name == "town-cargo-goal-post") {
++		TownID tid = TownID(static_cast<uint16_t>(ArgU32(args, 2)));
++		TownAcceptanceEffect tae = static_cast<TownAcceptanceEffect>(ArgU32(args, 3));
++		uint32_t goal = ArgU32(args, 4);
++		uint32_t err = ArgU32(args, 5, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::TownCargoGoal>::Post(StringID(err), tid, tae, goal);
++		_current_company = saved;
++		return ok;
++	}
++	if (name == "town-growth-rate-post") {
++		TownID tid = TownID(static_cast<uint16_t>(ArgU32(args, 2)));
++		uint16_t rate = static_cast<uint16_t>(ArgU32(args, 3));
++		uint32_t err = ArgU32(args, 4, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::TownGrowthRate>::Post(StringID(err), tid, rate);
++		_current_company = saved;
++		return ok;
 +	}
 +	if (name == "plant-tree") {
 +		TileIndex tile = TileIndex(ArgU32(args, 2));

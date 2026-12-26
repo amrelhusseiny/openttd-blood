@@ -213,7 +213,8 @@ company <id> money <int> terraform_limit <uint32> clear_limit <uint32> tree_limi
 `dump-c4-settings PATH` writes this format. Script command additions for C4
 (command-recorded via `Post`): `terraform-post TILE SLOPE UP`,
 `level-post END START DIAGONAL MODE`, `clear-area-post END START DIAGONAL`,
-`build-canal-post TILE START WATERCLASS DIAGONAL`, `build-lock-post TILE`.
+`build-canal-post TILE START WATERCLASS DIAGONAL`, `build-lock-post TILE`,
+`town-cargo-goal-post TOWN TAE GOAL [ERR]`, `town-growth-rate-post TOWN RATE [ERR]`.
 C4 tile-loop goldens additionally use `tile-loop TILE` with the committed
 `c4_loops_<climate>.tiles` lists and compare the resulting map and
 `OTTD-C4SETTINGS 1` snapshot. C4 periodic tree goldens use `tree-ticks N`

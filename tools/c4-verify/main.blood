@@ -264,6 +264,8 @@ priv fn build_state(root: str, cfg: C4Settings, save_name: str) -> engine.Comman
     let stowns = saveload.read_save_towns(save_bytes)?
     let houses_text = std.sys.Fs.read_text("${root}/content/base/houses.txt")?
     let houses = engine.parse_houses_text(houses_text)?
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt")?
+    let cargoes = engine.parse_cargoes_text(cargoes_text)?
     let towns: Vec<engine.Town> = []
     while stowns.len() > 0u64 {
         let sw = stowns.remove(0u64) catch { _ => fail std.Malformed { at: 0u64 } }
@@ -303,6 +305,7 @@ priv fn build_state(root: str, cfg: C4Settings, save_name: str) -> engine.Comman
     engine.rebuild_town_caches(mut towns, gm2, houses)
     st.set_houses(move houses)
     st.set_towns(move towns)
+    st.set_cargoes(move cargoes)
     return st
 }
 
@@ -640,6 +643,166 @@ priv fn verify_house_clear(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio 
     return true
 }
 
+
+struct TownCmdCheck {
+    id: u64,
+    xy: u64,
+    flags: u64,
+    growth_rate: u64,
+    grow_counter: u64,
+    goal: Vec<u64>,
+    population: u64,
+    houses: u64,
+}
+
+priv fn parse_towncmd_townstate(text: str) -> Vec<TownCmdCheck> {
+    let out: Vec<TownCmdCheck> = []
+    let lines = text.lines()
+    let li = 0u64
+    while li < lines.len() {
+        let line = lines[li]
+        li += 1u64
+        if !line.starts_with("town ") { continue }
+        let p = line.split(" ")
+        let c = TownCmdCheck {
+            id: parse_u64_or0(p[1]), xy: 0u64, flags: 0u64, growth_rate: 0u64,
+            grow_counter: 0u64, goal: Vec.new<u64>(), population: 0u64, houses: 0u64,
+        }
+        let i = 2u64
+        while i + 1u64 < p.len() {
+            let key = p[i].clone()
+            i += 1u64
+            if key == "ratings" || key == "unwanted" || key == "goal" {
+                let n = parse_u64_or0(p[i])
+                i += 1u64
+                if key == "goal" {
+                    let k = 0u64
+                    while k < n && i < p.len() {
+                        c.goal.push(parse_u64_or0(p[i]))
+                        i += 1u64
+                        k += 1u64
+                    }
+                } else {
+                    i += n
+                    if i > p.len() { i = p.len() }
+                }
+            } else if key == "namehex" {
+                i += 1u64
+            } else {
+                let v = parse_u64_or0(p[i])
+                i += 1u64
+                if key == "xy" { c.xy = v }
+                else if key == "flags" { c.flags = v }
+                else if key == "growth_rate" { c.growth_rate = v }
+                else if key == "grow_counter" { c.grow_counter = v }
+                else if key == "population" { c.population = v }
+                else if key == "houses" { c.houses = v }
+            }
+        }
+        out.push(c)
+    }
+    return out
+}
+
+priv fn verify_town_cmds(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towncmd_before.c4settings") catch { _ => return false }
+    let after_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towncmd_after.c4settings") catch { _ => return false }
+    let before = parse_settings(before_text) catch { _ => return false }
+    let after = parse_settings(after_text) catch { _ => return false }
+    let st = build_state(root, before, "flat") catch { _ => return false }
+    let before_map = map_dump(st)
+    let want_before_map = std.sys.Fs.read("${root}/oracle/golden/c5_towncmd_before.map") catch { _ => return false }
+    if before_map != want_before_map {
+        std.sys.Stdio.write_out("C5 TOWNCMD FAIL initial map mismatch\n") catch { _ => () }
+        return false
+    }
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towncmd.record") catch { _ => return false }
+    let rec = parse_record(record_text) catch { _ => return false }
+    let records = rec.0
+    if rec.1 != 1i64 { return false }
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        let cmd = r.cmd_id
+        if cmd != 76u64 && cmd != 77u64 { return false }
+        let info = if pack.by_id(cmd) is .Some(x) { x } else { return false }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        let bytes = decode_hex(r.args_hex)
+        let cargs = engine.CommandArgs.None
+        if cmd == 76u64 {
+            if bytes.len() != 7u64 { return false }
+            let tid = (bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16))
+            let tae = bytes[2u64]
+            let goal = read_le_u32(bytes, 3u64)
+            cargs = engine.CommandArgs.TownCargoGoal { town_id: tid, tae: tae, goal: goal }
+        } else {
+            if bytes.len() != 4u64 { return false }
+            let tid = (bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16))
+            let gr = (bytes[2u64].to_u16() | (bytes[3u64].to_u16() << 8u16))
+            cargs = engine.CommandArgs.TownGrowthRate { town_id: tid, growth_rate: gr }
+        }
+        st.set_current_company(engine.OWNER_DEITY)
+        let outcome = engine.post_command(mut st, pack, cmd, 0u32, flags, 0u32, cargs) catch { _ => return false }
+        st.set_current_company(0u8)
+        if outcome.rejected_before() { return false }
+        if r.company != outcome.record_company() { return false }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C5 TOWNCMD FAIL step ${ri} cmd ${cmd}: test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return false
+        }
+        ri += 1u64
+    }
+    if st.tick() != after.tick || st.random_state0() != after.rng0 || st.random_state1() != after.rng1 {
+        std.sys.Stdio.write_out("C5 TOWNCMD FAIL tick/rng mismatch rng=${st.random_state0()},${st.random_state1()} want=${after.rng0},${after.rng1}\n") catch { _ => () }
+        return false
+    }
+    let cj = 0u64
+    while cj < after.companies.len() {
+        let c = after.companies[cj]
+        if st.company_money(c.id) != c.money || st.company_clear_limit(c.id) != c.clear_limit ||
+            st.company_terraform_limit(c.id) != c.terraform_limit || st.company_tree_limit(c.id) != c.tree_limit {
+            return false
+        }
+        cj += 1u64
+    }
+    let map = map_dump(st)
+    let want_map = std.sys.Fs.read("${root}/oracle/golden/c5_towncmd_after.map") catch { _ => return false }
+    if map != want_map { return false }
+    let town_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towncmd_after.townstate") catch { _ => return false }
+    let expects = parse_towncmd_townstate(town_text)
+    if expects.len() != st.town_count() { return false }
+    let j = 0u64
+    while j < expects.len() {
+        let e = expects[j]
+        let bad_goal = e.goal.len() != 6u64
+        if !bad_goal {
+            let g = 0u64
+            while g < 6u64 {
+                if st.town_goal(j, g.to_u8()).to_u64() != e.goal[g] { bad_goal = true }
+                g += 1u64
+            }
+        }
+        if st.town_id(j).to_u64() != e.id || st.town_xy(j).to_u64() != e.xy ||
+            st.town_flags(j).to_u64() != e.flags ||
+            st.town_growth_rate(j).to_u64() != e.growth_rate ||
+            st.town_grow_counter(j).to_u64() != e.grow_counter ||
+            st.town_population(j).to_u64() != e.population ||
+            st.town_num_houses(j).to_u64() != e.houses || bad_goal {
+            std.sys.Stdio.write_out("C5 TOWNCMD FAIL town ${j}: flags=${st.town_flags(j)}/${e.flags} rate=${st.town_growth_rate(j)}/${e.growth_rate} counter=${st.town_grow_counter(j)}/${e.grow_counter}\n") catch { _ => () }
+            return false
+        }
+        j += 1u64
+    }
+    std.sys.Stdio.write_out("C5 TOWNCMD OK record=${records.len()} map_tiles=${st.tile_count()} towns=${st.town_count()} rng=${after.rng0},${after.rng1}\n") catch { _ => () }
+    return true
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -811,8 +974,9 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_tree_ticks(root, "tropic") { return 1u8 }
     if !verify_editor_river_tropic(root) { return 1u8 }
     if !verify_house_clear(root) { return 1u8 }
+    if !verify_town_cmds(root) { return 1u8 }
 
-    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1 house_clear=4\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1 house_clear=4 town_cmds=9\n") catch { _ => return 2u8 }
     return 0u8
 }
 

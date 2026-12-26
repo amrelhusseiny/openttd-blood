@@ -75,6 +75,31 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - Evidence: `C5 HOUSE OK record=4 map_tiles=16384 towns=8 rng=109102511,3162215359 money=98033`;
   `C4 OK ... house_clear=4`.
 
+## C5 town growth state and deity commands increment
+
+- `engine/town.blood` ports `src/town.h::TownTicksToGameTicks`,
+  `src/town_cmd.cpp::UpdateTownGrowCounter`, `GetNormalGrowthRate`,
+  `UpdateTownGrowthRate`, `UpdateTownGrowth`, `FindFirstCargoWithTownAcceptanceEffect`,
+  `CmdTownCargoGoal` and `CmdTownGrowthRate`; `engine/command.blood` dispatches
+  command 76/77 and carries `CargoesPack`; `engine/content_tables.blood`
+  provides `CargoesPack.empty`; `TerrainSettings` holds
+  `town_growth_rate`/`town_council_tolerance`/town road flags with corpus
+  config defaults.
+- `FindFirstCargoWithTownAcceptanceEffect` resolves active cargoes from the
+  selected landscape's climate row in `content/base/cargoes.txt`, matching
+  temperate lacking Food/Water effects.
+- Oracle injection adds `town-cargo-goal-post` and
+  `town-growth-rate-post` (temporarily switching to `OWNER_DEITY` like the
+  command API). `oracle/scripts/make_c5_towncmd_golden.sh` records 9 commands
+  covering valid goals, goal clearing, invalid effect/town errors, Food
+  absence in temperate, custom growth rates, `TOWN_GROWTH_RATE_NONE`, custom
+  reset, RNG-consuming normal growth update and invalid town error.
+- `tools/c4-verify` (`verify_town_cmds`) replays the record and checks all
+  costs/errors, RNG, company money/limits, full map, and every town's
+  flags/growth_rate/grow_counter/goal array/population/houses.
+- Evidence: `C5 TOWNCMD OK record=9 map_tiles=16384 towns=8 rng=532884953,1895541926`;
+  `C4 OK ... town_cmds=9`.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
@@ -82,12 +107,16 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   `text` is stored as raw decoded bytes but not covered by the oracle snapshot.
 - `InitializeBuildingCounts`/`IncreaseBuildingCount`, town radius/kd-tree
   caches, `Town::UpdateVirtCoord` and station proximity lists are not modeled.
-- Town commands/actions, town growth (`TownTickHandler`), house construction
-  and town-driven house replacement, building counts, `Town::UpdateRadius`,
+- Town growth simulation itself (`TownTickHandler`/`GrowTown` and road/house
+  expansion), active-station counting (`CountActiveStations`/`ForAllStationsNearTown`),
+  received cargo history (`received[].old_act` currently treated as zero),
+  town actions/other commands (`CmdTownRating`, `CmdTownSetText`,
+  `CmdExpandTown`, `CmdDeleteTown`, `CmdDoTownAction`), house construction and
+  town-driven house replacement, building counts, `Town::UpdateRadius`,
   station proximity updates, NewGRF house translation (`HIDS`)/callbacks,
   magic-bulldozer/cheat and permissive council checks, nested-command town
   rating test-mode semantics, and town timer callbacks remain for later C5
-  increments.
+  increments. Settings beyond the corpus defaults are not parsed from saves.
 - Only current-format 16.0 saves are decoded; pre-16.0 compatibility tables
   are not ported. The oracle `OTTD-TOWNSTATE 1` format is documented in
   `oracle/FORMAT.md`.

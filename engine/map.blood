@@ -119,6 +119,10 @@ pub struct TerrainSettings {
     landscape: u8,
     snow_line_height: u8,
     dist_local_authority: u8,
+    town_growth_rate: u8,
+    town_council_tolerance: u8,
+    allow_town_roads: bool,
+    allow_town_level_crossings: bool,
 }
 
 pub fn TerrainSettings.defaults() -> TerrainSettings {
@@ -133,6 +137,10 @@ pub fn TerrainSettings.defaults() -> TerrainSettings {
         landscape: 0u8,
         snow_line_height: 15u8,
         dist_local_authority: 20u8,
+        town_growth_rate: 2u8,
+        town_council_tolerance: 0u8,
+        allow_town_roads: true,
+        allow_town_level_crossings: true,
     }
 }
 
@@ -171,6 +179,10 @@ pub fn TerrainSettings.set_autoslope(mut s: TerrainSettings, v: bool) { s.autosl
 pub fn TerrainSettings.set_landscape(mut s: TerrainSettings, v: u8) { s.landscape = v }
 pub fn TerrainSettings.set_snow_line_height(mut s: TerrainSettings, v: u8) { s.snow_line_height = v }
 pub fn TerrainSettings.set_dist_local_authority(mut s: TerrainSettings, v: u8) { s.dist_local_authority = v }
+pub fn TerrainSettings.set_town_growth_rate(mut s: TerrainSettings, v: u8) { s.town_growth_rate = v }
+pub fn TerrainSettings.set_town_council_tolerance(mut s: TerrainSettings, v: u8) { s.town_council_tolerance = v }
+pub fn TerrainSettings.set_allow_town_roads(mut s: TerrainSettings, v: bool) { s.allow_town_roads = v }
+pub fn TerrainSettings.set_allow_town_level_crossings(mut s: TerrainSettings, v: bool) { s.allow_town_level_crossings = v }
 
 pub fn Tile.new(
     tile_type: u8, height: u8, m1: u8, m2: u16, m3: u8,

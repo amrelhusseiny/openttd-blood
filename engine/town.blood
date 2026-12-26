@@ -238,3 +238,184 @@ pub fn clear_tile_town(mut st: CommandState, flags: DoCommandFlags, tile: u32) -
     }
     return cost
 }
+
+// ---- town growth state and deity town commands (C5) --------
+
+pub const TOWN_FLAG_IS_GROWING: u8 = 1u8 << 0u8
+pub const TOWN_FLAG_CUSTOM_GROWTH: u8 = 1u8 << 3u8
+pub const TOWN_GROWTH_WINTER: u32 = 0xFFFFFFFEu32
+pub const TOWN_GROWTH_DESERT: u32 = 0xFFFFFFFFu32
+pub const TOWN_GROWTH_RATE_NONE: u16 = 0xFFFFu16
+pub const MAX_TOWN_GROWTH_TICKS: u16 = 930u16
+pub const TOWN_GROWTH_TICKS: u16 = 70u16
+
+fn round_div_su(a: i64, b: i64) -> i64 {
+    if a > 0i64 { return (a + b / 2i64) / b }
+    return (a - (b - 1i64) / 2i64) / b
+}
+
+/// port of: src/town.h::TownTicksToGameTicks
+fn town_ticks_to_game_ticks(ticks: u16) -> u16 {
+    let t = if ticks < MAX_TOWN_GROWTH_TICKS { ticks } else { MAX_TOWN_GROWTH_TICKS }
+    return ((t.to_u32() + 1u32) * TOWN_GROWTH_TICKS.to_u32() - 1u32).to_u16()
+}
+
+/// port of: src/town_cmd.cpp::CountActiveStations (stations subsystem not yet ported -> 0)
+fn count_active_stations(st: CommandState, tid: u16) -> i32 {
+    let _ = st
+    let _ = tid
+    return 0i32
+}
+
+/// port of: src/town_cmd.cpp::UpdateTownGrowCounter
+fn update_town_grow_counter(mut st: CommandState, tid: u16, prev_growth_rate: u16) {
+    let idx = tid.to_u64()
+    let new_rate = st.towns[idx].growth_rate
+    if new_rate == TOWN_GROWTH_RATE_NONE { return }
+    if prev_growth_rate == TOWN_GROWTH_RATE_NONE {
+        if st.towns[idx].grow_counter > new_rate { st.towns[idx].grow_counter = new_rate }
+        return
+    }
+    let a = st.towns[idx].grow_counter.to_i64() * (new_rate.to_i64() + 1i64)
+    let b = prev_growth_rate.to_i64() + 1i64
+    let res = round_div_su(a, b)
+    st.towns[idx].grow_counter = (res & 0xFFFFi64).to_u16()
+}
+
+/// port of: src/town_cmd.cpp::GetNormalGrowthRate
+fn get_normal_growth_rate(st: CommandState, tid: u16) -> u16 {
+    let idx = tid.to_u64()
+    let funded = st.towns[idx].fund_buildings_months != 0u8
+    let m: u16 = if funded { 120u16 } else { 320u16 }
+    let rate = st.terrain.town_growth_rate
+    let gm: u8 = if rate != 0u8 { rate - 1u8 } else { 1u8 }
+    if gm >= 16u8 { m = 0u16 } else { m = m >> gm.to_u16() }
+    if st.towns[idx].larger_town { m = m / 2u16 }
+    let denom = st.towns[idx].num_houses / 50u32 + 1u32
+    return town_ticks_to_game_ticks(m / denom.to_u16())
+}
+
+/// port of: src/town_cmd.cpp::UpdateTownGrowthRate
+fn update_town_growth_rate(mut st: CommandState, tid: u16) {
+    let idx = tid.to_u64()
+    if (st.towns[idx].flags & TOWN_FLAG_CUSTOM_GROWTH) != 0u8 { return }
+    let old_rate = st.towns[idx].growth_rate
+    st.towns[idx].growth_rate = get_normal_growth_rate(st, tid)
+    update_town_grow_counter(mut st, tid, old_rate)
+}
+
+/// port of: src/town_cmd.cpp::UpdateTownGrowth (stations/received old_act treated as zero until C11)
+fn update_town_growth(mut st: CommandState, tid: u16) {
+    let idx = tid.to_u64()
+    update_town_growth_rate(mut st, tid)
+    st.towns[idx].flags = st.towns[idx].flags & (~TOWN_FLAG_IS_GROWING)
+    if st.terrain.town_growth_rate == 0u8 && st.towns[idx].fund_buildings_months == 0u8 { return }
+    if st.towns[idx].fund_buildings_months == 0u8 {
+        let i = 0u64
+        while i < st.towns[idx].goal.len() {
+            let g = st.towns[idx].goal[i]
+            if g == TOWN_GROWTH_WINTER {
+                if tile_height(st.map, st.towns[idx].xy).to_i32() >= st.terrain.snow_line_height.to_i32() &&
+                    st.towns[idx].population > 90u32 {
+                    return
+                }
+            } else if g == TOWN_GROWTH_DESERT {
+                if get_tropic_zone(st.map, st.towns[idx].xy) == TROPIC_ZONE_DESERT &&
+                    st.towns[idx].population > 60u32 {
+                    return
+                }
+            } else if g > 0u32 {
+                return
+            }
+            i += 1u64
+        }
+    }
+    if (st.towns[idx].flags & TOWN_FLAG_CUSTOM_GROWTH) != 0u8 {
+        if st.towns[idx].growth_rate != TOWN_GROWTH_RATE_NONE {
+            st.towns[idx].flags = st.towns[idx].flags | TOWN_FLAG_IS_GROWING
+        }
+        return
+    }
+    if st.towns[idx].fund_buildings_months == 0u8 && count_active_stations(st, tid) == 0i32 {
+        let r = st.random_next()
+        let hit = ((((r & 0xFFFFu32) * 12u32 + 6u32) >> 16u32) < 1u32)
+        if !hit { return }
+    }
+    st.towns[idx].flags = st.towns[idx].flags | TOWN_FLAG_IS_GROWING
+}
+
+/// port of: src/town_cmd.cpp::FindFirstCargoWithTownAcceptanceEffect (default climate cargo setup)
+fn find_first_cargo_with_effect(st: CommandState, tae: u8) -> bool {
+    let row_idx = st.terrain.landscape.to_u64()
+    if row_idx >= st.cargoes.climate_rows.len() { return false }
+    let n = st.cargoes.climate_rows[row_idx].len()
+    let i = 0u64
+    while i < n {
+        let is_label = st.cargoes.climate_rows[row_idx][i].is_label
+        if is_label {
+            let label = st.cargoes.climate_rows[row_idx][i].label.clone()
+            let j = 0u64
+            while j < st.cargoes.specs.len() {
+                if st.cargoes.specs[j].label == label {
+                    if st.cargoes.specs[j].bitnum != 255i64 &&
+                        st.cargoes.specs[j].town_acceptance_effect == tae.to_i64() {
+                        return true
+                    }
+                    break
+                }
+                j += 1u64
+            }
+        } else {
+            let idx = st.cargoes.climate_rows[row_idx][i].number
+            if idx >= 0i64 && idx.to_u64() < st.cargoes.specs.len() {
+                let j = idx.to_u64()
+                if st.cargoes.specs[j].bitnum != 255i64 &&
+                    st.cargoes.specs[j].town_acceptance_effect == tae.to_i64() {
+                    return true
+                }
+            }
+        }
+        i += 1u64
+    }
+    return false
+}
+
+/// port of: src/town_cmd.cpp::CmdTownCargoGoal
+pub fn cmd_town_cargo_goal(mut st: CommandState, flags: DoCommandFlags, town_id: u16, tae: u8, goal: u32) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+    if tae >= 6u8 { return cmd_error() }
+    if town_id.to_u64() >= st.towns.len() { return cmd_error() }
+    if !find_first_cargo_with_effect(st, tae) { return cmd_error() }
+    if flags.test(DoCommandFlag.Execute) {
+        if tae.to_u64() < st.towns[town_id.to_u64()].goal.len() {
+            st.towns[town_id.to_u64()].goal[tae.to_u64()] = goal
+        }
+        update_town_growth(mut st, town_id)
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/town_cmd.cpp::CmdTownGrowthRate
+pub fn cmd_town_growth_rate(mut st: CommandState, flags: DoCommandFlags, town_id: u16, growth_rate: u16) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+    if town_id.to_u64() >= st.towns.len() { return cmd_error() }
+    if flags.test(DoCommandFlag.Execute) {
+        let idx = town_id.to_u64()
+        if growth_rate == 0u16 {
+            st.towns[idx].flags = st.towns[idx].flags & (~TOWN_FLAG_CUSTOM_GROWTH)
+        } else {
+            let old_rate = st.towns[idx].growth_rate
+            let gc = st.towns[idx].grow_counter
+            if gc >= old_rate {
+                st.towns[idx].grow_counter = growth_rate
+            } else {
+                let scaled = gc.to_i64() * growth_rate.to_i64() / old_rate.to_i64()
+                st.towns[idx].grow_counter = (scaled & 0xFFFFi64).to_u16()
+            }
+            st.towns[idx].growth_rate = growth_rate
+            st.towns[idx].flags = st.towns[idx].flags | TOWN_FLAG_CUSTOM_GROWTH
+        }
+        update_town_growth(mut st, town_id)
+    }
+    return CommandCost.new()
+}

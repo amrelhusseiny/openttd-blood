@@ -445,6 +445,7 @@ pub struct CommandState {
     depots: Vec<Depot>,
     towns: Vec<Town>,
     houses: HousesPack,
+    cargoes: CargoesPack,
     command_depth: u32,
     additional_money: i64,
 }
@@ -474,6 +475,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         depots: Vec.new<Depot>(),
         towns: Vec.new<Town>(),
         houses: HousesPack.empty(),
+        cargoes: CargoesPack.empty(),
         command_depth: 0u32,
         additional_money: 0i64,
     }
@@ -527,6 +529,7 @@ pub fn CommandState.set_trees_tick_ctr(mut st: CommandState, ctr: u8) { st.trees
 pub fn CommandState.trees_tick_ctr(st: CommandState) -> u8 { return st.trees_tick_ctr }
 pub fn CommandState.set_towns(mut st: CommandState, move towns: Vec<Town>) { st.towns = towns }
 pub fn CommandState.set_houses(mut st: CommandState, move houses: HousesPack) { st.houses = houses }
+pub fn CommandState.set_cargoes(mut st: CommandState, move cargoes: CargoesPack) { st.cargoes = cargoes }
 pub fn CommandState.town_count(st: CommandState) -> u64 { return st.towns.len() }
 pub fn CommandState.town_id(st: CommandState, index: u64) -> u16 { return st.towns[index].id }
 pub fn CommandState.town_xy(st: CommandState, index: u64) -> u32 { return st.towns[index].xy }
@@ -534,6 +537,12 @@ pub fn CommandState.town_population(st: CommandState, index: u64) -> u32 { retur
 pub fn CommandState.town_num_houses(st: CommandState, index: u64) -> u32 { return st.towns[index].num_houses }
 pub fn CommandState.town_flags(st: CommandState, index: u64) -> u8 { return st.towns[index].flags }
 pub fn CommandState.town_have_ratings(st: CommandState, index: u64) -> u16 { return st.towns[index].have_ratings }
+pub fn CommandState.town_growth_rate(st: CommandState, index: u64) -> u16 { return st.towns[index].growth_rate }
+pub fn CommandState.town_grow_counter(st: CommandState, index: u64) -> u16 { return st.towns[index].grow_counter }
+pub fn CommandState.town_goal(st: CommandState, index: u64, effect: u8) -> u32 {
+    if effect.to_u64() < st.towns[index].goal.len() { return st.towns[index].goal[effect.to_u64()] }
+    return 0u32
+}
 pub fn CommandState.town_rating_raw(st: CommandState, index: u64, company: u8) -> u16 {
     if company.to_u64() < st.towns[index].ratings.len() { return st.towns[index].ratings[company.to_u64()] }
     return 0u16
@@ -780,6 +789,8 @@ pub enum CommandArgs {
     BuildCanal { start_tile: u32, wc: u8, diagonal: bool },
     BuildLock {},
     BuildShipDepot { axis: u8 },
+    TownCargoGoal { town_id: u16, tae: u8, goal: u32 },
+    TownGrowthRate { town_id: u16, growth_rate: u16 },
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -955,6 +966,14 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
         if args is CommandArgs.BuildLock { return cmd_build_lock(mut st, flags, tile)? }
     } else if cmd == 31u64 { // Commands::BuildShipDepot
         if args is CommandArgs.BuildShipDepot { axis } { return cmd_build_ship_depot(mut st, flags, tile, axis)? }
+    } else if cmd == 76u64 { // Commands::TownCargoGoal
+        if args is CommandArgs.TownCargoGoal { town_id, tae, goal } {
+            return cmd_town_cargo_goal(mut st, flags, town_id, tae, goal)
+        }
+    } else if cmd == 77u64 { // Commands::TownGrowthRate
+        if args is CommandArgs.TownGrowthRate { town_id, growth_rate } {
+            return cmd_town_growth_rate(mut st, flags, town_id, growth_rate)
+        }
     } else if cmd == 112u64 { // Commands::LevelLand
         if args is CommandArgs.Level { start_tile, diagonal, mode } {
             return cmd_level_land(mut st, flags, tile, start_tile, diagonal, mode)?.cost

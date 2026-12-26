@@ -151,6 +151,10 @@ pub struct CargoesPack {
     climate_rows: Vec<Vec<CargoClimateEntry>>,
 }
 
+pub fn CargoesPack.empty() -> CargoesPack {
+    return CargoesPack { specs: Vec.new<CargoSpecData>(), climate_rows: Vec.new<Vec<CargoClimateEntry>>() }
+}
+
 pub fn parse_cargoes_text(text: str) -> CargoesPack fails { std.Malformed } {
     let lines = text.lines()
     if lines.len() < 4u64 || lines[0] != "OTTD-CARGOES 1" { fail std.Malformed { at: 0 } }
