@@ -1,0 +1,136 @@
+# Oracle output formats (version 1)
+
+The oracle is OpenTTD 16.0 (commit `c86acf0b05839aa7b973bef5f8591a60caa8a13a`)
+with `oracle/patches/0001-oracle-debug.patch` applied. It is built by
+`oracle/build.sh` with `OPTION_DEDICATED=OFF` and runs headlessly with the
+`oracle` video driver (in-memory 8bpp palette-index screen, 8bpp-simple
+blitter), `null` sound and `null` music. In oracle mode wall-clock realtime
+timers and window animation deltas are frozen so runs are deterministic.
+
+All multi-byte numeric values in the text formats are decimal unless noted.
+
+## Command line
+
+```sh
+OTTD_ORACLE=1 OTTD_ORACLE_SCRIPT=script.txt \
+OTTD_ORACLE_RES=640x480 HOME=oracle/home \
+oracle/build/openttd -v oracle -s null -m null -b 8bpp-simple \
+  -I OpenGFX -g oracle/saves/basic.sav
+```
+
+`OTTD_ORACLE=1` enables instrumentation. `OTTD_ORACLE_SCRIPT` is a script
+executed by the oracle video driver after the initial game/world is ready
+(see below). `OTTD_ORACLE_RES` sets the screen resolution.
+
+## Oracle script (version 1)
+
+One command per line, whitespace separated; `#` starts a comment line.
+
+| Line | Effect |
+|---|---|
+| `ticks N` | Advance N game ticks (GameLoop + InputLoop + UpdateWindows). |
+| `run-days N` | Advance until `TimerGameEconomy::date` has increased by N days. |
+| `at FRAME` | Advance ticks until the oracle frame counter equals FRAME. |
+| `dump-map PATH` | Write a map dump (below). |
+| `dump-state PATH` | Write a state dump including hash line. |
+| `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |
+| `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
+| `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
+| `render-screen PATH PALFRAME` | Render the full current screen. |
+| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`). |
+| `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
+| `save PATH` | Save the current game to PATH. |
+| `record PATH INITIAL_SAVE` | Begin recording commands to PATH. |
+| `record-end` | End the recording. |
+| `quit` | Stop the script and exit. |
+
+`PALFRAME` is the palette animation frame counter value recorded in the
+output header; when > 0 the driver advances `DoPaletteAnimations()` that many
+times before rendering.
+
+## OTTD-MAP 1 (text)
+
+```
+OTTD-MAP 1
+size_x <uint>
+size_y <uint>
+tiles <uint>
+<tile_index> <type> <height> <m1> <m2> <m3> <m4> <m5> <m6> <m7> <m8>
+...
+```
+
+One line per tile in ascending tile index order, all raw `TileBase` fields
+(`type`, `height`, `m1`..`m5`) and `TileExtended` fields (`m6`..`m8`).
+
+## OTTD-STATE 1 (text)
+
+```
+OTTD-STATE 1
+frame <uint64>
+tick <uint64 TimerGameTick::counter>
+date <int32 TimerGameEconomy::date>
+date_fract <uint16>
+year <int32>
+month <uint8>
+calendar_date <int32>
+calendar_date_fract <uint16>
+calendar_year <int32>
+calendar_month <uint8>
+rng <uint32 state0> <uint32 state1>
+irng <uint32 state0> <uint32 state1>
+companies <count>
+company <id> money <Money> inaugurated <year> ai <0|1>
+vehicles <count>
+vehicle <id> type <VehicleType> tile <TileIndex> dest <TileIndex> speed <uint16>
+        dir <Direction> owner <Owner> cargo_type <CargoType> cargo <uint>
+        cargo_cap <uint16> profit <Money>
+towns <count>
+town <id> xy <TileIndex> population <uint32> houses <uint32>
+industries <count>
+industry <id> type <IndustryType> tile <TileIndex> prod <uint8> counter <uint16>
+stations <count>
+station <id> xy <TileIndex> owner <Owner> facilities <uint8> cargo <uint>
+cargo_packets <uint>
+map_checksum <16 hex digits FNV-1a 64 over raw tile bytes>
+hash <16 hex digits FNV-1a 64 over all preceding bytes>
+```
+
+`map_checksum` hashes tile fields in tile index order using the 11 raw bytes
+per tile (`type, height, m1, m2 lo, m2 hi, m3, m4, m5, m6, m7, m8 lo, m8 hi`).
+`hash` is the 64-bit FNV-1a hash (offset basis `1469598103934665603`, prime
+`1099511628211`) of the dump text without the final `hash` line.
+
+## OTTD-IDX 1 (binary-ish palette-index buffer)
+
+```
+OTTD-IDX 1\n
+width <W>\n
+height <H>\n
+zoom <Z>\n
+camera <X> <Y>\n
+palette_frame <P>\n
+```
+
+Immediately followed by `W * H` raw bytes, row-major top-to-bottom,
+left-to-right. Each byte is an OpenTTD 8bpp palette index (the 8bpp-simple
+blitter target buffer). For viewport renders `camera` is the centre tile
+coordinate, `zoom` the ZoomLevel; for window/screen renders `camera` is the
+window top-left or `0 0`.
+
+## OTTD-RECORD 1 (text)
+
+Gameplay recorder of a real session. The header names the initial savegame;
+each executed command records its exact oracle frame, game tick, date,
+date_fract, company, command id/name, serialized arguments (hex, network
+encoding `EndianBufferWriter<CommandDataBuffer>`), test/exec cost, failure
+flags and error string ids.
+
+```
+OTTD-RECORD 1
+save <path>
+frame <N>
+cmd <frame> <tick> <date> <date_fract> <company> <cmd_id> <name> <args_hex>
+    <test_cost> <test_failed> <test_err> <exec_cost> <exec_failed> <exec_err> <failed>
+...
+end <frame>
+```
