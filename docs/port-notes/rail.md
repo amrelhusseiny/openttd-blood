@@ -386,6 +386,15 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 SERVICE OK record=14 map=ok money_ok`;
   `C7_SERVICE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 train consist cache increment
+- Ported base non-GRF `Train::ConsistChanged`, `GroundVehicle::CargoChanged`/
+  `PowerChanged`, `Train::UpdateAcceleration`, `Train::MarkDirty` cache
+  refresh and cargo-spec climate lookup; added oracle `dump-vehicle-cache`
+  (`OTTD-VEHICLE-CACHE 1`, synced/documented), deterministic 7-command flat
+  golden and c7-verify full cache-line comparison.
+- Evidence: `C7 CACHE OK record=7 map=ok money_ok`;
+  `C7_CACHE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -416,10 +425,10 @@ on the corpus saves and rail command record goldens.
   the 34-command single-signal and 25-command drag/autofill goldens;
   `CmdConvertRail` station tiles, YAPF/pathfinding, NewGRF railtypes and rail
   UI remain unported. Train build/depot path now covers base single-head
-  engine purchase with saved engine availability; wagons, multiheads,
-  articulated parts, full refit capacities, `ConsistChanged` caches and
-  capacity updates, train movement/orders/tick, moving-train reversal,
-  multiheaded sales/chain validation, moving non-head/split chains, refit-mask
-  initialization/capacity refitting, most `ConsistChanged` caches/mass/weights,
-  mass start/stop, train save loading fields, YAPF and train/signal
-  interaction remain unported (see `docs/port-notes/trains.md`).
+  engine purchase with saved engine availability, wagons, free-wagon
+  consists, chain sale, move/reverse/service/start-stop commands and base
+  consist caches; multiheads, articulated parts, full refit masks/capacities,
+  NewGRF consist callbacks/powered wagons, train movement/orders/tick,
+  moving-train reversal, chain validation/order transfer, mass start/stop,
+  train save loading fields, YAPF and train/signal interaction remain
+  unported (see `docs/port-notes/trains.md`).

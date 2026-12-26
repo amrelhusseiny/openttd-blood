@@ -893,3 +893,11 @@
   golden and c7-verify detail comparison. Evidence: `C7 SERVICE OK record=14
   map=ok money_ok`; `C7_SERVICE_GOLDENS_DETERMINISTIC`; `blood test` ->
   `passed=60 failed=0`.
+
+- **C7 train consist cache increment**: Ported base non-GRF
+  `Train::ConsistChanged`/`CargoChanged`/`PowerChanged`/`UpdateAcceleration`/
+  `MarkDirty` cache subset and cargo-spec climate lookup; added oracle
+  `dump-vehicle-cache` (`OTTD-VEHICLE-CACHE 1`, synced/documented),
+  deterministic 7-command flat golden and c7-verify full cache comparison.
+  Evidence: `C7 CACHE OK record=7 map=ok money_ok`;
+  `C7_CACHE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.

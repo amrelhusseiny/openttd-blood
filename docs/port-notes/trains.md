@@ -161,6 +161,22 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   and `service_interval` plus `ServiceIntervalIsCustom`/
   `ServiceIntervalIsPercent` vehicle flag bits on execute.
 
+### Consist caches (`ConsistChanged`/`CargoChanged`/`PowerChanged`)
+
+- Ported the base non-GRF train consist cache subset:
+  `Train::ConsistChanged` (first_engine/railtypes update, capacity via
+  `Engine::DetermineCapacity`, vehicle length from shorten factor, consist
+  max speed, compatible railtypes, powered-wagon clear), `GroundVehicle::
+  CargoChanged` (vehicle/cargo weights, slope resistance, axle resistance),
+  `GroundVehicle::PowerChanged` (power, max tractive effort, air drag, max
+  track speed), `Train::UpdateAcceleration` and `Train::MarkDirty` cache +
+  acceleration refresh on chain moves. `cargo_spec_index` maps active climate
+  cargo rows to `CargoSpecData` for multipliers and weights.
+- Oracle instrumentation adds `dump-vehicle-cache` (`OTTD-VEHICLE-CACHE 1`,
+  synced and documented), recording power/max_te/weight/axle/slope/air_drag/
+  total_length/veh_length/max_speed/max_track_speed/acceleration/first_engine/
+  cargo_cap/refit_cap/railtypes/compatible/rail_flags.
+
 ## Verification
 
 `oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
@@ -242,6 +258,13 @@ min/max percent boundaries, invalid low/high clamp errors, custom reset to
 company 150-day default, second engine custom interval, free-wagon and
 invalid-ID errors, checking final `service_interval`/`vehicle_flags`.
 
+`oracle/scripts/make_c7_cache_golden.sh` generates a deterministic 7-command
+flat.sav consist-cache golden: standalone engine4, two-wagon free chain
+(5->6, leaving stale head caches on 5), separate wagon7, engine8 with
+`use_free=1` attaching both chains (8->7->5->6), and free wagon29. The cache
+snapshot verifies every cache field for engine, wagon-chain head, attached
+middle wagons and free wagon.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/47/114/115/121. For `c7_train_build`,
@@ -250,7 +273,8 @@ invalid-ID errors, checking final `service_interval`/`vehicle_flags`.
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
 for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse`, `c7_move`,
 `c7_refit`, `c7_start_stop` and `c7_service` it compares the full
-`OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale).
+`OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale);
+for `c7_cache` it compares every `OTTD-VEHICLE-CACHE 1` line.
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -271,6 +295,7 @@ C7 MOVE OK record=12 map=ok money_ok
 C7 REFIT OK record=12 map=ok money_ok
 C7 START STOP OK record=12 map=ok money_ok
 C7 SERVICE OK record=14 map=ok money_ok
+C7 CACHE OK record=7 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -281,15 +306,13 @@ C7 SERVICE OK record=14 map=ok money_ok
   and base content, and company railtype availability uses the existing
   base-rail default/test setup.
 - `RailVehicleInfo` NewGRF property callbacks, engine GRF cost/refit
-  multipliers, `Company`/infrastructure wiring, and `Engine::DetermineCapacity`
-  cargo multipliers are not yet ported.
+  multipliers, `Company`/infrastructure wiring and non-base railtype
+  max-track-speed tables are not yet ported (base railtype entries are 0).
 - Multihead (`RAILVEH_MULTIHEAD`), articulated parts
   (`AddArticulatedParts`/`CountArticulatedParts` callback paths),
-  `GetCapacityOfArticulatedParts`, full `ConsistChanged` cached weight/
-  length/speed/air-drag/acceleration values and capacity updates (only the
-  `PowerChanged` cached-power subset and `DetermineCapacity` inputs are being
-  added incrementally), `UpdateTrainGroupID`,
-  `CheckConsistencyOfArticulatedVehicle`,
+  `GetCapacityOfArticulatedParts`, `ConsistChanged` NewGRF callbacks/property
+  overrides, wagon override/powered-wagon status, tilt/curve-speed caches,
+  `UpdateTrainGroupID`, `CheckConsistencyOfArticulatedVehicle`,
   `UpdatePosition` tile hash, `TestVehicleBuildProbability` NewGRF callback
   paths and `OrderBackup`/group statistics hooks are not ported (unsupported
   paths fail explicitly or are documented gaps).
