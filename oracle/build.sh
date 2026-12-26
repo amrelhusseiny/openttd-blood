@@ -31,8 +31,7 @@ done
 
 cmake -S "$WORK" -B "$BUILD" \
     -DCMAKE_BUILD_TYPE=Release \
-    -DOPTION_DEDICATED=OFF \
-    -DOPTION_USE_SDL2=ON > "$ROOT/oracle/cmake-configure.log" 2>&1 || {
+    -DOPTION_DEDICATED=ON > "$ROOT/oracle/cmake-configure.log" 2>&1 || {
         tail -40 "$ROOT/oracle/cmake-configure.log" >&2
         exit 1
     }

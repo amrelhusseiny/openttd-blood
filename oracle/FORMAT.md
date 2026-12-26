@@ -2,8 +2,8 @@
 
 The oracle is OpenTTD 16.0 (commit `c86acf0b05839aa7b973bef5f8591a60caa8a13a`)
 with `oracle/patches/0001-oracle-debug.patch` applied. It is built by
-`oracle/build.sh` with `OPTION_DEDICATED=OFF` and runs headlessly with the
-`oracle` video driver (in-memory 8bpp palette-index screen, 8bpp-simple
+`oracle/build.sh` with `OPTION_DEDICATED=ON` plus the patched 8bpp-simple blitter and
+`oracle` video driver, and runs headlessly with the (in-memory 8bpp palette-index screen, 8bpp-simple
 blitter), `null` sound and `null` music. In oracle mode wall-clock realtime
 timers and window animation deltas are frozen so runs are deterministic.
 
@@ -31,6 +31,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `ticks N` | Advance N game ticks (GameLoop + InputLoop + UpdateWindows). |
 | `run-days N` | Advance until `TimerGameEconomy::date` has increased by N days. |
 | `at FRAME` | Advance ticks until the oracle frame counter equals FRAME. |
+| `rng-seq PATH COUNT SEED` | Write COUNT values of a fresh `Randomizer` seeded with SEED, one 8-hex-digit value per line. |
 | `dump-map PATH` | Write a map dump (below). |
 | `dump-state PATH` | Write a state dump including hash line. |
 | `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |

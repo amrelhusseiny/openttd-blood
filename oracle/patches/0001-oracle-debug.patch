@@ -1,0 +1,1269 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6005a8c..652b0b5 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -117,6 +117,9 @@ add_files(
+     command.cpp
+     command_func.h
+     command_type.h
++    oracle.cpp
++    oracle.h
++    oracle_cmd.cpp
+     company_base.h
+     company_cmd.cpp
+     company_cmd.h
+diff --git a/src/blitter/CMakeLists.txt b/src/blitter/CMakeLists.txt
+index 50faefb..2ef7736 100644
+--- a/src/blitter/CMakeLists.txt
++++ b/src/blitter/CMakeLists.txt
+@@ -38,6 +38,14 @@ add_files(
+     CONDITION NOT OPTION_DEDICATED AND OPENGL_FOUND
+ )
+ 
++add_files(
++    8bpp_base.cpp
++    8bpp_base.hpp
++    8bpp_simple.cpp
++    8bpp_simple.hpp
++    CONDITION OPTION_DEDICATED
++)
++
+ add_files(
+     base.hpp
+     common.hpp
+diff --git a/src/command_func.h b/src/command_func.h
+index 11c88aa..1b424ca 100644
+--- a/src/command_func.h
++++ b/src/command_func.h
+@@ -17,6 +17,7 @@
+ #include "core/backup_type.hpp"
+ #include "misc/endian_buffer.hpp"
+ #include "tile_map.h"
++#include "oracle.h"
+ 
+ /**
+  * Define a default return value for a failed command.
+@@ -426,6 +427,9 @@ protected:
+ 		auto [exit_test, desync_log, send_net] = InternalExecuteValidateTestAndPrepExec(ExtractCommandCost(res), cmd_flags, estimate_only, network_command, cur_company);
+ 		if (exit_test) {
+ 			if (desync_log) LogCommandExecution(Tcmd, err_message, EndianBufferWriter<CommandDataBuffer>::FromValue(args), true);
++			if (Oracle::IsActive() && !Oracle::IsReplaying()) {
++				Oracle::RecordCommand(Tcmd, EndianBufferWriter<CommandDataBuffer>::FromValue(args), ExtractCommandCost(res), ExtractCommandCost(res), true);
++			}
+ 			cur_company.Restore();
+ 			return res;
+ 		}
+@@ -456,9 +460,17 @@ protected:
+ 		}
+ 
+ 		if constexpr (std::is_same_v<Tret, CommandCost>) {
+-			return InternalExecuteProcessResult(Tcmd, cmd_flags, res, res2, additional_money, tile, cur_company);
++			Tret final_res = InternalExecuteProcessResult(Tcmd, cmd_flags, res, res2, additional_money, tile, cur_company);
++			if (Oracle::IsActive() && !Oracle::IsReplaying()) {
++				Oracle::RecordCommand(Tcmd, EndianBufferWriter<CommandDataBuffer>::FromValue(args), ExtractCommandCost(res), ExtractCommandCost(final_res), false);
++			}
++			return final_res;
+ 		} else {
+-			ExtractCommandCost(res2) = InternalExecuteProcessResult(Tcmd, cmd_flags, ExtractCommandCost(res), ExtractCommandCost(res2), additional_money, tile, cur_company);
++			CommandCost test_cost = ExtractCommandCost(res);
++			ExtractCommandCost(res2) = InternalExecuteProcessResult(Tcmd, cmd_flags, test_cost, ExtractCommandCost(res2), additional_money, tile, cur_company);
++			if (Oracle::IsActive() && !Oracle::IsReplaying()) {
++				Oracle::RecordCommand(Tcmd, EndianBufferWriter<CommandDataBuffer>::FromValue(args), test_cost, ExtractCommandCost(res2), false);
++			}
+ 			return res2;
+ 		}
+ 	}
+diff --git a/src/misc.cpp b/src/misc.cpp
+index 0a08214..39b4898 100644
+--- a/src/misc.cpp
++++ b/src/misc.cpp
+@@ -27,6 +27,7 @@
+ #include "core/pool_type.hpp"
+ #include "game/game.hpp"
+ #include "linkgraph/linkgraphschedule.h"
++#include "oracle.h"
+ #include "town.h"
+ #include "viewport_kdtree.h"
+ #include "newgrf_profiling.h"
+@@ -86,6 +87,10 @@ std::string GenerateUid(std::string_view subject)
+  */
+ void GenerateSavegameId()
+ {
++	if (Oracle::IsActive()) {
++		_game_session_stats.savegame_id = "00000000000000000000000000000000";
++		return;
++	}
+ 	_game_session_stats.savegame_id = GenerateUid("OpenTTD Savegame ID");
+ }
+ 
+diff --git a/src/openttd.cpp b/src/openttd.cpp
+index f392064..d937c3f 100644
+--- a/src/openttd.cpp
++++ b/src/openttd.cpp
+@@ -74,6 +74,7 @@
+ #include "social_integration.h"
+ #include "core/string_consumer.hpp"
+ #include "window_func.h"
++#include "oracle.h"
+ 
+ #include "linkgraph/linkgraphschedule.h"
+ 
+@@ -503,6 +504,7 @@ int openttd_main(std::span<std::string_view> arguments)
+ 	extern bool _dedicated_forks;
+ 	_dedicated_forks = false;
+ 
++	Oracle::Init();
+ 	_game_mode = GameMode::Menu;
+ 	_switch_mode = SwitchMode::Menu;
+ 
+@@ -1337,7 +1339,8 @@ void GameLoop()
+ 
+ 	ProcessAsyncSaveFinish();
+ 
+-	if (_game_mode == GameMode::Normal) {
++	/* Oracle mode: do not advance realtime timers from the wall clock. */
++	if (!Oracle::IsActive() && _game_mode == GameMode::Normal) {
+ 		static auto last_time = std::chrono::steady_clock::now();
+ 		auto now = std::chrono::steady_clock::now();
+ 		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
+diff --git a/src/oracle.cpp b/src/oracle.cpp
+new file mode 100644
+index 0000000..b854b2b
+--- /dev/null
++++ b/src/oracle.cpp
+@@ -0,0 +1,316 @@
++/*
++ * Oracle debug hooks for OpenTTD-Blood parity testing.
++ * This file is an OpenTTD modification; it is licensed under GPL-2.0
++ * like the rest of OpenTTD.
++ */
++
++#include "oracle.h"
++
++#include "map_func.h"
++#include "tile_map.h"
++#include "company_base.h"
++#include "company_func.h"
++#include "vehicle_base.h"
++#include "town.h"
++#include "industry.h"
++#include "station_base.h"
++#include "cargopacket.h"
++#include "core/random_func.hpp"
++#include "timer/timer_game_tick.h"
++#include "timer/timer_game_economy.h"
++#include "timer/timer_game_calendar.h"
++#include "command_type.h"
++#include "command_func.h"
++#include "core/string_consumer.hpp"
++
++#include "safeguards.h"
++
++#include <cstdint>
++#include <cstdio>
++#include <fstream>
++#include <sstream>
++#include <string>
++
++namespace Oracle {
++
++static bool _active = false;
++static bool _replaying = false;
++static uint64_t _frame = 0;
++static std::ofstream _record;
++static bool _recording = false;
++static std::string _record_path;
++static std::string _record_initial_save;
++
++void Init()
++{
++	const char *env = std::getenv("OTTD_ORACLE");
++	_active = (env != nullptr && env[0] != '\0' && std::string(env) != "0");
++}
++
++bool IsActive() { return _active; }
++bool IsReplaying() { return _replaying; }
++void SetReplaying(bool replaying) { _replaying = replaying; }
++uint64_t Frame() { return _frame; }
++void SetFrame(uint64_t frame) { _frame = frame; }
++void AdvanceFrame() { _frame++; }
++
++static std::string HexBytes(const CommandDataBuffer &data)
++{
++	static const char *digits = "0123456789abcdef";
++	std::string out;
++	out.resize(data.size() * 2);
++	for (size_t i = 0; i < data.size(); i++) {
++		out[i * 2] = digits[(data[i] >> 4) & 0xF];
++		out[i * 2 + 1] = digits[data[i] & 0xF];
++	}
++	return out;
++}
++
++static uint64_t Fnv1a(const std::string &s, uint64_t seed = 1469598103934665603ULL)
++{
++	uint64_t h = seed;
++	for (unsigned char c : s) {
++		h ^= static_cast<uint64_t>(c);
++		h *= 1099511628211ULL;
++	}
++	return h;
++}
++
++static std::string HexU64(uint64_t v)
++{
++	static const char *digits = "0123456789abcdef";
++	std::string out(16, '0');
++	for (int i = 15; i >= 0; i--) {
++		out[i] = digits[v & 0xF];
++		v >>= 4;
++	}
++	return out;
++}
++
++void DumpMap(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-MAP 1\n";
++	out << "size_x " << Map::SizeX() << "\n";
++	out << "size_y " << Map::SizeY() << "\n";
++	out << "tiles " << Map::Size() << "\n";
++	for (uint i = 0; i < Map::Size(); i++) {
++		Tile tile(i);
++		out << i << ' '
++			<< static_cast<unsigned>(tile.type()) << ' '
++			<< static_cast<unsigned>(tile.height()) << ' '
++			<< static_cast<unsigned>(tile.m1()) << ' '
++			<< static_cast<unsigned>(tile.m2()) << ' '
++			<< static_cast<unsigned>(tile.m3()) << ' '
++			<< static_cast<unsigned>(tile.m4()) << ' '
++			<< static_cast<unsigned>(tile.m5()) << ' '
++			<< static_cast<unsigned>(tile.m6()) << ' '
++			<< static_cast<unsigned>(tile.m7()) << ' '
++			<< static_cast<unsigned>(tile.m8()) << "\n";
++	}
++}
++
++static uint64_t MapChecksum()
++{
++	uint64_t h = 1469598103934665603ULL;
++	for (uint i = 0; i < Map::Size(); i++) {
++		Tile tile(i);
++		uint8_t buf[11] = {
++			static_cast<uint8_t>(tile.type()),
++			static_cast<uint8_t>(tile.height()),
++			static_cast<uint8_t>(tile.m1()),
++			static_cast<uint8_t>(tile.m2() & 0xFF),
++			static_cast<uint8_t>((tile.m2() >> 8) & 0xFF),
++			static_cast<uint8_t>(tile.m3()),
++			static_cast<uint8_t>(tile.m4()),
++			static_cast<uint8_t>(tile.m5()),
++			static_cast<uint8_t>(tile.m6()),
++			static_cast<uint8_t>(tile.m7()),
++			static_cast<uint8_t>(tile.m8() & 0xFF),
++		};
++		for (uint8_t b : buf) {
++			h ^= b;
++			h *= 1099511628211ULL;
++		}
++		h ^= static_cast<uint8_t>((tile.m8() >> 8) & 0xFF);
++		h *= 1099511628211ULL;
++	}
++	return h;
++}
++
++std::string BuildStateDump(bool include_hash)
++{
++	std::ostringstream out;
++	out << "OTTD-STATE 1\n";
++	out << "frame " << _frame << "\n";
++	out << "tick " << TimerGameTick::counter << "\n";
++	out << "date " << TimerGameEconomy::date.base() << "\n";
++	out << "date_fract " << TimerGameEconomy::date_fract << "\n";
++	out << "year " << TimerGameEconomy::year.base() << "\n";
++	out << "month " << static_cast<unsigned>(TimerGameEconomy::month) << "\n";
++	out << "calendar_date " << TimerGameCalendar::date.base() << "\n";
++	out << "calendar_date_fract " << TimerGameCalendar::date_fract << "\n";
++	out << "calendar_year " << TimerGameCalendar::year.base() << "\n";
++	out << "calendar_month " << static_cast<unsigned>(TimerGameCalendar::month) << "\n";
++	out << "rng " << _random.state[0] << " " << _random.state[1] << "\n";
++	out << "irng " << _interactive_random.state[0] << " " << _interactive_random.state[1] << "\n";
++
++	uint count = 0;
++	for (const Company *c : Company::Iterate()) count++;
++	out << "companies " << count << "\n";
++	for (const Company *c : Company::Iterate()) {
++		out << "company " << c->index.base()
++		    << " money " << c->money
++		    << " inaugurated " << c->inaugurated_year.base()
++		    << " ai " << (c->is_ai ? 1 : 0)
++		    << "\n";
++	}
++
++	count = 0;
++	for (const Vehicle *v : Vehicle::Iterate()) count++;
++	out << "vehicles " << count << "\n";
++	for (const Vehicle *v : Vehicle::Iterate()) {
++		out << "vehicle " << v->index.base()
++		    << " type " << static_cast<unsigned>(v->type)
++		    << " tile " << v->tile.base()
++		    << " dest " << v->dest_tile.base()
++		    << " speed " << v->cur_speed
++		    << " dir " << static_cast<unsigned>(v->direction)
++		    << " owner " << static_cast<unsigned>(v->owner.base())
++		    << " cargo_type " << static_cast<unsigned>(v->cargo_type)
++		    << " cargo " << v->cargo.TotalCount()
++		    << " cargo_cap " << v->cargo_cap
++		    << " profit " << v->profit_this_year
++		    << "\n";
++	}
++
++	count = 0;
++	for (const Town *t : Town::Iterate()) count++;
++	out << "towns " << count << "\n";
++	for (const Town *t : Town::Iterate()) {
++		out << "town " << t->index.base()
++		    << " xy " << t->xy.base()
++		    << " population " << t->cache.population
++		    << " houses " << t->cache.num_houses
++		    << "\n";
++	}
++
++	count = 0;
++	for (const Industry *i : Industry::Iterate()) count++;
++	out << "industries " << count << "\n";
++	for (const Industry *i : Industry::Iterate()) {
++		out << "industry " << i->index.base()
++		    << " type " << static_cast<unsigned>(i->type)
++		    << " tile " << i->location.tile.base()
++		    << " prod " << static_cast<unsigned>(i->prod_level)
++		    << " counter " << i->counter
++		    << "\n";
++	}
++
++	count = 0;
++	for (const Station *s : Station::Iterate()) count++;
++	out << "stations " << count << "\n";
++	for (const Station *s : Station::Iterate()) {
++		uint cargo_total = 0;
++		for (const GoodsEntry &ge : s->goods) { if (ge.HasData()) cargo_total += ge.GetData().cargo.TotalCount(); }
++		out << "station " << s->index.base()
++		    << " xy " << s->xy.base()
++		    << " owner " << static_cast<unsigned>(s->owner.base())
++		    << " facilities " << static_cast<unsigned>(s->facilities.base())
++		    << " cargo " << cargo_total
++		    << "\n";
++	}
++
++	uint cargo_packets = 0;
++	for (const CargoPacket *cp : CargoPacket::Iterate()) {
++		(void)cp;
++		cargo_packets++;
++	}
++	out << "cargo_packets " << cargo_packets << "\n";
++	out << "map_checksum " << HexU64(MapChecksum()) << "\n";
++
++	std::string body = out.str();
++	if (include_hash) {
++		std::ostringstream tail;
++		tail << "hash " << HexU64(Fnv1a(body)) << "\n";
++		body += tail.str();
++	}
++	return body;
++}
++
++std::string StateHashHex()
++{
++	std::string body = BuildStateDump(false);
++	return HexU64(Fnv1a(body));
++}
++
++void DumpState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	out << BuildStateDump(true);
++}
++
++void DumpStateHash(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	out << StateHashHex() << "\n";
++}
++
++void RecordBegin(const std::string &path, const std::string &initial_save)
++{
++	_record_path = path;
++	_record_initial_save = initial_save;
++	_record.open(path, std::ios::binary | std::ios::trunc);
++	if (_record) {
++		_record << "OTTD-RECORD 1\n";
++		_record << "save " << initial_save << "\n";
++		_record << "frame " << _frame << "\n";
++		_record.flush();
++		_recording = true;
++	}
++}
++
++void RecordEnd()
++{
++	if (_recording) {
++		_record << "end " << _frame << "\n";
++		_record.flush();
++		_record.close();
++		_recording = false;
++	}
++}
++
++bool IsRecording() { return _recording; }
++
++void RecordFrame()
++{
++	if (_recording) {
++		_record << "frame " << _frame << "\n";
++		_record.flush();
++	}
++}
++
++void RecordCommand(Commands cmd, const CommandDataBuffer &args, const CommandCost &test_res, const CommandCost &exec_res, bool failed)
++{
++	if (!_recording) return;
++	_record << "cmd " << _frame
++		<< " " << TimerGameTick::counter
++		<< " " << TimerGameEconomy::date.base()
++		<< " " << TimerGameEconomy::date_fract
++		<< " " << _current_company.base()
++		<< " " << static_cast<unsigned>(cmd)
++		<< " " << GetCommandName(cmd)
++		<< " " << HexBytes(args)
++		<< " " << test_res.GetCost()
++		<< " " << (test_res.Failed() ? 1 : 0)
++		<< " " << static_cast<unsigned>(test_res.GetErrorMessage().base())
++		<< " " << exec_res.GetCost()
++		<< " " << (exec_res.Failed() ? 1 : 0)
++		<< " " << static_cast<unsigned>(exec_res.GetErrorMessage().base())
++		<< " " << (failed ? 1 : 0)
++		<< "\n";
++	_record.flush();
++}
++
++} // namespace Oracle
+diff --git a/src/oracle.h b/src/oracle.h
+new file mode 100644
+index 0000000..efe20c4
+--- /dev/null
++++ b/src/oracle.h
+@@ -0,0 +1,58 @@
++/*
++ * Oracle debug hooks for OpenTTD-Blood parity testing.
++ * This file is an OpenTTD modification; it is licensed under GPL-2.0
++ * like the rest of OpenTTD.
++ */
++
++#ifndef ORACLE_H
++#define ORACLE_H
++
++#include "stdafx.h"
++#include "command_type.h"
++
++#include <string>
++
++namespace Oracle {
++
++/** Initialise oracle state from the environment. */
++void Init();
++
++/** Whether oracle instrumentation is active. */
++bool IsActive();
++
++/** Logical oracle frame/tick counter (incremented by the oracle driver). */
++uint64_t Frame();
++void SetFrame(uint64_t frame);
++void AdvanceFrame();
++
++/** Dump every raw map tile field to a text file. */
++void DumpMap(const std::string &path);
++
++/** Build the canonical state dump text. */
++std::string BuildStateDump(bool include_hash);
++/** Build the 64-bit FNV-1a hash of the canonical state dump (without hash line). */
++std::string StateHashHex();
++/** Write the canonical state dump (with hash line) to a file. */
++void DumpState(const std::string &path);
++/** Write just the state hash line to a file. */
++void DumpStateHash(const std::string &path);
++
++/** Record a frame marker in the active recording. */
++void RecordFrame();
++
++/** Record a command executed at the current oracle frame. */
++void RecordCommand(Commands cmd, const CommandDataBuffer &args, const CommandCost &test_res, const CommandCost &exec_res, bool failed);
++
++/** Begin recording every executed command to path. */
++void RecordBegin(const std::string &path, const std::string &initial_save);
++/** End recording (writes trailer). */
++void RecordEnd();
++bool IsRecording();
++
++/** Whether the command being executed is a replay from an oracle script. */
++bool IsReplaying();
++void SetReplaying(bool replaying);
++
++} // namespace Oracle
++
++#endif /* ORACLE_H */
+diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
+new file mode 100644
+index 0000000..1235aee
+--- /dev/null
++++ b/src/oracle_cmd.cpp
+@@ -0,0 +1,222 @@
++/*
++ * Oracle command injection for OpenTTD-Blood parity testing.
++ * This file is an OpenTTD modification; licensed under GPL-2.0.
++ */
++
++#include "stdafx.h"
++#include "oracle.h"
++
++#include "command_func.h"
++#include "rail_cmd.h"
++#include "road_cmd.h"
++#include "station_cmd.h"
++#include "tree_cmd.h"
++#include "terraform_cmd.h"
++#include "vehicle_cmd.h"
++#include "water_cmd.h"
++#include "misc_cmd.h"
++#include "landscape_cmd.h"
++#include "newgrf_station.h"
++#include "newgrf_roadstop.h"
++#include "engine_type.h"
++#include "cargo_type.h"
++#include "company_func.h"
++#include "table/strings.h"
++
++#include <string>
++#include <vector>
++#include <tuple>
++#include <cstdlib>
++
++static uint64_t ParseUnsigned(const std::string &s)
++{
++	uint64_t v = 0;
++	size_t i = 0;
++	int base = 10;
++	if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) { base = 16; i = 2; }
++	for (; i < s.size(); i++) {
++		char c = s[i];
++		int d;
++		if (c >= '0' && c <= '9') d = c - '0';
++		else if (base == 16 && c >= 'a' && c <= 'f') d = c - 'a' + 10;
++		else if (base == 16 && c >= 'A' && c <= 'F') d = c - 'A' + 10;
++		else break;
++		v = v * static_cast<uint64_t>(base) + static_cast<uint64_t>(d);
++	}
++	return v;
++}
++
++static int ArgInt(const std::vector<std::string> &args, size_t i, int def = 0)
++{
++	if (i >= args.size()) return def;
++	const std::string &s = args[i];
++	if (!s.empty() && s[0] == '-') return -static_cast<int>(ParseUnsigned(s.substr(1)));
++	return static_cast<int>(ParseUnsigned(s));
++}
++
++static uint32_t ArgU32(const std::vector<std::string> &args, size_t i, uint32_t def = 0)
++{
++	return i < args.size() ? static_cast<uint32_t>(ParseUnsigned(args[i])) : def;
++}
++
++bool OracleInjectCommand(const std::vector<std::string> &args)
++{
++	if (args.size() < 2) return false;
++	const std::string &name = args[1];
++
++	if (name == "pause") {
++		PauseMode pm = static_cast<PauseMode>(ArgU32(args, 2));
++		bool pause = ArgInt(args, 3) != 0;
++		Command<Commands::Pause>::Post(pm, pause);
++		return true;
++	}
++	if (name == "money-cheat") {
++		Command<Commands::MoneyCheat>::Post(Money(ArgInt(args, 2)));
++		return true;
++	}
++	if (name == "terraform") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Slope slope = static_cast<Slope>(ArgU32(args, 3));
++		bool up = ArgInt(args, 4) != 0;
++		auto res = Command<Commands::TerraformLand>::Do(DoCommandFlags{DoCommandFlag::Execute}, tile, slope, up);
++		return std::get<0>(res).Succeeded();
++	}
++	if (name == "level") {
++		TileIndex end_tile = TileIndex(ArgU32(args, 2));
++		TileIndex start_tile = TileIndex(ArgU32(args, 3));
++		bool diagonal = ArgInt(args, 4) != 0;
++		LevelMode lm = static_cast<LevelMode>(ArgU32(args, 5));
++		auto res = Command<Commands::LevelLand>::Do(DoCommandFlags{DoCommandFlag::Execute}, end_tile, start_tile, diagonal, lm);
++		return std::get<0>(res).Succeeded();
++	}
++	if (name == "plant-tree") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		TileIndex start = TileIndex(ArgU32(args, 3));
++		uint8_t tree = static_cast<uint8_t>(ArgU32(args, 4));
++		bool diagonal = ArgInt(args, 5) != 0;
++		Command<Commands::PlantTree>::Post(STR_ERROR_CAN_T_PLANT_TREE_HERE, tile, start, tree, diagonal);
++		return true;
++	}
++	if (name == "clear") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Command<Commands::LandscapeClear>::Post(tile);
++		return true;
++	}
++	if (name == "build-rail") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		RailType rt = static_cast<RailType>(ArgU32(args, 3));
++		Track track = static_cast<Track>(ArgU32(args, 4));
++		bool auto_remove = ArgInt(args, 5) != 0;
++		Command<Commands::BuildRail>::Post(STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK, tile, rt, track, auto_remove);
++		return true;
++	}
++	if (name == "build-rail-long") {
++		TileIndex end = TileIndex(ArgU32(args, 2));
++		TileIndex start = TileIndex(ArgU32(args, 3));
++		RailType rt = static_cast<RailType>(ArgU32(args, 4));
++		Track track = static_cast<Track>(ArgU32(args, 5));
++		bool auto_remove = ArgInt(args, 6) != 0;
++		bool fail = ArgInt(args, 7) != 0;
++		Command<Commands::BuildRailLong>::Post(STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK, end, start, rt, track, auto_remove, fail);
++		return true;
++	}
++	if (name == "build-rail-depot") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		RailType rt = static_cast<RailType>(ArgU32(args, 3));
++		DiagDirection dir = static_cast<DiagDirection>(ArgU32(args, 4));
++		Command<Commands::BuildRailDepot>::Post(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, tile, rt, dir);
++		return true;
++	}
++	if (name == "build-signal") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Track track = static_cast<Track>(ArgU32(args, 3));
++		SignalType st = static_cast<SignalType>(ArgU32(args, 4));
++		SignalVariant sv = static_cast<SignalVariant>(ArgU32(args, 5));
++		bool convert = ArgInt(args, 6) != 0;
++		bool skip = ArgInt(args, 7) != 0;
++		bool ctrl = ArgInt(args, 8) != 0;
++		SignalType cs = static_cast<SignalType>(ArgU32(args, 9));
++		SignalType ce = static_cast<SignalType>(ArgU32(args, 10));
++		uint8_t ndc = static_cast<uint8_t>(ArgU32(args, 11));
++		uint8_t sc = static_cast<uint8_t>(ArgU32(args, 12));
++		Command<Commands::BuildSignal>::Post(STR_ERROR_CAN_T_BUILD_SIGNALS_HERE, tile, track, st, sv, convert, skip, ctrl, cs, ce, ndc, sc);
++		return true;
++	}
++	if (name == "build-road") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		RoadBits bits = RoadBits(static_cast<uint8_t>(ArgU32(args, 3)));
++		RoadType rt = static_cast<RoadType>(ArgU32(args, 4));
++		DisallowedRoadDirections toggle = static_cast<DisallowedRoadDirections>(ArgU32(args, 5));
++		TownID town = ArgU32(args, 6) == 0xFFFF ? TownID::Invalid() : TownID(static_cast<uint16_t>(ArgU32(args, 6)));
++		Command<Commands::BuildRoad>::Post(STR_ERROR_CAN_T_BUILD_ROAD_HERE, tile, bits, rt, toggle, town);
++		return true;
++	}
++	if (name == "build-road-depot") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		RoadType rt = static_cast<RoadType>(ArgU32(args, 3));
++		DiagDirection dir = static_cast<DiagDirection>(ArgU32(args, 4));
++		Command<Commands::BuildRoadDepot>::Post(STR_ERROR_CAN_T_BUILD_ROAD_DEPOT, tile, rt, dir);
++		return true;
++	}
++	if (name == "build-road-stop") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		uint8_t width = static_cast<uint8_t>(ArgU32(args, 3));
++		uint8_t length = static_cast<uint8_t>(ArgU32(args, 4));
++		RoadStopType rtype = static_cast<RoadStopType>(ArgU32(args, 5));
++		bool drive_through = ArgInt(args, 6) != 0;
++		DiagDirection ddir = static_cast<DiagDirection>(ArgU32(args, 7));
++		RoadType rt = static_cast<RoadType>(ArgU32(args, 8));
++		RoadStopClassID sclass = RoadStopClassID(static_cast<uint16_t>(ArgU32(args, 9)));
++		uint16_t sindex = static_cast<uint16_t>(ArgU32(args, 10));
++		StationID join = ArgU32(args, 11) == 0xFFFF ? StationID::Invalid() : StationID(static_cast<uint16_t>(ArgU32(args, 11)));
++		bool adjacent = ArgInt(args, 12) != 0;
++		Command<Commands::BuildRoadStop>::Post(tile, width, length, rtype, drive_through, ddir, rt, sclass, sindex, join, adjacent);
++		return true;
++	}
++	if (name == "build-dock") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		StationID join = ArgU32(args, 3) == 0xFFFF ? StationID::Invalid() : StationID(static_cast<uint16_t>(ArgU32(args, 3)));
++		bool adjacent = ArgInt(args, 4) != 0;
++		Command<Commands::BuildDock>::Post(STR_ERROR_CAN_T_BUILD_DOCK_HERE, tile, join, adjacent);
++		return true;
++	}
++	if (name == "build-airport") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		uint8_t atype = static_cast<uint8_t>(ArgU32(args, 3));
++		uint8_t layout = static_cast<uint8_t>(ArgU32(args, 4));
++		StationID join = ArgU32(args, 5) == 0xFFFF ? StationID::Invalid() : StationID(static_cast<uint16_t>(ArgU32(args, 5)));
++		bool adjacent = ArgInt(args, 6) != 0;
++		Command<Commands::BuildAirport>::Post(STR_ERROR_CAN_T_BUILD_AIRPORT_HERE, tile, atype, layout, join, adjacent);
++		return true;
++	}
++	if (name == "build-rail-station") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		RailType rt = static_cast<RailType>(ArgU32(args, 3));
++		Axis axis = static_cast<Axis>(ArgU32(args, 4));
++		uint8_t numtracks = static_cast<uint8_t>(ArgU32(args, 5));
++		uint8_t platlen = static_cast<uint8_t>(ArgU32(args, 6));
++		StationClassID sclass = StationClassID(static_cast<uint16_t>(ArgU32(args, 7)));
++		uint16_t sindex = static_cast<uint16_t>(ArgU32(args, 8));
++		StationID join = ArgU32(args, 9) == 0xFFFF ? StationID::Invalid() : StationID(static_cast<uint16_t>(ArgU32(args, 9)));
++		bool adjacent = ArgInt(args, 10) != 0;
++		Command<Commands::BuildRailStation>::Post(STR_ERROR_CAN_T_BUILD_RAILROAD_STATION,
++			tile, rt, axis, numtracks, platlen, sclass, sindex, join, adjacent);
++		return true;
++	}
++	if (name == "build-ship-depot") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Axis axis = static_cast<Axis>(ArgU32(args, 3));
++		Command<Commands::BuildShipDepot>::Post(tile, axis);
++		return true;
++	}
++	if (name == "build-vehicle") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		EngineID eid = EngineID(static_cast<uint16_t>(ArgU32(args, 3)));
++		bool use_free = ArgInt(args, 4) != 0;
++		CargoType cargo = static_cast<CargoType>(ArgU32(args, 5));
++		auto res = Command<Commands::BuildVehicle>::Do(
++			DoCommandFlags{DoCommandFlag::Execute}, tile, eid, use_free, cargo, ClientID::Server);
++		return std::get<0>(res).Succeeded();
++	}
++	return false;
++}
+diff --git a/src/video/CMakeLists.txt b/src/video/CMakeLists.txt
+index ae0da24..17ecd42 100644
+--- a/src/video/CMakeLists.txt
++++ b/src/video/CMakeLists.txt
+@@ -37,6 +37,7 @@ if(NOT OPTION_DEDICATED)
+         win32_v.h
+         CONDITION WIN32
+     )
++
+ endif()
+ 
+ add_files(
+@@ -44,6 +45,8 @@ add_files(
+     dedicated_v.h
+     null_v.cpp
+     null_v.h
++    oracle_v.cpp
++    oracle_v.h
+     video_driver.cpp
+     video_driver.hpp
+ )
+diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
+new file mode 100644
+index 0000000..19f4f10
+--- /dev/null
++++ b/src/video/oracle_v.cpp
+@@ -0,0 +1,407 @@
++/*
++ * Headless oracle video driver for OpenTTD-Blood parity testing.
++ * This file is an OpenTTD modification; licensed under GPL-2.0.
++ */
++
++#include "../stdafx.h"
++#include "../gfx_func.h"
++#include "../blitter/factory.hpp"
++#include "../core/backup_type.hpp"
++#include "../viewport_type.h"
++#include "../viewport_func.h"
++#include "../zoom_func.h"
++#include "../landscape.h"
++#include "../tile_map.h"
++#include "../window_gui.h"
++#include "../window_func.h"
++#include "../palette_func.h"
++#include "../saveload/saveload_func.h"
++#include "../fios.h"
++#include "../fileio_type.h"
++#include "../openttd.h"
++#include "../command_type.h"
++#include "../command_func.h"
++#include "../core/random_func.hpp"
++#include "../timer/timer_game_tick.h"
++#include "../timer/timer_game_economy.h"
++#include "../oracle.h"
++
++#include "oracle_v.h"
++
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <sstream>
++
++#include "../safeguards.h"
++
++void DoPaletteAnimations();
++
++static int ParseInt(const std::string &s)
++{
++	int sign = 1;
++	size_t i = 0;
++	if (i < s.size() && s[i] == '-') { sign = -1; i++; }
++	int v = 0;
++	for (; i < s.size(); i++) {
++		if (s[i] < '0' || s[i] > '9') break;
++		v = v * 10 + (s[i] - '0');
++	}
++	return v * sign;
++}
++
++static uint64_t ParseU64(const std::string &s)
++{
++	uint64_t v = 0;
++	for (char c : s) {
++		if (c < '0' || c > '9') break;
++		v = v * 10 + static_cast<uint64_t>(c - '0');
++	}
++	return v;
++}
++
++static FVideoDriver_Oracle iFVideoDriver_Oracle;
++
++std::optional<std::string_view> VideoDriver_Oracle::Start(const StringList &)
++{
++	this->UpdateAutoResolution();
++
++	const char *res = std::getenv("OTTD_ORACLE_RES");
++	if (res != nullptr && *res != '\0') {
++		int w = 0, h = 0;
++		std::string rs(res);
++		auto xp = rs.find('x');
++		if (xp != std::string::npos) { w = ParseInt(rs.substr(0, xp)); h = ParseInt(rs.substr(xp + 1)); }
++		if (w > 0 && h > 0) {
++			_cur_resolution.width = w;
++			_cur_resolution.height = h;
++		}
++	}
++
++	_screen.width = _screen.pitch = _cur_resolution.width;
++	_screen.height = _cur_resolution.height;
++	this->screen_mem.assign(static_cast<size_t>(_screen.width) * _screen.height, 0);
++	_screen.dst_ptr = this->screen_mem.data();
++	ScreenSizeChanged();
++
++	if (!BlitterFactory::SelectBlitter("8bpp-simple")) {
++		return "Oracle driver requires the 8bpp-simple blitter";
++	}
++	BlitterFactory::GetCurrentBlitter()->PostResize();
++
++	const char *script = std::getenv("OTTD_ORACLE_SCRIPT");
++	if (script != nullptr && *script != '\0') {
++		this->script_path = script;
++		this->LoadScript(this->script_path);
++	}
++	return std::nullopt;
++}
++
++void VideoDriver_Oracle::Stop()
++{
++	_screen.dst_ptr = nullptr;
++}
++
++void VideoDriver_Oracle::MakeDirty(int, int, int, int) {}
++
++bool VideoDriver_Oracle::ChangeResolution(int w, int h)
++{
++	_cur_resolution.width = w;
++	_cur_resolution.height = h;
++	_screen.width = _screen.pitch = w;
++	_screen.height = h;
++	this->screen_mem.assign(static_cast<size_t>(w) * h, 0);
++	_screen.dst_ptr = this->screen_mem.data();
++	ScreenSizeChanged();
++	if (BlitterFactory::GetCurrentBlitter() != nullptr) BlitterFactory::GetCurrentBlitter()->PostResize();
++	return true;
++}
++
++bool VideoDriver_Oracle::ToggleFullscreen(bool) { return false; }
++
++bool VideoDriver_Oracle::LoadScript(const std::string &path)
++{
++	std::ifstream in(path);
++	if (!in) return false;
++	std::string line;
++	while (std::getline(in, line)) {
++		if (!line.empty() && line.back() == '\r') line.pop_back();
++		this->script_lines.push_back(line);
++	}
++	this->script_pos = 0;
++	this->loaded = true;
++	return true;
++}
++
++static std::vector<std::string> SplitTokens(const std::string &line)
++{
++	std::vector<std::string> out;
++	std::string cur;
++	bool have = false;
++	for (char c : line) {
++		if (c == ' ' || c == '\t') {
++			if (have) {
++				out.push_back(cur);
++				cur.clear();
++				have = false;
++			}
++		} else {
++			cur.push_back(c);
++			have = true;
++		}
++	}
++	if (have) out.push_back(cur);
++	return out;
++}
++
++void VideoDriver_Oracle::RunTick()
++{
++	::GameLoop();
++	::InputLoop();
++	::UpdateWindows();
++	Oracle::AdvanceFrame();
++}
++
++bool VideoDriver_Oracle::DoLoad(const std::string &path)
++{
++	std::string ext = path.size() >= 4 ? path.substr(path.size() - 4) : std::string();
++	auto [ft, title] = FiosGetSavegameListCallback(SaveLoadOperation::Load, path, ext);
++	if (ft == FIOS_TYPE_INVALID) return false;
++	_file_to_saveload.name = path;
++	_file_to_saveload.SetMode(ft, SaveLoadOperation::Load);
++	_switch_mode = SwitchMode::LoadGame;
++	this->RunTick();
++	return true;
++}
++
++bool VideoDriver_Oracle::DoSave(const std::string &path)
++{
++	return SaveOrLoad(path, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::None, false) == SaveLoadResult::Ok;
++}
++
++void VideoDriver_Oracle::OpenWindow(const std::string &cls, const std::string &num)
++{
++	/* Window classes are opened through their own Show* helpers when needed by
++	 * higher-level tests. Here we only verify an existing window by class id. */
++	int c = ParseInt(cls);
++	int n = ParseInt(num);
++	Window *w = FindWindowById(static_cast<WindowClass>(c), n);
++	(void)w;
++}
++
++static void WriteIdxFile(const std::string &path, const std::vector<uint8_t> &buf, int w, int h,
++		int zoom, int cam_x, int cam_y, int palette_frame)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-IDX 1\n";
++	out << "width " << w << "\n";
++	out << "height " << h << "\n";
++	out << "zoom " << zoom << "\n";
++	out << "camera " << cam_x << " " << cam_y << "\n";
++	out << "palette_frame " << palette_frame << "\n";
++	out.write(reinterpret_cast<const char *>(buf.data()), static_cast<std::streamsize>(buf.size()));
++}
++
++void VideoDriver_Oracle::RenderViewport(const std::vector<std::string> &args)
++{
++	/* render-viewport PATH W H TILEX TILEY ZOOM PALFRAME */
++	if (args.size() < 8) return;
++	std::string path = args[1];
++	int w = ParseInt(args[2]);
++	int h = ParseInt(args[3]);
++	int tx = ParseInt(args[4]);
++	int ty = ParseInt(args[5]);
++	int zoom_i = ParseInt(args[6]);
++	int palframe = ParseInt(args[7]);
++	if (w <= 0 || h <= 0) return;
++
++	if (palframe > 0) {
++		for (int i = 0; i < palframe; i++) DoPaletteAnimations();
++	}
++
++	std::vector<uint8_t> buf(static_cast<size_t>(w) * h, 0);
++
++	Viewport vp{};
++	vp.zoom = static_cast<ZoomLevel>(zoom_i);
++	vp.virtual_width = ScaleByZoom(w, vp.zoom);
++	vp.virtual_height = ScaleByZoom(h, vp.zoom);
++	int wx = tx * TILE_SIZE;
++	int wy = ty * TILE_SIZE;
++	int wz = GetSlopePixelZ(wx, wy);
++	Point center = RemapCoords(wx, wy, wz);
++	vp.virtual_left = center.x - vp.virtual_width / 2;
++	vp.virtual_top = center.y - vp.virtual_height / 2;
++	vp.left = 0;
++	vp.top = 0;
++	vp.width = w;
++	vp.height = h;
++
++	DrawPixelInfo dpi{
++		.dst_ptr = buf.data(),
++		.left = 0,
++		.top = 0,
++		.width = w,
++		.height = h,
++		.pitch = w,
++		.zoom = vp.zoom
++	};
++	AutoRestoreBackup screen_backup(_screen, {
++		.dst_ptr = buf.data(),
++		.left = 0,
++		.top = 0,
++		.width = w,
++		.height = h,
++		.pitch = w,
++		.zoom = ZoomLevel::Min
++	});
++	AutoRestoreBackup disable_anim_backup(_screen_disable_anim, true);
++	AutoRestoreBackup dpi_backup(_cur_dpi, &dpi);
++
++	ViewportDoDraw(vp, vp.virtual_left, vp.virtual_top,
++		vp.virtual_left + vp.virtual_width, vp.virtual_top + vp.virtual_height);
++
++	WriteIdxFile(path, buf, w, h, zoom_i, tx, ty, palframe);
++}
++
++void VideoDriver_Oracle::RenderScreen(const std::vector<std::string> &args)
++{
++	/* render-screen PATH PALFRAME */
++	if (args.size() < 3) return;
++	std::string path = args[1];
++	int palframe = ParseInt(args[2]);
++	if (palframe > 0) {
++		for (int i = 0; i < palframe; i++) DoPaletteAnimations();
++	}
++	MarkWholeScreenDirty();
++	DrawDirtyBlocks();
++	int w = _screen.width;
++	int h = _screen.height;
++	std::vector<uint8_t> buf(static_cast<size_t>(w) * h, 0);
++	for (int y = 0; y < h; y++) {
++		std::copy_n(this->screen_mem.data() + static_cast<size_t>(y) * _screen.pitch, w, buf.data() + static_cast<size_t>(y) * w);
++	}
++	WriteIdxFile(path, buf, w, h, 0, 0, 0, palframe);
++}
++
++void VideoDriver_Oracle::RenderWindow(const std::vector<std::string> &args)
++{
++	/* render-window PATH CLASS NUM W H PALFRAME */
++	if (args.size() < 7) return;
++	std::string path = args[1];
++	int cls = ParseInt(args[2]);
++	int num = ParseInt(args[3]);
++	int w = ParseInt(args[4]);
++	int h = ParseInt(args[5]);
++	int palframe = ParseInt(args[6]);
++
++	Window *win = nullptr;
++	if (num < 0) {
++		for (Window *it : Window::Iterate()) {
++			if (static_cast<int>(it->window_class) == cls) { win = it; break; }
++		}
++	} else {
++		win = FindWindowById(static_cast<WindowClass>(cls), static_cast<WindowNumber>(num));
++	}
++	if (win == nullptr) return;
++
++	if (palframe > 0) {
++		for (int i = 0; i < palframe; i++) DoPaletteAnimations();
++	}
++	MarkWholeScreenDirty();
++	DrawDirtyBlocks();
++
++	std::vector<uint8_t> buf(static_cast<size_t>(w) * h, 0);
++	int sw = _screen.width;
++	int sh = _screen.height;
++	for (int y = 0; y < h; y++) {
++		int sy = win->top + y;
++		if (sy < 0 || sy >= sh) continue;
++		for (int x = 0; x < w; x++) {
++			int sx = win->left + x;
++			if (sx < 0 || sx >= sw) continue;
++			buf[static_cast<size_t>(y) * w + x] =
++				this->screen_mem[static_cast<size_t>(sy) * _screen.pitch + sx];
++		}
++	}
++	WriteIdxFile(path, buf, w, h, 0, win->left, win->top, palframe);
++}
++
++bool VideoDriver_Oracle::InjectCommand(const std::vector<std::string> &args)
++{
++	/* Implemented in oracle_cmd.cpp (dispatches typed commands). */
++	extern bool OracleInjectCommand(const std::vector<std::string> &args);
++	return OracleInjectCommand(args);
++}
++
++void VideoDriver_Oracle::RunScript()
++{
++	if (!this->loaded) return;
++
++	/* Let the engine process any pending mode switch (new game / load) before
++	 * the script runs its first command. */
++	for (int guard = 0; guard < 1000 && _game_mode == GameMode::Menu && !_exit_game; guard++) {
++		this->RunTick();
++	}
++
++	while (this->script_pos < this->script_lines.size()) {
++		const std::string &raw = this->script_lines[this->script_pos++];
++		auto tok = SplitTokens(raw);
++		if (tok.empty() || tok[0][0] == '#') continue;
++		const std::string &op = tok[0];
++
++		if (op == "quit") {
++			break;
++		} else if (op == "ticks") {
++			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			for (int i = 0; i < n; i++) this->RunTick();
++		} else if (op == "run-days") {
++			int days = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			int32_t start = TimerGameEconomy::date.base();
++			int guard = 0;
++			while (TimerGameEconomy::date.base() < start + days && guard < days * 1000 + 1000) {
++				this->RunTick();
++				guard++;
++			}
++		} else if (op == "at") {
++			uint64_t target = tok.size() > 1 ? ParseU64(tok[1]) : 0;
++			while (Oracle::Frame() < target) this->RunTick();
++		} else if (op == "dump-map") {
++			if (tok.size() > 1) Oracle::DumpMap(tok[1]);
++		} else if (op == "dump-state") {
++			if (tok.size() > 1) Oracle::DumpState(tok[1]);
++		} else if (op == "dump-hash") {
++			if (tok.size() > 1) {
++				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);
++				out << Oracle::StateHashHex() << "\n";
++			}
++		} else if (op == "render-viewport") {
++			this->RenderViewport(tok);
++		} else if (op == "render-window") {
++			this->RenderWindow(tok);
++		} else if (op == "render-screen") {
++			this->RenderScreen(tok);
++		} else if (op == "cmd") {
++			this->InjectCommand(tok);
++		} else if (op == "load") {
++			if (tok.size() > 1) this->DoLoad(tok[1]);
++		} else if (op == "save") {
++			if (tok.size() > 1) this->DoSave(tok[1]);
++		} else if (op == "record") {
++			if (tok.size() > 1) Oracle::RecordBegin(tok[1], tok.size() > 2 ? tok[2] : std::string());
++		} else if (op == "record-end") {
++			Oracle::RecordEnd();
++		} else if (op == "open-window") {
++			if (tok.size() > 2) this->OpenWindow(tok[1], tok[2]);
++		} else if (op == "palette-frame") {
++			/* metadata-only; palette animation is advanced in render commands */
++		} else {
++			fmt::print(stderr, "oracle: unknown script command '{}'\n", raw);
++		}
++	}
++}
++
++void VideoDriver_Oracle::MainLoop()
++{
++	this->RunScript();
++}
+diff --git a/src/video/oracle_v.h b/src/video/oracle_v.h
+new file mode 100644
+index 0000000..431b047
+--- /dev/null
++++ b/src/video/oracle_v.h
+@@ -0,0 +1,51 @@
++/*
++ * Headless oracle video driver for OpenTTD-Blood parity testing.
++ * Renders to an in-memory 8bpp palette-index buffer controlled by a script.
++ * This file is an OpenTTD modification; licensed under GPL-2.0.
++ */
++
++#ifndef VIDEO_ORACLE_H
++#define VIDEO_ORACLE_H
++
++#include "video_driver.hpp"
++
++class VideoDriver_Oracle : public VideoDriver {
++private:
++	std::vector<uint8_t> screen_mem;
++	std::string script_path;
++	size_t script_pos = 0;
++	std::vector<std::string> script_lines;
++	bool loaded = false;
++
++	bool LoadScript(const std::string &path);
++	void RunScript();
++	void RunTick();
++	void RenderViewport(const std::vector<std::string> &args);
++	void RenderWindow(const std::vector<std::string> &args);
++	void RenderScreen(const std::vector<std::string> &args);
++	bool InjectCommand(const std::vector<std::string> &args);
++	bool DoLoad(const std::string &path);
++	bool DoSave(const std::string &path);
++	void OpenWindow(const std::string &cls, const std::string &num);
++
++public:
++	VideoDriver_Oracle() : VideoDriver(false, false) {}
++
++	std::optional<std::string_view> Start(const StringList &param) override;
++	void Stop() override;
++	void MakeDirty(int left, int top, int width, int height) override;
++	void MainLoop() override;
++	bool ChangeResolution(int w, int h) override;
++	bool ToggleFullscreen(bool fullscreen) override;
++	std::string_view GetName() const override { return "oracle"; }
++	bool HasGUI() const override { return false; }
++	bool HasEfficient8Bpp() const override { return true; }
++};
++
++class FVideoDriver_Oracle : public DriverFactoryBase {
++public:
++	FVideoDriver_Oracle() : DriverFactoryBase(Driver::Type::Video, 10, "oracle", "Oracle Headless 8bpp Buffer Video Driver") {}
++	std::unique_ptr<Driver> CreateInstance() const override { return std::make_unique<VideoDriver_Oracle>(); }
++};
++
++#endif /* VIDEO_ORACLE_H */
+diff --git a/src/window.cpp b/src/window.cpp
+index b4f399d..39ce2cc 100644
+--- a/src/window.cpp
++++ b/src/window.cpp
+@@ -19,6 +19,7 @@
+ #include "vehicle_base.h"
+ #include "depot_func.h"
+ #include "window_func.h"
++#include "oracle.h"
+ #include "tilehighlight_func.h"
+ #include "network/network.h"
+ #include "querystring_gui.h"
+@@ -3159,13 +3160,18 @@ static const IntervalTimer<TimerWindow> white_border_interval(std::chrono::milli
+  */
+ void UpdateWindows()
+ {
+-	static auto last_time = std::chrono::steady_clock::now();
+-	auto now = std::chrono::steady_clock::now();
+-	auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
++	std::chrono::milliseconds delta_ms;
++	if (Oracle::IsActive()) {
++		delta_ms = std::chrono::milliseconds(16);
++	} else {
++		static auto last_time = std::chrono::steady_clock::now();
++		auto now = std::chrono::steady_clock::now();
++		delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
+ 
+-	if (delta_ms.count() == 0) return;
++		if (delta_ms.count() == 0) return;
+ 
+-	last_time = now;
++		last_time = now;
++	}
+ 
+ 	PerformanceMeasurer framerate(PerformanceElement::Drawing);
+ 	PerformanceAccumulator::Reset(PerformanceElement::ViewportDrawing);

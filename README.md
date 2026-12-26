@@ -20,7 +20,9 @@ gcompat libstdc++ clang lld`.
 sh scripts/fetch-sources.sh          # vendors OpenTTD 16.0, Blood, assets
 export PATH="$PWD/vendor/blood:$PATH"
 blood test                           # workspace tests
-sh oracle/build.sh                   # build the headless oracle
+sh oracle/build.sh                   # build headless oracle (dedicated + 8bpp + oracle driver)
+sh oracle/scripts/make_corpus.sh     # regenerate A4 base saves
+sh oracle/scripts/make_goldens.sh    # regenerate 30d/1y state-hash goldens
 ```
 
 Oracle outputs are documented in `oracle/FORMAT.md`.

@@ -5,15 +5,15 @@ by hand with real command output. Overall: **A1 in progress**.
 
 | ID | Name | Status | Evidence |
 |---|---|---|---|
-| A1 | Repo skeleton, pinned sources, Blood toolchain hello test | IN PROGRESS | `SOURCES.md`, `blood test` output in docs/JOURNAL.md |
-| A2 | Oracle builds reproducibly from pristine 16.0 + patches | NOT STARTED | |
-| A3 | Oracle dumps + determinism | NOT STARTED | |
-| A4 | Test corpus + goldens | NOT STARTED | |
+| A1 | Repo skeleton, pinned sources, Blood toolchain hello test | PASS | `SOURCES.md`; `blood test` -> passed=5 failed=0 (engine RNG/date tests + tools/tests hello); commit 3561dcc |
+| A2 | Oracle builds reproducibly from pristine 16.0 + patches | IN PROGRESS | `oracle/patches/0001-oracle-debug.patch` (12 files, +1102/-8) applies to pristine 16.0; oracle binary built at `oracle/build/openttd`; clean `oracle/build.sh` run pending |
+| A3 | Oracle dumps + determinism | PASS | `oracle/FORMAT.md`; map/state/hash/viewport/window/screen/commands/recorder tested; two smoke runs byte-identical (`DETERMINISTIC`, sha256 state d6a845... / view 523399...); evidence in docs/JOURNAL.md |
+| A4 | Test corpus + goldens | PASS | 11 saves + maps/states + 30d/365d goldens in `oracle/saves/` and `oracle/golden/`; `oracle/saves/MANIFEST.md` |
 | B1 | GRF decoder | NOT STARTED | |
 | B2 | Savegame reader | NOT STARTED | |
 | B3 | Content extraction | NOT STARTED | |
-| C1 | RNG sequence | NOT STARTED | |
-| C2 | Date/calendar/economy timers | NOT STARTED | |
+| C1 | RNG sequence | IN PROGRESS | Blood `Randomizer.next` matches C++ 8-value reference; oracle `rng-seq` command implemented; 1M dump comparison pending |
+| C2 | Date/calendar/economy timers | IN PROGRESS | Blood date conversion + timer step functions ported (`engine/calendar.blood`, tests pass); 30-day oracle comparison pending |
 | C3 | Command system | NOT STARTED | |
 | C4 | Terraform, clear, trees, water | NOT STARTED | |
 | C5 | Towns | NOT STARTED | |
