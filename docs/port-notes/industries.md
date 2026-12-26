@@ -145,16 +145,38 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY RUNTIME OK saves=1 ticks=700 months=84`; repeated
   golden generation byte-identical (`C6_INDUSTRY_RUNTIME_DETERMINISTIC`).
 
+### C6 farm-field and lumber-mill special-effect increment
+- `engine/map.blood` adds base map helpers `TileAddWrap`, `WrapToMap`,
+  `MakeField`, `SetIndustryIndexOfField`, `OtherAxis` and linear
+  `TileOffsByAxis`/`TileOffsByDiagDir` helpers.
+- `engine/industry_production.blood` ports `IsSuitableForFarmField`,
+  `SetupFarmFieldFence`, `PlantFarmField`, `PlantRandomFarmField` and
+  `ChopLumberMillTrees`, and `ProduceIndustryGoods` now runs the base
+  `PlantFields` (`Chance16(1,8)`) and `CutTrees`
+  (`counter % TICKS_INDUSTRY_CUT_TREE == 0`) paths.
+- Oracle instrumentation adds deterministic `dump-map-checksum PATH`
+  (`OTTD-MAPCHECKSUM 1`, 64-bit FNV-1a map tile checksum), documented in
+  `oracle/FORMAT.md` and synced into `oracle/openttd` and
+  `oracle/patches/0001-oracle-debug.patch`.
+- `oracle/scripts/make_c6_industry_runtime_golden.sh` now generates goldens for
+  `toyland`, `tropic`, `flat` and `arctic`: 10,000 industry ticks plus the same
+  84 monthly updates, with initial/ticks map checksum files and monthly RNG
+  snapshots. Repeated generation is byte-identical.
+- `tools/c6-verify` builds the corpus map from the save, replays all 10,000
+  ticks and 84 months for all four saves, and checks every industry record,
+  cargo/history slot, RNG state and the post-tick map checksum.
+- Evidence: `C6 INDUSTRY RUNTIME OK saves=4 ticks=10000 months=84`;
+  `C6_INDUSTRY_RUNTIME_DETERMINISTIC`; `blood test -> passed=48 failed=0`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
   callbacks, effect vehicles/smoke/bubble effects, live animated-tile list and
   `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage.
-- `ProduceIndustryGoods` special industry effects: `PlantRandomFarmField` /
-  `PlantFarmField` / `SetupFarmFieldFence` and `ChopLumberMillTrees` are not
-  ported yet (the runtime/tick oracle goldens therefore use `toyland.sav`,
-  whose industries have no farm/lumber behaviours; `tropic.sav` has Farm 2 and
-  is excluded from tick replay until field planting lands).
+- `ProduceIndustryGoods`/`ChopLumberMillTrees` are ported for base specs, but
+  the committed corpus saves contain no lumber-mill type 25, so the lumber
+  cutting branch is not exercised by oracle goldens; NewGRF `SpecialEffect`
+  callbacks remain unported.
 - Industry closure deletion in the monthly timer (`delete i` map water
   conversion/destructor) is not ported yet: base corpus industries in the
   tick/monthly golden are protected from closure by type count; unported

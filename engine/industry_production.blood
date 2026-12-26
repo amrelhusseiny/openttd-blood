@@ -110,7 +110,192 @@ fn produce_industry_goods_helper(mut st: CommandState, idx: u64, scale: bool) {
     }
 }
 
-/// port of: src/industry_cmd.cpp::ProduceIndustryGoods (base-spec path; farm/cut callbacks tracked as gaps)
+// ---- farm fields and lumber mill effects ----
+
+/// port of: src/industry_cmd.cpp::IsSuitableForFarmField
+fn is_suitable_for_farm_field(map: GameMap, tile: u32, allow_fields: bool, allow_rough: bool) -> bool {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_CLEAR {
+        if is_snow_tile(map, tile) { return false }
+        let cg = get_clear_ground(map, tile)
+        if cg == CLEAR_DESERT { return false }
+        if cg == CLEAR_ROUGH { return allow_rough }
+        if cg == CLEAR_FIELDS { return allow_fields }
+        return true
+    } else if ty == TILE_TREES {
+        let ground = get_tree_ground(map, tile)
+        return ground != TREE_GROUND_SHORE && (allow_rough || ground != TREE_GROUND_ROUGH)
+    }
+    return false
+}
+
+/// port of: src/industry_cmd.cpp::SetupFarmFieldFence
+fn setup_farm_field_fence(mut st: CommandState, tile_in: u32, size: i32, ftype: u8, side: u8) {
+    let diff = tile_offs_by_axis_linear(st.map, other_axis(diag_dir_to_axis(side)))
+    let neighbour_diff = tile_offs_by_diag_dir_linear(st.map, side)
+    let tile = tile_in
+    let remaining = size
+    while remaining > 0i32 {
+        let cur = wrap_to_map(st.map, tile)
+        if is_tile_type(st.map, cur, TILE_CLEAR) && is_clear_ground(st.map, cur, CLEAR_FIELDS) {
+            let neighbour = tile_add(cur, neighbour_diff)
+            let in_map = neighbour < map_size(st.map)
+            let has_fence = in_map &&
+                is_tile_type(st.map, neighbour, TILE_CLEAR) &&
+                is_clear_ground(st.map, neighbour, CLEAR_FIELDS) &&
+                get_fence(st.map, neighbour, reverse_diag_dir(side)) != 0u8
+            if !has_fence {
+                let or_ = ftype
+                if or_ == 1u8 && industry_chance16(mut st, 1u32, 7u32) { or_ = 2u8 }
+                set_fence(mut st.map, cur, side, or_)
+            }
+        }
+        tile = tile_add(tile, diff)
+        remaining -= 1i32
+    }
+}
+
+/// port of: src/industry_cmd.cpp::PlantFarmField
+fn plant_farm_field(mut st: CommandState, tile: u32, industry: u16) {
+    if st.terrain.landscape == 1u8 {
+        if get_tile_z(st.map, tile) + 2i32 >= st.terrain.snow_line_height.to_i32() { return }
+    }
+
+    // determine field size
+    let r_raw = (st.random_next() & 0x303u32) + 0x404u32
+    let r = if st.terrain.landscape == 1u8 { r_raw + 0x404u32 } else { r_raw }
+    let size_x = r & 0xFFu32
+    let size_y = (r >> 8u32) & 0xFFu32
+
+    let tx = tile_x(st.map, tile)
+    let ty = tile_y(st.map, tile)
+    let half_x = size_x / 2u32
+    let half_y = size_y / 2u32
+    let min_x = if tx < half_x { tx } else { half_x }
+    let min_y = if ty < half_y { ty } else { half_y }
+    let start_x = tx - min_x
+    let start_y = ty - min_y
+    let ta_tile = tile_xy(st.map, start_x, start_y)
+    let ta_w = if size_x < map_size_x(st.map) - start_x { size_x } else { map_size_x(st.map) - start_x }
+    let ta_h = if size_y < map_size_y(st.map) - start_y { size_y } else { map_size_y(st.map) - start_y }
+
+    if ta_w == 0u32 || ta_h == 0u32 { return }
+
+    // check the amount of bad tiles
+    let count = 0i32
+    let yy = 0u32
+    while yy < ta_h {
+        let xx = 0u32
+        while xx < ta_w {
+            let cur = tile_xy(st.map, start_x + xx, start_y + yy)
+            if is_suitable_for_farm_field(st.map, cur, false, false) { count += 1i32 }
+            xx += 1u32
+        }
+        yy += 1u32
+    }
+    if count * 2i32 < ta_w.to_i32() * ta_h.to_i32() { return }
+
+    // determine type of field
+    let r2 = st.random_next()
+    let counter = ((r2 >> 5u32) & 0x07u32).to_u8()
+    let field_type = ((((r2 >> 8u32) & 0xFFu32) * 9u32) >> 8u32).to_u8()
+
+    // make field
+    yy = 0u32
+    while yy < ta_h {
+        let xx = 0u32
+        while xx < ta_w {
+            let cur = tile_xy(st.map, start_x + xx, start_y + yy)
+            if is_suitable_for_farm_field(st.map, cur, true, true) {
+                make_field(mut st.map, st.terrain, cur, field_type, industry)
+                set_clear_counter(mut st.map, cur, counter)
+            }
+            xx += 1u32
+        }
+        yy += 1u32
+    }
+
+    let ftype = 3u8
+    if st.terrain.landscape != 1u8 && st.terrain.landscape != 2u8 {
+        let types: Vec<u8> = [1u8, 1u8, 1u8, 1u8, 1u8, 3u8, 3u8, 4u8, 4u8, 4u8, 5u8, 5u8, 5u8, 6u8, 6u8, 6u8]
+        let idx = (st.random_next() & 0x0Fu32).to_u64()
+        ftype = types[idx]
+    }
+
+    setup_farm_field_fence(mut st, ta_tile, ta_h.to_i32(), ftype, DIAGDIR_NE)
+    setup_farm_field_fence(mut st, ta_tile, ta_w.to_i32(), ftype, DIAGDIR_NW)
+    let top_right = tile_add(ta_tile, tile_diff_xy(st.map, (ta_w - 1u32).to_i32(), 0i32))
+    setup_farm_field_fence(mut st, top_right, ta_h.to_i32(), ftype, DIAGDIR_SW)
+    let bottom_left = tile_add(ta_tile, tile_diff_xy(st.map, 0i32, (ta_h - 1u32).to_i32()))
+    setup_farm_field_fence(mut st, bottom_left, ta_w.to_i32(), ftype, DIAGDIR_SE)
+}
+
+/// port of: src/industry_cmd.cpp::PlantRandomFarmField
+fn plant_random_farm_field(mut st: CommandState, idx: u64) {
+    let w = st.industries[idx].location_w.to_i32()
+    let h = st.industries[idx].location_h.to_i32()
+    let tile = st.industries[idx].location_tile
+    let industry = st.industries[idx].id
+    let x = w / 2i32 + (st.random_next() % 31u32).to_i32() - 16i32
+    let y = h / 2i32 + (st.random_next() % 31u32).to_i32() - 16i32
+    let target = tile_add_wrap(st, tile, x, y)
+    if target != INVALID_TILE {
+        plant_farm_field(mut st, target, industry)
+    }
+}
+
+/// port of: src/industry_cmd.cpp::ChopLumberMillTrees
+fn chop_lumber_mill_trees(mut st: CommandState, idx: u64) fails { std.Malformed } {
+    if st.industries[idx].produced.len() == 0u64 ||
+        st.industries[idx].produced[0].cargo == INVALID_CARGO_TYPE {
+        return
+    }
+
+    // We only want to cut trees if all tiles are completed.
+    let w = st.industries[idx].location_w.to_u32()
+    let h = st.industries[idx].location_h.to_u32()
+    let base_tile = st.industries[idx].location_tile
+    let id = st.industries[idx].id
+    let yy = 0u32
+    while yy < h {
+        let xx = 0u32
+        while xx < w {
+            let cur = tile_add(base_tile, tile_diff_xy(st.map, xx.to_i32(), yy.to_i32()))
+            if is_tile_type(st.map, cur, TILE_INDUSTRY) && get_industry_index(st.map, cur) == id {
+                if !is_industry_completed(st.map, cur) { return }
+            }
+            xx += 1u32
+        }
+        yy += 1u32
+    }
+
+    let seq = spiral_tile_sequence(st.map, base_tile, 40u32)
+    let si = 0u64
+    while si < seq.len() {
+        let tile = seq[si]
+        if is_tile_type(st.map, tile, TILE_TREES) && get_tree_growth(st.map, tile) >= TREE_GROWTH_GROWN {
+            let prev_company = st.current_company()
+            st.set_current_company(OWNER_NONE)
+            let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+            let _ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None) catch {
+                _ => {
+                    st.set_current_company(prev_company)
+                    fail std.Malformed { at: tile.to_u64() }
+                }
+            }
+            st.set_current_company(prev_company)
+
+            let add = scale_by_cargo_scale(mut st, 45u32, false)
+            let waiting = st.industries[idx].produced[0].waiting.to_u32()
+            let sum = waiting + add
+            st.industries[idx].produced[0].waiting = if sum > 65535u32 { 65535u16 } else { sum.to_u16() }
+            break
+        }
+        si += 1u64
+    }
+}
+
+/// port of: src/industry_cmd.cpp::ProduceIndustryGoods (base-spec path)
 fn produce_industry_goods(mut st: CommandState, idx: u64) fails { std.Malformed } {
     let itype = st.industries[idx].itype.to_u64()
     if itype >= st.industries_pack.industries.len() { fail std.Malformed { at: itype } }
@@ -139,12 +324,22 @@ fn produce_industry_goods(mut st: CommandState, idx: u64) fails { std.Malformed 
         produce_industry_goods_helper(mut st, idx, true)
 
         if (behaviour & BEHAVIOUR_PLANT_FIELDS) != 0i64 {
-            // PlantRandomFarmField / PlantFarmField are not yet ported (documented C6 gap).
-            fail std.Malformed { at: itype }
+            if (callback_mask & (1i64 << 9i64)) != 0i64 {
+                // SpecialEffect callback is not ported (documented gap).
+                fail std.Malformed { at: itype }
+            }
+            if industry_chance16(mut st, 1u32, 8u32) {
+                plant_random_farm_field(mut st, idx)
+            }
         }
         if (behaviour & BEHAVIOUR_CUT_TREES) != 0i64 {
-            // ChopLumberMillTrees is not yet ported (documented C6 gap).
-            fail std.Malformed { at: itype }
+            if (callback_mask & (1i64 << 9i64)) != 0i64 {
+                fail std.Malformed { at: itype }
+            }
+            let do_cut = (counter % TICKS_INDUSTRY_CUT_TREE) == 0u16
+            if do_cut {
+                chop_lumber_mill_trees(mut st, idx)?
+            }
         }
 
         // TriggerIndustryRandomisation consumes no RNG for base tiles (no sprite

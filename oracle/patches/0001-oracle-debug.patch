@@ -169,10 +169,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..ad3b4a8
+index 0000000..033fc16
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,530 @@
+@@ -0,0 +1,538 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -326,6 +326,14 @@ index 0000000..ad3b4a8
 +		h *= 1099511628211ULL;
 +	}
 +	return h;
++}
++
++void DumpMapChecksum(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-MAPCHECKSUM 1\n";
++	out << "map_checksum " << HexU64(MapChecksum()) << "\n";
 +}
 +
 +std::string BuildStateDump(bool include_hash)
@@ -1161,10 +1169,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..43ea1b4
+index 0000000..448abb8
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,664 @@
+@@ -0,0 +1,667 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1216,6 +1224,7 @@ index 0000000..43ea1b4
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
++void DumpMapChecksum(const std::string &path);
 +}
 +
 +void DoPaletteAnimations();
@@ -1778,6 +1787,8 @@ index 0000000..43ea1b4
 +			if (tok.size() > 3) Oracle::DumpRngSequence(tok[1], ParseU64(tok[2]), static_cast<uint32_t>(ParseU64(tok[3])));
 +		} else if (op == "dump-map") {
 +			if (tok.size() > 1) Oracle::DumpMap(tok[1]);
++		} else if (op == "dump-map-checksum") {
++			if (tok.size() > 1) Oracle::DumpMapChecksum(tok[1]);
 +		} else if (op == "dump-command-state") {
 +			if (tok.size() > 1) Oracle::DumpCommandState(tok[1]);
 +		} else if (op == "dump-c4-settings") {

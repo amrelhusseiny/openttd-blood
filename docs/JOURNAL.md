@@ -525,3 +525,20 @@
   deletion, daily random loop, news, callbacks, cargo movement, construction,
   commands) documented in `docs/PORT_GAPS.md` and
   `docs/port-notes/industries.md`.
+
+- **C6 farm-field/lumber-mill special effect increment**: Ported
+  `IsSuitableForFarmField`, `SetupFarmFieldFence`, `PlantFarmField`,
+  `PlantRandomFarmField` and `ChopLumberMillTrees` into
+  `engine/industry_production.blood`, wired the base `PlantFields`/`CutTrees`
+  paths in `ProduceIndustryGoods`, and added `TileAddWrap`, `WrapToMap`,
+  `MakeField`, `SetIndustryIndexOfField`, `OtherAxis` and linear direction-offset
+  helpers to `engine/map.blood`. Added oracle `dump-map-checksum` (`OTTD-MAPCHECKSUM 1`)
+  to avoid nondeterministic interactive RNG in full state dumps, synced into
+  `oracle/openttd` and the oracle patch, and documented in `oracle/FORMAT.md`.
+  Extended `oracle/scripts/make_c6_industry_runtime_golden.sh` to toyland,
+  tropic, flat and arctic with 10,000 ticks + 84 months, map checksums and
+  monthly RNG snapshots; repeated generation is byte-identical. Extended
+  `tools/c6-verify` to build corpus maps and check map checksum/industry/RNG
+  parity. Evidence: `C6 INDUSTRY RUNTIME OK saves=4 ticks=10000 months=84`,
+  `C6_INDUSTRY_RUNTIME_DETERMINISTIC`, `blood test -> passed=48 failed=0`;
+  C4/C5/C6 prior checks and `PATCH_SYNCED` re-verified.

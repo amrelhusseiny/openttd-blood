@@ -1,7 +1,7 @@
 #!/bin/sh
 # Generate C6 industry tick-production/history/monthly-change goldens.
-# Uses toyland.sav because its industries have no farm-field/lumber-mill special
-# effects (those paths are still tracked in PORT_GAPS).
+# Covers toyland, tropic, flat and arctic saves (tick production, farm-field
+# special effect where applicable, map checksum and 84 monthly updates).
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 GOLD="$ROOT/oracle/golden"; TMP="$ROOT/oracle/tmp-corpus"; mkdir -p "$GOLD" "$TMP"
@@ -19,15 +19,17 @@ days_in_month() {
     esac
 }
 
-for name in toyland; do
+for name in toyland tropic flat arctic; do
     SCRIPT="$TMP/c6_ind_runtime_${name}.txt"
     {
         cat <<EOF2
 load-raw oracle/saves/${name}.sav
 dump-c4-settings $GOLD/c6_ind_runtime_${name}_before.c4settings
+dump-map-checksum $GOLD/c6_ind_runtime_${name}_initial.mapchecksum
 dump-industry-state $GOLD/c6_ind_runtime_${name}_initial.txt
-industry-ticks 700
+industry-ticks 10000
 dump-c4-settings $GOLD/c6_ind_runtime_${name}_ticks.c4settings
+dump-map-checksum $GOLD/c6_ind_runtime_${name}_ticks.mapchecksum
 dump-industry-state $GOLD/c6_ind_runtime_${name}_ticks.txt
 EOF2
         year=1950; month=1; date=712223

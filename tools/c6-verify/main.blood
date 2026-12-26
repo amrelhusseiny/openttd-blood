@@ -321,10 +321,12 @@ struct C4Mini {
     rng0: u32,
     rng1: u32,
     landscape: u8,
+    snow_line_height: u8,
+    freeform_edges: bool,
 }
 
 priv fn parse_c4_mini(text: str) -> C4Mini fails { std.Malformed } {
-    let out = C4Mini { tick: 0u64, rng0: 0u32, rng1: 0u32, landscape: 0u8 }
+    let out = C4Mini { tick: 0u64, rng0: 0u32, rng1: 0u32, landscape: 0u8, snow_line_height: 0u8, freeform_edges: false }
     let lines = text.lines()
     let i = 0u64
     while i < lines.len() {
@@ -334,10 +336,56 @@ priv fn parse_c4_mini(text: str) -> C4Mini fails { std.Malformed } {
             else if p[0] == "rng0" { out.rng0 = parse_u64_or0(p[1]).to_u32() }
             else if p[0] == "rng1" { out.rng1 = parse_u64_or0(p[1]).to_u32() }
             else if p[0] == "landscape" { out.landscape = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "snow_line_height" { out.snow_line_height = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "freeform_edges" { out.freeform_edges = parse_u64_or0(p[1]) != 0u64 }
         }
         i += 1u64
     }
     return out
+}
+
+priv fn runtime_map_checksum(st: engine.CommandState) -> str {
+    let bytes: Vec<u8> = []
+    let i = 0u64
+    while i < st.tile_count() {
+        let t = st.tile_at(i.to_u32())
+        bytes.push(t.tile_type)
+        bytes.push(t.height)
+        bytes.push(t.m1)
+        bytes.push((t.m2 & 0xFFu16).to_u8())
+        bytes.push((t.m2 >> 8u16).to_u8())
+        bytes.push(t.m3)
+        bytes.push(t.m4)
+        bytes.push(t.m5)
+        bytes.push(t.m6)
+        bytes.push(t.m7)
+        bytes.push((t.m8 & 0xFFu16).to_u8())
+        bytes.push((t.m8 >> 8u16).to_u8())
+        i += 1u64
+    }
+    let h = engine.content_fnv1a64(bytes.view_of())
+    return engine.content_fnv_hex(h)
+}
+
+priv fn compare_map_checksum(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let lines = text.lines()
+    let want = "".clone()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 2u64 && p[0] == "map_checksum" {
+            want = p[1].clone()
+            break
+        }
+        i += 1u64
+    }
+    let got = runtime_map_checksum(st)
+    if got != want {
+        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} map_checksum ${got} != ${want}\n") catch { _ => () }
+        return false
+    }
+    return true
 }
 
 priv fn compare_state_file(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
@@ -405,7 +453,12 @@ priv fn verify_runtime_golden(root: str, name: str) -> bool needs { std.sys.Fs, 
     let st = engine.CommandState.new(engine.GameMode.Normal)
     let ts = engine.TerrainSettings.defaults()
     ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
     st.set_terrain(ts)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
     let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
     let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
     st.set_cargoes(move cargoes)
@@ -426,12 +479,15 @@ priv fn verify_runtime_golden(root: str, name: str) -> bool needs { std.sys.Fs, 
     st.set_tick(before.tick)
     st.set_random(before.rng0, before.rng1)
 
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_runtime_${name}_initial.mapchecksum", "${name}_initial") {
+        return false
+    }
     if !compare_state_file(st, "${root}/oracle/golden/c6_ind_runtime_${name}_initial.txt", "${name}_initial") {
         return false
     }
 
     let tk = 0u64
-    while tk < 700u64 {
+    while tk < 10000u64 {
         let cur = st.tick()
         st.set_tick(cur + 1u64)
         engine.on_tick_industry(mut st) catch {
@@ -443,6 +499,9 @@ priv fn verify_runtime_golden(root: str, name: str) -> bool needs { std.sys.Fs, 
         tk += 1u64
     }
     if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_runtime_${name}_ticks.c4settings", "${name}_ticks") {
+        return false
+    }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_runtime_${name}_ticks.mapchecksum", "${name}_ticks") {
         return false
     }
     if !compare_state_file(st, "${root}/oracle/golden/c6_ind_runtime_${name}_ticks.txt", "${name}_ticks") {
@@ -542,7 +601,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if r != 0u8 { return r }
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
-    let names: Vec<str> = ["toyland".clone()]
+    let names: Vec<str> = ["toyland".clone(), "tropic".clone(), "flat".clone(), "arctic".clone()]
     let n = 0u64
     while n < names.len() {
         let name = names[n].clone()
@@ -551,6 +610,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         }
         n += 1u64
     }
-    std.sys.Stdio.write_out("C6 INDUSTRY RUNTIME OK saves=1 ticks=700 months=84\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C6 INDUSTRY RUNTIME OK saves=4 ticks=10000 months=84\n") catch { _ => return 2u8 }
     return 0u8
 }

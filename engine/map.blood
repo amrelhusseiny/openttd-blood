@@ -555,6 +555,63 @@ pub fn set_clear_density(mut map: GameMap, tile: u32, d: u8) {
     map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xFCu8) | (d & 0x03u8), ..t }
 }
 
+/// port of: src/map.cpp::TileAddWrap
+pub fn tile_add_wrap(st: CommandState, tile: u32, addx: i32, addy: i32) -> u32 {
+    let x = tile_x(st.map, tile).to_i64() + addx.to_i64()
+    let y = tile_y(st.map, tile).to_i64() + addy.to_i64()
+    // Disallow void tiles at the north border.
+    if (x == 0i64 || y == 0i64) && st.terrain.freeform_edges { return INVALID_TILE }
+    // Are we about to wrap?
+    if x < 0i64 || y < 0i64 || x >= map_max_x(st.map).to_i64() || y >= map_max_y(st.map).to_i64() {
+        return INVALID_TILE
+    }
+    return tile_xy(st.map, x.to_u32(), y.to_u32())
+}
+
+/// port of: src/map_func.h::Map::WrapToMap
+pub fn wrap_to_map(map: GameMap, tile: u32) -> u32 {
+    return tile & (map_size(map) - 1u32)
+}
+
+/// port of: src/clear_map.h::SetIndustryIndexOfField
+pub fn set_industry_index_of_field(mut map: GameMap, tile: u32, i: u16) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m2: i, ..t }
+}
+
+/// port of: src/clear_map.h::MakeField
+pub fn make_field(mut map: GameMap, settings: TerrainSettings, tile: u32, field_type: u8, industry: u16) {
+    set_tile_type(mut map, settings, tile, TILE_CLEAR)
+    let t = map.tiles[tile.to_u64()]
+    let ground_density = set_clear_ground_density(map, tile, CLEAR_FIELDS, 3u8)
+    map.tiles[tile.to_u64()] = Tile {
+        m1: OWNER_NONE,
+        m2: industry,
+        m3: field_type,
+        m4: 0u8,
+        m5: ground_density,
+        m6: t.m6 & 0x03u8,
+        m7: 0u8,
+        m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/map_func.h::TileOffsByAxis (linear TileIndexDiff in tile units)
+pub fn tile_offs_by_axis_linear(map: GameMap, axis: u8) -> i32 {
+    let off = tile_offs_by_axis(axis)
+    return off.1 * map.width.to_i32() + off.0
+}
+
+/// port of: src/map_func.h::TileOffsByDiagDir (linear TileIndexDiff in tile units)
+pub fn tile_offs_by_diag_dir_linear(map: GameMap, d: u8) -> i32 {
+    let off = tile_offs_by_diag_dir(d)
+    return off.1 * map.width.to_i32() + off.0
+}
+
+/// port of: src/direction_func.h::OtherAxis
+pub fn other_axis(a: u8) -> u8 { return a ^ 1u8 }
+
 /// port of: src/clear_map.h::SetClearGroundDensity (tile mutation form)
 pub fn set_clear_ground_density_tile(mut map: GameMap, tile: u32, g: u8, density: u8) {
     let t = map.tiles[tile.to_u64()]

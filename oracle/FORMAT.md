@@ -33,6 +33,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `at FRAME` | Advance ticks until the oracle frame counter equals FRAME. |
 | `rng-seq PATH COUNT SEED` | Write COUNT values of a fresh `Randomizer` seeded with SEED, one 8-hex-digit value per line. |
 | `dump-map PATH` | Write a map dump (below). |
+| `dump-map-checksum PATH` | Write an `OTTD-MAPCHECKSUM 1` snapshot (below) with the 64-bit FNV-1a map tile checksum. |
 | `dump-state PATH` | Write a state dump including hash line. |
 | `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |
 | `dump-command-state PATH` | Write an `OTTD-CMDSTATE 1` command/company/pause snapshot (below). |
@@ -128,6 +129,19 @@ left-to-right. Each byte is an OpenTTD 8bpp palette index (the 8bpp-simple
 blitter target buffer). For viewport renders `camera` is the centre tile
 coordinate, `zoom` the ZoomLevel; for window/screen renders `camera` is the
 window top-left or `0 0`.
+
+## OTTD-MAPCHECKSUM 1 (text)
+
+Deterministic map-only checksum snapshot used by C6 tick goldens (avoids the
+time-seeded interactive RNG fields of full `OTTD-STATE 1` dumps):
+
+```
+OTTD-MAPCHECKSUM 1
+map_checksum <16 hex digits FNV-1a 64 over raw tile bytes>
+```
+
+`map_checksum` uses the same per-tile byte sequence and FNV-1a hash as
+`OTTD-STATE 1`.
 
 ## OTTD-CMDSTATE 1 (text)
 
