@@ -1627,10 +1627,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..492d576
+index 0000000..f0e5282
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,712 @@
+@@ -0,0 +1,713 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -2285,6 +2285,7 @@ index 0000000..492d576
 +		} else if (op == "vehicle-ticks") {
 +			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
 +			for (int i = 0; i < n; i++) {
++				Oracle::AdvanceFrame();
 +				TimerGameTick::counter++;
 +				CallVehicleTicks();
 +			}

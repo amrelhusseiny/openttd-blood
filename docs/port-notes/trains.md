@@ -281,6 +281,29 @@ subset, `ChooseTrainTrack` single-track quick path, reservation/clear paths,
 subsystem part of `CallVehicleTicks` (motion counter, cargo aging, tick
 counters) plus curve-speed/tilt/cargo-age caches in `ConsistChanged`.
 
+`oracle/scripts/make_c7_train_move_wagon_golden.sh` extends that golden to a
+linked wagon consist (`27`->`27` free chain attached to engine `4` via
+`use_free=1`, chain `4->5->6`) with checkpoints 0/40/100/200, verifying
+multi-unit depot-leave, per-wagon motion and curve/cargo caches.
+
+`oracle/scripts/make_c7_train_move_reverse_golden.sh` exercises single-engine
+line-end slowdown, reversal, backup into the depot and re-entry/restart over
+checkpoints 0/40/60/80/90/120/150/160/180/200, covering
+`TrainApproachingLineEnd`, `ReverseTrainDirection`, `UpdateStatusAfterSwap`,
+`ReverseTrainSwapVehicles`/`AdvanceWagons*` single-unit paths, reservation
+release and depot re-entry. `make_c7_train_move_reverse_wagon_golden.sh`
+covers whole-consist flip reversal at the line end (engine plus two wagons)
+and checks 0/100/160/180/190/200.
+
+`oracle/scripts/make_c7_train_move_signal_golden.sh` builds a block signal at
+tile 1490 on the straight line and checks 0/40/80/90/100/110/120/150/200 as
+the train traverses the signal segment, verifying map signal states and
+train state through the conventional `UpdateSignalsOnSegment` /
+`ExploreSegment` / `UpdateSignalsAroundSegment` implementation.
+`make_c7_train_move_signal_red_golden.sh` starts a second train at frame 101
+so it encounters the occupied block signal red, stops, and is compared at
+tick 300 (including map state and both trains' motion/detail).
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/47/114/115/121. For `c7_train_build`,
@@ -317,6 +340,11 @@ C7 START STOP OK record=12 map=ok money_ok
 C7 SERVICE OK record=14 map=ok money_ok
 C7 CACHE OK record=7 map=ok money_ok
 C7 TRAIN MOVE OK record=4 ticks=200 map=ok money_ok
+C7 TRAIN MOVE WAGON OK record=6 ticks=200 map=ok money_ok
+C7 TRAIN MOVE REVERSE OK record=4 ticks=200 map=ok money_ok
+C7 TRAIN MOVE REVERSE WAGON OK record=6 ticks=200 map=ok money_ok
+C7 TRAIN MOVE SIGNAL OK record=5 ticks=200 map=ok money_ok
+C7 TRAIN MOVE SIGNAL RED OK record=7 ticks=300 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -372,18 +400,17 @@ C7 TRAIN MOVE OK record=4 ticks=200 map=ok money_ok
   minute intervals, vehicle group change propagation and NewGRF callbacks for
   service intervals are not ported; only the base train vehicle path with
   default company settings is covered.
-- Vehicle movement/tick parity currently covers a single non-multihead
-  engine leaving a depot onto straight plain rail (including sloped-tile
-  pixel Z/foundation and reservation updates) with no orders/signals/station/
-  tunnel/crossing/line-end. Still missing: line-end `TrainApproachingLineEnd`
-  and `ReverseTrainDirection`/backing up, `TrainController` invalid-rail and
-  red-signal wait/reverse paths, wagon consist movement in depots/curves
-  (the port has the depot-leave multi-unit code path but it is not yet
-  verified by a golden), junctions/YAPF path selection (`ChooseTrainTrack`
-  multi-track/force-reservation and `ExtendTrainReservation`), signal segment
-  `UpdateSignalsOnSegment`/signal state updates beyond the no-signal depot
-  subset, level-crossing bar/update hooks, tunnel/bridge wormhole motion,
-  station/waypoint entry and orders/loading, collision/crash effects, train
-  visual effects (`ShowVisualEffect` creates oracle effect vehicles) and
-  breakdowns, train stats/finance, NewGRF vehicle callbacks, UI/rendering
-  and audio for trains are future increments.
+- Vehicle movement/tick parity now covers depot exit onto straight plain
+  rail (sloped pixel Z/foundation and reservations), linked-freight-wagon
+  consists, line-end slowdown/flip reversal and depot re-entry, conventional
+  block-signal segment updates and red-signal stopping with a second train
+  (via frame-timed command replay). Still missing: `TrainController`
+  invalid-rail handling, red-signal reverse-at-signal/wait-oneway/twoway
+  force-proceed branches, signal exit/combo/PBS semantics beyond the
+  convention block subset, junctions/YAPF path selection (`ChooseTrainTrack`
+  multi-track/force-reservation and `ExtendTrainReservation`), curves beyond
+  the base movement rules, level-crossing bar/update hooks, tunnel/bridge
+  wormhole motion, station/waypoint entry and orders/loading, collision/crash
+  effects, train visual effects (`ShowVisualEffect` creates oracle effect
+  vehicles) and breakdowns, train stats/finance, NewGRF vehicle callbacks,
+  UI/rendering and audio for trains are future increments.

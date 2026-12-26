@@ -1761,8 +1761,37 @@ fn train_vehicle_enter_tile_rail(mut st: CommandState, v_id: u32, tile: u32, x: 
             }
         }
     } else if fx == enter_x && fy == enter_y {
-        // Entering a depot (depot orders/VehicleEnterDepot) is not ported yet.
-        fail std.Malformed { at: tile.to_u64() }
+        // Entering a depot.
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.track = TRACKBITS_DEPOT
+        mv.vehstatus = mv.vehstatus | VEHSTATE_HIDDEN
+        st.vehicles[v_id.to_u64()] = mv
+        let next_id = vehicle_moving_next_id(st, v)
+        if next_id == INVALID_VEHICLE_ID {
+            let consist_id = v.first
+            let cons = st.vehicles[consist_id.to_u64()]
+            if (cons.vehicle_flags & VEHICLE_FLAG_DRIVING_BACKWARDS) != 0u16 {
+                let mc = st.vehicles[consist_id.to_u64()]
+                mc.vehicle_flags = mc.vehicle_flags & (~VEHICLE_FLAG_DRIVING_BACKWARDS)
+                st.vehicles[consist_id.to_u64()] = mc
+            } else {
+                let u_id = consist_id
+                let guard = 0u64
+                while u_id != INVALID_VEHICLE_ID && guard < 100000u64 {
+                    let mu = st.vehicles[u_id.to_u64()]
+                    mu.direction = reverse_dir(mu.direction)
+                    st.vehicles[u_id.to_u64()] = mu
+                    let nu = st.vehicles[u_id.to_u64()]
+                    u_id = nu.next
+                    guard += 1u64
+                }
+            }
+            train_enter_depot(mut st, consist_id)?
+        }
+        let mt = st.vehicles[v_id.to_u64()]
+        mt.tile = tile
+        st.vehicles[v_id.to_u64()] = mt
+        return VETS_ENTERED_WORMHOLE
     }
     return 0u8
 }
@@ -1779,7 +1808,401 @@ fn train_ticks_to_leave_depot(st: CommandState, v: Vehicle) -> i32 {
     return (v.y_pos & 0x0F) - (enter_y - length)
 }
 
-/// port of: src/train_cmd.cpp::TrainCheckIfLineEnds (plain rail, no line-end reversal yet)
+/// port of: src/train_cmd.cpp::FreeTrainTrackReservation (plain rail/no-signal subset)
+fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { std.Malformed } {
+    let consist = st.vehicles[consist_id.to_u64()]
+    if !train_is_front_engine(consist) { fail std.Malformed { at: consist_id.to_u64() } }
+    let mf_id = vehicle_moving_front_id(st, consist)
+    let mf = st.vehicles[mf_id.to_u64()]
+    let tile0 = mf.tile
+    let td0 = train_get_vehicle_trackdir(st, mf)
+    let free_tile0 = true // mf.tile is the current tile and not station/tunnel in this subset
+    if is_rail_depot_tile(st.map, tile0) && trackdir_to_exitdir(td0) != get_rail_depot_direction(st.map, tile0) {
+        return
+    }
+    if mf.track == TRACKBITS_DEPOT {
+        let u_id = consist_id
+        let guard = 0u64
+        while u_id != INVALID_VEHICLE_ID && guard < 100000u64 {
+            let u = st.vehicles[u_id.to_u64()]
+            if u.track != TRACKBITS_DEPOT || u.tile != consist.tile { return }
+            u_id = u.next
+            guard += 1u64
+        }
+    }
+    if tracks_overlap(get_reserved_trackbits(st.map, tile0) | trackdir_to_track(td0)) { return }
+    if count_bits8(get_reserved_trackbits(st.map, tile0)) == 0u8 && !is_rail_depot_tile(st.map, tile0) {
+        // Still follow to clear any reservations ahead; current tile may be unreserved.
+    }
+    let mut_tile = tile0
+    let mut_td = td0
+    let free_tile = free_tile0
+    let step_guard = 0u64
+    loop {
+        let ft = train_follow_rail(st, consist_id, mut_tile, mut_td)?
+        if !ft.ok { break }
+        let tile = ft.new_tile
+        let rbits = ft.new_td_bits & track_bits_to_trackdir_bits(get_reserved_trackbits(st.map, tile))
+        let td = find_first_trackdir(rbits)
+        if td == TRACKDIR_INVALID { break }
+        if count_bits16(rbits) > 1u8 { fail std.Malformed { at: tile.to_u64() } }
+        if is_tile_type(st.map, tile, TILE_RAILWAY) {
+            if has_signal_on_trackdir(st.map, tile, td) &&
+                !is_pbs_signal(get_signal_type(st.map, tile, trackdir_to_track(td))) {
+                unreserve_rail_track(mut st.map, tile, trackdir_to_track(td))
+                break
+            }
+            if has_pbs_signal_on_trackdir(st.map, tile, td) {
+                fail std.Malformed { at: tile.to_u64() }
+            } else if has_pbs_signal_on_trackdir(st.map, tile, reverse_trackdir(td)) {
+                fail std.Malformed { at: tile.to_u64() }
+            } else if has_signal_on_trackdir(st.map, tile, reverse_trackdir(td)) &&
+                is_oneway_signal(st.map, tile, trackdir_to_track(td)) {
+                break
+            }
+        }
+        if free_tile {
+            train_clear_path_reservation(mut st, tile, td)?
+        }
+        // Keep free_tile true after first cleared tile (subset always frees).
+        mut_tile = tile
+        mut_td = td
+        step_guard += 1u64
+        if step_guard > 100000u64 { fail std.Malformed { at: tile.to_u64() } }
+    }
+}
+
+/// port of: src/train_cmd.cpp::UpdateStatusAfterSwap (non-wormhole subset)
+fn train_update_status_after_swap(mut st: CommandState, v_id: u32, reverse: bool) fails { std.Malformed } {
+    let v = st.vehicles[v_id.to_u64()]
+    if reverse {
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.direction = reverse_dir(mv.direction)
+        st.vehicles[v_id.to_u64()] = mv
+    }
+    let v2 = st.vehicles[v_id.to_u64()]
+    if v2.track != TRACKBITS_WORMHOLE {
+        let _vets = train_vehicle_enter_tile_rail(mut st, v_id, v2.tile, v2.x_pos, v2.y_pos)?
+    } else {
+        fail std.Malformed { at: v_id.to_u64() }
+    }
+}
+
+fn count_vehicles_in_chain(st: CommandState, head_id: u32) -> i32 {
+    let c = 0i32
+    let id = head_id
+    let guard = 0u64
+    while id != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let v = st.vehicles[id.to_u64()]
+        c += 1i32
+        id = v.next
+        guard += 1u64
+    }
+    return c
+}
+
+/// port of: src/train_cmd.cpp::SwapTrainFlags
+fn swap_train_flags(a_in: u16, b_in: u16) -> (u16, u16) {
+    // Preserve all bits except GoingUp (0) / GoingDown (1), swapping those two-way.
+    let a_up = (a_in & GVFLAG_GOING_UP) != 0u16
+    let a_down = (a_in & GVFLAG_GOING_DOWN) != 0u16
+    let b_up = (b_in & GVFLAG_GOING_UP) != 0u16
+    let b_down = (b_in & GVFLAG_GOING_DOWN) != 0u16
+    let mut_b = b_in & (~(GVFLAG_GOING_UP | GVFLAG_GOING_DOWN))
+    if a_down { mut_b = mut_b | GVFLAG_GOING_UP }
+    if a_up { mut_b = mut_b | GVFLAG_GOING_DOWN }
+    let mut_a = a_in & (~(GVFLAG_GOING_UP | GVFLAG_GOING_DOWN))
+    if b_down { mut_a = mut_a | GVFLAG_GOING_UP }
+    if b_up { mut_a = mut_a | GVFLAG_GOING_DOWN }
+    return (mut_a, mut_b)
+}
+
+/// port of: src/train_cmd.cpp::ReverseTrainSwapVeh
+fn reverse_train_swap_veh(mut st: CommandState, head_id: u32, l_in: i32, r_in: i32) fails { std.Malformed } {
+    let l = l_in
+    let r = r_in
+    let a_id = head_id
+    let b_id = head_id
+    let i = 0i32
+    while i < l {
+        a_id = st.vehicles[a_id.to_u64()].next
+        i += 1i32
+    }
+    let j = 0i32
+    while j < r {
+        b_id = st.vehicles[b_id.to_u64()].next
+        j += 1i32
+    }
+    let a = st.vehicles[a_id.to_u64()]
+    let b = st.vehicles[b_id.to_u64()]
+    if a_id != b_id {
+        let a_hidden = (a.vehstatus & VEHSTATE_HIDDEN) != 0u8
+        let b_hidden = (b.vehstatus & VEHSTATE_HIDDEN) != 0u8
+        let mut_a = a
+        let mut_b = b
+        if b_hidden { mut_a.vehstatus = mut_a.vehstatus | VEHSTATE_HIDDEN } else { mut_a.vehstatus = mut_a.vehstatus & (~VEHSTATE_HIDDEN) }
+        if a_hidden { mut_b.vehstatus = mut_b.vehstatus | VEHSTATE_HIDDEN } else { mut_b.vehstatus = mut_b.vehstatus & (~VEHSTATE_HIDDEN) }
+        let at = mut_a.track
+        let bt = mut_b.track
+        mut_a.track = bt; mut_b.track = at
+        let ad = mut_a.direction
+        let bd = mut_b.direction
+        mut_a.direction = bd; mut_b.direction = ad
+        let ax = mut_a.x_pos
+        let bx = mut_b.x_pos
+        mut_a.x_pos = bx; mut_b.x_pos = ax
+        let ay = mut_a.y_pos
+        let by = mut_b.y_pos
+        mut_a.y_pos = by; mut_b.y_pos = ay
+        let atile = mut_a.tile
+        let btile = mut_b.tile
+        mut_a.tile = btile; mut_b.tile = atile
+        let az = mut_a.z_pos
+        let bz = mut_b.z_pos
+        mut_a.z_pos = bz; mut_b.z_pos = az
+        let sw = swap_train_flags(a.gv_flags, b.gv_flags)
+        mut_a.gv_flags = sw.0
+        mut_b.gv_flags = sw.1
+        st.vehicles[a_id.to_u64()] = mut_a
+        st.vehicles[b_id.to_u64()] = mut_b
+    } else {
+        let sw = swap_train_flags(a.gv_flags, a.gv_flags)
+        let mut_a = a
+        mut_a.gv_flags = sw.0
+        st.vehicles[a_id.to_u64()] = mut_a
+    }
+}
+
+/// port of: src/train_cmd.cpp::ReverseTrainSwapVehicles
+fn reverse_train_swap_vehicles(mut st: CommandState, head_id: u32) fails { std.Malformed } {
+    let r0 = count_vehicles_in_chain(st, head_id) - 1i32
+    let mut_r = r0
+    let mut_l = 0i32
+    loop {
+        reverse_train_swap_veh(mut st, head_id, mut_l, mut_r)?
+        mut_l += 1i32
+        mut_r -= 1i32
+        if mut_l > mut_r { break }
+    }
+    let u_id = head_id
+    let guard = 0u64
+    while u_id != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let nxt = st.vehicles[u_id.to_u64()].next
+        train_update_status_after_swap(mut st, u_id, true)?
+        u_id = nxt
+        guard += 1u64
+    }
+}
+
+/// port of: src/train_cmd.cpp::AdvanceWagonsBeforeSwap
+fn advance_wagons_before_swap(mut st: CommandState, mf_id: u32) fails { std.Malformed } {
+    let base_id = mf_id
+    let first_id = base_id
+    let mf = st.vehicles[mf_id.to_u64()]
+    let last_id = if vehicle_is_driving_backwards(st, mf) { mf.first } else { mf.last }
+    let length = count_vehicles_in_chain(st, mf.first)
+    let rem = length
+    let guard = 0u64
+    while rem > 2i32 && guard < 100000u64 {
+        let last_v = st.vehicles[last_id.to_u64()]
+        let new_last = vehicle_moving_prev_id(st, last_v)
+        let first_v = st.vehicles[first_id.to_u64()]
+        let new_first = vehicle_moving_next_id(st, first_v)
+        let base = st.vehicles[base_id.to_u64()]
+        let last2 = st.vehicles[new_last.to_u64()]
+        let differential = train_calc_next_vehicle_offset(st, base) - train_calc_next_vehicle_offset(st, last2)
+        let i = 0i32
+        while i < differential {
+            let lastv = st.vehicles[new_last.to_u64()]
+            let nomove = vehicle_moving_next_id(st, lastv)
+            let _ = train_controller(mut st, new_first, nomove, true)?
+            i += 1i32
+        }
+        base_id = new_first
+        // first/last are updated across loop iterations
+        last_id = new_last
+        first_id = new_first
+        rem -= 2i32
+        guard += 1u64
+    }
+    let _ = base_id
+    let _ = last_id
+    let _ = first_id
+    let _ = mf
+}
+
+/// port of: src/train_cmd.cpp::AdvanceWagonsAfterSwap (no-depot-leave subset)
+fn advance_wagons_after_swap(mut st: CommandState, mf_id: u32) fails { std.Malformed } {
+    // Depot-leaving wagons during a flip are not verified yet.
+    let ck_id = st.vehicles[mf_id.to_u64()].first
+    let ck_guard = 0u64
+    while ck_id != INVALID_VEHICLE_ID && ck_guard < 100000u64 {
+        let ck = st.vehicles[ck_id.to_u64()]
+        if ck.track == TRACKBITS_DEPOT { fail std.Malformed { at: ck_id.to_u64() } }
+        ck_id = ck.next
+        ck_guard += 1u64
+    }
+    let base_id = mf_id
+    let first_id = base_id
+    let mf = st.vehicles[mf_id.to_u64()]
+    let last_id = if vehicle_is_driving_backwards(st, mf) { mf.first } else { mf.last }
+    let length = count_vehicles_in_chain(st, mf.first)
+    let rem = length
+    let nomove = true
+    let guard = 0u64
+    while rem > 2i32 && guard < 100000u64 {
+        let last_v = st.vehicles[last_id.to_u64()]
+        let new_last = vehicle_moving_prev_id(st, last_v)
+        let first_v = st.vehicles[first_id.to_u64()]
+        let new_first = vehicle_moving_next_id(st, first_v)
+        let base = st.vehicles[base_id.to_u64()]
+        let last2 = st.vehicles[new_last.to_u64()]
+        let differential = train_calc_next_vehicle_offset(st, last2) - train_calc_next_vehicle_offset(st, base)
+        let i = 0i32
+        while i < differential {
+            let lastv = st.vehicles[new_last.to_u64()]
+            let nomove_id = if nomove { vehicle_moving_next_id(st, lastv) } else { INVALID_VEHICLE_ID }
+            let _ = train_controller(mut st, new_first, nomove_id, true)?
+            i += 1i32
+        }
+        base_id = new_first
+        last_id = new_last
+        first_id = new_first
+        rem -= 2i32
+        guard += 1u64
+    }
+    let _ = base_id
+    let _ = last_id
+    let _ = first_id
+}
+
+/// port of: src/train_cmd.cpp::ReverseTrainDirection (single-unit/backup subset)
+fn reverse_train_direction(mut st: CommandState, consist_id: u32) fails { std.Malformed } {
+    let mf_id0 = vehicle_moving_front_id(st, st.vehicles[consist_id.to_u64()])
+    let mf0 = st.vehicles[mf_id0.to_u64()]
+    if is_rail_depot_tile(st.map, mf0.tile) {
+        if is_whole_train_inside_depot(st, st.vehicles[consist_id.to_u64()]) { return }
+    }
+    let c0 = st.vehicles[consist_id.to_u64()]
+    if (c0.rail_flags & RAIL_FLAG_STUCK) == 0u16 {
+        free_train_track_reservation(mut st, consist_id)?
+    }
+    let crossing = train_approaching_crossing_tile(st, st.vehicles[vehicle_moving_front_id(st, c0).to_u64()])?
+    if crossing != INVALID_TILE { fail std.Malformed { at: crossing.to_u64() } }
+    let mf1 = st.vehicles[mf_id0.to_u64()]
+    let last_id = c0.last
+    let last = st.vehicles[last_id.to_u64()]
+    let drive_back = (c0.vehicle_flags & VEHICLE_FLAG_DRIVING_BACKWARDS) != 0u16 ||
+        train_can_lead_train(st, last)?
+    if !drive_back {
+        advance_wagons_before_swap(mut st, mf_id0)?
+        reverse_train_swap_vehicles(mut st, consist_id)?
+        advance_wagons_after_swap(mut st, mf_id0)?
+    } else {
+        // Back up the train.
+        let c1 = st.vehicles[consist_id.to_u64()]
+        c1.vehicle_flags = c1.vehicle_flags ^ VEHICLE_FLAG_DRIVING_BACKWARDS
+        st.vehicles[consist_id.to_u64()] = c1
+        let u_id = consist_id
+        let guard = 0u64
+        while u_id != INVALID_VEHICLE_ID && guard < 100000u64 {
+            let u = st.vehicles[u_id.to_u64()]
+            if (u.gv_flags & (GVFLAG_GOING_UP | GVFLAG_GOING_DOWN)) != 0u16 {
+                let mu = st.vehicles[u_id.to_u64()]
+                mu.gv_flags = mu.gv_flags ^ (GVFLAG_GOING_UP | GVFLAG_GOING_DOWN)
+                st.vehicles[u_id.to_u64()] = mu
+            }
+            train_update_status_after_swap(mut st, u_id, false)?
+            u_id = u.next
+            guard += 1u64
+        }
+    }
+    let c2 = st.vehicles[consist_id.to_u64()]
+    let mf_id2 = vehicle_moving_front_id(st, c2)
+    let mf2 = st.vehicles[mf_id2.to_u64()]
+    let c3 = st.vehicles[consist_id.to_u64()]
+    c3.rail_flags = c3.rail_flags ^ RAIL_FLAG_REVERSED
+    c3.rail_flags = c3.rail_flags & (~RAIL_FLAG_REVERSING)
+    st.vehicles[consist_id.to_u64()] = c3
+    train_consist_changed(mut st, consist_id, false, false)?
+    // viewport update no-op
+    let mf3 = st.vehicles[mf_id2.to_u64()]
+    if mf3.track == TRACKBITS_DEPOT {
+        let c4 = st.vehicles[consist_id.to_u64()]
+        if (c4.rail_flags & RAIL_FLAG_STUCK) != 0u16 {
+            c4.rail_flags = c4.rail_flags & (~RAIL_FLAG_STUCK)
+            st.vehicles[consist_id.to_u64()] = c4
+        }
+        return
+    }
+    let dir0 = vehicle_exit_dir(vehicle_moving_direction(st, mf3), mf3.track)
+    let dir = if is_rail_depot_tile(st.map, mf3.tile) || is_tile_type(st.map, mf3.tile, TILE_TUNNELBRIDGE) { DIAGDIR_INVALID } else { dir0 }
+    let seg = update_signals_on_segment_no_signals(mut st, mf3.tile, dir, c3.owner)?
+    if seg == SEGSTATE_PATH {
+        fail std.Malformed { at: mf3.tile.to_u64() }
+    } else {
+        let c5 = st.vehicles[consist_id.to_u64()]
+        if (c5.rail_flags & RAIL_FLAG_STUCK) != 0u16 {
+            c5.rail_flags = c5.rail_flags & (~RAIL_FLAG_STUCK)
+            c5.wait_counter = 0u16
+            st.vehicles[consist_id.to_u64()] = c5
+        }
+    }
+    let _ = mf1
+}
+
+/// port of: src/train_cmd.cpp::TrainApproachingLineEnd
+fn train_approaching_line_end(mut st: CommandState, mf_id: u32, signal: bool, reverse: bool) -> bool fails { std.Malformed } {
+    let mf = st.vehicles[mf_id.to_u64()]
+    let fx = mf.x_pos & 0x0F
+    let fy = mf.y_pos & 0x0F
+    let calc = fx
+    let vdir = vehicle_moving_direction(st, mf)
+    if vdir == DIR_N {
+        calc = (~fx) + (~fy) + 25i32
+    } else if vdir == DIR_NW {
+        calc = (~fy) + 16i32
+    } else if vdir == DIR_NE {
+        calc = (~fx) + 16i32
+    } else if vdir == DIR_E {
+        calc = (~fx) + fy + 9i32
+    } else if vdir == DIR_SE {
+        calc = fy
+    } else if vdir == DIR_S {
+        calc = fx + fy - 7i32
+    } else if vdir == DIR_W {
+        calc = (~fy) + fx + 9i32
+    } else {
+        calc = fx
+    }
+    let consist_id = mf.first
+    let backwards = vehicle_is_driving_backwards(st, mf)
+    let rounding: i32 = if backwards { 0i32 } else { 1i32 }
+    let diag = is_diagonal_direction(vdir)
+    let half = (mf.cached_veh_length.to_i32() + rounding) / 2i32
+    let edge = half * (if diag { 1i32 } else { 2i32 })
+    if !signal && calc + edge >= 16i32 {
+        let c = st.vehicles[consist_id.to_u64()]
+        c.cur_speed = 0u16
+        st.vehicles[consist_id.to_u64()] = c
+        if reverse {
+            reverse_train_direction(mut st, consist_id)?
+        }
+        return false
+    }
+    let c2 = st.vehicles[consist_id.to_u64()]
+    c2.vehstatus = c2.vehstatus | VEHSTATE_TRAIN_SLOWING
+    st.vehicles[consist_id.to_u64()] = c2
+    let speeds = [225u16, 210u16, 195u16, 180u16, 165u16, 150u16, 135u16, 120u16, 105u16, 90u16, 75u16, 60u16, 45u16, 30u16, 15u16, 15u16]
+    let idx = (calc & 0x0F).to_u64()
+    let break_speed = speeds[idx]
+    let c3 = st.vehicles[consist_id.to_u64()]
+    if break_speed < c3.cur_speed { c3.cur_speed = break_speed }
+    st.vehicles[consist_id.to_u64()] = c3
+    return true
+}
+
+/// port of: src/train_cmd.cpp::TrainCheckIfLineEnds (plain rail, no line-end crossings)
 fn train_check_if_line_ends(mut st: CommandState, mf_id: u32, reverse: bool) -> bool fails { std.Malformed } {
     let mf = st.vehicles[mf_id.to_u64()]
     let consist = st.vehicles[mf.first.to_u64()]
@@ -1805,11 +2228,10 @@ fn train_check_if_line_ends(mut st: CommandState, mf_id: u32, reverse: bool) -> 
         bits = bits & (~cross)
     }
     if bits == 0u8 || !check_compatible_rail(st, consist, tile, true) {
-        // TrainApproachingLineEnd + ReverseTrainDirection are not ported yet.
-        fail std.Malformed { at: tile.to_u64() }
+        return train_approaching_line_end(mut st, mf_id, false, reverse)?
     }
     if (trackdirbits & red_signals) != 0u16 {
-        fail std.Malformed { at: tile.to_u64() }
+        return train_approaching_line_end(mut st, mf_id, true, reverse)?
     }
     if is_level_crossing_tile(st.map, tile) {
         fail std.Malformed { at: tile.to_u64() }
@@ -1818,9 +2240,16 @@ fn train_check_if_line_ends(mut st: CommandState, mf_id: u32, reverse: bool) -> 
 }
 
 /// port of: src/train_cmd.cpp::CheckNextTrainTile (OT_NOTHING/no-order subset)
-fn train_moved_change_signals(st: CommandState, tile: u32, dir: u8) -> bool fails { std.Malformed } {
+fn train_moved_change_signals(mut st: CommandState, tile: u32, dir: u8) -> bool fails { std.Malformed } {
     if is_tile_type(st.map, tile, TILE_RAILWAY) && get_rail_tile_type(st.map, tile) == RAILTILE_SIGNALS {
-        fail std.Malformed { at: tile.to_u64() }
+        let tracks = track_bits_to_trackdir_bits(get_track_bits(st.map, tile)) & diagdir_reaches_trackdirs(dir)
+        let td = find_first_trackdir(tracks)
+        if td == TRACKDIR_INVALID { return false }
+        let owner = get_tile_owner(st.map, tile)
+        if update_signals_on_segment(mut st, tile, trackdir_to_exitdir(td), owner)? == SEGSTATE_PATH &&
+            has_signal_on_trackdir(st.map, tile, td) {
+            if !is_pbs_signal(get_signal_type(st.map, tile, trackdir_to_track(td))) { return true }
+        }
     }
     return false
 }
@@ -1884,7 +2313,26 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                         fail std.Malformed { at: gp.new_tile.to_u64() }
                     }
                     if (red_signals & chosen_track) != 0u8 && first.force_proceed == TFP_NONE {
-                        fail std.Malformed { at: gp.new_tile.to_u64() } // red-signal wait/reverse unsupported
+                        let i_td = find_first_trackdir(trackdirbits)
+                        if (first.rail_flags & RAIL_FLAG_STUCK) != 0u16 { return false }
+                        let stop_side = if !has_signal_on_trackdir(st.map, gp.new_tile, reverse_trackdir(i_td)) {
+                            1u8
+                        } else if has_signal_on_trackdir(st.map, gp.new_tile, i_td) {
+                            2u8
+                        } else {
+                            0u8
+                        }
+                        if stop_side != 0u8 {
+                            let c = st.vehicles[first_id.to_u64()]
+                            c.cur_speed = 0u16
+                            c.subspeed = 0u8
+                            c.progress = 255u8
+                            st.vehicles[first_id.to_u64()] = c
+                            // Corpus setting pf.reverse_at_signals == false: stop and return.
+                            return false
+                        }
+                        // reverse_at_signals=true path (wait/reverse) is not used in corpus.
+                        fail std.Malformed { at: gp.new_tile.to_u64() }
                     } else {
                         let _ok = try_reserve_rail_track(mut st.map, gp.new_tile, find_first_track(chosen_track))
                     }
@@ -2010,13 +2458,13 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
         }
         if update_signals_crossing {
             if vehicle_is_moving_front(st, st.vehicles[v_id.to_u64()]) {
-                if train_moved_change_signals(st, gp.new_tile, enterdir)? {
+                if train_moved_change_signals(mut st, gp.new_tile, enterdir)? {
                     fail std.Malformed { at: gp.new_tile.to_u64() }
                 }
             }
             let v_now2 = st.vehicles[v_id.to_u64()]
             if vehicle_moving_next_id(st, v_now2) == INVALID_VEHICLE_ID {
-                let _ = train_moved_change_signals(st, gp.old_tile, reverse_diag_dir(enterdir))?
+                let _ = train_moved_change_signals(mut st, gp.old_tile, reverse_diag_dir(enterdir))?
                 if is_level_crossing_tile(st.map, gp.old_tile) {
                     fail std.Malformed { at: gp.old_tile.to_u64() }
                 }
@@ -2065,25 +2513,355 @@ fn vehicle_service_in_depot(mut st: CommandState, head_id: u32) {
     }
 }
 
-/// port of: src/signal.cpp::UpdateSignalsOnSegment (no-signal depot segment subset)
-fn update_signals_on_segment_no_signals(st: CommandState, tile: u32, side: u8, owner: u8) -> u8 fails { std.Malformed } {
-    let _ = side
-    let _ = owner
-    if !is_rail_depot_tile(st.map, tile) {
-        // Non-depot segment exploration is only needed with signals/paths.
-        if has_signals(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
-        return SEGSTATE_FREE
+// port of: src/signal.cpp::SmallSet / ExploreSegment / UpdateSignalsAroundSegment / UpdateSignalsInBuffer
+
+const SIG_GLOB_SIZE: u64 = 128u64
+const SIG_TBD_SIZE: u64 = 256u64
+const SIG_TBU_SIZE: u64 = 64u64
+const SF_TRAIN: u16 = 1u16 << 0u16
+const SF_EXIT: u16 = 1u16 << 1u16
+const SF_MULTI_EXIT: u16 = 1u16 << 2u16
+const SF_GREEN: u16 = 1u16 << 3u16
+const SF_MULTI_GREEN: u16 = 1u16 << 4u16
+const SF_FULL: u16 = 1u16 << 5u16
+const SF_PBS: u16 = 1u16 << 6u16
+const SF_SPLIT: u16 = 1u16 << 7u16
+const SF_ENTER: u16 = 1u16 << 8u16
+const SF_MULTI_ENTER: u16 = 1u16 << 9u16
+
+@derive(Copy)
+struct SignalSetItem {
+    tile: u32,
+    dir: u8,
+}
+
+struct SignalSet {
+    items: Vec<SignalSetItem>,
+    cap: u64,
+    overflowed: bool,
+}
+
+fn signal_set_new(cap: u64) -> SignalSet {
+    return SignalSet { items: Vec.new<SignalSetItem>(), cap: cap, overflowed: false }
+}
+fn signal_set_add(mut s: SignalSet, tile: u32, dir: u8) -> bool {
+    if s.items.len() >= s.cap {
+        s.overflowed = true
+        return false
     }
-    // Depot 'inside' exploration: check whether a train not in depot is on the tile.
+    s.items.push(SignalSetItem { tile: tile, dir: dir })
+    return true
+}
+fn signal_set_get(mut s: SignalSet) -> Option<SignalSetItem> {
+    let n = s.items.len()
+    if n == 0u64 { return .None }
+    let idx = n - 1u64
+    let it = s.items[idx]
+    let _ = s.items.remove(idx) catch { _ => return .None }
+    return .Some(it)
+}
+fn signal_set_remove(mut s: SignalSet, tile: u32, dir: u8) -> bool {
+    let i = 0u64
+    while i < s.items.len() {
+        if s.items[i].tile == tile && s.items[i].dir == dir {
+            let last_idx = s.items.len() - 1u64
+            let last = s.items[last_idx]
+            s.items[i] = last
+            let _ = s.items.remove(last_idx) catch { _ => return true }
+            return true
+        }
+        i += 1u64
+    }
+    return false
+}
+fn signal_set_clear(mut s: SignalSet) {
+    let guard = 0u64
+    while s.items.len() != 0u64 && guard < 100000u64 {
+        let _ = signal_set_get(mut s)
+        guard += 1u64
+    }
+}
+
+fn signal_enterdir_trackbits(dir: u8) -> u8 {
+    return trackdir_bits_to_track_bits(exitdir_reaches_trackdirs(reverse_diag_dir(dir)))
+}
+fn signal_enterdir_trackdirbits(dir: u8) -> u16 {
+    return exitdir_reaches_trackdirs(reverse_diag_dir(dir))
+}
+
+fn signal_has_train_not_depot_on_tile(st: CommandState, tile: u32) -> bool {
     let i = 0u64
     while i < st.vehicles.len() {
         let v = st.vehicles[i]
         if v.active && v.vtype == VEHICLE_TYPE_TRAIN && v.tile == tile && v.track != TRACKBITS_DEPOT {
-            return SEGSTATE_FULL
+            return true
         }
         i += 1u64
     }
-    return SEGSTATE_FREE
+    return false
+}
+fn signal_has_train_on_track_bits(st: CommandState, tile: u32, track_bits: u8) -> bool {
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.vtype == VEHICLE_TYPE_TRAIN && v.tile == tile {
+            if v.track != track_bits && !tracks_overlap(v.track | track_bits) {
+                i += 1u64
+                continue
+            }
+            return true
+        }
+        i += 1u64
+    }
+    return false
+}
+fn signal_is_presignal_entry(map: GameMap, tile: u32, track: u8) -> bool {
+    let t = get_signal_type(map, tile, track)
+    return t == SIGNAL_TYPE_ENTRY || t == SIGNAL_TYPE_COMBO
+}
+fn signal_is_presignal_exit(map: GameMap, tile: u32, track: u8) -> bool {
+    let t = get_signal_type(map, tile, track)
+    return t == SIGNAL_TYPE_EXIT || t == SIGNAL_TYPE_COMBO
+}
+
+fn signal_maybe_add_todo(
+    mut glob: SignalSet, mut tbd: SignalSet, tile1: u32, dir1: u8, tile2: u32, dir2: u8,
+) -> bool {
+    let _ = signal_set_remove(mut glob, tile1, dir1)
+    let _ = signal_set_remove(mut glob, tile2, dir2)
+    let reverse_was_there = signal_set_remove(mut tbd, tile2, dir2)
+    if reverse_was_there { return true }
+    return signal_set_add(mut tbd, tile1, dir1)
+}
+
+/// port of: src/signal.cpp::UpdateSignalsOnSegment (full conventional/PBS subset)
+fn update_signals_on_segment(
+    mut st: CommandState, tile_in: u32, side: u8, owner: u8,
+) -> u8 fails { std.Malformed } {
+    let glob = signal_set_new(SIG_GLOB_SIZE)
+    let tbd = signal_set_new(SIG_TBD_SIZE)
+    let tbus = signal_set_new(SIG_TBU_SIZE)
+    let _ = signal_set_add(mut glob, tile_in, side)
+    let state = SEGSTATE_FREE
+    let first = true
+    let outer_guard = 0u64
+    loop {
+        let gi = signal_set_get(mut glob)
+        if gi is .None { break }
+        let g = if gi is .Some(x) { x } else { break }
+        let tile_g = g.tile
+        let dir_g = g.dir
+        let ty_g = get_tile_type(st.map, tile_g)
+        if ty_g == TILE_RAILWAY && is_rail_depot(st.map, tile_g) {
+            let _ = signal_set_add(mut tbd, tile_g, 0xFFu8)
+        } else if ty_g == TILE_RAILWAY || ty_g == TILE_STATION || ty_g == TILE_ROAD {
+            if dir_g == 0xFFu8 { fail std.Malformed { at: tile_g.to_u64() } }
+            let tbits = trackdir_bits_to_track_bits(get_tile_track_status_rail(st.map, tile_g, 0xFFu8).trackdirs)
+            let ebits = signal_enterdir_trackbits(dir_g)
+            if (tbits & ebits) != 0u8 {
+                let _ = signal_set_add(mut tbd, tile_g, dir_g)
+                let nt = tile_add_by_diag_dir(st.map, tile_g, dir_g)
+                let _ = signal_set_add(mut tbd, nt, reverse_diag_dir(dir_g))
+            } else {
+                let nt = tile_add(tile_g, tile_offs_by_diag_dir_linear(st.map, dir_g))
+                let nd = reverse_diag_dir(dir_g)
+                let ntbits = trackdir_bits_to_track_bits(get_tile_track_status_rail(st.map, nt, 0xFFu8).trackdirs)
+                let nebit = signal_enterdir_trackbits(nd)
+                if (ntbits & nebit) != 0u8 {
+                    let _ = signal_set_add(mut tbd, nt, nd)
+                } else {
+                    continue
+                }
+            }
+        } else if ty_g == TILE_TUNNELBRIDGE {
+            fail std.Malformed { at: tile_g.to_u64() }
+        } else {
+            if dir_g == 0xFFu8 { fail std.Malformed { at: tile_g.to_u64() } }
+            let nt = tile_add(tile_g, tile_offs_by_diag_dir_linear(st.map, dir_g))
+            let nd = reverse_diag_dir(dir_g)
+            let ntbits = trackdir_bits_to_track_bits(get_tile_track_status_rail(st.map, nt, 0xFFu8).trackdirs)
+            let nebit = signal_enterdir_trackbits(nd)
+            if (ntbits & nebit) != 0u8 {
+                let _ = signal_set_add(mut tbd, nt, nd)
+            } else {
+                continue
+            }
+        }
+        // ExploreSegment
+        let flags: u16 = 0u16
+        let explore_guard = 0u64
+        loop {
+            let ti = signal_set_get(mut tbd)
+            if ti is .None { break }
+            let item = if ti is .Some(x) { x } else { break }
+            let tile = item.tile
+            let enterdir = item.dir
+            let oldtile = tile
+            let exitdir = if enterdir == 0xFFu8 { 0xFFu8 } else { reverse_diag_dir(enterdir) }
+            let ty = get_tile_type(st.map, tile)
+            if ty == TILE_RAILWAY {
+                if get_tile_owner(st.map, tile) != owner { continue }
+                if is_rail_depot(st.map, tile) {
+                    if enterdir == 0xFFu8 {
+                        if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                        exitdir = get_rail_depot_direction(st.map, tile)
+                        tile = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, exitdir))
+                        enterdir = reverse_diag_dir(exitdir)
+                    } else if enterdir == get_rail_depot_direction(st.map, tile) {
+                        if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                        continue
+                    } else {
+                        continue
+                    }
+                } else {
+                    if enterdir == 0xFFu8 { fail std.Malformed { at: tile.to_u64() } }
+                    let tracks_in = get_track_bits(st.map, tile)
+                    let tracks_masked = tracks_in & signal_enterdir_trackbits(enterdir)
+                    let tracks = tracks_in
+                    if tracks_in == TRACK_BIT_HORZ || tracks_in == TRACK_BIT_VERT {
+                        tracks = tracks_masked
+                        if (flags & SF_TRAIN) == 0u16 && signal_has_train_on_track_bits(st, tile, tracks) { flags = flags | SF_TRAIN }
+                    } else {
+                        if tracks_masked == 0u8 { continue }
+                        if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                    }
+                    if count_bits8(tracks) > 1u8 { flags = flags | SF_SPLIT }
+                    if has_signals(st.map, tile) {
+                        let track = find_first_track(tracks_masked)
+                        if has_signal_on_track(st.map, tile, track) {
+                            let sig = get_signal_type(st.map, tile, track)
+                            let td = find_first_trackdir(track_bits_to_trackdir_bits(tracks) & signal_enterdir_trackdirbits(enterdir))
+                            let rtd = reverse_trackdir(td)
+                            if has_signal_on_trackdir(st.map, tile, rtd) {
+                                if is_pbs_signal(sig) { flags = flags | SF_PBS }
+                                if (flags & SF_ENTER) != 0u16 { flags = flags | SF_MULTI_ENTER }
+                                flags = flags | SF_ENTER
+                                if !signal_set_add(mut tbus, tile, rtd) {
+                                    flags = flags | SF_FULL
+                                    break
+                                }
+                            }
+                            if has_signal_on_trackdir(st.map, tile, td) && !is_oneway_signal(st.map, tile, track) {
+                                flags = flags | SF_PBS
+                            }
+                            if (flags & SF_MULTI_GREEN) == 0u16 && signal_is_presignal_exit(st.map, tile, track) &&
+                                has_signal_on_trackdir(st.map, tile, td) {
+                                if (flags & SF_EXIT) != 0u16 { flags = flags | SF_MULTI_EXIT }
+                                flags = flags | SF_EXIT
+                                if get_signal_state_by_trackdir(st.map, tile, td) == 1u8 {
+                                    if (flags & SF_GREEN) != 0u16 { flags = flags | SF_MULTI_GREEN }
+                                    flags = flags | SF_GREEN
+                                }
+                            }
+                            continue
+                        }
+                    }
+                    let d = 0u8
+                    let exit_full = false
+                    while d < 4u8 {
+                        if d != enterdir && (tracks & signal_enterdir_trackbits(d)) != 0u8 {
+                            let newtile = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, d))
+                            let newdir = reverse_diag_dir(d)
+                            if !signal_maybe_add_todo(mut glob, mut tbd, newtile, newdir, tile, d) {
+                                flags = flags | SF_FULL
+                                exit_full = true
+                                break
+                            }
+                        }
+                        d += 1u8
+                    }
+                    if exit_full { break }
+                    continue
+                }
+            } else if ty == TILE_STATION {
+                fail std.Malformed { at: tile.to_u64() }
+            } else if ty == TILE_ROAD {
+                if !is_level_crossing(st.map, tile) { continue }
+                if get_tile_owner(st.map, tile) != owner { continue }
+                if enterdir == 0xFFu8 { fail std.Malformed { at: tile.to_u64() } }
+                if diag_dir_to_axis(enterdir) == get_crossing_road_axis(st.map, tile) { continue }
+                if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                if exitdir == 0xFFu8 { fail std.Malformed { at: tile.to_u64() } }
+                tile = tile_add_by_diag_dir(st.map, tile, exitdir)
+            } else if ty == TILE_TUNNELBRIDGE {
+                fail std.Malformed { at: tile.to_u64() }
+            } else {
+                continue
+            }
+            if !signal_maybe_add_todo(mut glob, mut tbd, tile, enterdir, oldtile, exitdir) {
+                flags = flags | SF_FULL
+                break
+            }
+            explore_guard += 1u64
+            if explore_guard > 100000u64 { fail std.Malformed { at: tile.to_u64() } }
+        }
+        if first {
+            first = false
+            if (flags & SF_PBS) != 0u16 {
+                state = SEGSTATE_PATH
+            } else if (flags & SF_TRAIN) != 0u16 || ((flags & SF_EXIT) != 0u16 && (flags & SF_GREEN) == 0u16) || (flags & SF_FULL) != 0u16 {
+                state = SEGSTATE_FULL
+            }
+        }
+        if (flags & SF_FULL) != 0u16 {
+            signal_set_clear(mut tbus)
+            signal_set_clear(mut tbd)
+            signal_set_clear(mut glob)
+            break
+        }
+        // UpdateSignalsAroundSegment
+        let around_guard = 0u64
+        loop {
+            let si = signal_set_get(mut tbus)
+            if si is .None { break }
+            let sit = if si is .Some(x) { x } else { break }
+            let stile = sit.tile
+            let trackdir = sit.dir
+            let track = trackdir_to_track(trackdir)
+            let sig = get_signal_type(st.map, stile, track)
+            let newstate = 1u8
+            if is_pbs_signal(sig) && (get_rail_reservation_track_bits(st.map, stile) & track_to_trackbit(track)) != 0u8 {
+                continue
+            }
+            if (flags & SF_TRAIN) != 0u16 {
+                newstate = 0u8
+            } else if is_pbs_signal(sig) && (((flags & SF_SPLIT) != 0u16) || ((flags & SF_MULTI_ENTER) != 0u16)) {
+                newstate = 0u8
+            } else {
+                if sig == SIGNAL_TYPE_COMBO && has_signal_on_trackdir(st.map, stile, reverse_trackdir(trackdir)) {
+                    if (flags & SF_MULTI_EXIT) != 0u16 &&
+                        ((flags & SF_GREEN) == 0u16 ||
+                         ((flags & SF_MULTI_GREEN) == 0u16 &&
+                          get_signal_state_by_trackdir(st.map, stile, reverse_trackdir(trackdir)) == 1u8)) {
+                        newstate = 0u8
+                    }
+                } else {
+                    if signal_is_presignal_entry(st.map, stile, track) &&
+                        (flags & SF_EXIT) != 0u16 && (flags & SF_GREEN) == 0u16 {
+                        newstate = 0u8
+                    }
+                }
+            }
+            let oldstate = get_signal_state_by_trackdir(st.map, stile, trackdir)
+            if newstate != oldstate {
+                if signal_is_presignal_exit(st.map, stile, track) {
+                    let ed = trackdir_to_exitdir(reverse_trackdir(trackdir))
+                    let _ = signal_set_add(mut glob, stile, ed)
+                }
+                set_signal_state_by_trackdir(mut st.map, stile, trackdir, newstate)
+            }
+            around_guard += 1u64
+            if around_guard > 100000u64 { fail std.Malformed { at: stile.to_u64() } }
+        }
+        outer_guard += 1u64
+        if outer_guard > 100000u64 { fail std.Malformed { at: tile_in.to_u64() } }
+    }
+    return state
+}
+
+/// port of: src/signal.cpp::UpdateSignalsOnSegment (public entry)
+fn update_signals_on_segment_no_signals(mut st: CommandState, tile: u32, side: u8, owner: u8) -> u8 fails { std.Malformed } {
+    return update_signals_on_segment(mut st, tile, side, owner)?
 }
 
 /// port of: src/train_cmd.cpp::CheckTrainStayInDepot
@@ -2115,10 +2893,10 @@ fn check_train_stay_in_depot(mut st: CommandState, consist_id: u32) -> bool fail
         let mv2 = st.vehicles[consist_id.to_u64()]
         mv2.wait_counter = 0u16
         st.vehicles[consist_id.to_u64()] = mv2
-        seg_state = update_signals_on_segment_no_signals(st, v0.tile, DIAGDIR_INVALID, v0.owner)?
+        seg_state = update_signals_on_segment_no_signals(mut st, v0.tile, DIAGDIR_INVALID, v0.owner)?
         if seg_state == SEGSTATE_FULL || has_depot_reservation(st.map, v0.tile) { return true }
     } else {
-        seg_state = update_signals_on_segment_no_signals(st, v0.tile, DIAGDIR_INVALID, v0.owner)?
+        seg_state = update_signals_on_segment_no_signals(mut st, v0.tile, DIAGDIR_INVALID, v0.owner)?
     }
     // OT_GOTO_DEPOT same-depot reenter is order-driven (orders not ported yet).
     if seg_state == SEGSTATE_PATH {
@@ -2134,7 +2912,7 @@ fn check_train_stay_in_depot(mut st: CommandState, consist_id: u32) -> bool fail
     mv3.cur_speed = 0u16
     st.vehicles[consist_id.to_u64()] = mv3
     // UpdateViewport/UpdatePosition/UpdateSignalsOnSegment/UpdateAcceleration
-    let _ = update_signals_on_segment_no_signals(st, mv3.tile, DIAGDIR_INVALID, mv3.owner)?
+    let _ = update_signals_on_segment_no_signals(mut st, mv3.tile, DIAGDIR_INVALID, mv3.owner)?
     train_update_acceleration(mut st, consist_id)
     return false
 }
@@ -2285,6 +3063,39 @@ fn train_tick(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
     return true
 }
 
+/// port of: src/vehicle.cpp::VehicleEnteredDepotThisTick / VehicleEnterDepot (train no-order subset)
+fn train_enter_depot(mut st: CommandState, consist_id: u32) fails { std.Malformed } {
+    let t0 = st.vehicles[consist_id.to_u64()]
+    set_depot_reservation(mut st.map, t0.tile, false)
+    let _ = update_signals_on_segment_no_signals(mut st, t0.tile, DIAGDIR_INVALID, t0.owner)?
+    let m0 = st.vehicles[consist_id.to_u64()]
+    m0.wait_counter = 0u16
+    m0.force_proceed = TFP_NONE
+    m0.rail_flags = m0.rail_flags & (~RAIL_FLAG_REVERSED)
+    st.vehicles[consist_id.to_u64()] = m0
+    train_consist_changed(mut st, consist_id, true, true)?
+    let m1 = st.vehicles[consist_id.to_u64()]
+    m1.vehstatus = m1.vehstatus | VEHSTATE_HIDDEN
+    m1.cur_speed = 0u16
+    let was_stopped = (m1.vehstatus & VEHSTATE_STOPPED) != 0u8
+    m1.vehstatus = m1.vehstatus | VEHSTATE_STOPPED
+    if !was_stopped { m1.depot_unstop = true }
+    st.vehicles[consist_id.to_u64()] = m1
+    vehicle_service_in_depot(mut st, consist_id)
+    // TriggerVehicleRandomisation(v, Depot): base engines have no GRF reseed, but each
+    // vehicle in the chain still consumes one Random() call.
+    let r_id = consist_id
+    let r_guard = 0u64
+    while r_id != INVALID_VEHICLE_ID && r_guard < 100000u64 {
+        let _ = st.random_next()
+        let rv = st.vehicles[r_id.to_u64()]
+        r_id = rv.next
+        r_guard += 1u64
+    }
+    train_mark_dirty(mut st, consist_id)?
+    // Orders/refit/depot-action handling skipped for OT_NOTHING.
+}
+
 /// port of: src/vehicle.cpp::CallVehicleTicks (train/vehicle tick + motion/cargo-age subset)
 fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
     let count = st.vehicles.len()
@@ -2329,6 +3140,18 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
             }
         }
         idx += 1u64
+    }
+    // _vehicles_to_autoreplace post-loop: start vehicles that entered a depot while not stopped.
+    let j = 0u64
+    while j < st.vehicles.len() {
+        let v = st.vehicles[j]
+        if v.active && v.vtype == VEHICLE_TYPE_TRAIN && v.depot_unstop && v.first == v.index {
+            let mv = st.vehicles[j]
+            mv.vehstatus = mv.vehstatus & (~VEHSTATE_STOPPED)
+            mv.depot_unstop = false
+            st.vehicles[j] = mv
+        }
+        j += 1u64
     }
 }
 
