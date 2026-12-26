@@ -137,10 +137,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..92a13e0
+index 0000000..3e14ec6
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,411 @@
+@@ -0,0 +1,415 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -178,6 +178,8 @@ index 0000000..92a13e0
 +#include <fstream>
 +#include <sstream>
 +#include <string>
++
++extern uint8_t _trees_tick_ctr;
 +
 +namespace Oracle {
 +
@@ -465,6 +467,8 @@ index 0000000..92a13e0
 +	out << "inflation_prices " << _economy.inflation_prices << "\n";
 +	out << "current_company " << static_cast<unsigned>(_current_company.base()) << "\n";
 +	out << "local_company " << static_cast<unsigned>(_local_company.base()) << "\n";
++	out << "tick " << TimerGameTick::counter << "\n";
++	out << "trees_tick_ctr " << static_cast<unsigned>(_trees_tick_ctr) << "\n";
 +	out << "rng0 " << _random.state[0] << "\n";
 +	out << "rng1 " << _random.state[1] << "\n";
 +	for (Price i : EnumRange(Price::End)) {
@@ -974,10 +978,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..63a1a3a
+index 0000000..210dcd9
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,618 @@
+@@ -0,0 +1,632 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -992,6 +996,7 @@ index 0000000..63a1a3a
 +#include "../zoom_func.h"
 +#include "../landscape.h"
 +#include "../tile_map.h"
++#include "../tile_cmd.h"
 +#include "../window_gui.h"
 +#include "../window_func.h"
 +#include "../palette_func.h"
@@ -1020,6 +1025,8 @@ index 0000000..63a1a3a
 +#include <sstream>
 +
 +#include "../safeguards.h"
++
++extern void OnTick_Trees();
 +
 +void DoPaletteAnimations();
 +void GfxLoadSprites();
@@ -1533,6 +1540,17 @@ index 0000000..63a1a3a
 +					}
 +					out << "\n";
 +				}
++			}
++		} else if (op == "tree-ticks") {
++			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			for (int i = 0; i < n; i++) {
++				TimerGameTick::counter++;
++				OnTick_Trees();
++			}
++		} else if (op == "tile-loop") {
++			if (tok.size() > 1) {
++				TileIndex t = TileIndex(ParseU64(tok[1]));
++				if (t < Map::Size()) _tile_type_procs[GetTileType(t)]->tile_loop_proc(t);
 +			}
 +		} else if (op == "cmd-table") {
 +			if (tok.size() > 1) {

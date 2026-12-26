@@ -242,6 +242,18 @@ pub fn set_tile_height(mut map: GameMap, tile: u32, height: u8) {
     map.tiles[tile.to_u64()] = Tile { height: height, ..t }
 }
 
+/// port of: src/map_func.h::Map::ScaleBySize
+pub fn map_scale_by_size(map: GameMap, n: u32) -> u32 {
+    let shift = map.log_x + map.log_y - 12u32
+    let v = n << shift
+    return (v + 15u32) / 16u32
+}
+
+/// port of: src/map_func.h::Map::WrapToMap + RandomTileSeed
+pub fn random_tile_seed(map: GameMap, r: u32) -> u32 {
+    return r & (map_size(map) - 1u32)
+}
+
 /// port of: src/tile_map.h::GetTileType
 pub fn get_tile_type(map: GameMap, tile: u32) -> u8 {
     return (map.tiles[tile.to_u64()].tile_type >> 4u8) & 0x0Fu8

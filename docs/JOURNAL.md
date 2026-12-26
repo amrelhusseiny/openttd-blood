@@ -216,3 +216,21 @@
   station buoy/dock and rail halftile-water flooding, ambient GRF callbacks,
   dynamic snow line, `OnTick_Trees`, ship depots/vehicles, town ratings,
   and C4 30-day hashes still blocked on C5-C12.
+
+- **C4 periodic tree spreading increment (in progress)**: Ported
+  `src/tree_cmd.cpp` `DecrementTreeCounter`, `PlantRandomTree`, `OnTick_Trees`,
+  `InitializeTrees` and `src/map_func.h::Map::ScaleBySize`/`Map::WrapToMap`+
+  `RandomTileSeed` in `engine/{tree,map}.blood`; `_trees_tick_ctr` lives in
+  `CommandState`. Extended oracle `OTTD-C4SETTINGS 1` with `trees_tick_ctr`
+  and added `tree-ticks N` (increments `TimerGameTick::counter` and calls
+  `OnTick_Trees()` N times to isolate the callback). Extended
+  `oracle/scripts/make_c4_golden.sh` with 4096-tick tree goldens for
+  flat/arctic/tropic and `tools/c4-verify` to replay and compare tick, counter,
+  full map, RNG and company state. Evidence:
+  `/tmp/c4_verify /workspace/openttd-blood` ->
+  `C4 TREE TICKS OK flat ticks=4096 map_tiles=16384 ctr=0 rng=1558996535,4199619000`
+  `C4 TREE TICKS OK arctic ticks=4096 map_tiles=16384 ctr=0 rng=557291880,4059072330`
+  `C4 TREE TICKS OK tropic ticks=4096 map_tiles=16384 ctr=0 rng=3588875027,3769324347`
+  `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3 tree_ticks=3`;
+  regenerated 26 C4 golden files byte-identically (`C4_GOLDENS_DETERMINISTIC`);
+  oracle patch resynced (`PATCH_SYNCED`); `blood test` -> `passed=39 failed=0`.

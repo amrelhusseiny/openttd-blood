@@ -140,3 +140,25 @@ for rail/road/station/town/industry/object/tunnelbridge, rail halftile-water
 flooding/drying, station buoy/dock flooding exemptions, GRF ambient-sound
 callbacks, dynamic NewGRF snow line and the separate `OnTick_Trees` tree
 spreading tick (tile-loop growth itself is ported and verified).
+
+
+## C4 periodic tree spreading increment
+
+- `src/tree_cmd.cpp` `DecrementTreeCounter`, `PlantRandomTree`,
+  `OnTick_Trees`, `InitializeTrees`; `src/map_func.h::Map::ScaleBySize` and
+  `Map::WrapToMap`/`RandomTileSeed` in `engine/tree.blood` and
+  `engine/map.blood`; `_trees_tick_ctr` stored in `CommandState`.
+- Oracle instrumentation adds `trees_tick_ctr` to `OTTD-C4SETTINGS 1` and the
+  `tree-ticks N` script op (increments `TimerGameTick::counter` and calls
+  `OnTick_Trees()` each time, isolating the tree tick from unported town,
+  station, industry and vehicle callbacks).
+- `oracle/scripts/make_c4_golden.sh` emits
+  `c4_tree_ticks_<climate>_before.c4settings`,
+  `c4_tree_ticks_<climate>.map` and `c4_tree_ticks_<climate>.c4settings` for
+  flat/arctic/tropic after 4096 ticks. `tools/c4-verify` replays the tick count
+  from the before/after snapshots and checks tick, `trees_tick_ctr`, full map,
+  RNG and company state. Evidence:
+  `C4 TREE TICKS OK flat ticks=4096 ...`,
+  `C4 TREE TICKS OK arctic ticks=4096 ...`,
+  `C4 TREE TICKS OK tropic ticks=4096 ...`,
+  `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3 tree_ticks=3`.

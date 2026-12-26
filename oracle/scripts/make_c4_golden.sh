@@ -99,3 +99,20 @@ for name in flat arctic tropic; do
         > "$TMP/c4_loops_${name}.log" 2>&1
 done
 echo "generated C4 tile-loop goldens in $GOLD"
+
+# Generate isolated OnTick_Trees goldens (4096 consecutive game ticks) on
+# three climates so periodic random tree spreading is exercised.
+for name in flat arctic tropic; do
+    SCRIPT="$TMP/c4_tree_ticks_${name}.txt"
+    cat > "$SCRIPT" <<EOF2
+load-raw oracle/saves/${name}.sav
+dump-c4-settings $GOLD/c4_tree_ticks_${name}_before.c4settings
+tree-ticks 4096
+dump-map $GOLD/c4_tree_ticks_${name}.map
+dump-c4-settings $GOLD/c4_tree_ticks_${name}.c4settings
+EOF2
+    env OTTD_ORACLE_SCRIPT="$SCRIPT" OTTD_ORACLE_RES=640x480 \
+        timeout 180 "$ROOT/oracle/run.sh" -g "$ROOT/oracle/saves/${name}.sav" \
+        > "$TMP/c4_tree_ticks_${name}.log" 2>&1
+done
+echo "generated C4 periodic tree-tick goldens in $GOLD"

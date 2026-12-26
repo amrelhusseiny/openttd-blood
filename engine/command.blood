@@ -441,6 +441,7 @@ pub struct CommandState {
     prices: Vec<i64>,
     random: Randomizer,
     tick: u64,
+    trees_tick_ctr: u8,
     command_depth: u32,
     additional_money: i64,
 }
@@ -466,6 +467,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         prices: Vec.new<i64>(),
         random: Randomizer { state0: 0u32, state1: 0u32 },
         tick: 0u64,
+        trees_tick_ctr: 0u8,
         command_depth: 0u32,
         additional_money: 0i64,
     }
@@ -514,6 +516,8 @@ pub fn CommandState.random_state0(st: CommandState) -> u32 { return st.random.st
 pub fn CommandState.random_state1(st: CommandState) -> u32 { return st.random.state1 }
 pub fn CommandState.set_tick(mut st: CommandState, tick: u64) { st.tick = tick }
 pub fn CommandState.tick(st: CommandState) -> u64 { return st.tick }
+pub fn CommandState.set_trees_tick_ctr(mut st: CommandState, ctr: u8) { st.trees_tick_ctr = ctr }
+pub fn CommandState.trees_tick_ctr(st: CommandState) -> u8 { return st.trees_tick_ctr }
 pub fn CommandState.price(st: CommandState, idx: i64) -> i64 {
     if idx < 0i64 || idx.to_u64() >= st.prices.len() { return 0i64 }
     return st.prices[idx.to_u64()]

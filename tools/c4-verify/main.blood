@@ -28,6 +28,7 @@ struct C4Settings {
     current_company: u8,
     local_company: u8,
     tick: u64,
+    trees_tick_ctr: u8,
     rng0: u32,
     rng1: u32,
     prices: Vec<i64>,
@@ -72,7 +73,7 @@ priv fn parse_settings(text: str) -> C4Settings fails { std.Malformed } {
         extra_dynamite: false, extra_tree_placement: 0u8, build_on_slopes: false,
         autoslope: false, landscape: 0u8, snow_line_height: 0u8, dist_local_authority: 0u8,
         construction_cost: 0i64, vehicle_costs: 0i64, inflation_prices: 0i64,
-        current_company: 0u8, local_company: 0u8, tick: 0u64, rng0: 0u32, rng1: 0u32,
+        current_company: 0u8, local_company: 0u8, tick: 0u64, trees_tick_ctr: 0u8, rng0: 0u32, rng1: 0u32,
         prices: Vec.new<i64>(), companies: Vec.new<CompanySnap>(),
     }
     let i = 1u64
@@ -96,6 +97,7 @@ priv fn parse_settings(text: str) -> C4Settings fails { std.Malformed } {
             else if p[0] == "current_company" { s.current_company = parse_u64_or0(p[1]).to_u8() }
             else if p[0] == "local_company" { s.local_company = parse_u64_or0(p[1]).to_u8() }
             else if p[0] == "tick" { s.tick = parse_u64_or0(p[1]) }
+            else if p[0] == "trees_tick_ctr" { s.trees_tick_ctr = parse_u64_or0(p[1]).to_u8() }
             else if p[0] == "rng0" { s.rng0 = parse_u64_or0(p[1]).to_u32() }
             else if p[0] == "rng1" { s.rng1 = parse_u64_or0(p[1]).to_u32() }
             else if p[0] == "price" && p.len() == 3u64 {
@@ -247,6 +249,7 @@ priv fn build_state(root: str, cfg: C4Settings, save_name: str) -> engine.Comman
     st.set_prices(cfg.prices.clone())
     st.set_random(cfg.rng0, cfg.rng1)
     st.set_tick(cfg.tick)
+    st.set_trees_tick_ctr(cfg.trees_tick_ctr)
     st.set_current_company(cfg.current_company)
     st.set_local_company(cfg.local_company)
     let ci = 0u64
@@ -333,6 +336,74 @@ priv fn verify_tile_loops(root: str, name: str) -> bool needs { std.sys.Fs, std.
         return false
     }
     std.sys.Stdio.write_out("C4 LOOPS OK ${name} tiles=${loops} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1}\n") catch { _ => () }
+    return true
+}
+
+
+priv fn verify_tree_ticks(root: str, name: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_tree_ticks_${name}_before.c4settings") catch { _ => return false }
+    let after_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_tree_ticks_${name}.c4settings") catch { _ => return false }
+    let before = parse_settings(before_text) catch { _ => return false }
+    let after = parse_settings(after_text) catch { _ => return false }
+    let st = build_state(root, before, name) catch { _ => return false }
+
+    let initial_map = map_dump(st)
+    let want_initial = std.sys.Fs.read("${root}/oracle/saves/${name}.map") catch { _ => return false }
+    if initial_map != want_initial {
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} initial map mismatch\n") catch { _ => () }
+        return false
+    }
+    if after.tick < before.tick {
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} backwards tick\n") catch { _ => () }
+        return false
+    }
+    let n = after.tick - before.tick
+    let i = 0u64
+    while i < n {
+        let t = st.tick()
+        st.set_tick(t + 1u64)
+        engine.on_tick_trees(mut st)
+        i += 1u64
+    }
+
+    if st.tick() != after.tick {
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} tick ${st.tick()} != ${after.tick}\n") catch { _ => () }
+        return false
+    }
+    if st.trees_tick_ctr() != after.trees_tick_ctr {
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} trees_tick_ctr ${st.trees_tick_ctr()} != ${after.trees_tick_ctr}\n") catch { _ => () }
+        return false
+    }
+    if st.random_state0() != after.rng0 || st.random_state1() != after.rng1 {
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} rng ${st.random_state0()},${st.random_state1()} != ${after.rng0},${after.rng1}\n") catch { _ => () }
+        return false
+    }
+    if after.companies.len() != before.companies.len() {
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} companies count changed\n") catch { _ => () }
+        return false
+    }
+    let cj = 0u64
+    while cj < after.companies.len() {
+        let c = after.companies[cj]
+        if st.company_money(c.id) != c.money || st.company_terraform_limit(c.id) != c.terraform_limit ||
+            st.company_clear_limit(c.id) != c.clear_limit || st.company_tree_limit(c.id) != c.tree_limit {
+            std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} company ${c.id} state mismatch\n") catch { _ => () }
+            return false
+        }
+        cj += 1u64
+    }
+
+    let map = map_dump(st)
+    let want = std.sys.Fs.read("${root}/oracle/golden/c4_tree_ticks_${name}.map") catch { _ => return false }
+    if map != want {
+        let di = 0u64
+        while di < map.len() && di < want.len() && map[di] == want[di] { di += 1u64 }
+        let gb: u8 = if di < map.len() { map[di] } else { 0u8 }
+        let wb: u8 = if di < want.len() { want[di] } else { 0u8 }
+        std.sys.Stdio.write_out("C4 TREE TICKS FAIL ${name} map mismatch at byte ${di} (bytes ${map.len()}/${want.len()}) got=${gb} want=${wb}\n") catch { _ => () }
+        return false
+    }
+    std.sys.Stdio.write_out("C4 TREE TICKS OK ${name} ticks=${n} map_tiles=${st.tile_count()} ctr=${st.trees_tick_ctr()} rng=${after.rng0},${after.rng1}\n") catch { _ => () }
     return true
 }
 
@@ -498,8 +569,11 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_tile_loops(root, "flat") { return 1u8 }
     if !verify_tile_loops(root, "arctic") { return 1u8 }
     if !verify_tile_loops(root, "tropic") { return 1u8 }
+    if !verify_tree_ticks(root, "flat") { return 1u8 }
+    if !verify_tree_ticks(root, "arctic") { return 1u8 }
+    if !verify_tree_ticks(root, "tropic") { return 1u8 }
 
-    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3\n") catch { _ => return 2u8 }
     return 0u8
 }
 

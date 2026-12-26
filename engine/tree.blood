@@ -480,3 +480,51 @@ pub fn tile_loop_trees(mut st: CommandState, tile: u32) -> bool fails { std.Malf
     // MarkTileDirtyByTile belongs to the viewport subsystem.
     return true
 }
+
+
+// ---- periodic tree spreading tick (C4) ----
+
+/// port of: src/tree_cmd.cpp::PlantRandomTree
+fn plant_random_tree(mut st: CommandState, rainforest: bool) {
+    let r = st.random_next()
+    let tile = random_tile_seed(st.map, r)
+    if rainforest && get_tropic_zone(st.map, tile) != TROPIC_ZONE_RAINFOREST { return }
+    if !can_plant_trees_on_tile(st.map, tile, false) { return }
+    let seed = ((r >> 24u32) & 0xFFu32).to_u8()
+    let tree = get_random_tree_type(st.terrain, st.map, tile, seed)
+    if tree == TREE_INVALID { return }
+    plant_trees_on_tile(mut st, tile, tree, 0u8, TREE_GROWTH_GROWING1)
+}
+
+/// port of: src/tree_cmd.cpp::DecrementTreeCounter
+fn decrement_tree_counter(mut st: CommandState) -> bool {
+    let old = st.trees_tick_ctr
+    let scale = map_scale_by_size(st.map, 1u32)
+    let next = (old.to_i32() - scale.to_i32()) & 0xFFi32
+    st.trees_tick_ctr = next.to_u8()
+    return old <= st.trees_tick_ctr
+}
+
+/// port of: src/tree_cmd.cpp::OnTick_Trees
+pub fn on_tick_trees(mut st: CommandState) {
+    if st.terrain.extra_tree_placement == 0u8 || st.terrain.extra_tree_placement == 3u8 { return }
+
+    let skip = map_scale_by_size(st.map, 16u32)
+    if skip < 16u32 && (st.tick & (16u32 / skip - 1u32).to_u64()) != 0u64 { return }
+
+    if st.terrain.landscape == 2u8 {
+        let c = map_scale_by_size(st.map, 1u32)
+        while c > 0u32 {
+            plant_random_tree(mut st, true)
+            c -= 1u32
+        }
+    }
+
+    if !decrement_tree_counter(mut st) || st.terrain.extra_tree_placement == 1u8 { return }
+    plant_random_tree(mut st, false)
+}
+
+/// port of: src/tree_cmd.cpp::InitializeTrees
+pub fn initialize_trees(mut st: CommandState) {
+    st.trees_tick_ctr = 0u8
+}
