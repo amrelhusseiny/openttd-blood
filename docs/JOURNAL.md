@@ -139,20 +139,17 @@
   `passed=18 failed=0`. Remaining unexercised NewGRF branches are recorded in
   `docs/PORT_GAPS.md`.
 - **C2 (complete)**: Ported the generic game timer framework in `engine/timers.blood` (`GameMode`, `Trigger`, `Priority`, `TimerPeriod`, sorted `TimerManager` registration/unregistration/period changes, interval/timeout timers and snapshot trigger dispatch) and wired day/week/month/quarter/year dispatch into `EconomyTimer.elapsed` / `CalendarTimer.elapsed` with menu/frozen/custom calendar speed and max-year wrap semantics matching `src/timer/*`. Added `tools/calendar-verify` (Blood package) which replays all 11 corpus saves from their initial oracle states to 30 days and 1 year against the oracle state goldens: `TIMER OK` for every save and `timers verified: 11/11` (all `30d=712253 1y=712588`, tick deltas match; `blood test` -> `passed=25 failed=0`).
-- **C3 (framework + misc commands)**: Ported `engine/command.blood` from
-  `src/core/overflowsafe_type.hpp`, `src/command_type.h`, `src/command.cpp`,
-  `src/command_func.h`, `src/company_cmd.cpp` and `src/misc_cmd.cpp`:
-  OverflowSafeInt, CommandCost/flags/DoCommandFlags, CommandType pause table,
-  PauseModes, command/company state, GetAvailableMoney/CheckCompanyHasMoney/
-  SubtractMoneyFromCompany, InternalPostBefore/PrepTest/Validate/ProcessResult,
-  CommandHelper Do/Post and standalone commands IncreaseLoan, DecreaseLoan,
-  SetCompanyMaxLoan, Pause, MoneyCheat, ChangeBankBalance. Extended oracle
-  script with `increase-loan`, `decrease-loan`, `set-company-max-loan`,
-  `change-bank-balance`, `dump-command-state` and generated deterministic
-  `oracle/golden/commands.record` (51 commands) + 4 `commands_*.cmdstate`
-  snapshots. Added Blood `tools/command-verify`: `/tmp/command_verify
-  /workspace/openttd-blood` -> `CMD OK table=146 record=51 gates=4
-  snapshots=4`; `blood test engine` -> `passed=24 failed=0`; `blood test
-  tools/command-verify` -> `passed=2 failed=0`. Remaining 140 command procs
-  belong to C4-C12 subsystems and are tracked in `docs/port-notes/command.md`
-  and `docs/PORT_GAPS.md`.
+- **C3 (framework + misc commands verified; full pass pending C4–C12)**: Ported `src/core/overflowsafe_type.hpp` Money saturation, `CommandCost`, `CommandFlag`/`CommandType`/`DoCommandFlag`, pause lookup (`IsCommandAllowedWhilePaused`), `InternalPostBefore`/`Validate`/`ProcessResult`, `CommandHelper::Post`/`Do`, company money helpers and `src/misc_cmd.cpp` `CmdIncreaseLoan`, `CmdDecreaseLoan`, `CmdSetCompanyMaxLoan`, `CmdPause`, `CmdMoneyCheat`, `CmdChangeBankBalance` in `engine/command.blood`. Extended oracle instrumentation (`oracle_cmd.cpp`, `oracle.cpp`, `oracle_v.cpp`, `command_func.h`) with loan/max-loan/bank-balance command injection and `dump-command-state` (`OTTD-CMDSTATE 1`). Generated `oracle/golden/commands.record` (51 records) + `commands_{before,paused,unsafe,after}.cmdstate` via `oracle/scripts/make_commands_golden.sh`. Added `tools/command-verify` (Blood package) comparing `content/base/commands.txt` against oracle `cmdtable.txt` (146 entries), replaying all 51 commands against `engine::post_command`, checking pause-gating rejections (4) and 4 cmdstate snapshots. Evidence: `/tmp/command_verify /workspace/openttd-blood` -> `CMD OK table=146 record=51 gates=4 snapshots=4`; `blood test engine` -> `passed=24 failed=0`; `blood test tools/command-verify` -> `passed=2 failed=0`. Remaining 140 command procs require C4–C12 subsystems; gaps recorded in `docs/PORT_GAPS.md`.
+- **B3 (complete)**: Finished Blood content extraction in `tools/content-extract`
+  (`extract_cargoes`, `extract_engines`, `extract_prices`, `extract_industries`,
+  `extract_houses` from `table/cargo_const.h`, `table/engines.h`,
+  `table/pricebase.h`/`economy_type.h`, `table/build_industry.h`,
+  `table/town_land.h`). Generated `content/base/{cargoes,engines,prices,industries,houses}.txt`
+  plus updated `CHECKSUMS.txt`; deterministic repeat extraction is byte-identical.
+  Added `engine/content_tables.blood` with typed parsers + canonical
+  serializers for commands/cargoes/prices/houses/engines/industries, and
+  `tools/content-verify` which re-serializes all 8 content files (including
+  palette/landscape via `grf`) and checks bytes + FNV-1a64 against the C++
+  extraction checksums. Evidence: `/tmp/content_verify /workspace/openttd-blood`
+  -> `CONTENT OK files=8 checksums=8 tables=commands:146,cargoes:35,engines:256/116/88/11/41,prices:71,industries:37/60/175,houses:110`;
+  `blood test` -> `passed=38 failed=0`; `docs/port-notes/content.md`.

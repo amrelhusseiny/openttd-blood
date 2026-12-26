@@ -120,6 +120,23 @@ blitter target buffer). For viewport renders `camera` is the centre tile
 coordinate, `zoom` the ZoomLevel; for window/screen renders `camera` is the
 window top-left or `0 0`.
 
+## OTTD-CMDSTATE 1 (text)
+
+Command-system state snapshot used to verify pause and company money/loan mutations.
+
+```
+OTTD-CMDSTATE 1
+pause_mode <uint8 bitset of PauseMode>
+current_company <uint8>
+local_company <uint8>
+companies <count>
+company <id byte> money <int64> current_loan <int64> max_loan <int64> max_loan_effective <int64>
+...
+```
+
+The `<id byte>` is `CompanyID::base()` streamed as a raw byte; in company 0
+snapshots this is a NUL byte between `company ` and ` money`.
+
 ## OTTD-RECORD 1 (text)
 
 Gameplay recorder of a real session. The header names the initial savegame;

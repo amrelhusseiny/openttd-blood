@@ -1,0 +1,1294 @@
+// Canonical content/base loaders and serializers.
+// Formats are emitted by tools/content-extract from OpenTTD 16.0 C++ tables.
+// Canonical reserialization enables checksum verification against CHECKSUMS.txt.
+namespace engine
+
+/// FNV-1a64 with the same offset basis used by oracle/content-extract.
+@overflow(wrap)
+pub fn content_fnv1a64(bytes: [u8]) -> u64 {
+    let h: u64 = 1469598103934665603u64
+    let i = 0u64
+    while i < bytes.len() {
+        h = h ^ bytes[i].to_u64()
+        h = h * 1099511628211u64
+        i += 1u64
+    }
+    return h
+}
+
+pub fn content_fnv_hex(v: u64) -> str {
+    let digits = "0123456789abcdef"
+    let out: Vec<u8> = []
+    let shift = 60i64
+    while shift >= 0i64 {
+        let nib = (v >> shift.to_u64()) & 15u64
+        out.push(digits.byte(nib))
+        shift -= 4i64
+    }
+    return std.text.from_utf8(out) catch { _ => "".clone() }
+}
+
+priv fn ct_i64(s: str) -> i64 fails { std.Malformed } {
+    let t = s.trim()
+    if t.len() == 0u64 { fail std.Malformed { at: 0 } }
+    return std.num.parse_i64(t) catch { _ => fail std.Malformed { at: 0 } }
+}
+
+priv fn ct_u64(s: str) -> u64 fails { std.Malformed } {
+    let t = s.trim()
+    if t.len() == 0u64 { fail std.Malformed { at: 0 } }
+    return std.num.parse_u64(t) catch { _ => fail std.Malformed { at: 0 } }
+}
+
+priv fn ct_kv_i64(line: str, key: str) -> i64 fails { std.Malformed } {
+    let p = line.split(" ")
+    if p.len() != 2u64 || p[0] != key { fail std.Malformed { at: 0 } }
+    return ct_i64(p[1])?
+}
+
+priv fn ct_csv_i64(s: str) -> Vec<i64> fails { std.Malformed } {
+    let out: Vec<i64> = []
+    if s.len() == 0u64 { return out }
+    let parts = s.split(",")
+    let i = 0u64
+    while i < parts.len() {
+        out.push(ct_i64(parts[i])?)
+        i += 1u64
+    }
+    return out
+}
+
+priv fn ct_csv_str(s: str) -> Vec<str> fails { std.Malformed } {
+    let out: Vec<str> = []
+    if s.len() == 0u64 { return out }
+    let parts = s.split(",")
+    let i = 0u64
+    while i < parts.len() {
+        out.push(parts[i].clone())
+        i += 1u64
+    }
+    return out
+}
+
+priv fn ct_emit_i64_csv(mut out: std.bytes.Bytes, vals: Vec<i64>) {
+    let i = 0u64
+    while i < vals.len() {
+        if i > 0u64 { out.push_str(",") }
+        out.push_i64(vals[i])
+        i += 1u64
+    }
+}
+
+priv fn ct_emit_str_csv(mut out: std.bytes.Bytes, vals: Vec<str>) {
+    let i = 0u64
+    while i < vals.len() {
+        if i > 0u64 { out.push_str(",") }
+        out.push_str(vals[i])
+        i += 1u64
+    }
+}
+
+priv fn ct_finish(move out: std.bytes.Bytes) -> Vec<u8> {
+    return std.bytes.Bytes.into_vec(move out)
+}
+
+// ---------- commands ----------
+
+pub fn serialize_commands(pack: CommandsPack) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-COMMANDS 1\ncount ")
+    out.push_u64(pack.commands.len())
+    out.push_str("\n")
+    let i = 0u64
+    while i < pack.commands.len() {
+        let c = pack.commands[i]
+        out.push_u64(c.id)
+        out.push_str("\t")
+        out.push_str(c.name)
+        out.push_str("\t")
+        out.push_str(c.proc)
+        out.push_str("\t")
+        out.push_u64(c.flags)
+        out.push_str("\t")
+        out.push_i64(c.kind)
+        out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+// ---------- cargoes ----------
+
+pub struct CargoClimateEntry {
+    is_label: bool,
+    label: str,
+    number: i64,
+}
+
+pub struct CargoSpecData {
+    id: i64,
+    bitnum: i64,
+    label: str,
+    colour: i64,
+    weight: i64,
+    multiplier: i64,
+    classes: i64,
+    initial_payment: i64,
+    transit0: i64,
+    transit1: i64,
+    is_freight: i64,
+    town_acceptance_effect: i64,
+    str_plural: str,
+    str_singular: str,
+    str_volume: str,
+    str_quantifier: str,
+    str_abbrev: str,
+    str_sprite: str,
+}
+
+pub struct CargoesPack {
+    specs: Vec<CargoSpecData>,
+    climate_rows: Vec<Vec<CargoClimateEntry>>,
+}
+
+pub fn parse_cargoes_text(text: str) -> CargoesPack fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 4u64 || lines[0] != "OTTD-CARGOES 1" { fail std.Malformed { at: 0 } }
+    let h = lines[1].split(" ")
+    if h.len() != 2u64 || h[0] != "cargo" { fail std.Malformed { at: 1 } }
+    let n = ct_u64(h[1])?
+    let specs: Vec<CargoSpecData> = []
+    let i = 0u64
+    while i < n {
+        let li = 2u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 18u64 { fail std.Malformed { at: li } }
+        specs.push(CargoSpecData {
+            id: ct_i64(c[0])?,
+            bitnum: ct_i64(c[1])?,
+            label: c[2].clone(),
+            colour: ct_i64(c[3])?,
+            weight: ct_i64(c[4])?,
+            multiplier: ct_i64(c[5])?,
+            classes: ct_i64(c[6])?,
+            initial_payment: ct_i64(c[7])?,
+            transit0: ct_i64(c[8])?,
+            transit1: ct_i64(c[9])?,
+            is_freight: ct_i64(c[10])?,
+            town_acceptance_effect: ct_i64(c[11])?,
+            str_plural: c[12].clone(),
+            str_singular: c[13].clone(),
+            str_volume: c[14].clone(),
+            str_quantifier: c[15].clone(),
+            str_abbrev: c[16].clone(),
+            str_sprite: c[17].clone(),
+        })
+        i += 1u64
+    }
+    let hi = 2u64 + n
+    if hi >= lines.len() { fail std.Malformed { at: hi } }
+    let ch = lines[hi].split(" ")
+    if ch.len() != 2u64 || ch[0] != "climate_rows" { fail std.Malformed { at: hi } }
+    let nr = ct_u64(ch[1])?
+    let rows: Vec<Vec<CargoClimateEntry>> = []
+    let r = 0u64
+    while r < nr {
+        let li = hi + 1u64 + r
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let cols = lines[li].split("\t")
+        if cols.len() != 3u64 { fail std.Malformed { at: li } }
+        if ct_u64(cols[0])? != r { fail std.Malformed { at: li } }
+        let cnt = ct_u64(cols[1])?
+        let toks = cols[2].split(",")
+        if toks.len() != cnt { fail std.Malformed { at: li } }
+        let row: Vec<CargoClimateEntry> = []
+        let k = 0u64
+        while k < toks.len() {
+            let tok = toks[k]
+            if tok.starts_with("L:") {
+                row.push(CargoClimateEntry { is_label: true, label: tok[2u64..tok.len()].clone(), number: 0i64 })
+            } else if tok.starts_with("I:") {
+                row.push(CargoClimateEntry { is_label: false, label: "".clone(), number: ct_i64(tok[2u64..tok.len()])? })
+            } else {
+                fail std.Malformed { at: li }
+            }
+            k += 1u64
+        }
+        rows.push(row)
+        r += 1u64
+    }
+    if lines.len() != hi + 1u64 + nr { fail std.Malformed { at: 0 } }
+    return CargoesPack { specs: specs, climate_rows: rows }
+}
+
+pub fn serialize_cargoes(pack: CargoesPack) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-CARGOES 1\ncargo ")
+    out.push_u64(pack.specs.len())
+    out.push_str("\n")
+    let i = 0u64
+    while i < pack.specs.len() {
+        let c = pack.specs[i]
+        out.push_i64(c.id); out.push_str("\t")
+        out.push_i64(c.bitnum); out.push_str("\t")
+        out.push_str(c.label); out.push_str("\t")
+        out.push_i64(c.colour); out.push_str("\t")
+        out.push_i64(c.weight); out.push_str("\t")
+        out.push_i64(c.multiplier); out.push_str("\t")
+        out.push_i64(c.classes); out.push_str("\t")
+        out.push_i64(c.initial_payment); out.push_str("\t")
+        out.push_i64(c.transit0); out.push_str("\t")
+        out.push_i64(c.transit1); out.push_str("\t")
+        out.push_i64(c.is_freight); out.push_str("\t")
+        out.push_i64(c.town_acceptance_effect); out.push_str("\t")
+        out.push_str(c.str_plural); out.push_str("\t")
+        out.push_str(c.str_singular); out.push_str("\t")
+        out.push_str(c.str_volume); out.push_str("\t")
+        out.push_str(c.str_quantifier); out.push_str("\t")
+        out.push_str(c.str_abbrev); out.push_str("\t")
+        out.push_str(c.str_sprite); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("climate_rows ")
+    out.push_u64(pack.climate_rows.len())
+    out.push_str("\n")
+    let r = 0u64
+    while r < pack.climate_rows.len() {
+        let row = pack.climate_rows[r]
+        out.push_u64(r); out.push_str("\t")
+        out.push_u64(row.len()); out.push_str("\t")
+        let k = 0u64
+        while k < row.len() {
+            if k > 0u64 { out.push_str(",") }
+            let e = row[k]
+            if e.is_label {
+                out.push_str("L:")
+                out.push_str(e.label)
+            } else {
+                out.push_str("I:")
+                out.push_i64(e.number)
+            }
+            k += 1u64
+        }
+        out.push_str("\n")
+        r += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+pub fn load_cargoes_pack(path: str) -> CargoesPack needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    return parse_cargoes_text(text)?
+}
+
+// ---------- prices ----------
+
+pub struct PriceConstData {
+    name: str,
+    value: i64,
+}
+
+pub struct PriceSpecData {
+    id: i64,
+    name: str,
+    start_price: i64,
+    category: i64,
+    feature: i64,
+    fallback: i64,
+}
+
+pub struct PricesPack {
+    price_end: i64,
+    price_invalid: i64,
+    constants: Vec<PriceConstData>,
+    prices: Vec<PriceSpecData>,
+}
+
+pub fn parse_prices_text(text: str) -> PricesPack fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 5u64 || lines[0] != "OTTD-PRICES 1" { fail std.Malformed { at: 0 } }
+    let price_end = ct_kv_i64(lines[1], "price_end")?
+    let price_invalid = ct_kv_i64(lines[2], "price_invalid")?
+    let ch = lines[3].split(" ")
+    if ch.len() != 2u64 || ch[0] != "constants" { fail std.Malformed { at: 3 } }
+    let nc = ct_u64(ch[1])?
+    let constants: Vec<PriceConstData> = []
+    let i = 0u64
+    while i < nc {
+        let li = 4u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let cols = lines[li].split("\t")
+        if cols.len() != 2u64 || !cols[0].starts_with("const ") { fail std.Malformed { at: li } }
+        constants.push(PriceConstData { name: cols[0][6u64..cols[0].len()].clone(), value: ct_i64(cols[1])? })
+        i += 1u64
+    }
+    let pi = 4u64 + nc
+    if pi >= lines.len() { fail std.Malformed { at: pi } }
+    let ph = lines[pi].split(" ")
+    if ph.len() != 2u64 || ph[0] != "prices" { fail std.Malformed { at: pi } }
+    let np = ct_u64(ph[1])?
+    let prices: Vec<PriceSpecData> = []
+    let k = 0u64
+    while k < np {
+        let li = pi + 1u64 + k
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 6u64 { fail std.Malformed { at: li } }
+        if ct_u64(c[0])? != k { fail std.Malformed { at: li } }
+        prices.push(PriceSpecData {
+            id: ct_i64(c[0])?,
+            name: c[1].clone(),
+            start_price: ct_i64(c[2])?,
+            category: ct_i64(c[3])?,
+            feature: ct_i64(c[4])?,
+            fallback: ct_i64(c[5])?,
+        })
+        k += 1u64
+    }
+    if lines.len() != pi + 1u64 + np { fail std.Malformed { at: 0 } }
+    return PricesPack { price_end: price_end, price_invalid: price_invalid, constants: constants, prices: prices }
+}
+
+pub fn serialize_prices(pack: PricesPack) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-PRICES 1\nprice_end ")
+    out.push_i64(pack.price_end)
+    out.push_str("\nprice_invalid ")
+    out.push_i64(pack.price_invalid)
+    out.push_str("\nconstants ")
+    out.push_u64(pack.constants.len())
+    out.push_str("\n")
+    let i = 0u64
+    while i < pack.constants.len() {
+        out.push_str("const ")
+        out.push_str(pack.constants[i].name)
+        out.push_str("\t")
+        out.push_i64(pack.constants[i].value)
+        out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("prices ")
+    out.push_u64(pack.prices.len())
+    out.push_str("\n")
+    i = 0u64
+    while i < pack.prices.len() {
+        let p = pack.prices[i]
+        out.push_i64(p.id); out.push_str("\t")
+        out.push_str(p.name); out.push_str("\t")
+        out.push_i64(p.start_price); out.push_str("\t")
+        out.push_i64(p.category); out.push_str("\t")
+        out.push_i64(p.feature); out.push_str("\t")
+        out.push_i64(p.fallback); out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+pub fn load_prices_pack(path: str) -> PricesPack needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    return parse_prices_text(text)?
+}
+
+// ---------- houses ----------
+
+pub struct HouseSpecData {
+    id: i64,
+    min_year: i64,
+    max_year: i64,
+    population: i64,
+    removal_cost: i64,
+    building_name: str,
+    remove_rating_decrease: i64,
+    mail_generation: i64,
+    cargo_acceptance: Vec<i64>,
+    building_flags: i64,
+    building_availability: i64,
+    enabled: i64,
+    grf_subst: i64,
+    grf_override: i64,
+    callback_mask: i64,
+    random_colour: Vec<i64>,
+    probability: i64,
+    extra_flags: i64,
+    class_id: i64,
+    animation_frames: i64,
+    animation_status: i64,
+    animation_speed: i64,
+    processing_time: i64,
+    minimum_life: i64,
+    watched_cargoes: i64,
+    cargo_labels: Vec<str>,
+}
+
+pub struct HousesPack {
+    new_house_offset: i64,
+    num_houses: i64,
+    invalid_house_id: i64,
+    house_num_accepts: i64,
+    house_original_num_accepts: i64,
+    house_no_class: i64,
+    houses: Vec<HouseSpecData>,
+}
+
+pub fn parse_houses_text(text: str) -> HousesPack fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 9u64 || lines[0] != "OTTD-HOUSES 1" { fail std.Malformed { at: 0 } }
+    let new_house_offset = ct_kv_i64(lines[1], "new_house_offset")?
+    let num_houses = ct_kv_i64(lines[2], "num_houses")?
+    let invalid_house_id = ct_kv_i64(lines[3], "invalid_house_id")?
+    let house_num_accepts = ct_kv_i64(lines[4], "house_num_accepts")?
+    let house_original_num_accepts = ct_kv_i64(lines[5], "house_original_num_accepts")?
+    let house_no_class = ct_kv_i64(lines[6], "house_no_class")?
+    let hh = lines[7].split(" ")
+    if hh.len() != 2u64 || hh[0] != "houses" { fail std.Malformed { at: 7 } }
+    let n = ct_u64(hh[1])?
+    let houses: Vec<HouseSpecData> = []
+    let i = 0u64
+    while i < n {
+        let li = 8u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 26u64 { fail std.Malformed { at: li } }
+        let ca = ct_csv_i64(c[8])?
+        let rc = ct_csv_i64(c[15])?
+        let labels = ct_csv_str(c[25])?
+        if ca.len() != 16u64 || rc.len() != 4u64 || labels.len() != 3u64 { fail std.Malformed { at: li } }
+        houses.push(HouseSpecData {
+            id: ct_i64(c[0])?,
+            min_year: ct_i64(c[1])?,
+            max_year: ct_i64(c[2])?,
+            population: ct_i64(c[3])?,
+            removal_cost: ct_i64(c[4])?,
+            building_name: c[5].clone(),
+            remove_rating_decrease: ct_i64(c[6])?,
+            mail_generation: ct_i64(c[7])?,
+            cargo_acceptance: ca,
+            building_flags: ct_i64(c[9])?,
+            building_availability: ct_i64(c[10])?,
+            enabled: ct_i64(c[11])?,
+            grf_subst: ct_i64(c[12])?,
+            grf_override: ct_i64(c[13])?,
+            callback_mask: ct_i64(c[14])?,
+            random_colour: rc,
+            probability: ct_i64(c[16])?,
+            extra_flags: ct_i64(c[17])?,
+            class_id: ct_i64(c[18])?,
+            animation_frames: ct_i64(c[19])?,
+            animation_status: ct_i64(c[20])?,
+            animation_speed: ct_i64(c[21])?,
+            processing_time: ct_i64(c[22])?,
+            minimum_life: ct_i64(c[23])?,
+            watched_cargoes: ct_i64(c[24])?,
+            cargo_labels: labels,
+        })
+        i += 1u64
+    }
+    if lines.len() != 8u64 + n { fail std.Malformed { at: 0 } }
+    return HousesPack {
+        new_house_offset: new_house_offset,
+        num_houses: num_houses,
+        invalid_house_id: invalid_house_id,
+        house_num_accepts: house_num_accepts,
+        house_original_num_accepts: house_original_num_accepts,
+        house_no_class: house_no_class,
+        houses: houses,
+    }
+}
+
+pub fn serialize_houses(pack: HousesPack) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-HOUSES 1\nnew_house_offset "); out.push_i64(pack.new_house_offset)
+    out.push_str("\nnum_houses "); out.push_i64(pack.num_houses)
+    out.push_str("\ninvalid_house_id "); out.push_i64(pack.invalid_house_id)
+    out.push_str("\nhouse_num_accepts "); out.push_i64(pack.house_num_accepts)
+    out.push_str("\nhouse_original_num_accepts "); out.push_i64(pack.house_original_num_accepts)
+    out.push_str("\nhouse_no_class "); out.push_i64(pack.house_no_class)
+    out.push_str("\nhouses "); out.push_u64(pack.houses.len()); out.push_str("\n")
+    let i = 0u64
+    while i < pack.houses.len() {
+        let h = pack.houses[i]
+        out.push_i64(h.id); out.push_str("\t")
+        out.push_i64(h.min_year); out.push_str("\t")
+        out.push_i64(h.max_year); out.push_str("\t")
+        out.push_i64(h.population); out.push_str("\t")
+        out.push_i64(h.removal_cost); out.push_str("\t")
+        out.push_str(h.building_name); out.push_str("\t")
+        out.push_i64(h.remove_rating_decrease); out.push_str("\t")
+        out.push_i64(h.mail_generation); out.push_str("\t")
+        ct_emit_i64_csv(mut out, h.cargo_acceptance)
+        out.push_str("\t")
+        out.push_i64(h.building_flags); out.push_str("\t")
+        out.push_i64(h.building_availability); out.push_str("\t")
+        out.push_i64(h.enabled); out.push_str("\t")
+        out.push_i64(h.grf_subst); out.push_str("\t")
+        out.push_i64(h.grf_override); out.push_str("\t")
+        out.push_i64(h.callback_mask); out.push_str("\t")
+        ct_emit_i64_csv(mut out, h.random_colour)
+        out.push_str("\t")
+        out.push_i64(h.probability); out.push_str("\t")
+        out.push_i64(h.extra_flags); out.push_str("\t")
+        out.push_i64(h.class_id); out.push_str("\t")
+        out.push_i64(h.animation_frames); out.push_str("\t")
+        out.push_i64(h.animation_status); out.push_str("\t")
+        out.push_i64(h.animation_speed); out.push_str("\t")
+        out.push_i64(h.processing_time); out.push_str("\t")
+        out.push_i64(h.minimum_life); out.push_str("\t")
+        out.push_i64(h.watched_cargoes); out.push_str("\t")
+        ct_emit_str_csv(mut out, h.cargo_labels)
+        out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+pub fn load_houses_pack(path: str) -> HousesPack needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    return parse_houses_text(text)?
+}
+
+// ---------- engines ----------
+
+pub struct EngineInfoData {
+    id: i64,
+    base_intro: i64,
+    lifelength: i64,
+    base_life: i64,
+    decay_speed: i64,
+    load_amount: i64,
+    climates: i64,
+    cargo_type: i64,
+    cargo_label: str,
+    refit_mask: i64,
+    refit_cost: i64,
+    misc_flags: i64,
+    callback_mask: i64,
+    retire_early: i64,
+    extra_flags: i64,
+    string_id: str,
+    cargo_age_period: i64,
+    variant_id: i64,
+}
+
+pub struct RailVehicleInfoData {
+    id: i64,
+    image_index: i64,
+    railveh_type: i64,
+    cost_factor: i64,
+    railtypes: i64,
+    intended_railtypes: i64,
+    ai_passenger_only: i64,
+    max_speed: i64,
+    power: i64,
+    weight: i64,
+    running_cost: i64,
+    running_cost_class: i64,
+    engclass: i64,
+    capacity: i64,
+    pow_wag_power: i64,
+    pow_wag_weight: i64,
+    visual_effect: i64,
+    shorten_factor: i64,
+    tractive_effort: i64,
+    air_drag: i64,
+    user_def_data: i64,
+    curve_speed_mod: i64,
+}
+
+pub struct RoadVehicleInfoData {
+    id: i64,
+    image_index: i64,
+    cost_factor: i64,
+    running_cost: i64,
+    running_cost_class: i64,
+    sfx: i64,
+    max_speed: i64,
+    capacity: i64,
+    weight: i64,
+    power: i64,
+    tractive_effort: i64,
+    air_drag: i64,
+    visual_effect: i64,
+    shorten_factor: i64,
+    roadtype: i64,
+}
+
+pub struct ShipVehicleInfoData {
+    id: i64,
+    image_index: i64,
+    cost_factor: i64,
+    running_cost: i64,
+    acceleration: i64,
+    max_speed: i64,
+    capacity: i64,
+    sfx: i64,
+    old_refittable: i64,
+    visual_effect: i64,
+    ocean_speed_frac: i64,
+    canal_speed_frac: i64,
+}
+
+pub struct AircraftVehicleInfoData {
+    id: i64,
+    image_index: i64,
+    cost_factor: i64,
+    running_cost: i64,
+    subtype: i64,
+    sfx: i64,
+    max_speed: i64,
+    acceleration: i64,
+    mail_capacity: i64,
+    passenger_capacity: i64,
+    max_range: i64,
+}
+
+pub struct EnginesPack {
+    base_year: i64,
+    intro_offset: i64,
+    cargo_age_period: i64,
+    invalid_engine_id: i64,
+    engines: Vec<EngineInfoData>,
+    rail: Vec<RailVehicleInfoData>,
+    road: Vec<RoadVehicleInfoData>,
+    ship: Vec<ShipVehicleInfoData>,
+    aircraft: Vec<AircraftVehicleInfoData>,
+}
+
+priv fn ct_count_line(line: str, key: str) -> u64 fails { std.Malformed } {
+    let p = line.split(" ")
+    if p.len() != 2u64 || p[0] != key { fail std.Malformed { at: 0 } }
+    return ct_u64(p[1])?
+}
+
+pub fn parse_engines_text(text: str) -> EnginesPack fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 6u64 || lines[0] != "OTTD-ENGINES 1" { fail std.Malformed { at: 0 } }
+    let base_year = ct_kv_i64(lines[1], "base_year")?
+    let intro_offset = ct_kv_i64(lines[2], "intro_offset")?
+    let cargo_age_period = ct_kv_i64(lines[3], "cargo_age_period")?
+    let invalid_engine_id = ct_kv_i64(lines[4], "invalid_engine_id")?
+    let n_eng = ct_count_line(lines[5], "engines")?
+    let engines: Vec<EngineInfoData> = []
+    let i = 0u64
+    while i < n_eng {
+        let li = 6u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 18u64 { fail std.Malformed { at: li } }
+        engines.push(EngineInfoData {
+            id: ct_i64(c[0])?,
+            base_intro: ct_i64(c[1])?,
+            lifelength: ct_i64(c[2])?,
+            base_life: ct_i64(c[3])?,
+            decay_speed: ct_i64(c[4])?,
+            load_amount: ct_i64(c[5])?,
+            climates: ct_i64(c[6])?,
+            cargo_type: ct_i64(c[7])?,
+            cargo_label: c[8].clone(),
+            refit_mask: ct_i64(c[9])?,
+            refit_cost: ct_i64(c[10])?,
+            misc_flags: ct_i64(c[11])?,
+            callback_mask: ct_i64(c[12])?,
+            retire_early: ct_i64(c[13])?,
+            extra_flags: ct_i64(c[14])?,
+            string_id: c[15].clone(),
+            cargo_age_period: ct_i64(c[16])?,
+            variant_id: ct_i64(c[17])?,
+        })
+        i += 1u64
+    }
+    let mut_pos = 6u64 + n_eng
+    let n_rail = ct_count_line(lines[mut_pos], "rail")?
+    mut_pos += 1u64
+    let rail: Vec<RailVehicleInfoData> = []
+    i = 0u64
+    while i < n_rail {
+        let li = mut_pos + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 22u64 { fail std.Malformed { at: li } }
+        rail.push(RailVehicleInfoData {
+            id: ct_i64(c[0])?, image_index: ct_i64(c[1])?, railveh_type: ct_i64(c[2])?,
+            cost_factor: ct_i64(c[3])?, railtypes: ct_i64(c[4])?, intended_railtypes: ct_i64(c[5])?,
+            ai_passenger_only: ct_i64(c[6])?, max_speed: ct_i64(c[7])?, power: ct_i64(c[8])?,
+            weight: ct_i64(c[9])?, running_cost: ct_i64(c[10])?, running_cost_class: ct_i64(c[11])?,
+            engclass: ct_i64(c[12])?, capacity: ct_i64(c[13])?, pow_wag_power: ct_i64(c[14])?,
+            pow_wag_weight: ct_i64(c[15])?, visual_effect: ct_i64(c[16])?, shorten_factor: ct_i64(c[17])?,
+            tractive_effort: ct_i64(c[18])?, air_drag: ct_i64(c[19])?, user_def_data: ct_i64(c[20])?,
+            curve_speed_mod: ct_i64(c[21])?,
+        })
+        i += 1u64
+    }
+    mut_pos += n_rail
+    let n_road = ct_count_line(lines[mut_pos], "road")?
+    mut_pos += 1u64
+    let road: Vec<RoadVehicleInfoData> = []
+    i = 0u64
+    while i < n_road {
+        let li = mut_pos + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 15u64 { fail std.Malformed { at: li } }
+        road.push(RoadVehicleInfoData {
+            id: ct_i64(c[0])?, image_index: ct_i64(c[1])?, cost_factor: ct_i64(c[2])?,
+            running_cost: ct_i64(c[3])?, running_cost_class: ct_i64(c[4])?, sfx: ct_i64(c[5])?,
+            max_speed: ct_i64(c[6])?, capacity: ct_i64(c[7])?, weight: ct_i64(c[8])?,
+            power: ct_i64(c[9])?, tractive_effort: ct_i64(c[10])?, air_drag: ct_i64(c[11])?,
+            visual_effect: ct_i64(c[12])?, shorten_factor: ct_i64(c[13])?, roadtype: ct_i64(c[14])?,
+        })
+        i += 1u64
+    }
+    mut_pos += n_road
+    let n_ship = ct_count_line(lines[mut_pos], "ship")?
+    mut_pos += 1u64
+    let ship: Vec<ShipVehicleInfoData> = []
+    i = 0u64
+    while i < n_ship {
+        let li = mut_pos + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 12u64 { fail std.Malformed { at: li } }
+        ship.push(ShipVehicleInfoData {
+            id: ct_i64(c[0])?, image_index: ct_i64(c[1])?, cost_factor: ct_i64(c[2])?,
+            running_cost: ct_i64(c[3])?, acceleration: ct_i64(c[4])?, max_speed: ct_i64(c[5])?,
+            capacity: ct_i64(c[6])?, sfx: ct_i64(c[7])?, old_refittable: ct_i64(c[8])?,
+            visual_effect: ct_i64(c[9])?, ocean_speed_frac: ct_i64(c[10])?, canal_speed_frac: ct_i64(c[11])?,
+        })
+        i += 1u64
+    }
+    mut_pos += n_ship
+    let n_air = ct_count_line(lines[mut_pos], "aircraft")?
+    mut_pos += 1u64
+    let aircraft: Vec<AircraftVehicleInfoData> = []
+    i = 0u64
+    while i < n_air {
+        let li = mut_pos + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 11u64 { fail std.Malformed { at: li } }
+        aircraft.push(AircraftVehicleInfoData {
+            id: ct_i64(c[0])?, image_index: ct_i64(c[1])?, cost_factor: ct_i64(c[2])?,
+            running_cost: ct_i64(c[3])?, subtype: ct_i64(c[4])?, sfx: ct_i64(c[5])?,
+            max_speed: ct_i64(c[6])?, acceleration: ct_i64(c[7])?, mail_capacity: ct_i64(c[8])?,
+            passenger_capacity: ct_i64(c[9])?, max_range: ct_i64(c[10])?,
+        })
+        i += 1u64
+    }
+    if lines.len() != mut_pos + n_air { fail std.Malformed { at: 0 } }
+    return EnginesPack {
+        base_year: base_year, intro_offset: intro_offset, cargo_age_period: cargo_age_period,
+        invalid_engine_id: invalid_engine_id, engines: engines, rail: rail, road: road, ship: ship, aircraft: aircraft,
+    }
+}
+
+pub fn serialize_engines(pack: EnginesPack) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-ENGINES 1\nbase_year "); out.push_i64(pack.base_year)
+    out.push_str("\nintro_offset "); out.push_i64(pack.intro_offset)
+    out.push_str("\ncargo_age_period "); out.push_i64(pack.cargo_age_period)
+    out.push_str("\ninvalid_engine_id "); out.push_i64(pack.invalid_engine_id)
+    out.push_str("\nengines "); out.push_u64(pack.engines.len()); out.push_str("\n")
+    let i = 0u64
+    while i < pack.engines.len() {
+        let e = pack.engines[i]
+        out.push_i64(e.id); out.push_str("\t")
+        out.push_i64(e.base_intro); out.push_str("\t")
+        out.push_i64(e.lifelength); out.push_str("\t")
+        out.push_i64(e.base_life); out.push_str("\t")
+        out.push_i64(e.decay_speed); out.push_str("\t")
+        out.push_i64(e.load_amount); out.push_str("\t")
+        out.push_i64(e.climates); out.push_str("\t")
+        out.push_i64(e.cargo_type); out.push_str("\t")
+        out.push_str(e.cargo_label); out.push_str("\t")
+        out.push_i64(e.refit_mask); out.push_str("\t")
+        out.push_i64(e.refit_cost); out.push_str("\t")
+        out.push_i64(e.misc_flags); out.push_str("\t")
+        out.push_i64(e.callback_mask); out.push_str("\t")
+        out.push_i64(e.retire_early); out.push_str("\t")
+        out.push_i64(e.extra_flags); out.push_str("\t")
+        out.push_str(e.string_id); out.push_str("\t")
+        out.push_i64(e.cargo_age_period); out.push_str("\t")
+        out.push_i64(e.variant_id); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("rail "); out.push_u64(pack.rail.len()); out.push_str("\n")
+    i = 0u64
+    while i < pack.rail.len() {
+        let r = pack.rail[i]
+        out.push_i64(r.id); out.push_str("\t"); out.push_i64(r.image_index); out.push_str("\t")
+        out.push_i64(r.railveh_type); out.push_str("\t"); out.push_i64(r.cost_factor); out.push_str("\t")
+        out.push_i64(r.railtypes); out.push_str("\t"); out.push_i64(r.intended_railtypes); out.push_str("\t")
+        out.push_i64(r.ai_passenger_only); out.push_str("\t"); out.push_i64(r.max_speed); out.push_str("\t")
+        out.push_i64(r.power); out.push_str("\t"); out.push_i64(r.weight); out.push_str("\t")
+        out.push_i64(r.running_cost); out.push_str("\t"); out.push_i64(r.running_cost_class); out.push_str("\t")
+        out.push_i64(r.engclass); out.push_str("\t"); out.push_i64(r.capacity); out.push_str("\t")
+        out.push_i64(r.pow_wag_power); out.push_str("\t"); out.push_i64(r.pow_wag_weight); out.push_str("\t")
+        out.push_i64(r.visual_effect); out.push_str("\t"); out.push_i64(r.shorten_factor); out.push_str("\t")
+        out.push_i64(r.tractive_effort); out.push_str("\t"); out.push_i64(r.air_drag); out.push_str("\t")
+        out.push_i64(r.user_def_data); out.push_str("\t"); out.push_i64(r.curve_speed_mod); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("road "); out.push_u64(pack.road.len()); out.push_str("\n")
+    i = 0u64
+    while i < pack.road.len() {
+        let r = pack.road[i]
+        out.push_i64(r.id); out.push_str("\t"); out.push_i64(r.image_index); out.push_str("\t")
+        out.push_i64(r.cost_factor); out.push_str("\t"); out.push_i64(r.running_cost); out.push_str("\t")
+        out.push_i64(r.running_cost_class); out.push_str("\t"); out.push_i64(r.sfx); out.push_str("\t")
+        out.push_i64(r.max_speed); out.push_str("\t"); out.push_i64(r.capacity); out.push_str("\t")
+        out.push_i64(r.weight); out.push_str("\t"); out.push_i64(r.power); out.push_str("\t")
+        out.push_i64(r.tractive_effort); out.push_str("\t"); out.push_i64(r.air_drag); out.push_str("\t")
+        out.push_i64(r.visual_effect); out.push_str("\t"); out.push_i64(r.shorten_factor); out.push_str("\t")
+        out.push_i64(r.roadtype); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("ship "); out.push_u64(pack.ship.len()); out.push_str("\n")
+    i = 0u64
+    while i < pack.ship.len() {
+        let s = pack.ship[i]
+        out.push_i64(s.id); out.push_str("\t"); out.push_i64(s.image_index); out.push_str("\t")
+        out.push_i64(s.cost_factor); out.push_str("\t"); out.push_i64(s.running_cost); out.push_str("\t")
+        out.push_i64(s.acceleration); out.push_str("\t"); out.push_i64(s.max_speed); out.push_str("\t")
+        out.push_i64(s.capacity); out.push_str("\t"); out.push_i64(s.sfx); out.push_str("\t")
+        out.push_i64(s.old_refittable); out.push_str("\t"); out.push_i64(s.visual_effect); out.push_str("\t")
+        out.push_i64(s.ocean_speed_frac); out.push_str("\t"); out.push_i64(s.canal_speed_frac); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("aircraft "); out.push_u64(pack.aircraft.len()); out.push_str("\n")
+    i = 0u64
+    while i < pack.aircraft.len() {
+        let a = pack.aircraft[i]
+        out.push_i64(a.id); out.push_str("\t"); out.push_i64(a.image_index); out.push_str("\t")
+        out.push_i64(a.cost_factor); out.push_str("\t"); out.push_i64(a.running_cost); out.push_str("\t")
+        out.push_i64(a.subtype); out.push_str("\t"); out.push_i64(a.sfx); out.push_str("\t")
+        out.push_i64(a.max_speed); out.push_str("\t"); out.push_i64(a.acceleration); out.push_str("\t")
+        out.push_i64(a.mail_capacity); out.push_str("\t"); out.push_i64(a.passenger_capacity); out.push_str("\t")
+        out.push_i64(a.max_range); out.push_str("\n")
+        i += 1u64
+    }
+    return ct_finish(move out)
+}
+
+pub fn load_engines_pack(path: str) -> EnginesPack needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    return parse_engines_text(text)?
+}
+
+// ---------- industries ----------
+
+pub struct IndustryLayoutCell {
+    dx: i64,
+    dy: i64,
+    gfx: i64,
+}
+
+pub struct IndustryLayoutData {
+    id: i64,
+    name: str,
+    cells: Vec<IndustryLayoutCell>,
+}
+
+pub struct IndustryLayoutListData {
+    id: i64,
+    name: str,
+    layouts: Vec<i64>,
+}
+
+pub struct IndustrySoundListData {
+    id: i64,
+    name: str,
+    sounds: Vec<i64>,
+}
+
+pub struct IndustrySpecData {
+    id: i64,
+    enum_name: str,
+    layout_list_id: i64,
+    sound_list_id: i64,
+    cost_multiplier: i64,
+    removal_multiplier: i64,
+    prospecting_chance: i64,
+    conflict0: i64,
+    conflict1: i64,
+    conflict2: i64,
+    check_proc: i64,
+    production_rate: Vec<i64>,
+    minimal_cargo: i64,
+    input_cargo_multiplier: Vec<i64>,
+    life_mask: i64,
+    climate: i64,
+    behaviour: i64,
+    colour: i64,
+    name: str,
+    new_industry_text: str,
+    closure_text: str,
+    prod_up_text: str,
+    prod_down_text: str,
+    station_name: str,
+    appear_ingame: Vec<i64>,
+    appear_creation: Vec<i64>,
+    callback_mask: i64,
+    enabled: i64,
+    grf_subst: i64,
+    grf_override: i64,
+    random_sounds: Vec<i64>,
+    produced_cargo_labels: Vec<str>,
+    accepted_cargo_labels: Vec<str>,
+}
+
+pub struct IndustryTileData {
+    id: i64,
+    ca1: i64,
+    c1: str,
+    ca2: i64,
+    c2: str,
+    ca3: i64,
+    c3: str,
+    slope: i64,
+    anim_prod: i64,
+    anim_next: i64,
+    anim_state: i64,
+    callback_mask: i64,
+    anim_frames: i64,
+    anim_status: i64,
+    anim_speed: i64,
+    anim_triggers: i64,
+    special_flags: i64,
+    grf_subst: i64,
+    grf_override: i64,
+}
+
+pub struct IndustriesPack {
+    new_industry_offset: i64,
+    new_industry_tile_offset: i64,
+    industry_inputs: i64,
+    industry_outputs: i64,
+    industry_original_inputs: i64,
+    industry_original_outputs: i64,
+    industry_tile_noanim: i64,
+    watertile_specialcheck: i64,
+    layouts: Vec<IndustryLayoutData>,
+    layout_lists: Vec<IndustryLayoutListData>,
+    sound_lists: Vec<IndustrySoundListData>,
+    industries: Vec<IndustrySpecData>,
+    tiles: Vec<IndustryTileData>,
+}
+
+pub fn parse_industries_text(text: str) -> IndustriesPack fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 10u64 || lines[0] != "OTTD-INDUSTRIES 1" { fail std.Malformed { at: 0 } }
+    let new_industry_offset = ct_kv_i64(lines[1], "new_industry_offset")?
+    let new_industry_tile_offset = ct_kv_i64(lines[2], "new_industry_tile_offset")?
+    let industry_inputs = ct_kv_i64(lines[3], "industry_inputs")?
+    let industry_outputs = ct_kv_i64(lines[4], "industry_outputs")?
+    let industry_original_inputs = ct_kv_i64(lines[5], "industry_original_inputs")?
+    let industry_original_outputs = ct_kv_i64(lines[6], "industry_original_outputs")?
+    let industry_tile_noanim = ct_kv_i64(lines[7], "industry_tile_noanim")?
+    let watertile_specialcheck = ct_kv_i64(lines[8], "watertile_specialcheck")?
+    let pos0 = 9u64
+    let lh = lines[pos0].split(" ")
+    if lh.len() != 2u64 || lh[0] != "layouts" { fail std.Malformed { at: pos0 } }
+    let nl = ct_u64(lh[1])?
+    let layouts: Vec<IndustryLayoutData> = []
+    let i = 0u64
+    while i < nl {
+        let li = pos0 + 1u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 4u64 { fail std.Malformed { at: li } }
+        let decl = ct_u64(c[2])?
+        let toks = ct_csv_str(c[3])?
+        if toks.len() != decl { fail std.Malformed { at: li } }
+        let cells: Vec<IndustryLayoutCell> = []
+        let k = 0u64
+        while k < toks.len() {
+            let p = toks[k].split(":")
+            if p.len() != 3u64 { fail std.Malformed { at: li } }
+            cells.push(IndustryLayoutCell { dx: ct_i64(p[0])?, dy: ct_i64(p[1])?, gfx: ct_i64(p[2])? })
+            k += 1u64
+        }
+        layouts.push(IndustryLayoutData { id: ct_i64(c[0])?, name: c[1].clone(), cells: cells })
+        i += 1u64
+    }
+    let pos1 = pos0 + 1u64 + nl
+    if pos1 >= lines.len() { fail std.Malformed { at: pos1 } }
+    let llh = lines[pos1].split(" ")
+    if llh.len() != 2u64 || llh[0] != "layout_lists" { fail std.Malformed { at: pos1 } }
+    let nll = ct_u64(llh[1])?
+    let layout_lists: Vec<IndustryLayoutListData> = []
+    i = 0u64
+    while i < nll {
+        let li = pos1 + 1u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 4u64 { fail std.Malformed { at: li } }
+        let lv = ct_csv_i64(c[3])?
+        if lv.len() != ct_u64(c[2])? { fail std.Malformed { at: li } }
+        layout_lists.push(IndustryLayoutListData { id: ct_i64(c[0])?, name: c[1].clone(), layouts: lv })
+        i += 1u64
+    }
+    let pos2 = pos1 + 1u64 + nll
+    if pos2 >= lines.len() { fail std.Malformed { at: pos2 } }
+    let sh = lines[pos2].split(" ")
+    if sh.len() != 2u64 || sh[0] != "sound_lists" { fail std.Malformed { at: pos2 } }
+    let nsl = ct_u64(sh[1])?
+    let sound_lists: Vec<IndustrySoundListData> = []
+    i = 0u64
+    while i < nsl {
+        let li = pos2 + 1u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 4u64 { fail std.Malformed { at: li } }
+        let sv = ct_csv_i64(c[3])?
+        if sv.len() != ct_u64(c[2])? { fail std.Malformed { at: li } }
+        sound_lists.push(IndustrySoundListData { id: ct_i64(c[0])?, name: c[1].clone(), sounds: sv })
+        i += 1u64
+    }
+    let pos3 = pos2 + 1u64 + nsl
+    if pos3 >= lines.len() { fail std.Malformed { at: pos3 } }
+    let ih = lines[pos3].split(" ")
+    if ih.len() != 2u64 || ih[0] != "industries" { fail std.Malformed { at: pos3 } }
+    let ni = ct_u64(ih[1])?
+    let industries: Vec<IndustrySpecData> = []
+    i = 0u64
+    while i < ni {
+        let li = pos3 + 1u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 33u64 { fail std.Malformed { at: li } }
+        let prod = ct_csv_i64(c[11])?
+        let imm = ct_csv_i64(c[13])?
+        let ingame = ct_csv_i64(c[24])?
+        let creation = ct_csv_i64(c[25])?
+        let rnd_snd = ct_csv_i64(c[30])?
+        let prod_labels = ct_csv_str(c[31])?
+        let acc_labels = ct_csv_str(c[32])?
+        if prod.len() != 16u64 || imm.len() != 256u64 || ingame.len() != 4u64 || creation.len() != 4u64 {
+            fail std.Malformed { at: li }
+        }
+        if prod_labels.len() != 2u64 || acc_labels.len() != 3u64 { fail std.Malformed { at: li } }
+        industries.push(IndustrySpecData {
+            id: ct_i64(c[0])?, enum_name: c[1].clone(), layout_list_id: ct_i64(c[2])?,
+            sound_list_id: ct_i64(c[3])?, cost_multiplier: ct_i64(c[4])?, removal_multiplier: ct_i64(c[5])?,
+            prospecting_chance: ct_i64(c[6])?, conflict0: ct_i64(c[7])?, conflict1: ct_i64(c[8])?,
+            conflict2: ct_i64(c[9])?, check_proc: ct_i64(c[10])?, production_rate: prod,
+            minimal_cargo: ct_i64(c[12])?, input_cargo_multiplier: imm, life_mask: ct_i64(c[14])?,
+            climate: ct_i64(c[15])?, behaviour: ct_i64(c[16])?, colour: ct_i64(c[17])?,
+            name: c[18].clone(), new_industry_text: c[19].clone(), closure_text: c[20].clone(),
+            prod_up_text: c[21].clone(), prod_down_text: c[22].clone(), station_name: c[23].clone(),
+            appear_ingame: ingame, appear_creation: creation, callback_mask: ct_i64(c[26])?,
+            enabled: ct_i64(c[27])?, grf_subst: ct_i64(c[28])?, grf_override: ct_i64(c[29])?,
+            random_sounds: rnd_snd, produced_cargo_labels: prod_labels, accepted_cargo_labels: acc_labels,
+        })
+        i += 1u64
+    }
+    let pos4 = pos3 + 1u64 + ni
+    if pos4 >= lines.len() { fail std.Malformed { at: pos4 } }
+    let th = lines[pos4].split(" ")
+    if th.len() != 2u64 || th[0] != "tiles" { fail std.Malformed { at: pos4 } }
+    let nt = ct_u64(th[1])?
+    let tiles: Vec<IndustryTileData> = []
+    i = 0u64
+    while i < nt {
+        let li = pos4 + 1u64 + i
+        if li >= lines.len() { fail std.Malformed { at: li } }
+        let c = lines[li].split("\t")
+        if c.len() != 19u64 { fail std.Malformed { at: li } }
+        tiles.push(IndustryTileData {
+            id: ct_i64(c[0])?, ca1: ct_i64(c[1])?, c1: c[2].clone(), ca2: ct_i64(c[3])?,
+            c2: c[4].clone(), ca3: ct_i64(c[5])?, c3: c[6].clone(), slope: ct_i64(c[7])?,
+            anim_prod: ct_i64(c[8])?, anim_next: ct_i64(c[9])?, anim_state: ct_i64(c[10])?,
+            callback_mask: ct_i64(c[11])?, anim_frames: ct_i64(c[12])?, anim_status: ct_i64(c[13])?,
+            anim_speed: ct_i64(c[14])?, anim_triggers: ct_i64(c[15])?, special_flags: ct_i64(c[16])?,
+            grf_subst: ct_i64(c[17])?, grf_override: ct_i64(c[18])?,
+        })
+        i += 1u64
+    }
+    if lines.len() != pos4 + 1u64 + nt { fail std.Malformed { at: 0 } }
+    return IndustriesPack {
+        new_industry_offset: new_industry_offset, new_industry_tile_offset: new_industry_tile_offset,
+        industry_inputs: industry_inputs, industry_outputs: industry_outputs,
+        industry_original_inputs: industry_original_inputs, industry_original_outputs: industry_original_outputs,
+        industry_tile_noanim: industry_tile_noanim, watertile_specialcheck: watertile_specialcheck,
+        layouts: layouts, layout_lists: layout_lists, sound_lists: sound_lists,
+        industries: industries, tiles: tiles,
+    }
+}
+
+pub fn serialize_industries(p: IndustriesPack) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-INDUSTRIES 1\nnew_industry_offset "); out.push_i64(p.new_industry_offset)
+    out.push_str("\nnew_industry_tile_offset "); out.push_i64(p.new_industry_tile_offset)
+    out.push_str("\nindustry_inputs "); out.push_i64(p.industry_inputs)
+    out.push_str("\nindustry_outputs "); out.push_i64(p.industry_outputs)
+    out.push_str("\nindustry_original_inputs "); out.push_i64(p.industry_original_inputs)
+    out.push_str("\nindustry_original_outputs "); out.push_i64(p.industry_original_outputs)
+    out.push_str("\nindustry_tile_noanim "); out.push_i64(p.industry_tile_noanim)
+    out.push_str("\nwatertile_specialcheck "); out.push_i64(p.watertile_specialcheck)
+    out.push_str("\nlayouts "); out.push_u64(p.layouts.len()); out.push_str("\n")
+    let i = 0u64
+    while i < p.layouts.len() {
+        let l = p.layouts[i]
+        out.push_i64(l.id); out.push_str("\t")
+        out.push_str(l.name); out.push_str("\t")
+        out.push_u64(l.cells.len()); out.push_str("\t")
+        let k = 0u64
+        while k < l.cells.len() {
+            if k > 0u64 { out.push_str(",") }
+            let c = l.cells[k]
+            out.push_i64(c.dx); out.push_str(":")
+            out.push_i64(c.dy); out.push_str(":")
+            out.push_i64(c.gfx)
+            k += 1u64
+        }
+        out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("layout_lists "); out.push_u64(p.layout_lists.len()); out.push_str("\n")
+    i = 0u64
+    while i < p.layout_lists.len() {
+        let l = p.layout_lists[i]
+        out.push_i64(l.id); out.push_str("\t")
+        out.push_str(l.name); out.push_str("\t")
+        out.push_u64(l.layouts.len()); out.push_str("\t")
+        ct_emit_i64_csv(mut out, l.layouts)
+        out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("sound_lists "); out.push_u64(p.sound_lists.len()); out.push_str("\n")
+    i = 0u64
+    while i < p.sound_lists.len() {
+        let s = p.sound_lists[i]
+        out.push_i64(s.id); out.push_str("\t")
+        out.push_str(s.name); out.push_str("\t")
+        out.push_u64(s.sounds.len()); out.push_str("\t")
+        ct_emit_i64_csv(mut out, s.sounds)
+        out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("industries "); out.push_u64(p.industries.len()); out.push_str("\n")
+    i = 0u64
+    while i < p.industries.len() {
+        let x = p.industries[i]
+        out.push_i64(x.id); out.push_str("\t")
+        out.push_str(x.enum_name); out.push_str("\t")
+        out.push_i64(x.layout_list_id); out.push_str("\t")
+        out.push_i64(x.sound_list_id); out.push_str("\t")
+        out.push_i64(x.cost_multiplier); out.push_str("\t")
+        out.push_i64(x.removal_multiplier); out.push_str("\t")
+        out.push_i64(x.prospecting_chance); out.push_str("\t")
+        out.push_i64(x.conflict0); out.push_str("\t")
+        out.push_i64(x.conflict1); out.push_str("\t")
+        out.push_i64(x.conflict2); out.push_str("\t")
+        out.push_i64(x.check_proc); out.push_str("\t")
+        ct_emit_i64_csv(mut out, x.production_rate); out.push_str("\t")
+        out.push_i64(x.minimal_cargo); out.push_str("\t")
+        ct_emit_i64_csv(mut out, x.input_cargo_multiplier); out.push_str("\t")
+        out.push_i64(x.life_mask); out.push_str("\t")
+        out.push_i64(x.climate); out.push_str("\t")
+        out.push_i64(x.behaviour); out.push_str("\t")
+        out.push_i64(x.colour); out.push_str("\t")
+        out.push_str(x.name); out.push_str("\t")
+        out.push_str(x.new_industry_text); out.push_str("\t")
+        out.push_str(x.closure_text); out.push_str("\t")
+        out.push_str(x.prod_up_text); out.push_str("\t")
+        out.push_str(x.prod_down_text); out.push_str("\t")
+        out.push_str(x.station_name); out.push_str("\t")
+        ct_emit_i64_csv(mut out, x.appear_ingame); out.push_str("\t")
+        ct_emit_i64_csv(mut out, x.appear_creation); out.push_str("\t")
+        out.push_i64(x.callback_mask); out.push_str("\t")
+        out.push_i64(x.enabled); out.push_str("\t")
+        out.push_i64(x.grf_subst); out.push_str("\t")
+        out.push_i64(x.grf_override); out.push_str("\t")
+        ct_emit_i64_csv(mut out, x.random_sounds); out.push_str("\t")
+        ct_emit_str_csv(mut out, x.produced_cargo_labels); out.push_str("\t")
+        ct_emit_str_csv(mut out, x.accepted_cargo_labels); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("tiles "); out.push_u64(p.tiles.len()); out.push_str("\n")
+    i = 0u64
+    while i < p.tiles.len() {
+        let t = p.tiles[i]
+        out.push_i64(t.id); out.push_str("\t")
+        out.push_i64(t.ca1); out.push_str("\t")
+        out.push_str(t.c1); out.push_str("\t")
+        out.push_i64(t.ca2); out.push_str("\t")
+        out.push_str(t.c2); out.push_str("\t")
+        out.push_i64(t.ca3); out.push_str("\t")
+        out.push_str(t.c3); out.push_str("\t")
+        out.push_i64(t.slope); out.push_str("\t")
+        out.push_i64(t.anim_prod); out.push_str("\t")
+        out.push_i64(t.anim_next); out.push_str("\t")
+        out.push_i64(t.anim_state); out.push_str("\t")
+        out.push_i64(t.callback_mask); out.push_str("\t")
+        out.push_i64(t.anim_frames); out.push_str("\t")
+        out.push_i64(t.anim_status); out.push_str("\t")
+        out.push_i64(t.anim_speed); out.push_str("\t")
+        out.push_i64(t.anim_triggers); out.push_str("\t")
+        out.push_i64(t.special_flags); out.push_str("\t")
+        out.push_i64(t.grf_subst); out.push_str("\t")
+        out.push_i64(t.grf_override); out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+pub fn load_industries_pack(path: str) -> IndustriesPack needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    return parse_industries_text(text)?
+}
+
+
+priv fn ct_expected_hash(manifest: str, name: str) -> str {
+    let lines = manifest.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let c = lines[i].split(" ")
+        if c.len() == 2u64 && c[0] == name { return c[1].clone() }
+        i += 1u64
+    }
+    return "".clone()
+}
+
+test "content tables parse and reserialize to the C++ extraction checksums" {
+    provide { std.sys.Host } {
+        let manifest = std.sys.Fs.read_text("content/base/CHECKSUMS.txt") catch { _ => fail std.Malformed { at: 0 } }
+        let cmds = load_commands_pack("content/base/commands.txt") catch { _ => fail std.Malformed { at: 0 } }
+        assert cmds.commands.len() == 146u64
+        let cmds_bytes = serialize_commands(cmds)
+        assert content_fnv_hex(content_fnv1a64(cmds_bytes.view_of())) == ct_expected_hash(manifest, "commands.txt")
+
+        let cargoes = load_cargoes_pack("content/base/cargoes.txt") catch { _ => fail std.Malformed { at: 0 } }
+        assert cargoes.specs.len() == 35u64 && cargoes.climate_rows.len() == 4u64
+        assert cargoes.specs[0].label == "PASS" && cargoes.specs[0].colour == 152i64
+        assert cargoes.climate_rows[0][11].number == 33i64
+        let cargo_bytes = serialize_cargoes(cargoes)
+        assert content_fnv_hex(content_fnv1a64(cargo_bytes.view_of())) == ct_expected_hash(manifest, "cargoes.txt")
+
+        let prices = load_prices_pack("content/base/prices.txt") catch { _ => fail std.Malformed { at: 0 } }
+        assert prices.prices.len() == 71u64 && prices.constants.len() == 16u64
+        assert prices.prices[0].name == "StationValue" && prices.prices[0].start_price == 100i64
+        let price_bytes = serialize_prices(prices)
+        assert content_fnv_hex(content_fnv1a64(price_bytes.view_of())) == ct_expected_hash(manifest, "prices.txt")
+
+        let houses = load_houses_pack("content/base/houses.txt") catch { _ => fail std.Malformed { at: 0 } }
+        assert houses.houses.len() == 110u64 && houses.new_house_offset == 110i64
+        assert houses.houses[0].population == 187i64 && houses.houses[0].building_availability == 4112i64
+        let house_bytes = serialize_houses(houses)
+        assert content_fnv_hex(content_fnv1a64(house_bytes.view_of())) == ct_expected_hash(manifest, "houses.txt")
+
+        let engines = load_engines_pack("content/base/engines.txt") catch { _ => fail std.Malformed { at: 0 } }
+        assert engines.engines.len() == 256u64 && engines.rail.len() == 116u64
+        assert engines.road.len() == 88u64 && engines.ship.len() == 11u64 && engines.aircraft.len() == 41u64
+        assert engines.engines[0].base_intro == 703092i64 && engines.rail[0].max_speed == 64i64
+        let engine_bytes = serialize_engines(engines)
+        assert content_fnv_hex(content_fnv1a64(engine_bytes.view_of())) == ct_expected_hash(manifest, "engines.txt")
+
+        let industries = load_industries_pack("content/base/industries.txt") catch { _ => fail std.Malformed { at: 0 } }
+        assert industries.industries.len() == 37u64 && industries.layouts.len() == 60u64
+        assert industries.layout_lists.len() == 37u64 && industries.tiles.len() == 175u64
+        assert industries.industries[0].enum_name == "IT_COAL_MINE" && industries.industries[0].prospecting_chance == 3006477107i64
+        let industry_bytes = serialize_industries(industries)
+        assert content_fnv_hex(content_fnv1a64(industry_bytes.view_of())) == ct_expected_hash(manifest, "industries.txt")
+    }
+}

@@ -1,0 +1,234 @@
+// content-verify: parse every content/base pack through the engine/grf loaders,
+// reserialize the parsed values and verify they match content/base bytes and
+// the C++ extraction CHECKSUMS.txt fingerprints.
+namespace content_verify
+
+priv fn hash_for(entries: Vec<(str, str)>, name: str) -> Option<str> {
+    let i = 0u64
+    while i < entries.len() {
+        if entries[i].0 == name { return .Some(entries[i].1.clone()) }
+        i += 1u64
+    }
+    return .None
+}
+
+priv fn parse_checksums(text: str) -> Vec<(str, str)> fails { std.Malformed } {
+    let lines = text.lines()
+    let out: Vec<(str, str)> = []
+    let i = 0u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.len() > 0u64 {
+            let p = line.split(" ")
+            if p.len() != 2u64 { fail std.Malformed { at: i } }
+            out.push((p[0].clone(), p[1].clone()))
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn verify_file(root: str, name: str, serialized: Vec<u8>, entries: Vec<(str, str)>, ok_count: u64) -> (bool, u64, str) needs { std.sys.Fs, std.sys.Stdio } {
+    let path = "${root}/content/base/${name}"
+    let raw = std.sys.Fs.read(path) catch { _ => return (false, ok_count, "io".clone()) }
+    if raw.len() != serialized.len() {
+        std.sys.Stdio.write_out("CONTENT FAIL ${name}: serialized length ${serialized.len()} != file ${raw.len()}\n") catch { _ => () }
+        return (false, ok_count, "length".clone())
+    }
+    let i = 0u64
+    while i < raw.len() {
+        if raw[i] != serialized[i] {
+            std.sys.Stdio.write_out("CONTENT FAIL ${name}: byte ${i} got ${serialized[i]} expected ${raw[i]}\n") catch { _ => () }
+            return (false, ok_count, "bytes".clone())
+        }
+        i += 1u64
+    }
+    let computed = engine.content_fnv_hex(engine.content_fnv1a64(serialized.view_of()))
+    let expected = match hash_for(entries, name) {
+        .Some(h) => h,
+        .None => "".clone(),
+    }
+    if expected != computed {
+        std.sys.Stdio.write_out("CONTENT FAIL ${name}: checksum ${computed} != C++ ${expected}\n") catch { _ => () }
+        return (false, ok_count, computed)
+    }
+    return (true, ok_count + 1u64, computed)
+}
+
+priv fn serialize_palette(data: grf.PaletteData) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-PALETTE 1\ncolors 256\n")
+    let i = 0u64
+    while i < data.colors.len() {
+        let c = data.colors[i]
+        out.push_u64(c.r.to_u64()); out.push_str(" ")
+        out.push_u64(c.g.to_u64()); out.push_str(" ")
+        out.push_u64(c.b.to_u64()); out.push_str(" ")
+        out.push_u64(c.a.to_u64()); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("extra 56\n")
+    i = 0u64
+    while i < data.extra.len() {
+        let c = data.extra[i]
+        out.push_u64(c.r.to_u64()); out.push_str(" ")
+        out.push_u64(c.g.to_u64()); out.push_str(" ")
+        out.push_u64(c.b.to_u64()); out.push_str(" ")
+        out.push_u64(c.a.to_u64()); out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+priv fn serialize_landscape(text: str) -> Vec<u8> fails { std.Malformed } {
+    let arctic = grf.parse_landscape_sprites(text, "arctic")?
+    let tropic = grf.parse_landscape_sprites(text, "tropic")?
+    let toyland = grf.parse_landscape_sprites(text, "toyland")?
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-LANDSCAPE-SPRITES 1\n")
+    out.push_str("arctic "); out.push_u64(arctic.len()); out.push_str("\n")
+    let i = 0u64
+    while i < arctic.len() {
+        out.push_u64(arctic[i].first); out.push_str(" "); out.push_u64(arctic[i].last); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("tropic "); out.push_u64(tropic.len()); out.push_str("\n")
+    i = 0u64
+    while i < tropic.len() {
+        out.push_u64(tropic[i].first); out.push_str(" "); out.push_u64(tropic[i].last); out.push_str("\n")
+        i += 1u64
+    }
+    out.push_str("toyland "); out.push_u64(toyland.len()); out.push_str("\n")
+    i = 0u64
+    while i < toyland.len() {
+        out.push_u64(toyland[i].first); out.push_str(" "); out.push_u64(toyland[i].last); out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let ck_text = std.sys.Fs.read_text("${root}/content/base/CHECKSUMS.txt") catch { _ => return 2u8 }
+    let entries = parse_checksums(ck_text) catch { _ => return 2u8 }
+    if entries.len() != 8u64 {
+        std.sys.Stdio.write_out("CONTENT FAIL checksum manifest has ${entries.len()} entries, expected 8\n") catch { _ => () }
+        return 1u8
+    }
+    let ok = 0u64
+
+    let cmd_pack = engine.load_commands_pack("${root}/content/base/commands.txt") catch { _ => return 2u8 }
+    if cmd_pack.commands.len() != 146u64 { return 1u8 }
+    let r0 = verify_file(root, "commands.txt", engine.serialize_commands(cmd_pack), entries, ok)
+    if !r0.0 { return 1u8 }
+    ok = r0.1
+
+    let cargo_pack = engine.load_cargoes_pack("${root}/content/base/cargoes.txt") catch { _ => return 2u8 }
+    if cargo_pack.specs.len() != 35u64 || cargo_pack.climate_rows.len() != 4u64 { return 1u8 }
+    // Spot checks vs cargo_const.h: passengers bitnum 0, colour 152, weight 1,
+    // multiplier 0x400, initial_payment 3185, transit periods 0/24.
+    let p0 = cargo_pack.specs[0]
+    if p0.label != "PASS" || p0.bitnum != 0i64 || p0.colour != 152i64 || p0.weight != 1i64 ||
+       p0.multiplier != 1024i64 || p0.initial_payment != 3185i64 || p0.transit0 != 0i64 || p0.transit1 != 24i64 {
+        std.sys.Stdio.write_out("CONTENT FAIL cargo[0] fields do not match cargo_const.h\n") catch { _ => () }
+        return 1u8
+    }
+    let r1 = verify_file(root, "cargoes.txt", engine.serialize_cargoes(cargo_pack), entries, ok)
+    if !r1.0 { return 1u8 }
+    ok = r1.1
+
+    let price_pack = engine.load_prices_pack("${root}/content/base/prices.txt") catch { _ => return 2u8 }
+    if price_pack.prices.len() != 71u64 || price_pack.constants.len() != 16u64 { return 1u8 }
+    if price_pack.price_end != 71i64 || price_pack.price_invalid != 255i64 || price_pack.prices[0].name != "StationValue" ||
+       price_pack.prices[0].start_price != 100i64 {
+        std.sys.Stdio.write_out("CONTENT FAIL prices header/first row mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let r2 = verify_file(root, "prices.txt", engine.serialize_prices(price_pack), entries, ok)
+    if !r2.0 { return 1u8 }
+    ok = r2.1
+
+    let house_pack = engine.load_houses_pack("${root}/content/base/houses.txt") catch { _ => return 2u8 }
+    if house_pack.houses.len() != 110u64 || house_pack.new_house_offset != 110i64 || house_pack.num_houses != 4096i64 { return 1u8 }
+    let h0 = house_pack.houses[0]
+    if h0.building_name != "STR_TOWN_BUILDING_NAME_TALL_OFFICE_BLOCK_1" || h0.population != 187i64 ||
+       h0.removal_cost != 150i64 || h0.building_flags != 1i64 || h0.building_availability != 4112i64 {
+        std.sys.Stdio.write_out("CONTENT FAIL house[0] fields mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let r3 = verify_file(root, "houses.txt", engine.serialize_houses(house_pack), entries, ok)
+    if !r3.0 { return 1u8 }
+    ok = r3.1
+
+    let eng_pack = engine.load_engines_pack("${root}/content/base/engines.txt") catch { _ => return 2u8 }
+    if eng_pack.engines.len() != 256u64 || eng_pack.rail.len() != 116u64 || eng_pack.road.len() != 88u64 ||
+       eng_pack.ship.len() != 11u64 || eng_pack.aircraft.len() != 41u64 { return 1u8 }
+    if eng_pack.base_year != 1920i64 || eng_pack.intro_offset != 701265i64 || eng_pack.cargo_age_period != 185i64 ||
+       eng_pack.invalid_engine_id != 65535i64 {
+        std.sys.Stdio.write_out("CONTENT FAIL engines header mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let e0 = eng_pack.engines[0]
+    if e0.base_intro != 703092i64 || e0.lifelength != 15i64 || e0.base_life != 30i64 || e0.decay_speed != 20i64 ||
+       e0.load_amount != 5i64 || e0.climates != 1i64 || e0.cargo_label != "PASS" {
+        std.sys.Stdio.write_out("CONTENT FAIL engine[0] fields mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let r0rail = eng_pack.rail[0]
+    if r0rail.image_index != 2i64 || r0rail.cost_factor != 7i64 || r0rail.max_speed != 64i64 || r0rail.power != 300i64 {
+        std.sys.Stdio.write_out("CONTENT FAIL rail[0] fields mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let r4 = verify_file(root, "engines.txt", engine.serialize_engines(eng_pack), entries, ok)
+    if !r4.0 { return 1u8 }
+    ok = r4.1
+
+    let ind_pack = engine.load_industries_pack("${root}/content/base/industries.txt") catch { _ => return 2u8 }
+    if ind_pack.layouts.len() != 60u64 || ind_pack.layout_lists.len() != 37u64 || ind_pack.sound_lists.len() != 4u64 ||
+       ind_pack.industries.len() != 37u64 || ind_pack.tiles.len() != 175u64 { return 1u8 }
+    let i0 = ind_pack.industries[0]
+    if i0.enum_name != "IT_COAL_MINE" || i0.cost_multiplier != 210i64 || i0.prospecting_chance != 3006477107i64 ||
+       i0.climate != 3i64 || i0.behaviour != 8192i64 {
+        std.sys.Stdio.write_out("CONTENT FAIL industry[0] fields mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let t8 = ind_pack.tiles[8]
+    if t8.ca1 != 1i64 || t8.c1 != "PASS" || t8.ca2 != 8i64 || t8.c2 != "COAL" {
+        std.sys.Stdio.write_out("CONTENT FAIL industry tile[8] fields mismatch\n") catch { _ => () }
+        return 1u8
+    }
+    let r5 = verify_file(root, "industries.txt", engine.serialize_industries(ind_pack), entries, ok)
+    if !r5.0 { return 1u8 }
+    ok = r5.1
+
+    let pal_text = std.sys.Fs.read_text("${root}/content/base/palette.txt") catch { _ => return 2u8 }
+    let pal = grf.parse_palette_text(pal_text) catch { _ => return 2u8 }
+    let r6 = verify_file(root, "palette.txt", serialize_palette(pal), entries, ok)
+    if !r6.0 { return 1u8 }
+    ok = r6.1
+
+    let land_text = std.sys.Fs.read_text("${root}/content/base/landscape_sprites.txt") catch { _ => return 2u8 }
+    let land_bytes = serialize_landscape(land_text) catch { _ => return 2u8 }
+    let r7 = verify_file(root, "landscape_sprites.txt", land_bytes, entries, ok)
+    if !r7.0 { return 1u8 }
+    ok = r7.1
+
+    if ok != 8u64 {
+        std.sys.Stdio.write_out("CONTENT FAIL verified ${ok}/8 files\n") catch { _ => () }
+        return 1u8
+    }
+    std.sys.Stdio.write_out("CONTENT OK files=8 checksums=8 tables=commands:146,cargoes:35,engines:256/116/88/11/41,prices:71,industries:37/60/175,houses:110\n") catch { _ => return 2u8 }
+    return 0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}
+
+test "content hash helper matches extraction FNV" {
+    let sample = std.bytes.of_str("abc")
+    assert engine.content_fnv_hex(engine.content_fnv1a64(sample.view_of())) == "e16801510db89efd"
+}

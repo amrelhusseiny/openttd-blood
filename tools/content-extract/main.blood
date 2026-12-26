@@ -457,6 +457,1766 @@ pub fn extract_palette(src_dir: str, out_path: str) -> u64 needs { std.sys.Fs } 
     return fnv_bytes(bytes.view_of())
 }
 
+
+struct RawCall {
+    name: str,
+    args: Vec<str>,
+}
+
+priv fn is_space(b: u8) -> bool {
+    return b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8
+}
+
+/// Remove // and /* */ comments, preserving all other bytes.
+priv fn strip_comments(s: str) -> str {
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == 47u8 && i + 1u64 < s.len() {
+            let n = s.byte(i + 1u64)
+            if n == 47u8 {
+                let j = find_sub(s, "\n", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                out.push(10u8)
+                i = j + 1u64
+                continue
+            }
+            if n == 42u8 {
+                let j = find_sub(s, "*/", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                i = j + 2u64
+                continue
+            }
+        }
+        out.push(b)
+        i += 1u64
+    }
+    return std.text.from_utf8(out) catch { _ => "".clone() }
+}
+
+priv fn find_table_body(text: str, marker: str) -> (u64, u64) {
+    let p = find_sub(text, marker, 0u64)
+    if p == 0xFFFFFFFFFFFFFFFFu64 { return (0u64, 0u64) }
+    let b = find_sub(text, "{", p)
+    if b == 0xFFFFFFFFFFFFFFFFu64 { return (0u64, 0u64) }
+    let depth = 0i64
+    let i = b
+    while i < text.len() {
+        let c = text.byte(i)
+        if c == 47u8 && i + 1u64 < text.len() {
+            let n = text.byte(i + 1u64)
+            if n == 47u8 {
+                let j = find_sub(text, "\n", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { return (b + 1u64, text.len()) }
+                i = j + 1u64
+                continue
+            }
+            if n == 42u8 {
+                let j = find_sub(text, "*/", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { return (b + 1u64, text.len()) }
+                i = j + 2u64
+                continue
+            }
+        }
+        if c == 34u8 || c == 39u8 {
+            let q = c
+            i += 1u64
+            while i < text.len() {
+                if text.byte(i) == 92u8 { i += 2u64; continue }
+                if text.byte(i) == q { i += 1u64; break }
+                i += 1u64
+            }
+            continue
+        }
+        if c == 123u8 { depth += 1i64 }
+        else if c == 125u8 {
+            depth -= 1i64
+            if depth == 0i64 { return (b + 1u64, i) }
+        }
+        i += 1u64
+    }
+    return (b + 1u64, text.len())
+}
+
+priv fn list_has(names: Vec<str>, wanted: str) -> bool {
+    let i = 0u64
+    while i < names.len() {
+        if names[i] == wanted { return true }
+        i += 1u64
+    }
+    return false
+}
+
+/// Collect direct macro-call invocations (name + split arguments) in a source range.
+priv fn scan_calls_multi(text: str, start: u64, end: u64, names: Vec<str>) -> Vec<RawCall> {
+    let out: Vec<RawCall> = []
+    let i = start
+    while i < end {
+        let c = text.byte(i)
+        if c == 47u8 && i + 1u64 < end {
+            let n = text.byte(i + 1u64)
+            if n == 47u8 {
+                let j = find_sub(text, "\n", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                i = j + 1u64
+                continue
+            }
+            if n == 42u8 {
+                let j = find_sub(text, "*/", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                i = j + 2u64
+                continue
+            }
+        }
+        if c == 34u8 || c == 39u8 {
+            let q = c
+            i += 1u64
+            while i < end {
+                if text.byte(i) == 92u8 { i += 2u64; continue }
+                if text.byte(i) == q { i += 1u64; break }
+                i += 1u64
+            }
+            continue
+        }
+        if is_ident_start(c) {
+            let s = i
+            i += 1u64
+            while i < end && is_ident_cont(text.byte(i)) { i += 1u64 }
+            let name = text[s..i].clone()
+            if list_has(names, name) {
+                let k = i
+                while k < end && is_space(text.byte(k)) { k += 1u64 }
+                if k < end && text.byte(k) == 40u8 {
+                    let depth = 1i64
+                    let p = k + 1u64
+                    while p < end && depth > 0i64 {
+                        let b = text.byte(p)
+                        if b == 47u8 && p + 1u64 < end {
+                            let n = text.byte(p + 1u64)
+                            if n == 47u8 {
+                                let j = find_sub(text, "\n", p + 2u64)
+                                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                                p = j + 1u64
+                                continue
+                            }
+                            if n == 42u8 {
+                                let j = find_sub(text, "*/", p + 2u64)
+                                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                                p = j + 2u64
+                                continue
+                            }
+                        }
+                        if b == 34u8 || b == 39u8 {
+                            let q = b
+                            p += 1u64
+                            while p < end {
+                                if text.byte(p) == 92u8 { p += 2u64; continue }
+                                if text.byte(p) == q { p += 1u64; break }
+                                p += 1u64
+                            }
+                            continue
+                        }
+                        if b == 40u8 { depth += 1i64 }
+                        else if b == 41u8 { depth -= 1i64 }
+                        p += 1u64
+                    }
+                    if depth == 0i64 {
+                        let args = split_top_args(text[k + 1u64..p - 1u64])
+                        out.push(RawCall { name: name, args: args })
+                        i = p
+                        continue
+                    }
+                }
+            }
+            continue
+        }
+        i += 1u64
+    }
+    return out
+}
+
+/// Extract top-level {...} groups inside a table body as comma-separated field lists.
+priv fn collect_brace_rows(body: str) -> Vec<Vec<str>> {
+    let out: Vec<Vec<str>> = []
+    let i = 0u64
+    while i < body.len() {
+        let c = body.byte(i)
+        if c == 47u8 && i + 1u64 < body.len() {
+            let n = body.byte(i + 1u64)
+            if n == 47u8 {
+                let j = find_sub(body, "\n", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                i = j + 1u64
+                continue
+            }
+            if n == 42u8 {
+                let j = find_sub(body, "*/", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                i = j + 2u64
+                continue
+            }
+        }
+        if c == 123u8 {
+            let depth = 1i64
+            let p = i + 1u64
+            while p < body.len() && depth > 0i64 {
+                let b = body.byte(p)
+                if b == 47u8 && p + 1u64 < body.len() {
+                    let n = body.byte(p + 1u64)
+                    if n == 47u8 {
+                        let j = find_sub(body, "\n", p + 2u64)
+                        if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                        p = j + 1u64
+                        continue
+                    }
+                    if n == 42u8 {
+                        let j = find_sub(body, "*/", p + 2u64)
+                        if j == 0xFFFFFFFFFFFFFFFFu64 { break }
+                        p = j + 2u64
+                        continue
+                    }
+                }
+                if b == 123u8 { depth += 1i64 }
+                else if b == 125u8 { depth -= 1i64 }
+                p += 1u64
+            }
+            if depth == 0i64 {
+                out.push(split_top_args(body[i + 1u64..p - 1u64]))
+                i = p
+                continue
+            }
+            break
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_i64_token(s: str) -> i64 {
+    let t = trim_ws(s)
+    let neg = false
+    let i = 0u64
+    if i < t.len() && t.byte(i) == 45u8 { neg = true; i += 1u64 }
+    let base = 10u64
+    if i + 1u64 < t.len() && t.byte(i) == 48u8 && (t.byte(i + 1u64) == 120u8 || t.byte(i + 1u64) == 88u8) {
+        base = 16u64
+        i += 2u64
+    }
+    let v = 0u64
+    while i < t.len() {
+        let c = t.byte(i)
+        let d: u64 = if c >= 48u8 && c <= 57u8 { (c - 48u8).to_u64() }
+            else if c >= 97u8 && c <= 102u8 { (c - 97u8).to_u64() + 10u64 }
+            else if c >= 65u8 && c <= 70u8 { (c - 65u8).to_u64() + 10u64 }
+            else { break }
+        if d >= base { break }
+        v = v * base + d
+        i += 1u64
+    }
+    if neg { return -(v.to_i64()) }
+    return v.to_i64()
+}
+
+priv fn map_lookup(m: Vec<(str, i64)>, wanted: str) -> i64 {
+    let i = 0u64
+    while i < m.len() {
+        if m[i].0 == wanted { return m[i].1 }
+        i += 1u64
+    }
+    return -1i64
+}
+
+/// Parse enum entries with explicit values/aliases and carried sequential values.
+priv fn parse_enum_values(text: str, marker: str) -> Vec<(str, i64)> {
+    let out: Vec<(str, i64)> = []
+    let s = find_sub(text, marker, 0u64)
+    if s == 0xFFFFFFFFFFFFFFFFu64 { return out }
+    let brace = find_sub(text, "{", s)
+    if brace == 0xFFFFFFFFFFFFFFFFu64 { return out }
+    let close = find_sub(text, "}", brace + 1u64)
+    if close == 0xFFFFFFFFFFFFFFFFu64 { return out }
+    let body = strip_comments(text[brace + 1u64..close])
+    let segs = body.split(",")
+    let next_val = 0i64
+    let i = 0u64
+    while i < segs.len() {
+        let seg = trim_ws(segs[i])
+        i += 1u64
+        if seg.len() == 0u64 { continue }
+        let eq = find_sub(seg, "=", 0u64)
+        let left = if eq == 0xFFFFFFFFFFFFFFFFu64 { seg.clone() } else { trim_ws(seg[0u64..eq]) }
+        let name = clean_ident(left)
+        if name.len() == 0u64 { continue }
+        let val = next_val
+        if eq != 0xFFFFFFFFFFFFFFFFu64 {
+            let rhs = trim_ws(seg[eq + 1u64..seg.len()])
+            let is_num = rhs.len() > 0u64 && ((rhs.byte(0u64) >= 48u8 && rhs.byte(0u64) <= 57u8) || rhs.byte(0u64) == 45u8)
+            if is_num {
+                val = parse_i64_token(rhs)
+            } else {
+                let ors = rhs.split("|")
+                let oi = 0u64
+                let acc = 0i64
+                let any = false
+                while oi < ors.len() {
+                    let nm = clean_ident(trim_ws(ors[oi]))
+                    let v = map_lookup(out, nm)
+                    if v >= 0i64 { acc = acc | v; any = true }
+                    oi += 1u64
+                }
+                if any {
+                    val = acc
+                } else {
+                    val = map_lookup(out, clean_ident(rhs))
+                }
+            }
+        }
+        out.push((name, val))
+        next_val = val + 1i64
+    }
+    return out
+}
+
+priv fn enum_val(m: Vec<(str, i64)>, s: str) -> i64 {
+    let v = map_lookup(m, clean_ident(s))
+    if v >= 0i64 { return v }
+    return 0i64
+}
+
+/// Turn a bit-set initializer into a numeric mask by scanning "Enum::Name" tokens.
+priv fn scan_enum_mask(expr: str, prefix: str, m: Vec<(str, i64)>) -> i64 {
+    let out = 0i64
+    let p = 0u64
+    while true {
+        let q = find_sub(expr, prefix, p)
+        if q == 0xFFFFFFFFFFFFFFFFu64 { break }
+        let s = q + prefix.len()
+        let e = s
+        while e < expr.len() && is_ident_cont(expr.byte(e)) { e += 1u64 }
+        let nm = expr[s..e].clone()
+        let v = map_lookup(m, nm)
+        if v >= 0i64 { out = out | (1u64 << v.to_u64()).to_i64() }
+        p = e
+    }
+    return out
+}
+
+priv fn parse_climate_mask(expr: str, land: Vec<(str, i64)>) -> i64 {
+    let out = scan_enum_mask(expr, "LandscapeType::", land)
+    if out != 0i64 { return out }
+    let b = find_sub(expr, "{", 0u64)
+    if b == 0xFFFFFFFFFFFFFFFFu64 {
+        let nm = clean_ident(expr)
+        if nm == "T" { return 1i64 }
+        if nm == "A" { return 2i64 }
+        if nm == "S" { return 4i64 }
+        if nm == "Y" { return 8i64 }
+        return 0i64
+    }
+    let e = find_sub(expr, "}", b)
+    if e == 0xFFFFFFFFFFFFFFFFu64 { return out }
+    let inside = expr[b + 1u64..e].clone()
+    let parts = inside.split(",")
+    let i = 0u64
+    while i < parts.len() {
+        let nm = clean_ident(trim_ws(parts[i]))
+        if nm == "T" { out = out | 1i64 }
+        else if nm == "A" { out = out | 2i64 }
+        else if nm == "S" { out = out | 4i64 }
+        else if nm == "Y" { out = out | 8i64 }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_cargo_label(cargo_type_text: str, token: str) -> str {
+    let t = clean_ident(token)
+    if t == "CT_INVALID" { return "INVALID".clone() }
+    if t == "CT_NONE" { return "PASS".clone() }
+    let p = find_sub(cargo_type_text, "CargoLabel", 0u64)
+    let pos = 0u64
+    while true {
+        let q = find_sub(cargo_type_text, "CargoLabel", pos)
+        if q == 0xFFFFFFFFFFFFFFFFu64 { break }
+        let after = q + 10u64
+        let start = after
+        while start < cargo_type_text.len() && is_space(cargo_type_text.byte(start)) { start += 1u64 }
+        let e = start
+        while e < cargo_type_text.len() && is_ident_cont(cargo_type_text.byte(e)) { e += 1u64 }
+        if cargo_type_text[start..e] == t {
+            let brace = find_sub(cargo_type_text, "{", e)
+            if brace != 0xFFFFFFFFFFFFFFFFu64 {
+                let q1 = find_sub(cargo_type_text, "\"", brace)
+                let q2 = find_sub(cargo_type_text, "\"", q1 + 1u64)
+                if q1 != 0xFFFFFFFFFFFFFFFFu64 && q2 != 0xFFFFFFFFFFFFFFFFu64 {
+                    let lit = cargo_type_text[q1 + 1u64..q2].clone()
+                    if lit.len() == 4u64 { return lit }
+                    return "INVALID".clone()
+                }
+            }
+        }
+        pos = q + 10u64
+    }
+    return t
+}
+
+
+
+priv fn find_matching_brace(text: str, open_idx: u64) -> u64 {
+    let depth = 0i64
+    let i = open_idx
+    while i < text.len() {
+        let c = text.byte(i)
+        if c == 47u8 && i + 1u64 < text.len() {
+            let n = text.byte(i + 1u64)
+            if n == 47u8 {
+                let j = find_sub(text, "\n", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { return text.len() }
+                i = j + 1u64
+                continue
+            }
+            if n == 42u8 {
+                let j = find_sub(text, "*/", i + 2u64)
+                if j == 0xFFFFFFFFFFFFFFFFu64 { return text.len() }
+                i = j + 2u64
+                continue
+            }
+        }
+        if c == 34u8 || c == 39u8 {
+            let q = c
+            i += 1u64
+            while i < text.len() {
+                if text.byte(i) == 92u8 { i += 2u64; continue }
+                if text.byte(i) == q { i += 1u64; break }
+                i += 1u64
+            }
+            continue
+        }
+        if c == 123u8 { depth += 1i64 }
+        else if c == 125u8 {
+            depth -= 1i64
+            if depth == 0i64 { return i }
+        }
+        i += 1u64
+    }
+    return text.len()
+}
+
+priv fn find_matching_paren(text: str, open_idx: u64) -> u64 {
+    let depth = 0i64
+    let i = open_idx
+    while i < text.len() {
+        let c = text.byte(i)
+        if c == 34u8 || c == 39u8 {
+            let q = c
+            i += 1u64
+            while i < text.len() {
+                if text.byte(i) == 92u8 { i += 2u64; continue }
+                if text.byte(i) == q { i += 1u64; break }
+                i += 1u64
+            }
+            continue
+        }
+        if c == 40u8 { depth += 1i64 }
+        else if c == 41u8 {
+            depth -= 1i64
+            if depth == 0i64 { return i }
+        }
+        i += 1u64
+    }
+    return text.len()
+}
+
+priv fn token_after_marker(text: str, start: u64, end_limit: u64) -> (str, u64) {
+    let i = start
+    while i < end_limit && is_space(text.byte(i)) { i += 1u64 }
+    let s = i
+    while i < end_limit && is_ident_cont(text.byte(i)) { i += 1u64 }
+    return (text[s..i].clone(), i)
+}
+
+priv fn resolve_cargo_label(cargo_type_text: str, token: str) -> str {
+    let t = clean_ident(token)
+    if t.starts_with("MCT_") { return t }
+    if t == "CT_INVALID" { return "INVALID".clone() }
+    if t == "CT_NONE" { return "PASS".clone() }
+    return parse_cargo_label(cargo_type_text, t)
+}
+
+priv fn parse_bool_token(s: str) -> i64 {
+    let t = trim_ws(s)
+    if t == "true" { return 1i64 }
+    if t == "false" { return 0i64 }
+    if t == "1" { return 1i64 }
+    return 0i64
+}
+
+priv fn resolve_industry_id(enum_vals: Vec<(str, i64)>, token: str) -> i64 {
+    let t = clean_ident(token)
+    if t == "IT_INVALID" { return 255i64 }
+    let v = map_lookup(enum_vals, t)
+    if v >= 0i64 { return v }
+    return 255i64
+}
+
+priv fn resolve_price_token(enum_vals: Vec<(str, i64)>, token: str) -> i64 {
+    let t = clean_ident(token)
+    if t == "Invalid" { return 255i64 }
+    let v = map_lookup(enum_vals, t)
+    if v >= 0i64 { return v }
+    return 255i64
+}
+
+priv fn resolve_enum_token(enum_vals: Vec<(str, i64)>, token: str) -> i64 {
+    let v = map_lookup(enum_vals, clean_ident(token))
+    if v >= 0i64 { return v }
+    return 0i64
+}
+
+priv fn parse_simple_const(text: str, name: str) -> i64 {
+    let pos = 0u64
+    while true {
+        let p = find_sub(text, name, pos)
+        if p == 0xFFFFFFFFFFFFFFFFu64 { return -999999i64 }
+        let before_ok = p == 0u64 || !is_ident_cont(text.byte(p - 1u64))
+        let after = p + name.len()
+        let after_ok = after >= text.len() || !is_ident_cont(text.byte(after))
+        if before_ok && after_ok {
+            let k = after
+            while k < text.len() && is_space(text.byte(k)) { k += 1u64 }
+            if k < text.len() && text.byte(k) == 61u8 {
+                k += 1u64
+                while k < text.len() && is_space(text.byte(k)) { k += 1u64 }
+                let e = find_sub(text, ";", k)
+                if e == 0xFFFFFFFFFFFFFFFFu64 { return -999999i64 }
+                return eval_const_expr(clean_ident_rhs(text[k..e].clone()), name)
+            }
+        }
+        pos = after
+    }
+    return -999999i64
+}
+
+priv fn clean_ident_rhs(s: str) -> str {
+    let t = trim_ws(s)
+    // strip C++ integer literal suffixes and casts
+    let out = t.clone()
+    let suffix_pos = find_sub(out, "ull", 0u64)
+    if suffix_pos != 0xFFFFFFFFFFFFFFFFu64 && suffix_pos + 3u64 == out.len() {
+        out = out[0u64..suffix_pos].clone()
+    }
+    return out
+}
+
+/// Small evaluator for simple integer constants (decimal/hex, unary minus, + - * /, parentheses).
+priv fn eval_const_expr(s: str, _name: str) -> i64 {
+    let t = trim_ws(s)
+    if t.len() == 0u64 { return -999999i64 }
+    // Remove C++ casts like int64_t(...), static_cast<...>(...)
+    let mut_text = t.clone()
+    // Handle expressions used in economy_type.h explicitly through a recursive scanner.
+    return eval_addsub(mut_text, 0i64, mut 0u64)
+}
+
+priv fn eval_addsub(s: str, acc_in: i64, mut pos: u64) -> i64 {
+    let acc = eval_muldiv(s, acc_in, mut pos)
+    while true {
+        let start = pos
+        while pos < s.len() && is_space(s.byte(pos)) { pos += 1u64 }
+        if pos >= s.len() { return acc }
+        let c = s.byte(pos)
+        if c == 43u8 || c == 45u8 {
+            pos += 1u64
+            let rhs = eval_muldiv(s, 0i64, mut pos)
+            if c == 43u8 { acc = acc + rhs } else { acc = acc - rhs }
+            continue
+        }
+        if c == 60u8 && pos + 1u64 < s.len() && s.byte(pos + 1u64) == 60u8 {
+            pos += 2u64
+            let rhs = eval_muldiv(s, 0i64, mut pos)
+            acc = acc << rhs
+            continue
+        }
+        if c == 62u8 && pos + 1u64 < s.len() && s.byte(pos + 1u64) == 62u8 {
+            pos += 2u64
+            let rhs = eval_muldiv(s, 0i64, mut pos)
+            acc = acc >> rhs
+            continue
+        }
+        pos = start
+        return acc
+    }
+    return acc
+}
+
+priv fn eval_muldiv(s: str, _ignored: i64, mut pos: u64) -> i64 {
+    let v = eval_unary(s, mut pos)
+    while true {
+        let start = pos
+        while pos < s.len() && is_space(s.byte(pos)) { pos += 1u64 }
+        if pos >= s.len() { return v }
+        let c = s.byte(pos)
+        if c == 42u8 || c == 47u8 {
+            pos += 1u64
+            let rhs = eval_unary(s, mut pos)
+            if c == 42u8 { v = v * rhs } else { if rhs != 0i64 { v = v / rhs } }
+            continue
+        }
+        pos = start
+        return v
+    }
+    return v
+}
+
+priv fn eval_unary(s: str, mut pos: u64) -> i64 {
+    while pos < s.len() && is_space(s.byte(pos)) { pos += 1u64 }
+    if pos >= s.len() { return 0i64 }
+    let c = s.byte(pos)
+    if c == 45u8 { pos += 1u64; return -eval_unary(s, mut pos) }
+    if c == 43u8 { pos += 1u64; return eval_unary(s, mut pos) }
+    if c == 40u8 {
+        pos += 1u64
+        let v = eval_addsub(s, 0i64, mut pos)
+        while pos < s.len() && is_space(s.byte(pos)) { pos += 1u64 }
+        if pos < s.len() && s.byte(pos) == 41u8 { pos += 1u64 }
+        return v
+    }
+    let start = pos
+    let base = 10u64
+    if pos + 1u64 < s.len() && s.byte(pos) == 48u8 && (s.byte(pos + 1u64) == 120u8 || s.byte(pos + 1u64) == 88u8) {
+        base = 16u64
+        pos += 2u64
+    }
+    let v = 0u64
+    while pos < s.len() {
+        let b = s.byte(pos)
+        let d: u64 = if b >= 48u8 && b <= 57u8 { (b - 48u8).to_u64() }
+            else if b >= 97u8 && b <= 102u8 { (b - 97u8).to_u64() + 10u64 }
+            else if b >= 65u8 && b <= 70u8 { (b - 65u8).to_u64() + 10u64 }
+            else { break }
+        if d >= base { break }
+        v = v * base + d
+        pos += 1u64
+    }
+    if pos == start { pos += 1u64; return 0i64 }
+    // skip suffix letters such as u, l
+    while pos < s.len() && (s.byte(pos) == 117u8 || s.byte(pos) == 85u8 || s.byte(pos) == 108u8 || s.byte(pos) == 76u8) { pos += 1u64 }
+    return v.to_i64()
+}
+
+pub fn extract_cargoes(src_dir: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let cargo_const = std.sys.Fs.read_text("${src_dir}/table/cargo_const.h")?
+    let cargo_type = std.sys.Fs.read_text("${src_dir}/cargo_type.h")?
+    let cargotype_h = std.sys.Fs.read_text("${src_dir}/cargotype.h")?
+    let tae_enum = parse_enum_values(cargotype_h, "enum class TownAcceptanceEffect")
+    let class_enum = parse_enum_values(cargotype_h, "enum class CargoClass")
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-CARGOES 1\n")
+    let body = find_table_body(cargo_const, "_default_cargo")
+    if body.0 == 0u64 && body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let raw = scan_calls_multi(cargo_const, body.0, body.1, ["MK"])
+    out.push_str("cargo ")
+    out.push_u64(raw.len())
+    out.push_str("\n")
+    let i = 0u64
+    while i < raw.len() {
+        let args = raw[i].args
+        if args.len() < 14u64 { fail std.Malformed { at: i } }
+        let bitnum = parse_i64_token(args[0])
+        let label = resolve_cargo_label(cargo_type, args[1])
+        let colour = parse_i64_token(args[2])
+        let weight = parse_i64_token(args[3])
+        let mult = parse_i64_token(args[4])
+        let ip = parse_i64_token(args[5])
+        let td1 = parse_i64_token(args[6])
+        let td2 = parse_i64_token(args[7])
+        let freight = parse_bool_token(args[8])
+        let tae = resolve_enum_token(tae_enum, args[9])
+        let str_plural = clean_ident(args[10])
+        let str_singular = clean_ident(args[11])
+        let str_volume = clean_ident(args[12])
+        let classes = scan_enum_mask(args[13], "CargoClass::", class_enum)
+        out.push_i64(i.to_i64())
+        out.push_str("\t")
+        out.push_i64(bitnum)
+        out.push_str("\t")
+        out.push_str(label)
+        out.push_str("\t")
+        out.push_i64(colour)
+        out.push_str("\t")
+        out.push_i64(weight)
+        out.push_str("\t")
+        out.push_i64(mult)
+        out.push_str("\t")
+        out.push_i64(classes)
+        out.push_str("\t")
+        out.push_i64(ip)
+        out.push_str("\t")
+        out.push_i64(td1)
+        out.push_str("\t")
+        out.push_i64(td2)
+        out.push_str("\t")
+        out.push_i64(freight)
+        out.push_str("\t")
+        out.push_i64(tae)
+        out.push_str("\t")
+        out.push_str("STR_CARGO_PLURAL_")
+        out.push_str(str_plural)
+        out.push_str("\t")
+        out.push_str("STR_CARGO_SINGULAR_")
+        out.push_str(str_singular)
+        out.push_str("\t")
+        out.push_str(str_volume)
+        out.push_str("\t")
+        out.push_str("STR_QUANTITY_")
+        out.push_str(str_plural)
+        out.push_str("\t")
+        out.push_str("STR_ABBREV_")
+        out.push_str(str_plural)
+        out.push_str("\t")
+        out.push_str("SPR_CARGO_")
+        out.push_str(str_plural)
+        out.push_str("\n")
+        i += 1u64
+    }
+
+    let clim_body = find_table_body(cargo_const, "_default_climate_cargo")
+    if clim_body.0 == 0u64 && clim_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let rows = collect_brace_rows(cargo_const[clim_body.0..clim_body.1])
+    let nonempty: Vec<Vec<str>> = []
+    let ri = 0u64
+    while ri < rows.len() {
+        let row = collect_nonempty_fields(rows[ri])
+        if row.len() > 0u64 { nonempty.push(row) }
+        ri += 1u64
+    }
+    out.push_str("climate_rows ")
+    out.push_u64(nonempty.len())
+    out.push_str("\n")
+    let ci = 0u64
+    while ci < nonempty.len() {
+        let row = nonempty[ci]
+        out.push_i64(ci.to_i64())
+        out.push_str("\t")
+        out.push_u64(row.len())
+        out.push_str("\t")
+        let k = 0u64
+        while k < row.len() {
+            if k > 0u64 { out.push_str(",") }
+            let tok = clean_ident(row[k])
+            if tok.starts_with("CT_") {
+                out.push_str("L:")
+                out.push_str(resolve_cargo_label(cargo_type, tok))
+            } else {
+                out.push_str("I:")
+                out.push_i64(parse_i64_token(tok))
+            }
+            k += 1u64
+        }
+        out.push_str("\n")
+        ci += 1u64
+    }
+    let bytes = std.bytes.Bytes.into_vec(out)
+    std.sys.Fs.write(out_path, bytes.clone())?
+    return fnv_bytes(bytes.view_of())
+}
+
+priv fn collect_nonempty_fields(row: Vec<str>) -> Vec<str> {
+    let out: Vec<str> = []
+    let i = 0u64
+    while i < row.len() {
+        let t = trim_ws(row[i])
+        if t.len() > 0u64 { out.push(t) }
+        i += 1u64
+    }
+    return out
+}
+
+
+priv fn parse_brace_const(text: str, name: str) -> i64 {
+    let key = " ${name}{"
+    let p = find_sub(text, key, 0u64)
+    if p == 0xFFFFFFFFFFFFFFFFu64 { return -999999i64 }
+    let b = p + key.len() - 1u64
+    let e = find_sub(text, "}", b)
+    if e == 0xFFFFFFFFFFFFFFFFu64 { return -999999i64 }
+    return parse_i64_token(text[b + 1u64..e])
+}
+
+priv fn parse_assignment_number(text: str, name: str) -> i64 {
+    let pos = 0u64
+    while true {
+        let p = find_sub(text, name, pos)
+        if p == 0xFFFFFFFFFFFFFFFFu64 { return -999999i64 }
+        let before_ok = p == 0u64 || !is_ident_cont(text.byte(p - 1u64))
+        let after = p + name.len()
+        let after_ok = after >= text.len() || !is_ident_cont(text.byte(after))
+        if before_ok && after_ok {
+            let k = after
+            while k < text.len() && is_space(text.byte(k)) { k += 1u64 }
+            if k < text.len() && text.byte(k) == 61u8 {
+                k += 1u64
+                while k < text.len() && is_space(text.byte(k)) { k += 1u64 }
+                return parse_i64_token(text[k..text.len()])
+            }
+        }
+        pos = after
+    }
+    return -999999i64
+}
+
+priv fn date_at_start_of_year(year: i64) -> i64 {
+    let y = year
+    let leap = if y == 0i64 { 0i64 } else { (y - 1i64) / 4i64 - (y - 1i64) / 100i64 + (y - 1i64) / 400i64 + 1i64 }
+    return 365i64 * y + leap
+}
+
+priv fn resolve_railveh_type(enum_vals: Vec<(str, i64)>, token: str) -> i64 {
+    let t = clean_ident(token)
+    if t == "G" { return resolve_enum_token(enum_vals, "Singlehead") }
+    if t == "M" { return resolve_enum_token(enum_vals, "Multihead") }
+    if t == "W" { return resolve_enum_token(enum_vals, "Wagon") }
+    return resolve_enum_token(enum_vals, t)
+}
+
+priv fn resolve_engine_class(enum_vals: Vec<(str, i64)>, token: str) -> i64 {
+    let t = clean_ident(token)
+    if t == "S" || t == "A" { return resolve_enum_token(enum_vals, "Steam") }
+    if t == "D" { return resolve_enum_token(enum_vals, "Diesel") }
+    if t == "E" { return resolve_enum_token(enum_vals, "Electric") }
+    if t == "N" { return resolve_enum_token(enum_vals, "Monorail") }
+    if t == "V" { return resolve_enum_token(enum_vals, "Maglev") }
+    return resolve_enum_token(enum_vals, t)
+}
+
+priv fn resolve_railtype_bit(rail_enum: Vec<(str, i64)>, token: str) -> i64 {
+    let t = clean_ident(token)
+    let nm = if t == "R" { "RAILTYPE_RAIL".clone() }
+        else if t == "C" { "RAILTYPE_ELECTRIC".clone() }
+        else if t == "O" { "RAILTYPE_MONO".clone() }
+        else if t == "L" { "RAILTYPE_MAGLEV".clone() }
+        else { t }
+    let v = resolve_enum_token(rail_enum, nm)
+    return (1u64 << v.to_u64()).to_i64()
+}
+
+priv fn resolve_rail_running_class(token: str, price_enum: Vec<(str, i64)>) -> i64 {
+    let t = clean_ident(token)
+    if t == "RC_S" { return resolve_price_token(price_enum, "RunningTrainSteam") }
+    if t == "RC_D" { return resolve_price_token(price_enum, "RunningTrainDiesel") }
+    if t == "RC_E" { return resolve_price_token(price_enum, "RunningTrainElectric") }
+    if t == "RC_W" { return resolve_price_token(price_enum, "Invalid") }
+    return resolve_price_token(price_enum, t)
+}
+
+priv fn resolve_aircraft_subtype(sub_enum: Vec<(str, i64)>, token: str) -> i64 {
+    let t = clean_ident(token)
+    if t == "H" { return resolve_enum_token(sub_enum, "AIR_HELI") }
+    if t == "P" { return resolve_enum_token(sub_enum, "AIR_CTOL") }
+    if t == "J" { return resolve_enum_token(sub_enum, "AIR_CTOL") | resolve_enum_token(sub_enum, "AIR_FAST") }
+    return resolve_enum_token(sub_enum, t)
+}
+
+pub fn extract_engines(src_dir: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let engine_h = std.sys.Fs.read_text("${src_dir}/table/engines.h")?
+    let engine_type = std.sys.Fs.read_text("${src_dir}/engine_type.h")?
+    let cargo_type = std.sys.Fs.read_text("${src_dir}/cargo_type.h")?
+    let price_type = std.sys.Fs.read_text("${src_dir}/economy_type.h")?
+    let sound_type = std.sys.Fs.read_text("${src_dir}/sound_type.h")?
+    let landscape_type = std.sys.Fs.read_text("${src_dir}/landscape_type.h")?
+    let rail_type = std.sys.Fs.read_text("${src_dir}/rail_type.h")?
+    let timer_common = std.sys.Fs.read_text("${src_dir}/timer/timer_game_common.h")?
+    let timer_tick = std.sys.Fs.read_text("${src_dir}/timer/timer_game_tick.h")?
+
+    let price_enum = parse_enum_values(price_type, "enum class Price")
+    let sound_enum = parse_enum_values(sound_type, "enum SoundFx")
+    let landscape_enum = parse_enum_values(landscape_type, "enum class LandscapeType")
+    let rail_enum = parse_enum_values(rail_type, "enum RailType")
+    let engine_class_enum = parse_enum_values(engine_type, "enum class EngineClass")
+    let railveh_enum = parse_enum_values(engine_type, "enum class RailVehicleType")
+    let misc_enum = parse_enum_values(engine_type, "enum class EngineMiscFlag")
+    let aircraft_sub_enum = parse_enum_values(engine_type, "enum AircraftSubTypeBits")
+    let ve_default = parse_assignment_number(engine_type, "VE_DEFAULT")
+    let cargo_age_period = parse_simple_const(timer_tick, "CARGO_AGING_TICKS")
+    if cargo_age_period == -999999i64 { fail std.Malformed { at: 0 } }
+    let base_year = parse_brace_const(timer_common, "ORIGINAL_BASE_YEAR")
+    if base_year == -999999i64 { fail std.Malformed { at: 0 } }
+    let intro_offset = date_at_start_of_year(base_year)
+    // EngineID::Invalid() from using EngineID = PoolID<uint16_t,...,64000,0xFFFF>;
+    let eid_pos = find_sub(engine_type, "using EngineID", 0u64)
+    if eid_pos == 0xFFFFFFFFFFFFFFFFu64 { fail std.Malformed { at: 0 } }
+    let invalid_eid_pos = find_sub(engine_type, "0xFFFF", eid_pos)
+    if invalid_eid_pos == 0xFFFFFFFFFFFFFFFFu64 { fail std.Malformed { at: 0 } }
+    let invalid_eid = parse_i64_token(engine_type[invalid_eid_pos..invalid_eid_pos + 6u64])
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-ENGINES 1\n")
+    out.push_str("base_year ")
+    out.push_i64(base_year)
+    out.push_str("\nintro_offset ")
+    out.push_i64(intro_offset)
+    out.push_str("\ncargo_age_period ")
+    out.push_i64(cargo_age_period)
+    out.push_str("\ninvalid_engine_id ")
+    out.push_i64(invalid_eid)
+    out.push_str("\n")
+
+    let eng_body = find_table_body(engine_h, "_orig_engine_info")
+    if eng_body.0 == 0u64 && eng_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let engines = scan_calls_multi(engine_h, eng_body.0, eng_body.1, ["MT", "MM", "MW", "MR", "MS", "MA"])
+    out.push_str("engines ")
+    out.push_u64(engines.len())
+    out.push_str("\n")
+    let ei = 0u64
+    while ei < engines.len() {
+        let nm = engines[ei].name.clone()
+        let args = engines[ei].args
+        let is_air = nm == "MA"
+        let nargs = if is_air { 5u64 } else { 6u64 }
+        if args.len() < nargs { fail std.Malformed { at: ei } }
+        let intro = intro_offset + parse_i64_token(args[0])
+        let decay = parse_i64_token(args[1])
+        let life = parse_i64_token(args[2])
+        let base_life = parse_i64_token(args[3])
+        let climate_arg = if is_air { args[4] } else { args[5] }
+        let climates = parse_climate_mask(climate_arg, landscape_enum)
+        let load_amount = if nm == "MS" { 10i64 } else if is_air { 20i64 } else { 5i64 }
+        let cargo_label = if is_air { "INVALID".clone() } else { resolve_cargo_label(cargo_type, args[4]) }
+        let misc = if nm == "MM" { (1u64 << resolve_enum_token(misc_enum, "RailIsMU").to_u64()).to_i64() } else { 0i64 }
+        out.push_i64(ei.to_i64())
+        out.push_str("\t")
+        out.push_i64(intro)
+        out.push_str("\t")
+        out.push_i64(life)
+        out.push_str("\t")
+        out.push_i64(base_life)
+        out.push_str("\t")
+        out.push_i64(decay)
+        out.push_str("\t")
+        out.push_i64(load_amount)
+        out.push_str("\t")
+        out.push_i64(climates)
+        out.push_str("\t255\t")
+        out.push_str(cargo_label)
+        out.push_str("\t0\t8\t")
+        out.push_i64(misc)
+        out.push_str("\t0\t0\t0\tSTR_EMPTY\t")
+        out.push_i64(cargo_age_period)
+        out.push_str("\t")
+        out.push_i64(invalid_eid)
+        out.push_str("\n")
+        ei += 1u64
+    }
+
+    // Rail vehicles
+    let rail_body = find_table_body(engine_h, "_orig_rail_vehicle_info")
+    if rail_body.0 == 0u64 && rail_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let rail = scan_calls_multi(engine_h, rail_body.0, rail_body.1, ["RVI"])
+    out.push_str("rail ")
+    out.push_u64(rail.len())
+    out.push_str("\n")
+    let ri = 0u64
+    while ri < rail.len() {
+        let a = rail[ri].args
+        if a.len() < 11u64 { fail std.Malformed { at: ri } }
+        let image = parse_i64_token(a[0])
+        let rtype = resolve_railveh_type(railveh_enum, a[1])
+        let cost = parse_i64_token(a[2])
+        let max_speed = parse_i64_token(a[3])
+        let power = parse_i64_token(a[4])
+        let weight = parse_i64_token(a[5])
+        let running = parse_i64_token(a[6])
+        let rcc = resolve_rail_running_class(a[7], price_enum)
+        let capacity = parse_i64_token(a[8])
+        let rmask = resolve_railtype_bit(rail_enum, a[9])
+        let engclass = resolve_engine_class(engine_class_enum, a[10])
+        out.push_i64(ri.to_i64()); out.push_str("\t")
+        out.push_i64(image); out.push_str("\t")
+        out.push_i64(rtype); out.push_str("\t")
+        out.push_i64(cost); out.push_str("\t")
+        out.push_i64(rmask); out.push_str("\t")
+        out.push_i64(rmask); out.push_str("\t0\t")
+        out.push_i64(max_speed); out.push_str("\t")
+        out.push_i64(power); out.push_str("\t")
+        out.push_i64(weight); out.push_str("\t")
+        out.push_i64(running); out.push_str("\t")
+        out.push_i64(rcc); out.push_str("\t")
+        out.push_i64(engclass); out.push_str("\t")
+        out.push_i64(capacity); out.push_str("\t0\t0\t")
+        out.push_i64(ve_default)
+        out.push_str("\t0\t76\t0\t0\t0\n")
+        ri += 1u64
+    }
+
+    // Road vehicles
+    let road_body = find_table_body(engine_h, "_orig_road_vehicle_info")
+    if road_body.0 == 0u64 && road_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let road = scan_calls_multi(engine_h, road_body.0, road_body.1, ["ROV"])
+    let road_rcc = resolve_price_token(price_enum, "RunningRoadveh")
+    out.push_str("road ")
+    out.push_u64(road.len())
+    out.push_str("\n")
+    let oi = 0u64
+    while oi < road.len() {
+        let a = road[oi].args
+        if a.len() < 8u64 { fail std.Malformed { at: oi } }
+        let image = parse_i64_token(a[0])
+        let cost = parse_i64_token(a[1])
+        let running = parse_i64_token(a[2])
+        let sfx = resolve_enum_token(sound_enum, a[3])
+        let max_speed = parse_i64_token(a[4])
+        let capacity = parse_i64_token(a[5])
+        let weight = parse_i64_token(a[6])
+        let power = parse_i64_token(a[7])
+        out.push_i64(oi.to_i64()); out.push_str("\t")
+        out.push_i64(image); out.push_str("\t")
+        out.push_i64(cost); out.push_str("\t")
+        out.push_i64(running); out.push_str("\t")
+        out.push_i64(road_rcc); out.push_str("\t")
+        out.push_i64(sfx); out.push_str("\t")
+        out.push_i64(max_speed); out.push_str("\t")
+        out.push_i64(capacity); out.push_str("\t")
+        out.push_i64(weight); out.push_str("\t")
+        out.push_i64(power); out.push_str("\t76\t0\t")
+        out.push_i64(ve_default)
+        out.push_str("\t0\t0\n")
+        oi += 1u64
+    }
+
+    // Ships
+    let ship_body = find_table_body(engine_h, "_orig_ship_vehicle_info")
+    if ship_body.0 == 0u64 && ship_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let ships = scan_calls_multi(engine_h, ship_body.0, ship_body.1, ["SVI"])
+    out.push_str("ship ")
+    out.push_u64(ships.len())
+    out.push_str("\n")
+    let si = 0u64
+    while si < ships.len() {
+        let a = ships[si].args
+        if a.len() < 8u64 { fail std.Malformed { at: si } }
+        let image = parse_i64_token(a[0])
+        let cost = parse_i64_token(a[1])
+        let accel = parse_i64_token(a[2])
+        let max_speed = parse_i64_token(a[3])
+        let capacity = parse_i64_token(a[4])
+        let running = parse_i64_token(a[5])
+        let sfx = resolve_enum_token(sound_enum, a[6])
+        let refit = parse_i64_token(a[7])
+        out.push_i64(si.to_i64()); out.push_str("\t")
+        out.push_i64(image); out.push_str("\t")
+        out.push_i64(cost); out.push_str("\t")
+        out.push_i64(running); out.push_str("\t")
+        out.push_i64(accel); out.push_str("\t")
+        out.push_i64(max_speed); out.push_str("\t")
+        out.push_i64(capacity); out.push_str("\t")
+        out.push_i64(sfx); out.push_str("\t")
+        out.push_i64(refit); out.push_str("\t")
+        out.push_i64(ve_default)
+        out.push_str("\t0\t0\n")
+        si += 1u64
+    }
+
+    // Aircraft
+    let air_body = find_table_body(engine_h, "_orig_aircraft_vehicle_info")
+    if air_body.0 == 0u64 && air_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let aircraft = scan_calls_multi(engine_h, air_body.0, air_body.1, ["AVI"])
+    out.push_str("aircraft ")
+    out.push_u64(aircraft.len())
+    out.push_str("\n")
+    let ai = 0u64
+    while ai < aircraft.len() {
+        let a = aircraft[ai].args
+        if a.len() < 9u64 { fail std.Malformed { at: ai } }
+        let image = parse_i64_token(a[0])
+        let cost = parse_i64_token(a[1])
+        let running = parse_i64_token(a[2])
+        let subtype = resolve_aircraft_subtype(aircraft_sub_enum, a[3])
+        let sfx = resolve_enum_token(sound_enum, a[4])
+        let accel = parse_i64_token(a[5])
+        let raw_speed = parse_i64_token(a[6])
+        let max_speed = (raw_speed * 128i64) / 10i64
+        let mail = parse_i64_token(a[7])
+        let passengers = parse_i64_token(a[8])
+        out.push_i64(ai.to_i64()); out.push_str("\t")
+        out.push_i64(image); out.push_str("\t")
+        out.push_i64(cost); out.push_str("\t")
+        out.push_i64(running); out.push_str("\t")
+        out.push_i64(subtype); out.push_str("\t")
+        out.push_i64(sfx); out.push_str("\t")
+        out.push_i64(max_speed); out.push_str("\t")
+        out.push_i64(accel); out.push_str("\t")
+        out.push_i64(mail); out.push_str("\t")
+        out.push_i64(passengers); out.push_str("\t0\n")
+        ai += 1u64
+    }
+
+    let bytes = std.bytes.Bytes.into_vec(out)
+    std.sys.Fs.write(out_path, bytes.clone())?
+    return fnv_bytes(bytes.view_of())
+}
+
+
+priv fn price_const_name_by_value(price_enum: Vec<(str, i64)>, wanted: i64) -> str {
+    let found = "".clone()
+    let i = 0u64
+    while i < price_enum.len() {
+        if price_enum[i].1 == wanted { found = price_enum[i].0.clone() }
+        i += 1u64
+    }
+    return found
+}
+
+pub fn extract_prices(src_dir: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let price_h = std.sys.Fs.read_text("${src_dir}/table/pricebase.h")?
+    let economy_h = std.sys.Fs.read_text("${src_dir}/economy_type.h")?
+    let newgrf_h = std.sys.Fs.read_text("${src_dir}/newgrf.h")?
+
+    let price_enum = parse_enum_values(economy_h, "enum class Price")
+    let category_enum = parse_enum_values(economy_h, "enum class PriceCategory")
+    let feature_enum = parse_enum_values(newgrf_h, "enum class GrfSpecFeature")
+
+    let body = find_table_body(price_h, "_price_base_specs")
+    if body.0 == 0u64 && body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let specs = scan_calls_multi(price_h, body.0, body.1, ["PriceBaseSpec"])
+
+    let min_mod = parse_assignment_number(economy_h, "MIN_PRICE_MODIFIER")
+    let max_mod = parse_assignment_number(economy_h, "MAX_PRICE_MODIFIER")
+    if min_mod == -999999i64 || max_mod == -999999i64 { fail std.Malformed { at: 0 } }
+    let invalid_mod = min_mod - 1i64
+    // Verify the source uses MIN_PRICE_MODIFIER - 1 for INVALID_PRICE_MODIFIER.
+    let inv_pos = find_sub(economy_h, "INVALID_PRICE_MODIFIER =", 0u64)
+    if inv_pos != 0xFFFFFFFFFFFFFFFFu64 {
+        let inv_end = find_sub(economy_h, ";", inv_pos)
+        let inv_rhs = strip_comments(economy_h[inv_pos..inv_end])
+        if find_sub(inv_rhs, "MIN_PRICE_MODIFIER - 1", 0u64) == 0xFFFFFFFFFFFFFFFFu64 {
+            fail std.Malformed { at: inv_pos }
+        }
+    }
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-PRICES 1\n")
+    let end_val = resolve_price_token(price_enum, "End")
+    let inv_val = resolve_price_token(price_enum, "Invalid")
+    out.push_str("price_end ")
+    out.push_i64(end_val)
+    out.push_str("\nprice_invalid ")
+    out.push_i64(inv_val)
+    out.push_str("\n")
+    let const_names = ["MIN_CARGO_SCALE", "MAX_CARGO_SCALE", "DEF_CARGO_SCALE", "SCORE_MAX",
+        "LOAN_INTERVAL", "INITIAL_LOAN", "MAX_LOAN_LIMIT", "MAX_INFLATION",
+        "MIN_PRICE_MODIFIER", "MAX_PRICE_MODIFIER", "INVALID_PRICE_MODIFIER",
+        "TUNNELBRIDGE_TRACKBIT_FACTOR", "LEVELCROSSING_TRACKBIT_FACTOR",
+        "ROAD_DEPOT_TRACKBIT_FACTOR", "ROAD_STOP_TRACKBIT_FACTOR", "LOCK_DEPOT_TILE_FACTOR"]
+    out.push_str("constants ")
+    out.push_u64(const_names.len())
+    out.push_str("\n")
+    let ci = 0u64
+    while ci < const_names.len() {
+        let nm = const_names[ci]
+        let v = if nm == "INVALID_PRICE_MODIFIER" { invalid_mod } else { parse_simple_const(economy_h, nm) }
+        if v == -999999i64 { fail std.Malformed { at: ci } }
+        out.push_str("const ")
+        out.push_str(nm)
+        out.push_str("\t")
+        out.push_i64(v)
+        out.push_str("\n")
+        ci += 1u64
+    }
+    out.push_str("prices ")
+    out.push_u64(specs.len())
+    out.push_str("\n")
+    let i = 0u64
+    while i < specs.len() {
+        let a = specs[i].args
+        if a.len() < 4u64 { fail std.Malformed { at: i } }
+        let start_price = parse_i64_token(a[0])
+        let cat = resolve_enum_token(category_enum, a[1])
+        let feat = resolve_enum_token(feature_enum, a[2])
+        let fallback = resolve_price_token(price_enum, a[3])
+        let pname = price_const_name_by_value(price_enum, i.to_i64())
+        out.push_i64(i.to_i64()); out.push_str("\t")
+        out.push_str(pname); out.push_str("\t")
+        out.push_i64(start_price); out.push_str("\t")
+        out.push_i64(cat); out.push_str("\t")
+        out.push_i64(feat); out.push_str("\t")
+        out.push_i64(fallback); out.push_str("\n")
+        i += 1u64
+    }
+    let bytes = std.bytes.Bytes.into_vec(out)
+    std.sys.Fs.write(out_path, bytes.clone())?
+    return fnv_bytes(bytes.view_of())
+}
+
+
+@derive(Copy)
+struct LayoutCell {
+    dx: i64,
+    dy: i64,
+    gfx: i64,
+}
+
+struct LayoutDef {
+    name: str,
+    cells: Vec<LayoutCell>,
+}
+
+struct LayoutListDef {
+    name: str,
+    layouts: Vec<i64>,
+}
+
+struct SoundListDef {
+    name: str,
+    sounds: Vec<i64>,
+}
+
+priv fn vec_str_index(v: Vec<str>, wanted: str) -> i64 {
+    let i = 0u64
+    while i < v.len() {
+        if v[i] == wanted { return i.to_i64() }
+        i += 1u64
+    }
+    return -1i64
+}
+
+priv fn parse_layout_cells(body: str, watercheck: i64) -> Vec<LayoutCell> {
+    let cells: Vec<LayoutCell> = []
+    let rows = collect_brace_rows(body)
+    let i = 0u64
+    while i < rows.len() {
+        let row = rows[i]
+        if row.len() >= 2u64 {
+            let coord = trim_ws(row[0]).clone()
+            let b = find_sub(coord, "{", 0u64)
+            let e = find_sub(coord, "}", 0u64)
+            if b != 0xFFFFFFFFFFFFFFFFu64 && e != 0xFFFFFFFFFFFFFFFFu64 && e > b {
+                let coord_part = coord[b + 1u64..e].clone()
+                let parts = coord_part.split(",")
+                if parts.len() >= 2u64 {
+                    let dx = parse_i64_token(parts[0])
+                    let dy = parse_i64_token(parts[1])
+                    let gtok = trim_ws(row[1]).clone()
+                    let gfx = if find_sub(gtok, "GFX_WATERTILE_SPECIALCHECK", 0u64) != 0xFFFFFFFFFFFFFFFFu64 { watercheck } else { parse_i64_token(gtok) }
+                    cells.push(LayoutCell { dx: dx, dy: dy, gfx: gfx })
+                }
+            }
+        }
+        i += 1u64
+    }
+    return cells
+}
+
+priv fn layouts_names(v: Vec<LayoutListDef>) -> Vec<str> {
+    let out: Vec<str> = []
+    let i = 0u64
+    while i < v.len() {
+        out.push(v[i].name.clone())
+        i += 1u64
+    }
+    return out
+}
+
+priv fn sound_lists_names(v: Vec<SoundListDef>) -> Vec<str> {
+    let out: Vec<str> = []
+    let i = 0u64
+    while i < v.len() {
+        out.push(v[i].name.clone())
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_anim_gfx(token: str, noanim: i64) -> i64 {
+    let t = trim_ws(token)
+    if find_sub(t, "INDUSTRYTILE_NOANIM", 0u64) != 0xFFFFFFFFFFFFFFFFu64 { return noanim }
+    return parse_i64_token(t)
+}
+
+priv fn parse_assignment_u16_or_num(text: str, name: str) -> i64 {
+    let pos = 0u64
+    while true {
+        let p = find_sub(text, name, pos)
+        if p == 0xFFFFFFFFFFFFFFFFu64 { return -999999i64 }
+        let before_ok = p == 0u64 || !is_ident_cont(text.byte(p - 1u64))
+        let after = p + name.len()
+        let after_ok = after >= text.len() || !is_ident_cont(text.byte(after))
+        if before_ok && after_ok {
+            let k = after
+            while k < text.len() && is_space(text.byte(k)) { k += 1u64 }
+            if k < text.len() && text.byte(k) == 61u8 {
+                k += 1u64
+                while k < text.len() && is_space(text.byte(k)) { k += 1u64 }
+                if find_sub(text[k..text.len()], "UINT16_MAX", 0u64) == 0u64 { return 65535i64 }
+                return parse_i64_token(text[k..text.len()])
+            }
+        }
+        pos = after
+    }
+    return -999999i64
+}
+
+pub fn extract_industries(src_dir: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let ind_h = std.sys.Fs.read_text("${src_dir}/table/build_industry.h")?
+    let ind_type = std.sys.Fs.read_text("${src_dir}/industry_type.h")?
+    let indtype_h = std.sys.Fs.read_text("${src_dir}/industrytype.h")?
+    let slope_type = std.sys.Fs.read_text("${src_dir}/slope_type.h")?
+    let landscape_type = std.sys.Fs.read_text("${src_dir}/landscape_type.h")?
+    let cargo_type = std.sys.Fs.read_text("${src_dir}/cargo_type.h")?
+    let sound_type = std.sys.Fs.read_text("${src_dir}/sound_type.h")?
+
+    let industry_enum = parse_enum_values(ind_h, "enum IndustryTypes")
+    let check_enum = parse_enum_values(indtype_h, "enum class IndustryCheck")
+    let life_enum = parse_enum_values(indtype_h, "enum class IndustryLifeType")
+    let behaviour_enum = parse_enum_values(indtype_h, "enum class IndustryBehaviour")
+    let slope_enum = parse_enum_values(slope_type, "enum Slope")
+    let landscape_enum = parse_enum_values(landscape_type, "enum class LandscapeType")
+    let sound_enum = parse_enum_values(sound_type, "enum SoundFx")
+
+    let new_industry_offset = parse_assignment_number(ind_type, "NEW_INDUSTRYOFFSET")
+    let new_tile_offset = parse_assignment_number(ind_type, "NEW_INDUSTRYTILEOFFSET")
+    let num_inputs = parse_assignment_number(ind_type, "INDUSTRY_NUM_INPUTS")
+    let num_outputs = parse_assignment_number(ind_type, "INDUSTRY_NUM_OUTPUTS")
+    let num_orig_inputs = parse_assignment_number(ind_type, "INDUSTRY_ORIGINAL_NUM_INPUTS")
+    let num_orig_outputs = parse_assignment_number(ind_type, "INDUSTRY_ORIGINAL_NUM_OUTPUTS")
+    let num_tiles = parse_assignment_number(ind_type, "NUM_INDUSTRYTILES")
+    let industry_invalid = parse_assignment_number(ind_type, "IT_INVALID")
+    let watercheck = parse_assignment_u16_or_num(ind_type, "GFX_WATERTILE_SPECIALCHECK")
+    let tile_noanim = parse_assignment_u16_or_num(ind_type, "INDUSTRYTILE_NOANIM")
+    let tile_invalid = num_tiles
+    if new_industry_offset < 0i64 || new_tile_offset < 0i64 || num_inputs < 0i64 || num_outputs < 0i64 || num_orig_inputs < 0i64 || num_orig_outputs < 0i64 || num_tiles < 0i64 || industry_invalid < 0i64 || watercheck < 0i64 || tile_noanim < 0i64 { fail std.Malformed { at: 0 } }
+    let num_landscape = parse_assignment_number(landscape_type, "NUM_LANDSCAPE")
+    if num_landscape < 0i64 { fail std.Malformed { at: 0 } }
+
+    // Parse all named IndustryTileLayout layouts.
+    let layouts: Vec<LayoutDef> = []
+    let layout_marker = "static const IndustryTileLayout "
+    let pos = 0u64
+    while true {
+        let p = find_sub(ind_h, layout_marker, pos)
+        if p == 0xFFFFFFFFFFFFFFFFu64 { break }
+        let name_start = p + layout_marker.len()
+        let nm = token_after_marker(ind_h, name_start, ind_h.len())
+        let name = nm.0
+        let brace = find_sub(ind_h, "{", nm.1)
+        if brace == 0xFFFFFFFFFFFFFFFFu64 { fail std.Malformed { at: p } }
+        let close = find_matching_brace(ind_h, brace)
+        if close >= ind_h.len() { fail std.Malformed { at: brace } }
+        let cells = parse_layout_cells(ind_h[brace + 1u64..close], watercheck)
+        layouts.push(LayoutDef { name: name, cells: cells })
+        pos = close + 1u64
+    }
+
+    // Parse layout lists (std::vector<IndustryTileLayout>).
+    let layout_lists: Vec<LayoutListDef> = []
+    let layout_list_marker = "static const std::vector<IndustryTileLayout> "
+    pos = 0u64
+    while true {
+        let p = find_sub(ind_h, layout_list_marker, pos)
+        if p == 0xFFFFFFFFFFFFFFFFu64 { break }
+        let nm = token_after_marker(ind_h, p + layout_list_marker.len(), ind_h.len())
+        let name = nm.0
+        let brace = find_sub(ind_h, "{", nm.1)
+        if brace == 0xFFFFFFFFFFFFFFFFu64 { fail std.Malformed { at: p } }
+        let close = find_matching_brace(ind_h, brace)
+        if close >= ind_h.len() { fail std.Malformed { at: brace } }
+        let body = strip_comments(ind_h[brace + 1u64..close])
+        let toks = body.split(",")
+        let ids: Vec<i64> = []
+        let ti = 0u64
+        while ti < toks.len() {
+            let t = trim_ws(toks[ti])
+            if t.len() > 0u64 {
+                let layout_names: Vec<str> = []
+                let li = 0u64
+                while li < layouts.len() {
+                    if layouts[li].name == t { ids.push(li.to_i64()); break }
+                    li += 1u64
+                }
+            }
+            ti += 1u64
+        }
+        layout_lists.push(LayoutListDef { name: name, layouts: ids })
+        pos = close + 1u64
+    }
+
+    // Parse sound initializer lists.
+    let sound_lists: Vec<SoundListDef> = []
+    let sound_marker = "static const std::initializer_list<uint8_t> "
+    pos = 0u64
+    while true {
+        let p = find_sub(ind_h, sound_marker, pos)
+        if p == 0xFFFFFFFFFFFFFFFFu64 { break }
+        let nm = token_after_marker(ind_h, p + sound_marker.len(), ind_h.len())
+        let name = nm.0
+        let brace = find_sub(ind_h, "{", nm.1)
+        if brace == 0xFFFFFFFFFFFFFFFFu64 { fail std.Malformed { at: p } }
+        let close = find_matching_brace(ind_h, brace)
+        if close >= ind_h.len() { fail std.Malformed { at: brace } }
+        let body = strip_comments(ind_h[brace + 1u64..close])
+        let toks = body.split(",")
+        let vals: Vec<i64> = []
+        let ti = 0u64
+        while ti < toks.len() {
+            let t = trim_ws(toks[ti])
+            if t.len() > 0u64 { vals.push(resolve_enum_token(sound_enum, t)) }
+            ti += 1u64
+        }
+        sound_lists.push(SoundListDef { name: name, sounds: vals })
+        pos = close + 1u64
+    }
+
+    // Parse MI industry specs.
+    let spec_body = find_table_body(ind_h, "_origin_industry_specs")
+    if spec_body.0 == 0u64 && spec_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let specs = scan_calls_multi(ind_h, spec_body.0, spec_body.1, ["MI"])
+
+    // Parse tile specs.
+    let tile_body = find_table_body(ind_h, "_origin_industry_tile_specs")
+    if tile_body.0 == 0u64 && tile_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let tile_rows = collect_brace_rows(ind_h[tile_body.0..tile_body.1])
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-INDUSTRIES 1\n")
+    out.push_str("new_industry_offset ")
+    out.push_i64(new_industry_offset)
+    out.push_str("\nnew_industry_tile_offset ")
+    out.push_i64(new_tile_offset)
+    out.push_str("\nindustry_inputs ")
+    out.push_i64(num_inputs)
+    out.push_str("\nindustry_outputs ")
+    out.push_i64(num_outputs)
+    out.push_str("\nindustry_original_inputs ")
+    out.push_i64(num_orig_inputs)
+    out.push_str("\nindustry_original_outputs ")
+    out.push_i64(num_orig_outputs)
+    out.push_str("\n")
+    out.push_str("industry_tile_noanim ")
+    out.push_i64(tile_noanim)
+    out.push_str("\nwatertile_specialcheck ")
+    out.push_i64(watercheck)
+    out.push_str("\n")
+
+    out.push_str("layouts ")
+    out.push_u64(layouts.len())
+    out.push_str("\n")
+    let li = 0u64
+    while li < layouts.len() {
+        out.push_i64(li.to_i64()); out.push_str("\t")
+        out.push_str(layouts[li].name); out.push_str("\t")
+        out.push_u64(layouts[li].cells.len()); out.push_str("\t")
+        let ci = 0u64
+        while ci < layouts[li].cells.len() {
+            if ci > 0u64 { out.push_str(",") }
+            let c = layouts[li].cells[ci]
+            out.push_i64(c.dx); out.push_str(":")
+            out.push_i64(c.dy); out.push_str(":")
+            out.push_i64(c.gfx)
+            ci += 1u64
+        }
+        out.push_str("\n")
+        li += 1u64
+    }
+
+    out.push_str("layout_lists ")
+    out.push_u64(layout_lists.len())
+    out.push_str("\n")
+    let lli = 0u64
+    while lli < layout_lists.len() {
+        out.push_i64(lli.to_i64()); out.push_str("\t")
+        out.push_str(layout_lists[lli].name); out.push_str("\t")
+        out.push_u64(layout_lists[lli].layouts.len()); out.push_str("\t")
+        let k = 0u64
+        while k < layout_lists[lli].layouts.len() {
+            if k > 0u64 { out.push_str(",") }
+            out.push_i64(layout_lists[lli].layouts[k])
+            k += 1u64
+        }
+        out.push_str("\n")
+        lli += 1u64
+    }
+
+    out.push_str("sound_lists ")
+    out.push_u64(sound_lists.len())
+    out.push_str("\n")
+    let sli = 0u64
+    while sli < sound_lists.len() {
+        out.push_i64(sli.to_i64()); out.push_str("\t")
+        out.push_str(sound_lists[sli].name); out.push_str("\t")
+        out.push_u64(sound_lists[sli].sounds.len()); out.push_str("\t")
+        let k = 0u64
+        while k < sound_lists[sli].sounds.len() {
+            if k > 0u64 { out.push_str(",") }
+            out.push_i64(sound_lists[sli].sounds[k])
+            k += 1u64
+        }
+        out.push_str("\n")
+        sli += 1u64
+    }
+
+    out.push_str("industries ")
+    out.push_u64(specs.len())
+    out.push_str("\n")
+    let si = 0u64
+    while si < specs.len() {
+        let a = specs[si].args
+        if a.len() < 36u64 { fail std.Malformed { at: si } }
+        let enum_name = if si < industry_enum.len() { industry_enum[si].0.clone() } else { "".clone() }
+        let layout_name = clean_ident(a[0])
+        let layout_list_id = vec_str_index(layouts_names(layout_lists), layout_name)
+        let snd_tok = trim_ws(a[1])
+        let sound_list_id = if snd_tok == "{}" || snd_tok.len() == 0u64 { -1i64 } else { vec_str_index(sound_lists_names(sound_lists), snd_tok) }
+        let cost_mult = parse_i64_token(a[2])
+        let removal_mult = 0i64
+        let prospect = parse_i64_token(a[3])
+        let conflict0 = resolve_industry_id(industry_enum, a[13])
+        let conflict1 = resolve_industry_id(industry_enum, a[14])
+        let conflict2 = resolve_industry_id(industry_enum, a[15])
+        let check_proc = resolve_enum_token(check_enum, a[16])
+        let r1 = parse_i64_token(a[18])
+        let r2 = parse_i64_token(a[20])
+        let m = parse_i64_token(a[21])
+        let im1 = parse_i64_token(a[23])
+        let im2 = parse_i64_token(a[25])
+        let im3 = parse_i64_token(a[27])
+        let life_mask = if find_sub(a[28], "BLACK_HOLE", 0u64) != 0xFFFFFFFFFFFFFFFFu64 { 0i64 } else { let lv = resolve_enum_token(life_enum, a[28]); (1u64 << lv.to_u64()).to_i64() }
+        let climate = parse_climate_mask(a[29], landscape_enum)
+        let behaviour = scan_enum_mask(a[30], "IndustryBehaviour::", behaviour_enum)
+        let colour = parse_i64_token(a[12])
+        let name_str = clean_ident(a[31])
+        let new_text = clean_ident(a[32])
+        let closure = clean_ident(a[33])
+        let prod_up = clean_ident(a[34])
+        let prod_down = clean_ident(a[35])
+
+        out.push_i64(si.to_i64()); out.push_str("\t")
+        out.push_str(enum_name); out.push_str("\t")
+        out.push_i64(layout_list_id); out.push_str("\t")
+        out.push_i64(sound_list_id); out.push_str("\t")
+        out.push_i64(cost_mult); out.push_str("\t")
+        out.push_i64(removal_mult); out.push_str("\t")
+        out.push_i64(prospect); out.push_str("\t")
+        out.push_i64(conflict0); out.push_str("\t")
+        out.push_i64(conflict1); out.push_str("\t")
+        out.push_i64(conflict2); out.push_str("\t")
+        out.push_i64(check_proc); out.push_str("\t")
+        // production_rate[num_outputs] = {r1, r2, 0...}
+        let k = 0u64
+        while k < num_outputs.to_u64() {
+            if k > 0u64 { out.push_str(",") }
+            if k == 0u64 { out.push_i64(r1) } else if k == 1u64 { out.push_i64(r2) } else { out.push_str("0") }
+            k += 1u64
+        }
+        out.push_str("\t")
+        out.push_i64(m); out.push_str("\t")
+        // input_cargo_multiplier[num_inputs][num_outputs], row-major. Only [0][0]=im1, [1][0]=im2, [2][0]=im3.
+        let ii = 0u64
+        while ii < num_inputs.to_u64() {
+            let jj = 0u64
+            while jj < num_outputs.to_u64() {
+                if ii > 0u64 || jj > 0u64 { out.push_str(",") }
+                if jj == 0u64 && ii == 0u64 { out.push_i64(im1) }
+                else if jj == 0u64 && ii == 1u64 { out.push_i64(im2) }
+                else if jj == 0u64 && ii == 2u64 { out.push_i64(im3) }
+                else { out.push_str("0") }
+                jj += 1u64
+            }
+            ii += 1u64
+        }
+        out.push_str("\t")
+        out.push_i64(life_mask); out.push_str("\t")
+        out.push_i64(climate); out.push_str("\t")
+        out.push_i64(behaviour); out.push_str("\t")
+        out.push_i64(colour); out.push_str("\t")
+        out.push_str(name_str); out.push_str("\t")
+        out.push_str(new_text); out.push_str("\t")
+        out.push_str(closure); out.push_str("\t")
+        out.push_str(prod_up); out.push_str("\t")
+        out.push_str(prod_down); out.push_str("\t")
+        out.push_str("STR_UNDEFINED"); out.push_str("\t")
+        let adj = 0u64
+        while adj < num_landscape.to_u64() {
+            if adj > 0u64 { out.push_str(",") }
+            out.push_i64(parse_i64_token(a[4u64 + adj]))
+            adj += 1u64
+        }
+        out.push_str("\t")
+        adj = 0u64
+        while adj < num_landscape.to_u64() {
+            if adj > 0u64 { out.push_str(",") }
+            out.push_i64(parse_i64_token(a[8u64 + adj]))
+            adj += 1u64
+        }
+        out.push_str("\t0\t1\t")
+        out.push_i64(industry_invalid); out.push_str("\t")
+        out.push_i64(industry_invalid); out.push_str("\t")
+        // random_sounds expanded from sound list or empty
+        if sound_list_id >= 0i64 {
+            let sidx = sound_list_id.to_u64()
+            let sk = 0u64
+            while sk < sound_lists[sidx].sounds.len() {
+                if sk > 0u64 { out.push_str(",") }
+                out.push_i64(sound_lists[sidx].sounds[sk])
+                sk += 1u64
+            }
+        }
+        out.push_str("\t")
+        out.push_str(resolve_cargo_label(cargo_type, a[17])); out.push_str(",")
+        out.push_str(resolve_cargo_label(cargo_type, a[19])); out.push_str("\t")
+        out.push_str(resolve_cargo_label(cargo_type, a[22])); out.push_str(",")
+        out.push_str(resolve_cargo_label(cargo_type, a[24])); out.push_str(",")
+        out.push_str(resolve_cargo_label(cargo_type, a[26])); out.push_str("\n")
+        si += 1u64
+    }
+
+    out.push_str("tiles ")
+    out.push_u64(tile_rows.len())
+    out.push_str("\n")
+    let ti = 0u64
+    while ti < tile_rows.len() {
+        let a = tile_rows[ti]
+        if a.len() != 5u64 && a.len() != 10u64 { fail std.Malformed { at: ti } }
+        let ca1 = parse_i64_token(a[0])
+        let c1 = resolve_cargo_label(cargo_type, a[1])
+        let ca2 = parse_i64_token(a[2])
+        let c2 = resolve_cargo_label(cargo_type, a[3])
+        let ca3 = if a.len() == 10u64 { parse_i64_token(a[4]) } else { 0i64 }
+        let c3 = if a.len() == 10u64 { resolve_cargo_label(cargo_type, a[5]) } else { "INVALID".clone() }
+        let slope = if a.len() == 10u64 { resolve_enum_token(slope_enum, a[6]) } else { resolve_enum_token(slope_enum, "SLOPE_STEEP") }
+        let anim_prod = if a.len() == 10u64 { parse_anim_gfx(a[7], tile_noanim) } else { tile_noanim }
+        let anim_next = if a.len() == 10u64 { parse_anim_gfx(a[8], tile_noanim) } else { tile_noanim }
+        let anim_state = if a.len() == 10u64 { parse_bool_token(a[9]) } else { parse_bool_token(a[4]) }
+        out.push_i64(ti.to_i64()); out.push_str("\t")
+        out.push_i64(ca1); out.push_str("\t")
+        out.push_str(c1); out.push_str("\t")
+        out.push_i64(ca2); out.push_str("\t")
+        out.push_str(c2); out.push_str("\t")
+        out.push_i64(ca3); out.push_str("\t")
+        out.push_str(c3); out.push_str("\t")
+        out.push_i64(slope); out.push_str("\t")
+        out.push_i64(anim_prod); out.push_str("\t")
+        out.push_i64(anim_next); out.push_str("\t")
+        out.push_i64(anim_state); out.push_str("\t0\t0\t255\t2\t0\t0\t")
+        out.push_i64(tile_invalid); out.push_str("\t")
+        out.push_i64(tile_invalid); out.push_str("\n")
+        ti += 1u64
+    }
+
+    let bytes = std.bytes.Bytes.into_vec(out)
+    std.sys.Fs.write(out_path, bytes.clone())?
+    return fnv_bytes(bytes.view_of())
+}
+
+
+pub fn extract_houses(src_dir: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let town_land = std.sys.Fs.read_text("${src_dir}/table/town_land.h")?
+    let house_h = std.sys.Fs.read_text("${src_dir}/house.h")?
+    let cargo_type = std.sys.Fs.read_text("${src_dir}/cargo_type.h")?
+    let timer_common = std.sys.Fs.read_text("${src_dir}/timer/timer_game_common.h")?
+
+    let building_enum = parse_enum_values(house_h, "enum class BuildingFlag")
+    let zone_enum = parse_enum_values(house_h, "enum class HouseZone")
+    let max_year = parse_brace_const(timer_common, "MAX_YEAR")
+    if max_year == -999999i64 { fail std.Malformed { at: 0 } }
+    let new_house_offset = parse_simple_const(house_h, "NEW_HOUSE_OFFSET")
+    let num_houses = parse_simple_const(house_h, "NUM_HOUSES")
+    let house_num_accepts = parse_simple_const(house_h, "HOUSE_NUM_ACCEPTS")
+    let house_original_accepts = parse_simple_const(house_h, "HOUSE_ORIGINAL_NUM_ACCEPTS")
+    let house_no_class = parse_simple_const(house_h, "HOUSE_NO_CLASS")
+    if new_house_offset == -999999i64 || num_houses == -999999i64 || house_num_accepts == -999999i64 ||
+       house_original_accepts == -999999i64 || house_no_class == -999999i64 {
+        fail std.Malformed { at: 0 }
+    }
+    // HouseID is a uint16_t pool id: INVALID_HOUSE_ID = UINT16_MAX.
+    if find_sub(house_h, "INVALID_HOUSE_ID = UINT16_MAX", 0u64) == 0xFFFFFFFFFFFFFFFFu64 {
+        fail std.Malformed { at: 0 }
+    }
+    let invalid_house_id = 65535i64
+
+    let spec_body = find_table_body(town_land, "_original_house_specs")
+    if spec_body.0 == 0u64 && spec_body.1 == 0u64 { fail std.Malformed { at: 0 } }
+    let specs = scan_calls_multi(town_land, spec_body.0, spec_body.1, ["MS"])
+    if specs.len().to_i64() != new_house_offset { fail std.Malformed { at: 0 } }
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-HOUSES 1\n")
+    out.push_str("new_house_offset ")
+    out.push_i64(new_house_offset)
+    out.push_str("\nnum_houses ")
+    out.push_i64(num_houses)
+    out.push_str("\ninvalid_house_id ")
+    out.push_i64(invalid_house_id)
+    out.push_str("\nhouse_num_accepts ")
+    out.push_i64(house_num_accepts)
+    out.push_str("\nhouse_original_num_accepts ")
+    out.push_i64(house_original_accepts)
+    out.push_str("\nhouse_no_class ")
+    out.push_i64(house_no_class)
+    out.push_str("\nhouses ")
+    out.push_u64(specs.len())
+    out.push_str("\n")
+    let si = 0u64
+    while si < specs.len() {
+        let a = specs[si].args
+        if a.len() < 15u64 { fail std.Malformed { at: si } }
+        let min_year = if find_sub(a[0], "MAX_YEAR", 0u64) != 0xFFFFFFFFFFFFFFFFu64 { max_year } else { parse_i64_token(a[0]) }
+        let house_max_year = if find_sub(a[1], "MAX_YEAR", 0u64) != 0xFFFFFFFFFFFFFFFFu64 { max_year } else { parse_i64_token(a[1]) }
+        let population = parse_i64_token(a[2])
+        let removal_cost = parse_i64_token(a[3])
+        let building_name = clean_ident(a[4])
+        let rating_decrease = parse_i64_token(a[5])
+        let mail_generation = parse_i64_token(a[6])
+        let ca1 = parse_i64_token(a[7])
+        let ca2 = parse_i64_token(a[8])
+        let ca3 = parse_i64_token(a[9])
+        let building_flags = scan_enum_mask(a[10], "BuildingFlag::", building_enum)
+        let building_availability = scan_enum_mask(a[11], "HouseZone::", zone_enum)
+        let cg1 = resolve_cargo_label(cargo_type, a[12])
+        let cg2 = resolve_cargo_label(cargo_type, a[13])
+        let cg3 = resolve_cargo_label(cargo_type, a[14])
+
+        out.push_i64(si.to_i64()); out.push_str("\t")
+        out.push_i64(min_year); out.push_str("\t")
+        out.push_i64(house_max_year); out.push_str("\t")
+        out.push_i64(population); out.push_str("\t")
+        out.push_i64(removal_cost); out.push_str("\t")
+        out.push_str(building_name); out.push_str("\t")
+        out.push_i64(rating_decrease); out.push_str("\t")
+        out.push_i64(mail_generation); out.push_str("\t")
+        // cargo_acceptance[16] = {ca1, ca2, ca3, 0, ...}
+        let ai = 0u64
+        while ai < house_num_accepts.to_u64() {
+            if ai > 0u64 { out.push_str(",") }
+            if ai == 0u64 { out.push_i64(ca1) }
+            else if ai == 1u64 { out.push_i64(ca2) }
+            else if ai == 2u64 { out.push_i64(ca3) }
+            else { out.push_str("0") }
+            ai += 1u64
+        }
+        out.push_str("\t")
+        out.push_i64(building_flags); out.push_str("\t")
+        out.push_i64(building_availability); out.push_str("\t")
+        // MS macro initializer: enabled=true, SubstituteGRFFileProps(INVALID_HOUSE_ID),
+        // HouseCallbackMasks{}, random_colour={Colours::Begin x4}, probability=16,
+        // HouseExtraFlags{}, HOUSE_NO_CLASS, AnimationInfo<void>{0, NoAnimation=255, speed=2},
+        // processing_time=0, minimum_life=0, watched_cargoes={}, badges={}.
+        out.push_str("1\t")
+        out.push_i64(invalid_house_id); out.push_str("\t")
+        out.push_i64(invalid_house_id); out.push_str("\t")
+        out.push_str("0\t0,0,0,0\t16\t0\t")
+        out.push_i64(house_no_class)
+        out.push_str("\t0\t255\t2\t0\t0\t0\t")
+        out.push_str(cg1); out.push_str(",")
+        out.push_str(cg2); out.push_str(",")
+        out.push_str(cg3); out.push_str("\n")
+        si += 1u64
+    }
+    let bytes = std.bytes.Bytes.into_vec(out)
+    std.sys.Fs.write(out_path, bytes.clone())?
+    return fnv_bytes(bytes.view_of())
+}
+
 priv fn run_extract() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let src_dir = if args.len() >= 1 { args[0].clone() } else { "vendor/openttd/src".clone() }
@@ -465,6 +2225,11 @@ priv fn run_extract() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let hash = extract_commands(src_dir, "${out_dir}/commands.txt") catch { _ => return 2u8 }
     let hash2 = extract_landscape(src_dir, "${out_dir}/landscape_sprites.txt") catch { _ => return 2u8 }
     let hash3 = extract_palette(src_dir, "${out_dir}/palette.txt") catch { _ => return 2u8 }
+    let hash4 = extract_cargoes(src_dir, "${out_dir}/cargoes.txt") catch { _ => return 2u8 }
+    let hash5 = extract_engines(src_dir, "${out_dir}/engines.txt") catch { _ => return 2u8 }
+    let hash6 = extract_prices(src_dir, "${out_dir}/prices.txt") catch { _ => return 2u8 }
+    let hash7 = extract_industries(src_dir, "${out_dir}/industries.txt") catch { _ => return 2u8 }
+    let hash8 = extract_houses(src_dir, "${out_dir}/houses.txt") catch { _ => return 2u8 }
     let sums = std.bytes.Bytes.new()
     sums.push_str("commands.txt ")
     sums.push_str(hex64(hash))
@@ -475,8 +2240,30 @@ priv fn run_extract() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     sums.push_str("palette.txt ")
     sums.push_str(hex64(hash3))
     sums.push_str("\n")
+    sums.push_str("cargoes.txt ")
+    sums.push_str(hex64(hash4))
+    sums.push_str("\n")
+    sums.push_str("engines.txt ")
+    sums.push_str(hex64(hash5))
+    sums.push_str("\n")
+    sums.push_str("prices.txt ")
+    sums.push_str(hex64(hash6))
+    sums.push_str("\n")
+    sums.push_str("industries.txt ")
+    sums.push_str(hex64(hash7))
+    sums.push_str("\n")
+    sums.push_str("houses.txt ")
+    sums.push_str(hex64(hash8))
+    sums.push_str("\n")
     std.sys.Fs.write("${out_dir}/CHECKSUMS.txt", std.bytes.Bytes.into_vec(sums)) catch { _ => return 2u8 }
     std.sys.Stdio.write_out("extracted commands.txt fnv1a64=${hex64(hash)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted landscape_sprites.txt fnv1a64=${hex64(hash2)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted palette.txt fnv1a64=${hex64(hash3)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted cargoes.txt fnv1a64=${hex64(hash4)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted engines.txt fnv1a64=${hex64(hash5)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted prices.txt fnv1a64=${hex64(hash6)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted industries.txt fnv1a64=${hex64(hash7)}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extracted houses.txt fnv1a64=${hex64(hash8)}\n") catch { _ => return 2u8 }
     return 0u8
 }
 
