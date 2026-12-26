@@ -39,6 +39,8 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `dump-command-state PATH` | Write an `OTTD-CMDSTATE 1` command/company/pause snapshot (below). |
 | `dump-vehicle-detail PATH` | Write an `OTTD-VEHICLES 1` snapshot with detailed vehicle scalar fields and chain links (below). |
 | `dump-vehicle-cache PATH` | Write an `OTTD-VEHICLE-CACHE 1` snapshot of train consist caches (below). |
+| `dump-train-motion PATH` | Write an `OTTD-TRAIN-MOTION 1` snapshot of train tick/movement state (below). |
+| `vehicle-ticks N` | Advance `TimerGameTick::counter` by one and call `CallVehicleTicks()` `N` times without running the economy/tile/landscape loops (used for train movement/vehicle-tick goldens). |
 | `tile-loop TILE` | Run the ported tile-loop proc for tile index `TILE` on the current map and game tick (used for C4 clear/tree/water loop goldens). |
 | `tree-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Trees()` `N` times (used for C4 periodic tree-spread goldens). |
 | `town-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Town()` `N` times (used for the C5 town tick golden). |
@@ -129,6 +131,27 @@ cache <id> type <VehicleType> power <uint32> max_te <uint32> weight <uint32>
 
 For non-train vehicles the train-only cache fields are emitted as `0`
 (`first_engine` as `65535`).
+
+## OTTD-TRAIN-MOTION 1 (text)
+
+Deterministic train tick/movement snapshot produced by `dump-train-motion PATH`:
+
+```
+OTTD-TRAIN-MOTION 1
+trains <count>
+train <id> tick_counter <uint8> running_ticks <uint8>
+    current_order_time <int32> subspeed <uint8> progress <uint8>
+    acceleration <uint8> motion_counter <uint32> wait_counter <uint16>
+    force_proceed <uint8> crash_anim_pos <uint16> flags <uint16>
+    cargo_age_counter <uint16> cargo_age_period <uint16>
+    day_counter <uint8> breakdown_ctr <uint8> breakdown_delay <uint8>
+    breakdown_chance <uint8> breakdowns <uint8> gv_flags <uint16>
+    last_speed <uint16> max_curve_speed <uint16>
+    curve_speed_mod <int16> tilt <0|1> order_type <uint8>
+```
+
+Only train vehicles are emitted (`trains` is the train count). `flags` is the
+train `VehicleRailFlag` bitset.
 
 ## OTTD-STATE 1 (text)
 

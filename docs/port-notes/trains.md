@@ -265,6 +265,22 @@ flat.sav consist-cache golden: standalone engine4, two-wagon free chain
 snapshot verifies every cache field for engine, wagon-chain head, attached
 middle wagons and free wagon.
 
+`oracle/scripts/make_c7_train_move_golden.sh` generates a deterministic
+4-command flat.sav train movement golden (depot build, 20-tile straight rail
+line 1491..1472 with sloped terrain, engine build and start). It snapshots
+motion/detail/cache/map/RNG/money at 0, 20, 40, 100 and 200 `vehicle-ticks`
+(calling `CallVehicleTicks()` after incrementing `TimerGameTick::counter`).
+The port covers `Train::Tick`, `TrainLocoHandler` (twice per tick),
+`Train::UpdateSpeed`, Realistic `GroundVehicle::GetAcceleration`,
+`GetCurrentMaxSpeed`, `TrainController` on plain rail/depot tiles,
+`CheckTrainStayInDepot`, `VehicleServiceInDepot`, `TrainCheckIfLineEnds`
+non-line-end path, `CheckNextTrainTile`, `CFollowTrackRail` plain-rail
+subset, `ChooseTrainTrack` single-track quick path, reservation/clear paths,
+`VehicleEnterTile_Rail` depot-leave coordinates, slope pixel Z/foundations,
+`GetAdvanceSpeed/GetAdvanceDistance`, `CalcNextVehicleOffset` and the train
+subsystem part of `CallVehicleTicks` (motion counter, cargo aging, tick
+counters) plus curve-speed/tilt/cargo-age caches in `ConsistChanged`.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/47/114/115/121. For `c7_train_build`,
@@ -275,6 +291,10 @@ for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse`, `c7_move`,
 `c7_refit`, `c7_start_stop` and `c7_service` it compares the full
 `OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale);
 for `c7_cache` it compares every `OTTD-VEHICLE-CACHE 1` line.
+For `c7_train_move` it replays the 4 build/start commands, compares train
+detail/cache/motion (filtering oracle visual-effect vehicle lines),
+map checksum, RNG/tick and money at checkpoints 0/20/40/100/200 after running
+`engine.vehicle_ticks` 20, 20, 60 and 100 times.
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -296,6 +316,7 @@ C7 REFIT OK record=12 map=ok money_ok
 C7 START STOP OK record=12 map=ok money_ok
 C7 SERVICE OK record=14 map=ok money_ok
 C7 CACHE OK record=7 map=ok money_ok
+C7 TRAIN MOVE OK record=4 ticks=200 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -351,6 +372,18 @@ C7 CACHE OK record=7 map=ok money_ok
   minute intervals, vehicle group change propagation and NewGRF callbacks for
   service intervals are not ported; only the base train vehicle path with
   default company settings is covered.
-- Vehicle movement/tick ordering, YAPF/pathfinding, reservations/signals
-  interaction, train stats/finance, NewGRF vehicle callbacks, UI/rendering
+- Vehicle movement/tick parity currently covers a single non-multihead
+  engine leaving a depot onto straight plain rail (including sloped-tile
+  pixel Z/foundation and reservation updates) with no orders/signals/station/
+  tunnel/crossing/line-end. Still missing: line-end `TrainApproachingLineEnd`
+  and `ReverseTrainDirection`/backing up, `TrainController` invalid-rail and
+  red-signal wait/reverse paths, wagon consist movement in depots/curves
+  (the port has the depot-leave multi-unit code path but it is not yet
+  verified by a golden), junctions/YAPF path selection (`ChooseTrainTrack`
+  multi-track/force-reservation and `ExtendTrainReservation`), signal segment
+  `UpdateSignalsOnSegment`/signal state updates beyond the no-signal depot
+  subset, level-crossing bar/update hooks, tunnel/bridge wormhole motion,
+  station/waypoint entry and orders/loading, collision/crash effects, train
+  visual effects (`ShowVisualEffect` creates oracle effect vehicles) and
+  breakdowns, train stats/finance, NewGRF vehicle callbacks, UI/rendering
   and audio for trains are future increments.

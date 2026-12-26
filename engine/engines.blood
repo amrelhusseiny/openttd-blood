@@ -62,10 +62,13 @@ pub struct EngineState {
     running_cost: u8,
     running_cost_class: i32,
     engclass: u8,
+    curve_speed_mod: i16,
+    cargo_age_period: u16,
     callback_mask: u16,
     misc_flags: u8,
     refit_mask: u64,
     refit_cost: u8,
+    extra_flags: u8,
     base_intro: i32,
     lifelength: i32,
     base_life: i32,
@@ -138,8 +141,10 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             max_speed: 0u16, power: 0u16, weight: 0u16, pow_wag_power: 0u16, pow_wag_weight: 0u16,
             shorten_factor: 0u8, tractive_effort: 0u8, air_drag: 0u8,
             running_cost: 0u8, running_cost_class: 0i32, engclass: 0u8,
+            curve_speed_mod: 0i16, cargo_age_period: info.cargo_age_period.to_u16(),
             callback_mask: info.callback_mask.to_u16(), misc_flags: info.misc_flags.to_u8(),
             refit_mask: info.refit_mask.to_u64(), refit_cost: info.refit_cost.to_u8(),
+            extra_flags: info.extra_flags.to_u8(),
             base_intro: info.base_intro.to_i32(), lifelength: info.lifelength.to_i32(),
             base_life: info.base_life.to_i32(), climates: info.climates.to_u8(),
             cargo_type: 0u8, string_valid: info.string_id != "STR_NEWGRF_INVALID_ENGINE" && info.string_id != "",
@@ -167,6 +172,7 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             mut_e.running_cost = r.running_cost.to_u8()
             mut_e.running_cost_class = r.running_cost_class.to_i32()
             mut_e.engclass = r.engclass.to_u8()
+            mut_e.curve_speed_mod = r.curve_speed_mod.to_i16()
         } else if vtype == VEHICLE_TYPE_ROAD && local.to_u64() < pack.road.len() {
             let r = pack.road[local.to_u64()]
             mut_e.image_index = r.image_index.to_u8()

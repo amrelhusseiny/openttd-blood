@@ -42,6 +42,10 @@ pub const SLOPE_NWS: u8 = 0x0Bu8
 pub const SLOPE_WSE: u8 = 0x07u8
 pub const SLOPE_SEN: u8 = 0x0Eu8
 pub const SLOPE_ENW: u8 = 0x0Du8
+pub const SLOPE_STEEP_W: u8 = 0x1Bu8
+pub const SLOPE_STEEP_S: u8 = 0x17u8
+pub const SLOPE_STEEP_E: u8 = 0x1Eu8
+pub const SLOPE_STEEP_N: u8 = 0x1Du8
 pub const SLOPE_HALFTILE: u8 = 0x20u8
 pub const SLOPE_HALFTILE_MASK: u8 = 0xE0u8
 
@@ -263,6 +267,25 @@ pub fn tile_x(map: GameMap, tile: u32) -> u32 {
 /// port of: src/map_func.h::TileY
 pub fn tile_y(map: GameMap, tile: u32) -> u32 {
     return tile >> map.log_x
+}
+
+/// port of: src/map_func.h::TileVirtXY
+pub fn tile_virt_xy(map: GameMap, x: i32, y: i32) -> u32 {
+    let tx = (x >> 4i32).to_u32()
+    let ty = (y >> 4i32).to_u32()
+    return (ty << map.log_x) + tx
+}
+
+/// port of: src/map_func.h::DiagdirBetweenTiles
+pub fn diagdir_between_tiles(map: GameMap, tile_from: u32, tile_to: u32) -> u8 {
+    let dx = tile_x(map, tile_to).to_i32() - tile_x(map, tile_from).to_i32()
+    let dy = tile_y(map, tile_to).to_i32() - tile_y(map, tile_from).to_i32()
+    if dx == 0i32 {
+        if dy == 0i32 { return DIAGDIR_INVALID }
+        return if dy < 0i32 { DIAGDIR_NW } else { DIAGDIR_SE }
+    }
+    if dy != 0i32 { return DIAGDIR_INVALID }
+    return if dx < 0i32 { DIAGDIR_NE } else { DIAGDIR_SW }
 }
 
 /// port of: src/map_func.h::TileAdd
@@ -947,6 +970,107 @@ pub fn tile_add_by_dir(map: GameMap, tile: u32, d: u8) -> u32 {
 
 /// port of: src/direction_func.h::ReverseDir
 pub fn reverse_dir(d: u8) -> u8 { return 4u8 ^ d }
+
+/// port of: src/direction_func.h::IsValidDirection / IsValidDiagDirection / IsDiagonalDirection
+pub fn is_valid_direction(d: u8) -> bool { return d < 8u8 }
+pub fn is_valid_diag_direction(d: u8) -> bool { return d < 4u8 }
+pub fn is_diagonal_direction(d: u8) -> bool { return (d & 1u8) != 0u8 }
+
+/// port of: src/direction_func.h::DirToDiagDir / DiagDirToDir
+pub fn dir_to_diag_dir(d: u8) -> u8 { return d >> 1u8 }
+pub fn diag_dir_to_dir(d: u8) -> u8 { return d * 2u8 + 1u8 }
+
+/// port of: src/direction_func.h::DirDifference / ChangeDir / ChangeDiagDir
+pub fn dir_difference(d0: u8, d1: u8) -> u8 { return (d0 + 8u8 - d1) & 7u8 }
+pub fn change_dir(d: u8, delta: u8) -> u8 { return (d + delta) & 7u8 }
+pub fn change_diag_dir(d: u8, delta: u8) -> u8 { return (d + delta) & 3u8 }
+
+/// port of: src/slope_func.h::IsHalftileSlope / GetHalftileSlopeCorner / GetSlopeMaxZ / GetSlopeMaxPixelZ / HalftileSlope
+pub fn is_halftile_slope(s: u8) -> bool { return (s & SLOPE_HALFTILE) != 0u8 }
+pub fn get_halftile_slope_corner(s: u8) -> u8 { return (s >> 6u8) & 3u8 }
+pub fn get_slope_max_z(s: u8) -> i32 {
+    if s == SLOPE_FLAT { return 0i32 }
+    if is_steep_slope(s) { return 2i32 }
+    return 1i32
+}
+pub fn get_slope_max_pixel_z(s: u8) -> i32 { return get_slope_max_z(s) * TILE_HEIGHT }
+pub fn halftile_slope(s: u8, corner: u8) -> u8 {
+    return s | SLOPE_HALFTILE | ((corner & 3u8) << 6u8)
+}
+
+/// port of: src/landscape.cpp::GetPartialPixelZ
+pub fn get_partial_pixel_z(x: i32, y: i32, corners_in: u8) -> i32 fails { std.Malformed } {
+    let corners = corners_in
+    if is_halftile_slope(corners) {
+        let hc = get_halftile_slope_corner(corners)
+        if hc == 0u8 {
+            if x > y { return get_slope_max_pixel_z(corners) }
+        } else if hc == 1u8 {
+            if x + y >= 16i32 { return get_slope_max_pixel_z(corners) }
+        } else if hc == 2u8 {
+            if x <= y { return get_slope_max_pixel_z(corners) }
+        } else {
+            if x + y < 16i32 { return get_slope_max_pixel_z(corners) }
+        }
+    }
+    let base = remove_halftile_slope(corners)
+    if base == SLOPE_FLAT { return 0i32 }
+    if base == SLOPE_N { return if x + y <= 16i32 { (16i32 - x - y) >> 1i32 } else { 0i32 } }
+    if base == SLOPE_E { return if y >= x { (1i32 + y - x) >> 1i32 } else { 0i32 } }
+    if base == SLOPE_S { return if x + y >= 16i32 { (1i32 + x + y - 16i32) >> 1i32 } else { 0i32 } }
+    if base == SLOPE_W { return if x >= y { (x - y) >> 1i32 } else { 0i32 } }
+    if base == SLOPE_NE { return (16i32 - x) >> 1i32 }
+    if base == SLOPE_SE { return (y + 1i32) >> 1i32 }
+    if base == SLOPE_SW { return (x + 1i32) >> 1i32 }
+    if base == SLOPE_NW { return (16i32 - y) >> 1i32 }
+    if base == SLOPE_ENW { return if x + y >= 16i32 { 8i32 - ((1i32 + x + y - 16i32) >> 1i32) } else { 8i32 } }
+    if base == SLOPE_SEN { return if y < x { 8i32 - ((x - y) >> 1i32) } else { 8i32 } }
+    if base == SLOPE_WSE { return if x + y <= 16i32 { 8i32 - ((16i32 - x - y) >> 1i32) } else { 8i32 } }
+    if base == SLOPE_NWS { return if x < y { 8i32 - ((1i32 + y - x) >> 1i32) } else { 8i32 } }
+    if base == SLOPE_NS { return if x + y < 16i32 { (16i32 - x - y) >> 1i32 } else { (1i32 + x + y - 16i32) >> 1i32 } }
+    if base == SLOPE_EW { return if x >= y { (x - y) >> 1i32 } else { (1i32 + y - x) >> 1i32 } }
+    if base == SLOPE_ELEVATED { return TILE_HEIGHT }
+    if base == SLOPE_STEEP_N { return (16i32 - x + 16i32 - y) >> 1i32 }
+    if base == SLOPE_STEEP_E { return (16i32 + 1i32 + y - x) >> 1i32 }
+    if base == SLOPE_STEEP_S { return (1i32 + x + y) >> 1i32 }
+    if base == SLOPE_STEEP_W { return (16i32 + x - y) >> 1i32 }
+    fail std.Malformed { at: base.to_u64() }
+}
+
+/// port of: src/landscape.cpp::ApplyFoundationToSlope (full result; foundation IDs match rail.blood constants)
+pub fn apply_foundation_to_slope_full(f: u8, s_in: u8) -> (u32, u8) fails { std.Malformed } {
+    let s = s_in
+    if f == 0u8 { return (0u32, s) } // None
+    if f == 1u8 { // Leveled
+        let dz = 1u32 + if is_steep_slope(s) { 1u32 } else { 0u32 }
+        return (dz, SLOPE_FLAT)
+    }
+    if f >= 6u8 && f <= 9u8 { // HalfTileW..HalfTileN (SteepBoth=5 handled separately)
+        let corner = f - 6u8
+        return (0u32, halftile_slope(s, corner))
+    }
+    if f >= 10u8 && f <= 13u8 { // RailW..RailN
+        let corner = f - 10u8
+        return (0u32, slope_with_three_corners_raised(opposite_corner(corner)))
+    }
+    let dz: u32 = if is_steep_slope(s) { 1u32 } else { 0u32 }
+    let highest = get_highest_slope_corner(s)
+    if f == 2u8 { // InclinedX
+        let ns = if highest == 0u8 || highest == 1u8 { SLOPE_SW } else { SLOPE_NE }
+        return (dz, ns)
+    }
+    if f == 3u8 { // InclinedY
+        let ns = if highest == 1u8 || highest == 2u8 { SLOPE_SE } else { SLOPE_NW }
+        return (dz, ns)
+    }
+    if f == 4u8 { // SteepLower
+        return (dz, slope_with_one_corner_raised(highest))
+    }
+    if f == 5u8 { // SteepBoth
+        return (dz, halftile_slope(slope_with_one_corner_raised(highest), highest))
+    }
+    fail std.Malformed { at: f.to_u64() }
+}
 
 /// port of: src/slope_func.h::RemoveSteepSlope
 pub fn remove_steep_slope(s: u8) -> u8 { return s & (~SLOPE_STEEP) }

@@ -137,23 +137,31 @@ pub fn trackdir_bits_to_track_bits(tdb: u16) -> u8 {
 }
 
 /// port of: src/table/track_data.h::_trackdir_to_exitdir
-fn trackdir_to_exitdir(td: u8) -> u8 {
+pub fn trackdir_to_exitdir(td: u8) -> u8 {
     let table: Vec<u8> = [0u8, 1u8, 0u8, 1u8, 2u8, 1u8, 0u8, 0u8, 2u8, 3u8, 3u8, 2u8, 3u8, 0u8, 0u8, 0u8]
     if td.to_u64() >= table.len() { return 0u8 }
     return table[td.to_u64()]
 }
 
 /// port of: src/table/track_data.h::_exitdir_reaches_trackdirs
-fn trackdir_reaches_trackdirs(td: u8) -> u16 {
-    let dir = trackdir_to_exitdir(td)
+pub fn exitdir_reaches_trackdirs(dir: u8) -> u16 {
     if dir == 0u8 { return (1u16 << 0u16) | (1u16 << 3u16) | (1u16 << 12u16) }
     if dir == 1u8 { return (1u16 << 1u16) | (1u16 << 4u16) | (1u16 << 2u16) }
     if dir == 2u8 { return (1u16 << 8u16) | (1u16 << 10u16) | (1u16 << 5u16) }
     return (1u16 << 9u16) | (1u16 << 13u16) | (1u16 << 11u16)
 }
 
+/// port of: src/track_func.h::TrackdirReachesTrackdirs
+fn trackdir_reaches_trackdirs(td: u8) -> u16 {
+    return exitdir_reaches_trackdirs(trackdir_to_exitdir(td))
+}
+
+/// port of: src/track_func.h::DiagdirReachesTrackdirs / DiagdirReachesTracks
+pub fn diagdir_reaches_trackdirs(d: u8) -> u16 { return exitdir_reaches_trackdirs(d) }
+pub fn diagdir_reaches_tracks(d: u8) -> u8 { return trackdir_bits_to_track_bits(exitdir_reaches_trackdirs(d)) }
+
 /// port of: src/track_func.h::FindFirstTrackdir / RemoveFirstTrackdir (bit subset)
-fn find_first_trackdir(tdb: u16) -> u8 {
+pub fn find_first_trackdir(tdb: u16) -> u8 {
     if tdb == 0u16 || tdb == 0xFFFFu16 { return TRACKDIR_INVALID }
     let i = 0u8
     while i < 16u8 {
@@ -177,6 +185,39 @@ pub fn signal_on_track(track: u8) -> u8 {
 pub fn has_signal_on_track(map: GameMap, tile: u32, track: u8) -> bool {
     return get_rail_tile_type(map, tile) == RAILTILE_SIGNALS &&
         (get_present_signals(map, tile) & signal_on_track(track)) != 0u8
+}
+
+/// port of: src/rail_map.h::HasSignalOnTrackdir / GetSignalStateByTrackdir / SetSignalStateByTrackdir
+pub fn has_signal_on_trackdir(map: GameMap, tile: u32, trackdir: u8) -> bool {
+    return get_rail_tile_type(map, tile) == RAILTILE_SIGNALS &&
+        (get_present_signals(map, tile) & signal_along_trackdir(trackdir)) != 0u8
+}
+pub fn get_signal_state_by_trackdir(map: GameMap, tile: u32, trackdir: u8) -> u8 {
+    return if (get_signal_states(map, tile) & signal_along_trackdir(trackdir)) != 0u8 { 1u8 } else { 0u8 }
+}
+pub fn set_signal_state_by_trackdir(mut map: GameMap, tile: u32, trackdir: u8, state: u8) {
+    if state == 1u8 {
+        set_signal_states(mut map, tile, get_signal_states(map, tile) | signal_along_trackdir(trackdir))
+    } else {
+        set_signal_states(mut map, tile, get_signal_states(map, tile) & (~signal_along_trackdir(trackdir)))
+    }
+}
+
+/// port of: src/rail_map.h::IsOnewaySignal / HasPbsSignalOnTrackdir / HasBlockSignalOnTrackdir / HasOnewaySignalBlockingTrackdir
+pub fn is_oneway_signal(map: GameMap, tile: u32, track: u8) -> bool {
+    return get_signal_type(map, tile, track) != SIGNAL_TYPE_PATH
+}
+pub fn has_pbs_signal_on_trackdir(map: GameMap, tile: u32, td: u8) -> bool {
+    return is_tile_type(map, tile, TILE_RAILWAY) && has_signal_on_trackdir(map, tile, td) &&
+        is_pbs_signal(get_signal_type(map, tile, trackdir_to_track(td)))
+}
+pub fn has_block_signal_on_trackdir(map: GameMap, tile: u32, td: u8) -> bool {
+    return is_tile_type(map, tile, TILE_RAILWAY) && has_signal_on_trackdir(map, tile, td) &&
+        !is_pbs_signal(get_signal_type(map, tile, trackdir_to_track(td)))
+}
+pub fn has_oneway_signal_blocking_trackdir(map: GameMap, tile: u32, td: u8) -> bool {
+    return is_tile_type(map, tile, TILE_RAILWAY) && has_signal_on_trackdir(map, tile, reverse_trackdir(td)) &&
+        !has_signal_on_trackdir(map, tile, td) && is_oneway_signal(map, tile, trackdir_to_track(td))
 }
 
 /// port of: src/table/signal_data.h::_signal_along_trackdir
@@ -254,6 +295,82 @@ pub fn cycle_signal_side(mut map: GameMap, tile: u32, track: u8) {
 /// port of: src/track_func.h::DiagDirToDiagTrack
 pub fn diag_dir_to_diag_track(dir: u8) -> u8 { return dir & 1u8 }
 
+/// port of: src/table/track_data.h::_dir_to_diag_trackdir
+pub fn diag_dir_to_diag_trackdir(dir: u8) -> u8 {
+    if dir == 0u8 { return TRACKDIR_X_NE }
+    if dir == 1u8 { return TRACKDIR_Y_SE }
+    if dir == 2u8 { return TRACKDIR_X_SW }
+    return TRACKDIR_Y_NW
+}
+
+/// port of: src/table/track_data.h::_track_direction_to_trackdir
+pub fn track_direction_to_trackdir(track: u8, dir: u8) -> u8 {
+    let table: Vec<Vec<u8>> = [
+        [255u8, 0u8, 255u8, 255u8, 255u8, 8u8, 255u8, 255u8].to_vec(),
+        [255u8, 255u8, 255u8, 1u8, 255u8, 255u8, 255u8, 9u8].to_vec(),
+        [255u8, 255u8, 2u8, 255u8, 255u8, 255u8, 10u8, 255u8].to_vec(),
+        [255u8, 255u8, 3u8, 255u8, 255u8, 255u8, 11u8, 255u8].to_vec(),
+        [12u8, 255u8, 255u8, 255u8, 4u8, 255u8, 255u8, 255u8].to_vec(),
+        [13u8, 255u8, 255u8, 255u8, 5u8, 255u8, 255u8, 255u8].to_vec(),
+    ]
+    if track.to_u64() >= table.len() || dir >= 8u8 { return TRACKDIR_INVALID }
+    return table[track.to_u64()][dir.to_u64()]
+}
+
+/// port of: src/table/track_data.h::_track_enterdir_to_trackdir
+pub fn track_enter_dir_to_trackdir(track: u8, diagdir: u8) -> u8 {
+    let table: Vec<Vec<u8>> = [
+        [0u8, 255u8, 8u8, 255u8].to_vec(),
+        [255u8, 1u8, 255u8, 9u8].to_vec(),
+        [255u8, 2u8, 10u8, 255u8].to_vec(),
+        [3u8, 255u8, 255u8, 11u8].to_vec(),
+        [12u8, 4u8, 255u8, 255u8].to_vec(),
+        [255u8, 255u8, 5u8, 13u8].to_vec(),
+    ]
+    if track.to_u64() >= table.len() || diagdir >= 4u8 { return TRACKDIR_INVALID }
+    return table[track.to_u64()][diagdir.to_u64()]
+}
+
+/// port of: src/table/track_data.h::_track_crosses_tracks / _track_crosses_trackdirs
+pub fn track_crosses_tracks(track: u8) -> u8 {
+    if track == TRACK_X { return TRACK_BIT_Y }
+    if track == TRACK_Y { return TRACK_BIT_X }
+    if track == TRACK_UPPER || track == TRACK_LOWER { return TRACK_BIT_LEFT | TRACK_BIT_RIGHT }
+    if track == TRACK_LEFT || track == TRACK_RIGHT { return TRACK_BIT_UPPER | TRACK_BIT_LOWER }
+    return 0u8
+}
+pub fn trackdir_crosses_trackdirs(td: u8) -> u16 {
+    let track = trackdir_to_track(td)
+    if track == TRACK_X { return (1u16 << 1u16) | (1u16 << 9u16) }
+    if track == TRACK_Y { return (1u16 << 0u16) | (1u16 << 8u16) }
+    if track == TRACK_UPPER || track == TRACK_LOWER { return (1u16 << 13u16) | (1u16 << 5u16) | (1u16 << 12u16) | (1u16 << 4u16) }
+    if track == TRACK_LEFT || track == TRACK_RIGHT { return (1u16 << 10u16) | (1u16 << 2u16) | (1u16 << 11u16) | (1u16 << 3u16) }
+    return 0u16
+}
+
+/// port of: src/rail.h::Rail90DegTurnDisallowed (base railtype flags + caller default)
+pub fn rail_90_deg_turn_disallowed(rt1: u8, rt2: u8, def: bool) -> bool {
+    let _ = rt1
+    let _ = rt2
+    return def
+}
+
+/// port of: src/rail.h::RailTypeInfo acceleration_type/curve_speed/max_speed subset (base railtypes)
+pub fn rail_type_acceleration_type(rt: u8) -> u8 {
+    if rt == RAILTYPE_MONO { return 1u8 }
+    if rt == RAILTYPE_MAGLEV { return 2u8 }
+    return 0u8
+}
+pub fn rail_type_curve_speed(rt: u8) -> i32 {
+    if rt == RAILTYPE_MONO { return 1i32 }
+    if rt == RAILTYPE_MAGLEV { return 2i32 }
+    return 0i32
+}
+pub fn rail_type_max_speed(rt: u8) -> u16 {
+    let _ = rt
+    return 0u16
+}
+
 /// port of: src/track_func.h::TrackToOppositeTrack
 pub fn track_to_opposite_track(track: u8) -> u8 { return track ^ 1u8 }
 
@@ -273,7 +390,7 @@ pub fn tracks_overlap(bits: u8) -> bool {
     return bits != TRACK_BIT_HORZ && bits != TRACK_BIT_VERT
 }
 
-fn find_first_track(bits: u8) -> u8 {
+pub fn find_first_track(bits: u8) -> u8 {
     let i = 0u8
     while i < TRACK_END {
         if (bits & (1u8 << i)) != 0u8 { return i }
@@ -651,6 +768,25 @@ pub fn get_rail_foundation(slope: u8, bits_in: u8) -> u8 {
     return special_rail_foundation(mut_corner)
 }
 
+/// port of: src/rail_cmd.cpp::GetSlopePixelZ_Rail (plain rail/depot subset)
+pub fn get_slope_pixel_z_rail(st: CommandState, x: i32, y: i32) -> i32 fails { std.Malformed } {
+    let tile = tile_virt_xy(st.map, x, y)
+    if is_tile_type(st.map, tile, TILE_RAILWAY) {
+        if is_plain_rail(st.map, tile) {
+            let sz = get_tile_slope_z(st.map, tile)
+            let tileh = sz.slope
+            let z = sz.z * TILE_HEIGHT
+            if tileh == SLOPE_FLAT { return z }
+            let f = get_rail_foundation(tileh, get_track_bits(st.map, tile))
+            let res = apply_foundation_to_slope_full(f, tileh)?
+            let zz = z + res.0.to_i32() * TILE_HEIGHT
+            return zz + get_partial_pixel_z(x & 0x0F, y & 0x0F, res.1)?
+        }
+        return get_tile_max_z(st.map, tile) * TILE_HEIGHT
+    }
+    fail std.Malformed { at: tile.to_u64() }
+}
+
 /// port of: src/rail_cmd.cpp::CheckRailSlope
 pub fn check_rail_slope(mut st: CommandState, tile: u32, slope: u8, rail_bits: u8, existing: u8) -> CommandCost fails { std.Malformed } {
     if get_flooding_behaviour(st.map, tile) != FLOODING_NONE {
@@ -981,6 +1117,118 @@ pub fn cmd_build_train_depot(
     cost.add_cost(st.price(PRICE_BUILD_DEPOT_TRAIN))
     cost.add_cost(rail_build_cost(st, railtype))
     return cost
+}
+
+/// port of: src/track_type.h::TrackStatus
+@derive(Copy)
+pub struct TrackStatus {
+    trackdirs: u16,
+    signals: u16,
+}
+
+/// port of: src/rail_cmd.cpp::GetTileTrackStatus_Rail (side/signals included)
+pub fn get_tile_track_status_rail(map: GameMap, tile: u32, side: u8) -> TrackStatus {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_ROAD {
+        if !is_level_crossing(map, tile) { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
+        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(get_crossing_rail_track(map, tile))), signals: 0u16 }
+    }
+    if ty == TILE_TUNNELBRIDGE {
+        if get_tunnel_bridge_transport_type(map, tile) != 0u8 { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
+        let dir = get_tunnel_bridge_direction(map, tile)
+        let track = diag_dir_to_diag_track(dir)
+        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(track)), signals: 0u16 }
+    }
+    if ty != TILE_RAILWAY { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
+    let rtt = get_rail_tile_type(map, tile)
+    if rtt == RAILTILE_DEPOT {
+        let dir = get_rail_depot_direction(map, tile)
+        if side != 0xFFu8 && side != dir { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
+        let track = diag_dir_to_diag_track(dir)
+        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(track)), signals: 0u16 }
+    }
+    let bits = get_track_bits(map, tile)
+    if rtt != RAILTILE_SIGNALS {
+        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(bits), signals: 0u16 }
+    }
+    let a = get_present_signals(map, tile)
+    let var_b: u8 = get_signal_states(map, tile) & a
+    let up = TRACK_UPPER
+    let lo = TRACK_LOWER
+    let sup = signal_on_track(up)
+    let slo = signal_on_track(lo)
+    if !is_oneway_signal(map, tile, up) || (a & sup) == 0u8 { var_b = var_b | ((~a) & sup) }
+    if !is_oneway_signal(map, tile, lo) || (a & slo) == 0u8 { var_b = var_b | ((~a) & slo) }
+    let mut_red: u16 = 0u16
+    if (var_b & 0x8u8) == 0u8 { mut_red = mut_red | (1u16 << 12u16) | (1u16 << 0u16) | (1u16 << 1u16) | (1u16 << 2u16) }
+    if (var_b & 0x4u8) == 0u8 { mut_red = mut_red | (1u16 << 4u16) | (1u16 << 8u16) | (1u16 << 9u16) | (1u16 << 10u16) }
+    if (var_b & 0x2u8) == 0u8 { mut_red = mut_red | (1u16 << 13u16) | (1u16 << 3u16) }
+    if (var_b & 0x1u8) == 0u8 { mut_red = mut_red | (1u16 << 5u16) | (1u16 << 11u16) }
+    return TrackStatus { trackdirs: track_bits_to_trackdir_bits(bits), signals: mut_red }
+}
+
+/// port of: src/pbs.cpp::GetReservedTrackbits (rail subset)
+pub fn get_reserved_trackbits(map: GameMap, tile: u32) -> u8 {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_RAILWAY {
+        if is_rail_depot(map, tile) { return get_depot_reservation_track_bits(map, tile) }
+        if is_plain_rail(map, tile) { return get_rail_reservation_track_bits(map, tile) }
+        return 0u8
+    }
+    if ty == TILE_ROAD {
+        if is_level_crossing(map, tile) && has_crossing_reservation(map, tile) {
+            return track_to_trackbit(get_crossing_rail_track(map, tile))
+        }
+    }
+    return 0u8
+}
+
+/// port of: src/pbs.h::HasReservedTracks
+pub fn has_reserved_tracks(map: GameMap, tile: u32, tracks: u8) -> bool {
+    return (get_reserved_trackbits(map, tile) & tracks) != 0u8
+}
+
+/// port of: src/pbs.cpp::TryReserveRailTrack (rail/depot/crossing subset)
+pub fn try_reserve_rail_track(mut map: GameMap, tile: u32, track: u8) -> bool {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_RAILWAY {
+        if is_plain_rail(map, tile) {
+            if !has_track(map, tile, track) { return false }
+            return try_reserve_track(mut map, tile, track)
+        }
+        if is_rail_depot(map, tile) {
+            if !has_depot_reservation(map, tile) {
+                set_depot_reservation(mut map, tile, true)
+                return true
+            }
+        }
+        return false
+    }
+    if ty == TILE_ROAD {
+        if is_level_crossing(map, tile) && !has_crossing_reservation(map, tile) {
+            set_crossing_reservation(mut map, tile, true)
+            return true
+        }
+    }
+    return false
+}
+
+/// port of: src/pbs.cpp::UnreserveRailTrack (rail/depot/crossing subset)
+pub fn unreserve_rail_track(mut map: GameMap, tile: u32, track: u8) {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_RAILWAY {
+        if is_rail_depot(map, tile) {
+            set_depot_reservation(mut map, tile, false)
+            return
+        }
+        if is_plain_rail(map, tile) { unreserve_track(mut map, tile, track) }
+        return
+    }
+    if ty == TILE_ROAD {
+        if is_level_crossing(map, tile) {
+            set_crossing_reservation(mut map, tile, false)
+        }
+    }
 }
 
 /// port of: src/rail_cmd.cpp::GetTileTrackStatus_Rail / Road / TunnelBridge rail trackdir subset

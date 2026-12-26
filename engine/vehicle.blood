@@ -16,7 +16,29 @@ pub const VEHSTATE_HIDDEN: u8 = 1u8 << 0u8
 pub const VEHSTATE_STOPPED: u8 = 1u8 << 1u8
 pub const VEHSTATE_UNCLICKABLE: u8 = 1u8 << 2u8
 pub const VEHSTATE_DEFAULT_PALETTE: u8 = 1u8 << 3u8
+pub const VEHSTATE_TRAIN_SLOWING: u8 = 1u8 << 4u8
 pub const VEHSTATE_CRASHED: u8 = 1u8 << 7u8
+
+/// port of: src/vehicle_type.h::GroundVehicleFlag bits
+pub const GVFLAG_GOING_UP: u16 = 1u16 << 0u16
+pub const GVFLAG_GOING_DOWN: u16 = 1u16 << 1u16
+pub const GVFLAG_SUPPRESS_IMPLICIT_ORDERS: u16 = 1u16 << 2u16
+
+/// port of: src/train.h::TrainForceProceeding
+pub const TFP_NONE: u8 = 0u8
+pub const TFP_STUCK: u8 = 1u8
+pub const TFP_SIGNAL: u8 = 2u8
+
+/// port of: src/order_type.h::OrderType (used movement subset)
+pub const OT_NOTHING: u8 = 0u8
+pub const OT_GOTO_STATION: u8 = 1u8
+pub const OT_GOTO_DEPOT: u8 = 2u8
+pub const OT_LOADING: u8 = 3u8
+pub const OT_LEAVESTATION: u8 = 4u8
+pub const OT_DUMMY: u8 = 5u8
+pub const OT_GOTO_WAYPOINT: u8 = 6u8
+pub const OT_CONDITIONAL: u8 = 7u8
+pub const OT_IMPLICIT: u8 = 8u8
 
 /// port of: src/vehicle_base.h::GroundVehicleSubtypeFlags bits
 pub const GVSF_FRONT: u8 = 1u8 << 0u8
@@ -29,7 +51,22 @@ pub const GVSF_MULTIHEADED: u8 = 1u8 << 5u8
 /// port of: src/base_consist.h::VehicleFlag (EnumBitSet storage bits)
 pub const VEHICLE_FLAG_SERVICE_INTERVAL_CUSTOM: u16 = 1u16 << 8u16
 pub const VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT: u16 = 1u16 << 9u16
+pub const VEHICLE_FLAG_DRIVING_BACKWARDS: u16 = 1u16 << 10u16
 pub const VEHICLE_FLAG_BUILT_AS_PROTOTYPE: u16 = 1u16 << 2u16
+
+/// port of: src/train.h::VehicleRailFlag (EnumBitSet storage bits)
+pub const RAIL_FLAG_REVERSING: u16 = 1u16 << 0u16
+pub const RAIL_FLAG_POWERED_WAGON: u16 = 1u16 << 3u16
+pub const RAIL_FLAG_FLIPPED: u16 = 1u16 << 4u16
+pub const RAIL_FLAG_ALLOWED_ON_NORMAL_RAIL: u16 = 1u16 << 6u16
+pub const RAIL_FLAG_REVERSED: u16 = 1u16 << 7u16
+pub const RAIL_FLAG_STUCK: u16 = 1u16 << 8u16
+pub const RAIL_FLAG_LEAVING_STATION: u16 = 1u16 << 9u16
+
+/// port of: src/tile_cmd.h::VehicleEnterTileState (bit values)
+pub const VETS_ENTERED_STATION: u8 = 1u8 << 0u8
+pub const VETS_ENTERED_WORMHOLE: u8 = 1u8 << 1u8
+pub const VETS_CANNOT_ENTER: u8 = 1u8 << 2u8
 
 /// port of: src/train_cmd.cpp::_vehicle_initial_x_fract / y_fract
 fn vehicle_initial_x_fract(dir: u8) -> i32 {
@@ -62,6 +99,28 @@ pub struct Vehicle {
     engine_type: u16,
     unitnumber: u16,
     cur_speed: u16,
+    subspeed: u8,
+    progress: u8,
+    motion_counter: u32,
+    tick_counter: u8,
+    running_ticks: u8,
+    current_order_time: i32,
+    cargo_age_counter: u16,
+    day_counter: u8,
+    cached_cargo_age_period: u16,
+    breakdown_ctr: u8,
+    breakdown_delay: u8,
+    breakdowns_since_last_service: u8,
+    breakdown_chance: u8,
+    wait_counter: u16,
+    force_proceed: u8,
+    crash_anim_pos: u16,
+    gv_flags: u16,
+    cached_last_speed: u16,
+    cached_max_curve_speed: u16,
+    cached_curve_speed_mod: i16,
+    cached_tilt: bool,
+    current_order_type: u8,
     cargo_type: u8,
     cargo_subtype: u8,
     cargo_cap: u16,
@@ -130,6 +189,28 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         engine_type: 0xFFFFu16,
         unitnumber: 0u16,
         cur_speed: 0u16,
+        subspeed: 0u8,
+        progress: 0u8,
+        motion_counter: 0u32,
+        tick_counter: 0u8,
+        running_ticks: 0u8,
+        current_order_time: 0i32,
+        cargo_age_counter: 1u16,
+        day_counter: 0u8,
+        cached_cargo_age_period: 0u16,
+        breakdown_ctr: 0u8,
+        breakdown_delay: 0u8,
+        breakdowns_since_last_service: 0u8,
+        breakdown_chance: 0u8,
+        wait_counter: 0u16,
+        force_proceed: 0u8,
+        crash_anim_pos: 0u16,
+        gv_flags: 0u16,
+        cached_last_speed: 0u16,
+        cached_max_curve_speed: 0u16,
+        cached_curve_speed_mod: 0i16,
+        cached_tilt: false,
+        current_order_type: 0u8,
         cargo_type: 0u8,
         cargo_subtype: 0u8,
         cargo_cap: 0u16,
@@ -205,6 +286,28 @@ pub fn Vehicle.vtype(v: Vehicle) -> u8 { return v.vtype }
 pub fn Vehicle.tile(v: Vehicle) -> u32 { return v.tile }
 pub fn Vehicle.dest_tile(v: Vehicle) -> u32 { return v.dest_tile }
 pub fn Vehicle.cur_speed(v: Vehicle) -> u16 { return v.cur_speed }
+pub fn Vehicle.subspeed(v: Vehicle) -> u8 { return v.subspeed }
+pub fn Vehicle.progress(v: Vehicle) -> u8 { return v.progress }
+pub fn Vehicle.motion_counter(v: Vehicle) -> u32 { return v.motion_counter }
+pub fn Vehicle.tick_counter(v: Vehicle) -> u8 { return v.tick_counter }
+pub fn Vehicle.running_ticks(v: Vehicle) -> u8 { return v.running_ticks }
+pub fn Vehicle.current_order_time(v: Vehicle) -> i32 { return v.current_order_time }
+pub fn Vehicle.cargo_age_counter(v: Vehicle) -> u16 { return v.cargo_age_counter }
+pub fn Vehicle.cargo_age_period(v: Vehicle) -> u16 { return v.cached_cargo_age_period }
+pub fn Vehicle.day_counter(v: Vehicle) -> u8 { return v.day_counter }
+pub fn Vehicle.breakdown_ctr(v: Vehicle) -> u8 { return v.breakdown_ctr }
+pub fn Vehicle.breakdown_delay(v: Vehicle) -> u8 { return v.breakdown_delay }
+pub fn Vehicle.breakdown_chance(v: Vehicle) -> u8 { return v.breakdown_chance }
+pub fn Vehicle.breakdowns_since_last_service(v: Vehicle) -> u8 { return v.breakdowns_since_last_service }
+pub fn Vehicle.wait_counter(v: Vehicle) -> u16 { return v.wait_counter }
+pub fn Vehicle.force_proceed(v: Vehicle) -> u8 { return v.force_proceed }
+pub fn Vehicle.crash_anim_pos(v: Vehicle) -> u16 { return v.crash_anim_pos }
+pub fn Vehicle.gv_flags(v: Vehicle) -> u16 { return v.gv_flags }
+pub fn Vehicle.last_speed(v: Vehicle) -> u16 { return v.cached_last_speed }
+pub fn Vehicle.max_curve_speed(v: Vehicle) -> u16 { return v.cached_max_curve_speed }
+pub fn Vehicle.curve_speed_mod(v: Vehicle) -> i16 { return v.cached_curve_speed_mod }
+pub fn Vehicle.tilt(v: Vehicle) -> bool { return v.cached_tilt }
+pub fn Vehicle.order_type(v: Vehicle) -> u8 { return v.current_order_type }
 pub fn Vehicle.direction(v: Vehicle) -> u8 { return v.direction }
 pub fn Vehicle.owner(v: Vehicle) -> u8 { return v.owner }
 pub fn Vehicle.cargo_type(v: Vehicle) -> u8 { return v.cargo_type }

@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..d8b2c50
+index 0000000..72901e4
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,674 @@
+@@ -0,0 +1,717 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -611,6 +611,49 @@ index 0000000..d8b2c50
 +		    << " railtypes " << (is_train ? static_cast<unsigned long long>(t->railtypes.base()) : 0ull)
 +		    << " compatible " << (is_train ? static_cast<unsigned long long>(t->compatible_railtypes.base()) : 0ull)
 +		    << " rail_flags " << (is_train ? static_cast<unsigned>(t->flags.base()) : 0u)
++		    << "\n";
++	}
++}
++
++/** Dump detailed train tick/movement state (OTTD-TRAIN-MOTION 1). */
++void DumpTrainMotion(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-TRAIN-MOTION 1\n";
++	uint count = 0;
++	for (const Vehicle *v : Vehicle::Iterate()) {
++		if (v->type == VehicleType::Train) count++;
++	}
++	out << "trains " << count << "\n";
++	for (const Vehicle *v : Vehicle::Iterate()) {
++		if (v->type != VehicleType::Train) continue;
++		const Train *t = static_cast<const Train *>(v);
++		out << "train " << v->index.base()
++		    << " tick_counter " << static_cast<unsigned>(v->tick_counter)
++		    << " running_ticks " << static_cast<unsigned>(v->running_ticks)
++		    << " current_order_time " << v->current_order_time
++		    << " subspeed " << static_cast<unsigned>(v->subspeed)
++		    << " progress " << static_cast<unsigned>(v->progress)
++		    << " acceleration " << static_cast<unsigned>(v->acceleration)
++		    << " motion_counter " << v->motion_counter
++		    << " wait_counter " << t->wait_counter
++		    << " force_proceed " << static_cast<unsigned>(t->force_proceed)
++		    << " crash_anim_pos " << t->crash_anim_pos
++		    << " flags " << static_cast<unsigned>(t->flags.base())
++		    << " cargo_age_counter " << v->cargo_age_counter
++		    << " cargo_age_period " << v->vcache.cached_cargo_age_period
++		    << " day_counter " << static_cast<unsigned>(v->day_counter)
++		    << " breakdown_ctr " << static_cast<unsigned>(v->breakdown_ctr)
++		    << " breakdown_delay " << static_cast<unsigned>(v->breakdown_delay)
++		    << " breakdown_chance " << static_cast<unsigned>(v->breakdown_chance)
++		    << " breakdowns " << static_cast<unsigned>(v->breakdowns_since_last_service)
++		    << " gv_flags " << static_cast<unsigned>(t->gv_flags.base())
++		    << " last_speed " << t->gcache.last_speed
++		    << " max_curve_speed " << t->tcache.cached_max_curve_speed
++		    << " curve_speed_mod " << t->tcache.cached_curve_speed_mod
++		    << " tilt " << (t->tcache.cached_tilt ? 1u : 0u)
++		    << " order_type " << static_cast<unsigned>(v->current_order.GetType())
 +		    << "\n";
 +	}
 +}
@@ -1584,10 +1627,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..44b8920
+index 0000000..492d576
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,703 @@
+@@ -0,0 +1,712 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1642,7 +1685,8 @@ index 0000000..44b8920
 +extern void OracleRunIndustryDaily();
 +extern void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density);
 +extern void GenerateIndustries();
-+namespace Oracle { void DumpVehicleCache(const std::string &path); }
++namespace Oracle { void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
++extern void CallVehicleTicks();
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
@@ -2238,10 +2282,18 @@ index 0000000..44b8920
 +			if (tok.size() > 1) Oracle::DumpMapChecksum(tok[1]);
 +		} else if (op == "dump-command-state") {
 +			if (tok.size() > 1) Oracle::DumpCommandState(tok[1]);
++		} else if (op == "vehicle-ticks") {
++			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			for (int i = 0; i < n; i++) {
++				TimerGameTick::counter++;
++				CallVehicleTicks();
++			}
 +		} else if (op == "dump-vehicle-detail") {
 +			if (tok.size() > 1) Oracle::DumpVehicleDetail(tok[1]);
 +		} else if (op == "dump-vehicle-cache") {
 +			if (tok.size() > 1) Oracle::DumpVehicleCache(tok[1]);
++		} else if (op == "dump-train-motion") {
++			if (tok.size() > 1) Oracle::DumpTrainMotion(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
 +		} else if (op == "dump-town-state") {
