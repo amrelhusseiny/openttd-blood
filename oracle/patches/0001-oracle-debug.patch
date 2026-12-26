@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..5695e5c
+index 0000000..d8b2c50
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,639 @@
+@@ -0,0 +1,674 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -580,6 +580,41 @@ index 0000000..5695e5c
 +	}
 +}
 +
++/** Dump detailed train cache state (OTTD-VEHICLE-CACHE 1). */
++void DumpVehicleCache(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-VEHICLE-CACHE 1\n";
++	uint count = 0;
++	for (const Vehicle *v : Vehicle::Iterate()) { (void)v; count++; }
++	out << "vehicles " << count << "\n";
++	for (const Vehicle *v : Vehicle::Iterate()) {
++		bool is_train = v->type == VehicleType::Train;
++		const Train *t = is_train ? static_cast<const Train *>(v) : nullptr;
++		out << "cache " << v->index.base()
++		    << " type " << static_cast<unsigned>(v->type)
++		    << " power " << (is_train ? t->gcache.cached_power : 0u)
++		    << " max_te " << (is_train ? t->gcache.cached_max_te : 0u)
++		    << " weight " << (is_train ? t->gcache.cached_weight : 0u)
++		    << " axle " << (is_train ? static_cast<unsigned>(t->gcache.cached_axle_resistance) : 0u)
++		    << " slope " << (is_train ? t->gcache.cached_slope_resistance : 0u)
++		    << " air_drag " << (is_train ? t->gcache.cached_air_drag : 0u)
++		    << " total_length " << (is_train ? t->gcache.cached_total_length : 0u)
++		    << " veh_length " << (is_train ? static_cast<unsigned>(t->gcache.cached_veh_length) : 0u)
++		    << " max_speed " << v->vcache.cached_max_speed
++		    << " max_track_speed " << (is_train ? t->gcache.cached_max_track_speed : 0u)
++		    << " acceleration " << static_cast<unsigned>(v->acceleration)
++		    << " first_engine " << (is_train ? t->gcache.first_engine.base() : 0xFFFFu)
++		    << " cargo_cap " << v->cargo_cap
++		    << " refit_cap " << v->refit_cap
++		    << " railtypes " << (is_train ? static_cast<unsigned long long>(t->railtypes.base()) : 0ull)
++		    << " compatible " << (is_train ? static_cast<unsigned long long>(t->compatible_railtypes.base()) : 0ull)
++		    << " rail_flags " << (is_train ? static_cast<unsigned>(t->flags.base()) : 0u)
++		    << "\n";
++	}
++}
++
 +void DumpCommandState(const std::string &path)
 +{
 +	std::ofstream out(path, std::ios::binary | std::ios::trunc);
@@ -842,10 +877,10 @@ index 0000000..5695e5c
 +} // namespace Oracle
 diff --git a/src/oracle.h b/src/oracle.h
 new file mode 100644
-index 0000000..0d98fb5
+index 0000000..b9fd4ce
 --- /dev/null
 +++ b/src/oracle.h
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,80 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -890,6 +925,7 @@ index 0000000..0d98fb5
 +
 +/** Dump detailed vehicle scalar/chain state (OTTD-VEHICLES 1). */
 +void DumpVehicleDetail(const std::string &path);
++
 +
 +/** Dump construction settings used by terrain commands (OTTD-C4SETTINGS 1). */
 +void DumpC4Settings(const std::string &path);
@@ -1548,10 +1584,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..4c04722
+index 0000000..44b8920
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,700 @@
+@@ -0,0 +1,703 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1606,6 +1642,7 @@ index 0000000..4c04722
 +extern void OracleRunIndustryDaily();
 +extern void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density);
 +extern void GenerateIndustries();
++namespace Oracle { void DumpVehicleCache(const std::string &path); }
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
@@ -2203,6 +2240,8 @@ index 0000000..4c04722
 +			if (tok.size() > 1) Oracle::DumpCommandState(tok[1]);
 +		} else if (op == "dump-vehicle-detail") {
 +			if (tok.size() > 1) Oracle::DumpVehicleDetail(tok[1]);
++		} else if (op == "dump-vehicle-cache") {
++			if (tok.size() > 1) Oracle::DumpVehicleCache(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
 +		} else if (op == "dump-town-state") {

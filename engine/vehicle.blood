@@ -95,8 +95,16 @@ pub struct Vehicle {
     last: u32,
     gcache_first_engine: u16,
     cached_total_length: u16,
+    cached_veh_length: u8,
     cached_power: u32,
     cached_max_speed: u16,
+    cached_weight: u32,
+    cached_slope_resistance: u32,
+    cached_max_te: u32,
+    cached_axle_resistance: u16,
+    cached_air_drag: u32,
+    cached_max_track_speed: u16,
+    acceleration: u8,
     sprite_query: bool,
 }
 
@@ -155,8 +163,16 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         last: index,
         gcache_first_engine: 0xFFFFu16,
         cached_total_length: 0u16,
+        cached_veh_length: 0u8,
         cached_power: 0u32,
         cached_max_speed: 0u16,
+        cached_weight: 0u32,
+        cached_slope_resistance: 0u32,
+        cached_max_te: 0u32,
+        cached_axle_resistance: 0u16,
+        cached_air_drag: 0u32,
+        cached_max_track_speed: 0u16,
+        acceleration: 0u8,
         sprite_query: false,
     }
 }
@@ -231,6 +247,15 @@ pub fn Vehicle.cached_total_length(v: Vehicle) -> u16 { return v.cached_total_le
 pub fn Vehicle.cached_power(v: Vehicle) -> u32 { return v.cached_power }
 pub fn Vehicle.cached_max_speed(v: Vehicle) -> u16 { return v.cached_max_speed }
 pub fn Vehicle.gcache_first_engine(v: Vehicle) -> u16 { return v.gcache_first_engine }
+pub fn Vehicle.cached_veh_length(v: Vehicle) -> u8 { return v.cached_veh_length }
+pub fn Vehicle.cached_weight(v: Vehicle) -> u32 { return v.cached_weight }
+pub fn Vehicle.cached_slope_resistance(v: Vehicle) -> u32 { return v.cached_slope_resistance }
+pub fn Vehicle.cached_max_te(v: Vehicle) -> u32 { return v.cached_max_te }
+pub fn Vehicle.cached_axle_resistance(v: Vehicle) -> u16 { return v.cached_axle_resistance }
+pub fn Vehicle.cached_air_drag(v: Vehicle) -> u32 { return v.cached_air_drag }
+pub fn Vehicle.cached_max_track_speed(v: Vehicle) -> u16 { return v.cached_max_track_speed }
+pub fn Vehicle.acceleration(v: Vehicle) -> u8 { return v.acceleration }
+pub fn Vehicle.compatible_railtypes(v: Vehicle) -> u64 { return v.compatible_railtypes }
 
 /// port of: src/core/pool_type.hpp::Pool::CanAllocate (VehiclePool subset)
 pub fn vehicle_can_allocate(st: CommandState, n: u64) -> bool {

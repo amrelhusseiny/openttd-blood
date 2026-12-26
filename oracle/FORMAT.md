@@ -38,6 +38,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |
 | `dump-command-state PATH` | Write an `OTTD-CMDSTATE 1` command/company/pause snapshot (below). |
 | `dump-vehicle-detail PATH` | Write an `OTTD-VEHICLES 1` snapshot with detailed vehicle scalar fields and chain links (below). |
+| `dump-vehicle-cache PATH` | Write an `OTTD-VEHICLE-CACHE 1` snapshot of train consist caches (below). |
 | `tile-loop TILE` | Run the ported tile-loop proc for tile index `TILE` on the current map and game tick (used for C4 clear/tree/water loop goldens). |
 | `tree-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Trees()` `N` times (used for C4 periodic tree-spread goldens). |
 | `town-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Town()` `N` times (used for the C5 town tick golden). |
@@ -110,6 +111,24 @@ vehicle <id> type <VehicleType> subtype <uint8> tile <TileIndex> dest <TileIndex
 
 Null pointers are printed as `4294967295`. For non-train vehicles `rail_flags`
 and `railtypes` are `0` and `track` is `255`.
+
+## OTTD-VEHICLE-CACHE 1 (text)
+
+Deterministic train cache snapshot produced by `dump-vehicle-cache PATH`:
+
+```
+OTTD-VEHICLE-CACHE 1
+vehicles <count>
+cache <id> type <VehicleType> power <uint32> max_te <uint32> weight <uint32>
+    axle <uint32> slope <uint32> air_drag <uint32> total_length <uint16>
+    veh_length <uint8> max_speed <uint16> max_track_speed <uint16>
+    acceleration <uint8> first_engine <EngineID> cargo_cap <uint16>
+    refit_cap <uint16> railtypes <uint64> compatible <uint64>
+    rail_flags <uint16>
+```
+
+For non-train vehicles the train-only cache fields are emitted as `0`
+(`first_engine` as `65535`).
 
 ## OTTD-STATE 1 (text)
 

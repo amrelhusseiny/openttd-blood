@@ -283,6 +283,66 @@ priv fn compare_vehicle_detail(st: engine.CommandState, path: str, tag: str) -> 
     return true
 }
 
+priv fn compare_vehicle_cache(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let lines = text.lines()
+    let want_count = 0u64
+    let want_lines: Vec<str> = []
+    let i = 0u64
+    while i < lines.len() {
+        let line = lines[i].clone()
+        if line.starts_with("vehicles ") {
+            let p = line.split(" ")
+            if p.len() >= 2u64 { want_count = parse_u64_or0(p[1]) }
+        } else if line.starts_with("cache ") {
+            want_lines.push(line)
+        }
+        i += 1u64
+    }
+    let got_count = st.vehicle_active_count()
+    if got_count != want_count {
+        std.sys.Stdio.write_out("${tag} FAIL vehicle cache count ${got_count} != ${want_count}\n") catch { _ => () }
+        return false
+    }
+    let got_lines: Vec<str> = []
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active {
+            let is_train = v.vtype() == engine.VEHICLE_TYPE_TRAIN
+            let power = if is_train { v.cached_power() } else { 0u32 }
+            let max_te = if is_train { v.cached_max_te() } else { 0u32 }
+            let weight = if is_train { v.cached_weight() } else { 0u32 }
+            let axle = if is_train { v.cached_axle_resistance().to_u32() } else { 0u32 }
+            let slope = if is_train { v.cached_slope_resistance() } else { 0u32 }
+            let air_drag = if is_train { v.cached_air_drag() } else { 0u32 }
+            let total_length = if is_train { v.cached_total_length().to_u64() } else { 0u64 }
+            let veh_length = if is_train { v.cached_veh_length().to_u64() } else { 0u64 }
+            let max_track_speed = if is_train { v.cached_max_track_speed().to_u64() } else { 0u64 }
+            let first_engine = if is_train { v.gcache_first_engine().to_u64() } else { 65535u64 }
+            let railtypes = if is_train { v.railtypes() } else { 0u64 }
+            let compatible = if is_train { v.compatible_railtypes() } else { 0u64 }
+            let rail_flags = if is_train { v.rail_flags().to_u64() } else { 0u64 }
+            let line = "cache ${v.index()} type ${v.vtype().to_u64()} power ${power} max_te ${max_te} weight ${weight} axle ${axle} slope ${slope} air_drag ${air_drag} total_length ${total_length} veh_length ${veh_length} max_speed ${v.cached_max_speed().to_u64()} max_track_speed ${max_track_speed} acceleration ${v.acceleration().to_u64()} first_engine ${first_engine} cargo_cap ${v.cargo_cap().to_u64()} refit_cap ${v.refit_cap().to_u64()} railtypes ${railtypes} compatible ${compatible} rail_flags ${rail_flags}"
+            got_lines.push(line)
+        }
+        vi += 1u64
+    }
+    if got_lines.len() != want_lines.len() {
+        std.sys.Stdio.write_out("${tag} FAIL vehicle cache line count ${got_lines.len()} != ${want_lines.len()}\n") catch { _ => () }
+        return false
+    }
+    let ci = 0u64
+    while ci < got_lines.len() {
+        if got_lines[ci] != want_lines[ci] {
+            std.sys.Stdio.write_out("${tag} FAIL vehicle cache ${ci}\n  got  ${got_lines[ci]}\n  want ${want_lines[ci]}\n") catch { _ => () }
+            return false
+        }
+        ci += 1u64
+    }
+    return true
+}
+
 priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
     let tiles: Vec<engine.Tile> = []
     let i = 0u64
@@ -345,6 +405,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     }
     if prefix == "c7_wagon_consist" || prefix == "c7_consist_sell" || prefix == "c7_reverse" || prefix == "c7_move" || prefix == "c7_refit" || prefix == "c7_start_stop" || prefix == "c7_service" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_before.vehicles", "${tag} before") { return false }
+    }
+    if prefix == "c7_cache" {
+        if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_before.cache", "${tag} before") { return false }
     }
 
     let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
@@ -594,6 +657,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_wagon_consist" || prefix == "c7_consist_sell" || prefix == "c7_reverse" || prefix == "c7_move" || prefix == "c7_refit" || prefix == "c7_start_stop" || prefix == "c7_service" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_after.vehicles", "${tag} after") { return false }
     }
+    if prefix == "c7_cache" {
+        if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_after.cache", "${tag} after") { return false }
+    }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
     return true
 }
@@ -620,5 +686,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_refit", "C7 REFIT", 12u64) { return 1u8 }
     if !verify_case(root, "c7_start_stop", "C7 START STOP", 12u64) { return 1u8 }
     if !verify_case(root, "c7_service", "C7 SERVICE", 14u64) { return 1u8 }
+    if !verify_case(root, "c7_cache", "C7 CACHE", 7u64) { return 1u8 }
     return 0u8
 }

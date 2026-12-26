@@ -52,30 +52,278 @@ fn train_get_powered_part_power(st: CommandState, v: Vehicle) -> u32 {
     return e.pow_wag_power.to_u32()
 }
 
-/// port of: src/ground_vehicle.cpp::GroundVehicle::PowerChanged (cached_power subset)
-fn train_update_power_cache(mut st: CommandState, head_id: u32) {
-    if head_id == INVALID_VEHICLE_ID || head_id.to_u64() >= st.vehicles.len() { return }
-    let head = st.vehicles[head_id.to_u64()]
-    if !head.active || head.vtype != VEHICLE_TYPE_TRAIN { return }
-    let total_power = 0u32
-    let cur = head_id
-    let guard = 0u64
-    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
-        let v = st.vehicles[cur.to_u64()]
-        total_power = total_power + train_get_power(st, v) + train_get_powered_part_power(st, v)
-        cur = v.next
-        guard += 1u64
-    }
-    if st.vehicles[head_id.to_u64()].cached_power != total_power {
-        if total_power == 0u32 {
-            let mut_h = st.vehicles[head_id.to_u64()]
-            mut_h.vehstatus = mut_h.vehstatus | VEHSTATE_STOPPED
-            st.vehicles[head_id.to_u64()] = mut_h
+/// port of: src/cargotype.cpp::CargoSpec::WeightOfNUnitsInTrain / WeightOfNUnits
+fn cargo_spec_index(st: CommandState, cargo: u8) -> Option<u64> {
+    let row_idx = st.terrain.landscape.to_u64()
+    if row_idx >= st.cargoes.climate_rows.len() { return .None }
+    let row = st.cargoes.climate_rows[row_idx]
+    if cargo.to_u64() >= row.len() { return .None }
+    let ci = cargo.to_u64()
+    if row[ci].is_label {
+        let label = row[ci].label.clone()
+        let i = 0u64
+        while i < st.cargoes.specs.len() {
+            if st.cargoes.specs[i].label == label { return .Some(i) }
+            i += 1u64
         }
-        let mut_h2 = st.vehicles[head_id.to_u64()]
-        mut_h2.cached_power = total_power
-        st.vehicles[head_id.to_u64()] = mut_h2
+        return .None
     }
+    let number = row[ci].number
+    if number >= 0i64 && number.to_u64() < st.cargoes.specs.len() {
+        return .Some(number.to_u64())
+    }
+    return .None
+}
+
+fn cargo_spec_multiplier(st: CommandState, cargo: u8) -> u32 fails { std.Malformed } {
+    let idx = if cargo_spec_index(st, cargo) is .Some(x) { x } else { fail std.Malformed { at: cargo.to_u64() } }
+    return st.cargoes.specs[idx].multiplier.to_u32()
+}
+
+/// port of: src/engine.cpp::Engine::DetermineCapacity (base train subset)
+fn engine_determine_capacity(st: CommandState, eid: u16, vopt: Option<Vehicle>) -> u32 fails { std.Malformed } {
+    if eid >= st.engines.len().to_u16() { fail std.Malformed { at: eid.to_u64() } }
+    let e = st.engines[eid.to_u64()]
+    if !engine_can_carry_cargo(st, eid) { return 0u32 }
+    let new_multipliers = (e.misc_flags & (1u8 << 5u8)) != 0u8
+    let default_cargo = e.cargo_type
+    let cargo_type = if vopt is .Some(v) { v.cargo_type } else { default_cargo }
+    let capacity = e.capacity.to_u32()
+    if new_multipliers || (e.vtype != VEHICLE_TYPE_SHIP && default_cargo != cargo_type) {
+        let default_multiplier = if new_multipliers { 0x100u32 } else { cargo_spec_multiplier(st, default_cargo)? }
+        let cargo_multiplier = cargo_spec_multiplier(st, cargo_type)?
+        let scaled = capacity * cargo_multiplier
+        return (scaled + default_multiplier / 2u32) / default_multiplier
+    }
+    return capacity
+}
+
+/// port of: src/train.h::Train::GetWeight (base subset)
+fn train_get_weight(st: CommandState, v: Vehicle) -> u32 fails { std.Malformed } {
+    if v.cargo_type == INVALID_CARGO_TYPE { fail std.Malformed { at: v.index.to_u64() } }
+    let idx = if cargo_spec_index(st, v.cargo_type) is .Some(x) { x } else { fail std.Malformed { at: v.index.to_u64() } }
+    let spec = st.cargoes.specs[idx]
+    let n = v.cargo_count.to_u64()
+    // freight_trains default is 1; base cargo spec weight is in 1/16 units.
+    let weight_cargo = n * spec.weight.to_u64() / 16u64
+    let weight = weight_cargo
+    if (v.subtype & GVSF_ARTICULATED_PART) == 0u8 && v.engine_type < st.engines.len().to_u16() {
+        weight += st.engines[v.engine_type.to_u64()].weight.to_u64()
+    }
+    if (v.rail_flags & (1u16 << 3u16)) != 0u16 && v.gcache_first_engine < st.engines.len().to_u16() {
+        weight += st.engines[v.gcache_first_engine.to_u64()].pow_wag_weight.to_u64()
+    }
+    return (weight & 0xFFFFu64).to_u32()
+}
+
+/// port of: src/rail.h::GetAllPoweredRailTypes (base railtypes)
+fn get_all_powered_rail_types(railtypes: u64) -> u64 {
+    let out = 0u64
+    if (railtypes & 0x01u64) != 0u64 { out = out | 0x03u64 }
+    if (railtypes & 0x02u64) != 0u64 { out = out | 0x02u64 }
+    if (railtypes & 0x04u64) != 0u64 { out = out | 0x04u64 }
+    if (railtypes & 0x08u64) != 0u64 { out = out | 0x08u64 }
+    return out
+}
+
+fn train_get_tractive_effort(st: CommandState, v: Vehicle) -> u32 {
+    if v.engine_type >= st.engines.len().to_u16() { return 0u32 }
+    return st.engines[v.engine_type.to_u64()].tractive_effort.to_u32()
+}
+
+fn train_get_air_drag(st: CommandState, v: Vehicle) -> u8 {
+    if v.engine_type >= st.engines.len().to_u16() { return 0u8 }
+    return st.engines[v.engine_type.to_u64()].air_drag
+}
+
+/// port of: src/train_cmd.cpp::Train::UpdateAcceleration
+fn train_update_acceleration(mut st: CommandState, head_id: u32) {
+    if head_id == INVALID_VEHICLE_ID || head_id.to_u64() >= st.vehicles.len() { return }
+    let h = st.vehicles[head_id.to_u64()]
+    if !h.active || h.vtype != VEHICLE_TYPE_TRAIN { return }
+    let weight = if h.cached_weight == 0u32 { 1u32 } else { h.cached_weight }
+    let raw_acc = (h.cached_power / weight) * 4u32
+    let acc = if raw_acc < 1u32 { 1u32 } else if raw_acc > 255u32 { 255u32 } else { raw_acc }
+    let mut_h = st.vehicles[head_id.to_u64()]
+    mut_h.acceleration = acc.to_u8()
+    st.vehicles[head_id.to_u64()] = mut_h
+}
+
+/// port of: src/train_cmd.cpp::Train::MarkDirty (cache/acceleration subset)
+fn train_mark_dirty(mut st: CommandState, head_id: u32) fails { std.Malformed } {
+    train_consist_changed(mut st, head_id, false, false)?
+    train_update_acceleration(mut st, head_id)
+}
+
+/// port of: src/train_cmd.cpp::Train::ConsistChanged (base non-GRF subset)
+fn train_consist_changed(
+    mut st: CommandState, head_id: u32, allow_capacity: bool, allow_length: bool,
+) fails { std.Malformed } {
+    if head_id == INVALID_VEHICLE_ID || head_id.to_u64() >= st.vehicles.len() { return }
+    let head0 = st.vehicles[head_id.to_u64()]
+    if !head0.active || head0.vtype != VEHICLE_TYPE_TRAIN { return }
+    let is_front = (head0.subtype & GVSF_FRONT) != 0u8
+    let is_free_wagon = (head0.subtype & GVSF_FREE_WAGON) != 0u8
+    if !is_front && !is_free_wagon { fail std.Malformed { at: head_id.to_u64() } }
+    if head0.engine_type >= st.engines.len().to_u16() { fail std.Malformed { at: head_id.to_u64() } }
+    let mut_first_engine: u16 = if is_front { head0.engine_type } else { 0xFFFFu16 }
+    let mut_head = st.vehicles[head_id.to_u64()]
+    mut_head.cached_total_length = 0u16
+    mut_head.compatible_railtypes = 0u64
+    st.vehicles[head_id.to_u64()] = mut_head
+
+    // Pass 1: first_engine, railtypes.
+    let cur1 = head_id
+    let guard1 = 0u64
+    while cur1 != INVALID_VEHICLE_ID && guard1 < 100000u64 {
+        let u = st.vehicles[cur1.to_u64()]
+        if u.engine_type >= st.engines.len().to_u16() { fail std.Malformed { at: cur1.to_u64() } }
+        let e_u = st.engines[u.engine_type.to_u64()]
+        let mut_u = u
+        mut_u.gcache_first_engine = if cur1 == head_id { 0xFFFFu16 } else { mut_first_engine }
+        mut_u.railtypes = e_u.railtypes
+        if (u.subtype & GVSF_ENGINE) != 0u8 { mut_first_engine = u.engine_type }
+        let next_id = u.next
+        st.vehicles[cur1.to_u64()] = mut_u
+        cur1 = next_id
+        guard1 += 1u64
+    }
+
+    // Pass 2: capacities, lengths, speed/compatible railtypes.
+    let max_speed = 0xFFFFu16
+    let total_length = 0u16
+    let compatible = 0u64
+    let cur2 = head_id
+    let guard2 = 0u64
+    while cur2 != INVALID_VEHICLE_ID && guard2 < 100000u64 {
+        let u = st.vehicles[cur2.to_u64()]
+        let e_u = st.engines[u.engine_type.to_u64()]
+        let mut_u = u
+        // PoweredWagon is cleared for base content (no wagon override callbacks).
+        mut_u.rail_flags = mut_u.rail_flags & (~(1u16 << 3u16))
+        if (u.subtype & GVSF_ARTICULATED_PART) == 0u8 {
+            if e_u.power > 0u16 {
+                compatible = compatible | get_all_powered_rail_types(mut_u.railtypes)
+            }
+            if (mut_u.rail_flags & (1u16 << 6u16)) != 0u16 { // AllowedOnNormalRail
+                mut_u.railtypes = mut_u.railtypes | 0x01u64
+                compatible = compatible | 0x01u64
+            }
+            // wagon_speed_limits default true; UsesWagonOverride is false without NewGRF.
+            let spd = e_u.max_speed
+            if spd != 0u16 && spd < max_speed { max_speed = spd }
+        }
+        let new_cap = engine_determine_capacity(st, u.engine_type, .Some(u))?.to_u16()
+        if allow_capacity {
+            if mut_u.cargo_count > new_cap.to_u32() { mut_u.cargo_count = new_cap.to_u32() }
+            let refit_cap = if new_cap < mut_u.refit_cap { new_cap } else { mut_u.refit_cap }
+            mut_u.refit_cap = refit_cap
+            mut_u.cargo_cap = new_cap
+        }
+        if (e_u.callback_mask & (1u16 << 1u16)) != 0u16 { // Length callback
+            fail std.Malformed { at: cur2.to_u64() }
+        }
+        let shorten = e_u.shorten_factor.to_i32()
+        let clamped = if shorten < 0i32 { 0i32 } else if shorten > 7i32 { 7i32 } else { shorten }
+        let veh_len = (8i32 - clamped).to_u16()
+        if allow_length {
+            mut_u.cached_veh_length = veh_len.to_u8()
+        } else if veh_len != mut_u.cached_veh_length.to_u16() {
+            fail std.Malformed { at: cur2.to_u64() }
+        }
+        let next_id = u.next
+        st.vehicles[cur2.to_u64()] = mut_u
+        cur2 = next_id
+        guard2 += 1u64
+    }
+    // Head caches: max speed/total length/compatible railtypes.
+    let mut_head2 = st.vehicles[head_id.to_u64()]
+    mut_head2.cached_max_speed = max_speed
+    mut_head2.cached_total_length = total_length
+    mut_head2.compatible_railtypes = compatible
+    st.vehicles[head_id.to_u64()] = mut_head2
+    // Sum accumulated total length from chain after lengths were cached.
+    let total_len = 0u16
+    let cur_len = head_id
+    let guard_len = 0u64
+    while cur_len != INVALID_VEHICLE_ID && guard_len < 100000u64 {
+        let u = st.vehicles[cur_len.to_u64()]
+        total_len = total_len + u.cached_veh_length.to_u16()
+        cur_len = u.next
+        guard_len += 1u64
+    }
+    let mut_head_len = st.vehicles[head_id.to_u64()]
+    mut_head_len.cached_total_length = total_len
+    st.vehicles[head_id.to_u64()] = mut_head_len
+
+    // CargoChanged: weight, axle resistance, per-part slope resistance.
+    let weight_total = 0u32
+    let cur_w = head_id
+    let guard_w = 0u64
+    while cur_w != INVALID_VEHICLE_ID && guard_w < 100000u64 {
+        let u = st.vehicles[cur_w.to_u64()]
+        let current_weight = train_get_weight(st, u)?
+        weight_total = weight_total + current_weight
+        let mut_u = u
+        mut_u.cached_slope_resistance = current_weight * 3u32 * 100u32
+        let next_id = u.next
+        st.vehicles[cur_w.to_u64()] = mut_u
+        cur_w = next_id
+        guard_w += 1u64
+    }
+    let mut_head3 = st.vehicles[head_id.to_u64()]
+    mut_head3.cached_weight = if weight_total < 1u32 { 1u32 } else { weight_total }
+    mut_head3.cached_axle_resistance = ((weight_total * 10u32) & 0xFFFFu32).to_u16()
+    st.vehicles[head_id.to_u64()] = mut_head3
+
+    // PowerChanged (including max_te/air_drag/max_track_speed).
+    let total_power = 0u32
+    let max_te_raw = 0u32
+    let number_of_parts = 0u32
+    let cur_p = head_id
+    let guard_p = 0u64
+    while cur_p != INVALID_VEHICLE_ID && guard_p < 100000u64 {
+        let u = st.vehicles[cur_p.to_u64()]
+        let current_power = train_get_power(st, u) + train_get_powered_part_power(st, u)
+        total_power = total_power + current_power
+        if current_power > 0u32 {
+            let w = train_get_weight(st, u)?
+            max_te_raw = max_te_raw + w * train_get_tractive_effort(st, u)
+        }
+        number_of_parts = number_of_parts + 1u32
+        // Base railtype max_speed table entries are all 0, so no track-speed cap applies.
+        cur_p = u.next
+        guard_p += 1u64
+    }
+    let max_te = (max_te_raw * 9800u32) / 256u32
+    let mut_head4 = st.vehicles[head_id.to_u64()]
+    let air_drag_value = train_get_air_drag(st, mut_head4)
+    let air_drag: u32 = if air_drag_value == 0u8 {
+        let max_spd = mut_head4.cached_max_speed
+        if max_spd <= 10u16 { 192u32 } else {
+            let q = 2048u32 / max_spd.to_u32()
+            if q < 1u32 { 1u32 } else { q }
+        }
+    } else if air_drag_value == 1u8 { 0u32 } else { air_drag_value.to_u32() }
+    let cached_air_drag = air_drag + (3u32 * air_drag * number_of_parts) / 20u32
+    if mut_head4.cached_power != total_power || mut_head4.cached_max_te != max_te {
+        if total_power == 0u32 {
+            mut_head4.vehstatus = mut_head4.vehstatus | VEHSTATE_STOPPED
+        }
+        mut_head4.cached_power = total_power
+        mut_head4.cached_max_te = max_te
+    }
+    mut_head4.cached_air_drag = cached_air_drag
+    mut_head4.cached_max_track_speed = mut_head4.cached_max_speed
+    st.vehicles[head_id.to_u64()] = mut_head4
+    if is_front {
+        train_update_acceleration(mut st, head_id)
+    }
+}
+
+/// Backwards-compatible cache update entry point for construction paths.
+fn train_update_caches(mut st: CommandState, head_id: u32) fails { std.Malformed } {
+    train_consist_changed(mut st, head_id, true, true)?
 }
 
 /// port of: src/train_cmd.cpp::CmdBuildRailWagon (single free wagon base engine subset)
@@ -119,7 +367,7 @@ fn cmd_build_rail_wagon(
         mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
         mut_v.group_id = 0xFFFEu16
         st.vehicles[new_id.to_u64()] = mut_v
-        train_update_power_cache(mut st, new_id)
+        train_consist_changed(mut st, new_id, true, true)?
 
         // Try to connect the new wagon to an existing free chain of the same engine type.
         let free_list = get_free_wagons_in_depot(st, tile)
@@ -213,7 +461,7 @@ fn cmd_build_rail_vehicle(
         // Base engines have no CBID_VEHICLE_BUILD_PROBABILITY, so Flipped stays clear.
         // UpdatePosition tile hash and full ConsistChanged/UpdateTrainGroupID remain gaps.
         st.vehicles[new_id.to_u64()] = mut_v
-        train_update_power_cache(mut st, new_id)
+        train_consist_changed(mut st, new_id, true, true)?
     }
     return (CommandCost.new(), vid)
 }
@@ -259,6 +507,9 @@ pub fn cmd_refit_vehicle(
         if ce.refit_mask != 0u64 { fail std.Malformed { at: cur.to_u64() } }
         cur = cv.next
         guard += 1u64
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        train_consist_changed(mut st, front.index, true, true)?
     }
     return CommandCost.expense_cost(EXPENSES_TRAIN_RUN, 0i64)
 }
@@ -532,9 +783,9 @@ fn normalise_train_subtypes(mut st: CommandState, chain_id: u32) {
 }
 
 /// port of: src/train_cmd.cpp::NormaliseTrainHead (base unit assignment subset)
-fn normalise_train_head(mut st: CommandState, head_id: u32) {
+fn normalise_train_head(mut st: CommandState, head_id: u32) fails { std.Malformed } {
     if head_id == INVALID_VEHICLE_ID { return }
-    train_update_power_cache(mut st, head_id)
+    train_consist_changed(mut st, head_id, true, true)?
     let head = st.vehicles[head_id.to_u64()]
     if (head.subtype & GVSF_FRONT) == 0u8 { return }
     if head.unitnumber != 0u16 { return }
@@ -580,10 +831,12 @@ fn cmd_move_rail_vehicle(
         insert_in_consist(mut st, dst_id, src_id)
         if remaining_src_head != INVALID_VEHICLE_ID {
             normalise_train_subtypes(mut st, remaining_src_head)
-            normalise_train_head(mut st, remaining_src_head)
+            normalise_train_head(mut st, remaining_src_head)?
+            train_mark_dirty(mut st, remaining_src_head)?
         }
         normalise_train_subtypes(mut st, dst_head.index)
-        normalise_train_head(mut st, dst_head.index)
+        normalise_train_head(mut st, dst_head.index)?
+        train_mark_dirty(mut st, dst_head.index)?
     }
     return CommandCost.new()
 }
@@ -675,7 +928,7 @@ fn cmd_sell_rail_wagon(
             mut_old.unitnumber = 0u16
             st.vehicles[t.index.to_u64()] = mut_old
         }
-        normalise_train_head(mut st, new_head)
+        normalise_train_head(mut st, new_head)?
     }
     // Delete the sold chain and release unit numbers.
     cur = sell_head
@@ -753,7 +1006,7 @@ pub fn cmd_reverse_train_direction(
             let mv = st.vehicles[v.index.to_u64()]
             mv.rail_flags = mv.rail_flags ^ (1u16 << 4u16) // VehicleRailFlag::Flipped
             st.vehicles[v.index.to_u64()] = mv
-            // ConsistChanged(CCF_ARRANGE) cached values and window invalidation remain gaps.
+            train_consist_changed(mut st, front.index, true, true)?
         }
     } else {
         if (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
