@@ -114,3 +114,10 @@
   `GRF OK: verified 6992 sprites + 16386 palette/animation digests against
   oracle`. Remaining B1: NewGRF action loader for `openttd.grf` /
   `ogfxe_extra.grf` sprite additions/replacements.
+- **B1 full-cache oracle prep**: added `sprite-dump-full` (calls
+  `GfxLoadSprites`, dumps all cache entries without UI font pollution).
+  Generated deterministic 4-climate full digests
+  `oracle/golden/sprites_full_{temperate,arctic,tropic,toyland}.bin`
+  (8272 entries, 3376 extra IDs >=4896; repeated temperate run byte-identical).
+  Inventoried NewGRF action streams for `openttd.grf` and `ogfxe_extra.grf`
+  in `docs/port-notes/grf.md`; Blood action loader still to implement.

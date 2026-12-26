@@ -819,10 +819,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..4374efe
+index 0000000..5ebbc36
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,571 @@
+@@ -0,0 +1,612 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -867,6 +867,7 @@ index 0000000..4374efe
 +#include "../safeguards.h"
 +
 +void DoPaletteAnimations();
++void GfxLoadSprites();
 +void OracleSetPaletteAnimationCounter(int v);
 +extern bool SafeLoad(const std::string &filename, SaveLoadOperation fop, DetailedFileType dft, GameMode newgm, Subdirectory subdir, std::shared_ptr<struct LoadFilter> lf = nullptr);
 +
@@ -1230,6 +1231,46 @@ index 0000000..4374efe
 +					DoPaletteAnimations();
 +					md5_pal(_cur_palette, hx);
 +					out << f << " " << hx << "\n";
++				}
++			}
++		} else if (op == "sprite-dump-full") {
++			if (tok.size() > 1) {
++				GfxLoadSprites();
++				uint32_t maxid = GetMaxSpriteID();
++				std::vector<uint32_t> ids;
++				for (uint32_t id = 0; id < maxid; id++) {
++					if (SpriteExists(id)) ids.push_back(id);
++				}
++				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);
++				out << "OTTD-SPRITE-DIGEST 1\n";
++				out << "count " << ids.size() << "\n";
++				for (uint32_t id : ids) {
++					SpriteType type = GetSpriteType(id);
++					uint32_t width = 0, height = 0, len = 0;
++					int32_t xoffs = 0, yoffs = 0;
++					const uint8_t *data = nullptr;
++					if (type == SpriteType::Recolour) {
++						data = static_cast<const uint8_t *>(GetRawSprite(id, type));
++						len = 257;
++					} else if (type == SpriteType::Normal || type == SpriteType::MapGen || type == SpriteType::Font) {
++						const Sprite *spr = static_cast<const Sprite *>(GetRawSprite(id, type));
++						if (spr == nullptr) continue;
++						width = spr->width; height = spr->height;
++						xoffs = spr->x_offs; yoffs = spr->y_offs;
++						len = width * height;
++						data = reinterpret_cast<const uint8_t *>(spr->data);
++					} else {
++						continue;
++					}
++					Md5 md5;
++					if (len > 0 && data != nullptr) md5.Append(data, len);
++					MD5Hash h;
++					md5.Finish(h);
++					out << id << " " << static_cast<unsigned>(type) << " " << width << " " << height
++						<< " " << xoffs << " " << yoffs << " " << len << " ";
++					static const char *digits = "0123456789abcdef";
++					for (uint8_t bb : h) out << digits[(bb >> 4) & 0xF] << digits[bb & 0xF];
++					out << "\n";
 +				}
 +			}
 +		} else if (op == "sprite-dump-base") {

@@ -74,3 +74,33 @@ Verified present in OpenTTD 16.0 (`vendor/openttd`, commit
   toyland water variants: 16,386 checks, 0 diffs.
 - Remaining: `_palmap_w2d`/`_palmap_d2w` Windows remap path and NewGRF action
   processing for `openttd.grf`/`ogfxe_extra.grf`.
+
+## Full sprite cache oracle digests (extras)
+
+- `oracle/golden/sprites_full_{temperate,arctic,tropic,toyland}.bin` are
+  clean full-cache digests produced by `GfxLoadSprites()` + `sprite-dump-full`
+  (no UI font requests): 8272 sprite cache entries, IDs 0..8346; types:
+  7943 Normal, 292 Recolour, 37 MapGen (all four climates identical in
+  counts; 3376 entries have ID >= 4896).
+- Determinism: repeated temperate run byte-identical (`cmp` passed).
+- Verified base+logos+climate subset already matches 6992 entries; remaining
+  3376 extra entries come from NewGRF actions in `media/baseset/openttd.grf`
+  and `ogfxe_extra.grf`:
+  - `openttd.grf`: action counts 0x00:257, 0x05:33, 0x12:29, 0x07:23,
+    0x0C:22, 0x0B:3, 0x14:1, 0x08:1, 2611 sprite references.
+  - `ogfxe_extra.grf`: 0x00:312, 0x12:122, 0x05:97, 0x02:59, 0x0A:46,
+    0x0D:34, 0x09:22, 0x10:11, 0x01:6, 0x03:6, 0x07:5, 0x06:4, 0x0B:2,
+    0x14:1, 0x08:1, 3850 sprite references.
+  - Only actions 0x0A (SpriteReplace), 0x01 (NewSpriteSet), 0x05
+    (GraphicsNew), 0x12 (LoadFontGlyph) call `LoadNextSprite`; Action 0x05
+    targets need `SPR_*_BASE` tables (signals 5088, canals 5328, aqueduct
+    5393, tracks-for-slopes 5401, slopes 5413, halftile 5487, autorail
+    5577, elrail 5632, 2ccmap 5680, shore 5936, airportx 5954, preview
+    5969, roadstop 5978, tramway 5986, oneway 6105, palette 6140, road
+    waypoints 6141, overlay rocks 6145, bridge decks 6259, NEWGRFS_BASE
+    6283). Action 0x07/0x09 conditions use climate/global vars, TTDPatch
+    flags, GRF IDs and labels (Action 0x10); Action 0x0D ParamSet writes
+    GRF params used by later conditions (e.g. 0x7d/0x7e/0x7f).
+  - Next implementation step: Blood NewGRF action simulator covering
+    0x01/0x05/0x07/0x09/0x0A/0x0D/0x10/0x12 + label scan, then compare
+    against `sprites_full_*`.
