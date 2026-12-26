@@ -8,6 +8,8 @@ namespace engine
 
 pub const STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE: u32 = 0x1095u32
 pub const STR_ERROR_TOO_MANY_VEHICLES_IN_GAME: u32 = 0x10BDu32
+pub const STR_ERROR_TRAIN_MUST_BE_STOPPED_INSIDE_DEPOT: u32 = 0x1025u32
+pub const STR_ERROR_VEHICLE_IS_DESTROYED: u32 = 0x10BFu32
 
 /// port of: src/rail.h::HasPowerOnRail(RailTypes engine_types, RailType tile_type) (base subset)
 fn rail_types_has_power_on_rail(engine_types: u64, tile_type: u8) -> bool {
@@ -197,4 +199,102 @@ pub fn cmd_build_vehicle(
     }
     if subflags_added { st.set_random(saved0, saved1) }
     return value
+}
+
+
+/// port of: src/vehicle_func.h::IsCompanyBuildableVehicleType
+fn is_company_buildable_vehicle_type(vtype: u8) -> bool {
+    return vtype < 4u8
+}
+
+/// port of: src/vehicle_base.h::Vehicle::First/Next chain lookup (runtime vector subset)
+fn vehicle_by_id(st: CommandState, id: u32) -> Option<Vehicle> {
+    if id == INVALID_VEHICLE_ID { return .None }
+    if id.to_u64() >= st.vehicles.len() { return .None }
+    let v = st.vehicles[id.to_u64()]
+    if !v.active || v.index != id { return .None }
+    return .Some(v)
+}
+
+fn vehicle_first(st: CommandState, v: Vehicle) -> Vehicle {
+    let cur = v
+    let guard = 0u64
+    while cur.previous != INVALID_VEHICLE_ID && guard < 100000u64 {
+        if vehicle_by_id(st, cur.previous) is .Some(p) { cur = p } else { break }
+        guard += 1u64
+    }
+    return cur
+}
+
+/// port of: src/ground_vehicle.cpp::GroundVehicle::IsChainInDepot (train subset)
+fn train_chain_in_depot(st: CommandState, front: Vehicle) -> bool {
+    if !is_rail_depot_tile(st.map, front.tile) || front.cur_speed != 0u16 { return false }
+    let cur = front
+    let guard = 0u64
+    loop {
+        if cur.track != 7u8 || cur.tile != front.tile { return false }
+        if cur.next == INVALID_VEHICLE_ID { break }
+        guard += 1u64
+        if guard > 100000u64 { return false }
+        if vehicle_by_id(st, cur.next) is .Some(nv) { cur = nv } else { return false }
+    }
+    return true
+}
+
+/// port of: src/vehicle_base.h::Vehicle::IsStoppedInDepot
+fn vehicle_is_stopped_in_depot(st: CommandState, front: Vehicle) -> bool {
+    if front.vtype == VEHICLE_TYPE_TRAIN && (front.subtype & GVSF_FRONT) != 0u8 &&
+        (front.vehstatus & VEHSTATE_STOPPED) == 0u8 {
+        return false
+    }
+    return train_chain_in_depot(st, front)
+}
+
+/// port of: src/train_cmd.cpp::CmdSellRailWagon (single free-standing train engine subset)
+fn cmd_sell_rail_wagon(
+    mut st: CommandState, flags: DoCommandFlags, t: Vehicle, sell_chain: bool, backup_order: bool,
+) -> CommandCost fails { std.Malformed } {
+    let _ = backup_order
+    let _ = sell_chain
+    let front = vehicle_first(st, t)
+    if front.index != t.index || t.next != INVALID_VEHICLE_ID || t.previous != INVALID_VEHICLE_ID ||
+        t.first != t.index || t.last != t.index {
+        fail std.Malformed { at: t.index.to_u64() }
+    }
+    if t.engine_type >= st.engines.len().to_u16() { return cmd_error() }
+    let e = st.engines[t.engine_type.to_u64()]
+    if e.railveh_type == RAILVEH_MULTIHEAD || e.railveh_type == RAILVEH_WAGON {
+        fail std.Malformed { at: t.index.to_u64() }
+    }
+    // CmdSellRailWagon cost is the negative value of each sold chain part.
+    let cost = CommandCost.expense_cost(EXPENSES_NEW_VEHICLES, overflow_safe_neg(t.value))
+    if flags.test(DoCommandFlag.Execute) {
+        release_unit_id(mut st, t.owner, t.vtype, t.unitnumber)
+        let dead = default_vehicle(t.index, VEHICLE_TYPE_INVALID)
+        dead.active = false
+        st.vehicles[t.index.to_u64()] = dead
+    }
+    return cost
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdSellVehicle (rail single engine subset)
+pub fn cmd_sell_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, v_id: u32, sell_chain: bool, backup_order: bool,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, v_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
+    let front = vehicle_first(st, v)
+    if front.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if (front.vehstatus & VEHSTATE_CRASHED) != 0u8 {
+        return CommandCost.error(STR_ERROR_VEHICLE_IS_DESTROYED)
+    }
+    if !vehicle_is_stopped_in_depot(st, front) {
+        return CommandCost.error(STR_ERROR_TRAIN_MUST_BE_STOPPED_INSIDE_DEPOT + front.vtype.to_u32())
+    }
+    if v.vtype == VEHICLE_TYPE_TRAIN {
+        return cmd_sell_rail_wagon(mut st, flags, v, sell_chain, backup_order)?
+    }
+    fail std.Malformed { at: v.index.to_u64() }
 }

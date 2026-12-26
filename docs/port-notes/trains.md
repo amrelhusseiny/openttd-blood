@@ -91,6 +91,11 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   refits fail explicitly until the full refit/capacity increment.
 - Temporary single-engine `CmdSellVehicle` rollback deletes the temporary
   vehicle and releases its unit number.
+- `CmdSellVehicle` command 35 rail single-engine depot path: vehicle lookup and
+  buildable-type check, ownership, crashed and stopped-in-depot checks, pool
+  slot deletion, unit-number release, refund cost (`-value`, NewVehicles) and
+  `sell_chain`/`backup_order` flags for the single free-standing engine case.
+  Linked chains/wagons/multiheads fail explicitly until the consist increment.
 
 ## Verification
 
@@ -115,13 +120,20 @@ The script uses `cmd set-interactive-random 0x12345678` so the oracle
 cmdstate,mapchecksum,state}`. Running the script twice produces identical
 hashes.
 
+`oracle/scripts/make_c7_train_sell_golden.sh` generates a second
+deterministic 12-command flat.sav record covering successful single-engine
+sales (`-value` refund, `sell_chain`/`backup_order` flag variants), repeated
+sale of the freed ID (`CMD_ERROR`), out-of-range vehicle ID and effect-vehicle
+ID errors, pool-slot reuse on rebuild, unit-number release/reuse, and final
+money/vehicle state.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/114/115. For `c7_train_build` it compares the
-complete oracle `OTTD-STATE 1` vehicle list before and after replay
-(index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit)
-in addition to command test/exec costs, errors, company, RNG, map checksum
-and money.
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/114/115. For `c7_train_build` and
+`c7_train_sell` it compares the complete oracle `OTTD-STATE 1` vehicle list
+before and after replay (index/type/tile/dest/speed/dir/owner/cargo_type/
+cargo/cargo_cap/profit) in addition to command test/exec costs, errors,
+company, RNG, map checksum and money.
 
 Evidence:
 
@@ -131,6 +143,7 @@ C7 RAIL BUILD OK record=5 map=ok money_ok
 ...
 C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok
 C7 TRAIN BUILD OK record=12 map=ok money_ok
+C7 TRAIN SELL OK record=12 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -158,6 +171,10 @@ C7 TRAIN BUILD OK record=12 map=ok money_ok
   non-effect vehicles, train chain `next`/`previous` links, orders,
   equations/consist caches and all non-effect runtime fields are not yet
   verified against saved train-containing corpus saves.
-- `CmdSellVehicle`, vehicle movement/tick ordering, YAPF/pathfinding,
-  reservations/signals interaction, train stats/finance, NewGRF vehicle
-  callbacks, UI/rendering and audio for trains are future increments.
+- General `CmdSellVehicle` chains, wagons and multiheaded engine sales,
+  `CmdSellRailWagon` head/unit-number transfer, order backup and
+  infrastructure/train statistics hooks are not ported; only a single
+  free-standing engine in a depot is sold.
+- Vehicle movement/tick ordering, YAPF/pathfinding, reservations/signals
+  interaction, train stats/finance, NewGRF vehicle callbacks, UI/rendering
+  and audio for trains are future increments.

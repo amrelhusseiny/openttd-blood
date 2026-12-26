@@ -289,6 +289,18 @@ on the corpus saves and rail command record goldens.
   `C7_TRAIN_BUILD_GOLDENS_DETERMINISTIC` (two script runs identical);
   `blood test` -> `passed=60 failed=0`.
 
+### C7 train single-engine sale increment
+- `engine/train.blood` adds command 35 `CmdSellVehicle` single free-standing
+  rail engine subset: buildable-type/ownership/crashed/stopped-in-depot
+  checks, depot/speed/chain state validation, refund cost (`-value`), pool slot
+  release and unit-number release; oracle `sell-vehicle-post` op added and
+  synced; deterministic 12-command flat `c7_train_sell` golden covers sale
+  refunds, `sell_chain`/`backup_order` variants, repeated/out-of-range/effect
+  ID errors, slot/unit reuse on rebuild and final state; `tools/c7-verify`
+  compares before/after oracle vehicle lines and money.
+- Evidence: `C7 TRAIN SELL OK record=12 map=ok money_ok`;
+  `C7_TRAIN_SELL_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -321,5 +333,5 @@ on the corpus saves and rail command record goldens.
   UI remain unported. Train build/depot path now covers base single-head
   engine purchase with saved engine availability; wagons, multiheads,
   articulated parts, full refit capacities, train chains/movement/orders,
-  train save loading fields, YAPF and train/signal interaction remain
-  unported (see `docs/port-notes/trains.md`).
+  general wagon/multihead/chained sales, train save loading fields, YAPF and
+  train/signal interaction remain unported (see `docs/port-notes/trains.md`).

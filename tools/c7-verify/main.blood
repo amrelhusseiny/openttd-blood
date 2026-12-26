@@ -285,7 +285,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
 
     if !compare_rng(st, "${root}/oracle/golden/${prefix}_before.c4settings", "${tag} before") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_before.mapchecksum", "${tag} before") { return false }
-    if prefix == "c7_train_build" {
+    if prefix == "c7_train_build" || prefix == "c7_train_sell" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_before.state", "${tag} before") { return false }
     }
 
@@ -403,6 +403,19 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
                 cargo: bytes[7u64],
                 client_id: bytes[8u64],
             }
+        } else if r.cmd_id == 35u64 && bytes.len() == 10u64 {
+            let vid = read_le_u32(bytes, 0u64)
+            if vid.to_u64() < st.vehicles.len() && st.vehicles[vid.to_u64()].active {
+                tile = st.vehicles[vid.to_u64()].tile
+            } else {
+                tile = 0u32
+            }
+            cargs = engine.CommandArgs.SellVehicle {
+                v_id: vid,
+                sell_chain: bytes[4u64] != 0u8,
+                backup_order: bytes[5u64] != 0u8,
+                client_id: bytes[6u64],
+            }
         } else if r.cmd_id == 15u64 && bytes.len() == 10u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.ConvertRail {
@@ -452,7 +465,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${after_money}\n") catch { _ => () }
         return false
     }
-    if prefix == "c7_train_build" {
+    if prefix == "c7_train_build" || prefix == "c7_train_sell" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_after.state", "${tag} after") { return false }
     }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
@@ -472,5 +485,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_rail_signal_track", "C7 RAIL SIGNAL TRACK", 25u64) { return 1u8 }
     if !verify_case(root, "c7_rail_tunnel_bridge", "C7 RAIL TUNNEL BRIDGE", 12u64) { return 1u8 }
     if !verify_case(root, "c7_train_build", "C7 TRAIN BUILD", 12u64) { return 1u8 }
+    if !verify_case(root, "c7_train_sell", "C7 TRAIN SELL", 12u64) { return 1u8 }
     return 0u8
 }
