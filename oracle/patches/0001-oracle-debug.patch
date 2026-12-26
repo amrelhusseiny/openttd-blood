@@ -797,10 +797,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..893f17a
+index 0000000..790cbca
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,424 @@
+@@ -0,0 +1,535 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -828,6 +828,11 @@ index 0000000..893f17a
 +#include "../timer/timer_game_tick.h"
 +#include "../timer/timer_game_economy.h"
 +#include "../oracle.h"
++#include "../spritecache.h"
++#include "../spritecache_type.h"
++#include "../spriteloader/sprite_file_type.hpp"
++#include "../3rdparty/md5/md5.h"
++#include "../table/landscape_sprite.h"
 +
 +#include "oracle_v.h"
 +
@@ -1169,6 +1174,112 @@ index 0000000..893f17a
 +		} else if (op == "at") {
 +			uint64_t target = tok.size() > 1 ? ParseU64(tok[1]) : 0;
 +			while (Oracle::Frame() < target) this->RunTick();
++		} else if (op == "sprite-dump-base") {
++			if (tok.size() > 1) {
++				std::string climate = tok.size() > 2 ? tok[2] : "temperate";
++				std::string dir = "/workspace/openttd-blood/vendor/assets/opengfx/opengfx-8.0/";
++				GfxInitSpriteMem();
++				auto load_one = [&](const std::string &fn, uint load_index) -> uint {
++					SpriteFile &file = OpenCachedSpriteFile(fn, Subdirectory::Baseset, false);
++					file.SeekToBegin();
++					ReadGRFSpriteOffsets(file);
++					if (file.GetContainerVersion() >= 2) (void)file.ReadByte();
++					uint sid = 0;
++					while (LoadNextSprite(load_index, file, sid)) { load_index++; sid++; }
++					return load_index;
++				};
++				uint idx = 0;
++				idx = load_one(dir + "ogfx1_base.grf", idx);
++				idx = load_one(dir + "ogfxi_logos.grf", 4793);
++				if (climate == "arctic" || climate == "tropic" || climate == "toyland") {
++					const std::string fn = dir + (climate == "arctic" ? "ogfxc_arctic.grf" : climate == "tropic" ? "ogfxh_tropical.grf" : "ogfxt_toyland.grf");
++					std::span<const std::pair<SpriteID, SpriteID>> tbl = climate == "arctic" ? std::span<const std::pair<SpriteID, SpriteID>>(_landscape_spriteindexes_arctic) : climate == "tropic" ? std::span<const std::pair<SpriteID, SpriteID>>(_landscape_spriteindexes_tropic) : std::span<const std::pair<SpriteID, SpriteID>>(_landscape_spriteindexes_toyland);
++					SpriteFile &file = OpenCachedSpriteFile(fn, Subdirectory::Baseset, false);
++					file.SeekToBegin();
++					ReadGRFSpriteOffsets(file);
++					if (file.GetContainerVersion() >= 2) (void)file.ReadByte();
++					uint sid = 0;
++					for (const auto &pr : tbl) {
++						for (SpriteID li = pr.first; li <= pr.second; li++) {
++							bool ok = LoadNextSprite(li, file, sid++);
++							(void)ok;
++						}
++					}
++				}
++				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);
++				out << "OTTD-SPRITE-DIGEST 1\n";
++				out << "count 4896\n";
++				for (uint32_t id = 0; id < 4896; id++) {
++					if (!SpriteExists(id)) continue;
++					SpriteType type = GetSpriteType(id);
++					uint32_t width = 0, height = 0, len = 0;
++					int32_t xoffs = 0, yoffs = 0;
++					const uint8_t *data = nullptr;
++					if (type == SpriteType::Recolour) {
++						data = static_cast<const uint8_t *>(GetRawSprite(id, type));
++						len = 257;
++					} else {
++						const Sprite *spr = static_cast<const Sprite *>(GetRawSprite(id, type));
++						if (spr == nullptr) continue;
++						width = spr->width; height = spr->height;
++						xoffs = spr->x_offs; yoffs = spr->y_offs;
++						len = width * height;
++						data = reinterpret_cast<const uint8_t *>(spr->data);
++					}
++					Md5 md5;
++					if (len > 0 && data != nullptr) md5.Append(data, len);
++					MD5Hash h;
++					md5.Finish(h);
++					out << id << " " << static_cast<unsigned>(type) << " " << width << " " << height
++						<< " " << xoffs << " " << yoffs << " " << len << " ";
++					static const char *digits = "0123456789abcdef";
++					for (uint8_t bb : h) out << digits[(bb >> 4) & 0xF] << digits[bb & 0xF];
++					out << "\n";
++				}
++			}
++		} else if (op == "sprite-dump") {
++			if (tok.size() > 1) {
++				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);
++				uint32_t maxid = GetMaxSpriteID();
++				std::vector<uint32_t> ids;
++				for (uint32_t id = 0; id < maxid; id++) {
++					if (SpriteExists(id)) ids.push_back(id);
++				}
++				out << "OTTD-SPRITE-DIGEST 1\n";
++				out << "count " << ids.size() << "\n";
++				for (uint32_t id : ids) {
++					SpriteType type = GetSpriteType(id);
++					uint32_t width = 0, height = 0, len = 0;
++					int32_t xoffs = 0, yoffs = 0;
++					const uint8_t *data = nullptr;
++					if (type == SpriteType::Recolour) {
++						data = static_cast<const uint8_t *>(GetRawSprite(id, type));
++						len = 257;
++					} else if (type == SpriteType::Normal || type == SpriteType::MapGen || type == SpriteType::Font) {
++						const Sprite *spr = static_cast<const Sprite *>(GetRawSprite(id, type));
++						if (spr == nullptr) continue;
++						width = spr->width;
++						height = spr->height;
++						xoffs = spr->x_offs;
++						yoffs = spr->y_offs;
++						len = width * height;
++						data = reinterpret_cast<const uint8_t *>(spr->data);
++					} else {
++						continue;
++					}
++					Md5 md5;
++					if (len > 0 && data != nullptr) md5.Append(data, len);
++					MD5Hash h;
++					md5.Finish(h);
++					out << id << " " << static_cast<unsigned>(type) << " " << width << " " << height
++						<< " " << xoffs << " " << yoffs << " " << len << " ";
++					static const char *digits = "0123456789abcdef";
++					for (uint8_t b : h) {
++						out << digits[(b >> 4) & 0xF] << digits[b & 0xF];
++					}
++					out << "\n";
++				}
++			}
 +		} else if (op == "cmd-table") {
 +			if (tok.size() > 1) {
 +				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);

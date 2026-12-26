@@ -83,3 +83,21 @@
   `oracle_v.cpp` delta into the clean tree, the clean binary's `cmd-table`
   and 1,000,000-value `rng-seq` outputs match `oracle/golden/cmdtable.txt`
   and `oracle/golden/rng_1m.txt` byte-for-byte.
+- **B1 (partial, base GRF decoder)**: Wrote `docs/port-notes/grf.md`
+  listing verified 16.0 GRF/sprite functions. Added oracle script commands
+  `sprite-dump` / `sprite-dump-base` producing per-sprite MD5 digests
+  (`oracle/golden/sprites_base_{temperate,arctic,tropic,toyland}.bin`,
+  deterministic: two arctic runs identical). Implemented Blood package `grf`:
+  v2 header/signature + `ReadGRFSpriteOffsets`, `LoadNextSprite` v2 data
+  section, `DecodeSingleSprite` LZ77 + row-chunk decoding (16/32-bit row and
+  chunk headers), `ResizeSprites`/`ResizeSpriteIn`/`PadSprites` port, Font
+  clamp (`min(m,2)`) and 1x root, MapGen raw path, 4x root scaling, recolour
+  257-byte payloads, and `LoadGrfFileIndexed` climate mapping from
+  `content/base/landscape_sprites.txt` (extracted by Blood
+  `tools/content-extract` from `src/table/landscape_sprite.h`).
+  Evidence: `/tmp/verify_grf /workspace/openttd-blood` ->
+  `sprites checked=6992 diffs=0`
+  `GRF OK: verified 6992 sprites against oracle digests` in ~1s.
+  Still open for B1: NewGRF action processing for `openttd.grf` and
+  `ogfxe_extra.grf` (IDs 4896+, ~3376 cache entries) and palette/animation
+  tables.

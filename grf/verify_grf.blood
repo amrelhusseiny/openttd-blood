@@ -1,0 +1,210 @@
+// Verify Blood GRF decoding against oracle OTTD-SPRITE-DIGEST 1 (base + logos).
+namespace grf
+
+pub struct DigestMaps {
+    types: Map<u64, u64>,
+    lines: Map<u64, str>,
+}
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+
+pub fn load_digest(path: str) -> DigestMaps needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    let lines = text.lines()
+    let types = Map.new<u64, u64>()
+    let map = Map.new<u64, str>()
+    let i = 2u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.len() > 0u64 {
+            let cols = line.split(" ")
+            if cols.len() >= 8u64 {
+                let id_ = parse_u64_or0(cols[0])
+                types.insert(id_, parse_u64_or0(cols[1]))
+                map.insert(id_, line.clone())
+            }
+        }
+        i = i + 1u64
+    }
+    return DigestMaps { types: types, lines: map }
+}
+
+pub fn digest_type(d: DigestMaps, id: u64) -> Option<u64> {
+    return d.types.lookup(id)
+}
+
+pub fn md5_hex(bytes: [u8]) -> str {
+    let digest = std.crypto.md5(bytes)
+    let digits = "0123456789abcdef"
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i < 16u64 {
+        let b = digest[i]
+        out.push(digits.byte((b >> 4u8).to_u64()))
+        out.push(digits.byte((b & 15u8).to_u64()))
+        i = i + 1u64
+    }
+    return std.text.from_utf8(out) catch { _ => "" }
+}
+
+priv fn parse_i64_or0(s: str) -> i64 {
+    return std.num.parse_i64(s.trim()) catch { _ => 0i64 }
+}
+
+pub fn verify_grf_file(path: str, start_id: u64, digest: DigestMaps, checked: u64, diffs: u64) -> (u64, u64)
+    needs { std.sys.Fs, std.sys.Stdio } {
+    let c: u64 = checked
+    let d: u64 = diffs
+    let bytes = std.sys.Fs.read(path) catch { _ => return (c, d + 1u64) }
+    let loader = open_grf(bytes.view_of()) catch { _ => return (c, d + 1u64) }
+    let gid = start_id
+    loop {
+        let dtype: u64 = match digest_type(digest, gid) {
+            .Some(t) => t,
+            .None => 255u64,
+        }
+        if dtype == 255u64 { break }
+        let req: u8 = if dtype == 2u64 { 2u8 } else { 0u8 }
+        let pair = next_sprite(bytes.view_of(), mut loader, req, gid)
+        if !pair.0 { break }
+        let spr = pair.1
+        let line_v = digest.lines.get_cloned(gid)
+        if line_v is .Some(lv) {
+            let cols = lv.split(" ")
+            let ok = spr.sprite_type.to_u64() == parse_u64_or0(cols[1]) &&
+                spr.width == parse_u64_or0(cols[2]) &&
+                spr.height == parse_u64_or0(cols[3]) &&
+                spr.x_offs == parse_i64_or0(cols[4]) &&
+                spr.y_offs == parse_i64_or0(cols[5]) &&
+                spr.pixels.len() == parse_u64_or0(cols[6]) &&
+                md5_hex(spr.pixels.view_of()) == cols[7]
+            if ok {
+                c = c + 1u64
+            } else {
+                d = d + 1u64
+                if d <= 8u64 {
+                    std.sys.Stdio.write_out("GRF DIFF id=${gid} got type=${spr.sprite_type.to_u64()} ${spr.width}x${spr.height} offs=${spr.x_offs},${spr.y_offs} len=${spr.pixels.len()} md5=${md5_hex(spr.pixels.view_of())}\n") catch { _ => () }
+                    std.sys.Stdio.write_out("  expected ${lv}\n") catch { _ => () }
+                }
+            }
+        } else {
+            d = d + 1u64
+        }
+        gid = gid + 1u64
+    }
+    return (c, d)
+}
+
+priv fn sprite_matches(spr: DecodedSprite, digest: DigestMaps, gid: u64) -> bool {
+    let line_v = digest.lines.get_cloned(gid)
+    if line_v is .Some(lv) {
+        let cols = lv.split(" ")
+        if cols.len() < 8u64 { return false }
+        return spr.sprite_type.to_u64() == parse_u64_or0(cols[1]) &&
+            spr.width == parse_u64_or0(cols[2]) &&
+            spr.height == parse_u64_or0(cols[3]) &&
+            spr.x_offs == parse_i64_or0(cols[4]) &&
+            spr.y_offs == parse_i64_or0(cols[5]) &&
+            spr.pixels.len() == parse_u64_or0(cols[6]) &&
+            md5_hex(spr.pixels.view_of()) == cols[7]
+    }
+    return false
+}
+
+pub fn verify_indexed_grf(path: str, ranges: Vec<SpriteRange>, digest: DigestMaps, checked: u64, diffs: u64) -> (u64, u64)
+    needs { std.sys.Fs, std.sys.Stdio } {
+    let c: u64 = checked
+    let d: u64 = diffs
+    let bytes = std.sys.Fs.read(path) catch { _ => return (c, d + 1u64) }
+    let loader = open_grf(bytes.view_of()) catch { _ => return (c, d + 1u64) }
+    let targets: Vec<u64> = []
+    let ri = 0u64
+    while ri < ranges.len() {
+        let id_ = ranges[ri].first
+        while id_ <= ranges[ri].last {
+            targets.push(id_)
+            id_ = id_ + 1u64
+        }
+        ri = ri + 1u64
+    }
+    let ti = 0u64
+    while ti < targets.len() {
+        let gid = targets[ti]
+        let dtype: u64 = match digest_type(digest, gid) {
+            .Some(t) => t,
+            .None => 255u64,
+        }
+        let req: u8 = if dtype == 2u64 { 2u8 } else { 0u8 }
+        let pair = next_sprite(bytes.view_of(), mut loader, req, gid)
+        if !pair.0 {
+            d = d + 1u64
+            break
+        }
+        if sprite_matches(pair.1, digest, gid) {
+            c = c + 1u64
+        } else {
+            d = d + 1u64
+            if d <= 12u64 {
+                std.sys.Stdio.write_out("INDEXED DIFF id=${gid} got type=${pair.1.sprite_type.to_u64()} ${pair.1.width}x${pair.1.height} offs=${pair.1.x_offs},${pair.1.y_offs} len=${pair.1.pixels.len()} md5=${md5_hex(pair.1.pixels.view_of())}\n") catch { _ => () }
+            }
+        }
+        ti = ti + 1u64
+    }
+    return (c, d)
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let assets = "${root}/vendor/assets/opengfx/opengfx-8.0"
+    let checked: u64 = 0u64
+    let diffs: u64 = 0u64
+
+    let d_temperate = load_digest("${root}/oracle/golden/sprites_base_temperate.bin") catch { _ => return 2u8 }
+    let r1 = verify_grf_file("${assets}/ogfx1_base.grf", 0u64, d_temperate, checked, diffs)
+    checked = r1.0
+    diffs = r1.1
+    let r2 = verify_grf_file("${assets}/ogfxi_logos.grf", 4793u64, d_temperate, checked, diffs)
+    checked = r2.0
+    diffs = r2.1
+
+    let range_file = "${root}/content/base/landscape_sprites.txt"
+    let c_arctic = load_digest("${root}/oracle/golden/sprites_base_arctic.bin") catch { _ => return 2u8 }
+    let c_tropic = load_digest("${root}/oracle/golden/sprites_base_tropic.bin") catch { _ => return 2u8 }
+    let c_toyland = load_digest("${root}/oracle/golden/sprites_base_toyland.bin") catch { _ => return 2u8 }
+
+    let ra = load_landscape_ranges(range_file, "arctic") catch { _ => return 2u8 }
+    let r3 = verify_indexed_grf("${assets}/ogfxc_arctic.grf", ra, c_arctic, checked, diffs)
+    checked = r3.0
+    diffs = r3.1
+    let rt = load_landscape_ranges(range_file, "tropic") catch { _ => return 2u8 }
+    let r4 = verify_indexed_grf("${assets}/ogfxh_tropical.grf", rt, c_tropic, checked, diffs)
+    checked = r4.0
+    diffs = r4.1
+    let ry = load_landscape_ranges(range_file, "toyland") catch { _ => return 2u8 }
+    let r5 = verify_indexed_grf("${assets}/ogfxt_toyland.grf", ry, c_toyland, checked, diffs)
+    checked = r5.0
+    diffs = r5.1
+
+    std.sys.Stdio.write_out("sprites checked=${checked} diffs=${diffs}\n") catch { _ => return 2u8 }
+    if diffs == 0u64 && checked > 0u64 {
+        std.sys.Stdio.write_out("GRF OK: verified ${checked} sprites against oracle digests\n") catch { _ => return 2u8 }
+        return 0u8
+    }
+    return 1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}
+
+test "unscale_zoom rounds toward positive infinity" {
+    assert unscale_zoom(0i64, 2u64) == 0i64
+    assert unscale_zoom(5i64, 2u64) == 2i64
+    assert unscale_zoom(-5i64, 2u64) == -1i64
+    assert scale_zoom(3i64, 2u64) == 12i64
+}
