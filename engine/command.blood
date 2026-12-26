@@ -877,6 +877,9 @@ pub enum CommandArgs {
     BuildBridge { start_tile: u32, transport_type: u8, bridge_type: u8, rail_type: u8, road_type: u8 },
     BuildTunnel { transport_type: u8, rail_type: u8, road_type: u8 },
     BuildRail { railtype: u8, track: u8, auto_remove: bool },
+    BuildRailLong { end_tile: u32, start_tile: u32, railtype: u8, track: u8, auto_remove: bool, fail_on_obstacle: bool },
+    RemoveRail { track: u8 },
+    RemoveRailLong { end_tile: u32, start_tile: u32, track: u8 },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1035,9 +1038,21 @@ pub fn cmd_change_bank_balance(mut st: CommandState, flags: DoCommandFlags, tile
 
 /// port of: src/command_func.h::CommandTraits<Tcmd>::proc invocation
 fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile: u32, args: CommandArgs) -> CommandCost fails { std.Malformed } {
-    if cmd == 2u64 { // Commands::BuildRail
+    if cmd == 0u64 { // Commands::BuildRailLong
+        if args is CommandArgs.BuildRailLong { end_tile, start_tile, railtype, track, auto_remove, fail_on_obstacle } {
+            return cmd_build_railroad_track(mut st, flags, end_tile, start_tile, railtype, track, auto_remove, fail_on_obstacle)?
+        }
+    } else if cmd == 1u64 { // Commands::RemoveRailLong
+        if args is CommandArgs.RemoveRailLong { end_tile, start_tile, track } {
+            return cmd_remove_railroad_track(mut st, flags, end_tile, start_tile, track)?
+        }
+    } else if cmd == 2u64 { // Commands::BuildRail
         if args is CommandArgs.BuildRail { railtype, track, auto_remove } {
             return cmd_build_single_rail(mut st, flags, tile, railtype, track, auto_remove)?
+        }
+    } else if cmd == 3u64 { // Commands::RemoveRail
+        if args is CommandArgs.RemoveRail { track } {
+            return cmd_remove_single_rail(mut st, flags, tile, track)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

@@ -190,12 +190,10 @@ priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
     return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
 }
 
-fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
-    let args = std.os.args()
-    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
-    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build_before.c4settings") catch { _ => return 2u8 }
-    let before = parse_c4_mini(before_text) catch { _ => return 2u8 }
-    let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return 2u8 }
+priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return false }
     let st = engine.CommandState.new(engine.GameMode.Normal)
     let ts = engine.TerrainSettings.defaults()
     ts.set_landscape(before.landscape)
@@ -204,59 +202,110 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     st.set_terrain(ts)
     let prices = parse_c4_prices(before_text)
     st.set_prices(move prices)
-    let sm = saveload.read_save_map(save) catch { _ => return 2u8 }
+    let sm = saveload.read_save_map(save) catch { _ => return false }
     let gm = build_map(sm)
     st.set_map(move gm)
     st.set_tick(before.tick)
     st.set_random(before.rng0, before.rng1)
-    let before_state = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build_before.cmdstate") catch { _ => return 2u8 }
-    let before_money = parse_cmdstate_money(before_state, 0u8) catch { _ => return 2u8 }
+    let before_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_before.cmdstate") catch { _ => return false }
+    let before_money = parse_cmdstate_money(before_state, 0u8) catch { _ => return false }
     st.add_company(0u8, before_money, 1950i32, false)
     st.set_current_company(0u8)
     st.set_local_company(0u8)
 
-    if !compare_rng(st, "${root}/oracle/golden/c7_rail_build_before.c4settings", "before") { return 1u8 }
-    if !compare_map_checksum(st, "${root}/oracle/golden/c7_rail_build_before.mapchecksum", "before") { return 1u8 }
+    if !compare_rng(st, "${root}/oracle/golden/${prefix}_before.c4settings", "${tag} before") { return false }
+    if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_before.mapchecksum", "${tag} before") { return false }
 
-    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return 2u8 }
-    let pack = engine.parse_commands_text(cmd_text) catch { _ => return 2u8 }
-    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build.record") catch { _ => return 2u8 }
-    let records = parse_cmd_record(record_text) catch { _ => return 2u8 }
-    if records.len() != 5u64 { std.sys.Stdio.write_out("C7 RAIL FAIL record len\n") catch { _ => () }; return 1u8 }
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}.record") catch { _ => return false }
+    let records = parse_cmd_record(record_text) catch { _ => return false }
+    if records.len() != expected {
+        std.sys.Stdio.write_out("${tag} FAIL record len ${records.len()} != ${expected}\n") catch { _ => () }
+        return false
+    }
 
     let ri = 0u64
     while ri < records.len() {
         let r = records[ri]
         let bytes = decode_hex_bytes(r.args_hex)
-        if r.cmd_id != 2u64 || bytes.len() != 7u64 { std.sys.Stdio.write_out("C7 RAIL FAIL record decode\n") catch { _ => () }; return 1u8 }
-        let build_tile = read_le_u32(bytes, 0u64)
-        let cargs = engine.CommandArgs.BuildRail {
-            railtype: bytes[4u64], track: bytes[5u64], auto_remove: bytes[6u64] != 0u8,
+        let tile = 0u32
+        let cargs = engine.CommandArgs.None
+        if r.cmd_id == 0u64 && bytes.len() == 12u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildRailLong {
+                end_tile: read_le_u32(bytes, 0u64),
+                start_tile: read_le_u32(bytes, 4u64),
+                railtype: bytes[8u64],
+                track: bytes[9u64],
+                auto_remove: bytes[10u64] != 0u8,
+                fail_on_obstacle: bytes[11u64] != 0u8,
+            }
+        } else if r.cmd_id == 1u64 && bytes.len() == 9u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.RemoveRailLong {
+                end_tile: read_le_u32(bytes, 0u64),
+                start_tile: read_le_u32(bytes, 4u64),
+                track: bytes[8u64],
+            }
+        } else if r.cmd_id == 2u64 && bytes.len() == 7u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildRail {
+                railtype: bytes[4u64], track: bytes[5u64], auto_remove: bytes[6u64] != 0u8,
+            }
+        } else if r.cmd_id == 3u64 && bytes.len() == 5u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.RemoveRail { track: bytes[4u64] }
+        } else {
+            std.sys.Stdio.write_out("${tag} FAIL decode step ${ri} cmd=${r.cmd_id} len=${bytes.len()}\n") catch { _ => () }
+            return false
         }
-        let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else { std.sys.Stdio.write_out("C7 RAIL FAIL no cmd info\n") catch { _ => () }; return 1u8 }
+        let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else {
+            std.sys.Stdio.write_out("${tag} FAIL no cmd info step ${ri}\n") catch { _ => () }
+            return false
+        }
         let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
         st.set_current_company(0u8)
-        let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, build_tile, cargs) catch { _ => { std.sys.Stdio.write_out("C7 RAIL FAIL post step ${ri}\n") catch { _ => () }; return 1u8 } }
-        if outcome.rejected_before() { std.sys.Stdio.write_out("C7 RAIL FAIL rejected_before step ${ri}\n") catch { _ => () }; return 1u8 }
-        if r.company != outcome.record_company() { std.sys.Stdio.write_out("C7 RAIL FAIL company step ${ri} ${r.company} != ${outcome.record_company()}\n") catch { _ => () }; return 1u8 }
+        let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, tile, cargs) catch {
+            _ => {
+                std.sys.Stdio.write_out("${tag} FAIL post step ${ri}\n") catch { _ => () }
+                return false
+            }
+        }
+        if outcome.rejected_before() {
+            std.sys.Stdio.write_out("${tag} FAIL rejected_before step ${ri}\n") catch { _ => () }
+            return false
+        }
+        if r.company != outcome.record_company() {
+            std.sys.Stdio.write_out("${tag} FAIL company step ${ri} ${r.company} != ${outcome.record_company()}\n") catch { _ => () }
+            return false
+        }
         let tc = outcome.test_cost()
         let ec = outcome.exec_cost()
         if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
             r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
             r.failed != outcome.failed() {
-            std.sys.Stdio.write_out("C7 RAIL FAIL step ${ri} test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
-            return 1u8
+            std.sys.Stdio.write_out("${tag} FAIL step ${ri} test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return false
         }
         ri += 1u64
     }
-    if !compare_rng(st, "${root}/oracle/golden/c7_rail_build_after.c4settings", "after") { return 1u8 }
-    if !compare_map_checksum(st, "${root}/oracle/golden/c7_rail_build_after.mapchecksum", "after") { return 1u8 }
-    let after_state = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build_after.cmdstate") catch { _ => return 2u8 }
-    let after_money = parse_cmdstate_money(after_state, 0u8) catch { _ => return 2u8 }
+    if !compare_rng(st, "${root}/oracle/golden/${prefix}_after.c4settings", "${tag} after") { return false }
+    if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_after.mapchecksum", "${tag} after") { return false }
+    let after_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_after.cmdstate") catch { _ => return false }
+    let after_money = parse_cmdstate_money(after_state, 0u8) catch { _ => return false }
     if st.company_money(0u8) != after_money {
-        std.sys.Stdio.write_out("C7 RAIL FAIL money ${st.company_money(0u8)} != ${after_money}\n") catch { _ => () }
-        return 1u8
+        std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${after_money}\n") catch { _ => () }
+        return false
     }
-    std.sys.Stdio.write_out("C7 RAIL BUILD OK record=5 map=ok money_ok\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
+    return true
+}
+
+fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    if !verify_case(root, "c7_rail_build", "C7 RAIL BUILD", 5u64) { return 1u8 }
+    if !verify_case(root, "c7_rail_track", "C7 RAIL TRACK", 16u64) { return 1u8 }
     return 0u8
 }

@@ -9,6 +9,7 @@ pub const STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION: u32 = 0x103Eu32
 pub const STR_ERROR_MUST_REMOVE_SIGNALS_FIRST: u32 = 0x103Fu32
 pub const STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK: u32 = 0x1046u32
 pub const STR_ERROR_THERE_IS_NO_RAILROAD_TRACK: u32 = 0x104Au32
+pub const STR_ERROR_CAN_T_REMOVE_RAILROAD_TRACK: u32 = 0x1047u32
 
 /// port of: src/rail_type.h::RailType
 pub const RAILTYPE_RAIL: u8 = 0u8
@@ -48,6 +49,22 @@ pub const TRACK_BIT_HORZ: u8 = TRACK_BIT_UPPER | TRACK_BIT_LOWER
 pub const TRACK_BIT_VERT: u8 = TRACK_BIT_LEFT | TRACK_BIT_RIGHT
 pub const TRACK_BIT_ALL: u8 = 0x3Fu8
 
+/// port of: src/track_type.h::Trackdir (valid non-road subset)
+pub const TRACKDIR_X_NE: u8 = 0u8
+pub const TRACKDIR_Y_SE: u8 = 1u8
+pub const TRACKDIR_UPPER_E: u8 = 2u8
+pub const TRACKDIR_LOWER_E: u8 = 3u8
+pub const TRACKDIR_LEFT_S: u8 = 4u8
+pub const TRACKDIR_RIGHT_S: u8 = 5u8
+pub const TRACKDIR_X_SW: u8 = 8u8
+pub const TRACKDIR_Y_NW: u8 = 9u8
+pub const TRACKDIR_UPPER_W: u8 = 10u8
+pub const TRACKDIR_LOWER_W: u8 = 11u8
+pub const TRACKDIR_LEFT_N: u8 = 12u8
+pub const TRACKDIR_RIGHT_N: u8 = 13u8
+pub const TRACKDIR_END: u8 = 16u8
+pub const TRACKDIR_INVALID: u8 = 0xFFu8
+
 /// port of: src/slope_type.h::Foundation
 pub const FOUNDATION_NONE: u8 = 0u8
 pub const FOUNDATION_LEVELED: u8 = 1u8
@@ -69,6 +86,37 @@ pub const FOUNDATION_INVALID: u8 = 0xFFu8
 pub fn is_valid_track(track: u8) -> bool { return track < TRACK_END }
 
 pub fn track_to_trackbit(track: u8) -> u8 { return 1u8 << track }
+
+/// port of: src/track_func.h::TrackToTrackdir
+pub fn track_to_trackdir(track: u8) -> u8 { return track }
+
+/// port of: src/track_func.h::TrackdirToTrack
+pub fn trackdir_to_track(trackdir: u8) -> u8 { return trackdir & 0x07u8 }
+
+/// port of: src/track_func.h::ReverseTrackdir
+pub fn reverse_trackdir(trackdir: u8) -> u8 { return trackdir ^ 8u8 }
+
+/// port of: src/track_func.h::IsDiagonalTrack
+pub fn is_diagonal_track(track: u8) -> bool { return track == TRACK_X || track == TRACK_Y }
+
+/// port of: src/track_func.h::IsDiagonalTrackdir
+pub fn is_diagonal_trackdir(trackdir: u8) -> bool { return is_diagonal_track(trackdir_to_track(trackdir)) }
+
+/// port of: src/rail_cmd.cpp::GetOtherTrackdir
+fn get_other_trackdir(trackdir: u8) -> u8 { return trackdir ^ 1u8 }
+
+/// port of: src/signal_func.h::SignalOnTrack
+pub fn signal_on_track(track: u8) -> u8 {
+    let table: Vec<u8> = [0x0Cu8, 0x0Cu8, 0x0Cu8, 0x03u8, 0x0Cu8, 0x03u8]
+    if track.to_u64() >= table.len() { return 0u8 }
+    return table[track.to_u64()]
+}
+
+/// port of: src/rail_map.h::HasSignalOnTrack
+pub fn has_signal_on_track(map: GameMap, tile: u32, track: u8) -> bool {
+    return get_rail_tile_type(map, tile) == RAILTILE_SIGNALS &&
+        (get_present_signals(map, tile) & signal_on_track(track)) != 0u8
+}
 
 /// port of: src/track_func.h::DiagDirToDiagTrack
 pub fn diag_dir_to_diag_track(dir: u8) -> u8 { return dir & 1u8 }
@@ -460,6 +508,177 @@ pub fn check_rail_slope(mut st: CommandState, tile: u32, slope: u8, rail_bits: u
         if f_new != f_old { st.price(57i64) } else { 0i64 })
 }
 
+fn abs_i32(v: i32) -> i32 { return if v < 0i32 { -v } else { v } }
+
+/// port of: src/rail_cmd.cpp::_trackdelta
+fn track_delta(trackdir: u8) -> (i32, i32) {
+    let xs: Vec<i32> = [
+        -1i32, 0i32, -1i32, 0i32, 1i32, 0i32, 0i32, 0i32,
+        1i32, 0i32, 0i32, 1i32, 0i32, -1i32, 0i32, 0i32,
+    ]
+    let ys: Vec<i32> = [
+        0i32, 1i32, 0i32, 1i32, 0i32, 1i32, 0i32, 0i32,
+        0i32, -1i32, -1i32, 0i32, -1i32, 0i32, 0i32, 0i32,
+    ]
+    if trackdir.to_u64() >= xs.len() { return (0i32, 0i32) }
+    return (xs[trackdir.to_u64()], ys[trackdir.to_u64()])
+}
+
+/// port of: src/rail_cmd.cpp::ValidateAutoDrag
+fn validate_auto_drag(map: GameMap, trackdir_in: u8, start: u32, end: u32) -> (u8, CommandCost) {
+    let trackdir = trackdir_in
+    if !is_valid_track(trackdir_to_track(trackdir)) { return (trackdir, cmd_error()) }
+    let dx = tile_x(map, end).to_i32() - tile_x(map, start).to_i32()
+    let dy = tile_y(map, end).to_i32() - tile_y(map, start).to_i32()
+    let d0 = track_delta(trackdir)
+    let mut_trdx = d0.0
+    let mut_trdy = d0.1
+    if !is_diagonal_trackdir(trackdir) {
+        let d1 = track_delta(get_other_trackdir(trackdir))
+        mut_trdx += d1.0
+        mut_trdy += d1.1
+    }
+    while (mut_trdx <= 0i32 && dx > 0i32) ||
+          (mut_trdx >= 0i32 && dx < 0i32) ||
+          (mut_trdy <= 0i32 && dy > 0i32) ||
+          (mut_trdy >= 0i32 && dy < 0i32) {
+        if (trackdir & 8u8) == 0u8 {
+            trackdir = reverse_trackdir(trackdir)
+            mut_trdx = -mut_trdx
+            mut_trdy = -mut_trdy
+        } else {
+            return (trackdir, cmd_error())
+        }
+    }
+    if !is_diagonal_trackdir(trackdir) {
+        let d1 = track_delta(trackdir)
+        mut_trdx = d1.0
+        mut_trdy = d1.1
+        if abs_i32(dx) != abs_i32(dy) && abs_i32(dx) + abs_i32(mut_trdy) != abs_i32(dy) + abs_i32(mut_trdx) {
+            return (trackdir, cmd_error())
+        }
+    }
+    return (trackdir, CommandCost.new())
+}
+
+/// port of: src/rail_cmd.cpp::CmdRailTrackHelper
+fn cmd_rail_track_helper(
+    mut st: CommandState, flags: DoCommandFlags, tile_in: u32, end_tile: u32,
+    railtype: u8, track: u8, remove: bool, auto_remove_signals: bool, fail_on_obstacle: bool,
+) -> CommandCost fails { std.Malformed } {
+    let total_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    if (!remove && !val_param_rail_type(railtype)) || !is_valid_track(track) { return cmd_error() }
+    let msize = map_size(st.map)
+    if end_tile >= msize || tile_in >= msize { return cmd_error() }
+    let validated = validate_auto_drag(st.map, track_to_trackdir(track), tile_in, end_tile)
+    let mut_trackdir = validated.0
+    let ret0 = validated.1
+    if ret0.failed() { return ret0 }
+
+    let mut_tile = tile_in
+    let mut_had_success = false
+    let mut_last_error = cmd_error()
+    let mut_trackdir2 = mut_trackdir
+    loop {
+        let t = trackdir_to_track(mut_trackdir2)
+        let ret = if remove {
+            do_command_at(mut st, 3u64, flags, mut_tile, CommandArgs.RemoveRail { track: t })?
+        } else {
+            do_command_at(mut st, 2u64, flags, mut_tile, CommandArgs.BuildRail {
+                railtype: railtype, track: t, auto_remove: auto_remove_signals,
+            })?
+        }
+        if !remove && !fail_on_obstacle && mut_last_error.get_error_message() == STR_ERROR_ALREADY_BUILT {
+            mut_had_success = true
+        }
+        if ret.failed() {
+            mut_last_error = ret
+            if mut_last_error.get_error_message() != STR_ERROR_ALREADY_BUILT && !remove {
+                if fail_on_obstacle { return mut_last_error }
+                if mut_had_success { break }
+            }
+            if mut_last_error.get_error_message() == STR_ERROR_OWNED_BY && remove { break }
+        } else {
+            mut_had_success = true
+            total_cost.add_cost(ret.get_cost())
+        }
+        if mut_tile == end_tile { break }
+        let d = track_delta(mut_trackdir2)
+        mut_tile = tile_add(mut_tile, tile_diff_xy(st.map, d.0, d.1))
+        if !is_diagonal_trackdir(mut_trackdir2) {
+            mut_trackdir2 = get_other_trackdir(mut_trackdir2)
+        }
+    }
+    if mut_had_success { return total_cost }
+    return mut_last_error
+}
+
+/// port of: src/rail_cmd.cpp::CmdBuildRailroadTrack
+pub fn cmd_build_railroad_track(
+    mut st: CommandState, flags: DoCommandFlags, end_tile: u32, start_tile: u32,
+    railtype: u8, track: u8, auto_remove_signals: bool, fail_on_obstacle: bool,
+) -> CommandCost fails { std.Malformed } {
+    return cmd_rail_track_helper(mut st, flags, start_tile, end_tile, railtype, track, false, auto_remove_signals, fail_on_obstacle)?
+}
+
+/// port of: src/rail_cmd.cpp::CmdRemoveRailroadTrack
+pub fn cmd_remove_railroad_track(
+    mut st: CommandState, flags: DoCommandFlags, end_tile: u32, start_tile: u32, track: u8,
+) -> CommandCost fails { std.Malformed } {
+    return cmd_rail_track_helper(mut st, flags, start_tile, end_tile, INVALID_RAILTYPE, track, true, false, false)?
+}
+
+/// port of: src/rail_cmd.cpp::CmdRemoveSingleRail (plain rail/level crossing removal subset)
+pub fn cmd_remove_single_rail(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, track: u8,
+) -> CommandCost fails { std.Malformed } {
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    if !is_valid_track(track) { return cmd_error() }
+    let trackbit = track_to_trackbit(track)
+    let ty = get_tile_type(st.map, tile)
+
+    if ty == TILE_ROAD {
+        // Level crossing removal belongs to the C7 road-crossing increment.
+        fail std.Malformed { at: ty.to_u64() }
+    } else if ty == TILE_RAILWAY {
+        if !is_plain_rail(st.map, tile) { return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK) }
+        if st.current_company != OWNER_WATER {
+            let ret = check_tile_ownership(st, st.map, tile)
+            if ret.failed() { return ret }
+        }
+        let present = get_track_bits(st.map, tile)
+        if (present & trackbit) == 0u8 { return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK) }
+        cost.add_cost(rail_clear_cost(st, get_rail_type(st.map, tile)))
+        if has_signal_on_track(st.map, tile, track) {
+            // RemoveSignal command belongs to the C7 signal subsystem increment.
+            fail std.Malformed { at: tile.to_u64() }
+        }
+        if flags.test(DoCommandFlag.Execute) {
+            // Train reservation and company infrastructure updates belong to C7 trains/C12 finance.
+            let remaining = present & (~trackbit)
+            if remaining == 0u8 {
+                let tileh = get_tile_slope(st.map, tile)
+                if get_rail_ground_type(st.map, tile) == RAIL_GROUND_HALFTILE_WATER &&
+                    is_slope_with_one_corner_raised(tileh) {
+                    let docking = is_docking_tile(st.map, tile)
+                    make_shore(mut st.map, st.terrain, tile, false)
+                    set_docking_tile_state(mut st.map, tile, docking)
+                } else {
+                    do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+                }
+            } else {
+                set_track_bits(mut st.map, tile, remaining)
+                let res = get_rail_reservation_track_bits(st.map, tile) & remaining
+                set_track_reservation(mut st.map, tile, res)
+            }
+        }
+    } else {
+        return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK)
+    }
+    // MarkTileDirty / signal buffer / YAPF hooks are UI/train path hooks.
+    return cost
+}
+
 /// port of: src/rail_cmd.cpp::CmdBuildSingleRail (base clear/plain-rail subset)
 pub fn cmd_build_single_rail(
     mut st: CommandState, flags: DoCommandFlags, tile: u32,
@@ -531,6 +750,48 @@ pub fn cmd_build_single_rail(
     // MarkTileDirty / signal buffer / YAPF track layout notifications are UI/pathfinder hooks.
     cost.add_cost(rail_build_cost(st, railtype))
     return cost
+}
+
+test "rail auto-drag validation and trackdir helpers" {
+    let map = GameMap.new(8u32, 8u32)
+    let start = tile_xy(map, 4u32, 4u32)
+    let end_x = tile_xy(map, 1u32, 4u32)
+    let vdiag = validate_auto_drag(map, track_to_trackdir(TRACK_X), start, end_x)
+    assert vdiag.1.succeeded()
+    assert vdiag.0 == TRACKDIR_X_NE
+    let end_y = tile_xy(map, 4u32, 7u32)
+    let vy = validate_auto_drag(map, track_to_trackdir(TRACK_Y), start, end_y)
+    assert vy.1.succeeded()
+    assert vy.0 == TRACKDIR_Y_SE
+    let end_h = tile_xy(map, 3u32, 5u32)
+    let vh = validate_auto_drag(map, track_to_trackdir(TRACK_UPPER), start, end_h)
+    assert vh.1.succeeded()
+    assert vh.0 == TRACKDIR_UPPER_E
+    let bad = validate_auto_drag(map, track_to_trackdir(TRACK_Y), start, tile_xy(map, 3u32, 3u32))
+    assert bad.1.failed()
+    assert track_delta(TRACKDIR_X_NE) == (-1i32, 0i32)
+    assert track_delta(TRACKDIR_UPPER_E) == (-1i32, 0i32)
+    assert track_delta(TRACKDIR_LEFT_N) == (0i32, -1i32)
+    assert is_diagonal_trackdir(TRACKDIR_Y_NW)
+    assert !is_diagonal_trackdir(TRACKDIR_RIGHT_S)
+    assert reverse_trackdir(TRACKDIR_UPPER_E) == TRACKDIR_UPPER_W
+    assert signal_on_track(TRACK_X) == 0x0Cu8
+    assert signal_on_track(TRACK_LOWER) == 0x03u8
+}
+
+test "rail clear/remove roundtrip updates tile to clear ground" {
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_rail_normal(mut map, settings, tile, 0u8, TRACK_BIT_X | TRACK_BIT_Y, RAILTYPE_RAIL)
+    assert get_track_bits(map, tile) == TRACK_BIT_CROSS
+    let remaining = get_track_bits(map, tile) & (~track_to_trackbit(TRACK_X))
+    assert remaining == TRACK_BIT_Y
+    set_track_bits(mut map, tile, remaining)
+    assert get_track_bits(map, tile) == TRACK_BIT_Y
+    set_track_reservation(mut map, tile, TRACK_BIT_Y)
+    assert get_rail_reservation_track_bits(map, tile) == TRACK_BIT_Y
+    assert has_signal_on_track(map, tile, TRACK_X) == false
 }
 
 test "rail map accessors match MakeRailNormal/MakeRailDepot" {

@@ -727,3 +727,12 @@
   rail-build golden and `tools/c7-verify` replay. Evidence:
   `C7 RAIL BUILD OK record=5 map=ok money_ok`;
   `C7_RAIL_BUILD_GOLDENS_DETERMINISTIC`; full suite re-verified.
+
+- **C7 long-track build/remove and single-track removal increment**:
+  Ported trackdir/auto-drag validation, `CmdRailTrackHelper`,
+  `CmdBuildRailroadTrack`, `CmdRemoveRailroadTrack`, and plain-rail
+  `CmdRemoveSingleRail`; wired commands 0/1/3. Added oracle
+  `remove-rail`/`remove-rail-long` injection ops and a deterministic
+  16-command coast/grass flat golden; extended `tools/c7-verify`. Evidence:
+  `C7 RAIL TRACK OK record=16 map=ok money_ok`;
+  `C7_RAIL_TRACK_GOLDENS_DETERMINISTIC`; `blood test passed=53 failed=0`.

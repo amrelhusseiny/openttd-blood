@@ -60,14 +60,46 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL BUILD OK record=5 map=ok money_ok`;
   `C7_RAIL_BUILD_GOLDENS_DETERMINISTIC`.
 
+### C7 long-track build/remove and single-track removal increment
+- `engine/rail.blood` adds `Trackdir` constants/helpers
+  (`TrackToTrackdir`, `TrackdirToTrack`, `ReverseTrackdir`,
+  `IsDiagonalTrack`, `IsDiagonalTrackdir`, `GetOtherTrackdir`, `SignalOnTrack`,
+  `HasSignalOnTrack`), `_trackdelta`, `ValidateAutoDrag`,
+  `CmdRailTrackHelper`, `CmdBuildRailroadTrack`, `CmdRemoveRailroadTrack`,
+  and the plain-rail `CmdRemoveSingleRail` subset:
+  ownership/plain-rail/track-presence checks, `RailClearCost`, remaining
+  track bits/reservation update, water-halftile `MakeShore` and
+  `DoClearSquare` when the last track is removed.
+- `engine/command.blood` adds `CommandArgs.BuildRailLong`, `RemoveRail`, and
+  `RemoveRailLong`, dispatching command IDs 0 (`BuildRailLong`), 1
+  (`RemoveRailLong`), and 3 (`RemoveRail`).
+- Oracle instrumentation adds `remove-rail TILE TRACK` and
+  `remove-rail-long END START TRACK` injection ops (synced into
+  `oracle/openttd/src` and patch; documented in `oracle/FORMAT.md`).
+- Oracle script `oracle/scripts/make_c7_rail_track_golden.sh` generates a
+  deterministic 16-command flat.sav record on the coast/grass terrain around
+  tiles 1489-1491: 3-tile X build across coast and grass (foundation and water
+  clear costs), duplicate all-already-built long drag quirk, Y crossing,
+  non-diagonal Upper/Lower zig-zag build, invalid end/railtype/track, `fail=1`
+  on already-built tiles, single removals (X, Y, absent track), long removals
+  including missing-track skipping and zig-zag Upper/Lower, final track
+  clearing, and invalid removal parameters. `tools/c7-verify` replays both C7
+  records with before/after C4 settings, map checksum, RNG and company money.
+- Evidence: `C7 RAIL TRACK OK record=16 map=ok money_ok`;
+  `C7_RAIL_TRACK_GOLDENS_DETERMINISTIC`; `blood test passed=53 failed=0`.
+
 ## Remaining gaps
 - Company rail availability dates/`avail_railtypes` and
   `ValParamRailType` currently allow base rail types 0..3 without date/
   company availability checks; infrastructure rail counters are not updated
   (C12 company finance).
 - `CmdBuildSingleRail` rail-tile signal auto-removal and railtype conversion
-  branches, rail/road level crossings, water/coast docking and slope
-  foundations beyond the tested flat subset need dedicated oracle goldens;
-  `CmdBuildRailroadTrack`/`CmdRailTrackHelper`, removal, depots, signals,
-  conversion, train vehicles, YAPF/pathfinding, NewGRF railtypes and rail UI
-  remain unported.
+  branches, rail/road level crossings, water/coast docking (`CheckForDockingTile`
+  and station ownership checks) and non-flat subset coverage need dedicated
+  oracle goldens. `CmdRemoveSingleRail` road level crossings and signal
+  removal, and train/map reservation-train hooks remain unported; train
+  reservation bits are preserved where tested.
+- `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
+  16-command golden but not by obstacle fail-on-obstacle goldens or signaling
+  tiles; depots, signals, conversion, train vehicles, YAPF/pathfinding,
+  NewGRF railtypes and rail UI remain unported.

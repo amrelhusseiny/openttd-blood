@@ -865,10 +865,10 @@ index 0000000..f1b917b
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..bd8d24f
+index 0000000..cbc5f35
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,426 @@
+@@ -0,0 +1,439 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1124,6 +1124,19 @@ index 0000000..bd8d24f
 +		bool auto_remove = ArgInt(args, 6) != 0;
 +		bool fail = ArgInt(args, 7) != 0;
 +		Command<Commands::BuildRailLong>::Post(STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK, end, start, rt, track, auto_remove, fail);
++		return true;
++	}
++	if (name == "remove-rail") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Track track = static_cast<Track>(ArgU32(args, 3));
++		Command<Commands::RemoveRail>::Post(STR_ERROR_CAN_T_REMOVE_RAILROAD_TRACK, tile, track);
++		return true;
++	}
++	if (name == "remove-rail-long") {
++		TileIndex end = TileIndex(ArgU32(args, 2));
++		TileIndex start = TileIndex(ArgU32(args, 3));
++		Track track = static_cast<Track>(ArgU32(args, 4));
++		Command<Commands::RemoveRailLong>::Post(STR_ERROR_CAN_T_REMOVE_RAILROAD_TRACK, end, start, track);
 +		return true;
 +	}
 +	if (name == "build-rail-depot") {
