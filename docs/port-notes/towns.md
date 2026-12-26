@@ -172,6 +172,30 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   calls, non-Original layouts, road types other than road type 0, and tile
   owner checks on foreign town roads.
 
+## C5 town house placement increment
+
+- `engine/town_growth.blood` now ports the normal-growth house placement
+  path: `TownLayoutAllowsHouseHere`, `TownLayoutAllows2x2HouseHere`,
+  `RoadTypesAllowHouseHere`, `CanBuildHouseHere`, `CheckBuildHouseSameZ`,
+  `CheckFree2x2Area`, `CheckTownBuild2House`, `CheckTownBuild2x2House`,
+  `GetTownRadiusGroup`, `TryBuildTownHouse`, `BuildTownHouse`,
+  `MakeTownHouse`, `ClearMakeHouseTile`, `MakeHouseTile`.
+- `engine/town.blood` adds `Town.squared_town_zone_radius` and
+  `UpdateTownRadius` (ported table and >=88-house fallback), invoked when
+  rebuilding town caches after load and after house construction.
+  `CommandState` tracks `year` (default 1950) for house min/max year checks.
+- `oracle/scripts/make_c5_towngrow_house_golden.sh` records growth rate setup
+  and three town ticks; tick 1 builds road at 13598, tick 3 clears tree tile
+  13346 and builds house id 26, incrementing town houses 21->22 while
+  population stays 470. `tools/c4-verify::verify_town_grow_house` replays and
+  verifies command cost/error, RNG, full map and town state.
+- Evidence: `C5 TOWNGROW_HOUSE OK ticks=3 map_tiles=16384 towns=8 rng=1045989105,1553242933`;
+  `C4 OK ... towngrow_house=1`.
+- Remaining: building-count arrays (`IncreaseBuildingCount`/class limits),
+  NewGRF house override/callback/HIDS handling, house construction timing,
+  town zone radius tests beyond the exercised town/period, non-flat slopes,
+  bridge/tunnel growth, other layouts/road types and vehicle/station feedback.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance

@@ -379,3 +379,16 @@
   cost/error, RNG, full map and town state. Evidence:
   `C5 TOWNGROW OK ticks=1 map_tiles=16384 towns=8 rng=321376746,3753424838`,
   `C4 OK record=38 ... towngrow=1`. House placement remains open.
+
+- **C5 town house placement increment**: Ported normal-growth house placement
+  (`TownLayoutAllowsHouseHere`, `TownLayoutAllows2x2HouseHere`,
+  `RoadTypesAllowHouseHere`, `CanBuildHouseHere`, `CheckBuildHouseSameZ`,
+  `CheckFree2x2Area`, `CheckTownBuild2House`, `CheckTownBuild2x2House`,
+  `GetTownRadiusGroup`, `TryBuildTownHouse`, `BuildTownHouse`,
+  `MakeTownHouse`, `ClearMakeHouseTile`, `MakeHouseTile`) and
+  `UpdateTownRadius` zone caches into `engine/town_growth.blood`/
+  `engine/town.blood`. Added three-tick `c5_towngrow_house` oracle golden
+  (road at 13598 then house id 26 at 13346) and verifier replay checking
+  costs/errors, RNG, full map and town state. Evidence:
+  `C5 TOWNGROW_HOUSE OK ticks=3 map_tiles=16384 towns=8 rng=1045989105,1553242933`,
+  `C4 OK record=38 ... towngrow_house=1`.

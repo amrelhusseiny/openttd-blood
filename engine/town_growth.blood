@@ -169,12 +169,244 @@ fn can_follow_road(st: CommandState, tile: u32, dir: u8, allow_roads: bool) -> b
     return (target_rb & back_rb) != 0u8 && (target_rb & (~back_rb)) != 0u8
 }
 
-fn try_build_town_house(mut st: CommandState, tid: u16, tile: u32, allow_roads: bool) -> bool fails { std.Malformed } {
-    let _ = st
-    let _ = tid
-    let _ = tile
-    let _ = allow_roads
-    fail std.Malformed { at: tile.to_u64() }
+fn town_layout_allows_house_here(st: CommandState, tid: u16, tile: u32, modes: u8) -> bool {
+    if (modes & 1u8) == 0u8 { return false }
+    if (modes & 2u8) == 0u8 { return true }
+    let layout = st.towns[tid.to_u64()].layout
+    if layout == 0u8 || layout == 1u8 { return true }
+    let tx = tile_x(st.map, st.towns[tid.to_u64()].xy).to_i32()
+    let ty = tile_y(st.map, st.towns[tid.to_u64()].xy).to_i32()
+    let gx = tx - tile_x(st.map, tile).to_i32()
+    let gy = ty - tile_y(st.map, tile).to_i32()
+    if layout == 2u8 { return (gx % 3) != 0 && (gy % 3) != 0 }
+    return (gx % 4) != 0 && (gy % 4) != 0
+}
+
+fn town_layout_allows_2x2_house_here(st: CommandState, tid: u16, tile: u32, modes: u8) -> bool {
+    if (modes & 1u8) == 0u8 { return false }
+    if (modes & 2u8) == 0u8 { return true }
+    let layout = st.towns[tid.to_u64()].layout
+    if layout == 0u8 || layout == 1u8 { return true }
+    let tx = tile_x(st.map, st.towns[tid.to_u64()].xy).to_i32()
+    let ty = tile_y(st.map, st.towns[tid.to_u64()].xy).to_i32()
+    let gx = tx - tile_x(st.map, tile).to_i32()
+    let gy = ty - tile_y(st.map, tile).to_i32()
+    if layout == 2u8 {
+        let rx = gx % 3
+        let ry = gy % 3
+        return (rx == 2 || rx == -1) && (ry == 2 || ry == -1)
+    }
+    return (gx & 3) >= 2 && (gy & 3) >= 2
+}
+
+fn can_build_house_here(mut st: CommandState, tile: u32, noslope: bool) -> bool fails { std.Malformed } {
+    let slope = get_tile_slope(st.map, tile)
+    if (noslope && slope != SLOPE_FLAT) || is_steep_slope(slope) { return false }
+    if !road_types_allow_house_here(st, tile) { return false }
+    if is_bridge_above(st.map, tile) { return false }
+    let flags = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+    let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    return ret.succeeded()
+}
+
+fn check_build_house_same_z(mut st: CommandState, tile: u32, z: i32, noslope: bool) -> bool fails { std.Malformed } {
+    if !can_build_house_here(mut st, tile, noslope)? { return false }
+    return get_tile_max_z(st.map, tile) == z
+}
+
+fn check_free_2x2_area(mut st: CommandState, tile: u32, z: i32, noslope: bool) -> bool fails { std.Malformed } {
+    if !check_build_house_same_z(mut st, tile, z, noslope)? { return false }
+    let mut_t = tile
+    let d = 1u8
+    while d < 4u8 {
+        mut_t = tile_add_by_diag_dir(st.map, mut_t, d)
+        if !check_build_house_same_z(mut st, mut_t, z, noslope)? { return false }
+        d += 1u8
+    }
+    return true
+}
+
+fn check_town_build_2_house(mut st: CommandState, tid: u16, tile_in: u32, maxz: i32, noslope: bool, second: u8, modes: u8) -> (bool, u32) fails { std.Malformed } {
+    let tile2a = tile_add_by_diag_dir(st.map, tile_in, second)
+    if town_layout_allows_house_here(st, tid, tile2a, modes) && check_build_house_same_z(mut st, tile2a, maxz, noslope)? {
+        return (true, tile_in)
+    }
+    let tile2b = tile_add_by_diag_dir(st.map, tile_in, reverse_diag_dir(second))
+    if town_layout_allows_house_here(st, tid, tile2b, modes) && check_build_house_same_z(mut st, tile2b, maxz, noslope)? {
+        return (true, tile2b)
+    }
+    return (false, tile_in)
+}
+
+fn check_town_build_2x2_house(mut st: CommandState, tid: u16, tile_in: u32, maxz: i32, noslope: bool, modes: u8) -> (bool, u32) fails { std.Malformed } {
+    let mut_tile2 = tile_in
+    let d = 1u8
+    loop {
+        if town_layout_allows_2x2_house_here(st, tid, mut_tile2, modes) && check_free_2x2_area(mut st, mut_tile2, maxz, noslope)? {
+            return (true, mut_tile2)
+        }
+        if d >= 4u8 { break }
+        mut_tile2 = tile_add_by_diag_dir(st.map, mut_tile2, reverse_diag_dir(d))
+        d += 1u8
+    }
+    return (false, tile_in)
+}
+
+fn make_house_tile(mut st: CommandState, tile: u32, tid: u16, counter: u8, stage: u8, house: u16, random_bits: u8, protected: bool) {
+    set_tile_type(mut st.map, st.terrain, tile, TILE_HOUSE)
+    let old = st.map.tiles[tile.to_u64()]
+    let completed = stage == 3u8
+    let proc_time = if house.to_u64() < st.houses.houses.len() { (st.houses.houses[house.to_u64()].processing_time & 0x3Fi64).to_u8() } else { 0u8 }
+    st.map.tiles[tile.to_u64()] = Tile {
+        m1: random_bits,
+        m2: tid,
+        m3: (if completed { 0x80u8 } else { 0u8 }) | (if protected { 0x20u8 } else { 0u8 }),
+        m5: if completed { 0u8 } else { ((stage & 0x03u8) << 3u8) | (counter & 0x07u8) },
+        m6: (old.m6 & 0x03u8) | ((proc_time & 0x3Fu8) << 2u8),
+        m7: 0u8,
+        m8: house & 0x0FFFu16,
+        ..old
+    }
+}
+
+fn clear_make_house_tile(mut st: CommandState, tile: u32, tid: u16, counter: u8, stage: u8, house: u16, random_bits: u8, protected: bool) fails { std.Malformed } {
+    let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute).set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+    let _ = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    make_house_tile(mut st, tile, tid, counter, stage, house, random_bits, protected)
+}
+
+fn make_town_house(mut st: CommandState, tid: u16, tile: u32, counter: u8, stage: u8, house_in: u16, random_bits: u8, protected: bool) fails { std.Malformed } {
+    let flags = if house_in.to_u64() < st.houses.houses.len() { st.houses.houses[house_in.to_u64()].building_flags } else { 0i64 }
+    let mut_house = house_in
+    clear_make_house_tile(mut st, tile, tid, counter, stage, mut_house, random_bits, protected)?
+    if (flags & 24i64) != 0i64 {
+        mut_house += 1u16
+        let nt = tile_add(tile, tile_diff_xy(st.map, 0i32, 1i32))
+        clear_make_house_tile(mut st, nt, tid, counter, stage, mut_house, random_bits, protected)?
+    }
+    if (flags & 20i64) != 0i64 {
+        mut_house += 1u16
+        let nt = tile_add(tile, tile_diff_xy(st.map, 1i32, 0i32))
+        clear_make_house_tile(mut st, nt, tid, counter, stage, mut_house, random_bits, protected)?
+    }
+    if (flags & 16i64) != 0i64 {
+        mut_house += 1u16
+        let nt = tile_add(tile, tile_diff_xy(st.map, 1i32, 1i32))
+        clear_make_house_tile(mut st, nt, tid, counter, stage, mut_house, random_bits, protected)?
+    }
+}
+
+fn build_town_house(mut st: CommandState, tid: u16, tile: u32, house: u16, random_bits: u8) fails { std.Malformed } {
+    st.towns[tid.to_u64()].num_houses += 1u32
+    let mut_counter = 0u8
+    let mut_stage = 0u8
+    // Normal growth path (not generating_world/Editor, house_completed=false): stage 0, counter 0.
+    make_town_house(mut st, tid, tile, mut_counter, mut_stage, house, random_bits, false)?
+    update_town_radius(mut st, tid)
+    update_town_growth_rate(mut st, tid)
+}
+
+fn get_town_radius_group(st: CommandState, tid: u16, tile: u32) -> u8 {
+    let tx = tile_x(st.map, tile).to_i64()
+    let ty = tile_y(st.map, tile).to_i64()
+    let cx = tile_x(st.map, st.towns[tid.to_u64()].xy).to_i64()
+    let cy = tile_y(st.map, st.towns[tid.to_u64()].xy).to_i64()
+    let dx = tx - cx
+    let dy = ty - cy
+    let dist = (dx * dx + dy * dy).to_u32()
+    if st.towns[tid.to_u64()].fund_buildings_months != 0u8 && dist <= 25u32 { return 4u8 }
+    let mut_smallest = 0u8
+    let i = 0u64
+    while i < 5u64 {
+        if dist < st.towns[tid.to_u64()].squared_town_zone_radius[i] { mut_smallest = i.to_u8() }
+        i += 1u64
+    }
+    return mut_smallest
+}
+
+fn try_build_town_house(mut st: CommandState, tid: u16, tile_in: u32, allow_roads: bool) -> bool fails { std.Malformed } {
+    let modes: u8 = if allow_roads { 3u8 } else { 1u8 }
+    if !town_layout_allows_house_here(st, tid, tile_in, modes) { return false }
+    if !can_build_house_here(mut st, tile_in, false)? { return false }
+    let mut_tile = tile_in
+    let slope = get_tile_slope(st.map, mut_tile)
+    let maxz = get_tile_max_z(st.map, mut_tile)
+    let group = get_town_radius_group(st, tid, mut_tile)
+    let mut_zones: u32 = 1u32 << group.to_u32()
+    let land = st.terrain.landscape
+    if land == 0u8 { mut_zones |= 1u32 << 12u32 }
+    else if land == 1u8 {
+        if maxz > st.terrain.snow_line_height.to_i32() { mut_zones |= 1u32 << 11u32 }
+        else { mut_zones |= 1u32 << 13u32 }
+    } else if land == 2u8 { mut_zones |= 1u32 << 14u32 }
+    else { mut_zones |= 1u32 << 15u32 }
+    let probs_ids: Vec<u16> = []
+    let probs_val: Vec<u32> = []
+    let mut_pmax = 0u32
+    let hi = 0u64
+    while hi < st.houses.houses.len() {
+        let avail = st.houses.houses[hi].building_availability
+        if (avail & mut_zones.to_i64()) == mut_zones.to_i64() &&
+            st.houses.houses[hi].enabled != 0i64 &&
+            st.houses.houses[hi].grf_override == 65535i64 {
+            let cur_prob = st.houses.houses[hi].probability.to_u32()
+            mut_pmax += cur_prob
+            probs_ids.push(hi.to_u16())
+            probs_val.push(cur_prob)
+        }
+        hi += 1u64
+    }
+    let base_tile = tile_in
+    while mut_pmax > 0u32 {
+        mut_tile = base_tile
+        let rnd = st.random_next_range(mut_pmax)
+        let mut_r = rnd
+        let mut_i = 0u64
+        while mut_i < probs_val.len() {
+            if probs_val[mut_i] > mut_r { break }
+            mut_r -= probs_val[mut_i]
+            mut_i += 1u64
+        }
+        let house = probs_ids[mut_i]
+        let chosen_prob = probs_val[mut_i]
+        mut_pmax -= chosen_prob
+        let last = probs_ids.len() - 1u64
+        probs_ids[mut_i] = probs_ids[last]
+        probs_val[mut_i] = probs_val[last]
+        probs_ids.pop() catch { _ => return false }
+        probs_val.pop() catch { _ => return false }
+        let hs = st.houses.houses[house.to_u64()]
+        let hs_min = hs.min_year
+        let hs_max = hs.max_year
+        let hs_extra = hs.extra_flags
+        let hs_flags = hs.building_flags
+        if !st.generating_world && st.game_mode != GameMode.Editor && (hs_extra & 1i64) != 0i64 { continue }
+        if st.year.to_i64() < hs_min || st.year.to_i64() > hs_max { continue }
+        let mut_oneof = 0u8
+        if (hs_flags & 64i64) != 0i64 { mut_oneof = 2u8 }
+        else if (hs_flags & 128i64) != 0i64 { mut_oneof = 4u8 }
+        if (st.towns[tid.to_u64()].flags & mut_oneof) != 0u8 { continue }
+        let noslope = (hs_flags & 2i64) != 0i64
+        if noslope && slope != SLOPE_FLAT { continue }
+        if (hs_flags & 16i64) != 0i64 {
+            let res = check_town_build_2x2_house(mut st, tid, mut_tile, maxz, noslope, modes)?
+            if !res.0 { continue }
+            mut_tile = res.1
+        } else if (hs_flags & 4i64) != 0i64 {
+            let res = check_town_build_2_house(mut st, tid, mut_tile, maxz, noslope, 2u8, modes)?
+            if !res.0 { continue }
+            mut_tile = res.1
+        } else if (hs_flags & 8i64) != 0i64 {
+            let res = check_town_build_2_house(mut st, tid, mut_tile, maxz, noslope, 1u8, modes)?
+            if !res.0 { continue }
+            mut_tile = res.1
+        }
+        let rbits = (st.random_next() & 0xFFu32).to_u8()
+        st.towns[tid.to_u64()].flags = st.towns[tid.to_u64()].flags | mut_oneof
+        build_town_house(mut st, tid, mut_tile, house, rbits)?
+        return true
+    }
+    return false
 }
 
 fn grow_town_in_tile(mut st: CommandState, tid: u16, tile_in: u32, cur_rb_in: u8, target_dir_in: u8, allow_roads: bool) -> (u8, u32) fails { std.Malformed } {

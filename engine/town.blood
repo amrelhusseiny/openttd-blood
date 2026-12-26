@@ -29,6 +29,7 @@ pub struct Town {
     larger_town: bool,
     layout: u8,
     valid_history: u64,
+    squared_town_zone_radius: Vec<u32>,
 }
 
 pub fn Town.new(id: u16, xy: u32) -> Town {
@@ -41,6 +42,7 @@ pub fn Town.new(id: u16, xy: u32) -> Town {
         fund_buildings_months: 0u8, road_build_months: 0u8,
         exclusivity: 0u8, exclusive_counter: 0u8,
         larger_town: false, layout: 0u8, valid_history: 0u64,
+        squared_town_zone_radius: [0u32,0u32,0u32,0u32,0u32].clone(),
     }
 }
 
@@ -87,6 +89,41 @@ fn house_is_north_tile(gid: u16, houses: HousesPack) -> bool {
     return np.dx == 0i32 && np.dy == 0i32
 }
 
+/// port of: src/town_cmd.cpp::UpdateTownRadius
+pub fn update_town_radius_town(mut towns: Vec<Town>, ti: u64) {
+    let table: Vec<Vec<u32>> = [
+        [4u32,0u32,0u32,0u32,0u32].clone(), [16u32,0u32,0u32,0u32,0u32].clone(),
+        [25u32,0u32,0u32,0u32,0u32].clone(), [36u32,0u32,0u32,0u32,0u32].clone(),
+        [49u32,0u32,4u32,0u32,0u32].clone(), [64u32,0u32,4u32,0u32,0u32].clone(),
+        [64u32,0u32,9u32,0u32,1u32].clone(), [64u32,0u32,9u32,0u32,4u32].clone(),
+        [64u32,0u32,16u32,0u32,4u32].clone(), [81u32,0u32,16u32,0u32,4u32].clone(),
+        [81u32,0u32,16u32,0u32,4u32].clone(), [81u32,0u32,25u32,0u32,9u32].clone(),
+        [81u32,36u32,25u32,0u32,9u32].clone(), [81u32,36u32,25u32,16u32,9u32].clone(),
+        [81u32,49u32,0u32,25u32,9u32].clone(), [81u32,64u32,0u32,25u32,9u32].clone(),
+        [81u32,64u32,0u32,36u32,9u32].clone(), [81u32,64u32,0u32,36u32,16u32].clone(),
+        [100u32,81u32,0u32,49u32,16u32].clone(), [100u32,81u32,0u32,49u32,25u32].clone(),
+        [121u32,81u32,0u32,49u32,25u32].clone(), [121u32,81u32,0u32,49u32,25u32].clone(),
+        [121u32,81u32,0u32,49u32,36u32].clone(),
+    ]
+    let nh = towns[ti].num_houses
+    if nh < (table.len().to_u32() * 4u32) {
+        let row = table[(nh / 4u32).to_u64()].clone()
+        let k = 0u64
+        while k < 5u64 { towns[ti].squared_town_zone_radius[k] = row[k]; k += 1u64 }
+    } else {
+        let mass = nh / 8u32
+        towns[ti].squared_town_zone_radius[0] = mass * 15u32 - 40u32
+        towns[ti].squared_town_zone_radius[1] = mass * 9u32 - 15u32
+        towns[ti].squared_town_zone_radius[2] = 0u32
+        towns[ti].squared_town_zone_radius[3] = mass * 5u32 - 5u32
+        towns[ti].squared_town_zone_radius[4] = mass * 3u32 + 5u32
+    }
+}
+
+pub fn update_town_radius(mut st: CommandState, tid: u16) {
+    update_town_radius_town(mut st.towns, tid.to_u64())
+}
+
 /// port of: src/saveload/town_sl.cpp::RebuildTownCaches (population/num_houses subset)
 pub fn rebuild_town_caches(mut towns: Vec<Town>, map: GameMap, houses: HousesPack) {
     let ti = 0u64
@@ -112,6 +149,11 @@ pub fn rebuild_town_caches(mut towns: Vec<Town>, map: GameMap, houses: HousesPac
             }
         }
         tile += 1u64
+    }
+    let rti = 0u64
+    while rti < towns.len() {
+        update_town_radius_town(mut towns, rti)
+        rti += 1u64
     }
 }
 
@@ -296,7 +338,7 @@ fn get_normal_growth_rate(st: CommandState, tid: u16) -> u16 {
 }
 
 /// port of: src/town_cmd.cpp::UpdateTownGrowthRate
-fn update_town_growth_rate(mut st: CommandState, tid: u16) {
+pub fn update_town_growth_rate(mut st: CommandState, tid: u16) {
     let idx = tid.to_u64()
     if (st.towns[idx].flags & TOWN_FLAG_CUSTOM_GROWTH) != 0u8 { return }
     let old_rate = st.towns[idx].growth_rate

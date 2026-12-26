@@ -441,6 +441,7 @@ pub struct CommandState {
     prices: Vec<i64>,
     random: Randomizer,
     tick: u64,
+    year: i32,
     trees_tick_ctr: u8,
     depots: Vec<Depot>,
     towns: Vec<Town>,
@@ -471,6 +472,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         prices: Vec.new<i64>(),
         random: Randomizer { state0: 0u32, state1: 0u32 },
         tick: 0u64,
+        year: 1950i32,
         trees_tick_ctr: 0u8,
         depots: Vec.new<Depot>(),
         towns: Vec.new<Town>(),
@@ -525,6 +527,8 @@ pub fn CommandState.random_state1(st: CommandState) -> u32 { return st.random.st
 pub fn CommandState.set_game_mode(mut st: CommandState, mode: GameMode) { st.game_mode = mode }
 pub fn CommandState.set_tick(mut st: CommandState, tick: u64) { st.tick = tick }
 pub fn CommandState.tick(st: CommandState) -> u64 { return st.tick }
+pub fn CommandState.year(st: CommandState) -> i32 { return st.year }
+pub fn CommandState.set_year(mut st: CommandState, year: i32) { st.year = year }
 pub fn CommandState.set_trees_tick_ctr(mut st: CommandState, ctr: u8) { st.trees_tick_ctr = ctr }
 pub fn CommandState.trees_tick_ctr(st: CommandState) -> u8 { return st.trees_tick_ctr }
 pub fn CommandState.set_towns(mut st: CommandState, move towns: Vec<Town>) { st.towns = towns }
