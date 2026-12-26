@@ -125,6 +125,44 @@ pub fn is_diagonal_track(track: u8) -> bool { return track == TRACK_X || track =
 /// port of: src/track_func.h::IsDiagonalTrackdir
 pub fn is_diagonal_trackdir(trackdir: u8) -> bool { return is_diagonal_track(trackdir_to_track(trackdir)) }
 
+/// port of: src/track_func.h::TrackBitsToTrackdirBits
+pub fn track_bits_to_trackdir_bits(bits: u8) -> u16 {
+    let b = bits.to_u32()
+    return ((b | (b << 8u32)) & 0xFFFFu32).to_u16()
+}
+
+/// port of: src/track_func.h::TrackdirBitsToTrackBits
+pub fn trackdir_bits_to_track_bits(tdb: u16) -> u8 {
+    return ((tdb | (tdb >> 8u16)) & 0x3Fu16).to_u8()
+}
+
+/// port of: src/table/track_data.h::_trackdir_to_exitdir
+fn trackdir_to_exitdir(td: u8) -> u8 {
+    let table: Vec<u8> = [0u8, 1u8, 0u8, 1u8, 2u8, 1u8, 0u8, 0u8, 2u8, 3u8, 3u8, 2u8, 3u8, 0u8, 0u8, 0u8]
+    if td.to_u64() >= table.len() { return 0u8 }
+    return table[td.to_u64()]
+}
+
+/// port of: src/table/track_data.h::_exitdir_reaches_trackdirs
+fn trackdir_reaches_trackdirs(td: u8) -> u16 {
+    let dir = trackdir_to_exitdir(td)
+    if dir == 0u8 { return (1u16 << 0u16) | (1u16 << 3u16) | (1u16 << 12u16) }
+    if dir == 1u8 { return (1u16 << 1u16) | (1u16 << 4u16) | (1u16 << 2u16) }
+    if dir == 2u8 { return (1u16 << 8u16) | (1u16 << 10u16) | (1u16 << 5u16) }
+    return (1u16 << 9u16) | (1u16 << 13u16) | (1u16 << 11u16)
+}
+
+/// port of: src/track_func.h::FindFirstTrackdir / RemoveFirstTrackdir (bit subset)
+fn find_first_trackdir(tdb: u16) -> u8 {
+    if tdb == 0u16 || tdb == 0xFFFFu16 { return TRACKDIR_INVALID }
+    let i = 0u8
+    while i < 16u8 {
+        if (tdb & (1u16 << i.to_u16())) != 0u16 { return i }
+        i += 1u8
+    }
+    return TRACKDIR_INVALID
+}
+
 /// port of: src/rail_cmd.cpp::GetOtherTrackdir
 fn get_other_trackdir(trackdir: u8) -> u8 { return trackdir ^ 1u8 }
 
@@ -945,6 +983,291 @@ pub fn cmd_build_train_depot(
     return cost
 }
 
+/// port of: src/rail_cmd.cpp::GetTileTrackStatus_Rail / Road / TunnelBridge rail trackdir subset
+fn get_tile_track_status_rail_dirs(map: GameMap, tile: u32) -> u16 {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_RAILWAY {
+        let rtt = get_rail_tile_type(map, tile)
+        if rtt == RAILTILE_DEPOT {
+            let dir = get_rail_depot_direction(map, tile)
+            let track = diag_dir_to_diag_track(dir)
+            return track_bits_to_trackdir_bits(track_to_trackbit(track))
+        }
+        return track_bits_to_trackdir_bits(get_track_bits(map, tile))
+    }
+    if ty == TILE_ROAD {
+        if is_level_crossing(map, tile) {
+            return track_bits_to_trackdir_bits(track_to_trackbit(get_crossing_rail_track(map, tile)))
+        }
+        return 0u16
+    }
+    if ty == TILE_TUNNELBRIDGE {
+        if get_tunnel_bridge_transport_type(map, tile) == 0u8 {
+            let dir = get_tunnel_bridge_direction(map, tile)
+            let track = diag_dir_to_diag_track(dir)
+            return track_bits_to_trackdir_bits(track_to_trackbit(track))
+        }
+        return 0u16
+    }
+    return 0u16
+}
+
+/// port of: src/rail_cmd.cpp::AdvanceSignalAutoFill
+fn advance_signal_auto_fill(map: GameMap, tile_in: u32, trackdir_in: u8, remove: bool) -> (u32, u8, bool) {
+    let tile = tile_in
+    if get_tile_type(map, tile) == TILE_TUNNELBRIDGE { tile = get_other_tunnel_bridge_end(map, tile) }
+    let d = track_delta(trackdir_in)
+    let next = add_tile_index_diff_c_wrap(map, tile, d.0, d.1)
+    if next == INVALID_TILE { return (next, trackdir_in, false) }
+    let mut_tdb = get_tile_track_status_rail_dirs(map, next)
+    if tracks_overlap(trackdir_bits_to_track_bits(mut_tdb)) { return (next, trackdir_in, false) }
+    mut_tdb = mut_tdb & trackdir_reaches_trackdirs(trackdir_in)
+    if mut_tdb == 0u16 { return (next, trackdir_in, false) }
+    let first = find_first_trackdir(mut_tdb)
+    let remaining = mut_tdb & (~(1u16 << first.to_u16()))
+    if remaining != 0u16 { return (next, first, false) }
+    let tt = get_tile_type(map, next)
+    if tt == TILE_RAILWAY {
+        if is_rail_depot(map, next) { return (next, first, false) }
+        if !remove && has_signal_on_track(map, next, trackdir_to_track(first)) {
+            return (next, first, false)
+        }
+        return (next, first, true)
+    }
+    if tt == TILE_ROAD {
+        if !is_level_crossing(map, next) { return (next, first, false) }
+        return (next, first, true)
+    }
+    if tt == TILE_TUNNELBRIDGE {
+        if get_tunnel_bridge_transport_type(map, next) != 0u8 { return (next, first, false) }
+        if get_tunnel_bridge_direction(map, next) != trackdir_to_exitdir(first) {
+            return (next, first, false)
+        }
+        return (next, first, true)
+    }
+    return (next, first, false)
+}
+
+/// port of: src/rail_cmd.cpp::CmdSignalTrackHelper lambda build_signal
+fn signal_track_one(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, trackdir: u8,
+    remove: bool, sigtype: u8, sigvar: u8, mode: bool,
+    signal_dir: u8, signal_ctr: i32, test_only: bool,
+) -> CommandCost fails { std.Malformed } {
+    let signals = 0u8
+    if (signal_dir & 1u8) != 0u8 { signals = signals | signal_along_trackdir(trackdir) }
+    if (signal_dir & 2u8) != 0u8 { signals = signals | signal_against_trackdir(trackdir) }
+    let do_flags = if test_only { flags.reset(DoCommandFlag.Execute) } else { flags }
+    let track = trackdir_to_track(trackdir)
+    if remove {
+        return do_command_at(mut st, 9u64, do_flags, tile, CommandArgs.RemoveSignal { track: track })?
+    }
+    return do_command_at(mut st, 8u64, do_flags, tile, CommandArgs.BuildSignal {
+        track: track, sigtype: sigtype, sigvar: sigvar,
+        convert: false, skip: signal_ctr == 0i32, ctrl: mode,
+        cycle_start: SIGNAL_TYPE_BLOCK, cycle_stop: SIGNAL_TYPE_BLOCK,
+        num_dir_cycle: 0u8, signals_copy: signals,
+    })?
+}
+
+/// port of: src/rail_cmd.cpp::CmdSignalTrackHelper (rail subset)
+fn cmd_signal_track_helper(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, end_tile: u32, track: u8,
+    sigtype_in: u8, sigvar_in: u8, mode: bool, remove: bool, autofill: bool,
+    minimise_gaps: bool, signal_density_in: i32,
+) -> CommandCost fails { std.Malformed } {
+    let total_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    if end_tile >= map_size(st.map) || !is_valid_track(track) { return cmd_error() }
+    if signal_density_in == 0i32 || signal_density_in > 20i32 { return cmd_error() }
+    if !remove && (sigtype_in >= SIGNAL_TYPE_END || sigvar_in >= SIGNAL_VARIANT_END) { return cmd_error() }
+    if !is_plain_rail_tile(st.map, tile) { return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK) }
+    let start_tile = tile
+    let signal_density = signal_density_in * 192i32
+    let validated = validate_auto_drag(st.map, track_to_trackdir(track), tile, end_tile)
+    let trackdir = validated.0
+    let ret0 = validated.1
+    if ret0.failed() { return ret0 }
+    let start_track = trackdir_to_track(trackdir)
+    let start_trackdir = trackdir
+    if !has_track(st.map, tile, start_track) { return cmd_error() }
+    let mut_sigtype = sigtype_in
+    let mut_sigvar = sigvar_in
+    let signals = 0u8
+    if has_signal_on_track(st.map, tile, start_track) {
+        // copy direction/style of existing signal on first tile
+        let existing_signals = get_present_signals(st.map, tile) & signal_on_track(start_track)
+        mut_sigvar = get_signal_variant(st.map, tile, start_track)
+        mut_sigtype = get_signal_type(st.map, tile, start_track)
+        if mut_sigtype == SIGNAL_TYPE_ENTRY || mut_sigtype == SIGNAL_TYPE_EXIT {
+            mut_sigtype = SIGNAL_TYPE_BLOCK
+        }
+        // signals variable below used only for non-existing branch
+        let _ = existing_signals
+    }
+    let mut_signal_dir = 0u8
+    let first_signals = if has_signal_on_track(st.map, tile, start_track) {
+        get_present_signals(st.map, tile) & signal_on_track(start_track)
+    } else if is_pbs_signal(mut_sigtype) {
+        signal_along_trackdir(trackdir)
+    } else {
+        signal_on_track(start_track)
+    }
+    if (first_signals & signal_along_trackdir(trackdir)) != 0u8 { mut_signal_dir = mut_signal_dir | 1u8 }
+    if (first_signals & signal_against_trackdir(trackdir)) != 0u8 { mut_signal_dir = mut_signal_dir | 2u8 }
+
+    let mut_signal_ctr = 0i32
+    let mut_last_used_ctr = -signal_density
+    let mut_last_suitable_ctr = 0i32
+    let mut_last_suitable_tile = INVALID_TILE
+    let mut_last_suitable_td = TRACKDIR_INVALID
+    let mut_last_error = cmd_error()
+    let mut_had_success = false
+    let mut_tile = tile
+    let mut_trackdir = trackdir
+    let mut_track = start_track
+
+    loop {
+        if remove {
+            let r = signal_track_one(mut st, flags, mut_tile, mut_trackdir, true, mut_sigtype, mut_sigvar,
+                mode, mut_signal_dir, mut_signal_ctr, false)?
+            if r.succeeded() {
+                mut_had_success = true
+                total_cost.add_cost(r.get_cost())
+            } else {
+                if r.get_error_message() != STR_ERROR_THERE_IS_NO_RAILROAD_TRACK ||
+                    mut_last_error.get_error_message() == INVALID_STRING_ID {
+                    mut_last_error = r
+                }
+            }
+        } else if minimise_gaps {
+            if mut_signal_ctr > mut_last_used_ctr + signal_density && mut_last_suitable_tile != INVALID_TILE {
+                let r = signal_track_one(mut st, flags, mut_last_suitable_tile, mut_last_suitable_td, false,
+                    mut_sigtype, mut_sigvar, mode, mut_signal_dir, mut_signal_ctr, false)?
+                if r.succeeded() {
+                    mut_had_success = true
+                    total_cost.add_cost(r.get_cost())
+                    mut_last_suitable_tile = INVALID_TILE
+                    mut_last_used_ctr = mut_last_suitable_ctr
+                } else {
+                    if r.get_error_message() != STR_ERROR_THERE_IS_NO_RAILROAD_TRACK ||
+                        mut_last_error.get_error_message() == INVALID_STRING_ID {
+                        mut_last_error = r
+                    }
+                }
+            }
+            if mut_signal_ctr == mut_last_used_ctr + signal_density {
+                let r = signal_track_one(mut st, flags, mut_tile, mut_trackdir, false,
+                    mut_sigtype, mut_sigvar, mode, mut_signal_dir, mut_signal_ctr, false)?
+                if r.succeeded() {
+                    mut_had_success = true
+                    total_cost.add_cost(r.get_cost())
+                    mut_last_used_ctr = mut_signal_ctr
+                    mut_last_suitable_tile = INVALID_TILE
+                } else {
+                    if r.get_error_message() != STR_ERROR_THERE_IS_NO_RAILROAD_TRACK ||
+                        mut_last_error.get_error_message() == INVALID_STRING_ID {
+                        mut_last_error = r
+                    }
+                }
+            } else {
+                let rtest = signal_track_one(mut st, flags, mut_tile, mut_trackdir, false,
+                    mut_sigtype, mut_sigvar, mode, mut_signal_dir, mut_signal_ctr, true)?
+                if rtest.succeeded() {
+                    mut_last_suitable_tile = mut_tile
+                    mut_last_suitable_ctr = mut_signal_ctr
+                    mut_last_suitable_td = mut_trackdir
+                }
+            }
+        } else if mut_signal_ctr >= mut_last_used_ctr + signal_density {
+            let r = signal_track_one(mut st, flags, mut_tile, mut_trackdir, false,
+                mut_sigtype, mut_sigvar, mode, mut_signal_dir, mut_signal_ctr, false)?
+            if r.succeeded() {
+                mut_had_success = true
+                total_cost.add_cost(r.get_cost())
+            } else {
+                if r.get_error_message() != STR_ERROR_THERE_IS_NO_RAILROAD_TRACK ||
+                    mut_last_error.get_error_message() == INVALID_STRING_ID {
+                    mut_last_error = r
+                }
+            }
+            mut_last_used_ctr = mut_signal_ctr
+        }
+
+        if autofill {
+            let ty = get_tile_type(st.map, mut_tile)
+            if ty == TILE_RAILWAY {
+                mut_signal_ctr += if is_diagonal_trackdir(mut_trackdir) { 192i32 } else { 128i32 }
+            } else if ty == TILE_ROAD {
+                mut_signal_ctr += 192i32
+            } else if ty == TILE_TUNNELBRIDGE {
+                let len = (get_tunnel_bridge_length(st.map, mut_tile,
+                    get_other_tunnel_bridge_end(st.map, mut_tile)) + 2u32).to_i32() * 192i32
+                if remove || minimise_gaps {
+                    mut_signal_ctr += len
+                } else {
+                    mut_signal_ctr += 192i32
+                    let mut_i = 192i32
+                    while mut_i < len {
+                        if mut_signal_ctr >= mut_last_used_ctr + signal_density {
+                            mut_last_used_ctr = mut_signal_ctr
+                        }
+                        mut_signal_ctr += 192i32
+                        mut_i += 192i32
+                    }
+                }
+            }
+            let adv = advance_signal_auto_fill(st.map, mut_tile, mut_trackdir, remove)
+            mut_tile = adv.0
+            mut_trackdir = adv.1
+            if !adv.2 { break }
+            if mut_tile == start_tile && mut_trackdir == start_trackdir { break }
+        } else {
+            if mut_tile == end_tile { break }
+            mut_signal_ctr += if is_diagonal_trackdir(mut_trackdir) { 192i32 } else { 128i32 }
+            let d = track_delta(mut_trackdir)
+            mut_tile = tile_add(mut_tile, tile_diff_xy(st.map, d.0, d.1))
+            if !is_diagonal_trackdir(mut_trackdir) {
+                mut_trackdir = get_other_trackdir(mut_trackdir)
+            }
+        }
+    }
+
+    if !remove && minimise_gaps && mut_signal_ctr > mut_last_used_ctr + signal_density &&
+        mut_last_suitable_tile != INVALID_TILE {
+        let r = signal_track_one(mut st, flags, mut_last_suitable_tile, mut_last_suitable_td, false,
+            mut_sigtype, mut_sigvar, mode, mut_signal_dir, mut_signal_ctr, false)?
+        if r.succeeded() {
+            mut_had_success = true
+            total_cost.add_cost(r.get_cost())
+        } else {
+            if r.get_error_message() != STR_ERROR_THERE_IS_NO_RAILROAD_TRACK ||
+                mut_last_error.get_error_message() == INVALID_STRING_ID {
+                mut_last_error = r
+            }
+        }
+    }
+    let _ = mut_track
+    if mut_had_success { return total_cost }
+    return mut_last_error
+}
+
+/// port of: src/rail_cmd.cpp::CmdBuildSignalTrack
+pub fn cmd_build_signal_track(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, end_tile: u32, track: u8,
+    sigtype: u8, sigvar: u8, mode: bool, autofill: bool, minimise_gaps: bool, signal_density: u8,
+) -> CommandCost fails { std.Malformed } {
+    return cmd_signal_track_helper(mut st, flags, tile, end_tile, track, sigtype, sigvar,
+        mode, false, autofill, minimise_gaps, signal_density.to_i32())?
+}
+
+/// port of: src/rail_cmd.cpp::CmdRemoveSignalTrack
+pub fn cmd_remove_signal_track(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, end_tile: u32, track: u8, autofill: bool,
+) -> CommandCost fails { std.Malformed } {
+    return cmd_signal_track_helper(mut st, flags, tile, end_tile, track, SIGNAL_TYPE_BLOCK,
+        SIGNAL_VARIANT_ELECTRIC, false, true, autofill, false, 1i32)?
+}
+
 /// port of: src/rail_cmd.cpp::CmdBuildSingleSignal (map/cost subset)
 pub fn cmd_build_single_signal(
     mut st: CommandState, flags: DoCommandFlags, tile: u32, track: u8,
@@ -1343,6 +1666,27 @@ test "rail clear/remove roundtrip updates tile to clear ground" {
     set_track_reservation(mut map, tile, TRACK_BIT_Y)
     assert get_rail_reservation_track_bits(map, tile) == TRACK_BIT_Y
     assert has_signal_on_track(map, tile, TRACK_X) == false
+}
+
+test "rail signal trackdir tables and helpers" {
+    assert track_bits_to_trackdir_bits(TRACK_BIT_X) == 0x0101u16
+    assert track_bits_to_trackdir_bits(TRACK_BIT_X | TRACK_BIT_Y) == 0x0303u16
+    assert trackdir_bits_to_track_bits(0x0101u16) == TRACK_BIT_X
+    assert trackdir_bits_to_track_bits(0xFFFFu16) == TRACK_BIT_ALL
+    assert trackdir_reaches_trackdirs(TRACKDIR_X_NE) == ((1u16 << 0u16) | (1u16 << 3u16) | (1u16 << 12u16))
+    assert trackdir_reaches_trackdirs(TRACKDIR_RIGHT_N) == ((1u16 << 0u16) | (1u16 << 3u16) | (1u16 << 12u16))
+    assert trackdir_reaches_trackdirs(TRACKDIR_Y_NW) == ((1u16 << 9u16) | (1u16 << 13u16) | (1u16 << 11u16))
+    assert find_first_trackdir(0x0101u16) == TRACKDIR_X_NE
+    assert find_first_trackdir(0x0202u16) == TRACKDIR_Y_SE
+    assert find_first_trackdir(0xFFFFu16) == TRACKDIR_INVALID
+    assert find_first_trackdir(0u16) == TRACKDIR_INVALID
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_rail_normal(mut map, settings, tile, 0u8, TRACK_BIT_X, RAILTYPE_RAIL)
+    assert get_tile_track_status_rail_dirs(map, tile) == track_bits_to_trackdir_bits(TRACK_BIT_X)
+    make_rail_depot(mut map, settings, tile, 0u8, 0u16, DIAGDIR_SE, RAILTYPE_RAIL)
+    assert get_tile_track_status_rail_dirs(map, tile) == track_bits_to_trackdir_bits(TRACK_BIT_Y)
 }
 
 test "rail convert cost helper" {

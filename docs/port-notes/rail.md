@@ -209,6 +209,34 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL SLOPE OK record=22 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`.
 
+### C7 signal track drag/autofill increment
+- `engine/rail.blood` adds trackdir-bit helpers
+  (`TrackBitsToTrackdirBits`, `TrackdirBitsToTrackBits`, `_trackdir_to_exitdir`,
+  `_exitdir_reaches_trackdirs`, `FindFirstTrackdir`/`RemoveFirstTrackdir`
+  subset), `GetTileTrackStatus_Rail/Road/TunnelBridge` rail-trackdir subset,
+  `AdvanceSignalAutoFill`, `CmdSignalTrackHelper` and the
+  `CmdBuildSignalTrack`/`CmdRemoveSignalTrack` wrappers: regular density
+  placement, autofill traversal through rail/road-crossing/tunnelbridge tiles
+  with loop prevention and bridge length counters, `minimise_gaps` lookahead
+  and overshoot placement, signal style/direction copying from an existing
+  first-tile signal, ctrl-mode variant behavior and remove-across-track mode.
+- `engine/command.blood` adds `CommandArgs.BuildSignalLong`/`RemoveSignalLong`
+  and command 114/115 dispatch.
+- Oracle instrumentation adds `build-signal-long TILE END TRACK SIGTYPE SIGVAR
+  MODE AUTOFILL MINIMISE_GAPS DENSITY` and `remove-signal-long TILE END TRACK
+  AUTOFILL` injection ops (synced and documented).
+- `oracle/scripts/make_c7_rail_signal_track_golden.sh` generates a
+  deterministic 25-command flat.sav record: 10-tile rail line and regular
+  density-2 signal placement, repeated existing-signal no-op, minimize-gaps
+  mode, alternate sigtype, manual Entry/Semaphore start signal copied across a
+  drag, remove-all then error, remove with autofill continuing to line end,
+  greedy placement with existing signals, fresh autofill build stopping at
+  grass, ctrl-mode variant conversion cost, and invalid density/track/type/
+  variant/start/end/absent-track cases. `tools/c7-verify` replays commands
+  114/115.
+- Evidence: `C7 RAIL SIGNAL TRACK OK record=25 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=58 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -230,6 +258,6 @@ on the corpus saves and rail command record goldens.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
   tiles; depots are covered by the 15-command golden; signals are covered by
-  the 34-command golden but not by `CmdSignalTrackHelper` drag/autofill;
+  the 34-command single-signal and 25-command drag/autofill goldens;
   `CmdConvertRail` station/tunnelbridge tiles, train vehicles,
   YAPF/pathfinding, NewGRF railtypes and rail UI remain unported.

@@ -902,6 +902,8 @@ pub enum CommandArgs {
     BuildSignal { track: u8, sigtype: u8, sigvar: u8, convert: bool, skip: bool, ctrl: bool, cycle_start: u8, cycle_stop: u8, num_dir_cycle: u8, signals_copy: u8 },
     RemoveSignal { track: u8 },
     ConvertRail { area_start: u32, totype: u8, diagonal: bool },
+    BuildSignalLong { end_tile: u32, track: u8, sigtype: u8, sigvar: u8, mode: bool, autofill: bool, minimise_gaps: bool, signal_density: u8 },
+    RemoveSignalLong { end_tile: u32, track: u8, autofill: bool },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1094,6 +1096,17 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 15u64 { // Commands::ConvertRail
         if args is CommandArgs.ConvertRail { area_start, totype, diagonal } {
             return cmd_convert_rail(mut st, flags, tile, area_start, totype, diagonal)?
+        }
+    } else if cmd == 114u64 { // Commands::BuildSignalLong
+        if args is CommandArgs.BuildSignalLong {
+            end_tile, track, sigtype, sigvar, mode, autofill, minimise_gaps, signal_density
+        } {
+            return cmd_build_signal_track(mut st, flags, tile, end_tile, track, sigtype, sigvar,
+                mode, autofill, minimise_gaps, signal_density)?
+        }
+    } else if cmd == 115u64 { // Commands::RemoveSignalLong
+        if args is CommandArgs.RemoveSignalLong { end_tile, track, autofill } {
+            return cmd_remove_signal_track(mut st, flags, tile, end_tile, track, autofill)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

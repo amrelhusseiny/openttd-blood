@@ -776,3 +776,12 @@
   directions and sloped track stacking; extended `tools/c7-verify`. Evidence:
   `C7 RAIL SLOPE OK record=22 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`.
+
+- **C7 signal track drag/autofill increment**: Ported
+  `CmdSignalTrackHelper`, `CmdBuildSignalTrack`, `CmdRemoveSignalTrack`,
+  `AdvanceSignalAutoFill`, trackdir bit/reach tables and rail/road/tunnelbridge
+  track-status subset; wired commands 114/115 and added oracle
+  `build-signal-long`/`remove-signal-long`. Added deterministic 25-command
+  flat signal-track golden and extended `tools/c7-verify`. Evidence:
+  `C7 RAIL SIGNAL TRACK OK record=25 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=58 failed=0`.
