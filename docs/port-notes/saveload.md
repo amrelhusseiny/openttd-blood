@@ -26,7 +26,13 @@ Verified present in OpenTTD 16.0 (`vendor/openttd`, commit `c86acf0`):
   fields; nested cargo/profile fields skipped); `docs/port-notes/towns.md`
   tracks the C5 town loader and confirms all 11 corpus saves match oracle town
   state (`C5 LOAD OK saves=11 towns=64`).
-- Other non-map chunks (`DATE`, `VEHS`, `INDY`, `STNN`, `PLYR`, ...) are still
+- Other non-map chunks (`DATE`, `INDY`, `STNN`, `PLYR`, ...) are still
   skipped by the chunk walker; decode increments follow C5-C12.
+- `saveload/engine_sl.blood` decodes the `ENGN` scalar table (engine runtime
+  reliability/age/availability fields) and `saveload/vehicle_sl.blood` decodes
+  the `VEHS` table header tree plus common/effect scalar fields (nested
+  arrays, strings, order/cargo-packet references are skipped). See
+  `docs/port-notes/trains.md`; train-only saves and remaining vehicle nested
+  data are still gaps.
 - Oracle `load-raw PATH` loads a save without advancing a tick so its map
   dump is the saved map; verified 11/11 identical to `oracle/saves/*.map`.

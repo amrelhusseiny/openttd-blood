@@ -264,6 +264,31 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=59 failed=0`.
 
+### C7 train/vehicle base and rail-depot build increment
+- Added `docs/port-notes/trains.md` and `engine/engines.blood` runtime engine
+  state from `content/base/engines.txt` + save `ENGN`
+  (`saveload/engine_sl.blood`), base cargo resolution, `IsEngineBuildable`,
+  `GetPrice`/`Engine::GetCost`, `CanCarryCargo` and `GetLifeLengthInDays`.
+- Added `engine/vehicle.blood` `Vehicle` defaults/pool/unit-number tracking
+  plus save `VEHS` common/effect scalar loading
+  (`saveload/vehicle_sl.blood`), and `engine/train.blood`
+  `CmdBuildRailVehicle` single-head base engine path + `CmdBuildVehicle`
+  rail-depot path with cost/error/unit-number/RNG/refit-no-cargo and
+  temporary refit rollback semantics; command 34 dispatch. Unsupported
+  wagon/multihead/articulated/capacity refits fail explicitly and are
+  documented in `docs/port-notes/trains.md`.
+- Oracle instrumentation adds `build-vehicle-post` and the test-setup
+  `set-interactive-random SEED` op (synced and documented).
+  `oracle/scripts/make_c7_train_build_golden.sh` generates deterministic
+  before/after state/cmdstate/c4settings/mapchecksum goldens and a
+  12-command record (successful engine 0 builds, cargo/refit, unavailable
+  engine IDs, invalid depot/cargo). `tools/c7-verify` now decodes command 34
+  and compares the complete before/after oracle vehicle lines as well as
+  costs/errors/RNG/map/money.
+- Evidence: `C7 TRAIN BUILD OK record=12 map=ok money_ok`;
+  `C7_TRAIN_BUILD_GOLDENS_DETERMINISTIC` (two script runs identical);
+  `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -292,5 +317,9 @@ on the corpus saves and rail command record goldens.
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
   tiles; depots are covered by the 15-command golden; signals are covered by
   the 34-command single-signal and 25-command drag/autofill goldens;
-  `CmdConvertRail` station tiles, train vehicles, YAPF/pathfinding, NewGRF
-  railtypes and rail UI remain unported.
+  `CmdConvertRail` station tiles, YAPF/pathfinding, NewGRF railtypes and rail
+  UI remain unported. Train build/depot path now covers base single-head
+  engine purchase with saved engine availability; wagons, multiheads,
+  articulated parts, full refit capacities, train chains/movement/orders,
+  train save loading fields, YAPF and train/signal interaction remain
+  unported (see `docs/port-notes/trains.md`).

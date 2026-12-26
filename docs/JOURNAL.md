@@ -794,3 +794,21 @@
   Added deterministic 12-command golden and extended `tools/c7-verify`.
   Evidence: `C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=59 failed=0`.
+- **C7 train/vehicle base and rail-depot build increment**: Added
+  `docs/port-notes/trains.md` inventory and runtime engine/vehicle support:
+  `engine/engines.blood` loads `content/base/engines.txt` + save `ENGN`
+  (`saveload/engine_sl.blood`) and ports `IsEngineBuildable`, `GetPrice`,
+  `Engine::GetCost`, `CanCarryCargo`, `GetLifeLengthInDays` and base cargo
+  label resolution; `engine/vehicle.blood` ports `Vehicle` defaults/pool,
+  unit number use/release and save `VEHS` scalar loading
+  (`saveload/vehicle_sl.blood`); `engine/train.blood` ports the
+  `CmdBuildVehicle` rail-depot base-engine path and
+  `CmdBuildRailVehicle` single-head engine path including cargo/refit
+  validation, cost/error/unit-number/RNG behavior and temporary refit
+  purchase rollback. Added oracle `build-vehicle-post` + deterministic
+  `set-interactive-random` test-setup op (patch synced), deterministic
+  12-command flat train-build golden with before/after vehicle state and
+  extended `tools/c7-verify` to decode command 34 and compare all oracle
+  vehicle lines. Evidence: `C7 TRAIN BUILD OK record=12 map=ok money_ok`;
+  `C7_TRAIN_BUILD_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60
+  failed=0`; all prior C7 verifier cases pass.

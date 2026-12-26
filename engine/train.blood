@@ -1,0 +1,200 @@
+// Train construction subset: CmdBuildVehicle rail-depot path and CmdBuildRailVehicle.
+// port of: src/vehicle_cmd.cpp::CmdBuildVehicle (rail-depot engine path, base engines)
+// port of: src/vehicle_cmd.cpp::CmdRefitVehicle / RefitVehicle (no-cargo base engine subset)
+// port of: src/vehicle_cmd.cpp::CmdSellVehicle single temporary engine rollback path
+// port of: src/train_cmd.cpp::CmdBuildRailVehicle (singlehead base engine path)
+// port of: src/articulated_vehicles.cpp::CountArticulatedParts (base callback-free subset)
+namespace engine
+
+pub const STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE: u32 = 0x1095u32
+pub const STR_ERROR_TOO_MANY_VEHICLES_IN_GAME: u32 = 0x10BDu32
+
+/// port of: src/rail.h::HasPowerOnRail(RailTypes engine_types, RailType tile_type) (base subset)
+fn rail_types_has_power_on_rail(engine_types: u64, tile_type: u8) -> bool {
+    let i = 0u64
+    while i < 64u64 {
+        if (engine_types & (1u64 << i)) != 0u64 {
+            if has_power_on_rail(i.to_u8(), tile_type) { return true }
+        }
+        i += 1u64
+    }
+    return false
+}
+
+/// port of: src/train_cmd.cpp::CmdBuildRailVehicle (singlehead non-articulated base engine)
+/// returns (cost, created vehicle id)
+fn cmd_build_rail_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16,
+) -> (CommandCost, Option<u32>) fails { std.Malformed } {
+    if eid >= st.engines.len().to_u16() { return (cmd_error(), .None) }
+    let e = st.engines[eid.to_u64()]
+    if e.vtype != VEHICLE_TYPE_TRAIN { return (cmd_error(), .None) }
+    if e.railveh_type == RAILVEH_WAGON {
+        fail std.Malformed { at: eid.to_u64() }
+    }
+    if e.railveh_type == RAILVEH_MULTIHEAD {
+        fail std.Malformed { at: eid.to_u64() }
+    }
+    if (e.callback_mask & (1u16 << 4u16)) != 0u16 {
+        // Articulated vehicle callback parts belong to the NewGRF vehicle increment.
+        fail std.Malformed { at: eid.to_u64() }
+    }
+    if !rail_types_has_power_on_rail(e.railtypes, get_rail_type(st.map, tile)) {
+        return (cmd_error(), .None)
+    }
+
+    let vid: Option<u32> = .None
+    if flags.test(DoCommandFlag.Execute) {
+        let dir = get_rail_depot_direction(st.map, tile)
+        let x = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + vehicle_initial_x_fract(dir)
+        let y = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + vehicle_initial_y_fract(dir)
+        let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+        let alloc = vehicle_allocate(mut st, VEHICLE_TYPE_TRAIN)
+        if alloc is .None { return (cmd_error(), .None) }
+        let new_id = if alloc is .Some(i) { i } else { return (cmd_error(), .None) }
+        vid = .Some(new_id)
+        let v = st.vehicles[new_id.to_u64()]
+        let mut_v = v
+        mut_v.vtype = VEHICLE_TYPE_TRAIN
+        mut_v.direction = dir * 2u8 + 1u8
+        mut_v.tile = tile
+        mut_v.owner = st.current_company
+        mut_v.x_pos = x
+        mut_v.y_pos = y
+        mut_v.z_pos = z
+        mut_v.track = 7u8 // Track::Depot
+        mut_v.vehstatus = VEHSTATE_HIDDEN | VEHSTATE_STOPPED | VEHSTATE_DEFAULT_PALETTE
+        mut_v.spritenum = e.image_index
+        mut_v.cargo_type = e.cargo_type
+        mut_v.cargo_cap = e.capacity
+        mut_v.refit_cap = 0u16
+        mut_v.last_station_visited = 0xFFFFu16
+        mut_v.last_loading_station = 0xFFFFu16
+        mut_v.engine_type = eid
+        mut_v.gcache_first_engine = 0xFFFFu16
+        mut_v.reliability = e.reliability
+        mut_v.reliability_spd_dec = e.reliability_spd_dec
+        mut_v.max_age = engine_life_length_days(e)
+        mut_v.railtypes = e.railtypes
+        // AllowedOnNormalRail: disable_elrails setting is false in the base settings subset.
+        // SetServiceInterval with default company servint_trains = 150 days, not percent.
+        mut_v.service_interval = 150u16
+        mut_v.date_of_last_service = st.calendar_date
+        mut_v.date_of_last_service_newgrf = st.calendar_date
+        mut_v.build_year = st.year
+        mut_v.sprite_query = true
+        mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
+        if (e.flags & ENGINE_FLAG_EXCLUSIVE_PREVIEW) != 0u8 {
+            mut_v.vehicle_flags = mut_v.vehicle_flags | VEHICLE_FLAG_BUILT_AS_PROTOTYPE
+        }
+        // ServiceIntervalIsPercent = false in company default settings.
+        mut_v.group_id = 0xFFFEu16 // DEFAULT_GROUP
+        mut_v.subtype = mut_v.subtype | GVSF_FRONT | GVSF_ENGINE
+        // Base engines have no CBID_VEHICLE_BUILD_PROBABILITY, so Flipped stays clear.
+        // UpdatePosition tile hash and ConsistChanged/UpdateTrainGroupID belong to later increments.
+        st.vehicles[new_id.to_u64()] = mut_v
+    }
+    return (CommandCost.new(), vid)
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdRefitVehicle / RefitVehicle (no-cargo base engine subset)
+fn cmd_refit_vehicle_base(
+    st: CommandState, flags: DoCommandFlags, vid: u32, new_cargo: u8,
+) -> CommandCost fails { std.Malformed } {
+    let _ = flags
+    let v = st.vehicles[vid.to_u64()]
+    if !engine_can_carry_cargo(st, v.engine_type) {
+        // RefitVehicle skips the vehicle because Engine::CanCarryCargo() is false.
+        return CommandCost.expense_cost(EXPENSES_TRAIN_RUN, 0i64)
+    }
+    // Base engines with cargo capacity need DetermineCapacity/refit capacity handling.
+    let _ = new_cargo
+    fail std.Malformed { at: vid.to_u64() }
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdSellVehicle (temporary single rail engine rollback path)
+fn sell_temp_rail_engine(mut st: CommandState, vid: u32) {
+    let v = st.vehicles[vid.to_u64()]
+    if !v.active { return }
+    release_unit_id(mut st, v.owner, v.vtype, v.unitnumber)
+    let dead = default_vehicle(vid, VEHICLE_TYPE_INVALID)
+    dead.active = false
+    st.vehicles[vid.to_u64()] = dead
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdBuildVehicle (rail depot base-engine path)
+pub fn cmd_build_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16,
+    use_free_vehicles: bool, cargo: u8,
+) -> CommandCost fails { std.Malformed } {
+    if !is_rail_depot_tile(st.map, tile) || !is_tile_owner(st.map, tile, st.current_company) {
+        return cmd_error()
+    }
+    let vtype = VEHICLE_TYPE_TRAIN
+    if !is_engine_buildable(st, eid, vtype, st.current_company) {
+        return CommandCost.error(STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE + vtype.to_u32())
+    }
+    // IsValidCargoType only rejects INVALID_CARGO; values >= NUM_CARGO are rejected here.
+    if cargo >= 64u8 && is_valid_cargo_type(st, cargo) { return cmd_error() }
+    let e = st.engines[eid.to_u64()]
+    let value = CommandCost.expense_cost(EXPENSES_NEW_VEHICLES, engine_get_cost(st, eid))
+    let default_cargo = e.cargo_type
+    if !is_valid_cargo_type(st, default_cargo) { return cmd_error() }
+    let refitting = is_valid_cargo_type(st, cargo) && cargo != default_cargo
+
+    let num_vehicles = 1u64
+    if !vehicle_can_allocate(st, num_vehicles) {
+        return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME)
+    }
+    let unit_num = if flags.test(DoCommandFlag.QueryCost) || flags.test(DoCommandFlag.AutoReplace) ||
+        e.railveh_type == RAILVEH_WAGON { 0u16 } else { get_free_unit_number(st, vtype) }
+    if unit_num == 0xFFFFu16 { return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME) }
+
+    let subflags = flags
+    let subflags_added = refitting && !flags.test(DoCommandFlag.Execute)
+    if subflags_added {
+        subflags = subflags.set(DoCommandFlag.Execute)
+        subflags = subflags.set(DoCommandFlag.AutoReplace)
+    }
+    // Vehicle construction needs random bits, so save the seeds where the original saves them.
+    let saved0 = st.random_state0()
+    let saved1 = st.random_state1()
+
+    let build = cmd_build_rail_vehicle(mut st, subflags, tile, eid)?
+    let build_ret = build.0
+    let built_vid = build.1
+    value.add_cost(build_ret.get_cost())
+    if build_ret.failed() {
+        value.add_command_cost(build_ret)
+        if subflags_added { st.set_random(saved0, saved1) }
+        return value
+    }
+
+    if value.succeeded() {
+        if built_vid is .Some(vid) {
+            if subflags.test(DoCommandFlag.Execute) {
+                let v = st.vehicles[vid.to_u64()]
+                let mut_v = v
+                mut_v.unitnumber = unit_num
+                mut_v.value = value.get_cost()
+                st.vehicles[vid.to_u64()] = mut_v
+            }
+            if refitting {
+                let cc = cmd_refit_vehicle_base(st, flags, vid, cargo)?
+                value.add_cost(cc.get_cost())
+            }
+            // Non-refitted capacity tuple fields do not alter vehicle state for base engines.
+            let _ = use_free_vehicles
+            if subflags.test(DoCommandFlag.Execute) {
+                let v = st.vehicles[vid.to_u64()]
+                use_unit_id(mut st, v.owner, vtype, unit_num)
+            }
+            if subflags_added {
+                // flags != subflags: undo temporary purchase and restore random seeds below.
+                sell_temp_rail_engine(mut st, vid)
+            }
+        }
+    }
+    if subflags_added { st.set_random(saved0, saved1) }
+    return value
+}

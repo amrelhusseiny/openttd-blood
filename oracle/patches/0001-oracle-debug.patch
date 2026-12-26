@@ -865,10 +865,10 @@ index 0000000..f1b917b
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..9c85221
+index 0000000..05f65a6
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,502 @@
+@@ -0,0 +1,516 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -898,6 +898,7 @@ index 0000000..9c85221
 +#include "company_base.h"
 +#include "table/strings.h"
 +#include "misc/endian_buffer.hpp"
++#include "core/random_func.hpp"
 +
 +#include <string>
 +#include <vector>
@@ -1368,6 +1369,19 @@ index 0000000..9c85221
 +		auto res = Command<Commands::BuildVehicle>::Do(
 +			DoCommandFlags{DoCommandFlag::Execute}, tile, eid, use_free, cargo, ClientID::Server);
 +		return std::get<0>(res).Succeeded();
++	}
++	if (name == "set-interactive-random") {
++		uint32_t seed = ArgU32(args, 2);
++		_interactive_random.SetSeed(seed);
++		return true;
++	}
++	if (name == "build-vehicle-post") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		EngineID eid = EngineID(static_cast<uint16_t>(ArgU32(args, 3)));
++		bool use_free = ArgInt(args, 4) != 0;
++		CargoType cargo = static_cast<CargoType>(ArgU32(args, 5));
++		(void)Command<Commands::BuildVehicle>::Post(STR_ERROR_CAN_T_BUY_TRAIN, tile, eid, use_free, cargo, ClientID::Invalid);
++		return true;
 +	}
 +	return false;
 +}

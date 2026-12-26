@@ -1,0 +1,365 @@
+// Vehicle pool and base vehicle runtime state (train first increment).
+// port of: src/vehicle_base.h::Vehicle, src/vehicle.cpp::Vehicle::Vehicle,
+//          FreeUnitIDGenerator, GetFreeUnitNumber, Vehicle::Create pool subset
+// port of: src/vehicle_type.h::VehicleType, VehState, GroundVehicle subtype flags
+namespace engine
+
+pub const INVALID_VEHICLE_ID: u32 = 0xFFFFFu32
+pub const VEHICLE_POOL_MAX: u32 = 0xFF000u32
+pub const MAX_TRAINS_DEFAULT: u16 = 500u16
+pub const MAX_ROADVEH_DEFAULT: u16 = 500u16
+pub const MAX_SHIPS_DEFAULT: u16 = 300u16
+pub const MAX_AIRCRAFT_DEFAULT: u16 = 200u16
+
+/// port of: src/vehicle_base.h::VehState bits
+pub const VEHSTATE_HIDDEN: u8 = 1u8 << 0u8
+pub const VEHSTATE_STOPPED: u8 = 1u8 << 1u8
+pub const VEHSTATE_UNCLICKABLE: u8 = 1u8 << 2u8
+pub const VEHSTATE_DEFAULT_PALETTE: u8 = 1u8 << 3u8
+pub const VEHSTATE_CRASHED: u8 = 1u8 << 7u8
+
+/// port of: src/vehicle_base.h::GroundVehicleSubtypeFlags bits
+pub const GVSF_FRONT: u8 = 1u8 << 0u8
+pub const GVSF_ARTICULATED_PART: u8 = 1u8 << 1u8
+pub const GVSF_WAGON: u8 = 1u8 << 2u8
+pub const GVSF_ENGINE: u8 = 1u8 << 3u8
+pub const GVSF_FREE_WAGON: u8 = 1u8 << 4u8
+pub const GVSF_MULTIHEADED: u8 = 1u8 << 5u8
+
+/// port of: src/base_consist.h::VehicleFlag (EnumBitSet storage bits)
+pub const VEHICLE_FLAG_SERVICE_INTERVAL_CUSTOM: u16 = 1u16 << 8u16
+pub const VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT: u16 = 1u16 << 9u16
+pub const VEHICLE_FLAG_BUILT_AS_PROTOTYPE: u16 = 1u16 << 2u16
+
+/// port of: src/train_cmd.cpp::_vehicle_initial_x_fract / y_fract
+fn vehicle_initial_x_fract(dir: u8) -> i32 {
+    if dir == DIAGDIR_NE { return 10i32 }
+    if dir == DIAGDIR_SE { return 8i32 }
+    if dir == DIAGDIR_SW { return 4i32 }
+    return 8i32
+}
+fn vehicle_initial_y_fract(dir: u8) -> i32 {
+    if dir == DIAGDIR_NE { return 8i32 }
+    if dir == DIAGDIR_SE { return 4i32 }
+    if dir == DIAGDIR_SW { return 8i32 }
+    return 10i32
+}
+
+/// port of: src/vehicle_base.h::Vehicle / Train state (runtime subset needed by build/depot)
+@derive(Copy)
+pub struct Vehicle {
+    active: bool,
+    index: u32,
+    vtype: u8,
+    tile: u32,
+    dest_tile: u32,
+    x_pos: i32,
+    y_pos: i32,
+    z_pos: i32,
+    direction: u8,
+    owner: u8,
+    spritenum: u8,
+    engine_type: u16,
+    unitnumber: u16,
+    cur_speed: u16,
+    cargo_type: u8,
+    cargo_subtype: u8,
+    cargo_cap: u16,
+    refit_cap: u16,
+    cargo_count: u32,
+    profit_this_year: i64,
+    profit_last_year: i64,
+    value: i64,
+    vehstatus: u8,
+    subtype: u8,
+    vehicle_flags: u16,
+    rail_flags: u16,
+    railtypes: u64,
+    compatible_railtypes: u64,
+    track: u8,
+    random_bits: u16,
+    build_year: i32,
+    age: i32,
+    max_age: i32,
+    date_of_last_service: i32,
+    date_of_last_service_newgrf: i32,
+    reliability: u16,
+    reliability_spd_dec: u16,
+    group_id: u16,
+    service_interval: u16,
+    last_station_visited: u16,
+    last_loading_station: u16,
+    next: u32,
+    previous: u32,
+    first: u32,
+    last: u32,
+    gcache_first_engine: u16,
+    cached_total_length: u16,
+    cached_power: u32,
+    cached_max_speed: u16,
+    sprite_query: bool,
+}
+
+/// port of: src/company_base.h::FreeUnitIDGenerator usage entry (per company/type)
+@derive(Copy)
+pub struct UnitUsage {
+    company: u8,
+    vtype: u8,
+    unit: u16,
+}
+
+fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
+    return Vehicle {
+        active: true,
+        index: index,
+        vtype: vtype,
+        tile: INVALID_TILE,
+        dest_tile: INVALID_TILE,
+        x_pos: 0i32, y_pos: 0i32, z_pos: 0i32,
+        direction: 255u8,
+        owner: INVALID_OWNER,
+        spritenum: 0u8,
+        engine_type: 0xFFFFu16,
+        unitnumber: 0u16,
+        cur_speed: 0u16,
+        cargo_type: 0u8,
+        cargo_subtype: 0u8,
+        cargo_cap: 0u16,
+        refit_cap: 0u16,
+        cargo_count: 0u32,
+        profit_this_year: 0i64,
+        profit_last_year: 0i64,
+        value: 0i64,
+        vehstatus: 0u8,
+        subtype: 0u8,
+        vehicle_flags: 0u16,
+        rail_flags: 0u16,
+        railtypes: 0u64,
+        compatible_railtypes: 0u64,
+        track: 0u8,
+        random_bits: 0u16,
+        build_year: 0i32,
+        age: 0i32,
+        max_age: 0i32,
+        date_of_last_service: 0i32,
+        date_of_last_service_newgrf: 0i32,
+        reliability: 0u16,
+        reliability_spd_dec: 0u16,
+        group_id: 0xFFFEu16,
+        service_interval: 0u16,
+        last_station_visited: 0xFFFFu16,
+        last_loading_station: 0xFFFFu16,
+        next: INVALID_VEHICLE_ID,
+        previous: INVALID_VEHICLE_ID,
+        first: index,
+        last: index,
+        gcache_first_engine: 0xFFFFu16,
+        cached_total_length: 0u16,
+        cached_power: 0u32,
+        cached_max_speed: 0u16,
+        sprite_query: false,
+    }
+}
+
+pub fn CommandState.vehicle_active_count(st: CommandState) -> u64 {
+    let count = 0u64
+    let i = 0u64
+    while i < st.vehicles.len() {
+        if st.vehicles[i].active { count += 1u64 }
+        i += 1u64
+    }
+    return count
+}
+
+pub fn CommandState.vehicle_nth_active(st: CommandState, nth: u64) -> Option<Vehicle> {
+    let seen = 0u64
+    let i = 0u64
+    while i < st.vehicles.len() {
+        if st.vehicles[i].active {
+            if seen == nth { return .Some(st.vehicles[i]) }
+            seen += 1u64
+        }
+        i += 1u64
+    }
+    return .None
+}
+
+pub fn Vehicle.index(v: Vehicle) -> u32 { return v.index }
+pub fn Vehicle.vtype(v: Vehicle) -> u8 { return v.vtype }
+pub fn Vehicle.tile(v: Vehicle) -> u32 { return v.tile }
+pub fn Vehicle.dest_tile(v: Vehicle) -> u32 { return v.dest_tile }
+pub fn Vehicle.cur_speed(v: Vehicle) -> u16 { return v.cur_speed }
+pub fn Vehicle.direction(v: Vehicle) -> u8 { return v.direction }
+pub fn Vehicle.owner(v: Vehicle) -> u8 { return v.owner }
+pub fn Vehicle.cargo_type(v: Vehicle) -> u8 { return v.cargo_type }
+pub fn Vehicle.cargo_count(v: Vehicle) -> u32 { return v.cargo_count }
+pub fn Vehicle.cargo_cap(v: Vehicle) -> u16 { return v.cargo_cap }
+pub fn Vehicle.profit_this_year(v: Vehicle) -> i64 { return v.profit_this_year }
+pub fn Vehicle.engine_type(v: Vehicle) -> u16 { return v.engine_type }
+pub fn Vehicle.unitnumber(v: Vehicle) -> u16 { return v.unitnumber }
+pub fn Vehicle.value(v: Vehicle) -> i64 { return v.value }
+pub fn Vehicle.spritenum(v: Vehicle) -> u8 { return v.spritenum }
+pub fn Vehicle.random_bits(v: Vehicle) -> u16 { return v.random_bits }
+pub fn Vehicle.vehstatus(v: Vehicle) -> u8 { return v.vehstatus }
+pub fn Vehicle.subtype(v: Vehicle) -> u8 { return v.subtype }
+pub fn Vehicle.rail_flags(v: Vehicle) -> u16 { return v.rail_flags }
+pub fn Vehicle.railtypes(v: Vehicle) -> u64 { return v.railtypes }
+pub fn Vehicle.track(v: Vehicle) -> u8 { return v.track }
+pub fn Vehicle.x_pos(v: Vehicle) -> i32 { return v.x_pos }
+pub fn Vehicle.y_pos(v: Vehicle) -> i32 { return v.y_pos }
+pub fn Vehicle.z_pos(v: Vehicle) -> i32 { return v.z_pos }
+pub fn Vehicle.group_id(v: Vehicle) -> u16 { return v.group_id }
+pub fn Vehicle.service_interval(v: Vehicle) -> u16 { return v.service_interval }
+pub fn Vehicle.max_age(v: Vehicle) -> i32 { return v.max_age }
+pub fn Vehicle.reliability(v: Vehicle) -> u16 { return v.reliability }
+pub fn Vehicle.reliability_spd_dec(v: Vehicle) -> u16 { return v.reliability_spd_dec }
+pub fn Vehicle.build_year(v: Vehicle) -> i32 { return v.build_year }
+pub fn Vehicle.date_of_last_service(v: Vehicle) -> i32 { return v.date_of_last_service }
+pub fn Vehicle.date_of_last_service_newgrf(v: Vehicle) -> i32 { return v.date_of_last_service_newgrf }
+pub fn Vehicle.vehicle_flags(v: Vehicle) -> u16 { return v.vehicle_flags }
+pub fn Vehicle.cargo_subtype(v: Vehicle) -> u8 { return v.cargo_subtype }
+pub fn Vehicle.refit_cap(v: Vehicle) -> u16 { return v.refit_cap }
+pub fn Vehicle.last_station_visited(v: Vehicle) -> u16 { return v.last_station_visited }
+pub fn Vehicle.last_loading_station(v: Vehicle) -> u16 { return v.last_loading_station }
+pub fn Vehicle.sprite_query(v: Vehicle) -> bool { return v.sprite_query }
+pub fn Vehicle.cached_total_length(v: Vehicle) -> u16 { return v.cached_total_length }
+pub fn Vehicle.cached_power(v: Vehicle) -> u32 { return v.cached_power }
+pub fn Vehicle.cached_max_speed(v: Vehicle) -> u16 { return v.cached_max_speed }
+pub fn Vehicle.gcache_first_engine(v: Vehicle) -> u16 { return v.gcache_first_engine }
+
+/// port of: src/core/pool_type.hpp::Pool::CanAllocate (VehiclePool subset)
+pub fn vehicle_can_allocate(st: CommandState, n: u64) -> bool {
+    return st.vehicle_active_count() + n <= VEHICLE_POOL_MAX.to_u64()
+}
+
+/// port of: src/core/pool_type.hpp::Pool::GetNew (VehiclePool subset)
+fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
+    let i = 0u64
+    while i < st.vehicles.len() {
+        if !st.vehicles[i].active {
+            st.vehicles[i] = default_vehicle(i.to_u32(), vtype)
+            return .Some(i.to_u32())
+        }
+        i += 1u64
+    }
+    if st.vehicles.len() < VEHICLE_POOL_MAX.to_u64() {
+        let idx = st.vehicles.len().to_u32()
+        st.vehicles.push(default_vehicle(idx, vtype))
+        return .Some(idx)
+    }
+    return .None
+}
+
+/// port of: src/vehicle.cpp::GetFreeUnitNumber (default limits subset)
+pub fn get_free_unit_number(st: CommandState, vtype: u8) -> u16 {
+    let max_veh: u16 = if vtype == VEHICLE_TYPE_TRAIN { MAX_TRAINS_DEFAULT }
+        else if vtype == VEHICLE_TYPE_ROAD { MAX_ROADVEH_DEFAULT }
+        else if vtype == VEHICLE_TYPE_SHIP { MAX_SHIPS_DEFAULT }
+        else if vtype == VEHICLE_TYPE_AIRCRAFT { MAX_AIRCRAFT_DEFAULT }
+        else { return 0xFFFFu16 }
+    let count = 0u32
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.vtype == vtype && v.owner == st.current_company && (v.subtype & GVSF_FRONT) != 0u8 {
+            count += 1u32
+        }
+        i += 1u64
+    }
+    if count >= max_veh.to_u32() { return 0xFFFFu16 }
+    let candidate = 1u16
+    while candidate < 0xFFFFu16 {
+        let used = 0u64
+        let ui = 0u64
+        while ui < st.used_unit_ids.len() {
+            let u = st.used_unit_ids[ui]
+            if u.company == st.current_company && u.vtype == vtype && u.unit == candidate { used = 1u64; break }
+            ui += 1u64
+        }
+        if used == 0u64 { return candidate }
+        candidate += 1u16
+    }
+    return 0xFFFFu16
+}
+
+/// port of: src/vehicle.cpp::FreeUnitIDGenerator::UseID
+pub fn use_unit_id(mut st: CommandState, company: u8, vtype: u8, unit: u16) {
+    if unit == 0u16 || unit == 0xFFFFu16 { return }
+    let i = 0u64
+    while i < st.used_unit_ids.len() {
+        let u = st.used_unit_ids[i]
+        if u.company == company && u.vtype == vtype && u.unit == unit { return }
+        i += 1u64
+    }
+    st.used_unit_ids.push(UnitUsage { company: company, vtype: vtype, unit: unit })
+}
+
+/// port of: src/vehicle.cpp::FreeUnitIDGenerator::ReleaseID
+pub fn release_unit_id(mut st: CommandState, company: u8, vtype: u8, unit: u16) {
+    if unit == 0u16 || unit == 0xFFFFu16 { return }
+    let i = 0u64
+    while i < st.used_unit_ids.len() {
+        let u = st.used_unit_ids[i]
+        if u.company == company && u.vtype == vtype && u.unit == unit {
+            let removed = st.used_unit_ids.remove(i) catch { _ => return }
+            let _ = removed
+            return
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/vehicle.cpp::Vehicle constructor defaults and savegame load (runtime subset)
+pub fn CommandState.apply_save_vehicles(mut st: CommandState, list: Vec<saveload.SaveVehicle>) {
+    let li = 0u64
+    while li < list.len() {
+        let sv = list[li]
+        while st.vehicles.len() <= sv.index.to_u64() {
+            let idx = st.vehicles.len().to_u32()
+            let dead = default_vehicle(idx, VEHICLE_TYPE_INVALID)
+            dead.active = false
+            st.vehicles.push(dead)
+        }
+        let v = default_vehicle(sv.index, sv.vtype)
+        v.active = true
+        v.subtype = sv.subtype
+        v.tile = sv.tile
+        v.dest_tile = sv.dest_tile
+        v.x_pos = sv.x_pos
+        v.y_pos = sv.y_pos
+        v.z_pos = sv.z_pos
+        v.direction = sv.direction
+        v.owner = sv.owner
+        v.spritenum = sv.spritenum
+        v.engine_type = sv.engine_type
+        v.unitnumber = sv.unitnumber
+        v.cur_speed = sv.cur_speed
+        v.cargo_type = sv.cargo_type
+        v.cargo_subtype = sv.cargo_subtype
+        v.cargo_cap = sv.cargo_cap
+        v.refit_cap = sv.refit_cap
+        v.cargo_count = sv.cargo_count
+        v.vehstatus = sv.vehstatus
+        v.last_station_visited = sv.last_station_visited
+        v.last_loading_station = sv.last_loading_station
+        v.age = sv.age
+        v.max_age = sv.max_age
+        v.date_of_last_service = sv.date_of_last_service
+        v.date_of_last_service_newgrf = sv.date_of_last_service_newgrf
+        v.service_interval = sv.service_interval
+        v.reliability = sv.reliability
+        v.reliability_spd_dec = sv.reliability_spd_dec
+        v.build_year = sv.build_year
+        v.vehicle_flags = sv.vehicle_flags
+        v.profit_this_year = sv.profit_this_year
+        v.profit_last_year = sv.profit_last_year
+        v.value = sv.value
+        v.random_bits = sv.random_bits
+        v.group_id = sv.group_id
+        st.vehicles[sv.index.to_u64()] = v
+        if sv.vtype != 4u8 && sv.owner < 15u8 && sv.unitnumber != 0u16 {
+            use_unit_id(mut st, sv.owner, sv.vtype, sv.unitnumber)
+        }
+        li += 1u64
+    }
+}

@@ -1,0 +1,163 @@
+# Trains, engines and vehicles (C7/C8–C10)
+
+OpenTTD 16.0 sources verified in `vendor/openttd` (commit
+`c86acf0b05839aa7b973bef5f8591a60caa8a13a`):
+
+- `src/engine_type.h`, `src/engine_base.h`, `src/engine_func.h`,
+  `src/engine.cpp`: `Engine` fields, `EngineInfo`, `RailVehicleInfo`,
+  `Engine::IsEnabled`, `Engine::CanCarryCargo`, `Engine::GetCost`,
+  `Engine::GetLifeLengthInDays`, `Engine::DetermineCapacity`,
+  `IsEngineBuildable`, `GetAllCompatibleRailTypes`.
+- `src/economy.cpp`: `GetPrice` (with the `Price`/`PriceBase` tables from
+  `src/table/pricebase.h`, extracted to `content/base/prices.txt`).
+- `src/vehicle_base.h`, `src/vehicle.cpp`, `src/vehicle_type.h`:
+  `Vehicle`, `VehicleType`, `VehState`, `GroundVehicleSubtypeFlags`,
+  `VehicleFlag`, `VehiclePool`, `FreeUnitIDGenerator`, `GetFreeUnitNumber`,
+  `FreeUnitIDGenerator::UseID`/`ReleaseID`, `Vehicle::ReleaseUnitNumber`.
+- `src/ground_vehicle.hpp`, `src/base_consist.h`: ground vehicle subtype and
+  common consist flags/fields.
+- `src/train.h`, `src/train_cmd.cpp`: `Train`, `VehicleRailFlag`,
+  `_vehicle_initial_x_fract`/`_vehicle_initial_y_fract`,
+  `CmdBuildRailVehicle`, `CmdBuildRailWagon`, `AddRearEngineToMultiheadedTrain`.
+- `src/articulated_vehicles.cpp`: `CountArticulatedParts`,
+  `GetCapacityOfArticulatedParts`, `AddArticulatedParts`.
+- `src/vehicle_cmd.cpp`: `CmdBuildVehicle`, `CmdRefitVehicle`,
+  `RefitVehicle`, `GetRefitCost`/`GetRefitCostFactor`, `CmdSellVehicle`.
+- `src/depot_map.h` / `src/rail_map.h`: `IsDepotTile`,
+  `GetDepotVehicleType`, `GetRailDepotDirection`, `GetRailType`.
+- `src/rail.h`: `HasPowerOnRail(RailTypes, RailType)`.
+- `src/saveload/engine_sl.cpp`: `ENGNChunkHandler::Load`,
+  `CopyTempEngineData` saved engine fields (`intro_date`, `age`,
+  `reliability*`, `duration_phase_*`, `flags`, `company_avail`,
+  `company_hidden`).
+- `src/saveload/vehicle_sl.cpp`: `VEHSChunkHandler::Load`,
+  `SlVehicleCommon`, `SlVehicleEffect` and the train/road/ship/aircraft/
+  disaster nested table descriptions.
+
+## Ported in Blood
+
+### Engine state (`engine/engines.blood`)
+
+- `EngineState` runtime subset loaded from `content/base/engines.txt`
+  (`EnginesPack`) plus the savegame `ENGN` chunk (`saveload/engine_sl.blood`):
+  engine/local IDs and type ranges, rail-vehicle image/type/cost/capacity/
+  railtypes/speed/power/weight/running-cost/class fields, road/ship/aircraft
+  cost/capacity fields, `EngineInfo` callback/refit/climate/life fields, base
+  cargo resolution through the active climate cargo row
+  (`resolve_engine_cargo_type` / `get_cargo_type_by_label`), and saved
+  availability/runtime fields.
+- `is_valid_cargo_type` follows `src/cargo_type.h::IsValidCargoType` exactly
+  (`cargo != INVALID_CARGO`), not climate-row membership.
+- `engine_is_enabled`, `get_all_compatible_rail_types`, `is_engine_buildable`
+  (deity/company `company_avail`, enabled climate, train railtype
+  compatibility), `get_price`, `engine_get_cost`, `engine_can_carry_cargo`,
+  `engine_life_length_days`.
+- `saveload/engine_sl.blood` decodes the `ENGN` table header and scalar
+  objects from OTTX saves. It does not replay engine generation RNG; saved
+  runtime fields determine availability for loaded corpus games.
+
+### Vehicle base and pool (`engine/vehicle.blood`)
+
+- `Vehicle` runtime subset with constructor defaults matching `Vehicle`/
+  `Train` (`tile`/`dest_tile = INVALID_TILE`, `direction = 0xFF`,
+  `owner = 0xFF`, `group_id = DEFAULT_GROUP`, invalid stations, zero cargo/
+  profit, etc.), pool allocation/reuse, active-vehicle iteration helpers.
+- Unit number tracking with `use_unit_id`/`release_unit_id` implementing the
+  `FreeUnitIDGenerator` use/release behavior and `get_free_unit_number`
+  falling back from the company vehicle limits.
+- `apply_save_vehicles` loads the decoded `VEHS` scalar state into the
+  runtime pool at the saved sparse indices and marks company vehicle unit
+  numbers in use.
+
+### Train construction (`engine/train.blood`)
+
+- `CmdBuildRailVehicle` base single-head engine path: railtype power check,
+  depot direction/x/y/z setup (`GetSlopePixelZ` for a rail depot equals
+  `GetTileMaxPixelZ`), vehicle allocation, tile/direction/owner/track
+  (`Track::Depot`), status/palette flags, sprite/cargo/capacity fields,
+  reliability/max_age, service interval/date/build year, `Random()` consumed
+  once for `random_bits`, prototype flag, default group, front/engine subtype
+  bits.
+- `CmdBuildVehicle` rail-depot path: depot and ownership checks, engine
+  buildability/error ID, cargo validation, expense cost, default-cargo
+  validity, refitting detection, vehicle pool capacity/unit-number checks,
+  temporary purchase/refit/rollback subflags (including saved/restored random
+  seeds), cost accounting, unit-number/value assignment, unit-ID use, and
+  explicit failure for unsupported wagon/multihead/articulated/NewGRF
+  callbacks.
+- `CmdRefitVehicle`/`RefitVehicle` subset for a base engine with
+  `CanCarryCargo() == false` (returns zero cost and leaves cargo unchanged,
+  matching engine 0 PASS capacity 0 in the golden). Capacity-changing base
+  refits fail explicitly until the full refit/capacity increment.
+- Temporary single-engine `CmdSellVehicle` rollback deletes the temporary
+  vehicle and releases its unit number.
+
+## Verification
+
+`oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
+12-command flat.sav record:
+
+1. `CmdBuildTrainDepot` at tile 1492 (cost 540).
+2. Three successful builds of engine 0 (`PASS`, capacity 0) with default/
+   explicit cargo values.
+3. Unavailable engine IDs 2, 1, 116 (road range) and 65535
+   (`STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE` = 4245).
+4. Refit request to cargo 1 (engine cannot carry cargo; refit succeeds at
+   zero extra cost and leaves cargo type 0).
+5. Explicit default cargo 0 build.
+6. Invalid depot tile 2490 (`CMD_ERROR`) and invalid cargo 254 (`CMD_ERROR`).
+
+The script uses `cmd set-interactive-random 0x12345678` so the oracle
+`dump-state` snapshot (including its `irng` line and hash) is deterministic;
+`set-interactive-random` is a test-setup oracle injection op that only sets
+`_interactive_random`, preserving game RNG/command semantics. Goldens are
+`oracle/golden/c7_train_build.{record}`, `*_before/after.{c4settings,
+cmdstate,mapchecksum,state}`. Running the script twice produces identical
+hashes.
+
+`tools/c7-verify` now loads `content/base/cargoes.txt`,
+`content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
+0/1/2/3/4/5/7/8/9/13/15/26/34/114/115. For `c7_train_build` it compares the
+complete oracle `OTTD-STATE 1` vehicle list before and after replay
+(index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit)
+in addition to command test/exec costs, errors, company, RNG, map checksum
+and money.
+
+Evidence:
+
+```
+/tmp/c7_verify /workspace/openttd-blood
+C7 RAIL BUILD OK record=5 map=ok money_ok
+...
+C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok
+C7 TRAIN BUILD OK record=12 map=ok money_ok
+```
+
+## Remaining gaps
+
+- Full engine startup (`StartupOneEngine`/`StartupEngines` generation RNG
+  aging/reliability assignment) and date-driven railtype/engine availability
+  recomputation are not ported; loaded corpus saves use saved `ENGN` fields
+  and base content, and company railtype availability uses the existing
+  base-rail default/test setup.
+- `RailVehicleInfo` NewGRF property callbacks, engine GRF cost/refit
+  multipliers, `Company`/infrastructure wiring, and `Engine::DetermineCapacity`
+  cargo multipliers are not yet ported.
+- Wagon (`RAILVEH_WAGON`), multihead (`RAILVEH_MULTIHEAD`), articulated parts
+  (`AddArticulatedParts`/`CountArticulatedParts` callback paths),
+  `GetCapacityOfArticulatedParts`, `ConsistChanged`, `UpdateTrainGroupID`,
+  `CheckConsistencyOfArticulatedVehicle`, `UpdatePosition` tile hash,
+  `NormalizeTrainVehInDepot`, `TestVehicleBuildProbability` NewGRF callback
+  paths and `OrderBackup`/group statistics hooks are not ported (unsupported
+  paths fail explicitly or are documented gaps).
+- Full `CmdRefitVehicle`/`RefitVehicle` capacity/refit-mask handling for
+  engines with cargo capacity, aircraft mail capacity and refit costs beyond
+  base `EngineInfo.refit_cost` are not ported.
+- `VEHS` loader decodes header/common/effect scalar fields and skips nested
+  arrays/order/name strings; cargo packet references, cargo counts for
+  non-effect vehicles, train chain `next`/`previous` links, orders,
+  equations/consist caches and all non-effect runtime fields are not yet
+  verified against saved train-containing corpus saves.
+- `CmdSellVehicle`, vehicle movement/tick ordering, YAPF/pathfinding,
+  reservations/signals interaction, train stats/finance, NewGRF vehicle
+  callbacks, UI/rendering and audio for trains are future increments.

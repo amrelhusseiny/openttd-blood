@@ -460,6 +460,9 @@ pub struct CommandState {
     town_cargo_scale: u16,
     trees_tick_ctr: u8,
     depots: Vec<Depot>,
+    engines: Vec<EngineState>,
+    vehicles: Vec<Vehicle>,
+    used_unit_ids: Vec<UnitUsage>,
     towns: Vec<Town>,
     houses: HousesPack,
     cargoes: CargoesPack,
@@ -516,6 +519,9 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         town_cargo_scale: 100u16,
         trees_tick_ctr: 0u8,
         depots: Vec.new<Depot>(),
+        engines: Vec.new<EngineState>(),
+        vehicles: Vec.new<Vehicle>(),
+        used_unit_ids: Vec.new<UnitUsage>(),
         towns: Vec.new<Town>(),
         houses: HousesPack.empty(),
         cargoes: CargoesPack.empty(),
@@ -568,6 +574,10 @@ pub fn CommandState.set_company_avail_railtypes(mut st: CommandState, id: u8, ma
         c.avail_railtypes = mask
         st.companies[i] = c
     }
+}
+pub fn CommandState.company_avail_railtypes(st: CommandState, id: u8) -> u64 {
+    if find_company_index(st, id) is .Some(i) { return st.companies[i].avail_railtypes }
+    return 0u64
 }
 pub fn CommandState.company_has_rail_type(st: CommandState, id: u8, railtype: u8) -> bool {
     if railtype >= 64u8 { return false }
@@ -904,6 +914,7 @@ pub enum CommandArgs {
     ConvertRail { area_start: u32, totype: u8, diagonal: bool },
     BuildSignalLong { end_tile: u32, track: u8, sigtype: u8, sigvar: u8, mode: bool, autofill: bool, minimise_gaps: bool, signal_density: u8 },
     RemoveSignalLong { end_tile: u32, track: u8, autofill: bool },
+    BuildVehicle { engine_id: u16, use_free: bool, cargo: u8, client_id: u8 },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1107,6 +1118,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 115u64 { // Commands::RemoveSignalLong
         if args is CommandArgs.RemoveSignalLong { end_tile, track, autofill } {
             return cmd_remove_signal_track(mut st, flags, tile, end_tile, track, autofill)?
+        }
+    } else if cmd == 34u64 { // Commands::BuildVehicle
+        if args is CommandArgs.BuildVehicle { engine_id, use_free, cargo, client_id } {
+            return cmd_build_vehicle(mut st, flags, tile, engine_id, use_free, cargo)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

@@ -1,0 +1,303 @@
+// OpenTTD 16.0 VEHS chunk reader (vehicle common/effect fields used by runtime state).
+// port of: src/saveload/vehicle_sl.cpp::VEHSChunkHandler::Load, SlVehicleCommon,
+//          SlVehicleEffect, SlVehicleTrain/RoadVeh/Ship/Aircraft/Disaster field tables
+// port of: src/saveload/saveload.cpp::SlTableHeader, SlIterateArray, SlReadSimpleGamma
+namespace saveload
+
+pub struct SaveVehicle {
+    index: u32,
+    vtype: u8,
+    subtype: u8,
+    tile: u32,
+    dest_tile: u32,
+    x_pos: i32,
+    y_pos: i32,
+    z_pos: i32,
+    direction: u8,
+    owner: u8,
+    spritenum: u8,
+    engine_type: u16,
+    unitnumber: u16,
+    cur_speed: u16,
+    cargo_type: u8,
+    cargo_subtype: u8,
+    cargo_cap: u16,
+    refit_cap: u16,
+    cargo_count: u32,
+    vehstatus: u8,
+    last_station_visited: u16,
+    last_loading_station: u16,
+    age: i32,
+    max_age: i32,
+    date_of_last_service: i32,
+    date_of_last_service_newgrf: i32,
+    service_interval: u16,
+    reliability: u16,
+    reliability_spd_dec: u16,
+    build_year: i32,
+    vehicle_flags: u16,
+    profit_this_year: i64,
+    profit_last_year: i64,
+    value: i64,
+    random_bits: u16,
+    group_id: u16,
+}
+
+struct VehHeaderField {
+    storage: u8,
+    key: str,
+}
+
+struct VehHeaderGroup {
+    name: str,
+    parent: i64,
+    fields: Vec<VehHeaderField>,
+}
+
+priv fn veh_field_size(low: u8) -> u8 {
+    if low == 1u8 || low == 2u8 { return 1u8 }
+    if low == 3u8 || low == 4u8 || low == 9u8 { return 2u8 }
+    if low == 5u8 || low == 6u8 { return 4u8 }
+    if low == 7u8 || low == 8u8 { return 8u8 }
+    return 0u8
+}
+
+priv fn read_be_var_veh(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+priv fn signed32_veh(v: u64) -> i32 {
+    if v >= 2147483648u64 { return (v - 4294967296u64).to_i32() }
+    return v.to_i32()
+}
+
+priv fn save_vehicle_defaults() -> SaveVehicle {
+    return SaveVehicle {
+        index: 0u32, vtype: 255u8, subtype: 0u8,
+        tile: 0xFFFFFFFFu32, dest_tile: 0xFFFFFFFFu32,
+        x_pos: 0i32, y_pos: 0i32, z_pos: 0i32,
+        direction: 255u8, owner: 255u8, spritenum: 0u8,
+        engine_type: 0xFFFFu16, unitnumber: 0u16, cur_speed: 0u16,
+        cargo_type: 0u8, cargo_subtype: 0u8, cargo_cap: 0u16,
+        refit_cap: 0u16, cargo_count: 0u32, vehstatus: 0u8,
+        last_station_visited: 0xFFFFu16, last_loading_station: 0xFFFFu16,
+        age: 0i32, max_age: 0i32,
+        date_of_last_service: 0i32, date_of_last_service_newgrf: 0i32,
+        service_interval: 0u16, reliability: 0u16, reliability_spd_dec: 0u16,
+        build_year: 0i32, vehicle_flags: 0u16,
+        profit_this_year: 0i64, profit_last_year: 0i64, value: 0i64,
+        random_bits: 0u16, group_id: 0xFFFEu16,
+    }
+}
+
+struct VehPendingHeader {
+    parent: i64,
+    name: str,
+}
+
+/// port of: src/saveload/saveload.cpp::SlTableHeader descriptor parse (header tree in pre-order)
+priv fn parse_vehicle_header_all(bytes: [u8], start: u64) -> (u64, Vec<VehHeaderGroup>) fails { std.Malformed } {
+    let groups: Vec<VehHeaderGroup> = []
+    let pending: Vec<VehPendingHeader> = []
+    pending.push(VehPendingHeader { parent: -1i64, name: "root".clone() })
+    let p = start
+    while pending.len() != 0u64 {
+        let task = pending.pop() catch { _ => fail std.Malformed { at: p } }
+        let fields: Vec<VehHeaderField> = []
+        loop {
+            if p >= bytes.len() { fail std.Malformed { at: p } }
+            let storage = bytes[p]
+            let p2 = p + 1u64
+            if storage == 0u8 { p = p2; break }
+            let kl = read_simple_gamma(bytes, p2)?
+            let klen = kl.0
+            let ks = kl.1
+            if ks + klen > bytes.len() { fail std.Malformed { at: ks } }
+            let key = std.text.from_utf8_slice(bytes[ks..ks + klen]) catch { _ => fail std.Malformed { at: ks } }
+            p = ks + klen
+            fields.push(VehHeaderField { storage: storage, key: key })
+        }
+        let group_idx = groups.len().to_i64()
+        groups.push(VehHeaderGroup { name: task.name.clone(), parent: task.parent, fields: fields.clone() })
+        let fi = fields.len()
+        while fi > 0u64 {
+            fi -= 1u64
+            if (fields[fi].storage & 0x0Fu8) == 11u8 {
+                pending.push(VehPendingHeader { parent: group_idx, name: fields[fi].key.clone() })
+            }
+        }
+    }
+    return (p, groups)
+}
+
+priv fn find_vehicle_group(groups: Vec<VehHeaderGroup>, parent: i64, name: str) -> Option<u64> {
+    let i = 0u64
+    while i < groups.len() {
+        if groups[i].parent == parent && groups[i].name == name { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+/// port of: src/saveload/vehicle_sl.cpp::SlObject over table fields
+priv fn parse_vehicle_body_group(bytes: [u8], start: u64, end: u64, group_idx: u64, groups: Vec<VehHeaderGroup>, mut sv: SaveVehicle) -> u64 fails { std.Malformed } {
+    let fields = groups[group_idx].fields
+    let p = start
+    let fi = 0u64
+    while fi < fields.len() && p < end {
+        let f = fields[fi]
+        fi += 1u64
+        let low = f.storage & 0x0Fu8
+        let key = f.key.clone()
+        if low == 11u8 {
+            let ml = read_simple_gamma(bytes, p)?
+            p = ml.1
+            if ml.0 > 1u64 { fail std.Malformed { at: p } }
+            if ml.0 == 1u64 {
+                let child = find_vehicle_group(groups, group_idx.to_i64(), key.clone())
+                if child is .Some(ci) {
+                    p = parse_vehicle_body_group(bytes, p, end, ci, groups, mut sv)?
+                } else {
+                    fail std.Malformed { at: p }
+                }
+            }
+        } else if low == 10u8 {
+            let sl = read_simple_gamma(bytes, p)?
+            p = sl.1 + sl.0
+            if p > end { fail std.Malformed { at: p } }
+        } else if (f.storage & 0x10u8) != 0u8 {
+            let cl = read_simple_gamma(bytes, p)?
+            p = cl.1
+            let sz = veh_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            p = p + cl.0 * sz.to_u64()
+            if p > end { fail std.Malformed { at: p } }
+        } else {
+            let sz = veh_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            if p + sz.to_u64() > end { fail std.Malformed { at: p } }
+            let v = read_be_var_veh(bytes, p, sz)
+            p = p + sz.to_u64()
+            if key == "type" { sv.vtype = v.to_u8() }
+            else if key == "subtype" { sv.subtype = v.to_u8() }
+            else if key == "tile" { sv.tile = v.to_u32() }
+            else if key == "dest_tile" { sv.dest_tile = v.to_u32() }
+            else if key == "x_pos" { sv.x_pos = signed32_veh(v) }
+            else if key == "y_pos" { sv.y_pos = signed32_veh(v) }
+            else if key == "z_pos" { sv.z_pos = v.to_u32().to_i32() }
+            else if key == "direction" { sv.direction = v.to_u8() }
+            else if key == "owner" { sv.owner = v.to_u8() }
+            else if key == "spritenum" { sv.spritenum = v.to_u8() }
+            else if key == "engine_type" { sv.engine_type = v.to_u16() }
+            else if key == "unitnumber" { sv.unitnumber = v.to_u16() }
+            else if key == "cur_speed" { sv.cur_speed = v.to_u16() }
+            else if key == "cargo_type" { sv.cargo_type = v.to_u8() }
+            else if key == "cargo_subtype" { sv.cargo_subtype = v.to_u8() }
+            else if key == "cargo_cap" { sv.cargo_cap = v.to_u16() }
+            else if key == "refit_cap" { sv.refit_cap = v.to_u16() }
+            else if key == "vehstatus" { sv.vehstatus = v.to_u8() }
+            else if key == "last_station_visited" { sv.last_station_visited = v.to_u16() }
+            else if key == "last_loading_station" { sv.last_loading_station = v.to_u16() }
+            else if key == "age" { sv.age = signed32_veh(v) }
+            else if key == "max_age" { sv.max_age = signed32_veh(v) }
+            else if key == "date_of_last_service" { sv.date_of_last_service = signed32_veh(v) }
+            else if key == "date_of_last_service_newgrf" { sv.date_of_last_service_newgrf = signed32_veh(v) }
+            else if key == "service_interval" { sv.service_interval = v.to_u16() }
+            else if key == "reliability" { sv.reliability = v.to_u16() }
+            else if key == "reliability_spd_dec" { sv.reliability_spd_dec = v.to_u16() }
+            else if key == "build_year" { sv.build_year = signed32_veh(v) }
+            else if key == "vehicle_flags" { sv.vehicle_flags = v.to_u16() }
+            else if key == "profit_this_year" { sv.profit_this_year = v.to_i64() }
+            else if key == "profit_last_year" { sv.profit_last_year = v.to_i64() }
+            else if key == "value" { sv.value = v.to_i64() }
+            else if key == "random_bits" { sv.random_bits = v.to_u16() }
+            else if key == "group_id" { sv.group_id = v.to_u16() }
+        }
+    }
+    return p
+}
+
+priv fn parse_vehs_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveVehicle> fails { std.Malformed } {
+    let out: Vec<SaveVehicle> = []
+    let hdr = read_simple_gamma(bytes, start)?
+    let header_len = hdr.0
+    let hdr_start = hdr.1
+    if header_len == 0u64 { fail std.Malformed { at: start } }
+    let header_end = hdr_start + header_len - 1u64
+    if header_end > finish || header_end > bytes.len() { fail std.Malformed { at: hdr_start } }
+
+    let hres = parse_vehicle_header_all(bytes, hdr_start)?
+    let hp = hres.0
+    let groups = hres.1
+    if hp != header_end { fail std.Malformed { at: hp } }
+
+    let pos = header_end
+    while pos < finish {
+        let ol = read_simple_gamma(bytes, pos)?
+        let obj_len = ol.0
+        if obj_len == 0u64 { break }
+        let obj_start = ol.1
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > finish || obj_end > bytes.len() { fail std.Malformed { at: obj_start } }
+        let il = read_simple_gamma(bytes, obj_start)?
+        let index = il.0.to_u32()
+        let body_start = il.1
+        let sv = save_vehicle_defaults()
+        let body_end = parse_vehicle_body_group(bytes, body_start, obj_end, 0u64, groups, mut sv)?
+        if body_end != obj_end { fail std.Malformed { at: body_end } }
+        sv.index = index
+        out.push(sv)
+        pos = obj_end
+    }
+    return out
+}
+
+/// Read the VEHS chunk from an OTTX savegame.
+pub fn read_save_vehicles(file_bytes: [u8]) -> Vec<SaveVehicle> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let vehs_start = 0u64
+    let vehs_finish = 0u64
+    let vehs_present = false
+    let pos = 0u64
+    while pos + 4u64 <= r.len() {
+        if r[pos] == 0u8 && r[pos + 1u64] == 0u8 && r[pos + 2u64] == 0u8 && r[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(r[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        pos = pos + 4u64
+        if pos >= r.len() { fail std.Malformed { at: pos } }
+        let m = r[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > r.len() { fail std.Malformed { at: pos } }
+            let b1 = r[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (r[pos + 1u64].to_u64() << 8u64) | r[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > r.len() { fail std.Malformed { at: pos } }
+            if tag == "VEHS" { vehs_start = pos; vehs_finish = pos + len; vehs_present = true }
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            let first_start = pos
+            loop {
+                let pair = read_simple_gamma(r, pos)?
+                let seg_len = pair.0
+                pos = pair.1
+                if seg_len == 0u64 { break }
+                if pos + seg_len - 1u64 > r.len() { fail std.Malformed { at: pos } }
+                pos = pos + seg_len - 1u64
+            }
+            if tag == "VEHS" { vehs_start = first_start; vehs_finish = pos; vehs_present = true }
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+    if !vehs_present { return Vec.new<SaveVehicle>() }
+    return parse_vehs_chunk(r, vehs_start, vehs_finish)?
+}
