@@ -272,6 +272,10 @@ fn make_house_tile(mut st: CommandState, tile: u32, tid: u16, counter: u8, stage
 fn clear_make_house_tile(mut st: CommandState, tile: u32, tid: u16, counter: u8, stage: u8, house: u16, random_bits: u8, protected: bool) fails { std.Malformed } {
     let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute).set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
     let _ = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    let t = tid.to_u64()
+    if t < st.towns.len() && house.to_u64() < st.towns[t].building_id_count.len() {
+        st.towns[t].building_id_count[house.to_u64()] += 1u16
+    }
     make_house_tile(mut st, tile, tid, counter, stage, house, random_bits, protected)
 }
 
@@ -346,7 +350,12 @@ fn try_build_town_house(mut st: CommandState, tid: u16, tile_in: u32, allow_road
     let hi = 0u64
     while hi < st.houses.houses.len() {
         let avail = st.houses.houses[hi].building_availability
-        if (avail & mut_zones.to_i64()) == mut_zones.to_i64() &&
+        let class_id = st.houses.houses[hi].class_id
+        let count_full = if class_id == 0i64 {
+            hi < st.towns[tid.to_u64()].building_id_count.len() &&
+                st.towns[tid.to_u64()].building_id_count[hi] == 65535u16
+        } else { false }
+        if !count_full && (avail & mut_zones.to_i64()) == mut_zones.to_i64() &&
             st.houses.houses[hi].enabled != 0i64 &&
             st.houses.houses[hi].grf_override == 65535i64 {
             let cur_prob = st.houses.houses[hi].probability.to_u32()

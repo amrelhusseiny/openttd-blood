@@ -191,8 +191,13 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   verifies command cost/error, RNG, full map and town state.
 - Evidence: `C5 TOWNGROW_HOUSE OK ticks=3 map_tiles=16384 towns=8 rng=1045989105,1553242933`;
   `C4 OK ... towngrow_house=1`.
-- Remaining: building-count arrays (`IncreaseBuildingCount`/class limits),
-  NewGRF house override/callback/HIDS handling, house construction timing,
+- Town building ID counts are tracked in `Town.building_id_count`:
+  `InitializeBuildingCounts` sizing is done in `RebuildTownCaches`,
+  `IncreaseBuildingCount` runs for every placed house tile, and
+  `DecreaseBuildingCount` runs in `DoClearTownHouseHelper`; house selection now
+  skips an ID at the 65535 cap (base house specs all have `HOUSE_NO_CLASS`).
+- Remaining: NewGRF house override/callback/HIDS handling, class-mapping counts
+  and construction timing,
   town zone radius tests beyond the exercised town/period, non-flat slopes,
   bridge/tunnel growth, other layouts/road types and vehicle/station feedback.
 

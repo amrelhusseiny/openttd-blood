@@ -30,6 +30,7 @@ pub struct Town {
     layout: u8,
     valid_history: u64,
     squared_town_zone_radius: Vec<u32>,
+    building_id_count: Vec<u16>,
 }
 
 pub fn Town.new(id: u16, xy: u32) -> Town {
@@ -43,6 +44,7 @@ pub fn Town.new(id: u16, xy: u32) -> Town {
         exclusivity: 0u8, exclusive_counter: 0u8,
         larger_town: false, layout: 0u8, valid_history: 0u64,
         squared_town_zone_radius: [0u32,0u32,0u32,0u32,0u32].clone(),
+        building_id_count: Vec.new<u16>(),
     }
 }
 
@@ -130,6 +132,10 @@ pub fn rebuild_town_caches(mut towns: Vec<Town>, map: GameMap, houses: HousesPac
     while ti < towns.len() {
         towns[ti].population = 0u32
         towns[ti].num_houses = 0u32
+        let counts: Vec<u16> = []
+        let ci = 0u64
+        while ci < houses.houses.len() { counts.push(0u16); ci += 1u64 }
+        towns[ti].building_id_count = counts
         ti += 1u64
     }
     let tile = 0u64
@@ -212,8 +218,13 @@ fn can_delete_house(st: CommandState, tile: u32) -> bool {
 }
 
 /// port of: src/town_cmd.cpp::DoClearTownHouseHelper (building counts/NewGRF inspect omitted)
-fn do_clear_town_house_helper(mut st: CommandState, tile: u32, house: u16) {
-    let _ = house
+fn do_clear_town_house_helper(mut st: CommandState, tid: u16, tile: u32, house: u16) {
+    let t = tid.to_u64()
+    if t < st.towns.len() && house.to_u64() < st.towns[t].building_id_count.len() {
+        if st.towns[t].building_id_count[house.to_u64()] > 0u16 {
+            st.towns[t].building_id_count[house.to_u64()] -= 1u16
+        }
+    }
     do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
 }
 
@@ -237,18 +248,18 @@ fn clear_town_house(mut st: CommandState, tid: u16, tile: u32) {
     }
 
     let mut_house = house
-    do_clear_town_house_helper(mut st, north_tile, mut_house)
+    do_clear_town_house_helper(mut st, tid, north_tile, mut_house)
     if (hs_flags & 24i64) != 0i64 { // BUILDING_2_TILES_Y
         mut_house = mut_house + 1u16
-        do_clear_town_house_helper(mut st, tile_add(north_tile, tile_diff_xy(st.map, 0i32, 1i32)), mut_house)
+        do_clear_town_house_helper(mut st, tid, tile_add(north_tile, tile_diff_xy(st.map, 0i32, 1i32)), mut_house)
     }
     if (hs_flags & 20i64) != 0i64 { // BUILDING_2_TILES_X
         mut_house = mut_house + 1u16
-        do_clear_town_house_helper(mut st, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 0i32)), mut_house)
+        do_clear_town_house_helper(mut st, tid, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 0i32)), mut_house)
     }
     if (hs_flags & 16i64) != 0i64 { // BUILDING_HAS_4_TILES
         mut_house = mut_house + 1u16
-        do_clear_town_house_helper(mut st, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 1i32)), mut_house)
+        do_clear_town_house_helper(mut st, tid, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 1i32)), mut_house)
     }
 }
 
