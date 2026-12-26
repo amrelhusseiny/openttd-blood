@@ -1,0 +1,9 @@
+namespace engine
+
+pub fn greet() -> str {
+    "openttd-blood\n"
+}
+
+test "greets" {
+    assert greet() == "openttd-blood\n"
+}
