@@ -50,6 +50,7 @@ struct OracleIndustry {
     psa: u64,
     random: u64,
     texthex: str,
+    textrawhex: str,
     valid_history: u64,
     accepted: Vec<OAcceptedCargo>,
     produced: Vec<OProducedCargo>,
@@ -94,7 +95,7 @@ priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> fails { std.Ma
             was_cargo_delivered: 0u64, ctlflags: 0u64, founder: 0u64,
             construction_date: 0i64, construction_type: 0u64, selected_layout: 0u64,
             exclusive_supplier: 0u64, exclusive_consumer: 0u64, psa: 0u64,
-            random: 0u64, texthex: "".clone(), valid_history: 0u64,
+            random: 0u64, texthex: "".clone(), textrawhex: "".clone(), valid_history: 0u64,
             accepted: Vec.new<OAcceptedCargo>(), produced: Vec.new<OProducedCargo>(),
         }
         let pi = 2u64
@@ -156,7 +157,7 @@ priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> fails { std.Ma
                 }
             } else {
                 let val = "".clone()
-                if key == "texthex" && (pi >= p.len() || p[pi] == "valid_history" || p[pi] == "accepted") {
+                if (key == "texthex" || key == "textrawhex") && (pi >= p.len() || p[pi] == "textrawhex" || p[pi] == "valid_history" || p[pi] == "accepted") {
                     val = "".clone()
                 } else {
                     val = p[pi].clone()
@@ -184,6 +185,7 @@ priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> fails { std.Ma
                 else if key == "psa" { ind.psa = parse_u64_or0(val) }
                 else if key == "random" { ind.random = parse_u64_or0(val) }
                 else if key == "texthex" { ind.texthex = val }
+                else if key == "textrawhex" { ind.textrawhex = val }
                 else if key == "valid_history" { ind.valid_history = parse_u64_or0(val) }
             }
         }
@@ -240,7 +242,7 @@ priv fn to_engine_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry
     ind.selected_layout = s.selected_layout
     ind.exclusive_supplier = s.exclusive_supplier
     ind.exclusive_consumer = s.exclusive_consumer
-    ind.text = s.text.clone()
+    ind.text = engine.EncodedString.from_raw(s.text.clone())
     ind.random = s.random
     ind.psa = s.psa
     let ai = 0u64
@@ -256,7 +258,14 @@ priv fn to_engine_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry
     return ind
 }
 
+priv fn industry_text_hex(t: engine.EncodedString) -> str {
+    let raw = t.raw()
+    let decoded = engine.encoded_string_decode(raw) catch { _ => return "<decode-error>".clone() }
+    return hex_of_str(decoded)
+}
+
 priv fn compare_industry(s: engine.Industry, w: OracleIndustry) -> bool {
+    let decoded_text = engine.encoded_string_decode(s.text.raw()) catch { _ => return false }
     if s.id.to_u64() != w.id || s.itype.to_u64() != w.itype || s.location_tile.to_u64() != w.tile ||
         s.location_w.to_u64() != w.w || s.location_h.to_u64() != w.h ||
         s.town.to_u64() != w.town || s.neutral_station.to_u64() != w.neutral_station ||
@@ -271,7 +280,8 @@ priv fn compare_industry(s: engine.Industry, w: OracleIndustry) -> bool {
         s.exclusive_supplier.to_u64() != w.exclusive_supplier ||
         s.exclusive_consumer.to_u64() != w.exclusive_consumer ||
         s.psa.to_u64() != w.psa || s.random.to_u64() != w.random ||
-        hex_of_str(s.text) != w.texthex || s.valid_history != w.valid_history ||
+        hex_of_str(decoded_text) != w.texthex || hex_of_str(s.text.raw()) != w.textrawhex ||
+        s.valid_history != w.valid_history ||
         s.accepted.len() != w.accepted.len() || s.produced.len() != w.produced.len() {
         return false
     }
@@ -411,7 +421,7 @@ priv fn compare_state_file(st: engine.CommandState, path: str, tag: str) -> bool
         let s = st.industries[si]
         let w = wanted[j]
         if !compare_industry(s, w) {
-            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} ind ${j} id=${s.id}/${w.id} type=${s.itype}/${w.itype} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} ctl=${s.ctlflags}/${w.ctlflags} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${hex_of_str(s.text)}/${w.texthex}\n") catch { _ => () }
+            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} ind ${j} id=${s.id}/${w.id} type=${s.itype}/${w.itype} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} ctl=${s.ctlflags}/${w.ctlflags} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${industry_text_hex(s.text)}/${w.texthex}\n") catch { _ => () }
             if s.produced.len() == w.produced.len() && s.produced.len() > 0u64 {
                 std.sys.Stdio.write_out("  prod0 got c=${s.produced[0].cargo} w=${s.produced[0].waiting} r=${s.produced[0].rate} hlen=${s.produced[0].history.len()} first=${s.produced[0].history[0].production},${s.produced[0].history[0].transported} want c=${w.produced[0].cargo} w=${w.produced[0].waiting} r=${w.produced[0].rate} hlen=${w.produced[0].history.len()} first=${w.produced[0].history[0].production},${w.produced[0].history[0].transported}\n") catch { _ => () }
             }
@@ -1190,6 +1200,103 @@ priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
     return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
 }
 
+priv fn verify_industry_text_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let name = "toyland"
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_text_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack_industries = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack_industries)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+    st.add_company(0u8, 100000i64, 1950i32, false)
+    st.set_current_company(0u8)
+
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_text_before.c4settings", "text_before") {
+        return false
+    }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_text_before.mapchecksum", "text_before") {
+        return false
+    }
+    if !compare_state_file(st, "${root}/oracle/golden/c6_ind_text_before.txt", "text_before") {
+        return false
+    }
+
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_text.record") catch { _ => return false }
+    let records = parse_cmd_record(record_text) catch { _ => return false }
+    if records.len() != 10u64 { return false }
+
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        let bytes = decode_hex_bytes(r.args_hex)
+        if r.cmd_id != 51u64 || bytes.len() < 3u64 || bytes[bytes.len() - 1u64] != 0u8 {
+            return false
+        }
+        let ind_id = bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16)
+        let raw = std.text.from_utf8_slice(bytes[2u64..bytes.len() - 1u64]) catch { _ => return false }
+        let cargs = engine.CommandArgs.IndustrySetText {
+            ind_id: ind_id, text: engine.EncodedString.from_raw(raw),
+        }
+        let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else { return false }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        st.set_current_company(engine.OWNER_DEITY)
+        let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, 0u32, cargs) catch { _ => return false }
+        st.set_current_company(0u8)
+        if outcome.rejected_before() { return false }
+        if r.company != outcome.record_company() { return false }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C6 TEXTHINT FAIL step ${ri} cmd ${r.cmd_id}: test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return false
+        }
+        if ri == 5u64 {
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_text_set.txt", "text_set") { return false }
+        } else if ri == 7u64 {
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_text_invalid.txt", "text_invalid") { return false }
+        } else if ri == 9u64 {
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_text_final.txt", "text_final") { return false }
+        }
+        ri += 1u64
+    }
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_text_after.c4settings", "text_after") {
+        return false
+    }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_text_after.mapchecksum", "text_after") {
+        return false
+    }
+    return compare_state_file(st, "${root}/oracle/golden/c6_ind_text_final.txt", "text_final2")
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -1221,7 +1328,7 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
             let w = wanted[j]
             let s = to_engine_industry(j.to_u16(), inds[j])
             if j != w.id || !compare_industry(s, w) {
-                std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} ind ${j} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} ns=${s.neutral_station}/${w.neutral_station} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} type=${s.itype}/${w.itype} owner=${s.owner}/${w.owner} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} wcd=${s.was_cargo_delivered}/${w.was_cargo_delivered} ctl=${s.ctlflags}/${w.ctlflags} founder=${s.founder}/${w.founder} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} psa=${s.psa}/${w.psa} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${hex_of_str(s.text)}/${w.texthex}\n") catch { _ => () }
+                std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} ind ${j} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} ns=${s.neutral_station}/${w.neutral_station} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} type=${s.itype}/${w.itype} owner=${s.owner}/${w.owner} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} wcd=${s.was_cargo_delivered}/${w.was_cargo_delivered} ctl=${s.ctlflags}/${w.ctlflags} founder=${s.founder}/${w.founder} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} psa=${s.psa}/${w.psa} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${industry_text_hex(s.text)}/${w.texthex}\n") catch { _ => () }
                 return 1u8
             }
             total_acc += s.accepted.len()
@@ -1284,5 +1391,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY BUILDER OK saves=1 months=550 days=100000 checkpoints=5\n") catch { _ => return 2u8 }
+    if !verify_industry_text_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY TEXT OK record=10 states=4\n") catch { _ => return 2u8 }
     return 0u8
 }

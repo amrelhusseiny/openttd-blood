@@ -622,7 +622,7 @@ fn build_do_create_new_industry(
     st.industries[idx].selected_layout = (layout_index + 1u64).to_u8()
     st.industries[idx].exclusive_supplier = INVALID_OWNER
     st.industries[idx].exclusive_consumer = INVALID_OWNER
-    st.industries[idx].text = "".clone()
+    st.industries[idx].text.clear()
     st.industries[idx].random = random_initial_bits
     st.industries[idx].psa = 0u32
     st.industries[idx].removed = false

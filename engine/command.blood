@@ -848,7 +848,6 @@ pub fn subtract_money_from_company(mut st: CommandState, company: u8, cost: Comm
 }
 
 /// Command arguments for the ported procs. Later command procs add their own typed payloads.
-@derive(Copy)
 pub enum CommandArgs {
     None,
     Money(i64),
@@ -872,6 +871,7 @@ pub enum CommandArgs {
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
+    IndustrySetText { ind_id: u16, text: EncodedString },
     IndustrySetProduction { ind_id: u16, prod_level: u8, show_news: bool },
 }
 
@@ -1104,6 +1104,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
         if args is CommandArgs.IndustrySetExclusivity { ind_id, company_id, consumer } {
             return cmd_industry_set_exclusivity(mut st, flags, ind_id, company_id, consumer)
         }
+    } else if cmd == 51u64 { // Commands::IndustrySetText
+        if args is CommandArgs.IndustrySetText { ind_id, text } {
+            return cmd_industry_set_text(mut st, flags, ind_id, text)
+        }
     } else if cmd == 52u64 { // Commands::IndustrySetProduction
         if args is CommandArgs.IndustrySetProduction { ind_id, prod_level, show_news } {
             return cmd_industry_set_production(mut st, flags, ind_id, prod_level, show_news)
@@ -1145,7 +1149,8 @@ pub fn do_command_at(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile
     }
     if top || !flags.test(DoCommandFlag.Execute) {
         internal_do_before(mut st, top, true)
-        let res = run_command_proc(mut st, cmd, flags.reset(DoCommandFlag.Execute), tile, args)?
+        let test_args = args.clone()
+        let res = run_command_proc(mut st, cmd, flags.reset(DoCommandFlag.Execute), tile, test_args)?
         internal_do_after(mut st, mut res, flags, top, true)
         if res.failed() || !flags.test(DoCommandFlag.Execute) {
             st.command_depth = prev_depth
@@ -1323,7 +1328,8 @@ pub fn post_command(mut st: CommandState, pack: CommandsPack, cmd: u64, err_mess
     let test_flags = command_flags_to_dc_flags(cmd_flags)
     let prev_depth = st.command_depth
     st.command_depth = 1u32
-    let res_test = run_command_proc(mut st, cmd, test_flags, tile, args)?
+    let test_args = args.clone()
+    let res_test = run_command_proc(mut st, cmd, test_flags, tile, test_args)?
     st.command_depth = prev_depth
     let validate = internal_execute_validate(mut st, mut res_test, cmd_flags, estimate_only, false)
     if validate.0 {

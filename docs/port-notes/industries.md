@@ -279,6 +279,35 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY BUILDER OK saves=1 months=550 days=100000
   checkpoints=5`; `C6_BUILDER_GOLDENS_DETERMINISTIC`.
 
+### C6 encoded-string and CmdIndustrySetText increment
+- `engine/strings.blood` introduces `EncodedString` and `StringParameter`
+  with `GetEncodedStringWithArgs` encoding (`SCC_ENCODED_INTERNAL`, hex
+  StringID, record-separated numeric/string parameters) and the supported
+  `EncodedString::GetDecodedString`/`FormatString`/`DecodeEncodedString`
+  subset: `STR_UNDEFINED`, `STR_JUST_NOTHING`, `STR_JUST_STRING`,
+  `STR_JUST_STRING1..7`, `STR_JUST_STRING_STRING`, `STR_JUST_RAW_STRING`,
+  `STR_JUST_BIG_RAW_STRING`, raw-text fallback, and explicit failure for
+  unimplemented language-pack StringIDs/control codes.
+- `engine/industry_commands.blood` ports `CmdIndustrySetText`; `Industry.text`
+  now stores an `EncodedString`, command args add `IndustrySetText`, and
+  command 51 dispatches to it. `CmdIndustrySetText` clearing, encoded-raw storage
+  and test-vs-execute semantics are unit-tested including deity/ID rejection.
+- Oracle adds `industry-set-text-post IND_ID TEXT_HEX [ERR]` (empty via `-`)
+  and optional `textrawhex` in `OTTD-INDSTATE 1`, synced into the patch and
+  documented in `oracle/FORMAT.md`.
+- `oracle/scripts/make_c6_industry_text_golden.sh` generates a deterministic
+  10-command record on `toyland.sav`: raw-string text, UTF-8 text, multi-param
+  encoded string, nested `{STRING}` resolution, big-font raw string, raw
+  fallback literal, invalid ID rejection, clearing, and an encoded string whose
+  decoded text is empty. Four INDSTATE snapshots include both decoded
+  `texthex` and raw `textrawhex` so storage of non-empty encoded bytes is
+  verified separately from clearing.
+- `tools/c6-verify` decodes command-51 `EncodedString` arguments, replays all
+  10 commands, checks costs/errors/company, and compares decoded and raw text
+  at every checkpoint.
+- Evidence: `C6 INDUSTRY TEXT OK record=10 states=4`;
+  `C6_TEXT_AND_EXISTING_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
@@ -292,15 +321,18 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   station docking cleanup, oil-rig station deletion, station cargo/subsidy/news
   bookkeeping and cargo-packet invalidation) and the `PlantFields` field
   ownership cleanup path is not exercised by the corpus closure save.
-- Daily loop verification currently uses `IndustryDensity::FundedOnly` so the
-  `TryBuildNewIndustry` branch is the no-op funded-only path; normal-density
-  builder placement (`SetupTargetCount` weighting, `PlaceIndustry`,
-  `CreateNewIndustry*`) and `_industry_builder` target counts remain unported.
-  Daily loop news/`WhoCanServiceIndustry`/window invalidations are UI gaps.
-- `CmdIndustrySetText` and encoded-string decode/command arguments remain
-  unported. `CmdBuildIndustry` base-spec `fund=true` paths are verified on
-  `flat.sav`; the non-deity prospecting branch, map-generation
-  (`_generating_world`) construction paths, object clearing
-  (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations in the
-  build corpus) remain gaps. Other industry construction/actions, cargo
-  delivery/acceptance and NewGRF translation/callbacks remain.
+- The daily-loop golden uses `IndustryDensity::FundedOnly` for the daily-only
+  path; normal-density builder placement is verified separately in the
+  builder golden. Builder news/`AdvertiseIndustryOpening`/window invalidations
+  and `WhoCanServiceIndustry` remain unported.
+- `CmdIndustrySetText` stores and decodes the encoded-string subset above.
+  General OpenTTD language-pack string lookup, full `FormatString` control
+  codes (gender/plural/case/currency/cargo/station names and automatic
+  colour push/pop) and NewGRF/game-script string tables remain unported; those
+  paths fail explicitly.
+- `CmdBuildIndustry` base-spec `fund=true` paths are verified on `flat.sav`;
+  the non-deity prospecting branch, map-generation (`_generating_world`)
+  construction paths, object clearing (`_cleared_object_areas`) and
+  `PopulateStationsNearby` (no stations in the build corpus) remain gaps.
+  Other industry construction/actions, cargo delivery/acceptance and NewGRF
+  translation/callbacks remain.

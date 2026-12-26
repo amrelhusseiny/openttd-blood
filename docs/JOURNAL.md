@@ -613,3 +613,19 @@
   `C6 INDUSTRY BUILDER OK saves=1 months=550 days=100000 checkpoints=5`;
   `C6_BUILDER_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
   re-verified.
+
+- **C6 encoded-string and CmdIndustrySetText increment**: Added
+  `engine/strings.blood` with `EncodedString` raw storage, `GetEncodedStringWithArgs`
+  encoding and the supported `FormatString`/`DecodeEncodedString` subset
+  (`STR_JUST_*`, raw fallback, params/nested string, explicit failures for
+  unimplemented IDs/control codes). Ported `CmdIndustrySetText` into
+  `engine/industry_commands.blood`, changed `Industry.text` to `EncodedString`,
+  added command 51 args/dispatch and cloned `CommandArgs` across test/execute
+  runs. Added oracle `industry-set-text-post IND_ID TEXT_HEX [ERR]` and optional
+  `textrawhex` in `OTTD-INDSTATE 1`, synced and documented. Added deterministic
+  `make_c6_industry_text_golden.sh` (10 commands, 4 INDSTATE checkpoints
+  covering UTF-8, params, nested string, big-font raw, plain fallback, invalid
+  ID, clearing and empty-decoded raw) plus `tools/c6-verify` replay. Evidence:
+  `C6 INDUSTRY TEXT OK record=10 states=4`;
+  `C6_TEXT_AND_EXISTING_GOLDENS_DETERMINISTIC`; `blood test -> passed=50
+  failed=0`; prior C4/C5/C6 checks and `PATCH_SYNCED` re-verified.

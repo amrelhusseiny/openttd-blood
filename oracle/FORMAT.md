@@ -53,7 +53,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
-| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, `build-industry-post`, `industry-set-flags-post`, `industry-set-exclusivity-post`, `industry-set-production-post`, and existing build ops. |
+| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, `build-industry-post`, `industry-set-flags-post`, `industry-set-exclusivity-post`, `industry-set-text-post IND_ID TEXT_HEX [ERR]` (TEXT_HEX is the raw serialized `EncodedString`, or `-` for empty), `industry-set-production-post`, and existing build ops. |
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
 | `save PATH` | Save the current game to PATH. |
@@ -308,7 +308,7 @@ industry <id> type <uint8> tile <TileIndex> w <uint8> h <uint8>
     construction_date <int32> construction_type <uint8>
     selected_layout <uint8> exclusive_supplier <uint8>
     exclusive_consumer <uint8> psa <id|0> random <uint16>
-    texthex <hex bytes> valid_history <uint64>
+    texthex <hex bytes> [textrawhex <hex bytes>] valid_history <uint64>
     accepted <count> [cargo waiting last_accepted accumulated_waiting hcount
         (accepted waiting)*hcount]...
     produced <count> [cargo waiting rate hcount
@@ -318,3 +318,5 @@ industry <id> type <uint8> tile <TileIndex> w <uint8> h <uint8>
 `accepted`/`produced` encode variable cargo slots. `hcount` is 0 for a null
 accepted history or 61 (`HISTORY_RECORDS`) when present; each history record
 is a pair of `uint16_t` fields. `texthex` hex-encodes the decoded encoded text.
+`textrawhex` is emitted only when the stored raw `EncodedString` is non-empty
+and contains its serialized bytes (without the command-buffer NUL terminator).

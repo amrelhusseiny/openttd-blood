@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..4f5360d
+index 0000000..ac81694
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,569 @@
+@@ -0,0 +1,575 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -230,6 +230,7 @@ index 0000000..4f5360d
 +#include "settings_type.h"
 +#include "core/random_func.hpp"
 +#include "economy_func.h"
++#include "misc/endian_buffer.hpp"
 +
 +#include "safeguards.h"
 +
@@ -456,6 +457,8 @@ index 0000000..4f5360d
 +	for (const Industry *i : Industry::Iterate()) count++;
 +	out << "industries " << count << "\n";
 +	for (const Industry *i : Industry::Iterate()) {
++		CommandDataBuffer raw_encoded = EndianBufferWriter<CommandDataBuffer>::FromValue(i->text);
++		if (!raw_encoded.empty() && raw_encoded.back() == 0) raw_encoded.pop_back();
 +		out << "industry " << i->index.base()
 +		    << " type " << static_cast<unsigned>(i->type)
 +		    << " tile " << i->location.tile.base()
@@ -647,6 +650,8 @@ index 0000000..4f5360d
 +	for (const Industry *i : Industry::Iterate()) count++;
 +	out << "industries " << count << "\n";
 +	for (const Industry *i : Industry::Iterate()) {
++		CommandDataBuffer raw_encoded = EndianBufferWriter<CommandDataBuffer>::FromValue(i->text);
++		if (!raw_encoded.empty() && raw_encoded.back() == 0) raw_encoded.pop_back();
 +		out << "industry " << i->index.base()
 +		    << " type " << static_cast<unsigned>(i->type)
 +		    << " tile " << i->location.tile.base()
@@ -669,8 +674,9 @@ index 0000000..4f5360d
 +		    << " exclusive_consumer " << static_cast<unsigned>(i->exclusive_consumer.base())
 +		    << " psa " << (i->psa != nullptr ? i->psa->index.base() : 0u)
 +		    << " random " << i->random
-+		    << " texthex " << HexString(i->text.GetDecodedString())
-+		    << " valid_history " << i->valid_history
++		    << " texthex " << HexString(i->text.GetDecodedString());
++		if (!raw_encoded.empty()) out << " textrawhex " << HexString(std::string(raw_encoded.begin(), raw_encoded.end()));
++		out << " valid_history " << i->valid_history
 +		    << " accepted " << i->accepted.size();
 +		for (const auto &a : i->accepted) {
 +			out << " " << static_cast<unsigned>(a.cargo)
@@ -851,10 +857,10 @@ index 0000000..cee7f72
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..a7c2987
+index 0000000..ecc5ce6
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,374 @@
+@@ -0,0 +1,412 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -881,11 +887,13 @@ index 0000000..a7c2987
 +#include "cargo_type.h"
 +#include "company_func.h"
 +#include "table/strings.h"
++#include "misc/endian_buffer.hpp"
 +
 +#include <string>
 +#include <vector>
 +#include <tuple>
 +#include <cstdlib>
++#include <span>
 +
 +static uint64_t ParseUnsigned(const std::string &s)
 +{
@@ -922,6 +930,32 @@ index 0000000..a7c2987
 +{
 +	if (i >= args.size()) return def;
 +	return std::strtoll(args[i].c_str(), nullptr, 10);
++}
++
++static std::string ParseHexBytes(const std::string &hex)
++{
++	std::string out;
++	auto digit = [](char c) -> int {
++		if (c >= '0' && c <= '9') return c - '0';
++		if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++		if (c >= 'A' && c <= 'F') return c - 'A' + 10;
++		return 0;
++	};
++	for (size_t i = 0; i + 1 < hex.size(); i += 2) {
++		out.push_back(static_cast<char>((digit(hex[i]) << 4) | digit(hex[i + 1])));
++	}
++	return out;
++}
++
++static EncodedString MakeEncodedStringFromHex(const std::string &hex)
++{
++	if (hex == "-") return EncodedString{};
++	std::string bytes = ParseHexBytes(hex);
++	bytes.push_back('\0');
++	EndianBufferReader reader{std::span<const uint8_t>(reinterpret_cast<const uint8_t *>(bytes.data()), bytes.size())};
++	EncodedString text;
++	reader >> text;
++	return text;
 +}
 +
 +bool OracleInjectCommand(const std::vector<std::string> &args)
@@ -1204,6 +1238,16 @@ index 0000000..a7c2987
 +		CompanyID saved = _current_company;
 +		_current_company = OWNER_DEITY;
 +		bool ok = Command<Commands::IndustrySetExclusivity>::Post(StringID(err), ind, company_id, consumer);
++		_current_company = saved;
++		return ok;
++	}
++	if (name == "industry-set-text-post") {
++		IndustryID ind = IndustryID(static_cast<uint16_t>(ArgU32(args, 2)));
++		EncodedString text = MakeEncodedStringFromHex(args.size() > 3 ? args[3] : "-");
++		uint32_t err = ArgU32(args, 4, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::IndustrySetText>::Post(StringID(err), ind, text);
 +		_current_company = saved;
 +		return ok;
 +	}

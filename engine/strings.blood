@@ -1,0 +1,419 @@
+// OpenTTD encoded strings and the subset of string formatting used by the
+// ported simulation commands. General language-pack string lookup belongs to
+// the UI/string subsystem; unsupported StringIDs or control codes fail
+// explicitly instead of inventing output.
+// port of: src/strings_type.h::EncodedString, StringParameter
+// port of: src/strings.cpp::GetEncodedStringWithArgs, DecodeEncodedString, FormatString
+// port of: src/table/control_codes.h::StringControlCode
+namespace engine
+
+/// port of: src/table/control_codes.h::StringControlCode (values used here)
+pub const SCC_RECORD_SEPARATOR: u32 = 0x1Eu32
+pub const SCC_CONTROL_START: u32 = 0xE000u32
+pub const SCC_CONTROL_END: u32 = 0xE1FFu32
+pub const SCC_ENCODED: u32 = 0xE000u32
+pub const SCC_ENCODED_INTERNAL: u32 = 0xE001u32
+pub const SCC_ENCODED_NUMERIC: u32 = 0xE002u32
+pub const SCC_ENCODED_STRING: u32 = 0xE003u32
+pub const SCC_FIRST_FONT: u32 = 0xE004u32
+pub const SCC_NORMALFONT: u32 = 0xE004u32
+pub const SCC_TINYFONT: u32 = 0xE005u32
+pub const SCC_BIGFONT: u32 = 0xE006u32
+pub const SCC_MONOFONT: u32 = 0xE007u32
+pub const SCC_STRING1: u32 = 0xE02Du32
+pub const SCC_STRING7: u32 = 0xE033u32
+pub const SCC_STRING: u32 = 0xE034u32
+pub const SCC_RAW_STRING_POINTER: u32 = 0xE03Bu32
+
+/// port of: src/table/strings.h::StringID (special IDs used by encoded text)
+pub const STR_NULL: u32 = 0x0u32
+pub const STR_UNDEFINED: u32 = 0x2u32
+pub const STR_JUST_NOTHING: u32 = 0x3u32
+pub const STR_JUST_STRING: u32 = 0x883Cu32
+pub const STR_JUST_STRING1: u32 = 0x883Du32
+pub const STR_JUST_STRING_STRING: u32 = 0x883Eu32
+pub const STR_JUST_RAW_STRING: u32 = 0x883Fu32
+pub const STR_JUST_BIG_RAW_STRING: u32 = 0x8840u32
+
+/// port of: src/strings_type.h::StringParameterData variant tags
+pub const STRING_PARAM_NONE: u8 = 0u8
+pub const STRING_PARAM_NUMERIC: u8 = 1u8
+pub const STRING_PARAM_STRING: u8 = 2u8
+
+/// port of: src/strings_type.h::StringParameter
+pub struct StringParameter {
+    kind: u8,
+    numeric: u64,
+    text: str,
+}
+
+pub fn StringParameter.none() -> StringParameter {
+    return StringParameter { kind: STRING_PARAM_NONE, numeric: 0u64, text: "".clone() }
+}
+
+pub fn StringParameter.numeric(value: u64) -> StringParameter {
+    return StringParameter { kind: STRING_PARAM_NUMERIC, numeric: value, text: "".clone() }
+}
+
+pub fn StringParameter.text(move value: str) -> StringParameter {
+    return StringParameter { kind: STRING_PARAM_STRING, numeric: 0u64, text: value }
+}
+
+/// port of: src/strings_type.h::EncodedString (raw encoded byte sequence)
+pub struct EncodedString {
+    string: str,
+}
+
+pub fn EncodedString.empty() -> EncodedString {
+    return EncodedString { string: "".clone() }
+}
+
+pub fn EncodedString.from_raw(raw: str) -> EncodedString {
+    return EncodedString { string: raw.clone() }
+}
+
+pub fn EncodedString.is_empty(e: EncodedString) -> bool {
+    return e.string.len() == 0u64
+}
+
+pub fn EncodedString.raw(e: EncodedString) -> str {
+    return e.string.clone()
+}
+
+pub fn EncodedString.clear(mut e: EncodedString) {
+    e.string = "".clone()
+}
+
+pub fn EncodedString.get_decoded_string(e: EncodedString) -> str fails { std.Malformed } {
+    return encoded_string_decode(e.string)?
+}
+
+/// port of: src/strings.cpp::GetEncodedStringWithArgs
+fn push_hex_lower(mut out: str, value: u64) {
+    if value == 0u64 {
+        out.push("0")
+        return
+    }
+    let digits: Vec<u8> = []
+    let v = value
+    while v > 0u64 {
+        let nib = (v & 0xFu64).to_u8()
+        digits.push(if nib < 10u8 { 48u8 + nib } else { 87u8 + nib })
+        v = v >> 4u64
+    }
+    let i = digits.len()
+    while i > 0u64 {
+        i -= 1u64
+        out.push(std.text.from_scalar(digits[i].to_u32()))
+    }
+}
+
+pub fn encoded_string_with_args(str_id: u32, params: Vec<StringParameter>) -> EncodedString {
+    let out = "".clone()
+    out.push(std.text.from_scalar(SCC_ENCODED_INTERNAL))
+    push_hex_lower(mut out, str_id.to_u64())
+    let i = 0u64
+    while i < params.len() {
+        let kind = params[i].kind
+        let numeric = params[i].numeric
+        let txt = params[i].text.clone()
+        out.push(std.text.from_scalar(SCC_RECORD_SEPARATOR))
+        if kind == STRING_PARAM_NUMERIC {
+            out.push(std.text.from_scalar(SCC_ENCODED_NUMERIC))
+            push_hex_lower(mut out, numeric)
+        } else if kind == STRING_PARAM_STRING {
+            out.push(std.text.from_scalar(SCC_ENCODED_STRING))
+            out.push(txt)
+        }
+        i += 1u64
+    }
+    return EncodedString { string: out }
+}
+
+pub fn encoded_string_from_string_id(str_id: u32) -> EncodedString {
+    let params: Vec<StringParameter> = []
+    return encoded_string_with_args(str_id, params)
+}
+
+priv fn parse_hex_digits(s: str, start: u64, max_digits: u64) -> (u64, u64) fails { std.Malformed } {
+    let v = 0u64
+    let p = start
+    let count = 0u64
+    while p < s.len() && count < max_digits {
+        let b = s.byte(p)
+        let d: u8 = 0u8
+        if b >= 48u8 && b <= 57u8 {
+            d = b - 48u8
+        } else if b >= 97u8 && b <= 102u8 {
+            d = b - 97u8 + 10u8
+        } else if b >= 65u8 && b <= 70u8 {
+            d = b - 65u8 + 10u8
+        } else {
+            break
+        }
+        if v > (std.u64.MAX >> 4u64) { fail std.Malformed { at: p } }
+        v = (v << 4u64) | d.to_u64()
+        p += 1u64
+        count += 1u64
+    }
+    return (v, p)
+}
+
+priv fn clone_param(p: StringParameter) -> StringParameter {
+    return StringParameter { kind: p.kind, numeric: p.numeric, text: p.text.clone() }
+}
+
+struct StringArgs {
+    items: Vec<StringParameter>,
+    offset: u64,
+}
+
+fn StringArgs.data_left(a: StringArgs) -> u64 {
+    if a.offset >= a.items.len() { return 0u64 }
+    return a.items.len() - a.offset
+}
+
+fn StringArgs.take_numeric(mut a: StringArgs) -> u64 fails { std.Malformed } {
+    if a.offset >= a.items.len() || a.items[a.offset].kind != STRING_PARAM_NUMERIC {
+        fail std.Malformed { at: a.offset }
+    }
+    let v = a.items[a.offset].numeric
+    a.offset += 1u64
+    return v
+}
+
+fn StringArgs.take_string(mut a: StringArgs) -> str fails { std.Malformed } {
+    if a.offset >= a.items.len() || a.items[a.offset].kind != STRING_PARAM_STRING {
+        fail std.Malformed { at: a.offset }
+    }
+    let v = a.items[a.offset].text.clone()
+    a.offset += 1u64
+    return v
+}
+
+priv fn append_encoded_control(mut out: str, src: str, start: u64, game_script: bool) fails { std.Malformed } {
+    let parsed = parse_hex_digits(src, start, 8u64)?
+    let str_id = parsed.0.to_u32()
+    let mut_pos = parsed.1
+    if mut_pos < src.len() {
+        let d = std.text.decode_char(src, mut_pos)
+        if d.c != SCC_RECORD_SEPARATOR {
+            out.push("(invalid SCC_ENCODED)")
+            return
+        }
+    }
+    if game_script && str_id.to_u64() >= 65536u64 {
+        out.push("(invalid StringID)")
+        return
+    }
+
+    let items: Vec<StringParameter> = []
+    while mut_pos < src.len() {
+        let skipped = std.text.decode_char(src, mut_pos)
+        if skipped.c == SCC_RECORD_SEPARATOR { mut_pos += skipped.len }
+        let rec_start = mut_pos
+        let rec_end = rec_start + find_byte_slice(src, rec_start, 30u8)
+        mut_pos = rec_end
+        if rec_start == rec_end {
+            items.push(StringParameter.none())
+            continue
+        }
+        let td = std.text.decode_char(src, rec_start)
+        let ptype = td.c
+        let p = rec_start + td.len
+        if ptype == SCC_ENCODED {
+            let parsed_param = parse_hex_digits(src, p, 16u64)?
+            let param = parsed_param.0
+            if param >= 65536u64 {
+                out.push("(invalid sub-StringID)")
+                return
+            }
+            items.push(StringParameter.numeric((32u64 << 11u64) + param))
+        } else if ptype == SCC_ENCODED_NUMERIC {
+            let parsed_param = parse_hex_digits(src, p, 16u64)?
+            items.push(StringParameter.numeric(parsed_param.0))
+        } else if ptype == SCC_ENCODED_STRING {
+            items.push(StringParameter.text(src[p..rec_end].clone()))
+        } else {
+            items.push(StringParameter.none())
+        }
+    }
+    let sub_args = StringArgs { items: items, offset: 0u64 }
+    format_string_id(mut out, str_id, mut sub_args, game_script)?
+}
+
+priv fn find_byte_slice(s: str, start: u64, needle: u8) -> u64 {
+    let p = start
+    while p < s.len() {
+        if s.byte(p) == needle { return p - start }
+        p += 1u64
+    }
+    return s.len() - start
+}
+
+priv fn format_string_id(mut out: str, str_id: u32, mut args: StringArgs, game_script: bool) fails { std.Malformed } {
+    if str_id == 0u32 {
+        format_string_id(mut out, STR_UNDEFINED, mut args, game_script)?
+        return
+    }
+    if str_id == STR_UNDEFINED {
+        out.push("(undefined string)")
+        return
+    }
+    if str_id == STR_JUST_NOTHING {
+        out.push("Nothing")
+        return
+    }
+    if str_id == STR_JUST_STRING {
+        let id = args.take_numeric()?.to_u32()
+        let count: u64 = if game_script { args.data_left() } else { 0u64 }
+        let sub_items: Vec<StringParameter> = []
+        let i = 0u64
+        while i < count {
+            sub_items.push(clone_param(args.items[args.offset + i]))
+            i += 1u64
+        }
+        let sub_args = StringArgs { items: sub_items, offset: 0u64 }
+        format_string_id(mut out, id, mut sub_args, game_script)?
+        return
+    }
+    if str_id >= SCC_STRING1 && str_id <= SCC_STRING7 {
+        let size = (str_id - SCC_STRING1).to_u64() + 1u64
+        let id = args.take_numeric()?.to_u32()
+        if size > args.data_left() {
+            out.push("(consumed too many parameters)")
+            return
+        }
+        let sub_items: Vec<StringParameter> = []
+        let i = 0u64
+        while i < size {
+            sub_items.push(clone_param(args.items[args.offset + i]))
+            i += 1u64
+        }
+        args.offset += size
+        let sub_args = StringArgs { items: sub_items, offset: 0u64 }
+        format_string_id(mut out, id, mut sub_args, game_script)?
+        return
+    }
+    if str_id == STR_JUST_STRING_STRING {
+        let id1 = args.take_numeric()?.to_u32()
+        let empty1: Vec<StringParameter> = []
+        let sub1 = StringArgs { items: empty1, offset: 0u64 }
+        format_string_id(mut out, id1, mut sub1, game_script)?
+        let id2 = args.take_numeric()?.to_u32()
+        let empty2: Vec<StringParameter> = []
+        let sub2 = StringArgs { items: empty2, offset: 0u64 }
+        format_string_id(mut out, id2, mut sub2, game_script)?
+        return
+    }
+    if str_id == STR_JUST_RAW_STRING {
+        let raw = args.take_string()?
+        format_template(mut out, raw, mut args, game_script)?
+        return
+    }
+    if str_id == STR_JUST_BIG_RAW_STRING {
+        out.push(std.text.from_scalar(SCC_BIGFONT))
+        let raw = args.take_string()?
+        format_template(mut out, raw, mut args, game_script)?
+        return
+    }
+    fail std.Malformed { at: str_id.to_u64() }
+}
+
+/// port of: src/strings.cpp::FormatString (supported control-code subset)
+priv fn format_template(mut out: str, template: str, mut args: StringArgs, game_script: bool) fails { std.Malformed } {
+    let pos = 0u64
+    while pos < template.len() {
+        let d = std.text.decode_char(template, pos)
+        let cp = d.c
+        pos += d.len
+        if cp == 0u32 {
+            out.push("(unexpected NUL)")
+            continue
+        }
+        if cp < SCC_CONTROL_START || cp > SCC_CONTROL_END {
+            out.push(std.text.from_scalar(cp))
+            continue
+        }
+        if cp == SCC_ENCODED || cp == SCC_ENCODED_INTERNAL {
+            append_encoded_control(mut out, template, pos, cp == SCC_ENCODED)?
+            pos = template.len()
+            continue
+        }
+        if cp == SCC_RAW_STRING_POINTER {
+            let raw = args.take_string()?
+            format_template(mut out, raw, mut args, game_script)?
+            continue
+        }
+        if cp == SCC_STRING {
+            let id = args.take_numeric()?.to_u32()
+            let count: u64 = if game_script { args.data_left() } else { 0u64 }
+            let sub_items: Vec<StringParameter> = []
+            let i = 0u64
+            while i < count {
+                sub_items.push(clone_param(args.items[args.offset + i]))
+                i += 1u64
+            }
+            let sub_x = StringArgs { items: sub_items, offset: 0u64 }
+            format_string_id(mut out, id, mut sub_x, game_script)?
+            continue
+        }
+        if cp >= SCC_STRING1 && cp <= SCC_STRING7 {
+            let size = (cp - SCC_STRING1).to_u64() + 1u64
+            let id = args.take_numeric()?.to_u32()
+            if size > args.data_left() {
+                out.push("(consumed too many parameters)")
+                continue
+            }
+            let sub_items: Vec<StringParameter> = []
+            let i = 0u64
+            while i < size {
+                sub_items.push(clone_param(args.items[args.offset + i]))
+                i += 1u64
+            }
+            args.offset += size
+            let sub_x = StringArgs { items: sub_items, offset: 0u64 }
+            format_string_id(mut out, id, mut sub_x, game_script)?
+            continue
+        }
+        if cp == SCC_NORMALFONT || cp == SCC_TINYFONT || cp == SCC_BIGFONT || cp == SCC_MONOFONT {
+            out.push(std.text.from_scalar(cp))
+            continue
+        }
+        fail std.Malformed { at: cp.to_u64() }
+    }
+}
+
+/// port of: src/strings.cpp::EncodedString::GetDecodedString
+pub fn encoded_string_decode(raw: str) -> str fails { std.Malformed } {
+    let out = "".clone()
+    let items: Vec<StringParameter> = []
+    let args = StringArgs { items: items, offset: 0u64 }
+    format_template(mut out, raw, mut args, false)?
+    return out
+}
+
+test "encoded strings encode/decode and raw-text fallback" {
+    let p: Vec<StringParameter> = [StringParameter.text("Pine Valley Co-op")]
+    let e = encoded_string_with_args(STR_JUST_RAW_STRING, p)
+    assert !e.is_empty()
+    assert e.get_decoded_string()? == "Pine Valley Co-op"
+
+    let p2: Vec<StringParameter> = [StringParameter.numeric(3u64)]
+    let e2 = encoded_string_with_args(STR_JUST_STRING, p2)
+    assert e2.get_decoded_string()? == "Nothing"
+
+    assert EncodedString.empty().get_decoded_string()? == ""
+    let plain = EncodedString.from_raw("literal text")
+    assert plain.get_decoded_string()? == "literal text"
+
+    let p3: Vec<StringParameter> = [StringParameter.text("Grand Text")]
+    let e3 = encoded_string_with_args(STR_JUST_BIG_RAW_STRING, p3)
+    let d3 = e3.get_decoded_string()?
+    assert d3.len() > 10u64
+
+    let clearable = EncodedString.from_raw("text")
+    assert !clearable.is_empty()
+    clearable.clear()
+    assert clearable.is_empty()
+}

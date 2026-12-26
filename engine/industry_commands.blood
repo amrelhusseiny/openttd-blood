@@ -1,6 +1,6 @@
 // Industry administration commands (deity).
 // port of: src/industry_cmd.cpp::CmdIndustrySetFlags, CmdIndustrySetExclusivity,
-//          CmdIndustrySetProduction
+//          CmdIndustrySetText, CmdIndustrySetProduction
 namespace engine
 
 /// port of: src/industry_cmd.cpp::Industry::GetIfValid lookup (active industry IDs)
@@ -23,6 +23,20 @@ pub fn cmd_industry_set_flags(mut st: CommandState, flags: DoCommandFlags, ind_i
 
     if flags.test(DoCommandFlag.Execute) {
         st.industries[idx].ctlflags = ctlflags
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/industry_cmd.cpp::CmdIndustrySetText
+pub fn cmd_industry_set_text(mut st: CommandState, flags: DoCommandFlags, ind_id: u16, text: EncodedString) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+
+    let idx = if find_industry_index(st, ind_id) is .Some(i) { i } else { return cmd_error() }
+
+    if flags.test(DoCommandFlag.Execute) {
+        st.industries[idx].text.clear()
+        if !text.is_empty() { st.industries[idx].text = text.clone() }
+        // InvalidateWindowData(WindowClass::IndustryView, ind->index) belongs to UI.
     }
     return CommandCost.new()
 }
@@ -66,4 +80,37 @@ pub fn cmd_industry_set_exclusivity(mut st: CommandState, flags: DoCommandFlags,
         }
     }
     return CommandCost.new()
+}
+
+
+test "industry set text requires deity and valid id, stores raw encoded text on execute" {
+    let st = CommandState.new(GameMode.Normal)
+    st.industries.push(Industry.new(0u16, 0u32))
+    st.industries.push(Industry.new(7u16, 0u32))
+    let text = encoded_string_from_string_id(STR_JUST_NOTHING)
+    let test_flags = DoCommandFlags.empty()
+    let exec_flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+
+    st.set_current_company(OWNER_DEITY)
+    let dry = cmd_industry_set_text(mut st, test_flags, 0u16, text.clone())
+    assert dry.succeeded()
+    assert st.industries[0].text.is_empty()
+
+    let invalid = cmd_industry_set_text(mut st, exec_flags, 3u16, text.clone())
+    assert invalid.failed()
+    assert st.industries[0].text.is_empty()
+
+    let set = cmd_industry_set_text(mut st, exec_flags, 7u16, text.clone())
+    assert set.succeeded()
+    assert !st.industries[1].text.is_empty()
+    assert st.industries[1].text.raw() == text.raw()
+    assert st.industries[1].text.get_decoded_string()? == "Nothing"
+
+    let clear = cmd_industry_set_text(mut st, exec_flags, 7u16, EncodedString.empty())
+    assert clear.succeeded()
+    assert st.industries[1].text.is_empty()
+
+    st.set_current_company(0u8)
+    let denied = cmd_industry_set_text(mut st, exec_flags, 0u16, text.clone())
+    assert denied.failed()
 }

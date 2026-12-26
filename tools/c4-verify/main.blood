@@ -269,7 +269,7 @@ priv fn to_engine_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry
     ind.selected_layout = s.selected_layout
     ind.exclusive_supplier = s.exclusive_supplier
     ind.exclusive_consumer = s.exclusive_consumer
-    ind.text = s.text.clone()
+    ind.text = engine.EncodedString.from_raw(s.text.clone())
     ind.random = s.random
     ind.psa = s.psa
     let ai = 0u64
