@@ -329,6 +329,18 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 WAGON CONSIST OK record=7 map=ok money_ok`;
   `C7_WAGON_CONSIST_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 chained consist sale increment
+- Extended `CmdSellRailWagon` to base linked engine/wagon chains: whole-chain
+  and single-vehicle `RemoveFromConsist`, per-part refund, `NormaliseSubtypes`
+  of remaining head, front-engine config/unit transfer subset,
+  `NormaliseTrainHead`, and chain deletion with unit-number release.
+- Added deterministic 10-command flat `c7_consist_sell` golden with mid-run
+  vehicle-detail snapshots after head-engine sale (free wagon chain) and
+  middle-wagon sale, plus final chain sale; extended `tools/c7-verify` to
+  check the mid and final detail lists.
+- Evidence: `C7 CONSIST SELL OK record=10 map=ok money_ok`;
+  `C7_CONSIST_SELL_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -361,6 +373,6 @@ on the corpus saves and rail command record goldens.
   UI remain unported. Train build/depot path now covers base single-head
   engine purchase with saved engine availability; wagons, multiheads,
   articulated parts, full refit capacities, `ConsistChanged` caches and
-  capacity updates, train movement/orders/tick, general chained/multihead
-  sales, moving non-head/split chains, train save loading fields, YAPF and
-  train/signal interaction remain unported (see `docs/port-notes/trains.md`).
+  capacity updates, train movement/orders/tick, multiheaded sales/chain
+  validation, moving non-head/split chains, train save loading fields, YAPF
+  and train/signal interaction remain unported (see `docs/port-notes/trains.md`).

@@ -845,3 +845,13 @@
   full-detail comparison. Evidence: `C7 WAGON CONSIST OK record=7 map=ok
   money_ok`; `C7_WAGON_CONSIST_GOLDENS_DETERMINISTIC`; `blood test` ->
   `passed=60 failed=0`.
+
+- **C7 chained consist sale increment**: Extended `CmdSellVehicle`/
+  `CmdSellRailWagon` to base linked engine/wagon chains (whole-chain or
+  single-part detach, per-part refunds, remaining-head subtype normalization,
+  front-engine config/unit transfer subset, chain deletion/unit release).
+  Added deterministic 10-command flat `c7_consist_sell` golden with mid-run
+  `dump-vehicle-detail` snapshots and extended `tools/c7-verify` to compare
+  mid and final detail state. Evidence: `C7 CONSIST SELL OK record=10
+  map=ok money_ok`; `C7_CONSIST_SELL_GOLDENS_DETERMINISTIC`; `blood test`
+  -> `passed=60 failed=0`.

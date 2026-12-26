@@ -99,12 +99,15 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   refits fail explicitly until the full refit/capacity increment.
 - Temporary single-engine `CmdSellVehicle` rollback deletes the temporary
   vehicle and releases its unit number.
-- `CmdSellVehicle` command 35 rail single-engine/free-wagon depot path:
-  vehicle lookup and buildable-type check, ownership, crashed and
-  stopped-in-depot checks, pool slot deletion, unit-number release, refund
-  cost (`-value`, NewVehicles) and `sell_chain`/`backup_order` flags for the
-  single free-standing engine or free-wagon case. Linked chains/wagons and
-  multiheads fail explicitly until the consist increment.
+- `CmdSellVehicle` command 35 rail depot path for base singlehead engines and
+  wagons, including linked chains: vehicle lookup and buildable-type check,
+  ownership, crashed and stopped-in-depot checks, `ArrangeTrains`-equivalent
+  split via whole-chain or single-vehicle `RemoveFromConsist`, whole-chain
+  refund/single-part refund (`-value` each, NewVehicles), `NormaliseSubtypes`
+  on the remaining head, unit/config transfer to a new front engine,
+  `NormaliseTrainHead`, chain deletion with unit-number release, and
+  `sell_chain`/`backup_order` behavior. Multiheaded/articulated parts,
+  implicit destination moves and order backup remain gated/gaps.
 
 ## Verification
 
@@ -152,13 +155,21 @@ wagon5 -> wagon6 -> wagon7; engine4 standalone). Oracle `dump-vehicle-detail`
 subtype, value, and next/prev/first/last chain links; `tools/c7-verify`
 compares the complete detail list before and after.
 
+`oracle/scripts/make_c7_consist_sell_golden.sh` generates a deterministic
+10-command flat consist-sale golden using the same engine+forked free-wagon
+consist: sell the engine head without chain (leaving the wagon chain as free
+wagons), sell a middle wagon, then sell the remaining chain head with
+`sell_chain=1`. Mid-run `dump-vehicle-detail` snapshots verify both
+intermediate chains and final deletion/refunds.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/114/115. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
-for `c7_wagon_consist` it compares the full `OTTD-VEHICLES 1` detail list.
+for `c7_wagon_consist` and `c7_consist_sell` it compares the full
+`OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale).
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -173,6 +184,7 @@ C7 TRAIN BUILD OK record=12 map=ok money_ok
 C7 TRAIN SELL OK record=12 map=ok money_ok
 C7 WAGON BUILD OK record=11 map=ok money_ok
 C7 WAGON CONSIST OK record=7 map=ok money_ok
+C7 CONSIST SELL OK record=10 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -197,9 +209,12 @@ C7 WAGON CONSIST OK record=7 map=ok money_ok
   implicit destination search (`FindGoodVehiclePos`), splitting/moving single
   non-head wagons, moving into/out of a train for drag UI, max train length
   validation and command dispatch are not yet ported.
-- `CmdSellRailWagon`/`CmdSellVehicle` for linked chains (`sell_chain=false`
-  head removal with unit/order transfer, or `sell_chain=true` multi-vehicle
-  deletion) are not ported; only single free-standing engines/free wagons sell.
+- Linked base engine/wagon sale supports whole-chain deletion and
+  single-part detachment, but multiple front-engine order/shared transfer,
+  order backup, chain validation (`CheckTrainAttachment` max length),
+  group/infrastructure stats hooks and multiheaded/articulated sale remain
+  gaps; the new-front-engine config-transfer branch is implemented for the
+  modeled fields but not yet covered by an oracle golden.
 - Full `CmdRefitVehicle`/`RefitVehicle` capacity/refit-mask handling for
   engines with cargo capacity, aircraft mail capacity and refit costs beyond
   base `EngineInfo.refit_cost` are not ported.

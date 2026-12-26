@@ -393,10 +393,14 @@ fn get_free_wagons_in_depot(st: CommandState, tile: u32) -> Vec<u32> {
 
 /// port of: src/train_cmd.cpp::RemoveFromConsist (move_chain path)
 fn remove_from_consist(mut st: CommandState, src_id: u32, move_chain: bool) {
-    let _ = move_chain
-    let tail = src_id
-    while st.vehicles[tail.to_u64()].next != INVALID_VEHICLE_ID {
-        tail = st.vehicles[tail.to_u64()].next
+    let tail = if move_chain {
+        let t = src_id
+        while st.vehicles[t.to_u64()].next != INVALID_VEHICLE_ID {
+            t = st.vehicles[t.to_u64()].next
+        }
+        t
+    } else {
+        src_id
     }
     let prev = st.vehicles[src_id.to_u64()].previous
     let after = st.vehicles[tail.to_u64()].next
@@ -501,38 +505,82 @@ fn normalize_train_veh_in_depot(mut st: CommandState, engine_id: u32) {
     }
 }
 
-/// port of: src/train_cmd.cpp::CmdSellRailWagon (single free-standing train engine subset)
+/// port of: src/train_cmd.cpp::CmdSellRailWagon (base singlehead engines and wagons subset)
 fn cmd_sell_rail_wagon(
     mut st: CommandState, flags: DoCommandFlags, t: Vehicle, sell_chain: bool, backup_order: bool,
 ) -> CommandCost fails { std.Malformed } {
     let _ = backup_order
-    let _ = sell_chain
-    let front = vehicle_first(st, t)
-    if front.index != t.index || t.next != INVALID_VEHICLE_ID || t.previous != INVALID_VEHICLE_ID ||
-        t.first != t.index || t.last != t.index {
-        fail std.Malformed { at: t.index.to_u64() }
-    }
-    if t.engine_type >= st.engines.len().to_u16() { return cmd_error() }
-    let e = st.engines[t.engine_type.to_u64()]
-    if e.railveh_type == RAILVEH_MULTIHEAD {
-        fail std.Malformed { at: t.index.to_u64() }
-    }
-    if e.railveh_type == RAILVEH_WAGON {
-        if (t.subtype & (GVSF_WAGON | GVSF_FREE_WAGON)) != (GVSF_WAGON | GVSF_FREE_WAGON) {
-            fail std.Malformed { at: t.index.to_u64() }
+    // Articulated/multiheaded parts are not supported yet.
+    let check = t.index
+    while check != INVALID_VEHICLE_ID {
+        let cv = st.vehicles[check.to_u64()]
+        if cv.engine_type < st.engines.len().to_u16() {
+            let ce = st.engines[cv.engine_type.to_u64()]
+            if ce.railveh_type == RAILVEH_MULTIHEAD { fail std.Malformed { at: check.to_u64() } }
         }
-    } else if e.railveh_type != RAILVEH_SINGLEHEAD {
-        fail std.Malformed { at: t.index.to_u64() }
+        if (cv.subtype & GVSF_MULTIHEADED) != 0u8 { fail std.Malformed { at: check.to_u64() } }
+        if (cv.subtype & GVSF_ARTICULATED_PART) != 0u8 { fail std.Malformed { at: check.to_u64() } }
+        check = cv.next
     }
-    // CmdSellRailWagon cost is the negative value of each sold chain part.
-    let cost = CommandCost.expense_cost(EXPENSES_NEW_VEHICLES, overflow_safe_neg(t.value))
-    if flags.test(DoCommandFlag.Execute) {
-        release_unit_id(mut st, t.owner, t.vtype, t.unitnumber)
-        let dead = default_vehicle(t.index, VEHICLE_TYPE_INVALID)
+    let first = vehicle_first(st, t)
+    // ArrangeTrains: sell_head starts at t; new_head is the remaining chain head.
+    let sell_head = t.index
+    let new_head = if t.index == first.index {
+        if sell_chain { INVALID_VEHICLE_ID } else { st.vehicles[t.index.to_u64()].next }
+    } else {
+        first.index
+    }
+    // Cost is the negative value of every sold chain part.
+    let cost = 0i64
+    let cur = sell_head
+    let count_guard = 0u64
+    loop {
+        if cur == INVALID_VEHICLE_ID { break }
+        let cv = st.vehicles[cur.to_u64()]
+        cost = overflow_safe_add(cost, overflow_safe_neg(cv.value))
+        count_guard += 1u64
+        if !sell_chain || count_guard > 100000u64 { break }
+        cur = cv.next
+    }
+    let ret = CommandCost.expense_cost(EXPENSES_NEW_VEHICLES, cost)
+    if !flags.test(DoCommandFlag.Execute) { return ret }
+
+    remove_from_consist(mut st, t.index, sell_chain)
+    if new_head != INVALID_VEHICLE_ID {
+        normalise_train_subtypes(mut st, new_head)
+        let nh = st.vehicles[new_head.to_u64()]
+        if t.index == first.index && !sell_chain && (nh.subtype & GVSF_FRONT) != 0u8 &&
+            (t.subtype & GVSF_ENGINE) != 0u8 {
+            // CopyVehicleConfigAndStatistics from old front engine to the new front engine.
+            release_unit_id(mut st, nh.owner, nh.vtype, nh.unitnumber)
+            let mut_nh = st.vehicles[new_head.to_u64()]
+            mut_nh.unitnumber = t.unitnumber
+            mut_nh.service_interval = t.service_interval
+            mut_nh.vehicle_flags = t.vehicle_flags
+            mut_nh.dest_tile = t.dest_tile
+            mut_nh.profit_this_year = t.profit_this_year
+            mut_nh.profit_last_year = t.profit_last_year
+            st.vehicles[new_head.to_u64()] = mut_nh
+            let mut_old = st.vehicles[t.index.to_u64()]
+            mut_old.unitnumber = 0u16
+            st.vehicles[t.index.to_u64()] = mut_old
+        }
+        normalise_train_head(mut st, new_head)
+    }
+    // Delete the sold chain and release unit numbers.
+    cur = sell_head
+    let del_guard = 0u64
+    while cur != INVALID_VEHICLE_ID && del_guard < 100000u64 {
+        let cv = st.vehicles[cur.to_u64()]
+        let next_id = cv.next
+        release_unit_id(mut st, cv.owner, cv.vtype, cv.unitnumber)
+        let dead = default_vehicle(cur, VEHICLE_TYPE_INVALID)
         dead.active = false
-        st.vehicles[t.index.to_u64()] = dead
+        st.vehicles[cur.to_u64()] = dead
+        cur = next_id
+        del_guard += 1u64
     }
-    return cost
+    return ret
 }
 
 /// port of: src/vehicle_cmd.cpp::CmdSellVehicle (rail single engine subset)
