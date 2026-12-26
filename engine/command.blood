@@ -442,6 +442,11 @@ pub struct CommandState {
     random: Randomizer,
     tick: u64,
     year: i32,
+    month: u8,
+    days_since_last_month: u32,
+    economy_type: u8,
+    industry_cargo_scale: u16,
+    town_cargo_scale: u16,
     trees_tick_ctr: u8,
     depots: Vec<Depot>,
     towns: Vec<Town>,
@@ -475,6 +480,11 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         random: Randomizer { state0: 0u32, state1: 0u32 },
         tick: 0u64,
         year: 1950i32,
+        month: 0u8,
+        days_since_last_month: 0u32,
+        economy_type: 1u8, // EconomyType::Smooth (default corpus setting)
+        industry_cargo_scale: 100u16,
+        town_cargo_scale: 100u16,
         trees_tick_ctr: 0u8,
         depots: Vec.new<Depot>(),
         towns: Vec.new<Town>(),
@@ -533,6 +543,21 @@ pub fn CommandState.set_tick(mut st: CommandState, tick: u64) { st.tick = tick }
 pub fn CommandState.tick(st: CommandState) -> u64 { return st.tick }
 pub fn CommandState.year(st: CommandState) -> i32 { return st.year }
 pub fn CommandState.set_year(mut st: CommandState, year: i32) { st.year = year }
+pub fn CommandState.month(st: CommandState) -> u8 { return st.month }
+pub fn CommandState.set_month(mut st: CommandState, month: u8) { st.month = month }
+pub fn CommandState.days_since_last_month(st: CommandState) -> u32 { return st.days_since_last_month }
+pub fn CommandState.set_days_since_last_month(mut st: CommandState, days: u32) { st.days_since_last_month = days }
+pub fn CommandState.set_economy_date(mut st: CommandState, year: i32, month: u8, days: u32) {
+    st.year = year
+    st.month = month
+    st.days_since_last_month = days
+}
+pub fn CommandState.economy_type(st: CommandState) -> u8 { return st.economy_type }
+pub fn CommandState.set_economy_type(mut st: CommandState, kind: u8) { st.economy_type = kind }
+pub fn CommandState.industry_cargo_scale(st: CommandState) -> u16 { return st.industry_cargo_scale }
+pub fn CommandState.set_industry_cargo_scale(mut st: CommandState, scale: u16) { st.industry_cargo_scale = scale }
+pub fn CommandState.town_cargo_scale(st: CommandState) -> u16 { return st.town_cargo_scale }
+pub fn CommandState.set_town_cargo_scale(mut st: CommandState, scale: u16) { st.town_cargo_scale = scale }
 pub fn CommandState.set_trees_tick_ctr(mut st: CommandState, ctr: u8) { st.trees_tick_ctr = ctr }
 pub fn CommandState.trees_tick_ctr(st: CommandState) -> u8 { return st.trees_tick_ctr }
 pub fn CommandState.set_towns(mut st: CommandState, move towns: Vec<Town>) { st.towns = towns }

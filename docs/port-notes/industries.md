@@ -103,12 +103,64 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 TILE LOOP OK town_industry loops=26 ... rng=3442371182,1821312737`;
   `toyland loops=18 ... rng=4001121744,185314518`;
   `tropic loops=4 ... rng=3923541,2152616796`;
-  `flat loops=2 ... rng=532884953,1895541926`; `C4 OK ... industry_tile_loop=4`.
+  `flat loops=2 ... rng=532884153,1895541926`; `C4 OK ... industry_tile_loop=4`.
+
+### C6 industry production/monthly-history increment
+- `engine/history.blood` ports `HistoryRange` constants (`HISTORY_MONTH`,
+  `HISTORY_QUARTER`, `HISTORY_YEAR`, `HISTORY_RECORDS`), `UpdateValidHistory`,
+  `IsValidHistory`, both `RotateHistory` instantiations with `SumHistory`,
+  `PctTransported`, and `GetAndResetAccumulatedAverage`.
+- `engine/industry_production.blood` ports:
+  - `ProduceIndustryGoodsHelper` / `ProduceIndustryGoods` base path (sound
+    RNG draw every 64 ticks, wrapping counter decrement, 256-tick production,
+    `TriggerIndustryRandomisation` no-op base path, one `Random()` draw from
+    `TriggerIndustryAnimation`).
+  - `OnTick_Industry` tick loop plus per-industry daily
+    `accumulated_waiting += waiting` at `(tick + id) % DAY_TICKS == 0`.
+  - `UpdateIndustryStatistics` (`UpdateValidHistory`, `last_prod_year`,
+    produced/accepted monthly history rotation and accepted accumulated
+    average reset).
+  - `CheckIndustryCloseDownProtection`, `RecomputeProductionMultipliers`,
+    `UsesOriginalEconomy`, `CheckIndustryCloseDownProtection` type counts, and
+    `ChangeIndustryProduction` base Original/Smooth branches (smooth per-cargo
+    random rate changes, transported-percent direction, passenger clamp,
+    control flags, processing-industry abandonment chance, production-level
+    scaling, closure flag).
+  - `GetCargoTypeByLabel` over the active climate cargo row plus
+    `ScaleByCargoScale`/`ScaleByInverseCargoScale`.
+- `engine/command.blood` carries economy date (`year`, `month`,
+  `days_since_last_month`), economy type (default Smooth), and cargo scales on
+  `CommandState`.
+- Oracle instrumentation adds `industry-ticks N`, `set-economy-date DATE
+  FRACT DAYS`, and `industry-month` (refactored monthly callback body shared
+  with the real timer), documented in `oracle/FORMAT.md` and synced into
+  `oracle/openttd` plus `oracle/patches/0001-oracle-debug.patch`.
+- `oracle/scripts/make_c6_industry_runtime_golden.sh` generates deterministic
+  `OTTD-INDSTATE 1` + `OTTD-C4SETTINGS 1` goldens for `toyland.sav`: 700
+  industry ticks followed by 84 months (Feb 1950 through Jan 1957, including
+  checkpoint dumps at months 1, 3, 12, 24, 36, 48, 84).
+- `tools/c6-verify` replays the tick and monthly sequence and checks every
+  industry field, cargo slot, history record, valid-history mask and RNG after
+  every month.
+- Evidence: `C6 INDUSTRY RUNTIME OK saves=1 ticks=700 months=84`; repeated
+  golden generation byte-identical (`C6_INDUSTRY_RUNTIME_DETERMINISTIC`).
 
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
   callbacks, effect vehicles/smoke/bubble effects, live animated-tile list and
-  `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage, monthly
-  production/closure (`IndustryTick`/`ChangeIndustryProduction`), cargo
-  delivery/acceptance, industry construction and commands/actions.
+  `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage.
+- `ProduceIndustryGoods` special industry effects: `PlantRandomFarmField` /
+  `PlantFarmField` / `SetupFarmFieldFence` and `ChopLumberMillTrees` are not
+  ported yet (the runtime/tick oracle goldens therefore use `toyland.sav`,
+  whose industries have no farm/lumber behaviours; `tropic.sav` has Farm 2 and
+  is excluded from tick replay until field planting lands).
+- Industry closure deletion in the monthly timer (`delete i` map water
+  conversion/destructor) is not ported yet: base corpus industries in the
+  tick/monthly golden are protected from closure by type count; unported
+  closure paths fail explicitly instead of faking disappearance.
+- Daily random `ChangeIndustryProduction(i, false)` economy loop,
+  `_economy.industry_daily_change_counter`, news/report calls, industry
+  callback production/change paths, original-economy daily verification,
+  processing abandonment closure deletion, cargo delivery/acceptance, industry
+  construction and commands/actions, NewGRF translation/layouts.

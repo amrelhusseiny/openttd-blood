@@ -1,0 +1,249 @@
+// Economy/industry history ranges and rotation.
+// port of: src/misc/history_type.hpp::HistoryRange, HISTORY_MONTH, HISTORY_QUARTER, HISTORY_YEAR
+// port of: src/misc/history.cpp::UpdateValidHistory, IsValidHistory
+// port of: src/misc/history_func.hpp::RotateHistory, GetAndResetAccumulatedAverage, SumHistory
+namespace engine
+
+/// port of: src/misc/history_type.hpp::HistoryRange
+@derive(Copy)
+pub struct HistoryRange {
+    level: u8,          // 0 = month, 1 = quarter, 2 = year (parent chain)
+    first: u8,
+    last: u8,
+    records: u8,
+    division: u8,
+    total_division: u8,
+}
+
+/// port of: src/misc/history_type.hpp::HISTORY_MONTH (periods=24)
+pub fn history_month_range() -> HistoryRange {
+    return HistoryRange {
+        level: 0u8, first: 1u8, last: 25u8, records: 24u8,
+        division: 1u8, total_division: 1u8,
+    }
+}
+
+/// port of: src/misc/history_type.hpp::HISTORY_QUARTER (HISTORY_MONTH, division=3, periods=24)
+pub fn history_quarter_range() -> HistoryRange {
+    return HistoryRange {
+        level: 1u8, first: 25u8, last: 42u8, records: 17u8,
+        division: 3u8, total_division: 3u8,
+    }
+}
+
+/// port of: src/misc/history_type.hpp::HISTORY_YEAR (HISTORY_QUARTER, division=4, periods=24)
+pub fn history_year_range() -> HistoryRange {
+    return HistoryRange {
+        level: 2u8, first: 42u8, last: 61u8, records: 19u8,
+        division: 4u8, total_division: 12u8,
+    }
+}
+
+/// port of: src/misc/history_type.hpp::HISTORY_RECORDS
+pub const HISTORY_RECORDS: u64 = 61u64
+
+/// port of: src/core/bitmath_func.hpp::HasBit
+priv fn history_has_bit(x: u64, bit: u8) -> bool {
+    return ((x >> bit.to_u64()) & 1u64) != 0u64
+}
+
+/// port of: src/core/bitmath_func.hpp::GB
+priv fn history_get_bits(x: u64, start: u8, count: u8) -> u64 {
+    if count == 0u8 { return 0u64 }
+    let mask = (1u64 << count.to_u64()) - 1u64
+    return (x >> start.to_u64()) & mask
+}
+
+/// port of: src/core/bitmath_func.hpp::SB
+priv fn history_set_bits(x: u64, start: u8, count: u8, value: u64) -> u64 {
+    if count == 0u8 { return x }
+    let mask = (1u64 << count.to_u64()) - 1u64
+    let shifted = (value & mask) << start.to_u64()
+    let clear = ~(mask << start.to_u64())
+    return (x & clear) | shifted
+}
+
+/// port of: src/misc/history.cpp::UpdateValidHistory
+pub fn update_valid_history(valid_history: u64, hr: HistoryRange, cur_month: u32) -> u64 {
+    // Update for subdivisions first.
+    let vh = if hr.level > 0u8 {
+        let parent = if hr.level == 2u8 { history_quarter_range() } else { history_month_range() }
+        update_valid_history(valid_history, parent, cur_month)
+    } else {
+        valid_history
+    }
+
+    // No need to update if our last entry is marked valid.
+    if history_has_bit(vh, hr.last - 1u8) { return vh }
+    // Is it the right time for this history range?
+    if (cur_month % hr.total_division.to_u32()) != 0u32 { return vh }
+    // Is the previous history range valid yet?
+    if hr.division != 1u8 && !history_has_bit(vh, hr.first - hr.division) { return vh }
+
+    let bits = history_get_bits(vh, hr.first, hr.records)
+    return history_set_bits(vh, hr.first, hr.records, (bits << 1u64) | 1u64)
+}
+
+/// port of: src/misc/history.cpp::IsValidHistory (month is TimerGameEconomy::month)
+pub fn is_valid_history(valid_history: u64, hr: HistoryRange, age: u32, cur_month: u32) -> bool {
+    if hr.level == 0u8 {
+        if age < 24u32 {
+            let slot = hr.first.to_u32() + age
+            return history_has_bit(valid_history, slot.to_u8())
+        }
+    } else {
+        let parent = if hr.level == 2u8 { history_quarter_range() } else { history_month_range() }
+        let parent_periods = 24u32
+        let threshold = parent_periods - hr.division.to_u32()
+        if age * hr.division.to_u32() < threshold {
+            let start = age * hr.division.to_u32() +
+                ((cur_month / parent.division.to_u32()) % hr.division.to_u32())
+            return is_valid_history(valid_history, parent, start, cur_month)
+        }
+        if age < 24u32 {
+            let slot = hr.first.to_u32() + age - ((parent_periods / hr.division.to_u32()) - 1u32)
+            return history_has_bit(valid_history, slot.to_u8())
+        }
+    }
+    return false
+}
+
+/// port of: src/industry.h::Industry::ProducedHistory::PctTransported
+pub fn produced_pct_transported(h: IndustryProducedHistory) -> u8 {
+    if h.production == 0u16 { return 0u8 }
+    let value = h.transported.to_u32() * 256u32 / h.production.to_u32()
+    if value > 255u32 { return 255u8 }
+    return value.to_u8()
+}
+
+/// port of: src/industry_cmd.cpp::SumHistory<Industry::ProducedHistory>
+priv fn sum_produced_history(hist: Vec<IndustryProducedHistory>, start: u64, count: u64) -> IndustryProducedHistory {
+    if count == 0u64 { return IndustryProducedHistory { production: 0u16, transported: 0u16 } }
+    let production: u32 = 0u32
+    let transported: u32 = 0u32
+    let i = 0u64
+    while i < count {
+        production += hist[start + i].production.to_u32()
+        transported += hist[start + i].transported.to_u32()
+        i += 1u64
+    }
+    let pdiv = production / count.to_u32()
+    let tdiv = transported / count.to_u32()
+    return IndustryProducedHistory {
+        production: if pdiv > 65535u32 { 65535u16 } else { pdiv.to_u16() },
+        transported: if tdiv > 65535u32 { 65535u16 } else { tdiv.to_u16() },
+    }
+}
+
+/// port of: src/industry_cmd.cpp::SumHistory<Industry::AcceptedHistory>
+priv fn sum_accepted_history(hist: Vec<IndustryAcceptedHistory>, start: u64, count: u64) -> IndustryAcceptedHistory {
+    if count == 0u64 { return IndustryAcceptedHistory { accepted: 0u16, waiting: 0u16 } }
+    let accepted: u32 = 0u32
+    let waiting: u32 = 0u32
+    let i = 0u64
+    while i < count {
+        accepted += hist[start + i].accepted.to_u32()
+        waiting += hist[start + i].waiting.to_u32()
+        i += 1u64
+    }
+    let adiv = accepted / count.to_u32()
+    let wdiv = waiting / count.to_u32()
+    return IndustryAcceptedHistory {
+        accepted: if adiv > 65535u32 { 65535u16 } else { adiv.to_u16() },
+        waiting: if wdiv > 65535u32 { 65535u16 } else { wdiv.to_u16() },
+    }
+}
+
+/// port of: src/misc/history_func.hpp::RotateHistory<Industry::ProducedHistory>
+pub fn rotate_produced_history(mut history: Vec<IndustryProducedHistory>, valid_history: u64, hr: HistoryRange, cur_month: u32) {
+    if hr.level > 0u8 {
+        let parent = if hr.level == 2u8 { history_quarter_range() } else { history_month_range() }
+        rotate_produced_history(mut history, valid_history, parent, cur_month)
+    }
+    if (cur_month % hr.total_division.to_u32()) != 0u32 { return }
+
+    let first = hr.first.to_u64()
+    let last = hr.last.to_u64()
+    let mut_j = last - 1u64
+    while mut_j > first {
+        history[mut_j] = history[mut_j - 1u64]
+        mut_j -= 1u64
+    }
+
+    if hr.total_division == 1u8 {
+        history[first] = history[first - 1u64]
+        history[0] = IndustryProducedHistory { production: 0u16, transported: 0u16 }
+    } else if history_has_bit(valid_history, hr.first - hr.division) {
+        let start = (hr.first - hr.division).to_u64()
+        history[first] = sum_produced_history(history, start, hr.division.to_u64())
+    }
+}
+
+/// port of: src/misc/history_func.hpp::RotateHistory<Industry::AcceptedHistory>
+pub fn rotate_accepted_history(mut history: Vec<IndustryAcceptedHistory>, valid_history: u64, hr: HistoryRange, cur_month: u32) {
+    if hr.level > 0u8 {
+        let parent = if hr.level == 2u8 { history_quarter_range() } else { history_month_range() }
+        rotate_accepted_history(mut history, valid_history, parent, cur_month)
+    }
+    if (cur_month % hr.total_division.to_u32()) != 0u32 { return }
+
+    let first = hr.first.to_u64()
+    let last = hr.last.to_u64()
+    let mut_j = last - 1u64
+    while mut_j > first {
+        history[mut_j] = history[mut_j - 1u64]
+        mut_j -= 1u64
+    }
+
+    if hr.total_division == 1u8 {
+        history[first] = history[first - 1u64]
+        history[0] = IndustryAcceptedHistory { accepted: 0u16, waiting: 0u16 }
+    } else if history_has_bit(valid_history, hr.first - hr.division) {
+        let start = (hr.first - hr.division).to_u64()
+        history[first] = sum_accepted_history(history, start, hr.division.to_u64())
+    }
+}
+
+/// port of: src/misc/history_func.hpp::GetAndResetAccumulatedAverage
+pub fn get_and_reset_accumulated_average_u16(total: u32, days_since_last_month: u32) -> u16 {
+    let divisor = if days_since_last_month > 1u32 { days_since_last_month } else { 1u32 }
+    let avg = total / divisor
+    if avg > 65535u32 { return 65535u16 }
+    return avg.to_u16()
+}
+
+test "history valid mask and rotation match C++ history ranges" {
+    let vh = 0u64
+    let hr_year = history_year_range()
+    let hr_quarter = history_quarter_range()
+    let hr_month = history_month_range()
+    assert hr_month.first == 1u8 && hr_month.last == 25u8
+    assert hr_quarter.first == 25u8 && hr_quarter.last == 42u8
+    assert hr_year.first == 42u8 && hr_year.last == 61u8
+    // Month range (division 1) updates on every call, including month 0.
+    let vh0 = update_valid_history(vh, hr_year, 0u32)
+    assert history_has_bit(vh0, 1u8)
+    // Month 1 sets the first month validity bit; month 3 shifts month history.
+    let vh3 = update_valid_history(vh, hr_year, 3u32)
+    assert history_has_bit(vh3, 1u8)
+    assert !history_has_bit(vh3, 25u8)
+    // Month 12 sets the year-range bit once quarters are valid (seed both masks).
+    let seeded = history_set_bits(0u64, 25u8, 17u8, (1u64 << 17u64) - 1u64)
+    let vh12 = update_valid_history(seeded, hr_year, 12u32)
+    assert history_has_bit(vh12, 42u8)
+
+    let hist: Vec<IndustryProducedHistory> = []
+    let i = 0u64
+    while i < 61u64 {
+        hist.push(IndustryProducedHistory { production: (i * 10u64).to_u16(), transported: i.to_u16() })
+        i += 1u64
+    }
+    rotate_produced_history(mut hist, 0u64, hr_year, 1u32)
+    assert hist[0].production == 0u16
+    assert hist[1].production == 0u16
+    assert hist[2].production == 10u16
+    assert hist[24].production == 230u16
+    assert hist[25].production == 250u16
+    assert get_and_reset_accumulated_average_u16(50u32, 5u32) == 10u16
+    assert get_and_reset_accumulated_average_u16(50u32, 0u32) == 50u16
+}

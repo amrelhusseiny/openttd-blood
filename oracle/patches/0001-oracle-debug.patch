@@ -73,6 +73,38 @@ index 11c88aa..1b424ca 100644
  			return res2;
  		}
  	}
+diff --git a/src/industry_cmd.cpp b/src/industry_cmd.cpp
+index c51ac54..962f4bf 100644
+--- a/src/industry_cmd.cpp
++++ b/src/industry_cmd.cpp
+@@ -3124,7 +3124,7 @@ static const IntervalTimer<TimerGameEconomy> _economy_industries_daily({TimerGam
+ });
+ 
+ /** Economy monthly loop for industries. */
+-static const IntervalTimer<TimerGameEconomy> _economy_industries_monthly({TimerGameEconomy::Trigger::Month, TimerGameEconomy::Priority::Industry}, [](auto)
++static void RunEconomyIndustriesMonthly()
+ {
+ 	AutoRestoreBackup cur_company(_current_company, OWNER_NONE);
+ 
+@@ -3142,8 +3142,18 @@ static const IntervalTimer<TimerGameEconomy> _economy_industries_monthly({TimerG
+ 
+ 	/* production-change */
+ 	InvalidateWindowData(WindowClass::IndustryDirectory, 0, IDIWD_PRODUCTION_CHANGE);
++}
++
++static const IntervalTimer<TimerGameEconomy> _economy_industries_monthly({TimerGameEconomy::Trigger::Month, TimerGameEconomy::Priority::Industry}, [](auto)
++{
++	RunEconomyIndustriesMonthly();
+ });
+ 
++void OracleRunIndustryMonthly()
++{
++	RunEconomyIndustriesMonthly();
++}
++
+ 
+ void InitializeIndustries()
+ {
 diff --git a/src/misc.cpp b/src/misc.cpp
 index 0a08214..39b4898 100644
 --- a/src/misc.cpp
@@ -1129,10 +1161,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..3178e80
+index 0000000..43ea1b4
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,649 @@
+@@ -0,0 +1,664 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1179,6 +1211,8 @@ index 0000000..3178e80
 +
 +extern void OnTick_Trees();
 +extern void OnTick_Town();
++extern void OnTick_Industry();
++extern void OracleRunIndustryMonthly();
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
@@ -1711,6 +1745,19 @@ index 0000000..3178e80
 +				TimerGameTick::counter++;
 +				OnTick_Trees();
 +			}
++		} else if (op == "industry-ticks") {
++			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			for (int i = 0; i < n; i++) {
++				TimerGameTick::counter++;
++				OnTick_Industry();
++			}
++		} else if (op == "set-economy-date") {
++			if (tok.size() > 3) {
++				TimerGameEconomy::SetDate(TimerGameEconomy::Date{ParseInt(tok[1])}, TimerGameEconomy::DateFract{ParseInt(tok[2])});
++				TimerGameEconomy::days_since_last_month = static_cast<uint>(ParseInt(tok[3]));
++			}
++		} else if (op == "industry-month") {
++			OracleRunIndustryMonthly();
 +		} else if (op == "tile-loop") {
 +			if (tok.size() > 1) {
 +				TileIndex t = TileIndex(ParseU64(tok[1]));

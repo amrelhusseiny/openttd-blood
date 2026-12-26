@@ -316,6 +316,157 @@ priv fn compare_industry(s: engine.Industry, w: OracleIndustry) -> bool {
     return true
 }
 
+struct C4Mini {
+    tick: u64,
+    rng0: u32,
+    rng1: u32,
+    landscape: u8,
+}
+
+priv fn parse_c4_mini(text: str) -> C4Mini fails { std.Malformed } {
+    let out = C4Mini { tick: 0u64, rng0: 0u32, rng1: 0u32, landscape: 0u8 }
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 2u64 {
+            if p[0] == "tick" { out.tick = parse_u64_or0(p[1]) }
+            else if p[0] == "rng0" { out.rng0 = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "rng1" { out.rng1 = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "landscape" { out.landscape = parse_u64_or0(p[1]).to_u8() }
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn compare_state_file(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let wanted = parse_oracle_industries(text) catch { _ => return false }
+    if st.industries.len() != wanted.len() {
+        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} count ${st.industries.len()} != ${wanted.len()}\n") catch { _ => () }
+        return false
+    }
+    let j = 0u64
+    while j < wanted.len() {
+        let s = st.industries[j]
+        let w = wanted[j]
+        if !compare_industry(s, w) {
+            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} ind ${j} id=${s.id}/${w.id} type=${s.itype}/${w.itype} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} lpy=${s.last_prod_year}/${w.last_prod_year} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()}\n") catch { _ => () }
+            return false
+        }
+        j += 1u64
+    }
+    return true
+}
+
+priv fn compare_c4_rng(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want = parse_c4_mini(text) catch { _ => return false }
+    if st.tick() != want.tick || st.random_state0() != want.rng0 || st.random_state1() != want.rng1 {
+        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} tick=${st.tick()}/${want.tick} rng=${st.random_state0()},${st.random_state1()}/${want.rng0},${want.rng1}\n") catch { _ => () }
+        return false
+    }
+    return true
+}
+
+priv fn days_in_month(year: i32, month: u32) -> u32 {
+    if month == 2u32 {
+        if year % 4i32 == 0i32 && (year % 100i32 != 0i32 || year % 400i32 == 0i32) { return 29u32 }
+        return 28u32
+    }
+    if month == 4u32 || month == 6u32 || month == 9u32 || month == 11u32 { return 30u32 }
+    return 31u32
+}
+
+priv fn verify_series_month(mut st: engine.CommandState, root: str, name: str, i: u64, year: i32, month: u8, days: u32) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let step = "g${i}"
+    st.set_economy_date(year, month, days)
+    engine.industry_monthly(mut st) catch {
+        _ => {
+            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${name} month ${step} engine failure\n") catch { _ => () }
+            return false
+        }
+    }
+    let c4_path = "${root}/oracle/golden/c6_ind_runtime_${name}_${step}.c4settings"
+    if !compare_c4_rng(st, c4_path, "${name}_${step}") { return false }
+    if i == 1u64 || i == 3u64 || i == 12u64 || i == 24u64 || i == 36u64 || i == 48u64 || i == 84u64 {
+        let state_path = "${root}/oracle/golden/c6_ind_runtime_${name}_${step}.txt"
+        return compare_state_file(st, state_path, "${name}_${step}")
+    }
+    return true
+}
+
+priv fn verify_runtime_golden(root: str, name: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_path = "${root}/oracle/golden/c6_ind_runtime_${name}_before.c4settings"
+    let before_text = std.sys.Fs.read_text(before_path) catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    st.set_terrain(ts)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+
+    if !compare_state_file(st, "${root}/oracle/golden/c6_ind_runtime_${name}_initial.txt", "${name}_initial") {
+        return false
+    }
+
+    let tk = 0u64
+    while tk < 700u64 {
+        let cur = st.tick()
+        st.set_tick(cur + 1u64)
+        engine.on_tick_industry(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("C6 RUNTIME FAIL ${name} tick ${tk} engine failure\n") catch { _ => () }
+                return false
+            }
+        }
+        tk += 1u64
+    }
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_runtime_${name}_ticks.c4settings", "${name}_ticks") {
+        return false
+    }
+    if !compare_state_file(st, "${root}/oracle/golden/c6_ind_runtime_${name}_ticks.txt", "${name}_ticks") {
+        return false
+    }
+
+    let yesr = 1950i32
+    let mnth = 1u32
+    let i = 1u64
+    while i <= 84u64 {
+        let days = days_in_month(yesr, mnth)
+        if mnth == 12u32 {
+            yesr += 1i32
+            mnth = 1u32
+        } else {
+            mnth += 1u32
+        }
+        let month_index = (mnth - 1u32).to_u8()
+        if !verify_series_month(mut st, root, name, i, yesr, month_index, days) { return false }
+        i += 1u64
+    }
+    return true
+}
+
 priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
     let tiles: Vec<engine.Tile> = []
     let i = 0u64
@@ -387,5 +538,19 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
 }
 
 fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
-    return run_verify()
+    let r = run_verify()
+    if r != 0u8 { return r }
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let names: Vec<str> = ["toyland".clone()]
+    let n = 0u64
+    while n < names.len() {
+        let name = names[n].clone()
+        if !verify_runtime_golden(root, name) {
+            return 1u8
+        }
+        n += 1u64
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY RUNTIME OK saves=1 ticks=700 months=84\n") catch { _ => return 2u8 }
+    return 0u8
 }

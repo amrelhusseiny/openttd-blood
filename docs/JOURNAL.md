@@ -500,3 +500,28 @@
   Evidence: `C6 TILE LOOP OK town_industry loops=26 ... rng=3442371182,1821312737`,
   toyland `loops=18`, tropic `loops=4`, flat `loops=2`;
   `C4 OK ... industry_tile_loop=4`; `blood test -> passed=46 failed=0`.
+
+- **C6 industry production/monthly-history increment**: Ported history
+  range/rotation/average functions (`UpdateValidHistory`, `IsValidHistory`,
+  `RotateHistory`/`SumHistory` for produced and accepted records,
+  `GetAndResetAccumulatedAverage`) in `engine/history.blood`. Ported
+  `ProduceIndustryGoods` base path, `OnTick_Industry`,
+  `UpdateIndustryStatistics`, base smooth/original
+  `ChangeIndustryProduction`, closure protection, production multiplier
+  recomputation, cargo scaling and climate cargo-label lookup in
+  `engine/industry_production.blood`; added economy date/type/cargo-scale state
+  to `CommandState`. Oracle instrumentation now has `industry-ticks`,
+  `set-economy-date` and `industry-month` (shared monthly callback body),
+  documented in `oracle/FORMAT.md`, synced into `oracle/openttd` and
+  `oracle/patches/0001-oracle-debug.patch`. Added deterministic goldens via
+  `oracle/scripts/make_c6_industry_runtime_golden.sh` covering `toyland.sav`
+  700 industry ticks plus 84 monthly updates with checkpoint INDSTATE/c4
+  snapshots, and extended `tools/c6-verify` to replay every tick/month.
+  Evidence: `C6 INDUSTRY RUNTIME OK saves=1 ticks=700 months=84`;
+  `C6_INDUSTRY_RUNTIME_DETERMINISTIC`; `blood test -> passed=48 failed=0`;
+  `CMD OK ...`, `CONTENT OK ...`, `C4 OK ...`, `C5 ... OK ...`, `C5 LOAD OK ...`,
+  `C6 INDUSTRIES OK ...`, `C6 TILE LOOP OK ...` and `PATCH_SYNCED` all
+  re-verified. Remaining gaps (farm-field/lumber-mill special effects, closure
+  deletion, daily random loop, news, callbacks, cargo movement, construction,
+  commands) documented in `docs/PORT_GAPS.md` and
+  `docs/port-notes/industries.md`.

@@ -1,0 +1,450 @@
+// Industry tick production, monthly statistics, smooth production changes and closure.
+// port of: src/industry_cmd.cpp::ProduceIndustryGoodsHelper, ProduceIndustryGoods,
+//          OnTick_Industry, UpdateIndustryStatistics, ChangeIndustryProduction,
+//          CheckIndustryCloseDownProtection, Industry::RecomputeProductionMultipliers
+// port of: src/industrytype.h::IndustrySpec::UsesOriginalEconomy
+// port of: src/economy_func.h::ScaleByCargoScale, ScaleByInverseCargoScale
+namespace engine
+
+pub const TICKS_INDUSTRY_PRODUCE: u16 = 256u16
+pub const TICKS_INDUSTRY_CUT_TREE: u16 = 512u16
+pub const PRODLEVEL_CLOSURE: u8 = 0u8
+pub const PRODLEVEL_MINIMUM: u8 = 4u8
+pub const PRODLEVEL_DEFAULT: u8 = 16u8
+pub const PRODLEVEL_MAXIMUM: u8 = 128u8
+pub const PROCESSING_INDUSTRY_ABANDONMENT_YEARS: i64 = 5i64
+
+pub const INVALID_CARGO_TYPE: u8 = 255u8
+pub const ECONOMY_ORIGINAL: u8 = 0u8
+pub const ECONOMY_SMOOTH: u8 = 1u8
+pub const ECONOMY_FROZEN: u8 = 2u8
+
+// IndustryCallbackMask bit values (src/newgrf_callbacks.h).
+const CB_MASK_PRODUCTION_CARGO_ARRIVAL: i64 = 1i64 << 1i64
+const CB_MASK_PRODUCTION_256_TICKS: i64 = 1i64 << 2i64
+const CB_MASK_PRODUCTION_CHANGE: i64 = 1i64 << 4i64
+const CB_MASK_MONTHLY_PROD_CHANGE: i64 = 1i64 << 5i64
+const CB_MASK_PROD_CHANGE_BUILD: i64 = 1i64 << 14i64
+
+// IndustryBehaviour bit values (src/industrytype.h).
+const BEHAVIOUR_PLANT_FIELDS: i64 = 1i64 << 0i64
+const BEHAVIOUR_CUT_TREES: i64 = 1i64 << 1i64
+const BEHAVIOUR_DONT_INCR_PROD: i64 = 1i64 << 7i64
+const BEHAVIOUR_CAN_CLOSE_LAST_INSTANCE: i64 = 1i64 << 17i64
+const BEHAVIOUR_NO_PAX_PROD_CLAMP: i64 = 1i64 << 19i64
+
+/// port of: src/core/random_func.hpp::Chance16I
+fn industry_chance16_i(a: u32, b: u32, r: u32) -> bool {
+    let low = r & 0xFFFFu32
+    return (((low * b + b / 2u32) >> 16u32) < a)
+}
+
+/// port of: src/core/random_func.hpp::Chance16
+fn industry_chance16(mut st: CommandState, a: u32, b: u32) -> bool {
+    let r = st.random_next()
+    return industry_chance16_i(a, b, r)
+}
+
+/// port of: src/economy_func.h::ScaleByInverseCargoScale
+pub fn scale_by_inverse_cargo_scale(st: CommandState, num: u32, town: bool) -> u32 {
+    let percentage = if town { st.town_cargo_scale } else { st.industry_cargo_scale }
+    if percentage == 100u16 { return num }
+    let pct = if percentage == 0u16 { 1u32 } else { percentage.to_u32() }
+    let scaled = (num.to_u64() * 100u64 / pct.to_u64()).to_u32()
+    return if scaled < 1u32 { 1u32 } else { scaled }
+}
+
+/// port of: src/economy_func.h::ScaleByCargoScale
+pub fn scale_by_cargo_scale(mut st: CommandState, num: u32, town: bool) -> u32 {
+    if st.game_mode == GameMode.Menu { return num }
+    if num == 0u32 { return num }
+    let percentage = if town { st.town_cargo_scale } else { st.industry_cargo_scale }
+    if percentage == 100u16 { return num }
+    let scaled = (num.to_u64() * percentage.to_u64() / 100u64).to_u32()
+    if scaled == 0u32 {
+        let inv = scale_by_inverse_cargo_scale(st, 1u32, town)
+        if industry_chance16(mut st, 1u32, inv) { return 1u32 }
+    }
+    return scaled
+}
+
+/// port of: src/industrytype.h::IndustrySpec::UsesOriginalEconomy (base callback mask bits)
+pub fn industry_uses_original_economy(st: CommandState, itype: u8) -> bool {
+    if st.economy_type == ECONOMY_ORIGINAL { return true }
+    if itype.to_u64() >= st.industries_pack.industries.len() { return true }
+    let mask = st.industries_pack.industries[itype.to_u64()].callback_mask
+    let prod_mask = CB_MASK_PRODUCTION_CARGO_ARRIVAL | CB_MASK_PRODUCTION_256_TICKS |
+        CB_MASK_PRODUCTION_CHANGE | CB_MASK_MONTHLY_PROD_CHANGE | CB_MASK_PROD_CHANGE_BUILD
+    return (mask & prod_mask) != 0i64
+}
+
+/// port of: src/industry_cmd.cpp::Industry::RecomputeProductionMultipliers
+pub fn recompute_production_multipliers(mut st: CommandState, idx: u64) {
+    let itype = st.industries[idx].itype.to_u64()
+    let prod_level = st.industries[idx].prod_level.to_u32()
+    let pi = 0u64
+    while pi < st.industries[idx].produced.len() {
+        let rate = if pi < st.industries_pack.industries[itype].production_rate.len() {
+            st.industries_pack.industries[itype].production_rate[pi]
+        } else { 0i64 }
+        let numer = (rate.to_u32()) * prod_level
+        let ceil = (numer + PRODLEVEL_DEFAULT.to_u32() - 1u32) / PRODLEVEL_DEFAULT.to_u32()
+        st.industries[idx].produced[pi].rate = if ceil > 255u32 { 255u8 } else { ceil.to_u8() }
+        pi += 1u64
+    }
+}
+
+/// port of: src/industry_cmd.cpp::ProduceIndustryGoodsHelper
+fn produce_industry_goods_helper(mut st: CommandState, idx: u64, scale: bool) {
+    let pi = 0u64
+    while pi < st.industries[idx].produced.len() {
+        let cargo = st.industries[idx].produced[pi].cargo
+        if cargo != INVALID_CARGO_TYPE {
+            let rate = st.industries[idx].produced[pi].rate.to_u32()
+            let amount = if scale { scale_by_cargo_scale(mut st, rate, false) } else { rate }
+            let waiting = st.industries[idx].produced[pi].waiting.to_u32()
+            let sum = waiting + amount
+            st.industries[idx].produced[pi].waiting = if sum > 65535u32 { 65535u16 } else { sum.to_u16() }
+        }
+        pi += 1u64
+    }
+}
+
+/// port of: src/industry_cmd.cpp::ProduceIndustryGoods (base-spec path; farm/cut callbacks tracked as gaps)
+fn produce_industry_goods(mut st: CommandState, idx: u64) fails { std.Malformed } {
+    let itype = st.industries[idx].itype.to_u64()
+    if itype >= st.industries_pack.industries.len() { fail std.Malformed { at: itype } }
+    let callback_mask = st.industries_pack.industries[itype].callback_mask
+    let behaviour = st.industries_pack.industries[itype].behaviour
+
+    // play a sound? (RNG draw always happens when counter & 0x3F == 0) 
+    let counter0 = st.industries[idx].counter
+    if (counter0 & 0x3Fu16) == 0u16 {
+        let r = st.random_next()
+        let played = industry_chance16_i(1u32, 14u32, r)
+        let _ = played
+        // Sound playback is headless; no additional state is consumed here.
+    }
+
+    let dec = (counter0.to_u32() + 65535u32) & 0xFFFFu32
+    st.industries[idx].counter = dec.to_u16()
+    let counter = st.industries[idx].counter
+
+    // If using an industry callback, scale the callback interval by cargo scale percentage. 
+    if (callback_mask & CB_MASK_PRODUCTION_256_TICKS) != 0i64 {
+        fail std.Malformed { at: itype }
+    }
+
+    if (counter % TICKS_INDUSTRY_PRODUCE) == 0u16 {
+        produce_industry_goods_helper(mut st, idx, true)
+
+        if (behaviour & BEHAVIOUR_PLANT_FIELDS) != 0i64 {
+            // PlantRandomFarmField / PlantFarmField are not yet ported (documented C6 gap).
+            fail std.Malformed { at: itype }
+        }
+        if (behaviour & BEHAVIOUR_CUT_TREES) != 0i64 {
+            // ChopLumberMillTrees is not yet ported (documented C6 gap).
+            fail std.Malformed { at: itype }
+        }
+
+        // TriggerIndustryRandomisation consumes no RNG for base tiles (no sprite
+        // groups), and TriggerIndustryAnimation draws one random value.
+        let _random = st.random_next()
+    }
+}
+
+/// port of: src/industry_cmd.cpp::OnTick_Industry
+pub fn on_tick_industry(mut st: CommandState) fails { std.Malformed } {
+    if st.game_mode == GameMode.Editor { return }
+    let i = 0u64
+    while i < st.industries.len() {
+        produce_industry_goods(mut st, i)?
+        let id = st.industries[i].id.to_u64()
+        if ((st.tick + id) % DAY_TICKS.to_u64()) == 0u64 {
+            let ai = 0u64
+            while ai < st.industries[i].accepted.len() {
+                let w = st.industries[i].accepted[ai].waiting.to_u32()
+                let acc = st.industries[i].accepted[ai].accumulated_waiting
+                st.industries[i].accepted[ai].accumulated_waiting = std.u32.wrapping_add(acc, w)
+                ai += 1u64
+            }
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/industry_cmd.cpp::UpdateIndustryStatistics
+pub fn update_industry_statistics(mut st: CommandState, idx: u64) {
+    let month = st.month
+    let year = st.year
+    let hr = history_year_range()
+    let vh = update_valid_history(st.industries[idx].valid_history, hr, month.to_u32())
+    st.industries[idx].valid_history = vh
+
+    let pi = 0u64
+    while pi < st.industries[idx].produced.len() {
+        let cargo = st.industries[idx].produced[pi].cargo
+        if cargo != INVALID_CARGO_TYPE {
+            if st.industries[idx].produced[pi].history.len() > 0u64 &&
+                st.industries[idx].produced[pi].history[0].production != 0u16 {
+                st.industries[idx].last_prod_year = year
+            }
+            let h: Vec<IndustryProducedHistory> = []
+            let hi = 0u64
+            while hi < st.industries[idx].produced[pi].history.len() {
+                h.push(st.industries[idx].produced[pi].history[hi])
+                hi += 1u64
+            }
+            rotate_produced_history(mut h, vh, hr, month.to_u32())
+            st.industries[idx].produced[pi].history = h
+        }
+        pi += 1u64
+    }
+
+    let ai = 0u64
+    while ai < st.industries[idx].accepted.len() {
+        let cargo = st.industries[idx].accepted[ai].cargo
+        if cargo != INVALID_CARGO_TYPE && st.industries[idx].accepted[ai].history.len() != 0u64 {
+            let acc = st.industries[idx].accepted[ai].accumulated_waiting
+            let avg = get_and_reset_accumulated_average_u16(acc, st.days_since_last_month)
+            st.industries[idx].accepted[ai].accumulated_waiting = 0u32
+            let h: Vec<IndustryAcceptedHistory> = []
+            let hi = 0u64
+            while hi < st.industries[idx].accepted[ai].history.len() {
+                h.push(st.industries[idx].accepted[ai].history[hi])
+                hi += 1u64
+            }
+            if h.len() > 0u64 {
+                let first = h[0]
+                h[0] = IndustryAcceptedHistory { waiting: avg, ..first }
+            }
+            rotate_accepted_history(mut h, vh, hr, month.to_u32())
+            st.industries[idx].accepted[ai].history = h
+        }
+        ai += 1u64
+    }
+}
+
+/// port of: src/industry_cmd.cpp::CheckIndustryCloseDownProtection
+fn check_industry_close_down_protection(st: CommandState, itype: u8) -> bool {
+    if itype.to_u64() >= st.industries_pack.industries.len() { return true }
+    let behaviour = st.industries_pack.industries[itype.to_u64()].behaviour
+    if (behaviour & BEHAVIOUR_DONT_INCR_PROD) != 0i64 && st.terrain.landscape == 0u8 {
+        return false
+    }
+    let count = 0u32
+    let i = 0u64
+    while i < st.industries.len() {
+        if st.industries[i].itype == itype { count += 1u32 }
+        i += 1u64
+    }
+    return (behaviour & BEHAVIOUR_CAN_CLOSE_LAST_INSTANCE) == 0i64 && count <= 1u32
+}
+
+/// port of: src/industry_cmd.cpp::ChangeIndustryProduction (base Smooth/Original paths)
+pub fn change_industry_production(mut st: CommandState, idx: u64, monthly: bool) fails { std.Malformed } {
+    let itype = st.industries[idx].itype
+    if itype.to_u64() >= st.industries_pack.industries.len() { fail std.Malformed { at: itype.to_u64() } }
+    let behaviour = st.industries_pack.industries[itype.to_u64()].behaviour
+    let life_mask = st.industries_pack.industries[itype.to_u64()].life_mask
+    let callback_mask = st.industries_pack.industries[itype.to_u64()].callback_mask
+
+    let original_economy = industry_uses_original_economy(st, itype)
+    let cb_bit = if monthly { CB_MASK_MONTHLY_PROD_CHANGE } else { CB_MASK_PRODUCTION_CHANGE }
+    let callback_enabled = (callback_mask & cb_bit) != 0i64
+    if callback_enabled {
+        // NewGRF production-change callbacks are not ported (documented gap).
+        fail std.Malformed { at: itype.to_u64() }
+    }
+
+    if monthly == original_economy { return }
+    if !original_economy && st.economy_type == ECONOMY_FROZEN { return }
+    if life_mask == 0i64 { return }
+
+    let closeit = false
+    let mul: i64 = 0i64
+    let div: i64 = 0i64
+    let increment: i64 = 0i64
+    let recalculate_multipliers = false
+
+    if (life_mask & 3i64) != 0i64 {
+        let only_decrease = (behaviour & BEHAVIOUR_DONT_INCR_PROD) != 0i64 && st.terrain.landscape == 0u8
+        if original_economy {
+            let enter = only_decrease || industry_chance16(mut st, 1u32, 3u32)
+            if enter {
+                let pct = if st.industries[idx].produced.len() > 0u64 &&
+                    st.industries[idx].produced[0].history.len() > 1u64 {
+                    produced_pct_transported(st.industries[idx].produced[0].history[1])
+                } else { 0u8 }
+                let lhs = if !only_decrease { pct > 153u8 } else { false }
+                let rhs = industry_chance16(mut st, 1u32, 3u32)
+                if lhs != rhs {
+                    mul = 1i64
+                } else {
+                    div = 1i64
+                }
+            }
+        } else if st.economy_type == ECONOMY_SMOOTH {
+            closeit = (st.industries[idx].ctlflags & ((1u8 << 2u8) | (1u8 << 0u8))) == 0u8
+            let pi = 0u64
+            while pi < st.industries[idx].produced.len() {
+                let cargo = st.industries[idx].produced[pi].cargo
+                if cargo != INVALID_CARGO_TYPE {
+                    let r = st.random_next()
+                    let old_prod = st.industries[idx].produced[pi].rate.to_i64()
+                    let new_prod = old_prod
+                    if industry_chance16_i(1u32, 22u32, r >> 16u32) {
+                        let pct = if st.industries[idx].produced[pi].history.len() > 1u64 {
+                            produced_pct_transported(st.industries[idx].produced[pi].history[1])
+                        } else { 0u8 }
+                        let direction: i64 = if only_decrease {
+                            -1i64
+                        } else if pct <= 153u8 {
+                            if industry_chance16_i(1u32, 3u32, r) { 1i64 } else { -1i64 }
+                        } else if pct <= 204u8 {
+                            if industry_chance16_i(2u32, 3u32, r) { 1i64 } else { -1i64 }
+                        } else {
+                            if industry_chance16_i(5u32, 6u32, r) { 1i64 } else { -1i64 }
+                        }
+                        let rr = st.random_next_range(50u32)
+                        let raw = (((rr.to_u64() + 10u64) * old_prod.to_u64()) >> 8u64)
+                        let delta: i64 = if raw > 1u64 { raw.to_i64() } else { 1i64 }
+                        new_prod = old_prod + direction * delta
+                    }
+
+                    // Clamp(new_prod, 1, 255).
+                    if new_prod < 1i64 { new_prod = 1i64 } else if new_prod > 255i64 { new_prod = 255i64 }
+                    let pax = get_cargo_type_by_label(st, "PASS")
+                    if cargo == pax && (behaviour & BEHAVIOUR_NO_PAX_PROD_CLAMP) == 0i64 {
+                        if new_prod < 0i64 { new_prod = 0i64 } else if new_prod > 16i64 { new_prod = 16i64 }
+                    }
+
+                    let ctl = st.industries[idx].ctlflags
+                    let skip = ((ctl & (1u8 << 0u8)) != 0u8 && new_prod < old_prod) ||
+                        ((ctl & (1u8 << 1u8)) != 0u8 && new_prod > old_prod)
+                    if !skip {
+                        if new_prod == old_prod && old_prod > 1i64 {
+                            closeit = false
+                        } else {
+                            let percent = if old_prod == 0i64 { 100i64 } else { new_prod * 100i64 / old_prod - 100i64 }
+                            st.industries[idx].produced[pi].rate = new_prod.to_u8()
+                            if new_prod > 1i64 { closeit = false }
+                            let abs_percent = if percent < 0i64 { -percent } else { percent }
+                            if abs_percent >= 10i64 {
+                                // ReportNewsProductionChangeIndustry/AddIndustryNewsItem are UI/news gaps.
+                            }
+                        }
+                    }
+                }
+                pi += 1u64
+            }
+        }
+    }
+
+    let ctl0 = st.industries[idx].ctlflags
+    if (ctl0 & (1u8 << 0u8)) != 0u8 && (div > 0i64 || increment < 0i64) { return }
+    if (ctl0 & (1u8 << 1u8)) != 0u8 && (mul > 0i64 || increment > 0i64) { return }
+    if (ctl0 & (1u8 << 3u8)) != 0u8 {
+        div = 0i64
+        mul = 0i64
+        increment = 0i64
+    }
+
+    if !callback_enabled && (life_mask & 4i64) != 0i64 {
+        let last = st.industries[idx].last_prod_year.to_i64()
+        if st.year.to_i64() - last >= PROCESSING_INDUSTRY_ABANDONMENT_YEARS {
+            let denom = if original_economy { 2u32 } else { 180u32 }
+            if industry_chance16(mut st, 1u32, denom) { closeit = true }
+        }
+    }
+
+    while mul != 0i64 {
+        mul -= 1i64
+        if st.industries[idx].prod_level >= PRODLEVEL_MAXIMUM { break }
+        let pl = st.industries[idx].prod_level.to_u32() * 2u32
+        st.industries[idx].prod_level = if pl > PRODLEVEL_MAXIMUM.to_u32() {
+            PRODLEVEL_MAXIMUM
+        } else { pl.to_u8() }
+        recalculate_multipliers = true
+    }
+
+    while div != 0i64 && !closeit {
+        div -= 1i64
+        if st.industries[idx].prod_level == PRODLEVEL_MINIMUM {
+            closeit = true
+            break
+        } else {
+            let half = st.industries[idx].prod_level / 2u8
+            st.industries[idx].prod_level = if half < PRODLEVEL_MINIMUM { PRODLEVEL_MINIMUM } else { half }
+            recalculate_multipliers = true
+        }
+    }
+
+    if increment != 0i64 {
+        if increment < 0i64 && st.industries[idx].prod_level == PRODLEVEL_MINIMUM {
+            closeit = true
+        } else {
+            let next = st.industries[idx].prod_level.to_i64() + increment
+            let clamped = if next < PRODLEVEL_MINIMUM.to_i64() { PRODLEVEL_MINIMUM.to_i64() }
+                else if next > PRODLEVEL_MAXIMUM.to_i64() { PRODLEVEL_MAXIMUM.to_i64() } else { next }
+            st.industries[idx].prod_level = clamped.to_u8()
+            recalculate_multipliers = true
+        }
+    }
+
+    if recalculate_multipliers {
+        recompute_production_multipliers(mut st, idx)
+    }
+
+    if closeit && !check_industry_close_down_protection(st, itype) &&
+        (st.industries[idx].ctlflags & (1u8 << 2u8)) == 0u8 {
+        st.industries[idx].prod_level = PRODLEVEL_CLOSURE
+    }
+}
+
+/// port of: src/industry_cmd.cpp::_economy_industries_monthly callback body (minus UI/news)
+pub fn industry_monthly(mut st: CommandState) fails { std.Malformed } {
+    let i = 0u64
+    while i < st.industries.len() {
+        update_industry_statistics(mut st, i)
+        if st.industries[i].prod_level == PRODLEVEL_CLOSURE {
+            // delete i in the C++ monthly loop is not ported yet (closure/deletion gap).
+            fail std.Malformed { at: i }
+        }
+        change_industry_production(mut st, i, true)?
+        i += 1u64
+    }
+}
+
+/// port of: src/cargotype.h::GetCargoTypeByLabel (active climate cargo slots)
+pub fn get_cargo_type_by_label(st: CommandState, label: str) -> u8 {
+    let row_idx = st.terrain.landscape.to_u64()
+    if row_idx >= st.cargoes.climate_rows.len() { return INVALID_CARGO_TYPE }
+    let row = st.cargoes.climate_rows[row_idx]
+    let i = 0u64
+    while i < row.len() {
+        let entry = row[i]
+        let lbl = if entry.is_label {
+            entry.label.clone()
+        } else if entry.number >= 0i64 && entry.number.to_u64() < st.cargoes.specs.len() {
+            st.cargoes.specs[entry.number.to_u64()].label.clone()
+        } else {
+            "".clone()
+        }
+        if lbl == label { return i.to_u8() }
+        i += 1u64
+    }
+    return INVALID_CARGO_TYPE
+}
+
+test "industry production scaling and cargo label lookup" {
+    let st = CommandState.new(GameMode.Normal)
+    let cargoes = parse_cargoes_text("OTTD-CARGOES 1\ncargo 1\n0\t0\tPASS\t152\t1\t1024\t1\t3185\t0\t24\t0\t1\tP\tP\tP\tP\tP\tS\nclimate_rows 1\n0\t1\tL:PASS\n") catch { _ => fail std.Malformed { at: 0 } }
+    st.set_cargoes(move cargoes)
+    assert get_cargo_type_by_label(st, "PASS") == 0u8
+    assert get_cargo_type_by_label(st, "COAL") == 255u8
+    assert scale_by_cargo_scale(mut st, 12u32, false) == 12u32
+    assert scale_by_inverse_cargo_scale(st, 1u32, false) == 1u32
+    let u = update_valid_history(0u64, history_year_range(), 3u32)
+    assert u != 0u64
+}
