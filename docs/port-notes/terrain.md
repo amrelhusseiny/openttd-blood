@@ -162,3 +162,32 @@ spreading tick (tile-loop growth itself is ported and verified).
   `C4 TREE TICKS OK arctic ticks=4096 ...`,
   `C4 TREE TICKS OK tropic ticks=4096 ...`,
   `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3 tree_ticks=3`.
+
+
+## C4 ship depot increment
+
+- `src/water_map.h` (`IsShipDepot`, `IsShipDepotTile`, `GetShipDepotAxis`,
+  `GetShipDepotPart`, `GetOtherShipDepotTile`, `GetDepotIndex`,
+  `MakeShipDepot`), `src/map.cpp::_tileoffs_by_axis`,
+  `src/map_func.h::TileOffsByAxis`/`TileAddByAxis`,
+  `src/direction_func.h::IsValidAxis` in `engine/map.blood`.
+- `src/depot_base.h::Depot` plus `src/core/pool_type.hpp` lowest-free-index
+  pool allocation/free in `engine/depot.blood`; `CommandState.depots` stores
+  active depots (index/tile subset; town, name and build date await C5).
+- `src/water_cmd.cpp::CmdBuildShipDepot` and map/depot-pool subset of
+  `RemoveShipDepot` in `engine/water.blood`; `ClearTile_Water` now handles
+  `WaterTileType::Depot`, rejects Auto-clearing with
+  `STR_ERROR_BUILDING_MUST_BE_DEMOLISHED`, and removes both depot halves.
+  `src/economy_type.h` price indices `BuildDepotShip` (7) and
+  `ClearDepotShip` (32) added to `engine/economy.blood`; command 31 dispatch
+  and `CommandArgs.BuildShipDepot` added to `engine/command.blood`.
+- `oracle/scripts/make_c4_golden.sh` appends 10 recorded ship-depot commands
+  (invalid axis, land build error, two depots, already-built Auto clear error,
+  north/south removals and index reuse). Final map leaves depots with IDs
+  0, 1 and 2 across axis X/Y, plus both river-class water restorations.
+- Evidence: `tools/c4-verify` replays 38 recorded commands and reports
+  `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3`
+  (full map including depot m2 IDs, RNG, company money/limits and costs).
+- Remaining gaps: depot name/town assignment and build date, company water
+  infrastructure counters, `CheckForDockingTile` updates, vehicle-on-tile
+  checks, and bridge-height error parameter encoding.

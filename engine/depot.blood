@@ -1,0 +1,65 @@
+// Depot pool subset used by the C4 ship depot commands.
+// port of: src/depot_base.h::Depot, src/core/pool_type.hpp::Pool allocation
+namespace engine
+
+/// port of: src/depot_base.h::Depot (index/tile subset; name/town/build date belong to later subsystems)
+@derive(Copy)
+pub struct Depot {
+    index: u16,
+    tile: u32,
+    active: bool,
+}
+
+pub fn Depot.id(d: Depot) -> u16 { return d.index }
+pub fn Depot.tile(d: Depot) -> u32 { return d.tile }
+pub fn Depot.is_active(d: Depot) -> bool { return d.active }
+
+/// port of: src/core/pool_type.hpp::Pool::CanAllocate
+pub fn depot_can_allocate(st: CommandState) -> bool {
+    let count = 0u64
+    let i = 0u64
+    while i < st.depots.len() {
+        if st.depots[i].active { count += 1u64 }
+        i += 1u64
+    }
+    return count < 64000u64
+}
+
+/// port of: src/core/pool_type.hpp::PoolItem::Create / Pool::FindFirstFree
+pub fn depot_create(mut st: CommandState, tile: u32) -> Option<u16> {
+    let i = 0u64
+    while i < st.depots.len() {
+        if !st.depots[i].active {
+            st.depots[i] = Depot { index: i.to_u16(), tile: tile, active: true }
+            return .Some(i.to_u16())
+        }
+        i += 1u64
+    }
+    if st.depots.len() < 64000u64 {
+        st.depots.push(Depot { index: st.depots.len().to_u16(), tile: tile, active: true })
+        return .Some((st.depots.len() - 1u64).to_u16())
+    }
+    return .None
+}
+
+/// port of: src/core/pool_type.hpp::PoolItem::delete / Pool::FreeItem
+pub fn depot_delete(mut st: CommandState, id: u16) {
+    let i = 0u64
+    while i < st.depots.len() {
+        if st.depots[i].active && st.depots[i].index == id {
+            let d = st.depots[i]
+            st.depots[i] = Depot { active: false, ..d }
+            return
+        }
+        i += 1u64
+    }
+}
+
+pub fn depot_get(st: CommandState, id: u16) -> Option<Depot> {
+    let i = 0u64
+    while i < st.depots.len() {
+        if st.depots[i].active && st.depots[i].index == id { return .Some(st.depots[i]) }
+        i += 1u64
+    }
+    return .None
+}

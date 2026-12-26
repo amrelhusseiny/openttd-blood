@@ -41,6 +41,16 @@ cmd terraform-post $(( 27 * 128 + 93 )) 8 1
 cmd terraform-post $(( 27 * 128 + 94 )) 8 1
 cmd build-lock-post $(( 26 * 128 + 92 ))
 cmd clear $(( 26 * 128 + 92 ))
+cmd build-ship-depot 4257 2
+cmd build-ship-depot 5000 0
+cmd build-ship-depot 4257 0
+cmd build-ship-depot 4257 0
+cmd build-ship-depot 4512 1
+cmd clear 4257
+cmd build-ship-depot 4635 0
+cmd build-ship-depot 9033 0
+cmd clear 9034
+cmd build-ship-depot 9033 0
 dump-map $GOLD/c4_after.map
 dump-c4-settings $GOLD/c4_after.c4settings
 record-end

@@ -442,6 +442,7 @@ pub struct CommandState {
     random: Randomizer,
     tick: u64,
     trees_tick_ctr: u8,
+    depots: Vec<Depot>,
     command_depth: u32,
     additional_money: i64,
 }
@@ -468,6 +469,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         random: Randomizer { state0: 0u32, state1: 0u32 },
         tick: 0u64,
         trees_tick_ctr: 0u8,
+        depots: Vec.new<Depot>(),
         command_depth: 0u32,
         additional_money: 0i64,
     }
@@ -759,6 +761,7 @@ pub enum CommandArgs {
     ClearArea { start_tile: u32, diagonal: bool },
     BuildCanal { start_tile: u32, wc: u8, diagonal: bool },
     BuildLock {},
+    BuildShipDepot { axis: u8 },
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -932,6 +935,8 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
         }
     } else if cmd == 113u64 { // Commands::BuildLock
         if args is CommandArgs.BuildLock { return cmd_build_lock(mut st, flags, tile)? }
+    } else if cmd == 31u64 { // Commands::BuildShipDepot
+        if args is CommandArgs.BuildShipDepot { axis } { return cmd_build_ship_depot(mut st, flags, tile, axis)? }
     } else if cmd == 112u64 { // Commands::LevelLand
         if args is CommandArgs.Level { start_tile, diagonal, mode } {
             return cmd_level_land(mut st, flags, tile, start_tile, diagonal, mode)?.cost

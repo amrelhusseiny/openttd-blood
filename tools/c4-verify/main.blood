@@ -506,6 +506,10 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
             if bytes.len() != 4u64 { std.sys.Stdio.write_out("C4 FAIL build-lock args len\n") catch { _ => () }; return 1u8 }
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildLock {}
+        } else if cmd == 31u64 {
+            if bytes.len() != 5u64 { std.sys.Stdio.write_out("C4 FAIL build-ship-depot args len\n") catch { _ => () }; return 1u8 }
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildShipDepot { axis: bytes[4u64] }
         } else {
             std.sys.Stdio.write_out("C4 FAIL unsupported recorded cmd ${cmd}\n") catch { _ => () }
             return 2u8

@@ -16,6 +16,7 @@ pub const STR_ERROR_BUILDING_MUST_BE_DEMOLISHED: u32 = 0xFA7u32
 pub const STR_ERROR_OWNED_BY: u32 = 0xFACu32
 pub const STR_ERROR_MUST_BE_BUILT_ON_WATER: u32 = 0x105Cu32
 pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_LOCK: u32 = 0x1076u32
+pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_SHIP_DEPOT: u32 = 0x1079u32
 
 /// port of: src/water_map.h::IsLock
 pub fn is_lock(map: GameMap, tile: u32) -> bool {
@@ -246,8 +247,7 @@ pub fn clear_tile_water(mut st: CommandState, flags: DoCommandFlags, tile: u32) 
     }
     if wtt == WATER_TILE_DEPOT {
         if flags.test(DoCommandFlag.Auto) { return CommandCost.error(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED) }
-        // RemoveShipDepot depends on the depot subsystem (not yet ported).
-        fail std.Malformed { at: 3u64 }
+        return remove_ship_depot(mut st, tile, flags)?
     }
     fail std.Malformed { at: wtt.to_u64() }
 }
@@ -261,6 +261,84 @@ pub fn terraform_tile_water(mut st: CommandState, flags: DoCommandFlags, tile: u
         return CommandCost.error(STR_ERROR_MUST_DEMOLISH_RIVER_FIRST)
     }
     return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+}
+
+/// port of: src/water_cmd.cpp::RemoveShipDepot (map/depot-pool subset; name/company finance later)
+fn remove_ship_depot(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    if !is_ship_depot(st.map, tile) { return cmd_error() }
+    let own_ret = check_tile_ownership(st, st.map, tile)
+    if own_ret.failed() { return own_ret }
+    let tile2 = get_other_ship_depot_tile(st.map, tile)
+    if !flags.test(DoCommandFlag.Bankrupt) {
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.succeeded() { let _ = ensure_no_vehicle_on_ground(mut st, tile2) }
+        if ret.failed() { return ret }
+    }
+    let do_clear = flags.test(DoCommandFlag.ForceClearTile)
+    if flags.test(DoCommandFlag.Execute) {
+        let did = get_depot_index(st.map, tile)
+        depot_delete(mut st, did)
+        // Company infrastructure water counts belong to C12 finance.
+        if !do_clear {
+            make_water_keeping_class(mut st, tile, get_tile_owner(st.map, tile))
+        }
+        make_water_keeping_class(mut st, tile2, get_tile_owner(st.map, tile2))
+    }
+    let price = if PRICE_CLEAR_DEPOT_SHIP.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_DEPOT_SHIP.to_u64()] } else { 0i64 }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, price)
+}
+
+/// port of: src/water_cmd.cpp::CmdBuildShipDepot
+pub fn cmd_build_ship_depot(mut st: CommandState, flags: DoCommandFlags, tile: u32, axis: u8) -> CommandCost fails { std.Malformed } {
+    if !is_valid_axis(axis) { return cmd_error() }
+    let tile2 = tile_add_by_axis(st.map, tile, axis)
+
+    if !has_tile_water_ground(st.map, tile) || !has_tile_water_ground(st.map, tile2) {
+        return CommandCost.error(STR_ERROR_MUST_BE_BUILT_ON_WATER)
+    }
+
+    let k = 0u8
+    while k < 2u8 {
+        let t = if k == 0u8 { tile } else { tile2 }
+        if is_bridge_above(st.map, t) {
+            let height_diff = get_tile_max_z(st.map, t) + 3i32 - get_bridge_height(st.map, get_southern_bridge_end(st.map, t))
+            if height_diff > 0i32 {
+                return command_cost_with_param(STR_ERROR_BRIDGE_TOO_LOW_FOR_SHIP_DEPOT, (height_diff * 8i32).to_u64())
+            }
+        }
+        k += 1u8
+    }
+
+    if !is_tile_flat(st.map, tile) || !is_tile_flat(st.map, tile2) {
+        return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+    }
+    if !depot_can_allocate(st) { return cmd_error() }
+
+    let wc1 = get_water_class(st.map, tile)
+    let wc2 = get_water_class(st.map, tile2)
+    let build_price = if PRICE_BUILD_DEPOT_SHIP.to_u64() < st.prices.len() { st.prices[PRICE_BUILD_DEPOT_SHIP.to_u64()] } else { 0i64 }
+    let cost = CommandCost.expense_cost(EXPENSES_CONSTRUCTION, build_price)
+
+    let add_cost = !is_water_tile(st.map, tile)
+    let clear_flags = flags.set(DoCommandFlag.Auto)
+    let ret = do_command_at(mut st, 4u64, clear_flags, tile, CommandArgs.None)?
+    if ret.failed() { return ret }
+    if add_cost { cost.add_cost(ret.get_cost()) }
+
+    let add_cost2 = !is_water_tile(st.map, tile2)
+    let ret2 = do_command_at(mut st, 4u64, clear_flags, tile2, CommandArgs.None)?
+    if ret2.failed() { return ret2 }
+    if add_cost2 { cost.add_cost(ret2.get_cost()) }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if depot_create(mut st, tile) is .Some(did) {
+            // Infrastructure counts and default depot names belong to C5/C12.
+            make_ship_depot(mut st.map, st.terrain, tile, st.current_company, did, DEPOT_PART_NORTH, axis, wc1)
+            make_ship_depot(mut st.map, st.terrain, tile2, st.current_company, did, DEPOT_PART_SOUTH, axis, wc2)
+            // CheckForDockingTile/MarkTileDirtyByTile belong to stations/viewport.
+        }
+    }
+    return cost
 }
 
 /// port of: src/water_cmd.cpp::CmdBuildCanal

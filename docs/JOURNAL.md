@@ -234,3 +234,20 @@
   `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3 tree_ticks=3`;
   regenerated 26 C4 golden files byte-identically (`C4_GOLDENS_DETERMINISTIC`);
   oracle patch resynced (`PATCH_SYNCED`); `blood test` -> `passed=39 failed=0`.
+
+- **C4 ship depot increment (in progress)**: Ported `src/water_map.h` ship
+  depot accessors and `MakeShipDepot`, `src/map.cpp::_tileoffs_by_axis`,
+  `src/direction_func.h::IsValidAxis`, `src/depot_base.h::Depot` with
+  lowest-free-index pool allocation/free (`engine/depot.blood`),
+  `src/water_cmd.cpp::CmdBuildShipDepot` and map/depot-pool
+  `RemoveShipDepot`; `ClearTile_Water` now handles ship depot tiles and
+  rejects Auto clear. Added prices `BuildDepotShip`/`ClearDepotShip`,
+  command 31 dispatch and `CommandArgs.BuildShipDepot`. Extended the C4
+  oracle sequence with 10 ship-depot commands (invalid axis, land error,
+  depot IDs 0/1, north-part removal, ID reuse, new ID 2, south-part removal,
+  ID reuse; final map leaves ID 0/1/2 on axes X/Y). Evidence:
+  `/tmp/c4_verify /workspace/openttd-blood` ->
+  `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3`;
+  goldens regenerated twice byte-identically. Remaining ship-depot gaps:
+  depot name/town/build date, water infrastructure counters, docking updates,
+  vehicle checks and bridge-height parameter encoding.

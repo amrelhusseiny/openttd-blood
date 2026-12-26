@@ -677,7 +677,78 @@ pub fn set_docking_tile(map: GameMap, tile: u32, b: bool) -> u8 {
     return if b { t.m1 | 0x80u8 } else { t.m1 & 0x7Fu8 }
 }
 
+// ---- ship depot map helpers ----
+
+pub const DEPOT_PART_NORTH: u8 = 0u8
+pub const DEPOT_PART_SOUTH: u8 = 1u8
+
+/// port of: src/water_map.h::IsShipDepot
+pub fn is_ship_depot(map: GameMap, tile: u32) -> bool {
+    return get_water_tile_type(map, tile) == WATER_TILE_DEPOT
+}
+
+/// port of: src/water_map.h::IsShipDepotTile
+pub fn is_ship_depot_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_WATER) && is_ship_depot(map, tile)
+}
+
+/// port of: src/water_map.h::GetShipDepotAxis
+pub fn get_ship_depot_axis(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 1u8) & 0x01u8
+}
+
+/// port of: src/water_map.h::GetShipDepotPart
+pub fn get_ship_depot_part(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x01u8
+}
+
+/// port of: src/water_map.h::GetOtherShipDepotTile
+pub fn get_other_ship_depot_tile(map: GameMap, tile: u32) -> u32 {
+    let off = tile_offs_by_axis(get_ship_depot_axis(map, tile))
+    let diff = tile_diff_xy(map, off.0, off.1)
+    if get_ship_depot_part(map, tile) != DEPOT_PART_NORTH {
+        return tile_add(tile, -diff)
+    }
+    return tile_add(tile, diff)
+}
+
+/// port of: src/water_map.h::GetDepotIndex
+pub fn get_depot_index(map: GameMap, tile: u32) -> u16 {
+    return map.tiles[tile.to_u64()].m2
+}
+
+/// port of: src/water_map.h::MakeShipDepot
+pub fn make_ship_depot(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, did: u16, part: u8, axis: u8, wc: u8) {
+    set_tile_type(mut map, settings, tile, TILE_WATER)
+    set_tile_owner(mut map, tile, owner)
+    set_water_class(mut map, tile, wc)
+    set_docking_tile_state(mut map, tile, false)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: did, m3: 0u8, m4: 0u8,
+        m5: (part & 0x01u8) | ((axis & 0x01u8) << 1u8),
+        m6: t.m6 & 0x03u8, m7: 0u8, m8: 0u16,
+        ..t
+    }
+    set_water_tile_type(mut map, tile, WATER_TILE_DEPOT)
+}
+
 // ---- tunnel / bridge / alignment ----
+
+/// port of: src/map.cpp::_tileoffs_by_axis (x,y offsets)
+pub fn tile_offs_by_axis(axis: u8) -> (i32, i32) {
+    if axis == AXIS_X { return (1i32, 0i32) }
+    return (0i32, 1i32)
+}
+
+/// port of: src/map_func.h::TileOffsByAxis / TileAddByAxis
+pub fn tile_add_by_axis(map: GameMap, tile: u32, axis: u8) -> u32 {
+    let off = tile_offs_by_axis(axis)
+    return tile_add(tile, tile_diff_xy(map, off.0, off.1))
+}
+
+/// port of: src/direction_func.h::IsValidAxis
+pub fn is_valid_axis(axis: u8) -> bool { return axis < 2u8 }
 
 /// port of: src/direction_func.h::ReverseDiagDir
 pub fn reverse_diag_dir(d: u8) -> u8 { return 2u8 ^ d }
