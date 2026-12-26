@@ -26,5 +26,8 @@ pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malform
         let _ = tile_loop_water(mut st, tile)?
         return true
     }
+    if ty == TILE_INDUSTRY {
+        return tile_loop_industry(mut st, tile)?
+    }
     fail std.Malformed { at: ty.to_u64() }
 }

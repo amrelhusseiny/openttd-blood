@@ -74,7 +74,41 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115 tiles=1421`;
   `blood test` -> `passed=45 failed=0`.
 
+### C6 industry tile-loop/animation increment
+- `content/base/industries.txt` already carries the 175 base industry tile
+  specs extracted by B3 (`ca1..c3`, `slope`, `anim_prod`, `anim_next`,
+  `anim_state`, animation/status/speed/triggers, callback/special masks).
+- `engine/industry_tile.blood` ports:
+  - `TileLoop_Industry` completed-tile path: water forwarding, completion
+    check, base randomisation no-op check, `TransportIndustryGoods` no-waiting
+    check, `TriggerIndustryTileAnimation` RNG draw + base callback check,
+    `anim_next` transition, mine-tower/oil-well/power-sparks/toy-factory/
+    bubble-generator/toffee-quarry/sugar-sieve/chimney branches, and animated
+    tile state (`m6` bits0-1) helpers.
+  - `MakeIndustryTileBigger` construction counter/stage progression and
+    completion-tile special gfx handling (toy factory/bubble catcher/toffee
+    quarry/plastic fountain), with construction-stage callback RNG consumption.
+  - `AnimateTile_Industry` with sugar sieve, toffee quarry, bubble catcher,
+    powerplant sparks, toy factory, plastic fountain, oil well, and mine tower
+    animation logic.
+- `engine/command.blood` attaches `IndustriesPack` and runtime `Industry` list
+  to `CommandState`; `engine/tileloop.blood` dispatches `TILE_INDUSTRY`;
+  `tools/c4-verify` loads industry specs/state for tile-loop replay.
+- `oracle/scripts/make_c6_tile_loop_golden.sh` generates deterministic
+  `c6_tile_loop_<save>_before/after` map/settings goldens and loop tile lists
+  for town_industry/toyland/tropic/flat: 50 tile-loop calls covering mine
+  towers, power plant chimney/sparks, farm, oil well transition
+  (`gfx 29 -> 30`, `m6=3`), toy factory, bubble generator/catcher, toffee
+  quarry, sugar sieve, copper chimney, and animated tower skip paths.
+- Evidence: `C6 TILE LOOP OK town_industry loops=26 ... rng=3442371182,1821312737`;
+  `toyland loops=18 ... rng=4001121744,185314518`;
+  `tropic loops=4 ... rng=3923541,2152616796`;
+  `flat loops=2 ... rng=532884953,1895541926`; `C4 OK ... industry_tile_loop=4`.
+
 ## Remaining gaps
-- Industry tile loop/monthly production/closure, cargo delivery/acceptance,
-  industry construction and all industry commands/actions, industry tile specs
-  extraction (acceptance/animation), NewGRF industry callbacks/layouts.
+- `TransportIndustryGoods` cargo movement to stations/cargo packets and
+  received/transported histories, construction-stage/animation NewGRF
+  callbacks, effect vehicles/smoke/bubble effects, live animated-tile list and
+  `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage, monthly
+  production/closure (`IndustryTick`/`ChangeIndustryProduction`), cargo
+  delivery/acceptance, industry construction and commands/actions.

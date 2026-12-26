@@ -488,3 +488,15 @@
   the 11 corpus maps. Evidence:
   `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115 tiles=1421`;
   `blood test` -> `passed=45 failed=0`.
+
+- **C6 TileLoop_Industry/AnimateTile_Industry increment**: Ported base industry
+  tile loop and animation (`TileLoop_Industry`, `MakeIndustryTileBigger`,
+  `AnimateTile_Industry`, animated-state helpers, chance16 RNG consumption) in
+  `engine/industry_tile.blood`; attached `IndustriesPack`/runtime industries to
+  `CommandState`, dispatched `TILE_INDUSTRY` in `engine/tileloop.blood`, and
+  loaded specs/state in `tools/c4-verify`. Added deterministic oracle tile-loop
+  goldens via `oracle/scripts/make_c6_tile_loop_golden.sh` for
+  town_industry/toyland/tropic/flat (50 calls, oil-well `29->30` map change).
+  Evidence: `C6 TILE LOOP OK town_industry loops=26 ... rng=3442371182,1821312737`,
+  toyland `loops=18`, tropic `loops=4`, flat `loops=2`;
+  `C4 OK ... industry_tile_loop=4`; `blood test -> passed=46 failed=0`.

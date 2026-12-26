@@ -447,6 +447,8 @@ pub struct CommandState {
     towns: Vec<Town>,
     houses: HousesPack,
     cargoes: CargoesPack,
+    industries_pack: IndustriesPack,
+    industries: Vec<Industry>,
     command_depth: u32,
     additional_money: i64,
 }
@@ -478,6 +480,8 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         towns: Vec.new<Town>(),
         houses: HousesPack.empty(),
         cargoes: CargoesPack.empty(),
+        industries_pack: IndustriesPack.empty(),
+        industries: Vec.new<Industry>(),
         command_depth: 0u32,
         additional_money: 0i64,
     }
@@ -547,6 +551,9 @@ pub fn CommandState.town_goal(st: CommandState, index: u64, effect: u8) -> u32 {
     if effect.to_u64() < st.towns[index].goal.len() { return st.towns[index].goal[effect.to_u64()] }
     return 0u32
 }
+pub fn CommandState.set_industries_pack(mut st: CommandState, move pack: IndustriesPack) { st.industries_pack = pack }
+pub fn CommandState.set_industries(mut st: CommandState, move list: Vec<Industry>) { st.industries = list }
+pub fn CommandState.industry_count(st: CommandState) -> u64 { return st.industries.len() }
 pub fn CommandState.town_rating_raw(st: CommandState, index: u64, company: u8) -> u16 {
     if company.to_u64() < st.towns[index].ratings.len() { return st.towns[index].ratings[company.to_u64()] }
     return 0u16

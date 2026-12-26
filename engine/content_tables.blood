@@ -986,6 +986,20 @@ pub struct IndustriesPack {
     tiles: Vec<IndustryTileData>,
 }
 
+pub fn IndustriesPack.empty() -> IndustriesPack {
+    return IndustriesPack {
+        new_industry_offset: 0i64, new_industry_tile_offset: 0i64,
+        industry_inputs: 0i64, industry_outputs: 0i64,
+        industry_original_inputs: 0i64, industry_original_outputs: 0i64,
+        industry_tile_noanim: 0i64, watertile_specialcheck: 0i64,
+        layouts: Vec.new<IndustryLayoutData>(),
+        layout_lists: Vec.new<IndustryLayoutListData>(),
+        sound_lists: Vec.new<IndustrySoundListData>(),
+        industries: Vec.new<IndustrySpecData>(),
+        tiles: Vec.new<IndustryTileData>(),
+    }
+}
+
 pub fn parse_industries_text(text: str) -> IndustriesPack fails { std.Malformed } {
     let lines = text.lines()
     if lines.len() < 10u64 || lines[0] != "OTTD-INDUSTRIES 1" { fail std.Malformed { at: 0 } }

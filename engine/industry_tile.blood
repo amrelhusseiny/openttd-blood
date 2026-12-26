@@ -1,0 +1,384 @@
+// Industry tile loop, construction growth and animation.
+// port of: src/industry_cmd.cpp::TileLoop_Industry, AnimateTile_Industry,
+//          MakeIndustryTileBigger, TransportIndustryGoods (base/no-station check)
+namespace engine
+
+pub const GFX_COAL_MINE_TOWER_NOT_ANIMATED: u16 = 0u16;
+pub const GFX_COAL_MINE_TOWER_ANIMATED: u16 = 1u16;
+pub const GFX_POWERPLANT_CHIMNEY: u16 = 8u16;
+pub const GFX_POWERPLANT_SPARKS: u16 = 10u16;
+pub const GFX_OILRIG_1: u16 = 24u16;
+pub const GFX_OILWELL_NOT_ANIMATED: u16 = 29u16;
+pub const GFX_OILWELL_ANIMATED_1: u16 = 30u16;
+pub const GFX_OILWELL_ANIMATED_2: u16 = 31u16;
+pub const GFX_OILWELL_ANIMATED_3: u16 = 32u16;
+pub const GFX_COPPER_MINE_TOWER_NOT_ANIMATED: u16 = 47u16;
+pub const GFX_COPPER_MINE_TOWER_ANIMATED: u16 = 48u16;
+pub const GFX_COPPER_MINE_CHIMNEY: u16 = 49u16;
+pub const GFX_GOLD_MINE_TOWER_NOT_ANIMATED: u16 = 79u16;
+pub const GFX_GOLD_MINE_TOWER_ANIMATED: u16 = 88u16;
+pub const GFX_TOY_FACTORY: u16 = 143u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_1: u16 = 148u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_2: u16 = 149u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_3: u16 = 150u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_4: u16 = 151u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_5: u16 = 152u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_6: u16 = 153u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_7: u16 = 154u16;
+pub const GFX_PLASTIC_FOUNTAIN_ANIMATED_8: u16 = 155u16;
+pub const GFX_BUBBLE_GENERATOR: u16 = 161u16;
+pub const GFX_BUBBLE_CATCHER: u16 = 162u16;
+pub const GFX_TOFFEE_QUARRY: u16 = 165u16;
+pub const GFX_SUGAR_MINE_SIEVE: u16 = 174u16;
+
+const INDUSTRY_NO_ANIM: u16 = 65535u16;
+const BASE_GRF_INVALID: i64 = 512i64;
+
+fn industry_tile_chance16(mut st: CommandState, a: u32, b: u32) -> bool {
+    let r = st.random_next()
+    return (((((r & 0xFFFFu32) * b) + b / 2u32) >> 16u32) < a)
+}
+
+fn get_animation_frame(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m7
+}
+
+fn set_animation_frame(mut map: GameMap, tile: u32, frame: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m7: frame, ..t }
+}
+
+fn get_animated_tile_state(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m6 & 0x03u8
+}
+
+fn set_animated_tile_state(mut map: GameMap, tile: u32, state: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m6: (t.m6 & 0xFCu8) | (state & 0x03u8), ..t }
+}
+
+/// port of: src/animated_tile.cpp::AddAnimatedTile (map state subset)
+fn add_animated_tile(mut map: GameMap, tile: u32) {
+    let state = get_animated_tile_state(map, tile)
+    if state == 3u8 { return }
+    set_animated_tile_state(mut map, tile, 3u8)
+}
+
+/// port of: src/animated_tile.cpp::DeleteAnimatedTile (map state subset, immediate=false)
+fn delete_animated_tile(mut map: GameMap, tile: u32) {
+    if get_animated_tile_state(map, tile) == 3u8 {
+        set_animated_tile_state(mut map, tile, 1u8)
+    }
+}
+
+fn check_tile_spec_index(st: CommandState, gfx: u16) fails { std.Malformed } {
+    if gfx.to_u64() >= st.industries_pack.tiles.len() {
+        fail std.Malformed { at: gfx.to_u64() }
+    }
+}
+
+/// port of: src/newgrf_industrytiles.cpp::TriggerIndustryTileRandomisation (base set: no sprite groups)
+fn trigger_industry_tile_randomisation(st: CommandState, tile: u32) fails { std.Malformed } {
+    let gfx = get_industry_gfx(st.map, tile)
+    check_tile_spec_index(st, gfx)?
+    let spec = st.industries_pack.tiles[gfx.to_u64()]
+    if spec.grf_subst != BASE_GRF_INVALID || spec.grf_override != BASE_GRF_INVALID {
+        fail std.Malformed { at: gfx.to_u64() }
+    }
+}
+
+/// port of: src/newgrf_industrytiles.cpp::TriggerIndustryTileAnimation_ConstructionStageChanged
+fn trigger_industry_tile_animation_construction_stage_changed(mut st: CommandState, tile: u32) fails { std.Malformed } {
+    let gfx = get_industry_gfx(st.map, tile)
+    check_tile_spec_index(st, gfx)?
+    let triggers = st.industries_pack.tiles[gfx.to_u64()].anim_triggers
+    let _ = st.random_next()
+    if (triggers & 1i64) != 0i64 { fail std.Malformed { at: gfx.to_u64() } }
+}
+
+/// port of: src/newgrf_industrytiles.cpp::TriggerIndustryTileAnimation
+fn trigger_industry_tile_animation(mut st: CommandState, tile: u32, trigger_bit: i64) -> bool fails { std.Malformed } {
+    let gfx = get_industry_gfx(st.map, tile)
+    check_tile_spec_index(st, gfx)?
+    let triggers = st.industries_pack.tiles[gfx.to_u64()].anim_triggers
+    let _ = st.random_next()
+    if (triggers & trigger_bit) != 0i64 { fail std.Malformed { at: gfx.to_u64() } }
+    return false
+}
+
+/// port of: src/industry_cmd.cpp::TransportIndustryGoods (base corpus: no waiting cargo movement)
+fn transport_industry_goods(st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    let idx = get_industry_index(st.map, tile).to_u64()
+    if idx >= st.industries.len() { fail std.Malformed { at: tile.to_u64() } }
+    let ind = st.industries[idx]
+    let itype = ind.itype.to_u64()
+    if itype >= st.industries_pack.industries.len() { fail std.Malformed { at: tile.to_u64() } }
+    let minimal = st.industries_pack.industries[itype].minimal_cargo
+    let pi = 0u64
+    while pi < ind.produced.len() {
+        let p = ind.produced[pi]
+        let cw = if p.waiting > 255u16 { 255u8 } else { p.waiting.to_u8() }
+        if cw.to_i64() > minimal && p.cargo != 255u8 {
+            fail std.Malformed { at: tile.to_u64() }
+        }
+        pi += 1u64
+    }
+    return false
+}
+
+/// port of: src/industry_cmd.cpp::MakeIndustryTileBigger
+fn make_industry_tile_bigger(mut st: CommandState, tile: u32) fails { std.Malformed } {
+    let cnt = get_industry_construction_counter(st.map, tile) + 1u8
+    if cnt != 4u8 {
+        set_industry_construction_counter(mut st.map, tile, cnt)
+        return
+    }
+    let stage = get_industry_construction_stage(st.map, tile) + 1u8
+    set_industry_construction_counter(mut st.map, tile, 0u8)
+    set_industry_construction_stage(mut st.map, tile, stage)
+    trigger_industry_tile_animation_construction_stage_changed(mut st, tile)?
+    if stage == INDUSTRY_COMPLETED { set_industry_completed(mut st.map, tile) }
+    if !is_industry_completed(st.map, tile) { return }
+    let gfx = get_industry_gfx(st.map, tile)
+    if gfx >= INDUSTRY_NEW_TILE_OFFSET { return }
+    if gfx == GFX_OILRIG_1 {
+        let other = tile_add(tile, tile_diff_xy(st.map, 0i32, 1i32))
+        if is_valid_tile(st.map, other) && is_tile_type(st.map, other, TILE_INDUSTRY) &&
+            get_industry_gfx(st.map, other) == GFX_OILRIG_1 &&
+            get_industry_index(st.map, tile) == get_industry_index(st.map, other) {
+            fail std.Malformed { at: tile.to_u64() }
+        }
+    } else if gfx == GFX_TOY_FACTORY || gfx == GFX_BUBBLE_CATCHER || gfx == GFX_TOFFEE_QUARRY {
+        set_animation_frame(mut st.map, tile, 0u8)
+        set_industry_animation_loop(mut st.map, tile, 0u8)
+    } else if gfx >= GFX_PLASTIC_FOUNTAIN_ANIMATED_1 && gfx <= GFX_PLASTIC_FOUNTAIN_ANIMATED_8 {
+        add_animated_tile(mut st.map, tile)
+    }
+    // GFX_POWERPLANT_CHIMNEY creates a smoke effect vehicle; effect-vehicle state is rendering-only.
+}
+
+fn set_industry_gfx_low_high_check(st: CommandState, tile: u32) fails { std.Malformed } {
+    let gfx = get_industry_gfx(st.map, tile)
+    check_tile_spec_index(st, gfx)?
+}
+
+/// port of: src/industry_cmd.cpp::TileLoop_Industry
+pub fn tile_loop_industry(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    if is_tile_on_water(st.map, tile) {
+        let _ = tile_loop_water(mut st, tile)?
+    }
+    if !is_tile_type(st.map, tile, TILE_INDUSTRY) { return true }
+    trigger_industry_tile_randomisation(st, tile)?
+    if !is_industry_completed(st.map, tile) {
+        make_industry_tile_bigger(mut st, tile)?
+        return true
+    }
+    if st.game_mode == GameMode.Editor { return true }
+    let _moved = transport_industry_goods(st, tile)?
+    // Base corpus has no waiting produced cargo to move; TransportIndustryGoods returns false.
+    if trigger_industry_tile_animation(mut st, tile, 2i64)? { return true }
+    let gfx = get_industry_gfx(st.map, tile)
+    check_tile_spec_index(st, gfx)?
+    let next_raw = st.industries_pack.tiles[gfx.to_u64()].anim_next
+    let next_gfx = if next_raw == 65535i64 { INDUSTRY_NO_ANIM } else { next_raw.to_u16() }
+    if next_gfx != INDUSTRY_NO_ANIM {
+        reset_industry_construction_stage(mut st.map, tile)
+        set_industry_gfx(mut st.map, tile, next_gfx)
+        return true
+    }
+    if gfx == GFX_COAL_MINE_TOWER_NOT_ANIMATED || gfx == GFX_COPPER_MINE_TOWER_NOT_ANIMATED ||
+        gfx == GFX_GOLD_MINE_TOWER_NOT_ANIMATED {
+        if (st.tick & 0x400u64) == 0u64 && industry_tile_chance16(mut st, 1u32, 2u32) {
+            let ngfx = if gfx == GFX_COAL_MINE_TOWER_NOT_ANIMATED { GFX_COAL_MINE_TOWER_ANIMATED }
+                else if gfx == GFX_COPPER_MINE_TOWER_NOT_ANIMATED { GFX_COPPER_MINE_TOWER_ANIMATED }
+                else { GFX_GOLD_MINE_TOWER_ANIMATED }
+            set_industry_gfx(mut st.map, tile, ngfx)
+            set_animation_frame(mut st.map, tile, 0x80u8)
+            add_animated_tile(mut st.map, tile)
+        }
+    } else if gfx == GFX_OILWELL_NOT_ANIMATED {
+        if industry_tile_chance16(mut st, 1u32, 6u32) {
+            set_industry_gfx(mut st.map, tile, GFX_OILWELL_ANIMATED_1)
+            set_animation_frame(mut st.map, tile, 0u8)
+            add_animated_tile(mut st.map, tile)
+        }
+    } else if gfx == GFX_COAL_MINE_TOWER_ANIMATED || gfx == GFX_COPPER_MINE_TOWER_ANIMATED ||
+        gfx == GFX_GOLD_MINE_TOWER_ANIMATED {
+        if (st.tick & 0x400u64) == 0u64 {
+            let ngfx = if gfx == GFX_COAL_MINE_TOWER_ANIMATED { GFX_COAL_MINE_TOWER_NOT_ANIMATED }
+                else if gfx == GFX_COPPER_MINE_TOWER_ANIMATED { GFX_COPPER_MINE_TOWER_NOT_ANIMATED }
+                else { GFX_GOLD_MINE_TOWER_NOT_ANIMATED }
+            set_industry_gfx(mut st.map, tile, ngfx)
+            set_industry_completed(mut st.map, tile)
+            set_industry_construction_stage(mut st.map, tile, 3u8)
+            delete_animated_tile(mut st.map, tile)
+        }
+    } else if gfx == GFX_POWERPLANT_SPARKS {
+        if industry_tile_chance16(mut st, 1u32, 3u32) { add_animated_tile(mut st.map, tile) }
+    } else if gfx == GFX_COPPER_MINE_CHIMNEY {
+        // CreateEffectVehicleAbove smoke effect is rendering-only.
+    } else if gfx == GFX_TOY_FACTORY {
+        let idx = get_industry_index(st.map, tile).to_u64()
+        if idx < st.industries.len() && st.industries[idx].was_cargo_delivered != 0u8 {
+            st.industries[idx].was_cargo_delivered = 0u8
+            set_industry_animation_loop(mut st.map, tile, 0u8)
+            add_animated_tile(mut st.map, tile)
+        }
+    } else if gfx == GFX_BUBBLE_GENERATOR {
+        let _dir = st.random_next() & 3u32
+    } else if gfx == GFX_TOFFEE_QUARRY {
+        add_animated_tile(mut st.map, tile)
+    } else if gfx == GFX_SUGAR_MINE_SIEVE {
+        if industry_tile_chance16(mut st, 1u32, 3u32) { add_animated_tile(mut st.map, tile) }
+    }
+    return true
+}
+
+fn animate_sugar_sieve(mut map: GameMap, tile: u32) {
+    let m0 = get_animation_frame(map, tile) + 1u8
+    let m = if m0 >= 96u8 { delete_animated_tile(mut map, tile); 0u8 } else { m0 }
+    set_animation_frame(mut map, tile, m)
+}
+
+fn animate_toffee_quarry(mut map: GameMap, tile: u32) {
+    let m0 = get_animation_frame(map, tile) + 1u8
+    let m = if m0 >= 70u8 { delete_animated_tile(mut map, tile); 0u8 } else { m0 }
+    set_animation_frame(mut map, tile, m)
+}
+
+fn animate_bubble_catcher(mut map: GameMap, tile: u32) {
+    let m0 = get_animation_frame(map, tile) + 1u8
+    let m = if m0 >= 40u8 { delete_animated_tile(mut map, tile); 0u8 } else { m0 }
+    set_animation_frame(mut map, tile, m)
+}
+
+fn animate_power_plant_sparks(mut map: GameMap, tile: u32) {
+    let m = get_animation_frame(map, tile)
+    if m == 6u8 {
+        set_animation_frame(mut map, tile, 0u8)
+        delete_animated_tile(mut map, tile)
+    } else {
+        set_animation_frame(mut map, tile, m + 1u8)
+    }
+}
+
+fn animate_toy_factory(mut map: GameMap, tile: u32) {
+    let m0 = get_animation_frame(map, tile) + 1u8
+    let mut_m = m0
+    let mut_n = get_industry_animation_loop(map, tile)
+    if m0 != 1u8 && m0 != 23u8 && m0 != 28u8 && m0 >= 50u8 {
+        mut_n = get_industry_animation_loop(map, tile) + 1u8
+        mut_m = 0u8
+        if mut_n >= 8u8 {
+            mut_n = 0u8
+            delete_animated_tile(mut map, tile)
+        }
+        set_industry_animation_loop(mut map, tile, mut_n)
+    }
+    set_animation_frame(mut map, tile, mut_m)
+}
+
+fn animate_plastic_fountain(mut map: GameMap, tile: u32, gfx: u16) {
+    let ngfx = if gfx < GFX_PLASTIC_FOUNTAIN_ANIMATED_8 { gfx + 1u16 } else { GFX_PLASTIC_FOUNTAIN_ANIMATED_1 }
+    set_industry_gfx(mut map, tile, ngfx)
+}
+
+fn animate_oil_well(mut st: CommandState, tile: u32, gfx_in: u16) {
+    let b = industry_tile_chance16(mut st, 1u32, 7u32)
+    let m0 = get_animation_frame(st.map, tile) + 1u8
+    if m0 == 4u8 {
+        let gfx1 = gfx_in + 1u16
+        if gfx1 == GFX_OILWELL_ANIMATED_3 + 1u16 {
+            // (gfx = GFX_OILWELL_ANIMATED_1, b)
+            if b {
+                set_industry_gfx(mut st.map, tile, GFX_OILWELL_NOT_ANIMATED)
+                set_industry_construction_stage(mut st.map, tile, 3u8)
+                delete_animated_tile(mut st.map, tile)
+                return
+            }
+            set_animation_frame(mut st.map, tile, 0u8)
+            set_industry_gfx(mut st.map, tile, GFX_OILWELL_ANIMATED_1)
+        } else {
+            set_animation_frame(mut st.map, tile, 0u8)
+            set_industry_gfx(mut st.map, tile, gfx1)
+        }
+    } else {
+        set_animation_frame(mut st.map, tile, m0)
+        set_industry_gfx(mut st.map, tile, gfx_in)
+    }
+}
+
+fn animate_mine_tower(mut map: GameMap, tile: u32, tick: u64) {
+    let state0 = (tick & 0x7FFu64).to_i32() - 0x400i32
+    if state0 < 0i32 { return }
+    if state0 < 0x1A0i32 {
+        if state0 < 0x20i32 || state0 >= 0x180i32 {
+            let m = get_animation_frame(map, tile)
+            if (m & 0x40u8) == 0u8 {
+                set_animation_frame(mut map, tile, m | 0x40u8)
+            }
+            if (state0 & 7i32) != 0i32 { return }
+        } else {
+            if (state0 & 3i32) != 0i32 { return }
+        }
+        let m0 = ((get_animation_frame(map, tile) + 1u8) | 0x40u8)
+        let m = if m0 > 0xC2u8 { 0xC0u8 } else { m0 }
+        set_animation_frame(mut map, tile, m)
+    } else if state0 >= 0x200i32 && state0 < 0x3A0i32 {
+        let i = if state0 < 0x220i32 || state0 >= 0x380i32 { 7i32 } else { 3i32 }
+        if (state0 & i) != 0i32 { return }
+        let raw = get_animation_frame(map, tile) & 0xBFu8
+        let mm = if raw == 0u8 { 255u8 } else { raw - 1u8 }
+        let m = if mm < 0x80u8 { 0x82u8 } else { mm }
+        set_animation_frame(mut map, tile, m)
+    }
+}
+
+/// port of: src/industry_cmd.cpp::AnimateTile_Industry
+pub fn animate_tile_industry(mut st: CommandState, tile: u32) fails { std.Malformed } {
+    let gfx = get_industry_gfx(st.map, tile)
+    check_tile_spec_index(st, gfx)?
+    let status = st.industries_pack.tiles[gfx.to_u64()].anim_status
+    if status != 255i64 { fail std.Malformed { at: gfx.to_u64() } }
+    if gfx == GFX_SUGAR_MINE_SIEVE {
+        if (st.tick & 1u64) == 0u64 { animate_sugar_sieve(mut st.map, tile) }
+    } else if gfx == GFX_TOFFEE_QUARRY {
+        if (st.tick & 3u64) == 0u64 { animate_toffee_quarry(mut st.map, tile) }
+    } else if gfx == GFX_BUBBLE_CATCHER {
+        if (st.tick & 1u64) == 0u64 { animate_bubble_catcher(mut st.map, tile) }
+    } else if gfx == GFX_POWERPLANT_SPARKS {
+        if (st.tick & 3u64) == 0u64 { animate_power_plant_sparks(mut st.map, tile) }
+    } else if gfx == GFX_TOY_FACTORY {
+        if (st.tick & 1u64) == 0u64 { animate_toy_factory(mut st.map, tile) }
+    } else if gfx >= GFX_PLASTIC_FOUNTAIN_ANIMATED_1 && gfx <= GFX_PLASTIC_FOUNTAIN_ANIMATED_8 {
+        if (st.tick & 3u64) == 0u64 { animate_plastic_fountain(mut st.map, tile, gfx) }
+    } else if gfx == GFX_OILWELL_ANIMATED_1 || gfx == GFX_OILWELL_ANIMATED_2 || gfx == GFX_OILWELL_ANIMATED_3 {
+        if (st.tick & 7u64) == 0u64 { animate_oil_well(mut st, tile, gfx) }
+    } else if gfx == GFX_COAL_MINE_TOWER_ANIMATED || gfx == GFX_COPPER_MINE_TOWER_ANIMATED ||
+        gfx == GFX_GOLD_MINE_TOWER_ANIMATED {
+        animate_mine_tower(mut st.map, tile, st.tick)
+    }
+}
+
+test "industry tile construction and animation state" {
+    let settings = TerrainSettings.defaults()
+    let st = CommandState.new(GameMode.Normal)
+    st.set_map(GameMap.new(4u32, 4u32))
+    st.set_industries_pack(IndustriesPack.empty())
+    let tile = tile_xy(st.map, 1u32, 1u32)
+    make_industry(mut st.map, settings, tile, 0u16, 165u16, 0u8, 3u8)
+    // Force completion stage to 3, counter to 3 and completed bit.
+    set_industry_construction_stage(mut st.map, tile, 2u8)
+    set_industry_construction_counter(mut st.map, tile, 3u8)
+    // Without industry pack specs tile-loop cannot proceed; direct map mutations test anim.
+    set_animation_frame(mut st.map, tile, 0u8)
+    animate_toffee_quarry(mut st.map, tile)
+    assert get_animation_frame(st.map, tile) == 1u8
+    set_industry_gfx(mut st.map, tile, GFX_PLASTIC_FOUNTAIN_ANIMATED_1)
+    animate_plastic_fountain(mut st.map, tile, GFX_PLASTIC_FOUNTAIN_ANIMATED_1)
+    assert get_industry_gfx(st.map, tile) == GFX_PLASTIC_FOUNTAIN_ANIMATED_2
+    add_animated_tile(mut st.map, tile)
+    assert get_animated_tile_state(st.map, tile) == 3u8
+    delete_animated_tile(mut st.map, tile)
+    assert get_animated_tile_state(st.map, tile) == 1u8
+}
