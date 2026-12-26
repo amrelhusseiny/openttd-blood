@@ -367,3 +367,15 @@
   (`GrowTown`/`GrowTownAtRoad`/`GrowTownInTile`, house placement) remains
   open. Evidence: `blood test -k "town road growth"` -> `passed=1 failed=0`;
   `blood test` -> `passed=43 failed=0`.
+
+- **C5 GrowTown road-growth increment**: Ported the flat Original-layout road
+  growth subset of `src/town_cmd.cpp` (`CleanUpRoadBits` helper,
+  `IsNeighbourRoadTile`, `IsRoadAllowedHere`, `TownCanGrowRoad`,
+  `CanFollowRoad`, flat bridge/tunnel early checks, `GrowTownWithRoad`,
+  `GrowTownInTile`, `GrowTownAtRoad`, `GrowTown`, no-road fallback) into
+  `engine/town_growth.blood` and wired `grow_town` to it. Added
+  `make_c5_towngrow_golden.sh` (town 0 growth rate 1 + one tick changes tile
+  13598 into a town road) and `verify_town_grow` replay checking command
+  cost/error, RNG, full map and town state. Evidence:
+  `C5 TOWNGROW OK ticks=1 map_tiles=16384 towns=8 rng=321376746,3753424838`,
+  `C4 OK record=38 ... towngrow=1`. House placement remains open.

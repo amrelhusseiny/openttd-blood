@@ -439,10 +439,7 @@ pub fn cmd_town_rating(mut st: CommandState, flags: DoCommandFlags, town_id: u16
 
 /// port of: src/town_cmd.cpp::GrowTown (not yet ported: requires BuildRoad/BuildHouse/town expansion)
 fn grow_town(mut st: CommandState, tid: u16, allow_roads: bool) -> bool fails { std.Malformed } {
-    let _ = st
-    let _ = tid
-    let _ = allow_roads
-    fail std.Malformed { at: 0u64 }
+    return grow_town_impl(mut st, tid, allow_roads)?
 }
 
 /// port of: src/town_cmd.cpp::TownTickHandler (growth attempt delegates to unported GrowTown)

@@ -150,6 +150,28 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - Evidence: `C5 ROAD OK record=5 map_tiles=16384 rng=109102511,3162215359 money=99701`;
   `C4 OK ... road=5`.
 
+## C5 GrowTown road-growth increment
+
+- `engine/town_growth.blood` ports the flat `Original`-layout road growth
+  path from `src/town_cmd.cpp`/`src/road.cpp`: `CleanUpRoadBits`,
+  `IsNeighbourRoadTile`, `IsRoadAllowedHere` (flat subset), `LevelTownLand`
+  flat no-op, `TownCanGrowRoad`, `CanFollowRoad`,
+  `GrowTownWithBridge`/`Tunnel` flat early-return checks, `GrowTownWithRoad`,
+  `GrowTownInTile`, `GrowTownAtRoad` and `GrowTown` plus the no-road
+  fallback using `GenRandomRoadBits`. `grow_town` in `engine/town.blood` now
+  invokes this implementation.
+- `oracle/scripts/make_c5_towngrow_golden.sh` sets town 0 custom growth rate
+  1 and runs one tick, producing a town-owned road at tile 13598 (map change)
+  with no town cache change. `tools/c4-verify::verify_town_grow` replays the
+  command and tick, checking command cost/error, RNG, full map and town state.
+- Evidence: `C5 TOWNGROW OK ticks=1 map_tiles=16384 towns=8 rng=321376746,3753424838`;
+  `C4 OK ... towngrow=1`.
+- Remaining: town house selection/placement (`TryBuildTownHouse`,
+  `CheckTownBuild2x2House`, `BuildTownHouse`, `MakeTownHouse`, radius-group
+  and house-zone caches), non-flat slope/foundation paths, bridge/tunnel build
+  calls, non-Original layouts, road types other than road type 0, and tile
+  owner checks on foreign town roads.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
