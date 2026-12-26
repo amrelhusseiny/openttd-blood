@@ -629,3 +629,18 @@
   `C6 INDUSTRY TEXT OK record=10 states=4`;
   `C6_TEXT_AND_EXISTING_GOLDENS_DETERMINISTIC`; `blood test -> passed=50
   failed=0`; prior C4/C5/C6 checks and `PATCH_SYNCED` re-verified.
+
+- **C6 TransportIndustryGoods cargo base increment**: Ported
+  `EconomyIsInRecession` and `TransportIndustryGoods` with the
+  `MoveGoodsToStation` empty-`stations_near` early return, clamps,
+  `minimal_cargo`, recession halving and `history[THIS_MONTH]` accumulation.
+  Added non-save `stations_near` to `Industry`, threaded the unreachable
+  `custom_news` `EncodedString` argument through `CmdIndustrySetProduction` and
+  command-52 record decoding, and added oracle `set-economy-fluct` (synced and
+  documented). Added deterministic `make_c6_industry_cargo_golden.sh`
+  (`flat.sav`: 10,000 ticks, 7 tile loops across normal/recession fluct and
+  single/multi-produced cargo industries, 7 C4/map/INDSTATE checkpoints plus
+  builder-fluct snapshots) and `tools/c6-verify` replay. Evidence:
+  `C6 INDUSTRY CARGO OK ticks=10000 loops=7 snapshots=7`;
+  `C6_CARGO_GOLDENS_DETERMINISTIC`; `blood test -> passed=50 failed=0`; full
+  C4/C5/CMD/CONTENT/CALENDAR/C6 suite and `PATCH_SYNCED` re-verified.

@@ -308,11 +308,44 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY TEXT OK record=10 states=4`;
   `C6_TEXT_AND_EXISTING_GOLDENS_DETERMINISTIC`.
 
+### C6 TransportIndustryGoods / cargo-distribution base increment
+- `engine/economy.blood` ports `EconomyIsInRecession` (`_economy.fluct <= 0`).
+- `engine/industry.blood` adds the non-save `stations_near` list to runtime
+  `Industry` (empty until station/cargo C11 loading).
+- `engine/industry_tile.blood` replaces the cargo-no-op placeholder with
+  `TransportIndustryGoods`: clamps waiting cargo to `uint8_t`, checks
+  `minimal_cargo` and valid cargo, subtracts shipped cargo, halves amount in
+  recession, accumulates `history[THIS_MONTH].production`, and calls the
+  ported `MoveGoodsToStation` empty-`stations_near` early return (returns 0);
+  `history[THIS_MONTH].transported` adds the returned 0. Non-empty
+  `stations_near` and `moved_cargo` CargoDistributed animation fail explicitly
+  as C11 station gaps.
+- `CmdIndustrySetProduction` now carries the `EncodedString custom_news`
+  argument in its command args (still unused because the C++ comparison after
+  assigning `prod_level` is always false); `tools/c6-verify` decodes arbitrary
+  custom-news bytes in command-52 records.
+- Oracle adds `set-economy-fluct N`, synced into `oracle/openttd` and the
+  oracle patch, documented in `oracle/FORMAT.md`.
+- `oracle/scripts/make_c6_industry_cargo_golden.sh` generates deterministic
+  `flat.sav` goldens: 10,000 industry ticks, four tile loops on coal-mine tile
+  10268 (waiting 780 -> 0, production history 780) at fluct 174, two loops on
+  tile 8597 with fluct -5 (recession amounts 128/128, waiting 624 -> 114),
+  and one loop on oil-refinery tile 10020 with fluct 100 (two produced cargo
+  slots: 546 -> 291 and 195 -> 0), with seven C4-settings/map-checksum/
+  INDSTATE checkpoints and initial/recession/normal builder fluct snapshots.
+- `tools/c6-verify` replays the tick sequence, tile loops and fluct changes,
+  comparing RNG, map checksums and all industry fields/cargo histories.
+- Evidence: `C6 INDUSTRY CARGO OK ticks=10000 loops=7 snapshots=7`;
+  `C6_CARGO_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
-- `TransportIndustryGoods` cargo movement to stations/cargo packets and
-  received/transported histories, construction-stage/animation NewGRF
-  callbacks, effect vehicles/smoke/bubble effects, live animated-tile list and
-  `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage.
+- `TransportIndustryGoods` base movement with empty `stations_near` is ported
+  and verified; station cargo packets/waiting/ratings, non-empty
+  `stations_near`, `MoveGoodsToStation` non-empty path and cargo-distributed
+  animation triggers remain C11 station gaps. Received/transported
+  station-side histories, construction-stage/animation NewGRF callbacks,
+  effect vehicles/smoke/bubble effects, live animated-tile list and
+  `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage remain.
 - `ProduceIndustryGoods`/`ChopLumberMillTrees` are ported for base specs, but
   the committed corpus saves contain no lumber-mill type 25, so the lumber
   cutting branch is not exercised by oracle goldens; NewGRF `SpecialEffect`

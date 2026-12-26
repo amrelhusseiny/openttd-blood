@@ -42,7 +42,7 @@ pub fn cmd_industry_set_text(mut st: CommandState, flags: DoCommandFlags, ind_id
 }
 
 /// port of: src/industry_cmd.cpp::CmdIndustrySetProduction
-pub fn cmd_industry_set_production(mut st: CommandState, flags: DoCommandFlags, ind_id: u16, prod_level: u8, show_news: bool) -> CommandCost {
+pub fn cmd_industry_set_production(mut st: CommandState, flags: DoCommandFlags, ind_id: u16, prod_level: u8, show_news: bool, custom_news: EncodedString) -> CommandCost {
     if st.current_company != OWNER_DEITY { return cmd_error() }
     if prod_level < PRODLEVEL_MINIMUM || prod_level > PRODLEVEL_MAXIMUM { return cmd_error() }
 
@@ -57,6 +57,7 @@ pub fn cmd_industry_set_production(mut st: CommandState, flags: DoCommandFlags, 
         // prod_level above is always false, so no news is generated. The custom
         // encoded news string is also only used by that unreachable branch.
         let _ = show_news
+        let _ = custom_news
     }
     return CommandCost.new()
 }

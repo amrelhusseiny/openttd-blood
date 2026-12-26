@@ -668,10 +668,12 @@ priv fn verify_industry_commands(root: str) -> bool needs { std.sys.Fs, std.sys.
                 ind_id: ind_id, company_id: bytes[2u64], consumer: bytes[3u64] != 0u8,
             }
         } else if r.cmd_id == 52u64 {
-            if bytes.len() != 5u64 || bytes[4u64] != 0u8 { return false }
+            if bytes.len() < 5u64 || bytes[bytes.len() - 1u64] != 0u8 { return false }
             let ind_id = bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16)
+            let news = std.text.from_utf8_slice(bytes[4u64..bytes.len() - 1u64]) catch { _ => return false }
             cargs = engine.CommandArgs.IndustrySetProduction {
                 ind_id: ind_id, prod_level: bytes[2u64], show_news: bytes[3u64] != 0u8,
+                custom_news: engine.EncodedString.from_raw(news),
             }
         } else {
             return false
@@ -1297,6 +1299,104 @@ priv fn verify_industry_text_golden(root: str) -> bool needs { std.sys.Fs, std.s
     return compare_state_file(st, "${root}/oracle/golden/c6_ind_text_final.txt", "text_final2")
 }
 
+priv fn compare_cargo_step(st: engine.CommandState, root: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_cargo_${tag}.c4settings", "cargo_${tag}") {
+        return false
+    }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_cargo_${tag}.mapchecksum", "cargo_${tag}") {
+        return false
+    }
+    return compare_state_file(st, "${root}/oracle/golden/c6_ind_cargo_${tag}.txt", "cargo_${tag}")
+}
+
+priv fn run_cargo_tile_loop(mut st: engine.CommandState, tile: u32, tag: str) -> bool needs { std.sys.Stdio } {
+    engine.tile_loop_industry(mut st, tile) catch {
+        _ => {
+            std.sys.Stdio.write_out("C6 CARGO FAIL ${tag} engine failure\n") catch { _ => () }
+            return false
+        }
+    }
+    return true
+}
+
+priv fn verify_industry_cargo_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_cargo_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack_industries = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack_industries)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+
+    let init_b_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_cargo_initial.builder") catch { _ => return false }
+    let init_b = parse_builder_state(init_b_text) catch { _ => return false }
+    st.set_economy_fluct(init_b.fluct)
+    if !compare_cargo_step(st, root, "before") { return false }
+
+    let tk = 0u64
+    while tk < 10000u64 {
+        let cur = st.tick()
+        st.set_tick(cur + 1u64)
+        engine.on_tick_industry(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("C6 CARGO FAIL tick ${tk} engine failure\n") catch { _ => () }
+                return false
+            }
+        }
+        tk += 1u64
+    }
+    if !compare_cargo_step(st, root, "ticks") { return false }
+
+    if !run_cargo_tile_loop(mut st, 10268u32, "drain1") { return false }
+    if !compare_cargo_step(st, root, "drain1") { return false }
+    let d = 0u64
+    while d < 3u64 {
+        if !run_cargo_tile_loop(mut st, 10268u32, "drain4") { return false }
+        d += 1u64
+    }
+    if !compare_cargo_step(st, root, "drain4") { return false }
+
+    let rec_b_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_cargo_recess.builder") catch { _ => return false }
+    let rec_b = parse_builder_state(rec_b_text) catch { _ => return false }
+    if rec_b.fluct != -5i16 { return false }
+    st.set_economy_fluct(rec_b.fluct)
+    if !run_cargo_tile_loop(mut st, 8597u32, "recess1") { return false }
+    if !compare_cargo_step(st, root, "recess1") { return false }
+    if !run_cargo_tile_loop(mut st, 8597u32, "recess2") { return false }
+    if !compare_cargo_step(st, root, "recess2") { return false }
+
+    let norm_b_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_cargo_normal.builder") catch { _ => return false }
+    let norm_b = parse_builder_state(norm_b_text) catch { _ => return false }
+    if norm_b.fluct != 100i16 { return false }
+    st.set_economy_fluct(norm_b.fluct)
+    if !run_cargo_tile_loop(mut st, 10020u32, "normal") { return false }
+    return compare_cargo_step(st, root, "normal")
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -1395,5 +1495,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY TEXT OK record=10 states=4\n") catch { _ => return 2u8 }
+    if !verify_industry_cargo_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY CARGO OK ticks=10000 loops=7 snapshots=7\n") catch { _ => return 2u8 }
     return 0u8
 }

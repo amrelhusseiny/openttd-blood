@@ -1,6 +1,6 @@
 // Industry tile loop, construction growth and animation.
 // port of: src/industry_cmd.cpp::TileLoop_Industry, AnimateTile_Industry,
-//          MakeIndustryTileBigger, TransportIndustryGoods (base/no-station check)
+//          MakeIndustryTileBigger, TransportIndustryGoods
 namespace engine
 
 pub const GFX_COAL_MINE_TOWER_NOT_ANIMATED: u16 = 0u16;
@@ -106,24 +106,56 @@ fn trigger_industry_tile_animation(mut st: CommandState, tile: u32, trigger_bit:
     return false
 }
 
-/// port of: src/industry_cmd.cpp::TransportIndustryGoods (base corpus: no waiting cargo movement)
-fn transport_industry_goods(st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+/// port of: src/station_cmd.cpp::MoveGoodsToStation (empty stations_near subset)
+fn move_goods_to_station(st: CommandState, idx: u64, cargo: u8, amount: u32) -> u32 fails { std.Malformed } {
+    if st.industries[idx].stations_near.len() != 0u64 {
+        // Station cargo waiting/ratings and cargo packets are ported with C11.
+        fail std.Malformed { at: idx }
+    }
+    let _ = cargo
+    let _ = amount
+    return 0u32
+}
+
+/// port of: src/industry_cmd.cpp::TransportIndustryGoods
+fn transport_industry_goods(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
     let idx = get_industry_index(st.map, tile).to_u64()
     if idx >= st.industries.len() { fail std.Malformed { at: tile.to_u64() } }
-    let ind = st.industries[idx]
-    let itype = ind.itype.to_u64()
+    let itype = st.industries[idx].itype.to_u64()
     if itype >= st.industries_pack.industries.len() { fail std.Malformed { at: tile.to_u64() } }
     let minimal = st.industries_pack.industries[itype].minimal_cargo
+    let moved_cargo = false
+
     let pi = 0u64
-    while pi < ind.produced.len() {
-        let p = ind.produced[pi]
-        let cw = if p.waiting > 255u16 { 255u8 } else { p.waiting.to_u8() }
-        if cw.to_i64() > minimal && p.cargo != 255u8 {
-            fail std.Malformed { at: tile.to_u64() }
+    while pi < st.industries[idx].produced.len() {
+        let waiting = st.industries[idx].produced[pi].waiting
+        let cw: u8 = if waiting > 255u16 { 255u8 } else { waiting.to_u8() }
+        let cargo = st.industries[idx].produced[pi].cargo
+        if cw.to_i64() > minimal && cargo != 255u8 {
+            st.industries[idx].produced[pi].waiting = waiting - cw.to_u16()
+
+            let amount: u32 = if economy_is_in_recession(st) {
+                (cw.to_u32() + 1u32) / 2u32
+            } else {
+                cw.to_u32()
+            }
+
+            if st.industries[idx].produced[pi].history.len() == 0u64 {
+                fail std.Malformed { at: idx }
+            }
+            let old_prod = st.industries[idx].produced[pi].history[0].production
+            st.industries[idx].produced[pi].history[0].production =
+                std.u16.wrapping_add(old_prod, amount.to_u16())
+
+            let am = move_goods_to_station(st, idx, cargo, amount)?
+            let old_trans = st.industries[idx].produced[pi].history[0].transported
+            st.industries[idx].produced[pi].history[0].transported =
+                std.u16.wrapping_add(old_trans, am.to_u16())
+            if am != 0u32 { moved_cargo = true }
         }
         pi += 1u64
     }
-    return false
+    return moved_cargo
 }
 
 /// port of: src/industry_cmd.cpp::MakeIndustryTileBigger
@@ -174,8 +206,12 @@ pub fn tile_loop_industry(mut st: CommandState, tile: u32) -> bool fails { std.M
         return true
     }
     if st.game_mode == GameMode.Editor { return true }
-    let _moved = transport_industry_goods(st, tile)?
-    // Base corpus has no waiting produced cargo to move; TransportIndustryGoods returns false.
+    let moved = transport_industry_goods(mut st, tile)?
+    // With stations_near empty MoveGoodsToStation returns 0, so moved is false here.
+    if moved {
+        // TriggerIndustryAnimation(CargoDistributed) is part of the station/cargo C11 gap.
+        fail std.Malformed { at: tile.to_u64() }
+    }
     if trigger_industry_tile_animation(mut st, tile, 2i64)? { return true }
     let gfx = get_industry_gfx(st.map, tile)
     check_tile_spec_index(st, gfx)?

@@ -42,6 +42,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `town-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Town()` `N` times (used for the C5 town tick golden). |
 | `industry-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Industry()` `N` times (used for C6 industry production goldens). |
 | `set-economy-date DATE FRACT DAYS` | Call `TimerGameEconomy::SetDate(DATE, FRACT)` and set `days_since_last_month = DAYS`; used to position targeted C6 monthly-update goldens. |
+| `set-economy-fluct N` | Set `_economy.fluct` to the signed int16 value `N`; used by C6 cargo/recession goldens. |
 | `industry-month` | Run the economy monthly industry callback body (`_industry_builder.EconomyMonthlyLoop`, `UpdateIndustryStatistics`, closure/`ChangeIndustryProduction`); used by C6 industry monthly goldens. |
 | `industry-day N` | Run the economy daily industry callback body N times (`ChangeIndustryProduction(false)` random industry loop; FundedOnly no-place verification). |
 | `set-industry-settings TYPE DENSITY` | Set `_settings_game.economy.type` and `_settings_game.difficulty.industry_density` ordinals (used by C6 original-economy daily goldens). |

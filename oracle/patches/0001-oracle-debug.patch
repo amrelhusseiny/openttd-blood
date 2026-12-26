@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..ac81694
+index 0000000..fee2558
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,575 @@
+@@ -0,0 +1,580 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -375,6 +375,11 @@ index 0000000..ac81694
 +	out << "wanted_inds " << _industry_builder.wanted_inds << "\n";
 +	out << "economy_type " << static_cast<unsigned>(_settings_game.economy.type) << "\n";
 +	out << "industry_density " << static_cast<unsigned>(_settings_game.difficulty.industry_density) << "\n";
++}
++
++void SetEconomyFluct(int16_t fluct)
++{
++	_economy.fluct = fluct;
 +}
 +
 +void DumpBuilderState(const std::string &path)
@@ -778,10 +783,10 @@ index 0000000..ac81694
 +} // namespace Oracle
 diff --git a/src/oracle.h b/src/oracle.h
 new file mode 100644
-index 0000000..cee7f72
+index 0000000..f1b917b
 --- /dev/null
 +++ b/src/oracle.h
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,76 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -832,6 +837,9 @@ index 0000000..cee7f72
 +
 +/** Dump construction settings and RNG state (OTTD-SETTINGS 1). */
 +void DumpSettings(const std::string &path);
++
++/** Set economy fluct (used by C6 cargo/recession goldens). */
++void SetEconomyFluct(int16_t fluct);
 +
 +/** Record a frame marker in the active recording. */
 +void RecordFrame();
@@ -1318,10 +1326,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..2ea244e
+index 0000000..a97f7c0
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,682 @@
+@@ -0,0 +1,684 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1929,6 +1937,8 @@ index 0000000..2ea244e
 +			}
 +		} else if (op == "dump-economy-state") {
 +			if (tok.size() > 1) Oracle::DumpEconomyState(tok[1]);
++		} else if (op == "set-economy-fluct") {
++			if (tok.size() > 1) Oracle::SetEconomyFluct(static_cast<int16_t>(ParseInt(tok[1])));
 +		} else if (op == "dump-builder-state") {
 +			if (tok.size() > 1) Oracle::DumpBuilderState(tok[1]);
 +		} else if (op == "tile-loop") {

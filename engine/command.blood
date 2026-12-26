@@ -872,7 +872,7 @@ pub enum CommandArgs {
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
     IndustrySetText { ind_id: u16, text: EncodedString },
-    IndustrySetProduction { ind_id: u16, prod_level: u8, show_news: bool },
+    IndustrySetProduction { ind_id: u16, prod_level: u8, show_news: bool, custom_news: EncodedString },
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -1109,8 +1109,8 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
             return cmd_industry_set_text(mut st, flags, ind_id, text)
         }
     } else if cmd == 52u64 { // Commands::IndustrySetProduction
-        if args is CommandArgs.IndustrySetProduction { ind_id, prod_level, show_news } {
-            return cmd_industry_set_production(mut st, flags, ind_id, prod_level, show_news)
+        if args is CommandArgs.IndustrySetProduction { ind_id, prod_level, show_news, custom_news } {
+            return cmd_industry_set_production(mut st, flags, ind_id, prod_level, show_news, custom_news)
         }
     }
     fail std.Malformed { at: cmd }

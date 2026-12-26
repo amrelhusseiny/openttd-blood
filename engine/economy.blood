@@ -59,3 +59,8 @@ pub fn recompute_prices(pack: PricesPack, construction_cost: i64, vehicle_costs:
     }
     return out
 }
+
+/// port of: src/economy_func.h::EconomyIsInRecession
+pub fn economy_is_in_recession(st: CommandState) -> bool {
+    return st.economy_fluct <= 0i16
+}
