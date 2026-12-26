@@ -1,0 +1,834 @@
+// Industry construction: CmdBuildIndustry base-spec path and CreateNewIndustryHelper.
+// port of: src/industry_cmd.cpp::CmdBuildIndustry, CreateNewIndustryHelper,
+//          DoCreateNewIndustry, CheckIfFarEnoughFromConflictingIndustry,
+//          FindTownForIndustry, CheckIfIndustryIsAllowed,
+//          CheckIfIndustryTilesAreFree, CheckIfIndustryTileSlopes, IsSlopeRefused,
+//          CheckIfCanLevelIndustryPlatform, CheckCanTerraformSurroundingTiles,
+//          CheckNewIndustry_* and CheckScaledDistanceFromEdge
+namespace engine
+
+pub const STR_ERROR_TOO_MANY_INDUSTRIES: u32 = 0xFD7u32
+pub const STR_ERROR_INDUSTRY_TOO_CLOSE: u32 = 0xFDCu32
+pub const STR_ERROR_ONLY_ONE_ALLOWED_PER_TOWN: u32 = 0xFDEu32
+pub const STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWNS_WITH_POPULATION_OF_1200: u32 = 0xFDFu32
+pub const STR_ERROR_CAN_ONLY_BE_BUILT_IN_RAINFOREST: u32 = 0xFE0u32
+pub const STR_ERROR_CAN_ONLY_BE_BUILT_IN_DESERT: u32 = 0xFE1u32
+pub const STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWNS: u32 = 0xFE2u32
+pub const STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWN_CENTER: u32 = 0xFE3u32
+pub const STR_ERROR_CAN_ONLY_BE_BUILT_IN_LOW_AREAS: u32 = 0xFE4u32
+pub const STR_ERROR_CAN_ONLY_BE_POSITIONED: u32 = 0xFE5u32
+pub const STR_ERROR_FOREST_CAN_ONLY_BE_PLANTED: u32 = 0xFE6u32
+
+pub const PRICE_BUILD_INDUSTRY: i64 = 48i64
+pub const PRICE_BUILD_INDUSTRY_RAW: i64 = 58i64
+
+const LAND_GENERATOR_TERRAGENESIS: u8 = 1u8
+const INDUSTRY_TYPE_INVALID: i64 = 255i64
+const GFX_WATERTILE_SPECIALCHECK: i64 = 65535i64
+const BEHAVIOUR_BUILT_ON_WATER: i64 = 1i64 << 2i64
+const BEHAVIOUR_TOWN_1200_MORE: i64 = 1i64 << 3i64
+const BEHAVIOUR_ONLY_IN_TOWN: i64 = 1i64 << 4i64
+const BEHAVIOUR_ONLY_NEAR_TOWN: i64 = 1i64 << 5i64
+const BEHAVIOUR_PLANT_ON_BUILD: i64 = 1i64 << 6i64
+
+@derive(Copy)
+struct BuildLayoutCell {
+    dx: i32,
+    dy: i32,
+    gfx: i64,
+}
+
+@derive(Copy)
+struct BuildTown {
+    id: u16,
+    xy: u32,
+    population: u32,
+}
+
+fn build_spec_enabled(st: CommandState, itype: u8) -> bool {
+    if itype.to_u64() >= st.industries_pack.industries.len() { return false }
+    let mask = st.industries_pack.industries[itype.to_u64()].climate
+    return (mask & (1i64 << st.terrain.landscape.to_i64())) != 0i64
+}
+
+fn build_spec_is_raw(st: CommandState, itype: u8) -> bool {
+    return (st.industries_pack.industries[itype.to_u64()].life_mask & 3i64) != 0i64
+}
+
+fn build_spec_layout_ids(st: CommandState, itype: u8) -> Vec<i64> fails { std.Malformed } {
+    let list_id = st.industries_pack.industries[itype.to_u64()].layout_list_id
+    let li = 0u64
+    let found = false
+    let idx = 0u64
+    while li < st.industries_pack.layout_lists.len() {
+        if st.industries_pack.layout_lists[li].id == list_id {
+            idx = li
+            found = true
+            break
+        }
+        li += 1u64
+    }
+    if !found { fail std.Malformed { at: itype.to_u64() } }
+    let out: Vec<i64> = []
+    let k = 0u64
+    while k < st.industries_pack.layout_lists[idx].layouts.len() {
+        out.push(st.industries_pack.layout_lists[idx].layouts[k])
+        k += 1u64
+    }
+    return out
+}
+
+fn build_layout_cells(st: CommandState, layout_id: i64) -> Vec<BuildLayoutCell> fails { std.Malformed } {
+    let li = 0u64
+    let found = false
+    while li < st.industries_pack.layouts.len() {
+        if st.industries_pack.layouts[li].id == layout_id {
+            let out: Vec<BuildLayoutCell> = []
+            let k = 0u64
+            while k < st.industries_pack.layouts[li].cells.len() {
+                let c = st.industries_pack.layouts[li].cells[k]
+                out.push(BuildLayoutCell { dx: c.dx.to_i32(), dy: c.dy.to_i32(), gfx: c.gfx })
+                k += 1u64
+            }
+            return out
+        }
+        li += 1u64
+    }
+    fail std.Malformed { at: layout_id.to_u64() }
+}
+
+fn build_translate_tile_gfx(st: CommandState, gfx: i64) -> i64 fails { std.Malformed } {
+    if gfx == GFX_WATERTILE_SPECIALCHECK { return gfx }
+    if gfx < 0i64 || gfx.to_u64() >= st.industries_pack.tiles.len() {
+        fail std.Malformed { at: gfx.to_u64() }
+    }
+    // Base industry tile specs have no NewGRF override (grf_override == INVALID_INDUSTRYTILE).
+    if st.industries_pack.tiles[gfx.to_u64()].grf_override != 512i64 {
+        fail std.Malformed { at: gfx.to_u64() }
+    }
+    return gfx
+}
+
+fn build_cargo_type_from_label(st: CommandState, label: str) -> u8 {
+    if label == "INVALID" || label.len() == 0u64 { return INVALID_CARGO_TYPE }
+    if label == "MCT_LIVESTOCK_FRUIT" {
+        let c = get_cargo_type_by_label(st, "LVST")
+        if c != INVALID_CARGO_TYPE { return c }
+        return get_cargo_type_by_label(st, "FRUT")
+    }
+    if label == "MCT_GRAIN_WHEAT_MAIZE" {
+        let c = get_cargo_type_by_label(st, "GRAI")
+        if c != INVALID_CARGO_TYPE { return c }
+        let c2 = get_cargo_type_by_label(st, "WHEA")
+        if c2 != INVALID_CARGO_TYPE { return c2 }
+        return get_cargo_type_by_label(st, "MAIZ")
+    }
+    if label == "MCT_VALUABLES_GOLD_DIAMONDS" {
+        let c = get_cargo_type_by_label(st, "VALU")
+        if c != INVALID_CARGO_TYPE { return c }
+        let c2 = get_cargo_type_by_label(st, "GOLD")
+        if c2 != INVALID_CARGO_TYPE { return c2 }
+        return get_cargo_type_by_label(st, "DIAM")
+    }
+    return get_cargo_type_by_label(st, label)
+}
+
+fn build_construction_cost(st: CommandState, itype: u8) -> i64 {
+    let raw = build_spec_is_raw(st, itype)
+    let price_idx = if st.terrain.raw_industry_construction == 1u8 && raw {
+        PRICE_BUILD_INDUSTRY_RAW
+    } else { PRICE_BUILD_INDUSTRY }
+    let mult = st.industries_pack.industries[itype.to_u64()].cost_multiplier
+    return overflow_safe_mul(st.price(price_idx), mult) >> 8i64
+}
+
+fn build_closest_town(st: CommandState, tile: u32) -> Option<BuildTown> {
+    if st.towns.len() == 0u64 { return .None }
+    let best = 0u64
+    let best_d = 0xFFFFFFFFu32
+    let i = 0u64
+    while i < st.towns.len() {
+        let d = distance_manhattan(st.map, tile, st.towns[i].xy)
+        if d < best_d {
+            best_d = d
+            best = i
+        }
+        i += 1u64
+    }
+    let t = st.towns[best]
+    return .Some(BuildTown { id: t.id, xy: t.xy, population: t.population })
+}
+
+fn build_check_far_enough_from_conflicting(st: CommandState, tile: u32, itype: u8) -> CommandCost {
+    let c0 = st.industries_pack.industries[itype.to_u64()].conflict0
+    let c1 = st.industries_pack.industries[itype.to_u64()].conflict1
+    let c2 = st.industries_pack.industries[itype.to_u64()].conflict2
+    let conflicts: Vec<i64> = [c0, c1, c2]
+    let ci = 0u64
+    while ci < conflicts.len() {
+        let ct = conflicts[ci]
+        if ct >= 0i64 && ct != INDUSTRY_TYPE_INVALID {
+            let i = 0u64
+            while i < st.industries.len() {
+                if !st.industries[i].removed && st.industries[i].itype.to_i64() == ct {
+                    if distance_max(st.map, tile, st.industries[i].location_tile) <= 14u32 {
+                        return CommandCost.error(STR_ERROR_INDUSTRY_TOO_CLOSE)
+                    }
+                }
+                i += 1u64
+            }
+        }
+        ci += 1u64
+    }
+    return CommandCost.new()
+}
+
+fn build_find_town_for_industry(st: CommandState, tile: u32, itype: u8) -> (CommandCost, Option<BuildTown>) {
+    let t = build_closest_town(st, tile)
+    if t is .None { return (CommandCost.new(), .None) }
+    let tw = t.unwrap_or(BuildTown { id: 0xFFFFu16, xy: 0u32, population: 0u32 })
+    if st.terrain.multiple_industry_per_town { return (CommandCost.new(), .Some(tw)) }
+    let i = 0u64
+    while i < st.industries.len() {
+        if !st.industries[i].removed && st.industries[i].itype == itype &&
+            st.industries[i].town == tw.id {
+            return (CommandCost.error(STR_ERROR_ONLY_ONE_ALLOWED_PER_TOWN), .None)
+        }
+        i += 1u64
+    }
+    return (CommandCost.new(), .Some(tw))
+}
+
+fn build_check_industry_is_allowed(st: CommandState, tile: u32, itype: u8, town: BuildTown) -> CommandCost {
+    let beh = st.industries_pack.industries[itype.to_u64()].behaviour
+    if (beh & BEHAVIOUR_TOWN_1200_MORE) != 0i64 && town.population < 1200u32 {
+        return CommandCost.error(STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWNS_WITH_POPULATION_OF_1200)
+    }
+    if (beh & BEHAVIOUR_ONLY_NEAR_TOWN) != 0i64 &&
+        distance_max(st.map, town.xy, tile) > 9u32 {
+        return CommandCost.error(STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWN_CENTER)
+    }
+    return CommandCost.new()
+}
+
+fn build_check_tiles_are_free(mut st: CommandState, tile: u32, cells: Vec<BuildLayoutCell>, itype: u8) -> CommandCost fails { std.Malformed } {
+    let beh = st.industries_pack.industries[itype.to_u64()].behaviour
+    let ci = 0u64
+    while ci < cells.len() {
+        let cell = cells[ci]
+        let gfx = build_translate_tile_gfx(st, cell.gfx)?
+        let cur_tile = tile_add_wrap(st, tile, cell.dx, cell.dy)
+        if cur_tile == INVALID_TILE {
+            return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+        }
+        if gfx == GFX_WATERTILE_SPECIALCHECK {
+            if !is_water_tile(st.map, cur_tile) || !is_tile_flat(st.map, cur_tile) {
+                return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+            }
+        } else {
+            // EnsureNoVehicleOnGround belongs to the vehicle subsystem (C7-C10).
+            if is_bridge_above(st.map, cur_tile) {
+                return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+            }
+            let slopes_refused = st.industries_pack.tiles[gfx.to_u64()].slope
+            let is_water_ground = has_tile_water_class(st.map, cur_tile) &&
+                is_tile_on_water(st.map, cur_tile)
+            let built_on_water = (beh & BEHAVIOUR_BUILT_ON_WATER) != 0i64
+            if ((slopes_refused & 32i64) == 0i64) && (is_water_ground != built_on_water) {
+                return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+            }
+            let town_only = (
+                (beh & (BEHAVIOUR_TOWN_1200_MORE | BEHAVIOUR_ONLY_IN_TOWN)) != 0i64 ||
+                ((beh & BEHAVIOUR_ONLY_NEAR_TOWN) != 0i64 &&
+                    is_tile_type(st.map, cur_tile, TILE_HOUSE))
+            )
+            if town_only {
+                if !is_tile_type(st.map, cur_tile, TILE_HOUSE) {
+                    return CommandCost.error(STR_ERROR_CAN_ONLY_BE_BUILT_IN_TOWNS)
+                }
+                let saved = st.current_company
+                st.set_current_company(OWNER_TOWN)
+                let ret = do_command_at(mut st, 4u64, DoCommandFlags.empty(), cur_tile, CommandArgs.None) catch {
+                    _ => { st.set_current_company(saved); fail std.Malformed { at: cur_tile.to_u64() } }
+                }
+                st.set_current_company(saved)
+                if ret.failed() { return ret }
+            } else {
+                let mut_flags = DoCommandFlags.empty()
+                    .set(DoCommandFlag.Auto)
+                    .set(DoCommandFlag.NoTestTownRating)
+                    .set(DoCommandFlag.NoModifyTownRating)
+                let ret = do_command_at(mut st, 4u64, mut_flags, cur_tile, CommandArgs.None) catch {
+                    _ => fail std.Malformed { at: cur_tile.to_u64() }
+                }
+                if ret.failed() { return ret }
+            }
+        }
+        ci += 1u64
+    }
+    return CommandCost.new()
+}
+
+fn build_is_slope_refused(current: u8, refused: u8) -> bool {
+    if is_steep_slope(current) { return true }
+    if current != SLOPE_FLAT {
+        if is_steep_slope(refused) { return true }
+        let t = complement_slope(current)
+        if (refused & SLOPE_W) != 0u8 && (t & SLOPE_NW) != 0u8 { return true }
+        if (refused & SLOPE_S) != 0u8 && (t & SLOPE_NE) != 0u8 { return true }
+        if (refused & SLOPE_E) != 0u8 && (t & SLOPE_SW) != 0u8 { return true }
+        if (refused & SLOPE_N) != 0u8 && (t & SLOPE_SE) != 0u8 { return true }
+    }
+    return false
+}
+
+fn build_check_tile_slopes(st: CommandState, tile: u32, cells: Vec<BuildLayoutCell>) -> CommandCost fails { std.Malformed } {
+    let refused_slope = false
+    let ci = 0u64
+    while ci < cells.len() {
+        let cell = cells[ci]
+        let gfx = build_translate_tile_gfx(st, cell.gfx)?
+        let cur_tile = tile_add_wrap(st, tile, cell.dx, cell.dy)
+        if gfx != GFX_WATERTILE_SPECIALCHECK {
+            let its = st.industries_pack.tiles[gfx.to_u64()]
+            if (its.callback_mask & 16i64) != 0i64 {
+                // IndustryTile ShapeCheck callback is not ported (NewGRF gap).
+                fail std.Malformed { at: gfx.to_u64() }
+            }
+            let tileh = get_tile_slope(st.map, cur_tile)
+            if build_is_slope_refused(tileh, its.slope.to_u8()) {
+                refused_slope = true
+            }
+        }
+        ci += 1u64
+    }
+    if !refused_slope {
+        return CommandCost.new()
+    }
+    return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+}
+
+/// port of: src/industry_cmd.cpp::CheckScaledDistanceFromEdge
+fn build_check_scaled_distance_from_edge(st: CommandState, tile: u32, maxdist: u32) -> bool {
+    let maxdist_x = maxdist
+    let maxdist_y = maxdist
+    if map_size_x(st.map) > 256u32 { maxdist_x *= map_size_x(st.map) / 256u32 }
+    if map_size_y(st.map) > 256u32 { maxdist_y *= map_size_y(st.map) / 256u32 }
+    if build_distance_from_edge_dir(st, tile, DIAGDIR_NE) < maxdist_x { return true }
+    if build_distance_from_edge_dir(st, tile, DIAGDIR_NW) < maxdist_y { return true }
+    if build_distance_from_edge_dir(st, tile, DIAGDIR_SW) < maxdist_x { return true }
+    if build_distance_from_edge_dir(st, tile, DIAGDIR_SE) < maxdist_y { return true }
+    return false
+}
+
+fn build_distance_from_edge_dir(st: CommandState, tile: u32, dir: u8) -> u32 {
+    let edge: u32 = if st.terrain.freeform_edges { 1u32 } else { 0u32 }
+    if dir == DIAGDIR_NE { return tile_x(st.map, tile).wrapping_sub(edge) }
+    if dir == DIAGDIR_NW { return tile_y(st.map, tile).wrapping_sub(edge) }
+    if dir == DIAGDIR_SW { return map_max_x(st.map).wrapping_sub(tile_x(st.map, tile)).wrapping_sub(1u32) }
+    return map_max_y(st.map).wrapping_sub(tile_y(st.map, tile)).wrapping_sub(1u32)
+}
+
+fn build_check_new_industry_proc(st: CommandState, tile: u32, check_proc: u8) -> CommandCost {
+    if check_proc == 0u8 { return CommandCost.new() } // None
+    if check_proc == 1u8 { // Forest
+        if st.terrain.landscape == 1u8 {
+            if get_tile_z(st.map, tile) < st.terrain.snow_line_height.to_i32() + 2i32 {
+                return CommandCost.error(STR_ERROR_FOREST_CAN_ONLY_BE_PLANTED)
+            }
+        }
+        return CommandCost.new()
+    }
+    if check_proc == 2u8 { // Refinery
+        if st.game_mode == GameMode.Editor { return CommandCost.new() }
+        let t = tile_add_xy(st.map, tile, 1i32, 1i32)
+        if build_check_scaled_distance_from_edge(st, t, st.terrain.oil_refinery_limit.to_u32()) {
+            return CommandCost.new()
+        }
+        return CommandCost.error(STR_ERROR_CAN_ONLY_BE_POSITIONED)
+    }
+    if check_proc == 3u8 { // Farm
+        if st.terrain.landscape == 1u8 {
+            if get_tile_z(st.map, tile) + 2i32 >= st.terrain.snow_line_height.to_i32() {
+                return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+            }
+        }
+        return CommandCost.new()
+    }
+    if check_proc == 4u8 { // Plantation
+        if get_tropic_zone(st.map, tile) == TROPIC_ZONE_DESERT {
+            return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+        }
+        return CommandCost.new()
+    }
+    if check_proc == 5u8 { // Water
+        if get_tropic_zone(st.map, tile) != TROPIC_ZONE_DESERT {
+            return CommandCost.error(STR_ERROR_CAN_ONLY_BE_BUILT_IN_DESERT)
+        }
+        return CommandCost.new()
+    }
+    if check_proc == 6u8 { // Lumbermill
+        if get_tropic_zone(st.map, tile) != TROPIC_ZONE_RAINFOREST {
+            return CommandCost.error(STR_ERROR_CAN_ONLY_BE_BUILT_IN_RAINFOREST)
+        }
+        return CommandCost.new()
+    }
+    if check_proc == 7u8 { // BubbleGen
+        if get_tile_z(st.map, tile) > 4i32 {
+            return CommandCost.error(STR_ERROR_CAN_ONLY_BE_BUILT_IN_LOW_AREAS)
+        }
+        return CommandCost.new()
+    }
+    if check_proc == 8u8 { // OilRig
+        if st.game_mode == GameMode.Editor { return CommandCost.new() }
+        if tile_height(st.map, tile) == 0u8 {
+            let t = tile_add_xy(st.map, tile, 1i32, 1i32)
+            if build_check_scaled_distance_from_edge(st, t, st.terrain.oil_refinery_limit.to_u32()) {
+                return CommandCost.new()
+            }
+        }
+        return CommandCost.error(STR_ERROR_CAN_ONLY_BE_POSITIONED)
+    }
+    return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+}
+
+fn build_check_can_terraform_surrounding(st: CommandState, tile: u32, height: u32, internal: u32) -> bool {
+    if tile_x(st.map, tile) == 0u32 || tile_y(st.map, tile) == 0u32 ||
+        get_tile_type(st.map, tile) == TILE_VOID {
+        return false
+    }
+    let dxs: Vec<i32> = [-1i32, 0i32, -1i32, 0i32]
+    let dys: Vec<i32> = [-1i32, -1i32, 0i32, 0i32]
+    let i = 0u64
+    while i < 4u64 {
+        let t = tile_add(tile, tile_diff_xy(st.map, dxs[i], dys[i]))
+        if t >= map_size(st.map) { return false }
+        let ty = get_tile_type(st.map, t)
+        if ty != TILE_CLEAR && ty != TILE_TREES { return false }
+        let curh = tile_height(st.map, t).to_u32()
+        let diff = if curh >= height { curh - height } else { height - curh }
+        if internal != 0u32 && diff > 1u32 { return false }
+        if internal == 0u32 && curh != height {
+            if tile_x(st.map, t) == 0u32 || tile_y(st.map, t) == 0u32 {
+                return false
+            }
+            let prev = tile_add(t, tile_diff_xy(st.map, -1i32, -1i32))
+            if !build_check_can_terraform_surrounding(st, prev, height, internal + 1u32) {
+                return false
+            }
+        }
+        i += 1u64
+    }
+    return true
+}
+
+fn build_check_can_level_industry_platform(mut st: CommandState, tile: u32, flags: DoCommandFlags, cells: Vec<BuildLayoutCell>) -> bool fails { std.Malformed } {
+    let max_x = 0i32
+    let max_y = 0i32
+    let ci = 0u64
+    while ci < cells.len() {
+        let cell = cells[ci]
+        if cell.gfx == GFX_WATERTILE_SPECIALCHECK {
+            ci += 1u64
+            continue
+        }
+        if cell.dx > max_x { max_x = cell.dx }
+        if cell.dy > max_y { max_y = cell.dy }
+        ci += 1u64
+    }
+    let h = tile_height(st.map, tile).to_u32()
+    let platform = st.terrain.industry_platform.to_i64()
+    if tile_x(st.map, tile).to_i64() <= platform + 1i64 ||
+        tile_y(st.map, tile).to_i64() <= platform + 1i64 {
+        return false
+    }
+    let start_x = tile_x(st.map, tile).to_i32() - platform.to_i32()
+    let start_y = tile_y(st.map, tile).to_i32() - platform.to_i32()
+    let ta_w = max_x + 2i32 + 2i32 * platform.to_i32()
+    let ta_h = max_y + 2i32 + 2i32 * platform.to_i32()
+    if start_x.to_i64() + ta_w.to_i64() >= map_max_x(st.map).to_i64() ||
+        start_y.to_i64() + ta_h.to_i64() >= map_max_y(st.map).to_i64() {
+        return false
+    }
+
+    let saved = st.current_company
+    st.set_current_company(OWNER_TOWN)
+
+    let yy = 0i32
+    while yy < ta_h {
+        let xx = 0i32
+        while xx < ta_w {
+            let cur = tile_xy(st.map, (start_x + xx).to_u32(), (start_y + yy).to_u32())
+            let curh = tile_height(st.map, cur).to_u32()
+            if curh != h {
+                if !build_check_can_terraform_surrounding(st, cur, h, 0u32) {
+                    st.set_current_company(saved)
+                    return false
+                }
+                let args = CommandArgs.Terraform { slope: SLOPE_N, dir_up: curh <= h }
+                let ret = do_command_at(mut st, 10u64, flags.reset(DoCommandFlag.Execute), cur, args) catch {
+                    _ => { st.set_current_company(saved); fail std.Malformed { at: cur.to_u64() } }
+                }
+                if ret.failed() {
+                    st.set_current_company(saved)
+                    return false
+                }
+            }
+            xx += 1i32
+        }
+        yy += 1i32
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        yy = 0i32
+        while yy < ta_h {
+            let xx = 0i32
+            while xx < ta_w {
+                let cur = tile_xy(st.map, (start_x + xx).to_u32(), (start_y + yy).to_u32())
+                let curh = tile_height(st.map, cur).to_i32()
+                let target = h.to_i32()
+                let mut_ch = curh
+                while mut_ch != target {
+                    let args = CommandArgs.Terraform { slope: SLOPE_N, dir_up: mut_ch <= target }
+                    let _ret = do_command_at(mut st, 10u64, flags, cur, args) catch {
+                        _ => { st.set_current_company(saved); fail std.Malformed { at: cur.to_u64() } }
+                    }
+                    if mut_ch > target { mut_ch -= 1i32 } else { mut_ch += 1i32 }
+                }
+                xx += 1i32
+            }
+            yy += 1i32
+        }
+    }
+
+    st.set_current_company(saved)
+    return true
+}
+
+fn build_allocate_industry(mut st: CommandState, tile: u32) -> u64 fails { std.Malformed } {
+    let i = 0u64
+    while i < st.industries.len() {
+        if st.industries[i].removed {
+            st.industries[i] = Industry.new(i.to_u16(), tile)
+            return i
+        }
+        i += 1u64
+    }
+    if st.industries.len() >= 64000u64 {
+        fail std.Malformed { at: st.industries.len() }
+    }
+    let idx = st.industries.len()
+    st.industries.push(Industry.new(idx.to_u16(), tile))
+    return idx
+}
+
+fn build_do_create_new_industry(
+    mut st: CommandState, idx: u64, tile: u32, itype: u8,
+    cells: Vec<BuildLayoutCell>, layout_index: u64, town: BuildTown,
+    founder: u8, random_initial_bits: u16,
+) fails { std.Malformed } {
+    let id = idx.to_u16()
+    let callback_mask = st.industries_pack.industries[itype.to_u64()].callback_mask
+    if callback_mask != 0i64 {
+        // Production/decide-colour/cargo-type industry callbacks are NewGRF gaps.
+        fail std.Malformed { at: itype.to_u64() }
+    }
+
+    // produced cargo slots (labels array has INDUSTRY_ORIGINAL_NUM_OUTPUTS entries)
+    let prod_labels_len = st.industries_pack.industries[itype.to_u64()].produced_cargo_labels.len()
+    let produced_count = 0u64
+    let k = 0u64
+    while k < prod_labels_len {
+        let label = st.industries_pack.industries[itype.to_u64()].produced_cargo_labels[k].clone()
+        let cargo = build_cargo_type_from_label(st, label)
+        if cargo != INVALID_CARGO_TYPE { produced_count = k + 1u64 }
+        k += 1u64
+    }
+    let prod: Vec<IndustryProducedCargo> = []
+    k = 0u64
+    while k < produced_count {
+        let label = st.industries_pack.industries[itype.to_u64()].produced_cargo_labels[k].clone()
+        let cargo = build_cargo_type_from_label(st, label)
+        let rate_i = if k < st.industries_pack.industries[itype.to_u64()].production_rate.len() {
+            st.industries_pack.industries[itype.to_u64()].production_rate[k]
+        } else { 0i64 }
+        let hist: Vec<IndustryProducedHistory> = []
+        let hi = 0u64
+        while hi < 61u64 {
+            hist.push(IndustryProducedHistory { production: 0u16, transported: 0u16 })
+            hi += 1u64
+        }
+        prod.push(IndustryProducedCargo {
+            cargo: cargo, waiting: 0u16, rate: rate_i.to_u8(), history: hist,
+        })
+        k += 1u64
+    }
+
+    // accepted cargo slots (labels array has INDUSTRY_ORIGINAL_NUM_INPUTS entries)
+    let acc_labels_len = st.industries_pack.industries[itype.to_u64()].accepted_cargo_labels.len()
+    let accepted_count = 0u64
+    k = 0u64
+    while k < acc_labels_len {
+        let label = st.industries_pack.industries[itype.to_u64()].accepted_cargo_labels[k].clone()
+        let cargo = build_cargo_type_from_label(st, label)
+        if cargo != INVALID_CARGO_TYPE { accepted_count = k + 1u64 }
+        k += 1u64
+    }
+    let acc: Vec<IndustryAcceptedCargo> = []
+    k = 0u64
+    while k < accepted_count {
+        let label = st.industries_pack.industries[itype.to_u64()].accepted_cargo_labels[k].clone()
+        let cargo = build_cargo_type_from_label(st, label)
+        acc.push(IndustryAcceptedCargo {
+            cargo: cargo, waiting: 0u16, last_accepted: 0i32, accumulated_waiting: 0u32,
+            history: Vec.new<IndustryAcceptedHistory>(),
+        })
+        k += 1u64
+    }
+
+    // Randomize initial production if non-original economy is used.
+    if !industry_uses_original_economy(st, itype) {
+        let pi = 0u64
+        while pi < prod.len() {
+            let rr = st.random_next_range(256u32)
+            let old_rate = prod[pi].rate.to_u64()
+            let scaled = ((rr.to_u64() + 128u64) * old_rate) >> 8u64
+            let nr = if scaled > 255u64 { 255u8 } else { scaled.to_u8() }
+            prod[pi] = IndustryProducedCargo { rate: nr, ..prod[pi] }
+            pi += 1u64
+        }
+    }
+
+    let r = st.random_next()
+    st.industries[idx].location_tile = tile
+    st.industries[idx].location_w = 1u8
+    st.industries[idx].location_h = 1u8
+    st.industries[idx].town = town.id
+    st.industries[idx].valid_history = 0u64
+    st.industries[idx].produced = prod
+    st.industries[idx].accepted = acc
+    st.industries[idx].prod_level = PRODLEVEL_DEFAULT
+    st.industries[idx].counter = ((r >> 4u32) & 0xFFFu32).to_u16()
+    st.industries[idx].itype = itype
+    st.industries[idx].owner = OWNER_NONE
+    st.industries[idx].random_colour = (r & 0x0Fu32).to_u8()
+    st.industries[idx].last_prod_year = st.year
+    st.industries[idx].was_cargo_delivered = 0u8
+    st.industries[idx].ctlflags = 0u8
+    st.industries[idx].founder = founder
+    st.industries[idx].construction_date = st.calendar_date
+    st.industries[idx].construction_type = if st.game_mode == GameMode.Editor { 3u8 }
+        else if st.generating_world { 2u8 } else { 1u8 }
+    st.industries[idx].selected_layout = (layout_index + 1u64).to_u8()
+    st.industries[idx].exclusive_supplier = INVALID_OWNER
+    st.industries[idx].exclusive_consumer = INVALID_OWNER
+    st.industries[idx].text = "".clone()
+    st.industries[idx].random = random_initial_bits
+    st.industries[idx].psa = 0u32
+    st.industries[idx].removed = false
+
+    // Plant the tiles.
+    let tile_x0 = tile_x(st.map, tile)
+    let tile_y0 = tile_y(st.map, tile)
+    let mut_min_x = tile_x0
+    let mut_min_y = tile_y0
+    let mut_max_x = tile_x0
+    let mut_max_y = tile_y0
+    let ci = 0u64
+    while ci < cells.len() {
+        let cell = cells[ci]
+        if cell.gfx != GFX_WATERTILE_SPECIALCHECK {
+            let gfx = build_translate_tile_gfx(st, cell.gfx)?
+            let cur_tile = tile_add(tile, tile_diff_xy(st.map, cell.dx, cell.dy))
+            let wc = if is_water_tile(st.map, cur_tile) {
+                get_water_class(st.map, cur_tile)
+            } else { WATER_CLASS_INVALID }
+
+            let clear_flags = DoCommandFlags.empty()
+                .set(DoCommandFlag.Execute)
+                .set(DoCommandFlag.NoTestTownRating)
+                .set(DoCommandFlag.NoModifyTownRating)
+            let _ret = do_command_at(mut st, 4u64, clear_flags, cur_tile, CommandArgs.None) catch {
+                _ => fail std.Malformed { at: cur_tile.to_u64() }
+            }
+
+            let rnd = (st.random_next() & 0xFFu32).to_u8()
+            make_industry(mut st.map, st.terrain, cur_tile, id, gfx.to_u16(), rnd, wc)
+
+            let tx = tile_x(st.map, cur_tile)
+            let ty = tile_y(st.map, cur_tile)
+            if tx < mut_min_x { mut_min_x = tx }
+            if ty < mut_min_y { mut_min_y = ty }
+            if tx > mut_max_x { mut_max_x = tx }
+            if ty > mut_max_y { mut_max_y = ty }
+
+            let status = st.industries_pack.tiles[gfx.to_u64()].anim_status
+            if status != 255i64 {
+                add_animated_tile(mut st.map, cur_tile)
+            }
+        }
+        ci += 1u64
+    }
+    let loc_tile = tile_xy(st.map, mut_min_x, mut_min_y)
+    let loc_w = (mut_max_x - mut_min_x + 1u32).to_u8()
+    let loc_h = (mut_max_y - mut_min_y + 1u32).to_u8()
+    st.industries[idx].location_tile = loc_tile
+    st.industries[idx].location_w = loc_w
+    st.industries[idx].location_h = loc_h
+
+    // Trigger construction-stage animation callbacks after all tiles are created.
+    let yy = mut_min_y
+    while yy <= mut_max_y {
+        let xx = mut_min_x
+        while xx <= mut_max_x {
+            let cur = tile_xy(st.map, xx, yy)
+            if is_tile_type(st.map, cur, TILE_INDUSTRY) && get_industry_index(st.map, cur) == id {
+                trigger_industry_tile_animation_construction_stage_changed(mut st, cur)?
+            }
+            xx += 1u32
+        }
+        yy += 1u32
+    }
+
+    if (st.industries_pack.industries[itype.to_u64()].behaviour & BEHAVIOUR_PLANT_ON_BUILD) != 0i64 {
+        let j = 0u32
+        while j != 50u32 {
+            plant_random_farm_field(mut st, idx)
+            j += 1u32
+        }
+    }
+    // PopulateStationsNearby belongs to the station subsystem (C11); corpus
+    // build goldens have no stations.
+}
+
+fn build_create_new_industry_helper(
+    mut st: CommandState, tile: u32, itype: u8, flags: DoCommandFlags,
+    cells: Vec<BuildLayoutCell>, layout_index: u64,
+    _random_var8f: u32, random_initial_bits: u16, founder: u8,
+    _creation_type: u8,
+) -> CommandCost fails { std.Malformed } {
+    // 1. Cheap: Built-in checks on industry level.
+    let ret = build_check_far_enough_from_conflicting(st, tile, itype)
+    if ret.failed() { return ret }
+
+    let town_res = build_find_town_for_industry(st, tile, itype)
+    if town_res.0.failed() { return town_res.0 }
+    if town_res.1 is .None { return CommandCost.error(STR_ERROR_SITE_UNSUITABLE) }
+    let town = town_res.1.unwrap_or(BuildTown { id: 0xFFFFu16, xy: 0u32, population: 0u32 })
+
+    let ret2 = build_check_industry_is_allowed(st, tile, itype, town)
+    if ret2.failed() { return ret2 }
+
+    // 2. Built-in checks on industry tiles.
+    let ret3 = build_check_tiles_are_free(mut st, tile, cells, itype)?
+    if ret3.failed() { return ret3 }
+
+    // 3. NewGRF-defined checks on industry level.
+    let spec_callback = st.industries_pack.industries[itype.to_u64()].callback_mask
+    if (spec_callback & (1i64 << 3i64)) != 0i64 {
+        // Industry Location callback is not ported (NewGRF gap).
+        fail std.Malformed { at: itype.to_u64() }
+    }
+    let check_proc = st.industries_pack.industries[itype.to_u64()].check_proc
+    let ret4 = build_check_new_industry_proc(st, tile, check_proc.to_u8())
+    if ret4.failed() { return ret4 }
+
+    // 4. Expensive: NewGRF-defined checks on industry tiles.
+    let ret5 = build_check_tile_slopes(st, tile, cells)?
+    if ret5.failed() { return ret5 }
+
+    if st.industries.len() >= 64000u64 {
+        return CommandCost.error(STR_ERROR_TOO_MANY_INDUSTRIES)
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        let idx = build_allocate_industry(mut st, tile)?
+        let _platform = build_check_can_level_industry_platform(mut st, tile,
+            DoCommandFlags.empty().set(DoCommandFlag.NoWater).set(DoCommandFlag.Execute), cells)?
+        let _ = _platform
+        build_do_create_new_industry(mut st, idx, tile, itype, cells, layout_index,
+            town, founder, random_initial_bits)?
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/industry_cmd.cpp::CmdBuildIndustry
+pub fn cmd_build_industry(mut st: CommandState, flags: DoCommandFlags, tile: u32, itype: u8,
+    first_layout: u32, fund: bool, seed: u32) -> CommandCost fails { std.Malformed } {
+    let num_types = st.industries_pack.industries.len()
+    if itype.to_u64() >= num_types || itype.to_u64() >= 240u64 { return cmd_error() }
+
+    if !build_spec_enabled(st, itype) {
+        return cmd_error()
+    }
+    let layout_ids = build_spec_layout_ids(st, itype)?
+    if layout_ids.len() == 0u64 { return cmd_error() }
+
+    if st.game_mode != GameMode.Editor && st.current_company != OWNER_DEITY &&
+        st.terrain.raw_industry_construction == 0u8 && build_spec_is_raw(st, itype) {
+        return cmd_error()
+    }
+
+    if st.game_mode != GameMode.Editor {
+        let prob_cb = st.industries_pack.industries[itype.to_u64()].callback_mask
+        if (prob_cb & 1i64) != 0i64 {
+            // Industry Probability callback is not ported (NewGRF gap).
+            fail std.Malformed { at: itype.to_u64() }
+        }
+    }
+
+    let random_initial_bits = (seed & 0xFFFFu32).to_u16()
+    let num_layouts = layout_ids.len().to_u32()
+    let deity_prospect = st.current_company == OWNER_DEITY && !fund
+
+    if deity_prospect || (st.game_mode != GameMode.Editor &&
+        st.current_company != OWNER_DEITY && st.terrain.raw_industry_construction == 2u8 &&
+        build_spec_is_raw(st, itype)) {
+        if flags.test(DoCommandFlag.Execute) {
+            let prospect_success = deity_prospect || st.random_next() <= st.industries_pack.industries[itype.to_u64()].prospecting_chance.to_u32()
+            if prospect_success {
+                let saved = st.current_company
+                st.set_current_company(OWNER_TOWN)
+                let tries = 0u32
+                let done = false
+                while tries < 5000u32 && !done {
+                    let rnd = st.random_next()
+                    let mut_tile = random_tile_seed(st.map, rnd)
+                    let layout = st.random_next_range(num_layouts)
+                    let mut_layout = layout
+                    let j = 0u32
+                    while j < num_layouts {
+                        mut_layout = (mut_layout + 1u32) % num_layouts
+                        let cells = build_layout_cells(st, layout_ids[mut_layout.to_u64()])?
+                        let r = build_create_new_industry_helper(mut st, mut_tile, itype, flags,
+                            cells, mut_layout.to_u64(), 0u32, random_initial_bits, saved,
+                            if saved == OWNER_DEITY { 0u8 } else { 2u8 })?
+                        if r.succeeded() { done = true; break }
+                        j += 1u32
+                    }
+                    tries += 1u32
+                }
+                st.set_current_company(saved)
+            }
+        }
+    } else {
+        let mut_layout = first_layout
+        if first_layout >= num_layouts { return cmd_error() }
+        let ret = CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+        let i = 0u32
+        while i < num_layouts {
+            mut_layout = (mut_layout + 1u32) % num_layouts
+            let cells = build_layout_cells(st, layout_ids[mut_layout.to_u64()])?
+            let founder = st.current_company
+            let r = build_create_new_industry_helper(mut st, tile, itype, flags, cells,
+                mut_layout.to_u64(), 0u32, random_initial_bits, founder,
+                if founder == OWNER_DEITY { 0u8 } else { 1u8 })?
+            ret = r
+            if ret.succeeded() { break }
+            i += 1u32
+        }
+        if ret.failed() { return ret }
+    }
+
+    return CommandCost.expense_cost(EXPENSES_OTHER, build_construction_cost(st, itype))
+}

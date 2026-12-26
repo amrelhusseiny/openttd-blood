@@ -123,6 +123,11 @@ pub struct TerrainSettings {
     town_council_tolerance: u8,
     allow_town_roads: bool,
     allow_town_level_crossings: bool,
+    raw_industry_construction: u8,
+    industry_platform: u8,
+    oil_refinery_limit: u8,
+    multiple_industry_per_town: bool,
+    land_generator: u8,
 }
 
 pub fn TerrainSettings.defaults() -> TerrainSettings {
@@ -141,6 +146,11 @@ pub fn TerrainSettings.defaults() -> TerrainSettings {
         town_council_tolerance: 0u8,
         allow_town_roads: true,
         allow_town_level_crossings: true,
+        raw_industry_construction: 0u8,
+        industry_platform: 1u8,
+        oil_refinery_limit: 32u8,
+        multiple_industry_per_town: false,
+        land_generator: 1u8,
     }
 }
 
@@ -183,6 +193,33 @@ pub fn TerrainSettings.set_town_growth_rate(mut s: TerrainSettings, v: u8) { s.t
 pub fn TerrainSettings.set_town_council_tolerance(mut s: TerrainSettings, v: u8) { s.town_council_tolerance = v }
 pub fn TerrainSettings.set_allow_town_roads(mut s: TerrainSettings, v: bool) { s.allow_town_roads = v }
 pub fn TerrainSettings.set_allow_town_level_crossings(mut s: TerrainSettings, v: bool) { s.allow_town_level_crossings = v }
+pub fn TerrainSettings.set_raw_industry_construction(mut s: TerrainSettings, v: u8) { s.raw_industry_construction = v }
+pub fn TerrainSettings.set_industry_platform(mut s: TerrainSettings, v: u8) { s.industry_platform = v }
+pub fn TerrainSettings.set_oil_refinery_limit(mut s: TerrainSettings, v: u8) { s.oil_refinery_limit = v }
+pub fn TerrainSettings.set_multiple_industry_per_town(mut s: TerrainSettings, v: bool) { s.multiple_industry_per_town = v }
+pub fn TerrainSettings.set_land_generator(mut s: TerrainSettings, v: u8) { s.land_generator = v }
+
+/// port of: src/map_func.h::DistanceManhattan
+pub fn distance_manhattan(map: GameMap, t0: u32, t1: u32) -> u32 {
+    let x0 = tile_x(map, t0).to_i64()
+    let y0 = tile_y(map, t0).to_i64()
+    let x1 = tile_x(map, t1).to_i64()
+    let y1 = tile_y(map, t1).to_i64()
+    let dx = if x0 >= x1 { x0 - x1 } else { x1 - x0 }
+    let dy = if y0 >= y1 { y0 - y1 } else { y1 - y0 }
+    return (dx + dy).to_u32()
+}
+
+/// port of: src/map_func.h::DistanceMax
+pub fn distance_max(map: GameMap, t0: u32, t1: u32) -> u32 {
+    let x0 = tile_x(map, t0).to_i64()
+    let y0 = tile_y(map, t0).to_i64()
+    let x1 = tile_x(map, t1).to_i64()
+    let y1 = tile_y(map, t1).to_i64()
+    let dx = if x0 >= x1 { x0 - x1 } else { x1 - x0 }
+    let dy = if y0 >= y1 { y0 - y1 } else { y1 - y0 }
+    return (if dx > dy { dx } else { dy }).to_u32()
+}
 
 pub fn Tile.new(
     tile_type: u8, height: u8, m1: u8, m2: u16, m3: u8,

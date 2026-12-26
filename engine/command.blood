@@ -443,6 +443,7 @@ pub struct CommandState {
     random: Randomizer,
     tick: u64,
     year: i32,
+    calendar_date: i32,
     month: u8,
     days_since_last_month: u32,
     economy_type: u8,
@@ -485,6 +486,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         random: Randomizer { state0: 0u32, state1: 0u32 },
         tick: 0u64,
         year: 1950i32,
+        calendar_date: 712223i32,
         month: 0u8,
         days_since_last_month: 0u32,
         economy_type: 1u8, // EconomyType::Smooth (default corpus setting)
@@ -552,6 +554,8 @@ pub fn CommandState.set_tick(mut st: CommandState, tick: u64) { st.tick = tick }
 pub fn CommandState.tick(st: CommandState) -> u64 { return st.tick }
 pub fn CommandState.year(st: CommandState) -> i32 { return st.year }
 pub fn CommandState.set_year(mut st: CommandState, year: i32) { st.year = year }
+pub fn CommandState.calendar_date(st: CommandState) -> i32 { return st.calendar_date }
+pub fn CommandState.set_calendar_date(mut st: CommandState, date: i32) { st.calendar_date = date }
 pub fn CommandState.month(st: CommandState) -> u8 { return st.month }
 pub fn CommandState.set_month(mut st: CommandState, month: u8) { st.month = month }
 pub fn CommandState.days_since_last_month(st: CommandState) -> u32 { return st.days_since_last_month }
@@ -850,6 +854,7 @@ pub enum CommandArgs {
     BuildRoad { pieces: u8, rt: u8, toggle: u8, town_id: u16 },
     BuildBridge { start_tile: u32, transport_type: u8, bridge_type: u8, rail_type: u8, road_type: u8 },
     BuildTunnel { transport_type: u8, rail_type: u8, road_type: u8 },
+    BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
     IndustrySetProduction { ind_id: u16, prod_level: u8, show_news: bool },
@@ -1071,6 +1076,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 88u64 { // Commands::ChangeBankBalance
         if args is CommandArgs.ChangeBankBalance { tile, delta, company, expenses_type } {
             return cmd_change_bank_balance(mut st, flags, tile, delta, company, expenses_type)
+        }
+    } else if cmd == 48u64 { // Commands::BuildIndustry
+        if args is CommandArgs.BuildIndustry { itype, first_layout, fund, seed } {
+            return cmd_build_industry(mut st, flags, tile, itype, first_layout, fund, seed)?
         }
     } else if cmd == 49u64 { // Commands::IndustrySetFlags
         if args is CommandArgs.IndustrySetFlags { ind_id, ctlflags } {

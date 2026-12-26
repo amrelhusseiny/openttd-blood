@@ -832,10 +832,10 @@ index 0000000..cee7f72
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..a23c805
+index 0000000..a7c2987
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,361 @@
+@@ -0,0 +1,374 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1153,6 +1153,19 @@ index 0000000..a23c805
 +		Axis axis = static_cast<Axis>(ArgU32(args, 3));
 +		Command<Commands::BuildShipDepot>::Post(tile, axis);
 +		return true;
++	}
++	if (name == "build-industry-post") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		IndustryType it = static_cast<IndustryType>(ArgU32(args, 3));
++		uint32_t first_layout = ArgU32(args, 4);
++		bool fund = ArgInt(args, 5) != 0;
++		uint32_t seed = ArgU32(args, 6);
++		uint32_t err = ArgU32(args, 7, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::BuildIndustry>::Post(StringID(err), tile, it, first_layout, fund, seed);
++		_current_company = saved;
++		return ok;
 +	}
 +	if (name == "industry-set-flags-post") {
 +		IndustryID ind = IndustryID(static_cast<uint16_t>(ArgU32(args, 2)));

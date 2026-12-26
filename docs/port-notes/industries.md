@@ -228,6 +228,33 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY DAILY OK saves=1 days=5000 checkpoints=5`;
   `C6_DAILY_GOLDENS_DETERMINISTIC`.
 
+### C6 CmdBuildIndustry / CmdFundIndustry base construction increment
+- `engine/industry_build.blood` ports the base-spec `CmdBuildIndustry` path
+  (deity `fund=true` and prospect branch), `CreateNewIndustryHelper`,
+  `DoCreateNewIndustry`, `CheckIfFarEnoughFromConflictingIndustry`,
+  `FindTownForIndustry`, `CheckIfIndustryIsAllowed`,
+  `CheckIfIndustryTilesAreFree`, `CheckIfIndustryTileSlopes` / `IsSlopeRefused`,
+  `CheckIfCanLevelIndustryPlatform` / `CheckCanTerraformSurroundingTiles`,
+  `CheckNewIndustry_*` / `CheckScaledDistanceFromEdge`, layout-list/layout-cell
+  and cargo-label resolution, construction-cost computation and industry pool
+  allocation.
+- `engine/map.blood` adds `DistanceManhattan`, `DistanceMax` and construction
+  settings (`raw_industry_construction`, `industry_platform`,
+  `oil_refinery_limit`, `multiple_industry_per_town`, `land_generator`);
+  `CommandState` adds runtime calendar date and dispatch for command 48
+  (`CmdBuildIndustry`).
+- Oracle injection adds `build-industry-post TILE TYPE FIRST_LAYOUT FUND SEED
+  [ERR]`, synced into the oracle patch.
+- `oracle/scripts/make_c6_industry_build_golden.sh` generates an 8-command
+  record on `flat.sav` covering disabled/to-be-built climate types, invalid
+  layout index, invalid water site, two valid builds with differing layouts and
+  seeds, repeat-build rejection, plus map checksums and three INDSTATE
+  snapshots. Regeneration is byte-identical.
+- `tools/c6-verify` replays the record, verifying costs/errors/company, map
+  checksums, RNG and all industry fields/slots/histories.
+- Evidence: `C6 INDUSTRY BUILD OK record=8 states=3`;
+  `C6_BUILD_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
@@ -246,6 +273,11 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   builder placement (`SetupTargetCount` weighting, `PlaceIndustry`,
   `CreateNewIndustry*`) and `_industry_builder` target counts remain unported.
   Daily loop news/`WhoCanServiceIndustry`/window invalidations are UI gaps.
-- `CmdBuildIndustry`/`CmdFundIndustry`/`CmdIndustrySetText`, encoded-string
-  decoding/command arguments, other industry construction/actions, cargo
-  delivery/acceptance, NewGRF translation/layouts.
+- `CmdIndustrySetText` and encoded-string decode/command arguments remain
+  unported. `CmdBuildIndustry` base-spec `fund=true` paths are verified on
+  `flat.sav`; the non-deity prospecting branch, normal-density
+  `IndustryBuildData`/`TryBuildNewIndustry` placement, map-generation
+  (`_generating_world`) construction paths, object clearing
+  (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations in the
+  build corpus) remain gaps. Other industry construction/actions, cargo
+  delivery/acceptance and NewGRF translation/callbacks remain.

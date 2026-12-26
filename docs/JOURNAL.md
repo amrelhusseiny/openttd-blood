@@ -586,3 +586,16 @@
   Evidence: `C6 INDUSTRY DAILY OK saves=1 days=5000 checkpoints=5`;
   `C6_DAILY_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
   re-verified.
+
+- **C6 CmdBuildIndustry/Fund base construction increment**: Ported
+  `CmdBuildIndustry` base-spec path, `CreateNewIndustryHelper`,
+  `DoCreateNewIndustry`, conflicting/town/allowed/tile-free/slope/platform/
+  check-proc helpers and layout/cargo resolution in
+  `engine/industry_build.blood`; added map distance/settings helpers and
+  command 48 dispatch. Added oracle `build-industry-post` injection (synced into
+  the patch) and deterministic `make_c6_industry_build_golden.sh` on flat.sav
+  (8 commands, map checksum + three INDSTATE snapshots), extending
+  `tools/c6-verify` to replay costs/errors/RNG/map/industry state. Evidence:
+  `C6 INDUSTRY BUILD OK record=8 states=3`;
+  `C6_BUILD_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
+  re-verified.

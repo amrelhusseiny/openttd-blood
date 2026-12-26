@@ -231,7 +231,7 @@ fn plant_farm_field(mut st: CommandState, tile: u32, industry: u16) {
 }
 
 /// port of: src/industry_cmd.cpp::PlantRandomFarmField
-fn plant_random_farm_field(mut st: CommandState, idx: u64) {
+pub fn plant_random_farm_field(mut st: CommandState, idx: u64) {
     let w = st.industries[idx].location_w.to_i32()
     let h = st.industries[idx].location_h.to_i32()
     let tile = st.industries[idx].location_tile

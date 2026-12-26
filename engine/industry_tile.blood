@@ -58,7 +58,7 @@ fn set_animated_tile_state(mut map: GameMap, tile: u32, state: u8) {
 }
 
 /// port of: src/animated_tile.cpp::AddAnimatedTile (map state subset)
-fn add_animated_tile(mut map: GameMap, tile: u32) {
+pub fn add_animated_tile(mut map: GameMap, tile: u32) {
     let state = get_animated_tile_state(map, tile)
     if state == 3u8 { return }
     set_animated_tile_state(mut map, tile, 3u8)
@@ -88,7 +88,7 @@ fn trigger_industry_tile_randomisation(st: CommandState, tile: u32) fails { std.
 }
 
 /// port of: src/newgrf_industrytiles.cpp::TriggerIndustryTileAnimation_ConstructionStageChanged
-fn trigger_industry_tile_animation_construction_stage_changed(mut st: CommandState, tile: u32) fails { std.Malformed } {
+pub fn trigger_industry_tile_animation_construction_stage_changed(mut st: CommandState, tile: u32) fails { std.Malformed } {
     let gfx = get_industry_gfx(st.map, tile)
     check_tile_spec_index(st, gfx)?
     let triggers = st.industries_pack.tiles[gfx.to_u64()].anim_triggers

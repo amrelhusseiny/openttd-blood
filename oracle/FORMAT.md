@@ -52,7 +52,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
-| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, `industry-set-flags-post`, `industry-set-exclusivity-post`, `industry-set-production-post`, and existing build ops. |
+| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, `build-industry-post`, `industry-set-flags-post`, `industry-set-exclusivity-post`, `industry-set-production-post`, and existing build ops. |
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
 | `save PATH` | Save the current game to PATH. |

@@ -411,7 +411,10 @@ priv fn compare_state_file(st: engine.CommandState, path: str, tag: str) -> bool
         let s = st.industries[si]
         let w = wanted[j]
         if !compare_industry(s, w) {
-            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} ind ${j} id=${s.id}/${w.id} type=${s.itype}/${w.itype} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} lpy=${s.last_prod_year}/${w.last_prod_year} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()}\n") catch { _ => () }
+            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} ind ${j} id=${s.id}/${w.id} type=${s.itype}/${w.itype} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} ctl=${s.ctlflags}/${w.ctlflags} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${hex_of_str(s.text)}/${w.texthex}\n") catch { _ => () }
+            if s.produced.len() == w.produced.len() && s.produced.len() > 0u64 {
+                std.sys.Stdio.write_out("  prod0 got c=${s.produced[0].cargo} w=${s.produced[0].waiting} r=${s.produced[0].rate} hlen=${s.produced[0].history.len()} first=${s.produced[0].history[0].production},${s.produced[0].history[0].transported} want c=${w.produced[0].cargo} w=${w.produced[0].waiting} r=${w.produced[0].rate} hlen=${w.produced[0].history.len()} first=${w.produced[0].history[0].production},${w.produced[0].history[0].transported}\n") catch { _ => () }
+            }
             return false
         }
         j += 1u64
@@ -749,6 +752,124 @@ priv fn verify_daily_step(mut st: engine.CommandState, root: str, tag: str, days
     return compare_state_file(st, "${root}/oracle/golden/c6_ind_daily_${tag}.txt", "daily_${tag}")
 }
 
+priv fn read_le_u32(bytes: Vec<u8>, off: u64) -> u32 {
+    return bytes[off].to_u32() | (bytes[off + 1u64].to_u32() << 8u32) |
+        (bytes[off + 2u64].to_u32() << 16u32) | (bytes[off + 3u64].to_u32() << 24u32)
+}
+
+priv fn parse_c4_prices(text: str) -> Vec<i64> {
+    let out: Vec<i64> = []
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 3u64 && p[0] == "price" {
+            let idx = parse_u64_or0(p[1])
+            while out.len() <= idx { out.push(0i64) }
+            out[idx] = parse_i64_or0(p[2])
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn verify_build_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let name = "flat"
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_build_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let prices = parse_c4_prices(before_text)
+    st.set_prices(move prices)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+    let towns_sw = saveload.read_save_towns(save) catch { _ => return false }
+    let towns: Vec<engine.Town> = []
+    let ti = 0u64
+    while ti < towns_sw.len() {
+        let sw = towns_sw[ti]
+        towns.push(engine.Town.new(ti.to_u16(), sw.xy))
+        ti += 1u64
+    }
+    st.set_towns(move towns)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack_ind = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack_ind)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+    st.set_current_company(0u8)
+
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_build_before.c4settings", "build_before") { return false }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_build_before.mapchecksum", "build_before") { return false }
+    if !compare_state_file(st, "${root}/oracle/golden/c6_ind_build_before.txt", "build_before") { return false }
+
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_build.record") catch { _ => return false }
+    let records = parse_cmd_record(record_text) catch { _ => return false }
+    if records.len() != 8u64 { return false }
+
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        let bytes = decode_hex_bytes(r.args_hex)
+        if r.cmd_id != 48u64 || bytes.len() != 14u64 { return false }
+        let build_tile = read_le_u32(bytes, 0u64)
+        let cargs = engine.CommandArgs.BuildIndustry {
+            itype: bytes[4u64],
+            first_layout: read_le_u32(bytes, 5u64),
+            fund: bytes[9u64] != 0u8,
+            seed: read_le_u32(bytes, 10u64),
+        }
+        let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else { return false }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        st.set_current_company(engine.OWNER_DEITY)
+        let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, build_tile, cargs) catch { _ => return false }
+        st.set_current_company(0u8)
+        if outcome.rejected_before() { return false }
+        if r.company != outcome.record_company() { return false }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C6 BUILD FAIL step ${ri} cmd ${r.cmd_id}: test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return false
+        }
+        if ri == 4u64 {
+            if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_build_after_build.c4settings", "build_after_build") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_build_after_build.mapchecksum", "build_after_build") { return false }
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_build_after_build.txt", "build_after_build") { return false }
+        } else if ri == 7u64 {
+            if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_build_after.c4settings", "build_after") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_build_after.mapchecksum", "build_after") { return false }
+            if !compare_state_file(st, "${root}/oracle/golden/c6_ind_build_after.txt", "build_after") { return false }
+        }
+        ri += 1u64
+    }
+    return true
+}
+
 priv fn verify_daily_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_daily_before.c4settings") catch { _ => return false }
     let before = parse_c4_mini(before_text) catch { _ => return false }
@@ -966,5 +1087,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY DAILY OK saves=1 days=5000 checkpoints=5\n") catch { _ => return 2u8 }
+    if !verify_build_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY BUILD OK record=8 states=3\n") catch { _ => return 2u8 }
     return 0u8
 }
