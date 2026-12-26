@@ -87,11 +87,24 @@ fn is_road_allowed_here(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> b
             if ret2.failed() { return false }
         }
     }
-    let cur_slope = get_tile_slope(st.map, tile) // Foundation proc default None; flat map
+    let cur_slope = get_tile_slope(st.map, tile) // Foundation proc default None
     let ret = !is_neighbour_road_tile(st, tile, dir, if st.towns[tid.to_u64()].layout == 0u8 { 1u32 } else { 2u32 })
     if cur_slope == SLOPE_FLAT { return ret }
-    // Non-flat terrain path awaits full slope/foundation handling.
-    fail std.Malformed { at: tile.to_u64() }
+    let desired = if dir == DIAGDIR_NW || dir == DIAGDIR_SE { SLOPE_NW } else { SLOPE_NE }
+    if desired != cur_slope && complement_slope(desired) != cur_slope {
+        if town_growth_chance16(mut st, 1u32, 8u32) {
+            let mut_res = CommandCost.error(INVALID_STRING_ID)
+            if !st.generating_world && town_growth_chance16(mut st, 1u32, 10u32) {
+                let edge = if town_growth_chance16(mut st, 1u32, 16u32) { cur_slope } else { complement_slope(remove_steep_slope(remove_halftile_slope(cur_slope))) }
+                let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute).set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+                let tr = do_command_at(mut st, 10u64, flags, tile, CommandArgs.Terraform { slope: edge, dir_up: false })?
+                mut_res = tr
+            }
+            if mut_res.failed() && town_growth_chance16(mut st, 1u32, 3u32) { return ret }
+        }
+        return false
+    }
+    return ret
 }
 
 fn level_town_land(st: CommandState, tile: u32) {

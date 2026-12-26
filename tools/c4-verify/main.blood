@@ -1084,7 +1084,7 @@ priv fn verify_town_grow_house(root: str) -> bool needs { std.sys.Fs, std.sys.St
     let k = 0u64
     while k < n {
         st.set_tick(st.tick() + 1u64)
-        let _ = engine.on_tick_town(mut st) catch { _ => { std.sys.Stdio.write_out("C5 TOWNGROW_HOUSE FAIL tick ${k}\n") catch { _ => () }; return false } }
+        let _ = engine.on_tick_town(mut st) catch { std.Malformed { at } => { std.sys.Stdio.write_out("C5 TOWNGROW_HOUSE FAIL tick ${k} at=${at}\n") catch { _ => () }; return false } }
         k += 1u64
     }
     if st.tick() != after.tick || st.random_state0() != after.rng0 || st.random_state1() != after.rng1 {

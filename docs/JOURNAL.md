@@ -402,3 +402,12 @@
   normal-road Auto clear rejection. Extended `c5_towngrow_house` to 12 ticks;
   evidence: `C5 TOWNGROW_HOUSE OK ticks=12 map_tiles=16384 towns=8
   rng=4046430855,221610853`.
+
+- **C5 30-tick town growth increment**: Extended `IsRoadAllowedHere` with its
+  non-flat slope branch (desired/complement slope decision, Chance16 RNG
+  ordering and nested TerraformLand Do execution). Extended the
+  `c5_towngrow_house` golden from 12 to 30 ticks, covering additional road
+  builds, tree clearing, house placements on tree/water-coast tiles and
+  non-flat slope probes. Evidence:
+  `C5 TOWNGROW_HOUSE OK ticks=30 map_tiles=16384 towns=8 rng=1233006010,1403095535`,
+  `C4 OK record=38 ... towngrow_house=1`.
