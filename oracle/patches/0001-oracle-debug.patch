@@ -927,10 +927,10 @@ index 0000000..0d98fb5
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..41c7024
+index 0000000..5874371
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,564 @@
+@@ -0,0 +1,572 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1445,6 +1445,14 @@ index 0000000..41c7024
 +		bool use_free = ArgInt(args, 4) != 0;
 +		CargoType cargo = static_cast<CargoType>(ArgU32(args, 5));
 +		(void)Command<Commands::BuildVehicle>::Post(STR_ERROR_CAN_T_BUY_TRAIN, tile, eid, use_free, cargo, ClientID::Invalid);
++		return true;
++	}
++	if (name == "change-service-interval-post") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		uint16_t serv_int = static_cast<uint16_t>(ArgU32(args, 3));
++		bool is_custom = ArgInt(args, 4) != 0;
++		bool is_percent = ArgInt(args, 5) != 0;
++		(void)Command<Commands::ChangeServiceInterval>::Post(STR_ERROR_CAN_T_CHANGE_SERVICING, veh_id, serv_int, is_custom, is_percent);
 +		return true;
 +	}
 +	if (name == "start-stop-vehicle-post") {

@@ -886,3 +886,10 @@
   c7-verify detail comparison. Evidence: `C7 START STOP OK record=12 map=ok
   money_ok`; `C7_START_STOP_GOLDENS_DETERMINISTIC`; `blood test` ->
   `passed=60 failed=0`.
+
+- **C7 change service interval increment**: Added service interval clamp,
+  default company intervals and command 47 `CmdChangeServiceInt` base train
+  path, oracle `change-service-interval-post`, deterministic 14-command flat
+  golden and c7-verify detail comparison. Evidence: `C7 SERVICE OK record=14
+  map=ok money_ok`; `C7_SERVICE_GOLDENS_DETERMINISTIC`; `blood test` ->
+  `passed=60 failed=0`.

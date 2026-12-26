@@ -152,6 +152,15 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   with zero cached power, and `Stopped` status bit toggle on execute. NewGRF
   start/stop callbacks and mass start/stop remain gaps.
 
+### Change service interval (`CmdChangeServiceInt` command 47)
+
+- Ported `GetServiceIntervalClamped` (percent 5..90, calendar days 30..800),
+  `CompanyServiceInterval` default table and `cmd_change_service_interval`
+  command 47 base train path: primary/owner checks, custom interval
+  validation vs clamp, non-custom reset to company default interval/percent,
+  and `service_interval` plus `ServiceIntervalIsCustom`/
+  `ServiceIntervalIsPercent` vehicle flag bits on execute.
+
 ## Verification
 
 `oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
@@ -227,15 +236,21 @@ invalid vehicle id and effect id errors, and `auto_refit=1` on a free wagon.
 start/stop engine7 twice, start/stop engine4, free-wagon/out-of-range/effect
 error cases, and `evaluate_cb=0` toggle, verifying final `vehstatus` bits.
 
+`oracle/scripts/make_c7_service_golden.sh` generates a deterministic
+14-command flat.sav service-interval golden: custom days/percent values,
+min/max percent boundaries, invalid low/high clamp errors, custom reset to
+company 150-day default, second engine custom interval, free-wagon and
+invalid-ID errors, checking final `service_interval`/`vehicle_flags`.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/114/115/121. For `c7_train_build`,
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/47/114/115/121. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
 for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse`, `c7_move`,
-`c7_refit` and `c7_start_stop` it compares the full `OTTD-VEHICLES 1` detail
-list (plus mid-run consist snapshots for sale).
+`c7_refit`, `c7_start_stop` and `c7_service` it compares the full
+`OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale).
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -255,6 +270,7 @@ C7 REVERSE OK record=12 map=ok money_ok
 C7 MOVE OK record=12 map=ok money_ok
 C7 REFIT OK record=12 map=ok money_ok
 C7 START STOP OK record=12 map=ok money_ok
+C7 SERVICE OK record=14 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -308,6 +324,10 @@ C7 START STOP OK record=12 map=ok money_ok
   `CmdSellRailWagon` head/unit-number transfer, order backup and
   infrastructure/train statistics hooks are not ported; only a single
   free-standing engine in a depot is sold.
+- Company-specific service interval settings/group application, wallclock
+  minute intervals, vehicle group change propagation and NewGRF callbacks for
+  service intervals are not ported; only the base train vehicle path with
+  default company settings is covered.
 - Vehicle movement/tick ordering, YAPF/pathfinding, reservations/signals
   interaction, train stats/finance, NewGRF vehicle callbacks, UI/rendering
   and audio for trains are future increments.

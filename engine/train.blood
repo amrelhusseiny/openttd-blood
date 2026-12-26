@@ -802,3 +802,63 @@ pub fn cmd_start_stop_vehicle(
     }
     return CommandCost.new()
 }
+
+
+/// port of: src/order_cmd.cpp::GetServiceIntervalClamped (calendar-day / percent subset)
+fn get_service_interval_clamped(interval: i32, is_percent: bool) -> u16 {
+    if is_percent {
+        if interval < 5i32 { return 5u16 }
+        if interval > 90i32 { return 90u16 }
+        return interval.to_u16()
+    }
+    if interval < 30i32 { return 30u16 }
+    if interval > 800i32 { return 800u16 }
+    return interval.to_u16()
+}
+
+/// port of: src/company_cmd.cpp::CompanyServiceInterval (default company settings subset)
+fn company_service_interval(vtype: u8) -> u16 {
+    if vtype == VEHICLE_TYPE_TRAIN { return 150u16 }
+    if vtype == VEHICLE_TYPE_ROAD { return 150u16 }
+    if vtype == VEHICLE_TYPE_AIRCRAFT { return 100u16 }
+    if vtype == VEHICLE_TYPE_SHIP { return 360u16 }
+    return 0u16
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdChangeServiceInt
+pub fn cmd_change_service_interval(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, serv_int: u16,
+    is_custom: bool, is_percent_in: bool,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    // Default company settings: servint_ispercent = false.
+    let is_percent = if is_custom { is_percent_in } else { false }
+    let new_interval: u16 = if is_custom {
+        let clamped = get_service_interval_clamped(serv_int.to_i32(), is_percent)
+        if serv_int != clamped { return cmd_error() }
+        serv_int
+    } else {
+        company_service_interval(v.vtype)
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        let mv = st.vehicles[veh_id.to_u64()]
+        mv.service_interval = new_interval
+        if is_custom {
+            mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_SERVICE_INTERVAL_CUSTOM
+        } else {
+            mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_SERVICE_INTERVAL_CUSTOM)
+        }
+        if is_percent {
+            mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT
+        } else {
+            mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT)
+        }
+        st.vehicles[veh_id.to_u64()] = mv
+    }
+    return CommandCost.new()
+}
