@@ -304,6 +304,12 @@ train state through the conventional `UpdateSignalsOnSegment` /
 so it encounters the occupied block signal red, stops, and is compared at
 tick 300 (including map state and both trains' motion/detail).
 
+`oracle/scripts/make_c7_train_move_curve_golden.sh` exercises a curved
+route (X straight -> LOWER curve -> Y -> UPPER curve -> X straight) with
+checkpoints 0/100/200/300/400/500/600, verifying `ChooseTrainTrack` quick
+single-track pathing, `VehicleEnterTileCoordinates`, direction changes,
+line-end slowdown/reversal and return through the curves.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/47/114/115/121. For `c7_train_build`,
@@ -345,6 +351,7 @@ C7 TRAIN MOVE REVERSE OK record=4 ticks=200 map=ok money_ok
 C7 TRAIN MOVE REVERSE WAGON OK record=6 ticks=200 map=ok money_ok
 C7 TRAIN MOVE SIGNAL OK record=5 ticks=200 map=ok money_ok
 C7 TRAIN MOVE SIGNAL RED OK record=7 ticks=300 map=ok money_ok
+C7 TRAIN MOVE CURVE OK record=15 ticks=600 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -408,9 +415,8 @@ C7 TRAIN MOVE SIGNAL RED OK record=7 ticks=300 map=ok money_ok
   invalid-rail handling, red-signal reverse-at-signal/wait-oneway/twoway
   force-proceed branches, signal exit/combo/PBS semantics beyond the
   convention block subset, junctions/YAPF path selection (`ChooseTrainTrack`
-  multi-track/force-reservation and `ExtendTrainReservation`), curves beyond
-  the base movement rules, level-crossing bar/update hooks, tunnel/bridge
-  wormhole motion, station/waypoint entry and orders/loading, collision/crash
+  multi-track/force-reservation and `ExtendTrainReservation`), level-crossing
+  bar/update hooks, tunnel/bridge wormhole motion, station/waypoint entry and orders/loading, collision/crash
   effects, train visual effects (`ShowVisualEffect` creates oracle effect
   vehicles) and breakdowns, train stats/finance, NewGRF vehicle callbacks,
   UI/rendering and audio for trains are future increments.
