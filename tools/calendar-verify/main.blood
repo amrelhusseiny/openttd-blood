@@ -1,0 +1,150 @@
+// Verify date/calendar/economy timer fields against oracle state dumps for all A4 corpus saves.
+// Usage: calendar_verify ROOT_DIR
+namespace calendar_verify
+
+@derive(Copy)
+pub struct TimerState {
+    tick: u64,
+    date: i32,
+    date_fract: u16,
+    year: i32,
+    month: u8,
+    calendar_date: i32,
+    calendar_date_fract: u16,
+    calendar_year: i32,
+    calendar_month: u8,
+}
+
+priv fn ignore_timer(_cb: u64, _count: u32) {}
+
+priv fn parse_i32_or0(s: str) -> i32 {
+    return (std.num.parse_i64(s.trim()) catch { _ => 0i64 }).to_i32()
+}
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+
+/// Parse the relevant fields from an OTTD-STATE 1 dump.
+pub fn parse_timer_state(text: str) -> TimerState fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 2u64 || lines[0] != "OTTD-STATE 1" { fail std.Malformed { at: 0 } }
+    let st = TimerState { tick: 0u64, date: 0i32, date_fract: 0u16, year: 0i32, month: 0u8,
+        calendar_date: 0i32, calendar_date_fract: 0u16, calendar_year: 0i32, calendar_month: 0u8 }
+    let i = 1u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("tick ") {
+            st.tick = parse_u64_or0(line.split(" ")[1])
+        } else if line.starts_with("date_fract ") {
+            st.date_fract = parse_u64_or0(line.split(" ")[1]).to_u16()
+        } else if line.starts_with("date ") {
+            st.date = parse_i32_or0(line.split(" ")[1])
+        } else if line.starts_with("year ") {
+            st.year = parse_i32_or0(line.split(" ")[1])
+        } else if line.starts_with("month ") {
+            st.month = parse_u64_or0(line.split(" ")[1]).to_u8()
+        } else if line.starts_with("calendar_date_fract ") {
+            st.calendar_date_fract = parse_u64_or0(line.split(" ")[1]).to_u16()
+        } else if line.starts_with("calendar_date ") {
+            st.calendar_date = parse_i32_or0(line.split(" ")[1])
+        } else if line.starts_with("calendar_year ") {
+            st.calendar_year = parse_i32_or0(line.split(" ")[1])
+        } else if line.starts_with("calendar_month ") {
+            st.calendar_month = parse_u64_or0(line.split(" ")[1]).to_u8()
+        }
+        i = i + 1u64
+    }
+    return st
+}
+
+priv fn verify_one(root: str, name: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let init_text = std.sys.Fs.read_text("${root}/oracle/saves/${name}.state") catch { _ => return false }
+    let exp30_text = std.sys.Fs.read_text("${root}/oracle/golden/${name}_30d.state") catch { _ => return false }
+    let exp1y_text = std.sys.Fs.read_text("${root}/oracle/golden/${name}_1y.state") catch { _ => return false }
+    let init = parse_timer_state(init_text) catch { _ => return false }
+    let exp30 = parse_timer_state(exp30_text) catch { _ => return false }
+    let exp1y = parse_timer_state(exp1y_text) catch { _ => return false }
+
+    let e = engine.EconomyTimer.new(init.date, init.date_fract)
+    let c = engine.CalendarTimer.new(init.calendar_date, init.calendar_date_fract)
+    let e_manager = engine.TimerManager.new()
+    let c_manager = engine.TimerManager.new()
+    
+    let steps = 0u64
+    let target30 = init.date + 30i32
+    if exp30.date != target30 {
+        std.sys.Stdio.write_out("TIMER FAIL ${name}: expected 30d date ${target30}, oracle has ${exp30.date}\n") catch { _ => () }
+        return false
+    }
+    while e.date < target30 {
+        if !e.economy_timer_elapsed(mut e_manager, ignore_timer) { return false }
+        if !c.calendar_timer_elapsed(12u16, mut c_manager, ignore_timer) { return false }
+        steps += 1u64
+    }
+    let ok30 = e.date == exp30.date && e.date_fract == exp30.date_fract &&
+        e.year == exp30.year && e.month == exp30.month &&
+        c.date == exp30.calendar_date && c.date_fract == exp30.calendar_date_fract &&
+        c.year == exp30.calendar_year && c.month == exp30.calendar_month &&
+        steps == exp30.tick - init.tick
+    if !ok30 {
+        std.sys.Stdio.write_out("TIMER DIFF ${name} 30d: date=${e.date}/${exp30.date} fract=${e.date_fract}/${exp30.date_fract} year=${e.year}/${exp30.year} month=${e.month}/${exp30.month} cal=${c.date},${c.date_fract},${c.year},${c.month}/${exp30.calendar_date},${exp30.calendar_date_fract},${exp30.calendar_year},${exp30.calendar_month} ticks=${steps}/${exp30.tick - init.tick}\n") catch { _ => () }
+        return false
+    }
+
+    let target1y = init.date + 365i32
+    if exp1y.date != target1y {
+        std.sys.Stdio.write_out("TIMER FAIL ${name}: expected 1y date ${target1y}, oracle has ${exp1y.date}\n") catch { _ => () }
+        return false
+    }
+    while e.date < target1y {
+        if !e.economy_timer_elapsed(mut e_manager, ignore_timer) { return false }
+        if !c.calendar_timer_elapsed(12u16, mut c_manager, ignore_timer) { return false }
+        steps += 1u64
+    }
+    let ok1y = e.date == exp1y.date && e.date_fract == exp1y.date_fract &&
+        e.year == exp1y.year && e.month == exp1y.month &&
+        c.date == exp1y.calendar_date && c.date_fract == exp1y.calendar_date_fract &&
+        c.year == exp1y.calendar_year && c.month == exp1y.calendar_month &&
+        steps == exp1y.tick - init.tick
+    if !ok1y {
+        std.sys.Stdio.write_out("TIMER DIFF ${name} 1y: date=${e.date}/${exp1y.date} fract=${e.date_fract}/${exp1y.date_fract} year=${e.year}/${exp1y.year} month=${e.month}/${exp1y.month} cal=${c.date},${c.date_fract},${c.year},${c.month}/${exp1y.calendar_date},${exp1y.calendar_date_fract},${exp1y.calendar_year},${exp1y.calendar_month} ticks=${steps}/${exp1y.tick - init.tick}\n") catch { _ => () }
+        return false
+    }
+    std.sys.Stdio.write_out("TIMER OK ${name} 30d=${exp30.date} 1y=${exp1y.date} ticks=${steps}\n") catch { _ => () }
+    return true
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let names: Vec<str> = ["temperate", "arctic", "tropic", "toyland", "steep",
+        "town_industry", "flat", "rail", "road", "ship", "aircraft"]
+    let ok = 0u64
+    let i = 0u64
+    while i < names.len() {
+        if verify_one(root, names[i]) { ok += 1u64 }
+        i += 1u64
+    }
+    std.sys.Stdio.write_out("timers verified: ${ok}/${names.len()}\n") catch { _ => return 2u8 }
+    if ok == names.len() { return 0u8 }
+    return 1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}
+
+test "timer state parser reads date/calendar fields" {
+    let sample = "OTTD-STATE 1\ntick 3500\ndate 712253\ndate_fract 0\nyear 1950\nmonth 0\ncalendar_date 712253\ncalendar_date_fract 0\ncalendar_year 1950\ncalendar_month 0\nhash x\n"
+    let st = parse_timer_state(sample)?
+    assert st.tick == 3500u64
+    assert st.date == 712253i32
+    assert st.date_fract == 0u16
+    assert st.year == 1950i32
+    assert st.month == 0u8
+    assert st.calendar_date == 712253i32
+    assert st.calendar_year == 1950i32
+}

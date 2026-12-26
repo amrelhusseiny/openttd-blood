@@ -118,14 +118,26 @@ pub fn calendar_convert_ymd_to_date(year: i32, month: u8, day: u8) -> i32 {
     date_at_start_of_year(year) + days
 }
 
+pub const DAY_TICKS: u16 = 74u16
+pub const DEF_MINUTES_PER_YEAR: u16 = 12u16
+pub const FROZEN_MINUTES_PER_YEAR: u16 = 0u16
+pub const MAX_YEAR: i32 = 5000000i32
+
 /// port of: src/timer/timer_game_economy.cpp::TimerManager<TimerGameEconomy>::Elapsed (state fields)
-@derive(Copy)
 pub struct EconomyTimer {
     date: i32,
     date_fract: u16,
     year: i32,
     month: u8,
     days_since_last_month: u32,
+    game_mode: GameMode,
+}
+
+pub fn EconomyTimer.new(date: i32, fract: u16) -> EconomyTimer {
+    let t = EconomyTimer { date: date, date_fract: fract, year: 0i32, month: 0u8,
+        days_since_last_month: 0u32, game_mode: .Normal }
+    t.economy_timer_set_date(date, fract)
+    return t
 }
 
 pub fn EconomyTimer.economy_timer_set_date(mut t: EconomyTimer, date: i32, fract: u16) {
@@ -136,27 +148,58 @@ pub fn EconomyTimer.economy_timer_set_date(mut t: EconomyTimer, date: i32, fract
     t.month = ymd.month
 }
 
-/// Returns true if a new day started.
-pub fn EconomyTimer.economy_timer_elapsed(mut t: EconomyTimer) -> bool {
+/// port of: src/timer/timer_game_economy.cpp::TimerManager<TimerGameEconomy>::Elapsed
+pub fn EconomyTimer.economy_timer_elapsed(mut t: EconomyTimer, mut manager: TimerManager, dispatch: (u64, u32) -> ()) -> bool {
+    if t.game_mode == GameMode.Menu { return false }
     t.date_fract += 1u16
-    if t.date_fract < 74u16 { return false }
+    if t.date_fract < DAY_TICKS { return true }
     t.date_fract = 0u16
     t.date += 1i32
     t.days_since_last_month += 1u32
     let ymd = calendar_convert_date_to_ymd(t.date)
+    let new_month = ymd.month != t.month
+    let new_year = ymd.year != t.year
     t.month = ymd.month
     t.year = ymd.year
-    true
+
+    let snap = manager.snapshot()
+    manager.dispatch_trigger(snap, .Day, dispatch)
+    if (t.date % 7i32) == 3i32 {
+        manager.dispatch_trigger(snap, .Week, dispatch)
+    }
+    if new_month {
+        manager.dispatch_trigger(snap, .Month, dispatch)
+        if (t.month % 3u8) == 0u8 {
+            manager.dispatch_trigger(snap, .Quarter, dispatch)
+        }
+    }
+    if new_year {
+        manager.dispatch_trigger(snap, .Year, dispatch)
+    }
+    if new_month { t.days_since_last_month = 0u32 }
+    if t.year == MAX_YEAR + 1i32 {
+        t.year -= 1i32
+        let days_this_year: i32 = if is_leap_year(t.year) { 366i32 } else { 365i32 }
+        t.date -= days_this_year
+    }
+    return true
 }
 
 /// port of: src/timer/timer_game_calendar.cpp::TimerManager<TimerGameCalendar>::Elapsed (state fields)
-@derive(Copy)
 pub struct CalendarTimer {
     date: i32,
     date_fract: u16,
     sub_date_fract: u16,
     year: i32,
     month: u8,
+    game_mode: GameMode,
+}
+
+pub fn CalendarTimer.new(date: i32, fract: u16) -> CalendarTimer {
+    let t = CalendarTimer { date: date, date_fract: fract, sub_date_fract: 0u16,
+        year: 0i32, month: 0u8, game_mode: .Normal }
+    t.calendar_timer_set_date(date, fract)
+    return t
 }
 
 pub fn CalendarTimer.calendar_timer_set_date(mut t: CalendarTimer, date: i32, fract: u16) {
@@ -167,25 +210,43 @@ pub fn CalendarTimer.calendar_timer_set_date(mut t: CalendarTimer, date: i32, fr
     t.month = ymd.month
 }
 
-/// Returns true if date_fract advanced; the caller runs triggers when a day started.
-pub fn CalendarTimer.calendar_timer_elapsed(mut t: CalendarTimer, minutes_per_calendar_year: u16) -> bool {
-    if minutes_per_calendar_year == 0u16 { return false }
-    if minutes_per_calendar_year != 12u16 {
-        t.sub_date_fract += 74u16
-        let threshold: u16 = (minutes_per_calendar_year * 74u16) / 12u16
+/// port of: src/timer/timer_game_calendar.cpp::TimerManager<TimerGameCalendar>::Elapsed
+pub fn CalendarTimer.calendar_timer_elapsed(mut t: CalendarTimer, minutes_per_calendar_year: u16, mut manager: TimerManager, dispatch: (u64, u32) -> ()) -> bool {
+    if t.game_mode == GameMode.Menu { return false }
+    if minutes_per_calendar_year == FROZEN_MINUTES_PER_YEAR { return false }
+    if minutes_per_calendar_year != DEF_MINUTES_PER_YEAR {
+        t.sub_date_fract += DAY_TICKS
+        let threshold_u32 = (minutes_per_calendar_year.to_u32() * DAY_TICKS.to_u32()) / DEF_MINUTES_PER_YEAR.to_u32()
+        let threshold = threshold_u32.to_u16()
         if t.sub_date_fract < threshold { return false }
         let sub = t.sub_date_fract - threshold
         t.sub_date_fract = if sub < 73u16 { sub } else { 73u16 }
     }
     t.date_fract += 1u16
-    if t.date_fract < 74u16 { return true }
+    if t.date_fract < DAY_TICKS { return true }
     t.date_fract = 0u16
     t.sub_date_fract = 0u16
     t.date += 1i32
     let ymd = calendar_convert_date_to_ymd(t.date)
+    let new_month = ymd.month != t.month
+    let new_year = ymd.year != t.year
     t.month = ymd.month
     t.year = ymd.year
-    true
+
+    let snap = manager.snapshot()
+    manager.dispatch_trigger(snap, .Day, dispatch)
+    if new_month {
+        manager.dispatch_trigger(snap, .Month, dispatch)
+    }
+    if new_year {
+        manager.dispatch_trigger(snap, .Year, dispatch)
+    }
+    if t.year == MAX_YEAR + 1i32 {
+        t.year -= 1i32
+        let days_this_year: i32 = if is_leap_year(t.year) { 366i32 } else { 365i32 }
+        t.date -= days_this_year
+    }
+    return true
 }
 
 test "month table encodes leap year calendar" {
@@ -199,30 +260,103 @@ test "month table encodes leap year calendar" {
     assert calendar_convert_ymd_to_date(1920, 0, 1) == date_at_start_of_year(1920)
 }
 
+priv fn ignore_timer(_cb: u64, _count: u32) {}
+
 test "economy timer steps 74 ticks per day" {
-    let t = EconomyTimer { date: 100i32, date_fract: 0u16, year: 0i32, month: 0u8, days_since_last_month: 0u32 }
-    t.economy_timer_set_date(100i32, 0u16)
+    let t = EconomyTimer.new(100i32, 0u16)
+    let manager = TimerManager.new()
     let days: u64 = 0u64
-    for i in 0u64..74u64 { if t.economy_timer_elapsed() { days += 1 } }
-    assert days == 1
+    for i in 0u64..74u64 {
+        assert t.economy_timer_elapsed(mut manager, ignore_timer)
+        if t.date == 101i32 && t.date_fract == 0u16 { days += 1u64 }
+    }
+    assert days == 1u64
     assert t.date == 101i32
     assert t.date_fract == 0u16
 }
 
+test "economy timer resets days_since_last_month on month rollover" {
+    let t = EconomyTimer.new(712252i32, 0u16)
+    let manager = TimerManager.new()
+    // Advance from 30 Jan to 1 Feb 1950: day counter resets to 0 on the first.
+    while t.date < 712254i32 { assert t.economy_timer_elapsed(mut manager, ignore_timer) }
+    assert t.month == 1u8
+    assert t.days_since_last_month == 0u32
+    assert t.economy_timer_elapsed(mut manager, ignore_timer)
+    while t.date < 712255i32 { assert t.economy_timer_elapsed(mut manager, ignore_timer) }
+    assert t.days_since_last_month == 1u32
+}
+
+test "calendar timer frozen and custom progression" {
+    let t = CalendarTimer.new(712223i32, 2u16)
+    let manager = TimerManager.new()
+    assert !t.calendar_timer_elapsed(FROZEN_MINUTES_PER_YEAR, mut manager, ignore_timer)
+    assert t.date_fract == 2u16
+    let custom = CalendarTimer.new(712223i32, 2u16)
+    // 24 minutes/year: threshold = 24*74/12 = 148
+    assert !custom.calendar_timer_elapsed(24u16, mut manager, ignore_timer)
+    assert custom.sub_date_fract == 74u16
+    assert custom.calendar_timer_elapsed(24u16, mut manager, ignore_timer)
+    assert custom.sub_date_fract == 0u16
+    assert custom.date_fract == 3u16
+}
+
+test "economy timer dispatches day/week/month/quarter/year triggers" {
+    let t = EconomyTimer.new(712252i32, 0u16) // 30 Jan 1950
+    let manager = TimerManager.new()
+    let day = manager.new_interval_timer(TimerPeriod { trigger: .Day, priority: .Town })
+    let week = manager.new_interval_timer(TimerPeriod { trigger: .Week, priority: .Town })
+    let month = manager.new_interval_timer(TimerPeriod { trigger: .Month, priority: .Town })
+    let quarter = manager.new_interval_timer(TimerPeriod { trigger: .Quarter, priority: .Town })
+    let year = manager.new_interval_timer(TimerPeriod { trigger: .Year, priority: .Town })
+    let log: Vec<u64> = []
+    // Advance to 1 Feb (date 712254); date % 7 == 3 selects week.
+    while t.date < 712254i32 {
+        t.economy_timer_elapsed(mut manager) { cb, _count => log.push(cb) }
+    }
+    // 31 Jan (712253) has date % 7 == 3 -> Day + Week; 1 Feb -> Day + Month.
+    assert log.len() == 4u64
+    assert log[0] == day
+    assert log[1] == week
+    assert log[2] == day
+    assert log[3] == month
+    let _ = quarter
+    let _ = year
+}
+
+test "economy timer dispatches quarter and year triggers" {
+    let t = EconomyTimer.new(calendar_convert_ymd_to_date(1949, 11, 31), 0u16)
+    let manager = TimerManager.new()
+    let day = manager.new_interval_timer(TimerPeriod { trigger: .Day, priority: .Town })
+    let month = manager.new_interval_timer(TimerPeriod { trigger: .Month, priority: .Town })
+    let quarter = manager.new_interval_timer(TimerPeriod { trigger: .Quarter, priority: .Town })
+    let year = manager.new_interval_timer(TimerPeriod { trigger: .Year, priority: .Town })
+    let log: Vec<u64> = []
+    while t.year < 1950i32 {
+        t.economy_timer_elapsed(mut manager) { cb, _count => log.push(cb) }
+    }
+    let n = log.len()
+    assert n >= 4u64
+    assert log[n - 4u64] == day
+    assert log[n - 3u64] == month
+    assert log[n - 2u64] == quarter
+    assert log[n - 1u64] == year
+}
+
 test "30-day and 1-year date fields match oracle goldens" {
     // Initial state after loading oracle/saves/temperate.sav.
-    let e = EconomyTimer { date: 712223i32, date_fract: 2u16, year: 1950i32, month: 0u8, days_since_last_month: 0u32 }
-    e.economy_timer_set_date(712223i32, 2u16)
-    let c = CalendarTimer { date: 712223i32, date_fract: 2u16, sub_date_fract: 0u16, year: 1950i32, month: 0u8 }
-    c.calendar_timer_set_date(712223i32, 2u16)
+    let e = EconomyTimer.new(712223i32, 1u16)
+    let c = CalendarTimer.new(712223i32, 1u16)
+    let e_manager = TimerManager.new()
+    let c_manager = TimerManager.new()
     let ticks: u64 = 0u64
     while e.date < 712253i32 {
-        e.economy_timer_elapsed()
-        c.calendar_timer_elapsed(12u16)
+        e.economy_timer_elapsed(mut e_manager, ignore_timer)
+        c.calendar_timer_elapsed(12u16, mut c_manager, ignore_timer)
         ticks += 1u64
     }
-    // oracle/golden/temperate_30d.state: date 712253, date_fract 0, year 1950, month 0
-    assert ticks == 2218u64
+    // oracle/golden/temperate_30d.state: tick 3500 (initial tick 1281), date 712253, date_fract 0, year 1950, month 0
+    assert ticks == 2219u64
     assert e.date == 712253i32
     assert e.date_fract == 0u16
     assert e.year == 1950i32
@@ -232,10 +366,12 @@ test "30-day and 1-year date fields match oracle goldens" {
     assert c.year == 1950i32
     assert c.month == 0u8
     while e.date < 712588i32 {
-        e.economy_timer_elapsed()
-        c.calendar_timer_elapsed(12u16)
+        e.economy_timer_elapsed(mut e_manager, ignore_timer)
+        c.calendar_timer_elapsed(12u16, mut c_manager, ignore_timer)
+        ticks += 1u64
     }
-    // oracle/golden/temperate_1y.state: date 712588, date_fract 0, year 1951, month 0
+    // oracle/golden/temperate_1y.state: tick 28290, date 712588, year 1951, month 0
+    assert ticks == 27009u64
     assert e.date == 712588i32
     assert e.year == 1951i32
     assert e.month == 0u8

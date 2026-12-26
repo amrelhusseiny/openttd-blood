@@ -1,0 +1,294 @@
+// port of: src/openttd.h::GameMode
+// port of: src/timer/timer_game_common.h::TimerGame::Trigger, Priority, TPeriod
+// port of: src/timer/timer_manager.h::TimerManager
+// port of: src/timer/timer.h::IntervalTimer, TimeoutTimer
+namespace engine
+
+/// port of: src/openttd.h::GameMode
+@derive(Copy, Eq)
+pub enum GameMode {
+    Menu,
+    Normal,
+    Editor,
+    Bootstrap,
+}
+
+/// port of: src/timer/timer_game_common.h::TimerGame::Trigger
+@derive(Copy, Eq)
+pub enum Trigger {
+    Day,
+    Week,
+    Month,
+    Quarter,
+    Year,
+}
+
+/// port of: src/timer/timer_game_common.h::TimerGame::Priority
+@derive(Copy, Eq)
+pub enum Priority {
+    None,
+    Company,
+    Disaster,
+    Engine,
+    Industry,
+    Station,
+    Subsidy,
+    Town,
+    Vehicle,
+}
+
+/// port of: src/timer/timer_game_common.h::TimerGame::TPeriod
+@derive(Copy, Eq)
+pub struct TimerPeriod {
+    trigger: Trigger,
+    priority: Priority,
+}
+
+/// port of: src/timer/timer.h::IntervalTimer / TimeoutTimer
+@derive(Copy, Eq)
+pub enum TimerKind {
+    Interval,
+    Timeout,
+}
+
+/// port of: src/timer/timer.h::BaseTimer
+@derive(Copy)
+pub struct TimerEntry {
+    id: u64,
+    callback_id: u64,
+    period: TimerPeriod,
+    kind: TimerKind,
+    fired: bool,
+}
+
+/// Snapshot of the active timer set, matching the C++ `auto timers = GetTimers();`
+/// copy taken before dispatching a tick's triggers.
+pub struct TimerSnapshot {
+    ids: Vec<u64>,
+}
+
+/// port of: src/timer/timer_manager.h::TimerManager
+pub struct TimerManager {
+    timers: Vec<TimerEntry>,
+    next_timer_id: u64,
+    next_callback_id: u64,
+}
+
+pub fn TimerManager.new() -> TimerManager {
+    TimerManager { timers: Vec.new<TimerEntry>(), next_timer_id: 1u64, next_callback_id: 1u64 }
+}
+
+priv fn trigger_rank(t: Trigger) -> u8 {
+    match t {
+        Trigger.Day => 0u8,
+        Trigger.Week => 1u8,
+        Trigger.Month => 2u8,
+        Trigger.Quarter => 3u8,
+        Trigger.Year => 4u8,
+    }
+}
+
+priv fn priority_rank(p: Priority) -> u8 {
+    match p {
+        Priority.None => 0u8,
+        Priority.Company => 1u8,
+        Priority.Disaster => 2u8,
+        Priority.Engine => 3u8,
+        Priority.Industry => 4u8,
+        Priority.Station => 5u8,
+        Priority.Subsidy => 6u8,
+        Priority.Town => 7u8,
+        Priority.Vehicle => 8u8,
+    }
+}
+
+/// port of: src/timer/timer_game_common.h::TimerGame::TPeriod::operator<
+priv fn timer_period_less(a: TimerPeriod, b: TimerPeriod) -> bool {
+    let at = trigger_rank(a.trigger)
+    let bt = trigger_rank(b.trigger)
+    if at != bt { return at < bt }
+    return priority_rank(a.priority) < priority_rank(b.priority)
+}
+
+priv fn timer_entry_less(a: TimerEntry, b: TimerEntry) -> bool {
+    if timer_period_less(a.period, b.period) { return true }
+    if timer_period_less(b.period, a.period) { return false }
+    // C++ tie-breaks equal periods by BaseTimer pointer value; registration
+    // order is the deterministic Blood equivalent.
+    return a.id < b.id
+}
+
+priv fn sort_timers(mut m: TimerManager) {
+    m.timers.sort_by { a, b =>
+        if timer_entry_less(a, b) { .Less }
+        else if timer_entry_less(b, a) { .Greater }
+        else { .Equal }
+    }
+}
+
+priv fn find_timer(m: TimerManager, timer_id: u64) -> Option<u64> {
+    let i = 0u64
+    while i < m.timers.len() {
+        if m.timers[i].id == timer_id { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+/// port of: src/timer/timer_manager.h::TimerManager::RegisterTimer
+pub fn TimerManager.register_timer(mut m: TimerManager, period: TimerPeriod, kind: TimerKind, callback_id: u64) -> u64 {
+    let id = m.next_timer_id
+    m.next_timer_id += 1u64
+    m.timers.push(TimerEntry {
+        id: id,
+        callback_id: callback_id,
+        period: period,
+        kind: kind,
+        fired: kind == TimerKind.Timeout,
+    })
+    sort_timers(mut m)
+    return id
+}
+
+/// port of: src/timer/timer_manager.h::TimerManager::UnregisterTimer
+pub fn TimerManager.unregister_timer(mut m: TimerManager, timer_id: u64) {
+    if find_timer(m, timer_id) is .Some(i) {
+        let _ = m.timers.remove(i) catch { std.NotFound { .. } => return }
+    }
+}
+
+/// port of: src/timer/timer_manager.h::TimerManager::ChangeRegisteredTimerPeriod
+pub fn TimerManager.change_registered_timer_period(mut m: TimerManager, timer_id: u64, new_period: TimerPeriod) {
+    if find_timer(m, timer_id) is .Some(i) {
+        let entry = m.timers.remove(i) catch { std.NotFound { .. } => return }
+        m.timers.push(TimerEntry { period: new_period, ..entry })
+        sort_timers(mut m)
+    }
+}
+
+/// port of: src/timer/timer.h::IntervalTimer constructor
+pub fn TimerManager.new_interval_timer(mut m: TimerManager, interval: TimerPeriod) -> u64 {
+    let cb = m.next_callback_id
+    m.next_callback_id += 1u64
+    return m.register_timer(interval, TimerKind.Interval, cb)
+}
+
+/// port of: src/timer/timer.h::TimeoutTimer constructor
+pub fn TimerManager.new_timeout_timer(mut m: TimerManager, timeout: TimerPeriod, start: bool) -> u64 {
+    let cb = m.next_callback_id
+    m.next_callback_id += 1u64
+    let timer_id = m.next_timer_id
+    m.next_timer_id += 1u64
+    // Direct insertion so start=false begins aborted (fired=true).
+    m.timers.push(TimerEntry {
+        id: timer_id,
+        callback_id: cb,
+        period: timeout,
+        kind: TimerKind.Timeout,
+        fired: !start,
+    })
+    sort_timers(mut m)
+    return timer_id
+}
+
+/// port of: src/timer/timer.h::IntervalTimer::SetInterval
+pub fn TimerManager.set_interval(mut m: TimerManager, timer_id: u64, interval: TimerPeriod, reset: bool) {
+    m.change_registered_timer_period(timer_id, interval)
+    // TimerGame intervals have empty storage; reset therefore has no fields to clear.
+    let _ = reset
+}
+
+/// port of: src/timer/timer.h::TimeoutTimer::Reset
+pub fn TimerManager.timeout_reset(mut m: TimerManager, timer_id: u64) {
+    if find_timer(m, timer_id) is .Some(i) {
+        let entry = m.timers[i]
+        m.timers[i] = TimerEntry { fired: false, id: entry.id, ..entry }
+    }
+}
+
+/// port of: src/timer/timer.h::TimeoutTimer::Reset(timeout)
+pub fn TimerManager.timeout_reset_with_timeout(mut m: TimerManager, timer_id: u64, timeout: TimerPeriod) {
+    if find_timer(m, timer_id) is .Some(i) {
+        let entry = m.timers[i]
+        m.timers[i] = TimerEntry { period: timeout, fired: false, id: entry.id, ..entry }
+        sort_timers(mut m)
+    }
+}
+
+/// port of: src/timer/timer.h::TimeoutTimer::Abort
+pub fn TimerManager.timeout_abort(mut m: TimerManager, timer_id: u64) {
+    if find_timer(m, timer_id) is .Some(i) {
+        let entry = m.timers[i]
+        m.timers[i] = TimerEntry { fired: true, id: entry.id, ..entry }
+    }
+}
+
+/// port of: src/timer/timer.h::TimeoutTimer::HasFired
+pub fn TimerManager.timeout_has_fired(m: TimerManager, timer_id: u64) -> bool {
+    if find_timer(m, timer_id) is .Some(i) { return m.timers[i].fired }
+    return false
+}
+
+/// port of: src/timer/timer_manager.h::TimerManager::GetTimers (snapshot copy)
+pub fn TimerManager.snapshot(m: TimerManager) -> TimerSnapshot {
+    let ids: Vec<u64> = []
+    for entry in m.timers { ids.push(entry.id) }
+    return TimerSnapshot { ids: ids }
+}
+
+/// port of: src/timer/timer_game_economy.cpp::IntervalTimer::Elapsed / TimeoutTimer::Elapsed
+/// and the per-trigger timer loops in TimerManager<T>::Elapsed.
+pub fn TimerManager.dispatch_trigger(mut m: TimerManager, snap: TimerSnapshot, trigger: Trigger, dispatch: (u64, u32) -> ()) {
+    let i = 0u64
+    while i < snap.ids.len() {
+        let timer_id = snap.ids[i]
+        if find_timer(m, timer_id) is .Some(idx) {
+            let entry = m.timers[idx]
+            if entry.period.trigger == trigger {
+                if entry.kind == TimerKind.Interval {
+                    dispatch(entry.callback_id, 1u32)
+                } else if !entry.fired {
+                    dispatch(entry.callback_id, 0u32)
+                    m.timers[idx] = TimerEntry { fired: true, id: entry.id, ..entry }
+                }
+            }
+        }
+        i += 1u64
+    }
+}
+
+test "timer manager sorts by trigger then priority" {
+    let m = TimerManager.new()
+    let a = m.new_interval_timer(TimerPeriod { trigger: .Year, priority: .None })
+    let b = m.new_interval_timer(TimerPeriod { trigger: .Day, priority: .Vehicle })
+    let c = m.new_interval_timer(TimerPeriod { trigger: .Day, priority: .Company })
+    assert m.timers[0].id == c
+    assert m.timers[1].id == b
+    assert m.timers[2].id == a
+}
+
+test "timer manager dispatches interval and timeout in snapshot order" {
+    let m = TimerManager.new()
+    let i1 = m.new_interval_timer(TimerPeriod { trigger: .Day, priority: .Company })
+    let t1 = m.new_timeout_timer(TimerPeriod { trigger: .Day, priority: .Town }, false)
+    m.timeout_reset(t1)
+    let fired: Vec<u64> = []
+    let snap = m.snapshot()
+    let _ = i1
+    let _ = t1
+    m.dispatch_trigger(snap, .Day) { cb, count => {
+        fired.push(cb)
+        assert count == (if cb == 1u64 { 1u32 } else { 0u32 })
+    } }
+    assert fired.len() == 2u64
+    assert fired[0] == 1u64
+    assert fired[1] == 2u64
+    assert m.timeout_has_fired(t1)
+    // A fired timeout does not fire again until reset.
+    let fired2: Vec<u64> = []
+    let snap2 = m.snapshot()
+    m.dispatch_trigger(snap2, .Day) { cb, count => { fired2.push(cb) } }
+    assert fired2.len() == 1u64
+    assert fired2[0] == 1u64
+}
+

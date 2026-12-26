@@ -138,4 +138,4 @@
   Repeated run output byte-identical (`cmp`); `blood test` ->
   `passed=18 failed=0`. Remaining unexercised NewGRF branches are recorded in
   `docs/PORT_GAPS.md`.
-
+- **C2 (complete)**: Ported the generic game timer framework in `engine/timers.blood` (`GameMode`, `Trigger`, `Priority`, `TimerPeriod`, sorted `TimerManager` registration/unregistration/period changes, interval/timeout timers and snapshot trigger dispatch) and wired day/week/month/quarter/year dispatch into `EconomyTimer.elapsed` / `CalendarTimer.elapsed` with menu/frozen/custom calendar speed and max-year wrap semantics matching `src/timer/*`. Added `tools/calendar-verify` (Blood package) which replays all 11 corpus saves from their initial oracle states to 30 days and 1 year against the oracle state goldens: `TIMER OK` for every save and `timers verified: 11/11` (all `30d=712253 1y=712588`, tick deltas match; `blood test` -> `passed=25 failed=0`).

@@ -1,7 +1,7 @@
 # Progress
 
 Generated/updated by `tools/progress` once implemented; until then updated
-by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, C1 PASS**; B3, C2, C3 in progress.
+by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, C1, C2 PASS**; B3, C3 in progress.
 
 | ID | Name | Status | Evidence |
 |---|---|---|---|
@@ -13,7 +13,7 @@ by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, C1 PASS**; 
 | B2 | Savegame reader | PASS | `saveload/savegame.blood` OTTX/XZ + chunk walker + map chunks; `/tmp/verify_maps oracle/saves` -> 11/11 `MAP OK`, `maps verified: 11/11`; oracle `load-raw` map dumps 11/11 identical (0 differing fields). Non-map chunks skipped (documented in port-notes/saveload.md) |
 | B3 | Content extraction | IN PROGRESS | Blood `tools/content-extract` generates `content/base/commands.txt` (146/146 IDs/procs/flags match oracle cmd-table) and `content/base/landscape_sprites.txt` (extracted from `src/table/landscape_sprite.h`; used by GRF climate loader); engines/industries/houses/economy tables pending |
 | C1 | RNG sequence | PASS | `oracle/golden/rng_1m.txt` (sha256 `fcf09c0e…`, two oracle runs identical); `/tmp/rng_verify` -> `RNG OK: verified 1000000 values`; `blood test engine` passed=7 |
-| C2 | Date/calendar/economy timers | IN PROGRESS | `engine/calendar.blood` date fields match oracle 30d/1y goldens (test passes); timer callback dispatch not yet ported (see PORT_GAPS) |
+| C2 | Date/calendar/economy timers | PASS | `engine/timers.blood` ports `Trigger/Priority/TPeriod`, `TimerManager` registration/unregistration/period changes, interval/timeout timers and snapshot trigger dispatch; `engine/calendar.blood` ports full economy/calendar `Elapsed` including day/week/month/quarter/year trigger dispatch and max-year wrap. `/tmp/calendar_verify /workspace/openttd-blood` -> `timers verified: 11/11` (`30d=712253 1y=712588` for all 11 saves, tick deltas match oracle goldens); `blood test` -> `passed=25 failed=0` |
 | C3 | Command system | IN PROGRESS | command registry table (146 IDs/flags/procs) verified vs oracle cmd-table; test/execute/cost/error parity for every command pending |
 | C4 | Terraform, clear, trees, water | NOT STARTED | |
 | C5 | Towns | NOT STARTED | |
