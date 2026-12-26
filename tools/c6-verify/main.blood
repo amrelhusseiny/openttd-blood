@@ -1,0 +1,84 @@
+// C6 industry load verifier against oracle OTTD-STATE 1 industry lines.
+namespace c6_verify
+
+struct OracleIndustry {
+    id: u64,
+    itype: u64,
+    tile: u64,
+    prod: u64,
+    counter: u64,
+}
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+
+priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> {
+    let out: Vec<OracleIndustry> = []
+    let lines = text.lines()
+    let li = 0u64
+    while li < lines.len() {
+        let line = lines[li]
+        li += 1u64
+        if !line.starts_with("industry ") { continue }
+        let p = line.split(" ")
+        let it = OracleIndustry { id: 0u64, itype: 0u64, tile: 0u64, prod: 0u64, counter: 0u64 }
+        let i = 1u64
+        if i < p.len() { it.id = parse_u64_or0(p[i]); i += 1u64 }
+        while i + 1u64 < p.len() {
+            let key = p[i].clone()
+            i += 1u64
+            let v = parse_u64_or0(p[i])
+            i += 1u64
+            if key == "type" { it.itype = v }
+            else if key == "tile" { it.tile = v }
+            else if key == "prod" { it.prod = v }
+            else if key == "counter" { it.counter = v }
+        }
+        out.push(it)
+    }
+    return out
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let names: Vec<str> = [
+        "temperate".clone(), "arctic".clone(), "tropic".clone(), "toyland".clone(),
+        "steep".clone(), "town_industry".clone(), "flat".clone(), "rail".clone(),
+        "road".clone(), "ship".clone(), "aircraft".clone(),
+    ]
+    let total = 0u64
+    let ni = 0u64
+    while ni < names.len() {
+        let name = names[ni].clone()
+        ni += 1u64
+        let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
+        let inds = saveload.read_save_industries(save) catch { _ => return 2u8 }
+        let state = std.sys.Fs.read_text("${root}/oracle/saves/${name}.state") catch { _ => return 2u8 }
+        let wanted = parse_oracle_industries(state)
+        if inds.len() != wanted.len() {
+            std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} count ${inds.len()} != ${wanted.len()}\n") catch { _ => () }
+            return 1u8
+        }
+        let j = 0u64
+        while j < inds.len() {
+            let w = wanted[j]
+            let s = inds[j]
+            if j != w.id || s.itype.to_u64() != w.itype ||
+                s.location_tile.to_u64() != w.tile || s.prod_level.to_u64() != w.prod ||
+                s.counter.to_u64() != w.counter {
+                std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} ind ${j}: type=${s.itype}/${w.itype} tile=${s.location_tile}/${w.tile} prod=${s.prod_level}/${w.prod} counter=${s.counter}/${w.counter}\n") catch { _ => () }
+                return 1u8
+            }
+            j += 1u64
+        }
+        total += inds.len()
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRIES OK saves=11 industries=${total}\n") catch { _ => return 2u8 }
+    return 0u8
+}
+
+fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    return run_verify()
+}

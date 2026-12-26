@@ -1,0 +1,228 @@
+// OpenTTD 16.0 INDY chunk reader (industry scalar fields; nested cargo lists skipped).
+// port of: src/saveload/industry_sl.cpp::INDYChunkHandler, _industry_desc scalar fields
+// port of: src/saveload/saveload.cpp::SlTableHeader, SlIterateArray, SlReadSimpleGamma
+namespace saveload
+
+pub struct SaveIndustry {
+    location_tile: u32,
+    location_w: u8,
+    location_h: u8,
+    town: u32,
+    neutral_station: u32,
+    prod_level: u8,
+    counter: u16,
+    itype: u8,
+    owner: u8,
+    random_colour: u8,
+    last_prod_year: i32,
+    was_cargo_delivered: u8,
+    ctlflags: u8,
+    founder: u8,
+    construction_date: i32,
+    construction_type: u8,
+    selected_layout: u8,
+    exclusive_supplier: u8,
+    exclusive_consumer: u8,
+    psa: u32,
+    random: u16,
+    text: str,
+    valid_history: u64,
+}
+
+pub fn SaveIndustry.location_tile(i: SaveIndustry) -> u32 { return i.location_tile }
+pub fn SaveIndustry.location_w(i: SaveIndustry) -> u8 { return i.location_w }
+pub fn SaveIndustry.location_h(i: SaveIndustry) -> u8 { return i.location_h }
+pub fn SaveIndustry.town(i: SaveIndustry) -> u32 { return i.town }
+pub fn SaveIndustry.neutral_station(i: SaveIndustry) -> u32 { return i.neutral_station }
+pub fn SaveIndustry.prod_level(i: SaveIndustry) -> u8 { return i.prod_level }
+pub fn SaveIndustry.counter(i: SaveIndustry) -> u16 { return i.counter }
+pub fn SaveIndustry.itype(i: SaveIndustry) -> u8 { return i.itype }
+pub fn SaveIndustry.owner(i: SaveIndustry) -> u8 { return i.owner }
+pub fn SaveIndustry.random_colour(i: SaveIndustry) -> u8 { return i.random_colour }
+pub fn SaveIndustry.last_prod_year(i: SaveIndustry) -> i32 { return i.last_prod_year }
+pub fn SaveIndustry.was_cargo_delivered(i: SaveIndustry) -> u8 { return i.was_cargo_delivered }
+pub fn SaveIndustry.ctlflags(i: SaveIndustry) -> u8 { return i.ctlflags }
+pub fn SaveIndustry.founder(i: SaveIndustry) -> u8 { return i.founder }
+pub fn SaveIndustry.construction_date(i: SaveIndustry) -> i32 { return i.construction_date }
+pub fn SaveIndustry.construction_type(i: SaveIndustry) -> u8 { return i.construction_type }
+pub fn SaveIndustry.selected_layout(i: SaveIndustry) -> u8 { return i.selected_layout }
+pub fn SaveIndustry.exclusive_supplier(i: SaveIndustry) -> u8 { return i.exclusive_supplier }
+pub fn SaveIndustry.exclusive_consumer(i: SaveIndustry) -> u8 { return i.exclusive_consumer }
+pub fn SaveIndustry.psa(i: SaveIndustry) -> u32 { return i.psa }
+pub fn SaveIndustry.random(i: SaveIndustry) -> u16 { return i.random }
+pub fn SaveIndustry.valid_history(i: SaveIndustry) -> u64 { return i.valid_history }
+
+fn industry_field_size(low: u8) -> u8 {
+    if low == 1u8 || low == 2u8 { return 1u8 }
+    if low == 3u8 || low == 4u8 || low == 9u8 { return 2u8 }
+    if low == 5u8 || low == 6u8 { return 4u8 }
+    if low == 7u8 || low == 8u8 { return 8u8 }
+    return 0u8
+}
+
+fn read_be_var_ind(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+fn u32_to_i32(v: u64) -> i32 {
+    if v >= 2147483648u64 { return (v - 4294967296u64).to_i32() }
+    return v.to_i32()
+}
+
+/// port of: src/saveload/industry_sl.cpp::INDYChunkHandler::Load table header/object decode
+fn parse_indy_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveIndustry> fails { std.Malformed } {
+    let industries: Vec<SaveIndustry> = []
+    let hdr = read_simple_gamma(bytes, start)?
+    let header_len = hdr.0
+    let header_start = hdr.1
+    if header_len == 0u64 { fail std.Malformed { at: start } }
+    let header_end = header_start + header_len - 1u64
+    if header_end > finish || header_end > bytes.len() { fail std.Malformed { at: header_start } }
+
+    let fields: Vec<HeaderField> = []
+    let hp = header_start
+    while hp < header_end {
+        let storage = bytes[hp]
+        hp = hp + 1u64
+        if storage == 0u8 { break }
+        let kl = read_simple_gamma(bytes, hp)?
+        hp = kl.1
+        let klen = kl.0
+        if hp + klen > header_end { fail std.Malformed { at: hp } }
+        let key = std.text.from_utf8_slice(bytes[hp..hp + klen]) catch { _ => fail std.Malformed { at: hp } }
+        hp = hp + klen
+        fields.push(HeaderField { storage: storage, key: key })
+    }
+
+    let pos = header_end
+    while pos < finish {
+        let ol = read_simple_gamma(bytes, pos)?
+        let obj_len = ol.0
+        let obj_start = ol.1
+        if obj_len == 0u64 { break }
+        let body_len = obj_len - 1u64
+        let obj_end = obj_start + body_len
+        if obj_end > finish || obj_end > bytes.len() { fail std.Malformed { at: obj_start } }
+
+        let ind = SaveIndustry {
+            location_tile: 0u32, location_w: 0u8, location_h: 0u8, town: 0u32,
+            neutral_station: 0u32, prod_level: 0u8, counter: 0u16, itype: 0u8,
+            owner: 0u8, random_colour: 0u8, last_prod_year: 0i32,
+            was_cargo_delivered: 0u8, ctlflags: 0u8, founder: 0u8,
+            construction_date: 0i32, construction_type: 0u8, selected_layout: 0u8,
+            exclusive_supplier: 0u8, exclusive_consumer: 0u8, psa: 0u32,
+            random: 0u16, text: "".clone(), valid_history: 0u64,
+        }
+        let p = obj_start
+        let fi = 0u64
+        while fi < fields.len() && p < obj_end {
+            let storage = fields[fi].storage
+            let key = fields[fi].key.clone()
+            fi = fi + 1u64
+            let low = storage & 0x0Fu8
+            let has_len = (storage & 0x10u8) != 0u8
+            if low == 11u8 {
+                // StructList accepted/produced: remaining body skipped by record length.
+                break
+            }
+            if low == 10u8 {
+                let sl = read_simple_gamma(bytes, p)?
+                let s_start = sl.1
+                let s_len = sl.0
+                p = s_start + s_len
+                if p > obj_end { fail std.Malformed { at: s_start } }
+                if key == "text" {
+                    ind.text = std.text.from_utf8_slice(bytes[s_start..p]) catch { _ => "".clone() }
+                }
+            } else if has_len {
+                let cl = read_simple_gamma(bytes, p)?
+                p = cl.1
+                let count = cl.0
+                let sz = industry_field_size(low).to_u64()
+                if sz == 0u64 || p + count * sz > obj_end { fail std.Malformed { at: p } }
+                p = p + count * sz
+            } else {
+                let sz = industry_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                if p + sz.to_u64() > obj_end { fail std.Malformed { at: p } }
+                let v = read_be_var_ind(bytes, p, sz)
+                p = p + sz.to_u64()
+                if key == "location.tile" { ind.location_tile = v.to_u32() }
+                else if key == "location.w" { ind.location_w = v.to_u8() }
+                else if key == "location.h" { ind.location_h = v.to_u8() }
+                else if key == "town" { ind.town = v.to_u32() }
+                else if key == "neutral_station" { ind.neutral_station = v.to_u32() }
+                else if key == "prod_level" { ind.prod_level = v.to_u8() }
+                else if key == "counter" { ind.counter = v.to_u16() }
+                else if key == "type" { ind.itype = v.to_u8() }
+                else if key == "owner" { ind.owner = v.to_u8() }
+                else if key == "random_colour" { ind.random_colour = v.to_u8() }
+                else if key == "last_prod_year" { ind.last_prod_year = u32_to_i32(v) }
+                else if key == "was_cargo_delivered" { ind.was_cargo_delivered = v.to_u8() }
+                else if key == "ctlflags" { ind.ctlflags = v.to_u8() }
+                else if key == "founder" { ind.founder = v.to_u8() }
+                else if key == "construction_date" { ind.construction_date = u32_to_i32(v) }
+                else if key == "construction_type" { ind.construction_type = v.to_u8() }
+                else if key == "selected_layout" { ind.selected_layout = v.to_u8() }
+                else if key == "exclusive_supplier" { ind.exclusive_supplier = v.to_u8() }
+                else if key == "exclusive_consumer" { ind.exclusive_consumer = v.to_u8() }
+                else if key == "psa" { ind.psa = v.to_u32() }
+                else if key == "random" { ind.random = v.to_u16() }
+                else if key == "valid_history" { ind.valid_history = v }
+            }
+        }
+        industries.push(ind)
+        pos = obj_end
+    }
+    return industries
+}
+
+/// Read the INDY chunk from an OTTX savegame.
+pub fn read_save_industries(file_bytes: [u8]) -> Vec<SaveIndustry> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let indy_start = 0u64
+    let indy_finish = 0u64
+    let indy_present = false
+    let pos = 0u64
+    while pos + 4u64 <= r.len() {
+        if r[pos] == 0u8 && r[pos + 1u64] == 0u8 && r[pos + 2u64] == 0u8 && r[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(r[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        pos = pos + 4u64
+        if pos >= r.len() { fail std.Malformed { at: pos } }
+        let m = r[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > r.len() { fail std.Malformed { at: pos } }
+            let b1 = r[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (r[pos + 1u64].to_u64() << 8u64) | r[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > r.len() { fail std.Malformed { at: pos } }
+            if tag == "INDY" { indy_start = pos; indy_finish = pos + len; indy_present = true }
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            let first_start = pos
+            loop {
+                let pair = read_simple_gamma(r, pos)?
+                let seg_len = pair.0
+                pos = pair.1
+                if seg_len == 0u64 { break }
+                if pos + seg_len - 1u64 > r.len() { fail std.Malformed { at: pos } }
+                pos = pos + seg_len - 1u64
+            }
+            if tag == "INDY" { indy_start = first_start; indy_finish = pos; indy_present = true }
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+    if !indy_present { return Vec.new<SaveIndustry>() }
+    return parse_indy_chunk(r, indy_start, indy_finish)?
+}

@@ -453,3 +453,15 @@
   `c5_towngrow_house` golden to 10,000 ticks. Evidence:
   `C5 TOWNGROW_HOUSE OK ticks=10000 map_tiles=16384 towns=8 rng=2360196983,2310446376`,
   `C4 OK record=38 ... towngrow_house=1`.
+
+- **C6 INDY scalar load increment**: Added `docs/port-notes/industries.md`
+  with the C6 C++ source/function inventory. Ported `saveload/industry_sl.blood`
+  `INDYChunkHandler::Load` table-header/object decode for the OTTD 16.0 active
+  scalar `_industry_desc` fields (location tile/w/h, town/neutral station refs,
+  prod_level, counter, type, owner, random_colour, last_prod_year,
+  was_cargo_delivered, ctlflags, founder, construction date/type,
+  selected_layout, exclusive supplier/consumer, psa, random, text,
+  valid_history); nested accepted/produced lists are skipped via record length
+  and documented as gaps. `tools/c6-verify` checks all 11 corpus saves against
+  oracle `OTTD-STATE 1` industry lines. Evidence:
+  `C6 INDUSTRIES OK saves=11 industries=121`.
