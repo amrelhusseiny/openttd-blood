@@ -276,3 +276,16 @@
   `C5 TOWNS OK temperate towns=5 ... aircraft towns=5`,
   `C5 LOAD OK saves=11 towns=64`. Nested CITY cargo arrays/name strings,
   building counts, town growth/commands/houses remain for later C5 increments.
+
+- **C5 town field/golden increment**: Extended CITY decode in
+  `saveload/town_sl.blood` and `Town` state in `engine/town.blood` with the
+  top-level name string and fixed arrays (`ratings`, `unwanted`, `goal`), plus
+  raw text bytes. Added oracle instrumentation `dump-town-state` (`OTTD-TOWNSTATE 1`
+  in `oracle/FORMAT.md`) and `oracle/scripts/make_c5_golden.sh` generating
+  `oracle/golden/c5_towns_<save>.txt` for all 11 corpus saves. Extended
+  `tools/c5-verify` to compare all decoded town fields against those goldens in
+  addition to cached population/houses. Evidence:
+  `/tmp/c5_verify /workspace/openttd-blood` ->
+  `C5 TOWNS OK temperate towns=5 ... aircraft towns=5`,
+  `C5 LOAD OK saves=11 towns=64`; C5 goldens regenerated twice
+  byte-identically; oracle patch resynced (`PATCH_SYNCED`).

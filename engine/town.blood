@@ -3,7 +3,6 @@
 // port of: src/saveload/town_sl.cpp::RebuildTownCaches
 namespace engine
 
-@derive(Copy)
 pub struct Town {
     id: u16,
     xy: u32,
@@ -12,9 +11,14 @@ pub struct Town {
     townnamegrfid: u32,
     townnametype: u16,
     townnameparts: u32,
+    name: str,
     flags: u8,
     statues: u16,
     have_ratings: u16,
+    ratings: Vec<u16>,
+    unwanted: Vec<u8>,
+    goal: Vec<u32>,
+    text: str,
     time_until_rebuild: u16,
     grow_counter: u16,
     growth_rate: u16,
@@ -30,8 +34,9 @@ pub struct Town {
 pub fn Town.new(id: u16, xy: u32) -> Town {
     return Town {
         id: id, xy: xy, population: 0u32, num_houses: 0u32,
-        townnamegrfid: 0u32, townnametype: 0u16, townnameparts: 0u32,
+        townnamegrfid: 0u32, townnametype: 0u16, townnameparts: 0u32, name: "".clone(),
         flags: 0u8, statues: 0u16, have_ratings: 0u16,
+        ratings: Vec.new<u16>(), unwanted: Vec.new<u8>(), goal: Vec.new<u32>(), text: "".clone(),
         time_until_rebuild: 0u16, grow_counter: 0u16, growth_rate: 0u16,
         fund_buildings_months: 0u8, road_build_months: 0u8,
         exclusivity: 0u8, exclusive_counter: 0u8,
@@ -66,8 +71,8 @@ fn house_is_north_tile(gid: u16, houses: HousesPack) -> bool {
 pub fn rebuild_town_caches(mut towns: Vec<Town>, map: GameMap, houses: HousesPack) {
     let ti = 0u64
     while ti < towns.len() {
-        let t = towns[ti]
-        towns[ti] = Town { population: 0u32, num_houses: 0u32, ..t }
+        towns[ti].population = 0u32
+        towns[ti].num_houses = 0u32
         ti += 1u64
     }
     let tile = 0u64
@@ -78,14 +83,12 @@ pub fn rebuild_town_caches(mut towns: Vec<Town>, map: GameMap, houses: HousesPac
             let tid = get_town_index(map, tile32).to_u64()
             let hid = get_clean_house_type(map, tile32)
             if tid < towns.len() && hid.to_u64() < houses.houses.len() {
-                let t = towns[tid]
                 if is_house_completed(map, tile32) {
-                    t.population += houses.houses[hid.to_u64()].population.to_u32()
+                    towns[tid].population += houses.houses[hid.to_u64()].population.to_u32()
                 }
                 if house_is_north_tile(hid, houses) {
-                    t.num_houses += 1u32
+                    towns[tid].num_houses += 1u32
                 }
-                towns[tid] = t
             }
         }
         tile += 1u64

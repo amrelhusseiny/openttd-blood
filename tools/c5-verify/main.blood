@@ -1,10 +1,29 @@
 // C5 town loading/cache verifier against oracle OTTD-STATE 1 town lines.
 namespace c5_verify
 
-@derive(Copy)
 struct OracleTown {
     id: u64,
     xy: u64,
+    grfid: u64,
+    nametype: u64,
+    nameparts: u64,
+    namehex: str,
+    flags: u64,
+    statues: u64,
+    have_ratings: u64,
+    ratings: Vec<u64>,
+    unwanted: Vec<u64>,
+    goal: Vec<u64>,
+    time_until_rebuild: u64,
+    grow_counter: u64,
+    growth_rate: u64,
+    fund_buildings_months: u64,
+    road_build_months: u64,
+    exclusivity: u64,
+    exclusive_counter: u64,
+    larger_town: u64,
+    layout: u64,
+    valid_history: u64,
     population: u64,
     houses: u64,
 }
@@ -12,23 +31,84 @@ struct OracleTown {
 priv fn parse_oracle_towns(text: str) -> Vec<OracleTown> {
     let out: Vec<OracleTown> = []
     let lines = text.lines()
-    let i = 0u64
-    while i < lines.len() {
-        let line = lines[i]
-        if line.starts_with("town ") {
-            let p = line.split(" ")
-            if p.len() >= 8u64 {
-                out.push(OracleTown {
-                    id: parse_u64_or0(p[1]),
-                    xy: parse_u64_or0(p[3]),
-                    population: parse_u64_or0(p[5]),
-                    houses: parse_u64_or0(p[7]),
-                })
+    let li = 0u64
+    while li < lines.len() {
+        let line = lines[li]
+        li += 1u64
+        if !line.starts_with("town ") { continue }
+        let p = line.split(" ")
+        let t = OracleTown {
+            id: 0u64, xy: 0u64, grfid: 0u64, nametype: 0u64, nameparts: 0u64,
+            namehex: "".clone(), flags: 0u64, statues: 0u64, have_ratings: 0u64,
+            ratings: Vec.new<u64>(), unwanted: Vec.new<u64>(), goal: Vec.new<u64>(),
+            time_until_rebuild: 0u64, grow_counter: 0u64, growth_rate: 0u64,
+            fund_buildings_months: 0u64, road_build_months: 0u64,
+            exclusivity: 0u64, exclusive_counter: 0u64, larger_town: 0u64,
+            layout: 0u64, valid_history: 0u64, population: 0u64, houses: 0u64,
+        }
+        let i = 1u64
+        t.id = parse_u64_or0(p[i])
+        i += 1u64
+        while i + 1u64 < p.len() {
+            let key = p[i].clone()
+            i += 1u64
+            if key == "ratings" || key == "unwanted" || key == "goal" {
+                let n = parse_u64_or0(p[i])
+                i += 1u64
+                let k = 0u64
+                while k < n && i < p.len() {
+                    let v = parse_u64_or0(p[i])
+                    i += 1u64
+                    if key == "ratings" { t.ratings.push(v) }
+                    else if key == "unwanted" { t.unwanted.push(v) }
+                    else { t.goal.push(v) }
+                    k += 1u64
+                }
+            } else if key == "namehex" {
+                t.namehex = p[i].clone()
+                i += 1u64
+            } else {
+                let v = parse_u64_or0(p[i])
+                i += 1u64
+                if key == "xy" { t.xy = v }
+                else if key == "grfid" { t.grfid = v }
+                else if key == "nametype" { t.nametype = v }
+                else if key == "nameparts" { t.nameparts = v }
+                else if key == "flags" { t.flags = v }
+                else if key == "statues" { t.statues = v }
+                else if key == "have_ratings" { t.have_ratings = v }
+                else if key == "time_until_rebuild" { t.time_until_rebuild = v }
+                else if key == "grow_counter" { t.grow_counter = v }
+                else if key == "growth_rate" { t.growth_rate = v }
+                else if key == "fund_buildings_months" { t.fund_buildings_months = v }
+                else if key == "road_build_months" { t.road_build_months = v }
+                else if key == "exclusivity" { t.exclusivity = v }
+                else if key == "exclusive_counter" { t.exclusive_counter = v }
+                else if key == "larger_town" { t.larger_town = v }
+                else if key == "layout" { t.layout = v }
+                else if key == "valid_history" { t.valid_history = v }
+                else if key == "population" { t.population = v }
+                else if key == "houses" { t.houses = v }
             }
         }
-        i += 1u64
+        out.push(t)
     }
     return out
+}
+
+priv fn hex_matches_str(s: str, hex: str) -> bool {
+    if s.len() * 2u64 != hex.len() { return false }
+    let d = "0123456789abcdef"
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        let hi = (b >> 4u8) & 0x0Fu8
+        let lo = b & 0x0Fu8
+        if hex.byte(i * 2u64) != d.byte(hi.to_u64()) { return false }
+        if hex.byte(i * 2u64 + 1u64) != d.byte(lo.to_u64()) { return false }
+        i += 1u64
+    }
+    return true
 }
 
 priv fn parse_u64_or0(s: str) -> u64 {
@@ -67,15 +147,20 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         let houses = engine.parse_houses_text(houses_text) catch { _ => return 2u8 }
         let towns: Vec<engine.Town> = []
         let i = 0u64
-        while i < stowns.len() {
-            let s = stowns[i]
+        while stowns.len() > 0u64 {
+            let s = stowns.remove(0u64) catch { _ => return 2u8 }
             let t = engine.Town.new(i.to_u16(), s.xy)
             t.townnamegrfid = s.townnamegrfid
             t.townnametype = s.townnametype
             t.townnameparts = s.townnameparts
+            t.name = s.name
             t.flags = s.flags
             t.statues = s.statues
             t.have_ratings = s.have_ratings
+            t.ratings = s.ratings
+            t.unwanted = s.unwanted
+            t.goal = s.goal
+            t.text = s.text
             t.time_until_rebuild = s.time_until_rebuild
             t.grow_counter = s.grow_counter
             t.growth_rate = s.growth_rate
@@ -90,7 +175,7 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
             i += 1u64
         }
         engine.rebuild_town_caches(mut towns, map, houses)
-        let state_text = std.sys.Fs.read_text("${root}/oracle/saves/${name}.state") catch { _ => return 2u8 }
+        let state_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towns_${name}.txt") catch { _ => return 2u8 }
         let wanted = parse_oracle_towns(state_text)
         if towns.len() != wanted.len() {
             std.sys.Stdio.write_out("C5 LOAD FAIL ${name} town count ${towns.len()} != ${wanted.len()}\n") catch { _ => () }
@@ -98,11 +183,48 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         }
         let j = 0u64
         while j < towns.len() {
-            let t = towns[j]
-            let w = wanted[j]
-            if t.id().to_u64() != w.id || t.xy().to_u64() != w.xy ||
-                t.population().to_u64() != w.population || t.num_houses().to_u64() != w.houses {
-                std.sys.Stdio.write_out("C5 LOAD FAIL ${name} town ${j}: got id=${t.id()} xy=${t.xy()} pop=${t.population()} houses=${t.num_houses()} want id=${w.id} xy=${w.xy} pop=${w.population} houses=${w.houses}\n") catch { _ => () }
+            let w = wanted.remove(0u64) catch { _ => return 2u8 }
+            let bad_core = towns[j].id().to_u64() != w.id || towns[j].xy().to_u64() != w.xy ||
+                towns[j].population().to_u64() != w.population || towns[j].num_houses().to_u64() != w.houses
+            let bad_scalar = towns[j].townnamegrfid.to_u64() != w.grfid ||
+                towns[j].townnametype.to_u64() != w.nametype ||
+                towns[j].townnameparts.to_u64() != w.nameparts ||
+                towns[j].flags.to_u64() != w.flags ||
+                towns[j].statues.to_u64() != w.statues ||
+                towns[j].have_ratings.to_u64() != w.have_ratings ||
+                towns[j].time_until_rebuild.to_u64() != w.time_until_rebuild ||
+                towns[j].grow_counter.to_u64() != w.grow_counter ||
+                towns[j].growth_rate.to_u64() != w.growth_rate ||
+                towns[j].fund_buildings_months.to_u64() != w.fund_buildings_months ||
+                towns[j].road_build_months.to_u64() != w.road_build_months ||
+                towns[j].exclusivity.to_u64() != w.exclusivity ||
+                towns[j].exclusive_counter.to_u64() != w.exclusive_counter ||
+                (if towns[j].larger_town { 1u64 } else { 0u64 }) != w.larger_town ||
+                towns[j].layout.to_u64() != w.layout ||
+                towns[j].valid_history != w.valid_history
+            let bad_name = !hex_matches_str(towns[j].name, w.namehex)
+            let bad_arrays = towns[j].ratings.len() != w.ratings.len() ||
+                towns[j].unwanted.len() != w.unwanted.len() ||
+                towns[j].goal.len() != w.goal.len()
+            if !bad_arrays {
+                let k = 0u64
+                while k < w.ratings.len() {
+                    if towns[j].ratings[k].to_u64() != w.ratings[k] { bad_arrays = true }
+                    k += 1u64
+                }
+                let v = 0u64
+                while v < w.unwanted.len() {
+                    if towns[j].unwanted[v].to_u64() != w.unwanted[v] { bad_arrays = true }
+                    v += 1u64
+                }
+                let g = 0u64
+                while g < w.goal.len() {
+                    if towns[j].goal[g].to_u64() != w.goal[g] { bad_arrays = true }
+                    g += 1u64
+                }
+            }
+            if bad_core || bad_scalar || bad_name || bad_arrays {
+                std.sys.Stdio.write_out("C5 LOAD FAIL ${name} town ${j}: decoded state mismatch\n") catch { _ => () }
                 return 1u8
             }
             j += 1u64

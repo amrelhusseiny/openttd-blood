@@ -39,6 +39,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `tile-loop TILE` | Run the ported tile-loop proc for tile index `TILE` on the current map and game tick (used for C4 clear/tree/water loop goldens). |
 | `tree-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Trees()` `N` times (used for C4 periodic tree-spread goldens). |
 | `set-game-mode N` | Set `_game_mode` to the `GameMode` ordinal (0 Menu, 1 Normal, 2 Editor, 3 Bootstrap); used by the C4 editor river golden. |
+| `dump-town-state PATH` | Write an `OTTD-TOWNSTATE 1` snapshot of all town decoded fields (below). |
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
@@ -218,3 +219,24 @@ C4 tile-loop goldens additionally use `tile-loop TILE` with the committed
 `OTTD-C4SETTINGS 1` snapshot. C4 periodic tree goldens use `tree-ticks N`
 (4096 ticks for flat/arctic/tropic) and compare the map, RNG,
 `trees_tick_ctr` and tick fields.
+
+
+## OTTD-TOWNSTATE 1 (text)
+
+One line per `Town::Iterate()` entry, used by C5 town-load verification:
+
+```
+OTTD-TOWNSTATE 1
+town <id> xy <TileIndex> grfid <uint32> nametype <uint16> nameparts <uint32>
+    namehex <hex bytes> flags <uint8> statues <uint16> have_ratings <uint16>
+    ratings <count> <uint16 raw>... unwanted <count> <uint8 raw>...
+    goal <count> <uint32>... time_until_rebuild <uint16> grow_counter <uint16>
+    growth_rate <uint16> fund_buildings_months <uint8> road_build_months <uint8>
+    exclusivity <uint8> exclusive_counter <uint8> larger_town <0|1>
+    layout <uint8> valid_history <uint64> population <uint32> houses <uint32>
+```
+
+`namehex` hex-encodes the stored custom town name bytes. `ratings` values are
+the raw two's-complement `int16_t` bit patterns; `unwanted` raw `int8_t` byte
+patterns. Each line is space-separated. Nested cargo histories and encoded
+text are not included in this version.
