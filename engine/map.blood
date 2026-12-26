@@ -298,6 +298,33 @@ pub fn map_scale_by_size(map: GameMap, n: u32) -> u32 {
     return (v + 15u32) / 16u32
 }
 
+/// port of: src/map_func.h::Map::ScaleBySize1D
+pub fn map_scale_by_size1d(map: GameMap, n: u32) -> u32 {
+    let a = n << map.log_x
+    let b = n << map.log_y
+    return (a + b + 511u32) / 512u32
+}
+
+/// port of: src/map_func.h::Map::ScaleByLandProportion
+pub fn map_scale_by_land_proportion(land_count: u32, map: GameMap, n: u32) -> u32 {
+    let prod = n.to_u64() * land_count.to_u64()
+    return (prod / map_size(map).to_u64()).to_u32()
+}
+
+/// port of: src/map.cpp::Map::CountLandTiles
+pub fn map_count_land_tiles(map: GameMap) -> u32 {
+    let count = 0u32
+    let i = 0u32
+    let size = map_size(map)
+    while i < size {
+        if !is_water_tile(map, i) { count += 1u32 }
+        i += 1u32
+    }
+    count += count / 12u32
+    if count > size { return size }
+    return count
+}
+
 /// port of: src/map_func.h::Map::WrapToMap + RandomTileSeed
 pub fn random_tile_seed(map: GameMap, r: u32) -> u32 {
     return r & (map_size(map) - 1u32)

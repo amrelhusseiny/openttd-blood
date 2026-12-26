@@ -1105,3 +1105,151 @@ pub fn clear_tile_industry(mut st: CommandState, flags: DoCommandFlags, tile: u3
     let cost = overflow_safe_mul(st.price(49i64), removal) >> 8i64
     return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, cost)
 }
+
+
+// ---- map-generation industry placement (GenerateIndustries) ----
+
+/// port of: src/industry_cmd.cpp::PlaceInitialIndustry
+fn place_initial_industry(mut st: CommandState, itype: u64, water: bool, try_hard: bool) fails { std.Malformed } {
+    let saved_company = st.current_company
+    st.set_current_company(OWNER_NONE)
+    let _ = water
+    let ok = builder_place_industry(mut st, itype.to_u8(), 0u8, try_hard) catch {
+        _ => {
+            st.set_current_company(saved_company)
+            fail std.Malformed { at: itype }
+        }
+    }
+    st.set_current_company(saved_company)
+    let _ = ok
+}
+
+/// port of: src/industry_cmd.cpp::GetScaledIndustryGenerationProbability
+fn scaled_industry_generation_probability(st: CommandState, itype: u64, water: bool) -> (u32, bool) fails { std.Malformed } {
+    if itype >= 37u64 || itype >= st.industries_pack.industries.len() { return (0u32, false) }
+    let spec = st.industries_pack.industries[itype]
+    let built_on_water = (spec.behaviour & BEHAVIOUR_BUILT_ON_WATER) != 0i64
+    if built_on_water != water { return (0u32, false) }
+    let landscape = st.terrain.landscape.to_u64()
+    if landscape >= spec.appear_creation.len() { return (0u32, false) }
+    let chance = spec.appear_creation[landscape].to_u32() & 0xFFu32
+    if spec.enabled == 0i64 || !builder_spec_has_layouts(st, itype.to_u8()) ||
+        (st.game_mode != GameMode.Editor && st.industry_density == 0u8) ||
+        (spec.callback_mask & 1i64) != 0i64 {
+        if (spec.callback_mask & 1i64) != 0i64 && spec.enabled != 0i64 &&
+            builder_spec_has_layouts(st, itype.to_u8()) {
+            fail std.Malformed { at: itype }
+        }
+        return (0u32, false)
+    }
+    if chance == 0u32 { return (0u32, false) }
+    let scaled = chance * 16u32
+    let check = spec.check_proc
+    let final_chance = if check == 2i64 || check == 8i64 {
+        map_scale_by_size1d(st.map, scaled)
+    } else {
+        map_scale_by_size(st.map, scaled)
+    }
+    let force = final_chance > 0u32 && (spec.behaviour & (1i64 << 16i64)) == 0i64 &&
+        st.game_mode != GameMode.Editor
+    return (final_chance, force)
+}
+
+struct GenerationProbabilities {
+    probs: Vec<u32>,
+    force_one: Vec<bool>,
+    total: u32,
+    num_forced: u32,
+}
+
+fn get_scaled_probabilities(st: CommandState, water: bool) -> GenerationProbabilities fails { std.Malformed } {
+    let probs: Vec<u32> = []
+    let force_one: Vec<bool> = []
+    let total = 0u32
+    let num_forced = 0u32
+    let it = 0u64
+    while it < 240u64 {
+        let p = scaled_industry_generation_probability(st, it, water)?
+        probs.push(p.0)
+        force_one.push(p.1)
+        total = std.u32.wrapping_add(total, p.0)
+        if p.1 { num_forced += 1u32 }
+        it += 1u64
+    }
+    return GenerationProbabilities { probs: probs, force_one: force_one, total: total, num_forced: num_forced }
+}
+
+/// port of: src/industry_cmd.cpp::GetNumberOfIndustries
+fn get_number_of_industries(st: CommandState) -> u32 fails { std.Malformed } {
+    if st.industry_density == 6u8 {
+        // Custom industry count setting is not carried by CommandState.
+        fail std.Malformed { at: 6 }
+    }
+    let density: u8 = if st.game_mode != GameMode.Editor { st.industry_density } else { 2u8 }
+    let table: Vec<u32> = [0u32, 0u32, 10u32, 25u32, 55u32, 80u32, 0u32]
+    if density.to_u64() >= table.len() { fail std.Malformed { at: density.to_u64() } }
+    let scaled = map_scale_by_size(st.map, table[density.to_u64()])
+    if scaled > 64000u32 { return 64000u32 }
+    return scaled
+}
+
+/// port of: src/industry_cmd.cpp::GenerateIndustries
+pub fn generate_industries(mut st: CommandState) fails { std.Malformed } {
+    if st.game_mode != GameMode.Editor && st.industry_density == 0u8 { return }
+    let land_count = map_count_land_tiles(st.map)
+    let lprob = get_scaled_probabilities(st, false)?
+    let wprob = get_scaled_probabilities(st, true)?
+    let total_prob = lprob.total + wprob.total
+    let num_industries = get_number_of_industries(st)?
+    let water_flag = false
+    loop {
+        let p = if water_flag { wprob } else { lprob }
+        let mut_amount = 0u32
+        if total_prob > 0u32 {
+            let denom = total_prob.to_u64()
+            let numer = p.total.to_u64() * num_industries.to_u64()
+            mut_amount = (numer / denom).to_u32()
+        }
+        if !water_flag && st.industry_density != 6u8 {
+            mut_amount = map_scale_by_land_proportion(land_count, st.map, mut_amount)
+        }
+        if p.total == 0u32 || mut_amount < p.num_forced {
+            mut_amount = p.num_forced
+        }
+
+        let it = 0u64
+        while it < 240u64 {
+            if p.force_one[it] && mut_amount > 0u32 {
+                mut_amount -= 1u32
+                place_initial_industry(mut st, it, water_flag, true)?
+            }
+            it += 1u64
+        }
+        let i = 0u32
+        while i < mut_amount {
+            let r0 = st.random_next_range(p.total)
+            let mut_r = r0
+            let it2 = 0u64
+            while it2 < 240u64 && mut_r >= p.probs[it2] {
+                mut_r -= p.probs[it2]
+                it2 += 1u64
+            }
+            if it2 >= 240u64 { fail std.Malformed { at: it2 } }
+            place_initial_industry(mut st, it2, water_flag, false)?
+            i += 1u32
+        }
+        if water_flag { break }
+        water_flag = true
+    }
+    // IndustryBuildData::Reset
+    st.industry_wanted_inds = current_industry_count(st) << 16u32
+    let bi = 0u64
+    while bi < 240u64 {
+        st.industry_builddata[bi].probability = 0u32
+        st.industry_builddata[bi].min_number = 0u8
+        st.industry_builddata[bi].target_count = 0u16
+        st.industry_builddata[bi].max_wait = 1u16
+        st.industry_builddata[bi].wait_count = 0u16
+        bi += 1u64
+    }
+}

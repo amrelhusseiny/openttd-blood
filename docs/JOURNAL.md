@@ -689,3 +689,15 @@
   PlantOnBuild field/fence placement, map checksum and full industry state;
   extended `tools/c6-verify` replay. Evidence: `C6 INDUSTRY FARM OK record=1
   states=2`; `C6_FARM_GOLDENS_DETERMINISTIC`; full C6 verifier suite passes.
+
+- **C6 GenerateIndustries map-fill increment**: Added Map::ScaleBySize1D,
+  ScaleByLandProportion and CountLandTiles, and ported PlaceInitialIndustry,
+  GetScaledIndustryGenerationProbability, GetScaledProbabilities,
+  GetNumberOfIndustries and GenerateIndustries (land/water probability passes,
+  forced/weighted placements and builder reset). Added oracle
+  generate-industries op (synced/documented) and deterministic flat.sav
+  before/after C4/map/INDSTATE/builder golden where Normal-density generation
+  adds 11 industries (11 -> 22, wanted_inds 720896 -> 1441792). Extended
+  tools/c6-verify replay. Evidence: `C6 INDUSTRY GENERATE OK states=2
+  industries=22 builder_ok`; `C6_GENERATE_GOLDENS_DETERMINISTIC`; full C6
+  verifier suite passes.

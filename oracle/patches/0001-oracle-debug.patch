@@ -1340,10 +1340,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..48cae38
+index 0000000..88a59af
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,690 @@
+@@ -0,0 +1,696 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1372,6 +1372,7 @@ index 0000000..48cae38
 +#include "../timer/timer_game_tick.h"
 +#include "../timer/timer_game_economy.h"
 +#include "../oracle.h"
++#include "../map_func.h"
 +#include "../genworld.h"
 +#include "../settings_type.h"
 +#include "../spritecache.h"
@@ -1396,6 +1397,7 @@ index 0000000..48cae38
 +extern void OracleRunIndustryMonthly();
 +extern void OracleRunIndustryDaily();
 +extern void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density);
++extern void GenerateIndustries();
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
@@ -1953,6 +1955,10 @@ index 0000000..48cae38
 +			}
 +		} else if (op == "dump-economy-state") {
 +			if (tok.size() > 1) Oracle::DumpEconomyState(tok[1]);
++		} else if (op == "generate-industries") {
++			Map::CountLandTiles();
++			AutoRestoreBackup old_generating_world(_generating_world, true);
++			GenerateIndustries();
 +		} else if (op == "set-generating-world") {
 +			if (tok.size() > 1) _generating_world = ParseInt(tok[1]) != 0;
 +		} else if (op == "set-raw-industry-construction") {

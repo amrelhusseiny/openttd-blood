@@ -423,6 +423,30 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY FARM OK record=1 states=2`;
   `C6_FARM_GOLDENS_DETERMINISTIC`.
 
+### C6 GenerateIndustries map-fill increment
+- `engine/map.blood` adds `Map::ScaleBySize1D`, `Map::ScaleByLandProportion`
+  and `Map::CountLandTiles`.
+- `engine/industry_build.blood` ports `PlaceInitialIndustry`,
+  `GetScaledIndustryGenerationProbability`, `GetScaledProbabilities`,
+  `GetNumberOfIndustries` and `GenerateIndustries` (land then water
+  probability passes, forced-initial-industry placement with `try_hard`,
+  weighted type selection, `RandomTile`/creation attempts, and final
+  `IndustryBuildData::Reset` wanted-industries update). Custom industry count
+  setting remains an explicit gap (`CommandState` has no custom count field).
+- Oracle adds `generate-industries` (calls `Map::CountLandTiles()` then
+  `GenerateIndustries()` under `_generating_world=true`), synced and
+  documented.
+- `oracle/scripts/make_c6_industry_generate_golden.sh` generates a
+  deterministic flat.sav Sequence filling Normal-density Smooth economy:
+  11 industries become 22 (11 new placements), map checksum changes from
+  `299e3324e30ae905` to `ab5b651d4c8f15b6`, wanted_inds resets to 1441792;
+  before/after C4, map-checksum, INDSTATE and builder snapshots are committed.
+- `tools/c6-verify` replays generation from the loaded flat state and checks
+  map checksum, full 22-industry state, RNG and all 240 builder entries
+  including wanted_inds reset.
+- Evidence: `C6 INDUSTRY GENERATE OK states=2 industries=22 builder_ok`;
+  `C6_GENERATE_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -449,9 +473,9 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   colour push/pop) and NewGRF/game-script string tables remain unported; those
   paths fail explicitly.
 - `CmdBuildIndustry` deity fund/prospect, non-deity normal/raw-prospect/
-  raw-disabled and `_generating_world` map-generation construction paths are
-  verified on `flat.sav`; full `GenerateIndustries` map generation, object
-  clearing (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations
-  in the build corpus) remain gaps. Other industry
+  raw-disabled, `_generating_world` construction and `GenerateIndustries`
+  Normal-density map-fill paths are verified on `flat.sav`; custom industry
+  count, object clearing (`_cleared_object_areas`) and
+  `PopulateStationsNearby` (no stations in the build corpus) remain gaps. Other industry
   construction/actions, cargo delivery/acceptance and NewGRF
   translation/callbacks remain.
