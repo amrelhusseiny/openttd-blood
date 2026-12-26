@@ -792,6 +792,7 @@ pub enum CommandArgs {
     TownCargoGoal { town_id: u16, tae: u8, goal: u32 },
     TownGrowthRate { town_id: u16, growth_rate: u16 },
     TownRating { town_id: u16, company_id: u8, rating: i32 },
+    BuildRoad { pieces: u8, rt: u8, toggle: u8, town_id: u16 },
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -978,6 +979,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 78u64 { // Commands::TownRating
         if args is CommandArgs.TownRating { town_id, company_id, rating } {
             return cmd_town_rating(mut st, flags, town_id, company_id, rating)
+        }
+    } else if cmd == 26u64 { // Commands::BuildRoad
+        if args is CommandArgs.BuildRoad { pieces, rt, toggle, town_id } {
+            return cmd_build_road(mut st, flags, tile, pieces, rt, toggle, town_id)?
         }
     } else if cmd == 112u64 { // Commands::LevelLand
         if args is CommandArgs.Level { start_tile, diagonal, mode } {

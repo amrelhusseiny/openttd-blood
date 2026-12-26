@@ -228,3 +228,96 @@ test "road map fields match MakeRoadNormal/accessors" {
     set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, OWNER_NONE)
     assert get_road_owner(map, tile, ROADTRAMTYPE_TRAM) == OWNER_NONE
 }
+
+pub const STR_ERROR_FLAT_LAND_REQUIRED_ROAD: u32 = 0xFA4u32
+pub const STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION_ROAD: u32 = 0xFA5u32
+pub const STR_ERROR_ALREADY_BUILT_ROAD: u32 = 0xFABu32
+
+fn road_bits_count(r: u8) -> i32 {
+    let c = 0i32
+    let i = 0u8
+    while i < 4u8 {
+        if (r & (1u8 << i)) != 0u8 { c += 1i32 }
+        i += 1u8
+    }
+    return c
+}
+
+fn calc_closest_town_engine(st: CommandState, tile: u32) -> Option<u16> {
+    if st.towns.len() == 0u64 { return .None }
+    let x = tile_x(st.map, tile).to_i64()
+    let y = tile_y(st.map, tile).to_i64()
+    let best = 0u64
+    let best_d = -1i64
+    let i = 0u64
+    while i < st.towns.len() {
+        let tx = tile_x(st.map, st.towns[i].xy).to_i64()
+        let ty = tile_y(st.map, st.towns[i].xy).to_i64()
+        let dx = x - tx
+        let dy = y - ty
+        let d = dx * dx + dy * dy
+        if best_d < 0i64 || d < best_d { best_d = d; best = i }
+        i += 1u64
+    }
+    return .Some(best.to_u16())
+}
+
+/// port of: src/road_cmd.cpp::CmdBuildRoad (flat Clear/Normal Road subset; tram/crossing/slope paths pending)
+pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pieces_in: u8, rt: u8, toggle: u8, town_id_in: u16) -> CommandCost fails { std.Malformed } {
+    let _ = toggle
+    if !is_valid_road_bits(pieces_in) || rt != ROADTYPE_ROAD { return cmd_error() }
+    let company = st.current_company
+    let company_valid = st.company_valid_id(company)
+    let tid_in_valid = town_id_in.to_u64() < st.towns.len()
+    if (company_valid && town_id_in != 0xFFFFu16) ||
+        (company == OWNER_TOWN && !tid_in_valid) ||
+        (company == OWNER_DEITY && town_id_in != 0xFFFFu16) {
+        return cmd_error()
+    }
+    let mut_town_id = town_id_in
+    let mut_company = company
+    if company != OWNER_TOWN {
+        let closest = calc_closest_town_engine(st, tile)
+        if closest is .Some(id) { mut_town_id = id } else { mut_town_id = 0xFFFFu16 }
+        if company == OWNER_DEITY {
+            mut_company = OWNER_TOWN
+            // Town-edge radius check for deity roads is not modeled yet.
+        }
+    }
+
+    let ty = get_tile_type(st.map, tile)
+    let mut_need_clear = false
+    let mut_existing = 0u8
+    if ty == TILE_CLEAR {
+        mut_need_clear = true
+    } else if ty == TILE_ROAD && is_normal_road(st.map, tile) && has_road_type_road(st.map, tile) {
+        mut_existing = get_road_bits(st.map, tile, ROADTRAMTYPE_ROAD)
+        if (mut_existing & pieces_in) == pieces_in { return CommandCost.error(STR_ERROR_ALREADY_BUILT_ROAD) }
+    } else {
+        return cmd_error()
+    }
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    if mut_need_clear {
+        let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+        if ret.failed() { return ret }
+        cost.add_cost(ret.get_cost())
+    }
+    if !is_tile_flat(st.map, tile) { return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION_ROAD) }
+    let mut_pieces = pieces_in
+    if !mut_need_clear {
+        mut_pieces = mut_pieces & (~mut_existing)
+        if mut_pieces == 0u8 { return cmd_error() }
+    }
+    let build_price = st.price(PRICE_BUILD_ROAD)
+    let road_cost = (overflow_safe_mul(build_price, 8i64)) >> 3i64
+    cost.add_cost(road_cost * road_bits_count(mut_pieces).to_i64())
+    if flags.test(DoCommandFlag.Execute) {
+        if mut_need_clear {
+            make_road_normal(mut st.map, st.terrain, tile, mut_pieces, ROADTYPE_ROAD, INVALID_ROADTYPE,
+                mut_town_id, mut_company, mut_company)
+        } else {
+            set_road_bits(mut st.map, tile, mut_existing | mut_pieces, ROADTRAMTYPE_ROAD)
+        }
+    }
+    return cost
+}

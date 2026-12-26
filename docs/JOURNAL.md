@@ -348,3 +348,14 @@
   added Blood unit tests for bit helpers and normal road tile layout.
   Evidence: `blood test -k road` -> `passed=2 failed=0`. `BuildRoad` and
   `GrowTown*`/house placement remain next.
+
+- **C5 BuildRoad flat-path increment**: Ported the flat `TILE_CLEAR` and
+  normal `TILE_ROAD` growth path of `src/road_cmd.cpp::CmdBuildRoad` into
+  `engine/road.blood` (road bits, flat slope check, clear cost, road cost
+  multiplier, `MakeRoadNormal`/bit extension, owner/town handling,
+  already-built/invalid-bit errors). Added command 26 dispatch and
+  `CommandArgs.BuildRoad`. Added `make_c5_road_golden.sh` with five recorded
+  `build-road` commands and `verify_build_road` replay checking costs/errors,
+  RNG, company money and full map. Evidence:
+  `C5 ROAD OK record=5 map_tiles=16384 rng=109102511,3162215359 money=99701`,
+  `C4 OK record=38 ... road=5`. GrowTown house/road growth remains next.

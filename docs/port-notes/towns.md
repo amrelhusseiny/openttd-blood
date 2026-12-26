@@ -130,6 +130,26 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - Evidence: `C5 TOWNTICK OK ticks=1 map_tiles=16384 towns=8 ctr1=1 rng=109102511,3162215359`;
   `C4 OK ... town_tick=1`.
 
+## C5 BuildRoad flat growth-path increment
+
+- `engine/road.blood` adds `CmdBuildRoad` for the flat `TILE_CLEAR` and
+  normal `TILE_ROAD` growth path (`Auto`/`NoWater`/`Execute`, landscape clear,
+  road slope flat check, road-bit cost, `MakeRoadNormal`, road-bit extension,
+  owner/town handling and already-built/invalid-bit errors). Tram/crossing/
+  station/tunnel/bridge/older-road/depot/slope/foundation branches and
+  town-zone `OWNER_DEITY` radius checks remain unported.
+- `engine/command.blood` dispatches command 26 with `CommandArgs.BuildRoad`;
+  `src/road_func.h::RoadBuildCost` is modeled with `PRICE_BUILD_ROAD`.
+- `oracle/scripts/make_c5_road_golden.sh` records five `build-road` commands
+  on flat.sav: build two-bit road on clear grass, extend with one bit, repeat
+  already-built error, extend existing town road, invalid zero-bits error.
+  Goldens: `c5_road.record`, `c5_road_after.map`,
+  `c5_road_before/after.c4settings`.
+- `tools/c4-verify::verify_build_road` replays the record and verifies all
+  costs/errors, RNG, company money, and full final map.
+- Evidence: `C5 ROAD OK record=5 map_tiles=16384 rng=109102511,3162215359 money=99701`;
+  `C4 OK ... road=5`.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
@@ -138,9 +158,10 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - `InitializeBuildingCounts`/`IncreaseBuildingCount`, town radius/kd-tree
   caches, `Town::UpdateVirtCoord` and station proximity lists are not modeled.
 - Town growth simulation itself (`GrowTown`, `GrowTownAtRoad`, `GrowTownInTile`,
-  `BuildRoad`, road map accessors, town house placement, bridge/tunnel growth
-  and road/house expansion; calling the tick growth-attempt branch currently
-  fails explicitly), active-station counting
+  town house placement, `CheckTownBuild2x2House`/`BuildTownHouse`, bridge/tunnel
+  growth and road/house expansion; calling the tick growth-attempt branch
+  currently fails explicitly), full `CmdBuildRoad` non-flat/tram/station/
+  tunnel/depot branches, active-station counting
   (`CountActiveStations`/`ForAllStationsNearTown`),
   received cargo history (`received[].old_act` currently treated as zero),
   town actions/other commands (`CmdTownSetText`, `CmdExpandTown`,

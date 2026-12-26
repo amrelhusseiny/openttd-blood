@@ -930,6 +930,62 @@ priv fn verify_town_tick(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } 
     return true
 }
 
+
+priv fn verify_build_road(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_road_before.c4settings") catch { _ => return false }
+    let after_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_road_after.c4settings") catch { _ => return false }
+    let before = parse_settings(before_text) catch { _ => return false }
+    let after = parse_settings(after_text) catch { _ => return false }
+    let st = build_state(root, before, "flat") catch { _ => return false }
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_road.record") catch { _ => return false }
+    let rec = parse_record(record_text) catch { _ => return false }
+    let records = rec.0
+    if rec.1 != 1i64 { return false }
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        if r.cmd_id != 26u64 { return false }
+        let info = if pack.by_id(26u64) is .Some(x) { x } else { return false }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        let bytes = decode_hex(r.args_hex)
+        if bytes.len() != 9u64 { return false }
+        let tile = read_le_u32(bytes, 0u64)
+        let tid = bytes[7u64].to_u16() | (bytes[8u64].to_u16() << 8u16)
+        let cargs = engine.CommandArgs.BuildRoad {
+            pieces: bytes[4u64], rt: bytes[5u64], toggle: bytes[6u64], town_id: tid,
+        }
+        let outcome = engine.post_command(mut st, pack, 26u64, 0u32, flags, tile, cargs) catch { _ => return false }
+        if outcome.rejected_before() || r.company != outcome.record_company() { return false }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C5 ROAD FAIL step ${ri}: test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return false
+        }
+        ri += 1u64
+    }
+    if st.tick() != after.tick || st.random_state0() != after.rng0 || st.random_state1() != after.rng1 { return false }
+    let cj = 0u64
+    while cj < after.companies.len() {
+        let c = after.companies[cj]
+        if st.company_money(c.id) != c.money || st.company_clear_limit(c.id) != c.clear_limit ||
+            st.company_terraform_limit(c.id) != c.terraform_limit || st.company_tree_limit(c.id) != c.tree_limit { return false }
+        cj += 1u64
+    }
+    let map = map_dump(st)
+    let want_map = std.sys.Fs.read("${root}/oracle/golden/c5_road_after.map") catch { _ => return false }
+    if map != want_map {
+        std.sys.Stdio.write_out("C5 ROAD FAIL map mismatch (${map.len()}/${want_map.len()} bytes)\n") catch { _ => () }
+        return false
+    }
+    std.sys.Stdio.write_out("C5 ROAD OK record=${records.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} money=${st.company_money(0u8)}\n") catch { _ => () }
+    return true
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -1104,8 +1160,9 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_town_cmds(root) { return 1u8 }
     if !verify_town_rating(root) { return 1u8 }
     if !verify_town_tick(root) { return 1u8 }
+    if !verify_build_road(root) { return 1u8 }
 
-    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1 house_clear=4 town_cmds=9 town_rating=6 town_tick=1\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1 house_clear=4 town_cmds=9 town_rating=6 town_tick=1 road=5\n") catch { _ => return 2u8 }
     return 0u8
 }
 
