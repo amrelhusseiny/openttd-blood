@@ -410,6 +410,19 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY WORLDGEN OK record=1 loops=6 states=3`;
   `C6_WORLDGEN_GOLDENS_DETERMINISTIC`.
 
+### C6 farm construction / PlantOnBuild increment
+- `oracle/scripts/make_c6_industry_farm_golden.sh` builds a temperate farm
+  (type 9) at tile 1491 on `flat.sav` with a 1-command record, exercising the
+  50-iteration `PlantOnBuild` `PlantRandomFarmField`/`PlantFarmField` path
+  (field tile creation, fences, RNG) and checking before/built C4 settings,
+  map checksums and INDSTATE state. The built farm selects layout index 1 (3x4)
+  and changes the map checksum from `299e3324e30ae905` to
+  `e225e12ac44a3f4b`.
+- `tools/c6-verify` replays the build, checking map checksum, full industry
+  state (2 produced cargo slots) and RNG.
+- Evidence: `C6 INDUSTRY FARM OK record=1 states=2`;
+  `C6_FARM_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty

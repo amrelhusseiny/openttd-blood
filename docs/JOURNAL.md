@@ -683,3 +683,9 @@
   before/built/completed checkpoints and extended `tools/c6-verify` replay.
   Evidence: `C6 INDUSTRY WORLDGEN OK record=1 loops=6 states=3`;
   `C6_WORLDGEN_GOLDENS_DETERMINISTIC`; full C6 verifier replay passed.
+
+- **C6 farm PlantOnBuild increment**: Added deterministic flat.sav 1-command
+  golden building a type-9 farm at tile 1491, verifying 50-iteration
+  PlantOnBuild field/fence placement, map checksum and full industry state;
+  extended `tools/c6-verify` replay. Evidence: `C6 INDUSTRY FARM OK record=1
+  states=2`; `C6_FARM_GOLDENS_DETERMINISTIC`; full C6 verifier suite passes.
