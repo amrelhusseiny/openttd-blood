@@ -665,6 +665,81 @@ pub fn delete_industry(mut st: CommandState, idx: u64) fails { std.Malformed } {
     st.industries[idx].removed = true
 }
 
+/// port of: src/industry_cmd.cpp::GetCurrentTotalNumberOfIndustries (active items)
+pub fn current_industry_count(st: CommandState) -> u32 {
+    let total = 0u32
+    let i = 0u64
+    while i < st.industries.len() {
+        if !st.industries[i].removed { total += 1u32 }
+        i += 1u64
+    }
+    return total
+}
+
+/// port of: src/industry_cmd.cpp::Industry::GetRandom
+fn industry_get_random(mut st: CommandState) -> Option<u64> {
+    let count = current_industry_count(st)
+    if count == 0u32 { return .None }
+    let num = st.random_next_range(count)
+    let target = num.to_u64() + 1u64
+    let seen = 0u64
+    let i = 0u64
+    while i < st.industries.len() {
+        if !st.industries[i].removed {
+            seen += 1u64
+            if seen == target { return .Some(i) }
+        }
+        i += 1u64
+    }
+    return .None
+}
+
+/// port of: src/industry_cmd.cpp::_economy_industries_daily callback body (FundedOnly builder branch)
+pub fn industry_day(mut st: CommandState) fails { std.Malformed } {
+    st.industry_daily_change_counter = std.u32.wrapping_add(
+        st.industry_daily_change_counter, st.industry_daily_increment)
+    let change_loop = (st.industry_daily_change_counter >> 16u32).to_u16()
+    st.industry_daily_change_counter = st.industry_daily_change_counter & 0xFFFFu32
+    if change_loop == 0u16 { return }
+
+    let saved_company = st.current_company
+    st.set_current_company(OWNER_NONE)
+
+    let perc = 3u32
+    let current = current_industry_count(st)
+    let wanted_total = st.industry_wanted_inds >> 16u32
+    if wanted_total > current {
+        let bump = wanted_total - current
+        let cand = perc + bump
+        perc = if cand > 9u32 { 9u32 } else { cand }
+    }
+
+    let j = 0u16
+    while j < change_loop {
+        if industry_chance16(mut st, perc, 100u32) {
+            // TryBuildNewIndustry: with IndustryDensity::FundedOnly target counts
+            // are all zero and no RNG is consumed; other densities require the
+            // industry placement/construction subsystem.
+            if st.industry_density != 0u8 {
+                st.set_current_company(saved_company)
+                fail std.Malformed { at: st.industry_density.to_u64() }
+            }
+        } else {
+            let ridx = industry_get_random(mut st)
+            if ridx is .Some(idx) {
+                change_industry_production(mut st, idx, false) catch {
+                    _ => {
+                        st.set_current_company(saved_company)
+                        fail std.Malformed { at: idx }
+                    }
+                }
+            }
+        }
+        j += 1u16
+    }
+    st.set_current_company(saved_company)
+}
+
 /// port of: src/industry_cmd.cpp::_economy_industries_monthly callback body (minus UI/news)
 pub fn industry_monthly(mut st: CommandState) fails { std.Malformed } {
     let i = 0u64

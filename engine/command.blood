@@ -446,6 +446,10 @@ pub struct CommandState {
     month: u8,
     days_since_last_month: u32,
     economy_type: u8,
+    industry_daily_change_counter: u32,
+    industry_daily_increment: u32,
+    industry_wanted_inds: u32,
+    industry_density: u8,
     industry_cargo_scale: u16,
     town_cargo_scale: u16,
     trees_tick_ctr: u8,
@@ -484,6 +488,10 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         month: 0u8,
         days_since_last_month: 0u32,
         economy_type: 1u8, // EconomyType::Smooth (default corpus setting)
+        industry_daily_change_counter: 0u32,
+        industry_daily_increment: 0u32,
+        industry_wanted_inds: 0u32,
+        industry_density: 4u8, // IndustryDensity::Normal
         industry_cargo_scale: 100u16,
         town_cargo_scale: 100u16,
         trees_tick_ctr: 0u8,
@@ -555,6 +563,16 @@ pub fn CommandState.set_economy_date(mut st: CommandState, year: i32, month: u8,
 }
 pub fn CommandState.economy_type(st: CommandState) -> u8 { return st.economy_type }
 pub fn CommandState.set_economy_type(mut st: CommandState, kind: u8) { st.economy_type = kind }
+pub fn CommandState.industry_daily_change_counter(st: CommandState) -> u32 { return st.industry_daily_change_counter }
+pub fn CommandState.industry_daily_increment(st: CommandState) -> u32 { return st.industry_daily_increment }
+pub fn CommandState.industry_wanted_inds(st: CommandState) -> u32 { return st.industry_wanted_inds }
+pub fn CommandState.industry_density(st: CommandState) -> u8 { return st.industry_density }
+pub fn CommandState.set_industry_economy_state(mut st: CommandState, counter: u32, increment: u32, wanted_inds: u32, density: u8) {
+    st.industry_daily_change_counter = counter
+    st.industry_daily_increment = increment
+    st.industry_wanted_inds = wanted_inds
+    st.industry_density = density
+}
 pub fn CommandState.industry_cargo_scale(st: CommandState) -> u16 { return st.industry_cargo_scale }
 pub fn CommandState.set_industry_cargo_scale(mut st: CommandState, scale: u16) { st.industry_cargo_scale = scale }
 pub fn CommandState.town_cargo_scale(st: CommandState) -> u16 { return st.town_cargo_scale }

@@ -208,6 +208,26 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY COMMANDS OK record=30 states=4`;
   `C6_INDCMD_GOLDENS_DETERMINISTIC`.
 
+### C6 original-economy daily change loop increment
+- `engine/industry_production.blood` ports the economy daily industry
+  callback (`industry_day`), including the wrapping daily counter/increment,
+  `change_loop` extraction, `perc` calculation, `Chance16(perc,100)` branch,
+  funded-only `TryBuildNewIndustry` no-op path and `Industry::GetRandom`
+  selection into `ChangeIndustryProduction(i, false)`.
+- `engine/command.blood` carries `industry_daily_change_counter`,
+  `industry_daily_increment`, `wanted_inds` and `industry_density` state.
+- Oracle instrumentation adds `industry-day N`, `set-industry-settings TYPE
+  DENSITY` and `dump-economy-state PATH` (`OTTD-ECONOMY 1`), synced into
+  `oracle/openttd` and `oracle/patches/0001-oracle-debug.patch`.
+- `oracle/scripts/make_c6_industry_daily_golden.sh` sets `Original` economy and
+  `FundedOnly` density on `toyland.sav`, advances 5,000 daily callbacks with
+  checkpoints at days 50/200/1000/2500/5000, and records RNG, economy counters
+  and full industry state. Repeated generation is byte-identical.
+- `tools/c6-verify` replays the daily sequence and checks RNG, economy counters
+  and every industry field/history at all checkpoints.
+- Evidence: `C6 INDUSTRY DAILY OK saves=1 days=5000 checkpoints=5`;
+  `C6_DAILY_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
@@ -221,9 +241,11 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   station docking cleanup, oil-rig station deletion, station cargo/subsidy/news
   bookkeeping and cargo-packet invalidation) and the `PlantFields` field
   ownership cleanup path is not exercised by the corpus closure save.
-- Daily random `ChangeIndustryProduction(i, false)` economy loop,
-  `_economy.industry_daily_change_counter`, news/report calls, industry
-  callback production/change paths, original-economy daily verification,
-  cargo delivery/acceptance, `CmdBuildIndustry`/`CmdFundIndustry`/
-  `CmdIndustrySetText` and encoded-string command arguments, other industry
-  construction/actions, NewGRF translation/layouts.
+- Daily loop verification currently uses `IndustryDensity::FundedOnly` so the
+  `TryBuildNewIndustry` branch is the no-op funded-only path; normal-density
+  builder placement (`SetupTargetCount` weighting, `PlaceIndustry`,
+  `CreateNewIndustry*`) and `_industry_builder` target counts remain unported.
+  Daily loop news/`WhoCanServiceIndustry`/window invalidations are UI gaps.
+- `CmdBuildIndustry`/`CmdFundIndustry`/`CmdIndustrySetText`, encoded-string
+  decoding/command arguments, other industry construction/actions, cargo
+  delivery/acceptance, NewGRF translation/layouts.

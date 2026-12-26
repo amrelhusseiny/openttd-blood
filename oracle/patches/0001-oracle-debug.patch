@@ -74,19 +74,47 @@ index 11c88aa..1b424ca 100644
  		}
  	}
 diff --git a/src/industry_cmd.cpp b/src/industry_cmd.cpp
-index c51ac54..962f4bf 100644
+index c51ac54..6e57a5b 100644
 --- a/src/industry_cmd.cpp
 +++ b/src/industry_cmd.cpp
-@@ -3124,7 +3124,7 @@ static const IntervalTimer<TimerGameEconomy> _economy_industries_daily({TimerGam
+@@ -3083,7 +3083,7 @@ static void ChangeIndustryProduction(Industry *i, bool monthly)
+  * For small maps, it implies that less than one change per month is required, while on bigger maps,
+  * it would be way more. The daily loop handles those changes.
+  */
+-static const IntervalTimer<TimerGameEconomy> _economy_industries_daily({TimerGameEconomy::Trigger::Day, TimerGameEconomy::Priority::Industry}, [](auto)
++static void RunEconomyIndustriesDaily()
+ {
+ 	_economy.industry_daily_change_counter += _economy.industry_daily_increment;
+ 
+@@ -3121,10 +3121,26 @@ static const IntervalTimer<TimerGameEconomy> _economy_industries_daily({TimerGam
+ 
+ 	/* production-change */
+ 	InvalidateWindowData(WindowClass::IndustryDirectory, 0, IDIWD_PRODUCTION_CHANGE);
++}
++
++static const IntervalTimer<TimerGameEconomy> _economy_industries_daily({TimerGameEconomy::Trigger::Day, TimerGameEconomy::Priority::Industry}, [](auto)
++{
++	RunEconomyIndustriesDaily();
  });
  
++void OracleRunIndustryDaily()
++{
++	RunEconomyIndustriesDaily();
++}
++
++void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density)
++{
++	_settings_game.economy.type = static_cast<EconomyType>(economy_type);
++	_settings_game.difficulty.industry_density = static_cast<IndustryDensity>(industry_density);
++}
++
  /** Economy monthly loop for industries. */
 -static const IntervalTimer<TimerGameEconomy> _economy_industries_monthly({TimerGameEconomy::Trigger::Month, TimerGameEconomy::Priority::Industry}, [](auto)
 +static void RunEconomyIndustriesMonthly()
  {
  	AutoRestoreBackup cur_company(_current_company, OWNER_NONE);
  
-@@ -3142,8 +3142,18 @@ static const IntervalTimer<TimerGameEconomy> _economy_industries_monthly({TimerG
+@@ -3142,8 +3158,18 @@ static const IntervalTimer<TimerGameEconomy> _economy_industries_monthly({TimerG
  
  	/* production-change */
  	InvalidateWindowData(WindowClass::IndustryDirectory, 0, IDIWD_PRODUCTION_CHANGE);
@@ -169,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..033fc16
+index 0000000..eca1310
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,538 @@
+@@ -0,0 +1,550 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -334,6 +362,18 @@ index 0000000..033fc16
 +	if (!out) return;
 +	out << "OTTD-MAPCHECKSUM 1\n";
 +	out << "map_checksum " << HexU64(MapChecksum()) << "\n";
++}
++
++void DumpEconomyState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-ECONOMY 1\n";
++	out << "industry_daily_change_counter " << _economy.industry_daily_change_counter << "\n";
++	out << "industry_daily_increment " << _economy.industry_daily_increment << "\n";
++	out << "wanted_inds " << _industry_builder.wanted_inds << "\n";
++	out << "economy_type " << static_cast<unsigned>(_settings_game.economy.type) << "\n";
++	out << "industry_density " << static_cast<unsigned>(_settings_game.difficulty.industry_density) << "\n";
 +}
 +
 +std::string BuildStateDump(bool include_hash)
@@ -1202,10 +1242,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..448abb8
+index 0000000..952f34b
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,667 @@
+@@ -0,0 +1,679 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1254,10 +1294,13 @@ index 0000000..448abb8
 +extern void OnTick_Town();
 +extern void OnTick_Industry();
 +extern void OracleRunIndustryMonthly();
++extern void OracleRunIndustryDaily();
++extern void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density);
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
 +void DumpMapChecksum(const std::string &path);
++void DumpEconomyState(const std::string &path);
 +}
 +
 +void DoPaletteAnimations();
@@ -1800,6 +1843,15 @@ index 0000000..448abb8
 +			}
 +		} else if (op == "industry-month") {
 +			OracleRunIndustryMonthly();
++		} else if (op == "industry-day") {
++			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			for (int i = 0; i < n; i++) OracleRunIndustryDaily();
++		} else if (op == "set-industry-settings") {
++			if (tok.size() > 2) {
++				OracleSetIndustrySettings(static_cast<uint8_t>(ParseInt(tok[1])), static_cast<uint8_t>(ParseInt(tok[2])));
++			}
++		} else if (op == "dump-economy-state") {
++			if (tok.size() > 1) Oracle::DumpEconomyState(tok[1]);
 +		} else if (op == "tile-loop") {
 +			if (tok.size() > 1) {
 +				TileIndex t = TileIndex(ParseU64(tok[1]));

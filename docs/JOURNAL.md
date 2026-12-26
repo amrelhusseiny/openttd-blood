@@ -571,3 +571,18 @@
   `C6 INDUSTRY COMMANDS OK record=30 states=4`;
   `C6_INDCMD_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
   re-run.
+
+- **C6 original-economy daily industry loop increment**: Ported
+  `_economy_industries_daily` body into `engine/industry_production.blood`
+  (`industry_day`), including daily counter/increment wrapping, `change_loop`,
+  perc calculation, Chance16 gate, FundedOnly `TryBuildNewIndustry` no-op and
+  `Industry::GetRandom` -> `ChangeIndustryProduction(false)`. Added
+  `CommandState` industry-economy fields/accessors and oracle ops
+  `industry-day N`, `set-industry-settings TYPE DENSITY`, `dump-economy-state`
+  (`OTTD-ECONOMY 1`), synced and documented in `oracle/FORMAT.md`. Added
+  deterministic `make_c6_industry_daily_golden.sh` on toyland.sav (Original
+  economy, FundedOnly density, 5,000 daily callbacks, 5 checkpoints) and
+  extended `tools/c6-verify` to replay RNG/economy counters/industry state.
+  Evidence: `C6 INDUSTRY DAILY OK saves=1 days=5000 checkpoints=5`;
+  `C6_DAILY_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
+  re-verified.

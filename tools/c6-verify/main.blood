@@ -693,6 +693,107 @@ priv fn verify_industry_commands(root: str) -> bool needs { std.sys.Fs, std.sys.
     return true
 }
 
+struct EconState {
+    counter: u32,
+    increment: u32,
+    wanted_inds: u32,
+    economy_type: u8,
+    density: u8,
+}
+
+priv fn parse_econ_state(text: str) -> EconState fails { std.Malformed } {
+    let out = EconState { counter: 0u32, increment: 0u32, wanted_inds: 0u32, economy_type: 0u8, density: 0u8 }
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 2u64 {
+            if p[0] == "industry_daily_change_counter" { out.counter = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "industry_daily_increment" { out.increment = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "wanted_inds" { out.wanted_inds = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "economy_type" { out.economy_type = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "industry_density" { out.density = parse_u64_or0(p[1]).to_u8() }
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn compare_econ_state(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want = parse_econ_state(text) catch { _ => return false }
+    if st.industry_daily_change_counter() != want.counter ||
+        st.industry_daily_increment() != want.increment ||
+        st.industry_wanted_inds() != want.wanted_inds ||
+        st.economy_type() != want.economy_type ||
+        st.industry_density() != want.density {
+        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} economy counter=${st.industry_daily_change_counter()}/${want.counter} inc=${st.industry_daily_increment()}/${want.increment} wanted=${st.industry_wanted_inds()}/${want.wanted_inds} type=${st.economy_type()}/${want.economy_type} density=${st.industry_density()}/${want.density}\n") catch { _ => () }
+        return false
+    }
+    return true
+}
+
+priv fn verify_daily_step(mut st: engine.CommandState, root: str, tag: str, days: u64) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let d = 0u64
+    while d < days {
+        engine.industry_day(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("C6 DAILY FAIL tox ${tag} day ${d} engine failure\n") catch { _ => () }
+                return false
+            }
+        }
+        d += 1u64
+    }
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_daily_${tag}.c4settings", "daily_${tag}") { return false }
+    if !compare_econ_state(st, "${root}/oracle/golden/c6_ind_daily_${tag}.ecstate", "daily_${tag}") { return false }
+    return compare_state_file(st, "${root}/oracle/golden/c6_ind_daily_${tag}.txt", "daily_${tag}")
+}
+
+priv fn verify_daily_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_daily_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let econ_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_daily_initial.ecstate") catch { _ => return false }
+    let init_econ = parse_econ_state(econ_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/toyland.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(init_econ.economy_type)
+    st.set_industry_economy_state(init_econ.counter, init_econ.increment, init_econ.wanted_inds, init_econ.density)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_daily_before.c4settings", "daily_before") { return false }
+    if !compare_econ_state(st, "${root}/oracle/golden/c6_ind_daily_initial.ecstate", "daily_initial") { return false }
+    if !compare_state_file(st, "${root}/oracle/golden/c6_ind_daily_initial.txt", "daily_initial") { return false }
+
+    if !verify_daily_step(mut st, root, "d50", 50u64) { return false }
+    if !verify_daily_step(mut st, root, "d200", 150u64) { return false }
+    if !verify_daily_step(mut st, root, "d1000", 800u64) { return false }
+    if !verify_daily_step(mut st, root, "d2500", 1500u64) { return false }
+    if !verify_daily_step(mut st, root, "d5000", 2500u64) { return false }
+    return true
+}
+
 priv fn closure_checkpoint(i: u64) -> bool {
     return i == 1u64 || i == 3u64 || i == 12u64 || i == 24u64 || i == 36u64 ||
         i == 48u64 || i == 84u64 || i == 120u64 || i == 180u64 || i == 185u64 ||
@@ -861,5 +962,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY COMMANDS OK record=30 states=4\n") catch { _ => return 2u8 }
+    if !verify_daily_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY DAILY OK saves=1 days=5000 checkpoints=5\n") catch { _ => return 2u8 }
     return 0u8
 }

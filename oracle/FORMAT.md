@@ -43,6 +43,9 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `industry-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Industry()` `N` times (used for C6 industry production goldens). |
 | `set-economy-date DATE FRACT DAYS` | Call `TimerGameEconomy::SetDate(DATE, FRACT)` and set `days_since_last_month = DAYS`; used to position targeted C6 monthly-update goldens. |
 | `industry-month` | Run the economy monthly industry callback body (`_industry_builder.EconomyMonthlyLoop`, `UpdateIndustryStatistics`, closure/`ChangeIndustryProduction`); used by C6 industry monthly goldens. |
+| `industry-day N` | Run the economy daily industry callback body N times (`ChangeIndustryProduction(false)` random industry loop; FundedOnly no-place verification). |
+| `set-industry-settings TYPE DENSITY` | Set `_settings_game.economy.type` and `_settings_game.difficulty.industry_density` ordinals (used by C6 original-economy daily goldens). |
+| `dump-economy-state PATH` | Write an `OTTD-ECONOMY 1` snapshot of industry daily counter/increment, wanted industries, economy type and industry density (below). |
 | `set-game-mode N` | Set `_game_mode` to the `GameMode` ordinal (0 Menu, 1 Normal, 2 Editor, 3 Bootstrap); used by the C4 editor river golden. |
 | `dump-town-state PATH` | Write an `OTTD-TOWNSTATE 1` snapshot of all town decoded fields (below). |
 | `dump-industry-state PATH` | Write an `OTTD-INDSTATE 1` snapshot of detailed industry state, cargo slots and histories (below). |
@@ -129,6 +132,19 @@ left-to-right. Each byte is an OpenTTD 8bpp palette index (the 8bpp-simple
 blitter target buffer). For viewport renders `camera` is the centre tile
 coordinate, `zoom` the ZoomLevel; for window/screen renders `camera` is the
 window top-left or `0 0`.
+
+## OTTD-ECONOMY 1 (text)
+
+Industry/economy settings and daily-change counters used by C6 daily goldens:
+
+```
+OTTD-ECONOMY 1
+industry_daily_change_counter <uint32>
+industry_daily_increment <uint32>
+wanted_inds <uint32>
+economy_type <uint8 ordinal>
+industry_density <uint8 ordinal>
+```
 
 ## OTTD-MAPCHECKSUM 1 (text)
 
