@@ -363,7 +363,7 @@ pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pi
     let mut_need_clear = false
     let mut_existing = 0u8
     let mut_other_bits = 0u8
-    if ty == TILE_CLEAR || ty == TILE_TREES {
+    if ty == TILE_CLEAR || ty == TILE_TREES || ty == TILE_WATER {
         mut_need_clear = true
     } else if ty == TILE_ROAD && is_normal_road(st.map, tile) {
         if has_road_type_road(st.map, tile) {
@@ -471,13 +471,107 @@ test "town road growth helpers" {
     assert road_bits_count(bits) == 2i32
 }
 
-/// port of: src/road_cmd.cpp::ClearTile_Road (normal-road Auto multi-bit rejection subset)
+fn remove_road_normal(mut st: CommandState, tile: u32, flags: DoCommandFlags, pieces_in: u8, rtt: u8, town_check: bool) -> CommandCost fails { std.Malformed } {
+    let existing_rt = if may_have_road(st.map, tile) { get_road_type(st.map, tile, rtt) } else { INVALID_ROADTYPE }
+    if existing_rt == INVALID_ROADTYPE {
+        return CommandCost.error(if rtt == ROADTRAMTYPE_TRAM { 0x1054u32 } else { 0x1053u32 })
+    }
+    if !is_tile_type(st.map, tile, TILE_ROAD) { fail std.Malformed { at: tile.to_u64() } }
+    if get_road_tile_type(st.map, tile) != ROADTILE_NORMAL { fail std.Malformed { at: tile.to_u64() } }
+    let mut_pieces = pieces_in
+    if st.game_mode != GameMode.Editor && mut_pieces != 0u8 {
+        let cc = st.current_company
+        if !(cc == OWNER_WATER || (rtt == ROADTRAMTYPE_ROAD && !st.company_valid_id(cc))) {
+            let owner = get_road_owner(st.map, tile, rtt)
+            if owner != OWNER_TOWN && owner != OWNER_NONE {
+                if owner != cc { return cmd_error() }
+            } else if owner == OWNER_TOWN && town_check {
+                // Town rating checks for company removal are not exercised by town growth.
+                let _ = town_check
+            }
+        }
+    }
+    let tileh_in = get_tile_slope(st.map, tile)
+    let tileh = if is_steep_slope(tileh_in) { slope_with_one_corner_raised(get_highest_slope_corner(tileh_in)) } else { tileh_in }
+    let present0 = get_road_bits(st.map, tile, rtt)
+    let other = get_road_bits(st.map, tile, if rtt == ROADTRAMTYPE_ROAD { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD })
+    let f = get_road_foundation(tileh, present0)
+    if (is_straight_road(other) && (other & road_invalid_slopes_0(tileh & SLOPE_ELEVATED)) != 0u8) ||
+        (tileh != SLOPE_FLAT && !st.terrain.build_on_slopes) {
+        mut_pieces = mut_pieces | mirror_road_bits(mut_pieces)
+    }
+    mut_pieces = mut_pieces & present0
+    if mut_pieces == 0u8 {
+        return CommandCost.error(if rtt == ROADTRAMTYPE_TRAM { 0x1054u32 } else { 0x1053u32 })
+    }
+    let present = present0 ^ mut_pieces
+    if tileh != SLOPE_FLAT && present != 0u8 &&
+        (road_invalid_slopes_0(tileh & SLOPE_ELEVATED) & present) == present {
+        return cmd_error()
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        if present == 0u8 {
+            let other_rt = get_road_type(st.map, tile, if rtt == ROADTRAMTYPE_ROAD { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD })
+            if other_rt == INVALID_ROADTYPE {
+                do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+            } else {
+                if rtt == ROADTRAMTYPE_ROAD { set_disallowed_road_directions(mut st.map, tile, 0u8) }
+                set_road_bits(mut st.map, tile, 0u8, rtt)
+                set_road_type(mut st.map, tile, rtt, INVALID_ROADTYPE)
+            }
+        } else {
+            if rtt == ROADTRAMTYPE_ROAD { set_disallowed_road_directions(mut st.map, tile, 0u8) }
+            set_road_bits(mut st.map, tile, present, rtt)
+        }
+    }
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    cost.add_cost(road_bits_count(mut_pieces).to_i64() * st.price(PRICE_CLEAR_ROAD))
+    if f == 0u8 && get_road_foundation(tileh, present) != 0u8 {
+        cost.add_cost(st.price(PRICE_BUILD_FOUNDATION))
+    }
+    return cost
+}
+
+/// port of: src/road_cmd.cpp::ClearTile_Road (normal-road subset)
 pub fn clear_tile_road(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
     if is_normal_road_tile(st.map, tile) {
         let b = get_all_road_bits(st.map, tile)
-        if road_bits_count(b) > 1i32 || flags.test(DoCommandFlag.Auto) {
-            if road_bits_count(b) > 1i32 { return CommandCost.error(0x104Du32) }
+        let tram = get_road_bits(st.map, tile, ROADTRAMTYPE_TRAM)
+        if (road_bits_count(b) == 1i32 && tram == 0u8) || !flags.test(DoCommandFlag.Auto) {
+            let ret = CommandCost.expense(EXPENSES_CONSTRUCTION)
+            let rtt = 0u8
+            while rtt < 2u8 {
+                if may_have_road(st.map, tile) && get_road_type(st.map, tile, rtt) != INVALID_ROADTYPE {
+                    let tmp = remove_road_normal(mut st, tile, flags, get_road_bits(st.map, tile, rtt), rtt, true)?
+                    if tmp.failed() { return tmp }
+                    ret.add_cost(tmp.get_cost())
+                }
+                rtt += 1u8
+            }
+            return ret
         }
+        return CommandCost.error(0x104Du32)
     }
     fail std.Malformed { at: tile.to_u64() }
+}
+
+/// port of: src/road_cmd.cpp::TerraformTile_Road (normal-road autoslope/clear subset)
+pub fn terraform_tile_road(mut st: CommandState, tile: u32, flags: DoCommandFlags, z_new_in: i32, tileh_new: u8) -> CommandCost fails { std.Malformed } {
+    let current = st.current_company
+    let autoslope = st.terrain.build_on_slopes && st.terrain.autoslope &&
+        (current < MAX_COMPANIES || (current == OWNER_NONE && st.game_mode == GameMode.Editor))
+    if autoslope {
+        if !is_normal_road_tile(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
+        let bits = get_all_road_bits(st.map, tile)
+        let res = check_road_slope(st, tileh_new, bits, 0u8, 0u8)
+        if res.0 && res.1 == bits {
+            let old_sz = get_tile_slope_z(st.map, tile)
+            let z_old = old_sz.z + apply_foundation_to_slope(get_road_foundation(old_sz.slope, bits), old_sz.slope).to_i32()
+            let z_new = z_new_in + apply_foundation_to_slope(get_road_foundation(tileh_new, bits), tileh_new).to_i32()
+            if z_old == z_new && old_sz.slope == tileh_new {
+                return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(PRICE_BUILD_FOUNDATION))
+            }
+        }
+    }
+    return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
 }

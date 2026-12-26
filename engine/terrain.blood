@@ -459,7 +459,8 @@ fn terraform_tile_proc(mut st: CommandState, t: u32, tile_flags: DoCommandFlags,
     if ty == TILE_TREES { return terraform_tile_trees(mut st, tile_flags, t)? }
     if ty == TILE_WATER { return terraform_tile_water(mut st, tile_flags, t)? }
     if ty == TILE_HOUSE { return terraform_tile_town(mut st, t, tile_flags, z_min, tileh)? }
-    // Rail/road/station/industry/object/tunnelbridge terraform procs ported in later checkpoints.
+    if ty == TILE_ROAD { return terraform_tile_road(mut st, t, tile_flags, z_min, tileh)? }
+    // Rail/station/industry/object/tunnelbridge terraform procs ported in later checkpoints.
     fail std.Malformed { at: ty.to_u64() }
 }
 

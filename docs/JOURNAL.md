@@ -429,3 +429,13 @@
   check, build-foundation cost, fallback to `LandscapeClear`, NewGRF autoslope
   callback pending). Verified 60-tick town growth golden still matches exactly
   (`C5 TOWNGROW_HOUSE OK ticks=60 ... rng=2767079266,1677582334`).
+
+- **C5 120-tick town growth increment**: Added normal-road `RemoveRoad`/
+  `ClearTile_Road` (single-bit removal, multi-bit Auto rejection, other
+  roadtype bit preservation) and `TerraformTile_Road` autoslope/clear
+  dispatch, wired `TILE_ROAD` into terraform_tile_proc, and allowed
+  `TILE_WATER` in `CmdBuildRoad` via the clear path (including coast clearing
+  that resets neighbour non-flooding flags). Extended `c5_towngrow_house` to
+  120 ticks. Evidence:
+  `C5 TOWNGROW_HOUSE OK ticks=120 map_tiles=16384 towns=8 rng=1298245521,2025429648`,
+  `C4 OK record=38 ... towngrow_house=1`.

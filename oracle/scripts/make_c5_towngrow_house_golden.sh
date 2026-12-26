@@ -11,7 +11,7 @@ dump-town-state $GOLD/c5_towngrow_house_before.townstate
 dump-map $GOLD/c5_towngrow_house_before.map
 record $GOLD/c5_towngrow_house.record oracle/saves/flat.sav
 cmd town-growth-rate-post 0 1 0
-town-ticks 60
+town-ticks 120
 dump-map $GOLD/c5_towngrow_house_after.map
 dump-town-state $GOLD/c5_towngrow_house_after.townstate
 dump-c4-settings $GOLD/c5_towngrow_house_after.c4settings

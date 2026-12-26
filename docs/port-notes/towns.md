@@ -229,10 +229,21 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   `engine/terrain.blood` dispatches `TILE_HOUSE` terraforming through
   `TerraformTile_Town` (base-spec autoslope check and fallback to
   `LandscapeClear`; NewGRF Autoslope callback is not yet ported).
+- `engine/road.blood` adds normal-road `RemoveRoad`/`ClearTile_Road` (single
+  bit removal, multi-bit Auto rejection, other-roadtype bit retention) and
+  `TerraformTile_Road` autoslope/clear dispatch, and `CmdBuildRoad` accepts
+  `TILE_WATER` through the clear path (coast clearing also resets non-flooding
+  water flags on neighbours).
+- Extended `c5_towngrow_house` golden to 120 ticks: the additional 60 ticks
+  exercise coast-road construction, non-flooding water neighbour cleanup,
+  road removal during leveling and later growth from the expanded network.
+- Evidence: `C5 TOWNGROW_HOUSE OK ticks=120 map_tiles=16384 towns=8 rng=1298245521,2025429648`;
+  `C4 OK record=38 ... towngrow_house=1`.
 - Remaining: actual bridge/tunnel command construction and bridge type
-  selection, rail-crossing cleanup (`IsPossibleCrossing`), NewGRF house
-  callbacks/HIDS, non-Original layouts, road types other than road type 0,
-  station/tunnel-road cleanup details.
+  selection, rail-crossing cleanup (`IsPossibleCrossing`), rail/station/
+  industry/object/tunnelbridge terraform procs, NewGRF house callbacks/HIDS,
+  non-Original layouts, road types other than road type 0, station/tunnel-road
+  cleanup details.
 
 ## Current gaps
 
