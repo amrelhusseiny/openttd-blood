@@ -35,7 +35,7 @@ cmake -S "$WORK" -B "$BUILD" \
         tail -40 "$ROOT/oracle/cmake-configure.log" >&2
         exit 1
     }
-cmake --build "$BUILD" -j"$(nproc 2>/dev/null || echo 4)"
+cmake --build "$BUILD" -j"${ORACLE_BUILD_JOBS:-4}"
 
 echo "built $BUILD/openttd"
 "$BUILD/openttd" --version | head -2 || true

@@ -35,10 +35,11 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `dump-map PATH` | Write a map dump (below). |
 | `dump-state PATH` | Write a state dump including hash line. |
 | `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |
+| `dump-command-state PATH` | Write an `OTTD-CMDSTATE 1` command/company/pause snapshot (below). |
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
-| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`). |
+| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, and existing build ops. |
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
 | `save PATH` | Save the current game to PATH. |
@@ -136,3 +137,23 @@ cmd <frame> <tick> <date> <date_fract> <company> <cmd_id> <name> <args_hex>
 ...
 end <frame>
 ```
+
+## OTTD-CMDSTATE 1 (text)
+
+Command-related company and pause state captured by `dump-command-state`.
+`company <id>` prints the raw `CompanyID::base()` byte; company 0 therefore
+appears as a NUL byte.
+
+```
+OTTD-CMDSTATE 1
+pause_mode <uint8 PauseModes::base()>
+current_company <uint8>
+local_company <uint8>
+companies <count>
+company <id> money <int64> current_loan <int64> max_loan <int64> max_loan_effective <int64>
+...
+```
+
+`max_loan` is the stored company override (`INT64_MIN` means default);
+`max_loan_effective` is `Company::GetMaxLoan()`, which falls back to the
+economy maximum loan.

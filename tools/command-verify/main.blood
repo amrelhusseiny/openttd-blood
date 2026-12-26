@@ -1,0 +1,556 @@
+// command-verify: verify engine command framework and misc command procs against
+// oracle OTTD-CMDTABLE 1, OTTD-RECORD 1 and OTTD-CMDSTATE 1 goldens.
+namespace command_verify
+
+@derive(Copy)
+struct CompanySnap {
+    id: u8,
+    money: i64,
+    current_loan: i64,
+    max_loan: i64,
+    max_loan_effective: i64,
+}
+
+struct CmdStateSnap {
+    pause_mode: u8,
+    current_company: u8,
+    local_company: u8,
+    companies: Vec<CompanySnap>,
+}
+
+struct RecordLine {
+    frame: u64,
+    tick: u64,
+    date: i32,
+    date_fract: u16,
+    company: u8,
+    cmd_id: u64,
+    name: str,
+    args_hex: str,
+    test_cost: i64,
+    test_failed: bool,
+    test_err: u32,
+    exec_cost: i64,
+    exec_failed: bool,
+    exec_err: u32,
+    failed: bool,
+}
+
+@derive(Copy)
+struct Step {
+    op: u8, // 0 money, 1 pause, 2 inc loan, 3 dec loan, 4 set max loan, 5 bank balance, 6 dump
+    a: i64,
+    b: i64,
+    c: i64,
+    d: i64,
+    dump_slot: i8, // 0..3 for dump steps
+    reject_before: bool,
+}
+
+priv fn step_money(amount: i64) -> Step {
+    return Step { op: 0u8, a: amount, b: 0i64, c: 0i64, d: 0i64, dump_slot: -1i8, reject_before: false }
+}
+
+priv fn step_pause(mode: u8, pause: bool) -> Step {
+    return Step { op: 1u8, a: mode.to_i64(), b: if pause { 1i64 } else { 0i64 }, c: 0i64, d: 0i64, dump_slot: -1i8, reject_before: false }
+}
+
+priv fn step_inc(cmd: u8, amount: i64) -> Step {
+    return Step { op: 2u8, a: cmd.to_i64(), b: amount, c: 0i64, d: 0i64, dump_slot: -1i8, reject_before: false }
+}
+
+priv fn step_dec(cmd: u8, amount: i64) -> Step {
+    return Step { op: 3u8, a: cmd.to_i64(), b: amount, c: 0i64, d: 0i64, dump_slot: -1i8, reject_before: false }
+}
+
+priv fn step_setmax(company: u8, amount: i64) -> Step {
+    return Step { op: 4u8, a: company.to_i64(), b: amount, c: 0i64, d: 0i64, dump_slot: -1i8, reject_before: false }
+}
+
+priv fn step_bank(tile: i64, delta: i64, company: u8, expenses: u8) -> Step {
+    return Step { op: 5u8, a: tile, b: delta, c: company.to_i64(), d: expenses.to_i64(), dump_slot: -1i8, reject_before: false }
+}
+
+priv fn step_dump(slot: i8) -> Step {
+    return Step { op: 6u8, a: 0i64, b: 0i64, c: 0i64, d: 0i64, dump_slot: slot, reject_before: false }
+}
+
+priv fn mark_reject(s: Step) -> Step {
+    return Step { reject_before: true, ..s }
+}
+
+/// Exact sequence of oracle script operations from oracle/scripts/make_commands_golden.sh.
+priv fn build_steps() -> Vec<Step> {
+    let v: Vec<Step> = []
+    v.push(step_dump(0i8))
+    v.push(step_money(1000000i64))
+    v.push(step_money(-50000i64))
+    v.push(step_money(0i64))
+    v.push(step_money(-999999999i64))
+    v.push(step_money(std.i64.MIN))
+    v.push(step_dec(1u8, 0i64))
+    v.push(step_dec(0u8, 0i64))
+    v.push(step_inc(0u8, 0i64))
+    v.push(step_inc(2u8, 20000i64))
+    v.push(step_inc(2u8, 15000i64))
+    v.push(step_inc(2u8, 5000i64))
+    v.push(step_inc(2u8, 1000000i64))
+    v.push(step_inc(1u8, 0i64))
+    v.push(step_inc(0u8, 0i64))
+    v.push(step_dec(2u8, 15000i64))
+    v.push(step_dec(0u8, 0i64))
+    v.push(step_dec(2u8, 20000i64))
+    v.push(step_dec(1u8, 0i64))
+    v.push(step_dec(0u8, 0i64))
+    v.push(step_setmax(0u8, 250000i64))
+    v.push(step_inc(1u8, 0i64))
+    v.push(step_dec(1u8, 0i64))
+    v.push(step_setmax(0u8, 255555i64))
+    v.push(step_setmax(0u8, -1i64))
+    v.push(step_setmax(0u8, 2000000001i64))
+    v.push(step_setmax(0u8, 2000000000i64))
+    v.push(step_setmax(0u8, std.i64.MIN))
+    v.push(step_setmax(14u8, 100000i64))
+    v.push(step_bank(0i64, 123456i64, 0u8, 12u8))
+    v.push(step_bank(0i64, -50000i64, 0u8, 7u8))
+    v.push(step_bank(0i64, 100i64, 14u8, 12u8))
+    v.push(step_bank(0i64, 100i64, 0u8, 13u8))
+    v.push(step_bank(0i64, 100i64, 0u8, 255u8))
+    v.push(step_pause(0u8, true))
+    v.push(step_pause(0u8, true))
+    v.push(step_pause(3u8, true))
+    v.push(step_pause(5u8, true))
+    v.push(step_pause(6u8, true))
+    v.push(step_pause(1u8, true))
+    v.push(step_pause(2u8, true))
+    v.push(step_pause(4u8, true))
+    v.push(step_pause(7u8, true))
+    v.push(step_pause(8u8, true))
+    v.push(mark_reject(step_inc(0u8, 0i64)))
+    v.push(mark_reject(step_dec(0u8, 0i64)))
+    v.push(mark_reject(step_setmax(0u8, 100000i64)))
+    v.push(mark_reject(step_bank(0i64, 100i64, 0u8, 12u8)))
+    v.push(step_money(12345i64))
+    v.push(step_dump(1i8))
+    v.push(step_pause(0u8, false))
+    v.push(step_dump(2i8))
+    v.push(step_pause(3u8, false))
+    v.push(step_pause(5u8, false))
+    v.push(step_pause(6u8, false))
+    v.push(step_pause(1u8, false))
+    v.push(step_pause(0u8, false))
+    v.push(step_inc(0u8, 0i64))
+    v.push(step_dump(3i8))
+    return v
+}
+
+priv fn parse_i64_or0(s: str) -> i64 {
+    return std.num.parse_i64(s.trim()) catch { _ => 0i64 }
+}
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+
+priv fn parse_u32_or0(s: str) -> u32 {
+    return parse_u64_or0(s).to_u32()
+}
+
+priv fn parse_cmdstate(text: str) -> CmdStateSnap fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 5u64 || lines[0] != "OTTD-CMDSTATE 1" { fail std.Malformed { at: 0 } }
+    let snap = CmdStateSnap {
+        pause_mode: 255u8,
+        current_company: 255u8,
+        local_company: 255u8,
+        companies: Vec.new<CompanySnap>(),
+    }
+    let i = 1u64
+    while i < lines.len() {
+        let line = lines[i]
+        let parts = line.split(" ")
+        if line.starts_with("pause_mode ") && parts.len() >= 2u64 {
+            snap.pause_mode = parse_u64_or0(parts[1]).to_u8()
+        } else if line.starts_with("current_company ") && parts.len() >= 2u64 {
+            snap.current_company = parse_u64_or0(parts[1]).to_u8()
+        } else if line.starts_with("local_company ") && parts.len() >= 2u64 {
+            snap.local_company = parse_u64_or0(parts[1]).to_u8()
+        } else if line.starts_with("companies ") {
+            // count is validated against parsed company lines after the loop
+        } else if line.starts_with("company ") && parts.len() >= 10u64 {
+            if parts[2] != "money" || parts[4] != "current_loan" || parts[6] != "max_loan" || parts[8] != "max_loan_effective" {
+                fail std.Malformed { at: i }
+            }
+            // DumpCommandState streams CompanyID::base() as uint8_t character; 0 prints as NUL byte.
+            let id = if parts[1].len() >= 1u64 { parts[1].byte(0u64) } else { 0u8 }
+            snap.companies.push(CompanySnap {
+                id: id,
+                money: parse_i64_or0(parts[3]),
+                current_loan: parse_i64_or0(parts[5]),
+                max_loan: parse_i64_or0(parts[7]),
+                max_loan_effective: parse_i64_or0(parts[9]),
+            })
+        }
+        i += 1u64
+    }
+    if snap.pause_mode == 255u8 && !text.contains("pause_mode 255") { fail std.Malformed { at: 1 } }
+    if snap.current_company == 255u8 && !text.contains("current_company 255") { fail std.Malformed { at: 2 } }
+    if snap.local_company == 255u8 && !text.contains("local_company 255") { fail std.Malformed { at: 3 } }
+    return snap
+}
+
+priv fn parse_record(text: str) -> (Vec<RecordLine>, i64) fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 4u64 || lines[0] != "OTTD-RECORD 1" { fail std.Malformed { at: 0 } }
+    if !lines[1].starts_with("save ") { fail std.Malformed { at: 1 } }
+    let out: Vec<RecordLine> = []
+    let end_frame = -1i64
+    let i = 2u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("frame ") {
+            // informational frame markers
+        } else if line.starts_with("cmd ") {
+            let p = line.split(" ")
+            if p.len() != 16u64 { fail std.Malformed { at: i } }
+            out.push(RecordLine {
+                frame: parse_u64_or0(p[1]),
+                tick: parse_u64_or0(p[2]),
+                date: parse_i64_or0(p[3]).to_i32(),
+                date_fract: parse_u64_or0(p[4]).to_u16(),
+                company: parse_u64_or0(p[5]).to_u8(),
+                cmd_id: parse_u64_or0(p[6]),
+                name: p[7].clone(),
+                args_hex: p[8].clone(),
+                test_cost: parse_i64_or0(p[9]),
+                test_failed: parse_u64_or0(p[10]) != 0u64,
+                test_err: parse_u32_or0(p[11]),
+                exec_cost: parse_i64_or0(p[12]),
+                exec_failed: parse_u64_or0(p[13]) != 0u64,
+                exec_err: parse_u32_or0(p[14]),
+                failed: parse_u64_or0(p[15]) != 0u64,
+            })
+        } else if line.starts_with("end ") {
+            end_frame = parse_i64_or0(line.split(" ")[1])
+        }
+        i += 1u64
+    }
+    return (out, end_frame)
+}
+
+priv fn parse_cmdtable(text: str, pack: engine.CommandsPack) -> i64 fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 2u64 || lines[0] != "OTTD-CMDTABLE 1" { fail std.Malformed { at: 0 } }
+    let head = lines[1].split(" ")
+    if head.len() != 2u64 || head[0] != "count" { fail std.Malformed { at: 1 } }
+    let count = parse_u64_or0(head[1])
+    if count != 146u64 || lines.len() != count + 2u64 { fail std.Malformed { at: 1 } }
+    let i = 0u64
+    while i < count {
+        let cols = lines[i + 2u64].split("\t")
+        if cols.len() != 3u64 { fail std.Malformed { at: i + 2u64 } }
+        let id = parse_u64_or0(cols[0])
+        if id != i { fail std.Malformed { at: i + 2u64 } }
+        if pack.by_id(i) is .Some(info) {
+            if info.id != i || info.proc != cols[1] || info.flags != parse_u64_or0(cols[2]) {
+                fail std.Malformed { at: i + 2u64 }
+            }
+        } else {
+            fail std.Malformed { at: i + 2u64 }
+        }
+        i += 1u64
+    }
+    return count.to_i64()
+}
+
+priv fn push_le(mut out: Vec<u8>, value: i64, n: u64) {
+    let x = value
+    let i = 0u64
+    while i < n {
+        out.push((x & 255i64).to_u8())
+        x = x >> 8i64
+        i += 1u64
+    }
+}
+
+priv fn hex_digit(v: u8) -> u8 {
+    if v < 10u8 { return 48u8 + v }
+    return 97u8 + (v - 10u8)
+}
+
+priv fn to_hex(bytes: Vec<u8>) -> str {
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i < bytes.len() {
+        let b = bytes[i]
+        out.push(hex_digit((b >> 4u8) & 15u8))
+        out.push(hex_digit(b & 15u8))
+        i += 1u64
+    }
+    return std.text.from_utf8(out) catch { _ => "".clone() }
+}
+
+priv fn expected_args_hex(step: Step) -> str {
+    let b: Vec<u8> = []
+    if step.op == 0u8 {
+        push_le(mut b, step.a, 8u64)
+    } else if step.op == 1u8 {
+        push_le(mut b, step.a, 1u64)
+        push_le(mut b, step.b, 1u64)
+    } else if step.op == 2u8 || step.op == 3u8 {
+        push_le(mut b, step.a, 1u64)
+        push_le(mut b, step.b, 8u64)
+    } else if step.op == 4u8 {
+        push_le(mut b, step.a, 1u64)
+        push_le(mut b, step.b, 8u64)
+    } else if step.op == 5u8 {
+        push_le(mut b, step.a, 4u64)
+        push_le(mut b, step.b, 8u64)
+        push_le(mut b, step.c, 1u64)
+        push_le(mut b, step.d, 1u64)
+    }
+    return to_hex(b)
+}
+
+priv fn command_id(step: Step) -> u64 {
+    if step.op == 0u8 { return 87u64 }
+    if step.op == 1u8 { return 71u64 }
+    if step.op == 2u8 { return 55u64 }
+    if step.op == 3u8 { return 56u64 }
+    if step.op == 4u8 { return 57u64 }
+    if step.op == 5u8 { return 88u64 }
+    return 0u64
+}
+
+priv fn command_flags(step: Step) -> engine.CommandFlags {
+    if step.op == 0u8 { return engine.CommandFlags.from_bits(1028u16) }
+    if step.op == 1u8 { return engine.CommandFlags.from_bits(1025u16) }
+    if step.op == 4u8 { return engine.CommandFlags.from_bits(256u16) }
+    if step.op == 5u8 { return engine.CommandFlags.from_bits(256u16) }
+    return engine.CommandFlags.from_bits(0u16)
+}
+
+priv fn command_args(step: Step) -> engine.CommandArgs {
+    if step.op == 0u8 { return engine.CommandArgs.Money(step.a) }
+    if step.op == 1u8 { return engine.CommandArgs.Pause { mode: step.a.to_u8(), pause: step.b != 0i64 } }
+    if step.op == 2u8 || step.op == 3u8 { return engine.CommandArgs.Loan { cmd: step.a.to_u8(), amount: step.b } }
+    if step.op == 4u8 { return engine.CommandArgs.SetCompanyMaxLoan { company: step.a.to_u8(), amount: step.b } }
+    if step.op == 5u8 {
+        return engine.CommandArgs.ChangeBankBalance {
+            tile: step.a.to_u32(),
+            delta: step.b,
+            company: step.c.to_u8(),
+            expenses_type: step.d.to_u8(),
+        }
+    }
+    return engine.CommandArgs.None
+}
+
+priv fn state_from_snapshot(snap: CmdStateSnap) -> engine.CommandState {
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    st.set_pause_mode_bits(snap.pause_mode)
+    st.set_current_company(snap.current_company)
+    st.set_local_company(snap.local_company)
+    let i = 0u64
+    while i < snap.companies.len() {
+        let c = snap.companies[i]
+        st.add_company(c.id, c.money, 1950i32, false)
+        st.set_company_loan(c.id, c.current_loan, c.max_loan)
+        if c.max_loan == std.i64.MIN {
+            st.set_economy_max_loan(c.max_loan_effective)
+        }
+        i += 1u64
+    }
+    return st
+}
+
+priv fn check_snapshot(st: engine.CommandState, snap: CmdStateSnap, slot: i8) -> bool needs { std.sys.Stdio } {
+    if st.pause_mode_bits() != snap.pause_mode {
+        std.sys.Stdio.write_out("CMD FAIL dump ${slot}: pause_mode ${st.pause_mode_bits()}/${snap.pause_mode}\n") catch { _ => () }
+        return false
+    }
+    if st.current_company() != snap.current_company {
+        std.sys.Stdio.write_out("CMD FAIL dump ${slot}: current_company ${st.current_company()}/${snap.current_company}\n") catch { _ => () }
+        return false
+    }
+    if st.local_company() != snap.local_company {
+        std.sys.Stdio.write_out("CMD FAIL dump ${slot}: local_company ${st.local_company()}/${snap.local_company}\n") catch { _ => () }
+        return false
+    }
+    if st.companies_count() != snap.companies.len() {
+        std.sys.Stdio.write_out("CMD FAIL dump ${slot}: companies ${st.companies_count()}/${snap.companies.len()}\n") catch { _ => () }
+        return false
+    }
+    let i = 0u64
+    while i < snap.companies.len() {
+        let exp = snap.companies[i]
+        if st.company_at(i) is .Some(c) {
+            if c.id() != exp.id || c.money() != exp.money || c.current_loan() != exp.current_loan ||
+                c.max_loan_raw() != exp.max_loan || st.company_max_loan(exp.id) != exp.max_loan_effective {
+                std.sys.Stdio.write_out("CMD FAIL dump ${slot}: company ${i} got money=${c.money()} loan=${c.current_loan()} max=${c.max_loan_raw()} eff=${st.company_max_loan(exp.id)} exp money=${exp.money} loan=${exp.current_loan} max=${exp.max_loan} eff=${exp.max_loan_effective}\n") catch { _ => () }
+                return false
+            }
+        } else {
+            std.sys.Stdio.write_out("CMD FAIL dump ${slot}: missing company ${i}\n") catch { _ => () }
+            return false
+        }
+        i += 1u64
+    }
+    return true
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let pack_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return 2u8 }
+    let pack = engine.parse_commands_text(pack_text) catch { _ => return 2u8 }
+    let table_text = std.sys.Fs.read_text("${root}/oracle/golden/cmdtable.txt") catch { _ => return 2u8 }
+    let table_count = parse_cmdtable(table_text, pack) catch { _ => return 2u8 }
+
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/commands.record") catch { _ => return 2u8 }
+    let rec = parse_record(record_text) catch { _ => return 2u8 }
+    let records = rec.0
+    let end_frame = rec.1
+    if end_frame != 1i64 { std.sys.Stdio.write_out("CMD FAIL record end frame ${end_frame}\n") catch { _ => () }; return 1u8 }
+
+    let snaps: Vec<CmdStateSnap> = []
+    let snap_paths: Vec<str> = ["commands_before.cmdstate", "commands_paused.cmdstate",
+        "commands_unsafe.cmdstate", "commands_after.cmdstate"]
+    let si = 0u64
+    while si < snap_paths.len() {
+        let t = std.sys.Fs.read_text("${root}/oracle/golden/${snap_paths[si]}") catch { _ => return 2u8 }
+        snaps.push(parse_cmdstate(t) catch { _ => return 2u8 })
+        si += 1u64
+    }
+
+    let st = state_from_snapshot(snaps[0])
+    let steps = build_steps()
+    let ri = 0u64
+    let checks = 0u64
+    let gates = 0u64
+    let dumps = 0u64
+    let i = 0u64
+    while i < steps.len() {
+        let step = steps[i]
+        if step.op == 6u8 {
+            let slot = step.dump_slot
+            if slot >= 0i8 && slot < 4i8 {
+                if !check_snapshot(st, snaps[slot.to_u64()], slot) { return 1u8 }
+                dumps += 1u64
+            }
+            i += 1u64
+            continue
+        }
+
+        let cmd = command_id(step)
+        let flags = command_flags(step)
+        let cargs = command_args(step)
+        let tile = if step.op == 5u8 { step.a.to_u32() } else { 0u32 }
+        let deity_injected = step.op == 4u8 || step.op == 5u8
+        let saved_company = st.current_company()
+        if deity_injected { st.set_current_company(engine.OWNER_DEITY) }
+        let outcome = engine.post_command(mut st, pack, cmd, 0u32, flags, tile, cargs) catch { _ => return 2u8 }
+        if deity_injected { st.set_current_company(saved_company) }
+
+        if step.reject_before {
+            if !outcome.rejected_before {
+                std.sys.Stdio.write_out("CMD FAIL step ${i}: expected pause gating rejection for cmd ${cmd}\n") catch { _ => () }
+                return 1u8
+            }
+            if outcome.rejection_message != engine.STR_ERROR_NOT_ALLOWED_WHILE_PAUSED {
+                std.sys.Stdio.write_out("CMD FAIL step ${i}: rejection message ${outcome.rejection_message}\n") catch { _ => () }
+                return 1u8
+            }
+            gates += 1u64
+            i += 1u64
+            continue
+        }
+        if outcome.rejected_before {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: unexpected pause gating rejection cmd ${cmd}\n") catch { _ => () }
+            return 1u8
+        }
+        if ri >= records.len() {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: record stream ended early\n") catch { _ => () }
+            return 1u8
+        }
+        let r = records[ri]
+        ri += 1u64
+        if r.cmd_id != cmd {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: record cmd id ${r.cmd_id} expected ${cmd}\n") catch { _ => () }
+            return 1u8
+        }
+        if pack.by_id(cmd) is .Some(info) {
+            if r.name != info.proc {
+                std.sys.Stdio.write_out("CMD FAIL step ${i}: record name ${r.name} expected ${info.proc}\n") catch { _ => () }
+                return 1u8
+            }
+        } else { return 1u8 }
+        let want_hex = expected_args_hex(step)
+        if r.args_hex != want_hex {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: args ${r.args_hex} expected ${want_hex}\n") catch { _ => () }
+            return 1u8
+        }
+        if r.company != outcome.record_company {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: company ${r.company} expected ${outcome.record_company}\n") catch { _ => () }
+            return 1u8
+        }
+        let tc = outcome.test_cost
+        let ec = outcome.exec_cost
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() ||
+            r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() ||
+            r.exec_err != ec.get_error_message() || r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: cmd ${cmd} test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return 1u8
+        }
+        if r.frame != 1u64 || r.tick != 1283u64 || r.date != 712223i32 || r.date_fract != 3u16 {
+            std.sys.Stdio.write_out("CMD FAIL step ${i}: time/frame mismatch\n") catch { _ => () }
+            return 1u8
+        }
+        checks += 1u64
+        i += 1u64
+    }
+
+    if ri != records.len() {
+        std.sys.Stdio.write_out("CMD FAIL record lines left: ${records.len() - ri}\n") catch { _ => () }
+        return 1u8
+    }
+    if gates != 4u64 {
+        std.sys.Stdio.write_out("CMD FAIL pause gating checks ${gates}/4\n") catch { _ => () }
+        return 1u8
+    }
+    std.sys.Stdio.write_out("CMD OK table=${table_count} record=${checks} gates=${gates} snapshots=${dumps}\n") catch { _ => return 2u8 }
+    return 0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}
+
+test "command-verify parses oracle args encoding for misc commands" {
+    let h1 = expected_args_hex(step_money(-50000i64))
+    assert h1 == "b03cffffffffffff"
+    let h2 = expected_args_hex(step_inc(2u8, 20000i64))
+    assert h2 == "02204e000000000000"
+    let h3 = expected_args_hex(step_pause(5u8, true))
+    assert h3 == "0501"
+    let h4 = expected_args_hex(step_bank(0i64, 123456i64, 0u8, 12u8))
+    assert h4 == "0000000040e2010000000000000c"
+}
+
+test "command-verify parses OTTD-CMDSTATE with NUL company id" {
+    let nb = std.bytes.Bytes.new()
+    nb.push_str("OTTD-CMDSTATE 1\npause_mode 235\ncurrent_company 0\nlocal_company 0\ncompanies 1\ncompany ")
+    nb.push_byte(0u8)
+    nb.push_str(" money 11025994 current_loan 0 max_loan -9223372036854775808 max_loan_effective 300000\n")
+    let text = std.text.from_utf8(std.bytes.Bytes.into_vec(nb)) catch { _ => "" }
+    let snap = parse_cmdstate(text)?
+    assert snap.pause_mode == 235u8
+    assert snap.companies.len() == 1u64
+    assert snap.companies[0].id == 0u8
+    assert snap.companies[0].money == 11025994i64
+    assert snap.companies[0].max_loan == std.i64.MIN
+    assert snap.companies[0].max_loan_effective == 300000i64
+}

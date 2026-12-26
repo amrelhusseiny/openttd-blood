@@ -1,0 +1,1189 @@
+// port of: src/core/overflowsafe_type.hpp::OverflowSafeInt
+// port of: src/command_type.h::CommandCost, DoCommandFlag, CommandFlag, CommandType, CommandPauseLevel
+// port of: src/command.cpp::IsValidCommand, GetCommandFlags, GetCommandName, IsCommandAllowedWhilePaused
+// port of: src/command.cpp::CommandHelperBase::InternalPostBefore, InternalPostResult, InternalExecutePrepTest, InternalExecuteValidateTestAndPrepExec, InternalExecuteProcessResult
+// port of: src/command_func.h::CommandHelper::Do, InternalPost, Execute
+// port of: src/company_cmd.cpp::GetAvailableMoney, GetAvailableMoneyForCommand, CheckCompanyHasMoney, SubtractMoneyFromCompany
+// port of: src/misc_cmd.cpp::CmdIncreaseLoan, CmdDecreaseLoan, CmdSetCompanyMaxLoan, CmdPause, CmdMoneyCheat, CmdChangeBankBalance
+namespace engine
+
+/// port of: src/strings_type.h::INVALID_STRING_ID
+pub const INVALID_STRING_ID: u32 = 0xFFFFu32
+
+// StringIDs from vendor/openttd/build/generated/table/strings.h (generated from src/lang/english.txt).
+pub const STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY: u32 = 0xFA3u32
+pub const STR_ERROR_NOT_ALLOWED_WHILE_PAUSED: u32 = 0xFB3u32
+pub const STR_ERROR_MAXIMUM_PERMITTED_LOAN: u32 = 0xFC3u32
+pub const STR_ERROR_LOAN_ALREADY_REPAID: u32 = 0xFC5u32
+pub const STR_ERROR_CURRENCY_REQUIRED: u32 = 0xFC6u32
+
+/// port of: src/company_type.h::COMPANY_SPECTATOR, OWNER_DEITY
+pub const COMPANY_SPECTATOR: u8 = 255u8
+pub const OWNER_DEITY: u8 = 0x12u8
+/// port of: src/company_base.h::COMPANY_MAX_LOAN_DEFAULT
+pub const COMPANY_MAX_LOAN_DEFAULT: i64 = std.i64.MIN
+/// port of: src/economy_type.h::LOAN_INTERVAL, MAX_LOAN_LIMIT
+pub const LOAN_INTERVAL: i64 = 10000i64
+pub const MAX_LOAN_LIMIT: i64 = 2000000000i64
+/// port of: src/company_type.h::MAX_COMPANIES (CompanyID::End())
+pub const MAX_COMPANIES: u8 = 15u8
+
+// ExpensesType ordinals from src/economy_type.h.
+pub const EXPENSES_CONSTRUCTION: u8 = 0u8
+pub const EXPENSES_NEW_VEHICLES: u8 = 1u8
+pub const EXPENSES_TRAIN_RUN: u8 = 2u8
+pub const EXPENSES_ROADVEH_RUN: u8 = 3u8
+pub const EXPENSES_AIRCRAFT_RUN: u8 = 4u8
+pub const EXPENSES_SHIP_RUN: u8 = 5u8
+pub const EXPENSES_PROPERTY: u8 = 6u8
+pub const EXPENSES_TRAIN_REVENUE: u8 = 7u8
+pub const EXPENSES_ROADVEH_REVENUE: u8 = 8u8
+pub const EXPENSES_AIRCRAFT_REVENUE: u8 = 9u8
+pub const EXPENSES_SHIP_REVENUE: u8 = 10u8
+pub const EXPENSES_LOAN_INTEREST: u8 = 11u8
+pub const EXPENSES_OTHER: u8 = 12u8
+pub const EXPENSES_END: u8 = 13u8
+pub const EXPENSES_INVALID: u8 = 0xFFu8
+
+// PauseMode ordinals from src/openttd.h.
+pub const PAUSE_NORMAL: u8 = 0u8
+pub const PAUSE_SAVELOAD: u8 = 1u8
+pub const PAUSE_JOIN: u8 = 2u8
+pub const PAUSE_ERROR: u8 = 3u8
+pub const PAUSE_ACTIVE_CLIENTS: u8 = 4u8
+pub const PAUSE_GAME_SCRIPT: u8 = 5u8
+pub const PAUSE_LINK_GRAPH: u8 = 6u8
+pub const PAUSE_COMMAND_DURING_PAUSE: u8 = 7u8
+
+// LoanCommand ordinals from src/misc_cmd.h.
+pub const LOAN_COMMAND_INTERVAL: u8 = 0u8
+pub const LOAN_COMMAND_MAX: u8 = 1u8
+pub const LOAN_COMMAND_AMOUNT: u8 = 2u8
+
+/// port of: src/core/overflowsafe_type.hpp::OverflowSafeInt::operator+= (addition saturation)
+pub fn overflow_safe_add(a: i64, b: i64) -> i64 {
+    if a > 0i64 && b > 0i64 && (std.i64.MAX - b) < a {
+        return std.i64.MAX
+    }
+    if a < 0i64 && b < 0i64 && (a == std.i64.MIN || b == std.i64.MIN || ((std.i64.MAX + a) + b < (std.i64.MIN + std.i64.MAX))) {
+        return std.i64.MIN
+    }
+    return a + b
+}
+
+/// port of: src/core/overflowsafe_type.hpp::OverflowSafeInt::operator-= (subtraction saturation)
+pub fn overflow_safe_sub(a: i64, b: i64) -> i64 {
+    if a > 0i64 && b < 0i64 && (std.i64.MAX + b) < a {
+        return std.i64.MAX
+    }
+    if a < 0i64 && b > 0i64 && (std.i64.MAX + a) < (std.i64.MIN + std.i64.MAX) + b {
+        return std.i64.MIN
+    }
+    return a - b
+}
+
+/// port of: src/core/overflowsafe_type.hpp::OverflowSafeInt::operator- (unary)
+pub fn overflow_safe_neg(a: i64) -> i64 {
+    if a == std.i64.MIN { return std.i64.MAX }
+    return -a
+}
+
+/// port of: src/core/overflowsafe_type.hpp::OverflowSafeInt::operator*=
+pub fn overflow_safe_mul(a: i64, factor: i64) -> i64 {
+    if factor == -1i64 {
+        return if a == std.i64.MIN { std.i64.MAX } else { -a }
+    } else if factor > 0i64 && a > 0i64 && (std.i64.MAX / factor) < a {
+        return std.i64.MAX
+    } else if factor > 0i64 && a < 0i64 && (std.i64.MIN / factor) > a {
+        return std.i64.MIN
+    } else if factor < 0i64 && a > 0i64 && (std.i64.MIN / factor) < a {
+        return std.i64.MIN
+    } else if factor < 0i64 && a < 0i64 && (std.i64.MAX / factor) > a {
+        return std.i64.MAX
+    }
+    return a * factor
+}
+
+/// port of: src/command_type.h::CommandFlag
+@derive(Copy, Eq)
+pub enum CommandFlag {
+    Server,
+    Spectator,
+    Offline,
+    Auto,
+    AllTiles,
+    NoTest,
+    NoWater,
+    ClientID,
+    Deity,
+    StrCtrl,
+    NoEst,
+    Location,
+}
+
+priv fn command_flag_bit(f: CommandFlag) -> u16 {
+    match f {
+        CommandFlag.Server => 1u16 << 0u16,
+        CommandFlag.Spectator => 1u16 << 1u16,
+        CommandFlag.Offline => 1u16 << 2u16,
+        CommandFlag.Auto => 1u16 << 3u16,
+        CommandFlag.AllTiles => 1u16 << 4u16,
+        CommandFlag.NoTest => 1u16 << 5u16,
+        CommandFlag.NoWater => 1u16 << 6u16,
+        CommandFlag.ClientID => 1u16 << 7u16,
+        CommandFlag.Deity => 1u16 << 8u16,
+        CommandFlag.StrCtrl => 1u16 << 9u16,
+        CommandFlag.NoEst => 1u16 << 10u16,
+        CommandFlag.Location => 1u16 << 11u16,
+    }
+}
+
+/// port of: src/command_type.h::CommandFlags (EnumBitSet<CommandFlag, uint16_t>)
+@derive(Copy, Eq)
+pub struct CommandFlags {
+    bits: u16,
+}
+
+pub fn CommandFlags.empty() -> CommandFlags {
+    CommandFlags { bits: 0u16 }
+}
+
+pub fn CommandFlags.from_bits(bits: u16) -> CommandFlags {
+    CommandFlags { bits: bits }
+}
+
+pub fn CommandFlags.test(f: CommandFlags, flag: CommandFlag) -> bool {
+    return (f.bits & command_flag_bit(flag)) != 0u16
+}
+
+pub fn CommandFlags.any2(f: CommandFlags, a: CommandFlag, b: CommandFlag) -> bool {
+    return f.test(a) || f.test(b)
+}
+
+pub fn CommandFlags.none(f: CommandFlags) -> bool {
+    return f.bits == 0u16
+}
+
+/// port of: src/command_type.h::DoCommandFlag
+@derive(Copy, Eq)
+pub enum DoCommandFlag {
+    Execute,
+    Auto,
+    QueryCost,
+    NoWater,
+    NoTestTownRating,
+    Bankrupt,
+    AutoReplace,
+    NoCargoCapacityCheck,
+    AllTiles,
+    NoModifyTownRating,
+    ForceClearTile,
+    ClearToRocks,
+}
+
+priv fn do_command_flag_bit(f: DoCommandFlag) -> u16 {
+    match f {
+        DoCommandFlag.Execute => 1u16 << 0u16,
+        DoCommandFlag.Auto => 1u16 << 1u16,
+        DoCommandFlag.QueryCost => 1u16 << 2u16,
+        DoCommandFlag.NoWater => 1u16 << 3u16,
+        DoCommandFlag.NoTestTownRating => 1u16 << 4u16,
+        DoCommandFlag.Bankrupt => 1u16 << 5u16,
+        DoCommandFlag.AutoReplace => 1u16 << 6u16,
+        DoCommandFlag.NoCargoCapacityCheck => 1u16 << 7u16,
+        DoCommandFlag.AllTiles => 1u16 << 8u16,
+        DoCommandFlag.NoModifyTownRating => 1u16 << 9u16,
+        DoCommandFlag.ForceClearTile => 1u16 << 10u16,
+        DoCommandFlag.ClearToRocks => 1u16 << 11u16,
+    }
+}
+
+/// port of: src/command_type.h::DoCommandFlags (EnumBitSet<DoCommandFlag, uint16_t>)
+@derive(Copy, Eq)
+pub struct DoCommandFlags {
+    bits: u16,
+}
+
+pub fn DoCommandFlags.empty() -> DoCommandFlags {
+    DoCommandFlags { bits: 0u16 }
+}
+
+pub fn DoCommandFlags.test(f: DoCommandFlags, flag: DoCommandFlag) -> bool {
+    return (f.bits & do_command_flag_bit(flag)) != 0u16
+}
+
+pub fn DoCommandFlags.set(f: DoCommandFlags, flag: DoCommandFlag) -> DoCommandFlags {
+    return DoCommandFlags { bits: f.bits | do_command_flag_bit(flag) }
+}
+
+pub fn DoCommandFlags.reset(f: DoCommandFlags, flag: DoCommandFlag) -> DoCommandFlags {
+    return DoCommandFlags { bits: f.bits & (~do_command_flag_bit(flag)) }
+}
+
+pub fn DoCommandFlags.none(f: DoCommandFlags) -> bool {
+    return f.bits == 0u16
+}
+
+/// port of: src/command_func.h::CommandFlagsToDCFlags
+pub fn command_flags_to_dc_flags(cmd_flags: CommandFlags) -> DoCommandFlags {
+    let flags = DoCommandFlags.empty()
+    if cmd_flags.test(CommandFlag.NoWater) { flags = flags.set(DoCommandFlag.NoWater) }
+    if cmd_flags.test(CommandFlag.Auto) { flags = flags.set(DoCommandFlag.Auto) }
+    if cmd_flags.test(CommandFlag.AllTiles) { flags = flags.set(DoCommandFlag.AllTiles) }
+    return flags
+}
+
+/// port of: src/command_type.h::CommandType
+@derive(Copy, Eq)
+pub enum CommandType {
+    LandscapeConstruction,
+    VehicleConstruction,
+    MoneyManagement,
+    VehicleManagement,
+    RouteManagement,
+    OtherManagement,
+    CompanySetting,
+    ServerSetting,
+    Cheat,
+}
+
+pub fn command_type_from_ordinal(kind: i64) -> Option<CommandType> {
+    match kind {
+        0i64 => .Some(CommandType.LandscapeConstruction),
+        1i64 => .Some(CommandType.VehicleConstruction),
+        2i64 => .Some(CommandType.MoneyManagement),
+        3i64 => .Some(CommandType.VehicleManagement),
+        4i64 => .Some(CommandType.RouteManagement),
+        5i64 => .Some(CommandType.OtherManagement),
+        6i64 => .Some(CommandType.CompanySetting),
+        7i64 => .Some(CommandType.ServerSetting),
+        8i64 => .Some(CommandType.Cheat),
+        _ => .None,
+    }
+}
+
+/// port of: src/command_type.h::CommandCost
+@derive(Copy)
+pub struct CommandCost {
+    cost: i64,
+    message: u32,
+    expense_type: u8,
+    success: bool,
+    owner: u8,
+    extra_message: u32,
+}
+
+/// port of: src/command_type.h::CommandCost::CommandCost()
+pub fn CommandCost.new() -> CommandCost {
+    return CommandCost {
+        cost: 0i64,
+        message: INVALID_STRING_ID,
+        expense_type: EXPENSES_INVALID,
+        success: true,
+        owner: COMPANY_SPECTATOR,
+        extra_message: INVALID_STRING_ID,
+    }
+}
+
+/// port of: src/command_type.h::CommandCost::CommandCost(StringID, StringID)
+pub fn CommandCost.error(msg: u32) -> CommandCost {
+    return CommandCost {
+        cost: 0i64,
+        message: msg,
+        expense_type: EXPENSES_INVALID,
+        success: false,
+        owner: COMPANY_SPECTATOR,
+        extra_message: INVALID_STRING_ID,
+    }
+}
+
+pub fn CommandCost.error2(msg: u32, extra_msg: u32) -> CommandCost {
+    return CommandCost {
+        cost: 0i64,
+        message: msg,
+        expense_type: EXPENSES_INVALID,
+        success: false,
+        owner: COMPANY_SPECTATOR,
+        extra_message: extra_msg,
+    }
+}
+
+/// port of: src/command_type.h::CommandCost::CommandCost(ExpensesType)
+pub fn CommandCost.expense(ex_t: u8) -> CommandCost {
+    return CommandCost.expense_cost(ex_t, 0i64)
+}
+
+/// port of: src/command_type.h::CommandCost::CommandCost(ExpensesType, const Money &)
+pub fn CommandCost.expense_cost(ex_t: u8, cst: i64) -> CommandCost {
+    return CommandCost {
+        cost: cst,
+        message: INVALID_STRING_ID,
+        expense_type: ex_t,
+        success: true,
+        owner: COMPANY_SPECTATOR,
+        extra_message: INVALID_STRING_ID,
+    }
+}
+
+/// port of: src/command_type.h::CommandCostWithParam (CommandID + StringID; encoded message needs UI strings)
+pub fn command_cost_with_param(str_id: u32, value: u64) -> CommandCost {
+    let _ = value
+    return CommandCost.error(str_id)
+}
+
+/// port of: src/command_type.h::CommandCost::AddCost(const Money &)
+pub fn CommandCost.add_cost(mut c: CommandCost, cost: i64) {
+    c.cost = overflow_safe_add(c.cost, cost)
+}
+
+/// port of: src/command.cpp::CommandCost::AddCost(CommandCost &&)
+pub fn CommandCost.add_command_cost(mut c: CommandCost, ret: CommandCost) {
+    c.add_cost(ret.cost)
+    if c.success && !ret.success {
+        c.message = ret.message
+        c.extra_message = ret.extra_message
+        c.success = false
+    }
+}
+
+/// port of: src/command_type.h::CommandCost::MultiplyCost
+pub fn CommandCost.multiply_cost(mut c: CommandCost, factor: i32) {
+    c.cost = overflow_safe_mul(c.cost, factor.to_i64())
+}
+
+pub fn CommandCost.get_cost(c: CommandCost) -> i64 { return c.cost }
+pub fn CommandCost.get_expenses_type(c: CommandCost) -> u8 { return c.expense_type }
+pub fn CommandCost.succeeded(c: CommandCost) -> bool { return c.success }
+pub fn CommandCost.failed(c: CommandCost) -> bool { return !c.success }
+
+/// port of: src/command_type.h::CommandCost::GetErrorMessage
+pub fn CommandCost.get_error_message(c: CommandCost) -> u32 {
+    if c.success { return INVALID_STRING_ID }
+    return c.message
+}
+
+/// port of: src/command_type.h::CommandCost::GetExtraErrorMessage
+pub fn CommandCost.get_extra_error_message(c: CommandCost) -> u32 {
+    if c.success { return INVALID_STRING_ID }
+    return c.extra_message
+}
+
+/// port of: src/command_type.h::CommandCost::MakeError
+pub fn CommandCost.make_error(mut c: CommandCost, message: u32) {
+    c.success = false
+    c.message = message
+    c.extra_message = INVALID_STRING_ID
+}
+
+/// port of: src/command_type.h::CommandCost::SetErrorOwner
+pub fn CommandCost.set_error_owner(mut c: CommandCost, owner: u8) {
+    c.owner = owner
+}
+
+pub fn CommandCost.get_error_owner(c: CommandCost) -> u8 { return c.owner }
+
+/// port of: src/command_func.h::CMD_ERROR
+pub fn cmd_error() -> CommandCost {
+    return CommandCost.error(INVALID_STRING_ID)
+}
+
+/// port of: src/company_base.h / src/company_type.h::Company state used by command procs
+@derive(Copy)
+pub struct Company {
+    id: u8,
+    money: i64,
+    current_loan: i64,
+    max_loan: i64,
+    inaugurated: i32,
+    is_ai: bool,
+}
+
+/// port of: src/openttd.h::PauseMode bitset
+@derive(Copy, Eq)
+pub struct PauseModes {
+    bits: u8,
+}
+
+pub fn PauseModes.empty() -> PauseModes { return PauseModes { bits: 0u8 } }
+pub fn PauseModes.from_bits(bits: u8) -> PauseModes { return PauseModes { bits: bits } }
+pub fn PauseModes.bits(p: PauseModes) -> u8 { return p.bits }
+pub fn PauseModes.test(p: PauseModes, mode: u8) -> bool { return (p.bits & (1u8 << mode)) != 0u8 }
+pub fn PauseModes.set(p: PauseModes, mode: u8) -> PauseModes { return PauseModes { bits: p.bits | (1u8 << mode) } }
+pub fn PauseModes.reset(p: PauseModes, mode: u8) -> PauseModes { return PauseModes { bits: p.bits & (~(1u8 << mode)) } }
+pub fn PauseModes.any(p: PauseModes) -> bool { return p.bits != 0u8 }
+pub fn PauseModes.none(p: PauseModes) -> bool { return p.bits == 0u8 }
+
+pub fn pause_mode_bit(mode: u8) -> u8 {
+    return 1u8 << mode
+}
+
+/// Game state subset used by the command framework (map/settings/vehicle state joins in later checkpoints).
+pub struct CommandState {
+    game_mode: GameMode,
+    command_pause_level: u8,
+    infinite_money: bool,
+    economy_max_loan: i64,
+    companies: Vec<Company>,
+    current_company: u8,
+    local_company: u8,
+    networking: bool,
+    shift_pressed: bool,
+    generating_world: bool,
+    pause_mode: PauseModes,
+    last_build_coordinate: u32,
+    last_error_message: u32,
+    last_error_extra: u32,
+}
+
+pub fn CommandState.new(game_mode: GameMode) -> CommandState {
+    return CommandState {
+        game_mode: game_mode,
+        command_pause_level: 1u8,
+        infinite_money: false,
+        economy_max_loan: 300000i64,
+        companies: Vec.new<Company>(),
+        current_company: 0u8,
+        local_company: 0u8,
+        networking: false,
+        shift_pressed: false,
+        generating_world: false,
+        pause_mode: PauseModes.empty(),
+        last_build_coordinate: 0u32,
+        last_error_message: INVALID_STRING_ID,
+        last_error_extra: INVALID_STRING_ID,
+    }
+}
+
+pub fn Company.id(c: Company) -> u8 { return c.id }
+pub fn Company.money(c: Company) -> i64 { return c.money }
+pub fn Company.current_loan(c: Company) -> i64 { return c.current_loan }
+pub fn Company.max_loan_raw(c: Company) -> i64 { return c.max_loan }
+
+pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugurated: i32, is_ai: bool) {
+    st.companies.push(Company {
+        id: id,
+        money: money,
+        current_loan: 0i64,
+        max_loan: COMPANY_MAX_LOAN_DEFAULT,
+        inaugurated: inaugurated,
+        is_ai: is_ai,
+    })
+}
+
+pub fn CommandState.pause_mode(st: CommandState) -> PauseModes { return st.pause_mode }
+pub fn CommandState.pause_mode_bits(st: CommandState) -> u8 { return st.pause_mode.bits }
+pub fn CommandState.set_pause_mode_bits(mut st: CommandState, bits: u8) { st.pause_mode = PauseModes.from_bits(bits) }
+pub fn CommandState.current_company(st: CommandState) -> u8 { return st.current_company }
+pub fn CommandState.set_current_company(mut st: CommandState, id: u8) { st.current_company = id }
+pub fn CommandState.local_company(st: CommandState) -> u8 { return st.local_company }
+pub fn CommandState.set_local_company(mut st: CommandState, id: u8) { st.local_company = id }
+pub fn CommandState.economy_max_loan(st: CommandState) -> i64 { return st.economy_max_loan }
+pub fn CommandState.set_economy_max_loan(mut st: CommandState, amount: i64) { st.economy_max_loan = amount }
+pub fn CommandState.set_command_pause_level(mut st: CommandState, level: u8) { st.command_pause_level = level }
+pub fn CommandState.set_infinite_money(mut st: CommandState, enabled: bool) { st.infinite_money = enabled }
+pub fn CommandState.companies_count(st: CommandState) -> u64 { return st.companies.len() }
+pub fn CommandState.company_at(st: CommandState, index: u64) -> Option<Company> {
+    if index >= st.companies.len() { return .None }
+    return .Some(st.companies[index])
+}
+
+pub fn CommandState.set_company_loan(mut st: CommandState, id: u8, current_loan: i64, max_loan: i64) {
+    let i = 0u64
+    while i < st.companies.len() {
+        if st.companies[i].id == id {
+            let c = st.companies[i]
+            st.companies[i] = Company { current_loan: current_loan, max_loan: max_loan, ..c }
+            return
+        }
+        i += 1u64
+    }
+}
+
+priv fn find_company_index(st: CommandState, id: u8) -> Option<u64> {
+    let i = 0u64
+    while i < st.companies.len() {
+        if st.companies[i].id == id { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+pub fn CommandState.company_valid_id(st: CommandState, id: u8) -> bool {
+    if id >= MAX_COMPANIES { return false }
+    if find_company_index(st, id) is .Some(_) { return true }
+    return false
+}
+
+pub fn CommandState.get_company(st: CommandState, id: u8) -> Option<Company> {
+    if find_company_index(st, id) is .Some(i) { return .Some(st.companies[i]) }
+    return .None
+}
+
+pub fn CommandState.company_money(st: CommandState, id: u8) -> i64 {
+    if find_company_index(st, id) is .Some(i) { return st.companies[i].money }
+    return 0i64
+}
+
+pub fn CommandState.company_current_loan(st: CommandState, id: u8) -> i64 {
+    if find_company_index(st, id) is .Some(i) { return st.companies[i].current_loan }
+    return 0i64
+}
+
+pub fn CommandState.company_max_loan(st: CommandState, id: u8) -> i64 {
+    if find_company_index(st, id) is .Some(i) {
+        let c = st.companies[i]
+        if c.max_loan == COMPANY_MAX_LOAN_DEFAULT { return st.economy_max_loan }
+        return c.max_loan
+    }
+    return st.economy_max_loan
+}
+
+/// port of: src/command.cpp::IsValidCommand
+pub fn is_valid_command(cmd: u64) -> bool {
+    return cmd < 146u64
+}
+
+/// port of: src/command.cpp::IsCommandAllowedWhilePaused (lookup table + game mode check)
+priv fn command_type_pause_level(t: CommandType) -> u8 {
+    match t {
+        CommandType.LandscapeConstruction => 3u8, // CommandPauseLevel::AllActions
+        CommandType.VehicleConstruction => 2u8,   // CommandPauseLevel::NoLandscaping
+        CommandType.MoneyManagement => 2u8,       // CommandPauseLevel::NoLandscaping
+        CommandType.VehicleManagement => 1u8,     // CommandPauseLevel::NoConstruction
+        CommandType.RouteManagement => 1u8,       // CommandPauseLevel::NoConstruction
+        CommandType.OtherManagement => 1u8,       // CommandPauseLevel::NoConstruction
+        CommandType.CompanySetting => 0u8,        // CommandPauseLevel::NoActions
+        CommandType.ServerSetting => 0u8,         // CommandPauseLevel::NoActions
+        CommandType.Cheat => 0u8,                 // CommandPauseLevel::NoActions
+    }
+}
+
+pub fn is_command_allowed_while_paused(st: CommandState, pack: CommandsPack, cmd: u64) -> bool {
+    if st.game_mode == GameMode.Editor { return true }
+    if pack.by_id(cmd) is .Some(info) {
+        if command_type_from_ordinal(info.kind) is .Some(kind) {
+            return command_type_pause_level(kind) <= st.command_pause_level
+        }
+    }
+    // assert(IsValidCommand(cmd)); invalid commands never satisfy the lookup.
+    return false
+}
+
+/// port of: src/company_cmd.cpp::GetAvailableMoney
+pub fn get_available_money(st: CommandState, company: u8) -> i64 {
+    if st.infinite_money { return std.i64.MAX }
+    if !st.company_valid_id(company) { return std.i64.MAX }
+    return st.company_money(company)
+}
+
+/// port of: src/company_cmd.cpp::GetAvailableMoneyForCommand
+pub fn get_available_money_for_command(st: CommandState) -> i64 {
+    return get_available_money(st, st.current_company)
+}
+
+/// port of: src/command.cpp::IsLocalCompany
+pub fn is_local_company(st: CommandState) -> bool {
+    return st.local_company == st.current_company
+}
+
+/// port of: src/company_cmd.cpp::CheckCompanyHasMoney
+pub fn check_company_has_money(mut st: CommandState, mut cost: CommandCost) -> bool {
+    if cost.get_cost() <= 0i64 { return true }
+    if st.infinite_money { return true }
+    if st.company_valid_id(st.current_company) {
+        if cost.get_cost() > st.company_money(st.current_company) {
+            cost.make_error(STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY)
+            // Encoded message requires the string formatting system; message ID is preserved.
+            return false
+        }
+    }
+    return true
+}
+
+/// port of: src/company_cmd.cpp::SubtractMoneyFromCompany(Company *, const CommandCost &)
+pub fn subtract_money_from_company_company(mut st: CommandState, company: u8, cost: CommandCost) {
+    if cost.get_cost() == 0i64 { return }
+    if find_company_index(st, company) is .Some(i) {
+        let c = st.companies[i]
+        c.money = overflow_safe_sub(c.money, cost.get_cost())
+        // yearly_expenses / cur_economy / window invalidation belong to the finance subsystem.
+        st.companies[i] = c
+    }
+}
+
+/// port of: src/company_cmd.cpp::SubtractMoneyFromCompany(CompanyID, const CommandCost &)
+pub fn subtract_money_from_company(mut st: CommandState, company: u8, cost: CommandCost) {
+    if st.company_valid_id(company) {
+        subtract_money_from_company_company(mut st, company, cost)
+    }
+}
+
+/// Command arguments for the ported procs. Later command procs add their own typed payloads.
+@derive(Copy)
+pub enum CommandArgs {
+    None,
+    Money(i64),
+    Pause { mode: u8, pause: bool },
+    Loan { cmd: u8, amount: i64 },
+    SetCompanyMaxLoan { company: u8, amount: i64 },
+    ChangeBankBalance { tile: u32, delta: i64, company: u8, expenses_type: u8 },
+}
+
+/// port of: src/misc_cmd.cpp::CmdIncreaseLoan
+pub fn cmd_increase_loan(mut st: CommandState, flags: DoCommandFlags, cmd: u8, amount: i64) -> CommandCost {
+    if st.get_company(st.current_company) is .None { return cmd_error() }
+    let max_loan = st.company_max_loan(st.current_company)
+    let current_loan = st.company_current_loan(st.current_company)
+    if current_loan >= max_loan {
+        return command_cost_with_param(STR_ERROR_MAXIMUM_PERMITTED_LOAN, max_loan.to_u64())
+    }
+
+    let loan: i64 = 0i64
+    if cmd == LOAN_COMMAND_INTERVAL {
+        loan = LOAN_INTERVAL
+    } else if cmd == LOAN_COMMAND_MAX {
+        loan = overflow_safe_sub(max_loan, current_loan)
+    } else if cmd == LOAN_COMMAND_AMOUNT {
+        loan = amount
+        if loan < LOAN_INTERVAL || overflow_safe_add(current_loan, loan) > max_loan || loan % LOAN_INTERVAL != 0i64 {
+            return cmd_error()
+        }
+    } else {
+        return cmd_error()
+    }
+
+    let money = st.company_money(st.current_company)
+    if money > overflow_safe_sub(std.i64.MAX, loan) {
+        return cmd_error()
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if find_company_index(st, st.current_company) is .Some(i) {
+            let c = st.companies[i]
+            c.money = overflow_safe_add(c.money, loan)
+            c.current_loan = overflow_safe_add(c.current_loan, loan)
+            st.companies[i] = c
+        }
+    }
+    return CommandCost.expense(EXPENSES_OTHER)
+}
+
+/// port of: src/misc_cmd.cpp::CmdDecreaseLoan
+pub fn cmd_decrease_loan(mut st: CommandState, flags: DoCommandFlags, cmd: u8, amount: i64) -> CommandCost {
+    if st.get_company(st.current_company) is .None { return cmd_error() }
+    let current_loan = st.company_current_loan(st.current_company)
+    if current_loan == 0i64 { return CommandCost.error(STR_ERROR_LOAN_ALREADY_REPAID) }
+
+    let loan: i64 = 0i64
+    if cmd == LOAN_COMMAND_INTERVAL {
+        loan = if current_loan < LOAN_INTERVAL { current_loan } else { LOAN_INTERVAL }
+    } else if cmd == LOAN_COMMAND_MAX {
+        let avail = get_available_money_for_command(st)
+        let capped = if current_loan < avail { current_loan } else { avail }
+        loan = if capped > LOAN_INTERVAL { capped } else { LOAN_INTERVAL }
+        loan = loan - (loan % LOAN_INTERVAL)
+    } else if cmd == LOAN_COMMAND_AMOUNT {
+        loan = amount
+        if loan % LOAN_INTERVAL != 0i64 || loan < LOAN_INTERVAL || loan > current_loan {
+            return cmd_error()
+        }
+    } else {
+        return cmd_error()
+    }
+
+    if get_available_money_for_command(st) < loan {
+        return command_cost_with_param(STR_ERROR_CURRENCY_REQUIRED, loan.to_u64())
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if find_company_index(st, st.current_company) is .Some(i) {
+            let c = st.companies[i]
+            c.money = overflow_safe_sub(c.money, loan)
+            c.current_loan = overflow_safe_sub(c.current_loan, loan)
+            st.companies[i] = c
+        }
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/misc_cmd.cpp::CmdSetCompanyMaxLoan
+pub fn cmd_set_company_max_loan(mut st: CommandState, flags: DoCommandFlags, company: u8, amount: i64) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+    if amount != COMPANY_MAX_LOAN_DEFAULT {
+        if amount < 0i64 || amount > MAX_LOAN_LIMIT { return cmd_error() }
+    }
+    if st.get_company(company) is .None { return cmd_error() }
+
+    if flags.test(DoCommandFlag.Execute) {
+        let v: i64 = if amount != COMPANY_MAX_LOAN_DEFAULT { amount - (amount % LOAN_INTERVAL) } else { amount }
+        if find_company_index(st, company) is .Some(i) {
+            let c = st.companies[i]
+            c.max_loan = v
+            st.companies[i] = c
+        }
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/misc_cmd.cpp::CmdPause
+pub fn cmd_pause(mut st: CommandState, flags: DoCommandFlags, mode: u8, pause: bool) -> CommandCost {
+    if mode == PAUSE_SAVELOAD || mode == PAUSE_ERROR || mode == PAUSE_NORMAL || mode == PAUSE_GAME_SCRIPT || mode == PAUSE_LINK_GRAPH {
+        // allowed
+    } else if mode == PAUSE_JOIN || mode == PAUSE_ACTIVE_CLIENTS {
+        if !st.networking { return cmd_error() }
+    } else {
+        return cmd_error()
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if mode == PAUSE_NORMAL && st.pause_mode.test(PAUSE_ERROR) {
+            // ShowQuery(AskUnsafeUnpauseCallback) belongs to the window/UI subsystem;
+            // the headless oracle also opens a query window and does not unpause.
+            let _ = st.pause_mode
+        } else {
+            let prev_mode = st.pause_mode
+            if pause {
+                st.pause_mode = st.pause_mode.set(mode)
+            } else {
+                st.pause_mode = st.pause_mode.reset(mode)
+                if st.pause_mode.bits == pause_mode_bit(PAUSE_COMMAND_DURING_PAUSE) {
+                    st.pause_mode = PauseModes.empty()
+                }
+            }
+            let _ = prev_mode
+            // NetworkHandlePauseChange, screensaver inhibition and window dirtying belong to net/UI subsystems.
+        }
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/misc_cmd.cpp::CmdMoneyCheat
+pub fn cmd_money_cheat(st: CommandState, flags: DoCommandFlags, amount: i64) -> CommandCost {
+    let _ = st
+    let _ = flags
+    return CommandCost.expense_cost(EXPENSES_OTHER, overflow_safe_neg(amount))
+}
+
+/// port of: src/misc_cmd.cpp::CmdChangeBankBalance
+pub fn cmd_change_bank_balance(mut st: CommandState, flags: DoCommandFlags, tile: u32, delta: i64, company: u8, expenses_type: u8) -> CommandCost {
+    if !st.company_valid_id(company) { return cmd_error() }
+    if expenses_type >= EXPENSES_END { return cmd_error() }
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+
+    if flags.test(DoCommandFlag.Execute) {
+        let cost = CommandCost.expense_cost(expenses_type, overflow_safe_neg(delta))
+        subtract_money_from_company(mut st, company, cost)
+        let _ = tile // cost animation belongs to the UI subsystem
+    }
+    return CommandCost.expense_cost(expenses_type, 0i64)
+}
+
+/// port of: src/command_func.h::CommandTraits<Tcmd>::proc invocation
+fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, args: CommandArgs) -> CommandCost fails { std.Malformed } {
+    if cmd == 55u64 { // Commands::IncreaseLoan
+        if args is CommandArgs.Loan { cmd, amount } { return cmd_increase_loan(mut st, flags, cmd, amount) }
+    } else if cmd == 56u64 { // Commands::DecreaseLoan
+        if args is CommandArgs.Loan { cmd, amount } { return cmd_decrease_loan(mut st, flags, cmd, amount) }
+    } else if cmd == 57u64 { // Commands::SetCompanyMaxLoan
+        if args is CommandArgs.SetCompanyMaxLoan { company, amount } {
+            return cmd_set_company_max_loan(mut st, flags, company, amount)
+        }
+    } else if cmd == 71u64 { // Commands::Pause
+        if args is CommandArgs.Pause { mode, pause } { return cmd_pause(mut st, flags, mode, pause) }
+    } else if cmd == 87u64 { // Commands::MoneyCheat
+        if args is CommandArgs.Money(amount) { return cmd_money_cheat(st, flags, amount) }
+    } else if cmd == 88u64 { // Commands::ChangeBankBalance
+        if args is CommandArgs.ChangeBankBalance { tile, delta, company, expenses_type } {
+            return cmd_change_bank_balance(mut st, flags, tile, delta, company, expenses_type)
+        }
+    }
+    fail std.Malformed { at: cmd }
+}
+
+/// port of: src/command.cpp::CommandHelperBase::InternalDoBefore
+fn internal_do_before(mut st: CommandState, top_level: bool, is_test: bool) {
+    let _ = top_level
+    let _ = is_test
+    // _cleared_object_areas / SetTownRatingTestMode belong to the map/town subsystems.
+    let _ = st
+}
+
+/// port of: src/command.cpp::CommandHelperBase::InternalDoAfter
+fn internal_do_after(mut st: CommandState, mut res: CommandCost, flags: DoCommandFlags, top_level: bool, is_test: bool) {
+    if is_test {
+        if res.succeeded() && top_level && !flags.test(DoCommandFlag.QueryCost) && !flags.test(DoCommandFlag.Bankrupt) {
+            let _ = check_company_has_money(mut st, mut res)
+        }
+    } else {
+        if res.succeeded() && top_level && !flags.test(DoCommandFlag.Bankrupt) {
+            subtract_money_from_company(mut st, st.current_company, res)
+        }
+    }
+}
+
+/// port of: src/command_func.h::CommandHelper::Do
+pub fn do_command(mut st: CommandState, cmd: u64, flags: DoCommandFlags, args: CommandArgs) -> CommandCost fails { std.Malformed } {
+    // Tile bounds check only applies to commands whose first argument is a TileIndex.
+    internal_do_before(mut st, true, true)
+    let res = run_command_proc(mut st, cmd, flags.reset(DoCommandFlag.Execute), args)?
+    internal_do_after(mut st, mut res, flags, true, true)
+    if res.failed() || !flags.test(DoCommandFlag.Execute) { return res }
+
+    internal_do_before(mut st, true, false)
+    let res2 = run_command_proc(mut st, cmd, flags, args)?
+    internal_do_after(mut st, mut res2, flags, true, false)
+    return res2
+}
+
+/// Result captured for command parity comparisons against OTTD-RECORD.
+@derive(Copy)
+pub struct CommandOutcome {
+    test_cost: CommandCost,
+    exec_cost: CommandCost,
+    failed: bool,
+    rejected_before: bool,
+    rejection_message: u32,
+    record_company: u8,
+}
+
+pub fn CommandOutcome.test_cost(o: CommandOutcome) -> CommandCost { return o.test_cost }
+pub fn CommandOutcome.exec_cost(o: CommandOutcome) -> CommandCost { return o.exec_cost }
+pub fn CommandOutcome.failed(o: CommandOutcome) -> bool { return o.failed }
+pub fn CommandOutcome.rejected_before(o: CommandOutcome) -> bool { return o.rejected_before }
+pub fn CommandOutcome.rejection_message(o: CommandOutcome) -> u32 { return o.rejection_message }
+pub fn CommandOutcome.record_company(o: CommandOutcome) -> u8 { return o.record_company }
+
+/// port of: src/command.cpp::CommandHelperBase::InternalPostBefore
+/// returns (error, estimate_only, only_sending)
+fn internal_post_before(st: CommandState, pack: CommandsPack, cmd: u64, cmd_flags: CommandFlags, err_message: u32, network_command: bool) -> (bool, bool, bool, u32) {
+    let _ = err_message
+    let estimate_only = st.shift_pressed && is_local_company(st) && !st.generating_world && !network_command && !cmd_flags.test(CommandFlag.NoEst)
+    let only_sending = st.networking && !network_command
+    if st.pause_mode.any() && !is_command_allowed_while_paused(st, pack, cmd) && !estimate_only {
+        return (true, estimate_only, only_sending, STR_ERROR_NOT_ALLOWED_WHILE_PAUSED)
+    }
+    return (false, estimate_only, only_sending, INVALID_STRING_ID)
+}
+
+/// port of: src/command.cpp::CommandHelperBase::InternalPostResult (error/UI hooks recorded in state)
+fn internal_post_result(mut st: CommandState, res: CommandCost, tile: u32, estimate_only: bool, only_sending: bool, err_message: u32, my_cmd: bool) {
+    let _ = tile
+    let _ = only_sending
+    if res.failed() {
+        if estimate_only || (is_local_company(st) && err_message != 0u32 && my_cmd) {
+            st.last_error_message = err_message
+            st.last_error_extra = res.get_error_message()
+        }
+    }
+    // ShowEstimatedCostOrIncome / ShowCostOrIncomeAnimation belong to the UI subsystem.
+}
+
+/// port of: src/command.cpp::CommandHelperBase::InternalExecutePrepTest
+/// returns (ok, saved_company)
+fn internal_execute_prep_test(mut st: CommandState, cmd_flags: CommandFlags) -> (bool, u8) {
+    let saved = st.current_company
+    let exec_as_spectator = cmd_flags.any2(CommandFlag.Spectator, CommandFlag.Server)
+    if st.game_mode == GameMode.Normal && !exec_as_spectator && !st.company_valid_id(st.current_company) && !(st.current_company == OWNER_DEITY && cmd_flags.test(CommandFlag.Deity)) {
+        return (false, saved)
+    }
+    if exec_as_spectator { st.current_company = COMPANY_SPECTATOR }
+    // _cleared_object_areas / SetTownRatingTestMode / BasePersistentStorageArray belong to map/saveload.
+    return (true, saved)
+}
+
+/// port of: src/command.cpp::CommandHelperBase::InternalExecuteValidateTestAndPrepExec
+/// returns (exit_test, desync_log, send_net)
+fn internal_execute_validate(mut st: CommandState, mut res: CommandCost, cmd_flags: CommandFlags, estimate_only: bool, network_command: bool) -> (bool, bool, bool) {
+    let _ = network_command
+    let test_and_exec_can_differ = cmd_flags.test(CommandFlag.NoTest)
+    if res.failed() || estimate_only || (!test_and_exec_can_differ && !check_company_has_money(mut st, mut res)) {
+        return (true, true, false)
+    }
+    let send_net = st.networking && !st.generating_world && !network_command
+    return (false, true, send_net)
+}
+
+/// port of: src/command.cpp::CommandHelperBase::InternalExecuteProcessResult
+fn internal_execute_process_result(mut st: CommandState, cmd: u64, cmd_flags: CommandFlags, res_test: CommandCost, res_exec: CommandCost, extra_cash: i64, tile: u32, saved_company: u8, pack: CommandsPack) -> CommandCost {
+    let _ = res_test
+    if cmd == 102u64 { // Commands::CompanyControl
+        st.current_company = st.local_company
+    } else {
+        st.current_company = saved_company
+    }
+
+    let test_and_exec_can_differ = cmd_flags.test(CommandFlag.NoTest)
+    if test_and_exec_can_differ {
+        if res_exec.failed() { return res_exec }
+    }
+
+    if extra_cash != 0i64 && res_exec.get_cost() == 0i64 {
+        return command_cost_with_param(STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY, extra_cash.to_u64())
+    }
+
+    if tile != 0u32 { st.last_build_coordinate = tile }
+    subtract_money_from_company(mut st, st.current_company, res_exec)
+
+    if st.pause_mode.any() {
+        let is_server_setting = if pack.by_id(cmd) is .Some(info) {
+            if command_type_from_ordinal(info.kind) is .Some(k) { k == CommandType.ServerSetting } else { false }
+        } else { false }
+        if !is_server_setting {
+            st.pause_mode = st.pause_mode.set(PAUSE_COMMAND_DURING_PAUSE)
+        }
+    }
+    // UpdateSignalsInBuffer belongs to the rail/signal subsystem.
+    return res_exec
+}
+
+/// port of: src/command_func.h::CommandHelper::InternalPost
+/// `tile` is the optional location argument / first TileIndex argument.
+pub fn post_command(mut st: CommandState, pack: CommandsPack, cmd: u64, err_message: u32, cmd_flags: CommandFlags, tile: u32, args: CommandArgs) -> CommandOutcome fails { std.Malformed } {
+    let before = internal_post_before(st, pack, cmd, cmd_flags, err_message, false)
+    if before.0 {
+        st.last_error_message = before.3
+        return CommandOutcome {
+            test_cost: cmd_error(),
+            exec_cost: cmd_error(),
+            failed: true,
+            rejected_before: true,
+            rejection_message: before.3,
+            record_company: st.current_company,
+        }
+    }
+    let estimate_only = before.1
+
+    let prep = internal_execute_prep_test(mut st, cmd_flags)
+    if !prep.0 {
+        return CommandOutcome {
+            test_cost: cmd_error(),
+            exec_cost: cmd_error(),
+            failed: true,
+            rejected_before: false,
+            rejection_message: INVALID_STRING_ID,
+            record_company: st.current_company,
+        }
+    }
+    let saved_company = prep.1
+
+    let test_flags = command_flags_to_dc_flags(cmd_flags)
+    let res_test = run_command_proc(mut st, cmd, test_flags, args)?
+    let validate = internal_execute_validate(mut st, mut res_test, cmd_flags, estimate_only, false)
+    if validate.0 {
+        let record_company = st.current_company
+        st.current_company = saved_company
+        if validate.1 {
+            // LogCommandExecution belongs to the desync logger.
+        }
+        return CommandOutcome {
+            test_cost: res_test,
+            exec_cost: res_test,
+            failed: true,
+            rejected_before: false,
+            rejection_message: INVALID_STRING_ID,
+            record_company: record_company,
+        }
+    }
+
+    let res_exec = run_command_proc(mut st, cmd, test_flags.set(DoCommandFlag.Execute), args)?
+    let final_res = internal_execute_process_result(mut st, cmd, cmd_flags, res_test, res_exec, 0i64, tile, saved_company, pack)
+    return CommandOutcome {
+        test_cost: res_test,
+        exec_cost: final_res,
+        failed: false,
+        rejected_before: false,
+        rejection_message: INVALID_STRING_ID,
+        record_company: st.current_company,
+    }
+}
+
+test "CommandCost and overflow-safe Money arithmetic match C++" {
+    let c = CommandCost.new()
+    assert c.succeeded()
+    assert c.get_cost() == 0i64
+    c.add_cost(100i64)
+    c.add_cost(-250i64)
+    assert c.get_cost() == -150i64
+    c.multiply_cost(-2i32)
+    assert c.get_cost() == 300i64
+    let e = CommandCost.error(STR_ERROR_MAXIMUM_PERMITTED_LOAN)
+    assert e.failed()
+    assert e.get_error_message() == STR_ERROR_MAXIMUM_PERMITTED_LOAN
+    c.add_command_cost(e)
+    assert c.failed()
+    assert c.get_error_message() == STR_ERROR_MAXIMUM_PERMITTED_LOAN
+
+    assert overflow_safe_add(std.i64.MAX, 1i64) == std.i64.MAX
+    assert overflow_safe_sub(std.i64.MIN, 1i64) == std.i64.MIN
+    assert overflow_safe_neg(std.i64.MIN) == std.i64.MAX
+    assert overflow_safe_mul(std.i64.MAX, 2i64) == std.i64.MAX
+}
+
+test "command flags decode and map to DoCommandFlags" {
+    let pause_flags = CommandFlags.from_bits(1025u16)
+    assert pause_flags.test(CommandFlag.Server)
+    assert pause_flags.test(CommandFlag.NoEst)
+    assert !pause_flags.test(CommandFlag.Offline)
+    let dc = command_flags_to_dc_flags(CommandFlags.from_bits(72u16))
+    assert dc.test(DoCommandFlag.Auto)
+    assert dc.test(DoCommandFlag.NoWater)
+    assert !dc.test(DoCommandFlag.Execute)
+}
+
+test "increase/decrease loan command semantics" {
+    let st = CommandState.new(GameMode.Normal)
+    st.add_company(0u8, 1000000i64, 1950i32, false)
+    let pack = parse_commands_text("OTTD-COMMANDS 1\ncount 1\n55\tIncreaseLoan\tCmdIncreaseLoan\t0\t2\n")?
+    let flags = CommandFlags.from_bits(0u16)
+    let o = post_command(mut st, pack, 55u64, 0u32, flags, 0u32, CommandArgs.Loan { cmd: LOAN_COMMAND_INTERVAL, amount: 0i64 })?
+    assert !o.failed
+    assert o.exec_cost.succeeded()
+    assert o.exec_cost.get_cost() == 0i64
+    assert st.company_money(0u8) == 1010000i64
+    assert st.company_current_loan(0u8) == 10000i64
+
+    let o2 = post_command(mut st, pack, 55u64, 0u32, flags, 0u32, CommandArgs.Loan { cmd: LOAN_COMMAND_AMOUNT, amount: 15000i64 })?
+    assert o2.test_cost.failed()
+    assert o2.test_cost.get_error_message() == INVALID_STRING_ID
+    assert st.company_money(0u8) == 1010000i64
+}
+
+test "money cheat charges negative cost and checks funds" {
+    let st = CommandState.new(GameMode.Normal)
+    st.add_company(0u8, 500i64, 1950i32, false)
+    let pack = parse_commands_text("OTTD-COMMANDS 1\ncount 1\n87\tMoneyCheat\tCmdMoneyCheat\t1028\t8\n")?
+    let flags = CommandFlags.from_bits(1028u16)
+    let o = post_command(mut st, pack, 87u64, 0u32, flags, 0u32, CommandArgs.Money(1000i64))?
+    assert !o.failed
+    assert o.exec_cost.get_cost() == -1000i64
+    assert st.company_money(0u8) == 1500i64
+
+    let o2 = post_command(mut st, pack, 87u64, 0u32, flags, 0u32, CommandArgs.Money(-2000i64))?
+    assert o2.failed
+    assert o2.exec_cost.failed()
+    assert o2.exec_cost.get_error_message() == STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY
+    assert st.company_money(0u8) == 1500i64
+}
+
+test "pause command updates pause bitset and gates paused commands" {
+    let st = CommandState.new(GameMode.Normal)
+    st.add_company(0u8, 1000000i64, 1950i32, true)
+    let pack = parse_commands_text(
+        "OTTD-COMMANDS 1\ncount 3\n55\tIncreaseLoan\tCmdIncreaseLoan\t0\t2\n71\tPause\tCmdPause\t1025\t7\n87\tMoneyCheat\tCmdMoneyCheat\t1028\t8\n")?
+    let pause_flags = CommandFlags.from_bits(1025u16)
+    let o = post_command(mut st, pack, 71u64, 0u32, pause_flags, 0u32, CommandArgs.Pause { mode: PAUSE_NORMAL, pause: true })?
+    assert !o.failed
+    assert st.pause_mode.test(PAUSE_NORMAL)
+
+    let loan = post_command(mut st, pack, 55u64, 0u32, CommandFlags.empty(), 0u32, CommandArgs.Loan { cmd: LOAN_COMMAND_INTERVAL, amount: 0i64 })?
+    assert loan.rejected_before
+    assert loan.rejection_message == STR_ERROR_NOT_ALLOWED_WHILE_PAUSED
+    assert st.company_money(0u8) == 1000000i64
+
+    // MoneyCheat is CommandType::Cheat -> NoActions, allowed at pause level NoConstruction.
+    let cheat = post_command(mut st, pack, 87u64, 0u32, CommandFlags.from_bits(1028u16), 0u32, CommandArgs.Money(100i64))?
+    assert !cheat.failed
+    assert st.company_money(0u8) == 1000100i64
+    assert st.pause_mode.test(PAUSE_COMMAND_DURING_PAUSE)
+}
+
+test "set max loan requires deity, validates range and rounds down" {
+    let st = CommandState.new(GameMode.Normal)
+    st.add_company(0u8, 1000000i64, 1950i32, false)
+    let pack = parse_commands_text("OTTD-COMMANDS 1\ncount 1\n57\tSetCompanyMaxLoan\tCmdSetCompanyMaxLoan\t256\t2\n")?
+    let flags = CommandFlags.from_bits(256u16)
+
+    // Non-deity companies are rejected.
+    let denied = post_command(mut st, pack, 57u64, 0u32, flags, 0u32, CommandArgs.SetCompanyMaxLoan { company: 0u8, amount: 250000i64 })?
+    assert denied.failed
+    assert st.company_max_loan(0u8) == 300000i64
+
+    st.set_current_company(OWNER_DEITY)
+    let ok = post_command(mut st, pack, 57u64, 0u32, flags, 0u32, CommandArgs.SetCompanyMaxLoan { company: 0u8, amount: 255555i64 })?
+    assert !ok.failed
+    assert st.company_max_loan(0u8) == 250000i64
+    assert st.get_company(0u8) is .Some(c0) && c0.max_loan_raw() == 250000i64
+
+    let bad_low = post_command(mut st, pack, 57u64, 0u32, flags, 0u32, CommandArgs.SetCompanyMaxLoan { company: 0u8, amount: -1i64 })?
+    assert bad_low.failed
+    let bad_high = post_command(mut st, pack, 57u64, 0u32, flags, 0u32, CommandArgs.SetCompanyMaxLoan { company: 0u8, amount: 2000000001i64 })?
+    assert bad_high.failed
+    let max = post_command(mut st, pack, 57u64, 0u32, flags, 0u32, CommandArgs.SetCompanyMaxLoan { company: 0u8, amount: 2000000000i64 })?
+    assert !max.failed
+    assert st.company_max_loan(0u8) == 2000000000i64
+
+    let default = post_command(mut st, pack, 57u64, 0u32, flags, 0u32, CommandArgs.SetCompanyMaxLoan { company: 0u8, amount: std.i64.MIN })?
+    assert !default.failed
+    assert st.get_company(0u8) is .Some(c1) && c1.max_loan_raw() == std.i64.MIN
+    assert st.company_max_loan(0u8) == 300000i64
+}
+
+test "change bank balance requires deity, valid company and expenses type" {
+    let st = CommandState.new(GameMode.Normal)
+    st.add_company(0u8, 1000000i64, 1950i32, false)
+    let pack = parse_commands_text("OTTD-COMMANDS 1\ncount 1\n88\tChangeBankBalance\tCmdChangeBankBalance\t256\t2\n")?
+    let flags = CommandFlags.from_bits(256u16)
+    let args = CommandArgs.ChangeBankBalance { tile: 0u32, delta: 123456i64, company: 0u8, expenses_type: EXPENSES_OTHER }
+
+    let denied = post_command(mut st, pack, 88u64, 0u32, flags, 0u32, args)?
+    assert denied.failed
+    assert st.company_money(0u8) == 1000000i64
+
+    st.set_current_company(OWNER_DEITY)
+    let ok = post_command(mut st, pack, 88u64, 0u32, flags, 0u32, args)?
+    assert !ok.failed
+    assert ok.exec_cost.get_cost() == 0i64
+    assert st.company_money(0u8) == 1123456i64
+
+    let neg = post_command(mut st, pack, 88u64, 0u32, flags, 0u32, CommandArgs.ChangeBankBalance { tile: 0u32, delta: -50000i64, company: 0u8, expenses_type: EXPENSES_CONSTRUCTION })?
+    assert !neg.failed
+    assert st.company_money(0u8) == 1073456i64
+
+    let bad_company = post_command(mut st, pack, 88u64, 0u32, flags, 0u32, CommandArgs.ChangeBankBalance { tile: 0u32, delta: 100i64, company: 14u8, expenses_type: EXPENSES_OTHER })?
+    assert bad_company.failed
+    let bad_exp = post_command(mut st, pack, 88u64, 0u32, flags, 0u32, CommandArgs.ChangeBankBalance { tile: 0u32, delta: 100i64, company: 0u8, expenses_type: EXPENSES_END })?
+    assert bad_exp.failed
+    assert st.company_money(0u8) == 1073456i64
+}
+
+test "pause command accepts allowed modes and rejects network-only or invalid modes" {
+    let st = CommandState.new(GameMode.Normal)
+    let pack = parse_commands_text("OTTD-COMMANDS 1\ncount 1\n71\tPause\tCmdPause\t1025\t7\n")?
+    let flags = CommandFlags.from_bits(1025u16)
+    // Offline allowed modes: SaveLoad, Error, Normal, GameScript, LinkGraph.
+    let ok_modes = [PAUSE_SAVELOAD, PAUSE_ERROR, PAUSE_NORMAL, PAUSE_GAME_SCRIPT, PAUSE_LINK_GRAPH]
+    let i = 0u64
+    while i < ok_modes.len() {
+        let mode = ok_modes[i]
+        let p = post_command(mut st, pack, 71u64, 0u32, flags, 0u32, CommandArgs.Pause { mode: mode, pause: true })?
+        assert !p.failed
+        assert st.pause_mode_bits() == pause_mode_bit(mode)
+        let u = post_command(mut st, pack, 71u64, 0u32, flags, 0u32, CommandArgs.Pause { mode: mode, pause: false })?
+        assert !u.failed
+        assert st.pause_mode_bits() == 0u8
+        i += 1u64
+    }
+    // Join and ActiveClients need networking.
+    let join = post_command(mut st, pack, 71u64, 0u32, flags, 0u32, CommandArgs.Pause { mode: PAUSE_JOIN, pause: true })?
+    assert join.failed
+    let clients = post_command(mut st, pack, 71u64, 0u32, flags, 0u32, CommandArgs.Pause { mode: PAUSE_ACTIVE_CLIENTS, pause: true })?
+    assert clients.failed
+    // Unknown mode 8 is rejected without shifting out of range.
+    let bad = post_command(mut st, pack, 71u64, 0u32, flags, 0u32, CommandArgs.Pause { mode: 8u8, pause: true })?
+    assert bad.failed
+    assert st.pause_mode_bits() == 0u8
+}
+
+test "command pause levels follow CommandType table" {
+    let pack = parse_commands_text(
+        "OTTD-COMMANDS 1\ncount 9\n0\tA\tProcA\t0\t0\n1\tB\tProcB\t0\t1\n2\tC\tProcC\t0\t2\n3\tD\tProcD\t0\t3\n4\tE\tProcE\t0\t4\n5\tF\tProcF\t0\t5\n6\tG\tProcG\t0\t6\n7\tH\tProcH\t0\t7\n8\tI\tProcI\t0\t8\n")?
+    let st = CommandState.new(GameMode.Normal)
+    assert !is_command_allowed_while_paused(st, pack, 0u64) // LandscapeConstruction level 3
+    assert !is_command_allowed_while_paused(st, pack, 2u64) // MoneyManagement level 2
+    assert is_command_allowed_while_paused(st, pack, 3u64)  // VehicleManagement level 1
+    assert is_command_allowed_while_paused(st, pack, 5u64)  // OtherManagement level 1
+    assert is_command_allowed_while_paused(st, pack, 6u64)  // CompanySetting level 0
+    assert is_command_allowed_while_paused(st, pack, 7u64)  // ServerSetting level 0
+    assert is_command_allowed_while_paused(st, pack, 8u64)  // Cheat level 0
+    assert !is_command_allowed_while_paused(st, pack, 146u64)
+}
