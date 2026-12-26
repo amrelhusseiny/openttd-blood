@@ -73,6 +73,15 @@ pub const DIAGDIR_SE: u8 = 1u8
 pub const DIAGDIR_SW: u8 = 2u8
 pub const DIAGDIR_NW: u8 = 3u8
 pub const DIAGDIR_INVALID: u8 = 0xFFu8
+pub const DIR_N: u8 = 0u8
+pub const DIR_NE: u8 = 1u8
+pub const DIR_E: u8 = 2u8
+pub const DIR_SE: u8 = 3u8
+pub const DIR_S: u8 = 4u8
+pub const DIR_SW: u8 = 5u8
+pub const DIR_W: u8 = 6u8
+pub const DIR_NW: u8 = 7u8
+pub const DIR_END: u8 = 8u8
 
 /// port of: src/map_func.h::Tile fields
 @derive(Copy)
@@ -457,6 +466,16 @@ pub fn set_water_tile_type(mut map: GameMap, tile: u32, wt: u8) {
     }
 }
 
+/// port of: src/water_map.h::IsNonFloodingWaterTile
+pub fn is_non_flooding_water_tile(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m3 & 0x01u8) != 0u8
+}
+
+/// port of: src/clear_map.h::GetIndustryIndexOfField
+pub fn get_industry_index_of_field(map: GameMap, tile: u32) -> u16 {
+    return map.tiles[tile.to_u64()].m2
+}
+
 /// port of: src/water_map.h::SetDockingTile (mutating form)
 pub fn set_docking_tile_state(mut map: GameMap, tile: u32, b: bool) {
     let t = map.tiles[tile.to_u64()]
@@ -670,6 +689,30 @@ pub fn tile_add_by_diag_dir(map: GameMap, tile: u32, d: u8) -> u32 {
     let off = tile_offs_by_diag_dir(d)
     return add_tile_index_diff_c_wrap(map, tile, off.0, off.1)
 }
+
+/// port of: src/map.cpp::_tileoffs_by_dir (x,y offsets)
+pub fn tile_offs_by_dir(d: u8) -> (i32, i32) {
+    if d == DIR_N { return (-1i32, -1i32) }
+    if d == DIR_NE { return (-1i32, 0i32) }
+    if d == DIR_E { return (-1i32, 1i32) }
+    if d == DIR_SE { return (0i32, 1i32) }
+    if d == DIR_S { return (1i32, 1i32) }
+    if d == DIR_SW { return (1i32, 0i32) }
+    if d == DIR_W { return (1i32, -1i32) }
+    return (0i32, -1i32)
+}
+
+/// port of: src/map_func.h::TileAddByDir
+pub fn tile_add_by_dir(map: GameMap, tile: u32, d: u8) -> u32 {
+    let off = tile_offs_by_dir(d)
+    return tile_add(tile, tile_diff_xy(map, off.0, off.1))
+}
+
+/// port of: src/direction_func.h::ReverseDir
+pub fn reverse_dir(d: u8) -> u8 { return 4u8 ^ d }
+
+/// port of: src/slope_func.h::RemoveSteepSlope
+pub fn remove_steep_slope(s: u8) -> u8 { return s & (~SLOPE_STEEP) }
 
 /// port of: src/tunnelbridge_map.h::GetTunnelBridgeDirection
 pub fn get_tunnel_bridge_direction(map: GameMap, tile: u32) -> u8 {

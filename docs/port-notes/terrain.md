@@ -94,3 +94,49 @@ tree-count increment/error cases, canal building (including already-built
 error), canal/sea water clearing, water non-flooding neighbours, sloped terrain
 creation, lock construction and lock removal. `tools/c4-verify` replays all
 28 and compares costs/errors, map, RNG, company limits/money and prices.
+
+
+## C4 tile loops increment
+
+Ported clear/tree/water tile loops for the C4 tile types (verified on flat,
+arctic and tropic corpus maps):
+
+- `src/clear_cmd.cpp` (`TileLoop_Clear`, `TileLoopClearAlps`,
+  `TileLoopClearDesert`, `NeighbourIsNormal`, `UpdateFences`) and
+  `src/landscape.cpp::GetSnowLine` static snow line in `engine/terrain.blood`.
+- `src/tree_cmd.cpp` (`TileLoop_Trees`, `TileLoopTreesDesert`,
+  `TileLoopTreesAlps`, `TreesOnTileCanSpread`) in `engine/tree.blood`;
+  includes grass growth, growth-stage progression/destruction, desert/arctic
+  ground transitions, neighbour spreading and RNG ordering.
+- `src/water_cmd.cpp` (`TileLoop_Water`, `GetFloodingBehaviour`, `DoFloodTile`,
+  `DoDryUp`, `_flood_from_dirs`) in `engine/water.blood`; includes flooding
+  and drying out of clear/tree/coast/sea tiles and non-flooding water flags.
+- `src/void_cmd.cpp::TileLoop_Void` dispatch through
+  `engine/tileloop.blood::tile_loop_at`.
+- `src/map_func.h` direction offsets (`_tileoffs_by_dir`, `TileAddByDir`,
+  `ReverseDir`), `src/slope_func.h::RemoveSteepSlope` and
+  `src/water_map.h::IsNonFloodingWaterTile` in `engine/map.blood`;
+  `TimerGameTick::counter` stored in `CommandState.tick` for the tree cycle
+  hash.
+
+Oracle goldens:
+
+- `oracle/scripts/make_c4_golden.sh` now also emits
+  `oracle/golden/c4_loops_<climate>.{tiles,map}` and before/after
+  `c4_loops_<climate>*.c4settings` for `flat`, `arctic` and `tropic`.
+- The `.tiles` lists select Clear/Trees tiles plus Water tiles whose eight
+  neighbours are all in the ported clear/tree/water/void set, so flooding
+  never reaches rail/road/station/town/industry/object clear procs.
+- `tools/c4-verify` replays those lists from each save, checks the initial map
+  against `oracle/saves/<name>.map`, and compares the final full map, RNG,
+  tick and company state against the oracle goldens. Evidence:
+  `C4 LOOPS OK flat tiles=15256 ...`,
+  `C4 LOOPS OK arctic tiles=15134 ...`,
+  `C4 LOOPS OK tropic tiles=15300 ...`,
+  `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3`.
+
+Remaining gaps tracked in `docs/PORT_GAPS.md`: tile loops and foundation procs
+for rail/road/station/town/industry/object/tunnelbridge, rail halftile-water
+flooding/drying, station buoy/dock flooding exemptions, GRF ambient-sound
+callbacks, dynamic NewGRF snow line and the separate `OnTick_Trees` tree
+spreading tick (tile-loop growth itself is ported and verified).

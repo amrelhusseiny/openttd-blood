@@ -50,3 +50,52 @@ env OTTD_ORACLE_SCRIPT="$SCRIPT" OTTD_ORACLE_RES=640x480 \
     timeout 180 "$ROOT/oracle/run.sh" -g "$ROOT/oracle/saves/flat.sav" \
     > "$TMP/c4.log" 2>&1
 echo "generated C4 goldens in $GOLD"
+
+# Generate tile-loop goldens for the C4 clear/tree/water subset on three
+# climates. Only tiles whose loops and immediate water neighbours are in the
+# ported tile types are listed; remaining tile types belong to C5-C12.
+for name in flat arctic tropic; do
+    TILES="$GOLD/c4_loops_${name}.tiles"
+    awk '
+        NR == 2 { w = $2 }
+        NR == 3 { h = $2 }
+        NR > 4 { ty[$1] = int($2 / 16) }
+        END {
+            for (i = 0; i < w * h; i++) {
+                t = ty[i]
+                if (t == 0 || t == 4) {
+                    print i
+                } else if (t == 6) {
+                    x = i % w
+                    y = int(i / w)
+                    ok = 1
+                    for (dx = -1; dx <= 1; dx++) {
+                        for (dy = -1; dy <= 1; dy++) {
+                            if (dx == 0 && dy == 0) continue
+                            nx = x + dx
+                            ny = y + dy
+                            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue
+                            nt = ty[ny * w + nx]
+                            if (nt != 0 && nt != 4 && nt != 6 && nt != 7) ok = 0
+                        }
+                    }
+                    if (ok) print i
+                }
+            }
+        }
+    ' "$ROOT/oracle/saves/${name}.map" > "$TILES"
+
+    SCRIPT="$TMP/c4_loops_${name}.txt"
+    {
+        echo "load-raw oracle/saves/${name}.sav"
+        echo "dump-c4-settings $GOLD/c4_loops_${name}_before.c4settings"
+        awk '{ print "tile-loop " $1 }' "$TILES"
+        echo "dump-map $GOLD/c4_loops_${name}.map"
+        echo "dump-c4-settings $GOLD/c4_loops_${name}.c4settings"
+    } > "$SCRIPT"
+
+    env OTTD_ORACLE_SCRIPT="$SCRIPT" OTTD_ORACLE_RES=640x480 \
+        timeout 180 "$ROOT/oracle/run.sh" -g "$ROOT/oracle/saves/${name}.sav" \
+        > "$TMP/c4_loops_${name}.log" 2>&1
+done
+echo "generated C4 tile-loop goldens in $GOLD"

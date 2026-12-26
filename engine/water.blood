@@ -376,3 +376,185 @@ pub fn cmd_build_lock(mut st: CommandState, flags: DoCommandFlags, tile: u32) ->
     }
     return do_build_lock(mut st, tile, dir, flags)?
 }
+
+// ---- water tile loop and flooding (C4) ----
+
+const FLOODING_NONE: u8 = 0u8
+const FLOODING_ACTIVE: u8 = 1u8
+const FLOODING_DRYOUT: u8 = 2u8
+const FLOODING_PASSIVE: u8 = 3u8
+
+/// port of: src/water_cmd.cpp::_flood_from_dirs (Direction bitset as u32)
+fn flood_from_dirs_mask(s: u8) -> u32 {
+    let slope = remove_steep_slope(remove_halftile_slope(s))
+    if slope == SLOPE_FLAT {
+        return (1u32 << DIR_NW) | (1u32 << DIR_SW) | (1u32 << DIR_SE) | (1u32 << DIR_NE)
+    }
+    if slope == SLOPE_W { return (1u32 << DIR_NE) | (1u32 << DIR_SE) }
+    if slope == SLOPE_S { return (1u32 << DIR_NW) | (1u32 << DIR_NE) }
+    if slope == SLOPE_SW { return 1u32 << DIR_NE }
+    if slope == SLOPE_E { return (1u32 << DIR_NW) | (1u32 << DIR_SW) }
+    if slope == SLOPE_EW { return 0u32 }
+    if slope == SLOPE_SE { return 1u32 << DIR_NW }
+    if slope == SLOPE_WSE { return (1u32 << DIR_N) | (1u32 << DIR_NW) | (1u32 << DIR_NE) }
+    if slope == SLOPE_N { return (1u32 << DIR_SW) | (1u32 << DIR_SE) }
+    if slope == SLOPE_NW { return 1u32 << DIR_SE }
+    if slope == SLOPE_NS { return 0u32 }
+    if slope == SLOPE_NWS { return (1u32 << DIR_E) | (1u32 << DIR_NE) | (1u32 << DIR_SE) }
+    if slope == SLOPE_NE { return 1u32 << DIR_SW }
+    if slope == SLOPE_ENW { return (1u32 << DIR_S) | (1u32 << DIR_SW) | (1u32 << DIR_SE) }
+    if slope == SLOPE_SEN { return (1u32 << DIR_W) | (1u32 << DIR_SW) | (1u32 << DIR_NW) }
+    return 0u32
+}
+
+/// port of: src/water_cmd.cpp::GetFloodingBehaviour
+fn get_flooding_behaviour(map: GameMap, tile: u32) -> u8 {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_WATER {
+        if is_coast(map, tile) {
+            return if is_slope_with_one_corner_raised(get_tile_slope(map, tile)) { FLOODING_ACTIVE } else { FLOODING_DRYOUT }
+        }
+        return if get_water_class(map, tile) == WATER_CLASS_SEA { FLOODING_ACTIVE } else { FLOODING_NONE }
+    }
+    if ty == TILE_STATION || ty == TILE_INDUSTRY || ty == TILE_OBJECT {
+        return if get_water_class(map, tile) == WATER_CLASS_SEA { FLOODING_ACTIVE } else { FLOODING_NONE }
+    }
+    if ty == TILE_RAILWAY {
+        // RailGroundType::HalfTileWater belongs to the rail subsystem (C7).
+        return FLOODING_NONE
+    }
+    if ty == TILE_TREES {
+        return if get_tree_ground(map, tile) == TREE_GROUND_SHORE { FLOODING_DRYOUT } else { FLOODING_NONE }
+    }
+    if ty == TILE_VOID { return FLOODING_ACTIVE }
+    return FLOODING_NONE
+}
+
+/// port of: src/water_cmd.cpp::DoFloodTile (map-state portion)
+fn do_flood_tile(mut st: CommandState, target: u32) -> bool fails { std.Malformed } {
+    let flooded = false
+    let tiletype = get_tile_type(st.map, target)
+    // Flooded rocks can stay as water-logged rocks.
+    let is_rocks = tiletype == TILE_CLEAR && get_clear_ground(st.map, target) == CLEAR_ROCKS
+    let tileh = get_tile_slope(st.map, target)
+    let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+    if tileh != SLOPE_FLAT {
+        if tiletype == TILE_TREES && !is_slope_with_one_corner_raised(tileh) {
+            set_tree_ground_density(mut st.map, target, TREE_GROUND_SHORE, 3u8)
+            flooded = true
+        } else if tiletype == TILE_CLEAR || tiletype == TILE_TREES {
+            let res = clear_tile_proc(mut st, target, flags)?
+            if res.succeeded() {
+                make_shore(mut st.map, st.terrain, target, is_rocks)
+                flooded = true
+            }
+        }
+    } else {
+        let res = clear_tile_proc(mut st, target, flags)?
+        if res.succeeded() {
+            make_sea(mut st.map, st.terrain, target, is_rocks)
+            flooded = true
+        }
+    }
+    // MarkTileDirtyByTile/MarkCanalsAndRiversAroundDirty/UpdateSignalsInBuffer/
+    // CheckForDockingTile/InvalidateWaterRegion belong to later subsystems.
+    return flooded
+}
+
+/// port of: src/water_cmd.cpp::DoDryUp (map-state portion)
+fn do_dry_up(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    let ty = get_tile_type(st.map, tile)
+    if ty == TILE_TREES {
+        set_tree_ground_density(mut st.map, tile, TREE_GROUND_GRASS, 3u8)
+        return true
+    }
+    if ty == TILE_WATER {
+        let is_rocks = get_water_tile_type(st.map, tile) == WATER_TILE_COAST_ROCKS
+        let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+        let res = clear_tile_proc(mut st, tile, flags)?
+        if res.succeeded() {
+            make_clear(mut st.map, st.terrain, tile, if is_rocks { CLEAR_ROCKS } else { CLEAR_GRASS }, 3u8)
+            return true
+        }
+        return false
+    }
+    // Flooded halftile railway ground belongs to the rail subsystem (C7).
+    return false
+}
+
+/// port of: src/water_cmd.cpp::TileLoop_Water
+pub fn tile_loop_water(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    if is_tile_type(st.map, tile, TILE_WATER) {
+        // AmbientSoundEffect requires a GRF ambient callback; the base set has none.
+        if is_non_flooding_water_tile(st.map, tile) { return true }
+    }
+
+    let beh = get_flooding_behaviour(st.map, tile)
+    if beh == FLOODING_ACTIVE {
+        let continue_flooding = false
+        let dir = 0u8
+        while dir < DIR_END {
+            let off = tile_offs_by_dir(dir)
+            let dest = add_tile_index_diff_c_wrap(st.map, tile, off.0, off.1)
+            if !is_valid_tile(st.map, dest) {
+                dir += 1u8
+                continue
+            }
+            if is_tile_type(st.map, dest, TILE_WATER) {
+                dir += 1u8
+                continue
+            }
+            if is_tile_type(st.map, dest, TILE_STATION) {
+                // Buoy/dock exemptions belong to the station subsystem (C11).
+                dir += 1u8
+                continue
+            }
+            continue_flooding = true
+            if is_tile_type(st.map, dest, TILE_TREES) &&
+                get_tree_ground(st.map, dest) == TREE_GROUND_SHORE {
+                dir += 1u8
+                continue
+            }
+            let sz = get_tile_slope_z(st.map, dest)
+            if sz.z > 0i32 {
+                dir += 1u8
+                continue
+            }
+            let mask = flood_from_dirs_mask(sz.slope)
+            let rev = reverse_dir(dir)
+            if ((mask >> rev.to_u32()) & 1u32) == 0u32 {
+                dir += 1u8
+                continue
+            }
+            let _ = do_flood_tile(mut st, dest)?
+            dir += 1u8
+        }
+        if !continue_flooding && is_tile_type(st.map, tile, TILE_WATER) {
+            set_non_flooding_water_tile(mut st.map, tile, true)
+        }
+    } else if beh == FLOODING_DRYOUT {
+        let sz = get_tile_slope_z(st.map, tile)
+        let slope_here = remove_halftile_slope(remove_steep_slope(sz.slope))
+        let mask = flood_from_dirs_mask(slope_here)
+        let dir = 0u8
+        while dir < DIR_END {
+            if ((mask >> dir.to_u32()) & 1u32) == 0u32 {
+                dir += 1u8
+                continue
+            }
+            let off = tile_offs_by_dir(dir)
+            let dest = add_tile_index_diff_c_wrap(st.map, tile, off.0, off.1)
+            if dest == INVALID_TILE {
+                dir += 1u8
+                continue
+            }
+            let dest_behaviour = get_flooding_behaviour(st.map, dest)
+            if dest_behaviour == FLOODING_ACTIVE || dest_behaviour == FLOODING_PASSIVE {
+                return true
+            }
+            dir += 1u8
+        }
+        let _ = do_dry_up(mut st, tile)?
+    }
+    return true
+}

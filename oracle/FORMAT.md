@@ -36,6 +36,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `dump-state PATH` | Write a state dump including hash line. |
 | `dump-hash PATH` | Write `<16 hex digits>\n` (FNV-1a 64 of state body). |
 | `dump-command-state PATH` | Write an `OTTD-CMDSTATE 1` command/company/pause snapshot (below). |
+| `tile-loop TILE` | Run the ported tile-loop proc for tile index `TILE` on the current map and game tick (used for C4 clear/tree/water loop goldens). |
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
@@ -196,6 +197,7 @@ vehicle_costs <int>
 inflation_prices <int>
 current_company <uint8>
 local_company <uint8>
+tick <uint64 TimerGameTick::counter>
 rng0 <uint32>
 rng1 <uint32>
 price <index> <int>
@@ -208,3 +210,6 @@ company <id> money <int> terraform_limit <uint32> clear_limit <uint32> tree_limi
 (command-recorded via `Post`): `terraform-post TILE SLOPE UP`,
 `level-post END START DIAGONAL MODE`, `clear-area-post END START DIAGONAL`,
 `build-canal-post TILE START WATERCLASS DIAGONAL`, `build-lock-post TILE`.
+C4 tile-loop goldens additionally use `tile-loop TILE` with the committed
+`c4_loops_<climate>.tiles` lists and compare the resulting map and
+`OTTD-C4SETTINGS 1` snapshot.

@@ -189,3 +189,30 @@
   `passed=39 failed=0`. Remaining gaps: ship depots/water vehicles, town
   rating side effects, editor desert clearing, other tile types, 30-day hashes
   (C5-C13).
+
+- **C4 tile loops increment (in progress)**: Ported `src/clear_cmd.cpp`
+  `TileLoop_Clear`/`TileLoopClearAlps`/`TileLoopClearDesert`/`NeighbourIsNormal`/
+  `UpdateFences`, `src/tree_cmd.cpp` `TileLoop_Trees`/`TileLoopTreesDesert`/
+  `TileLoopTreesAlps`/`TreesOnTileCanSpread`, `src/water_cmd.cpp`
+  `TileLoop_Water`/`GetFloodingBehaviour`/`DoFloodTile`/`DoDryUp`/
+  `_flood_from_dirs`, and `src/void_cmd.cpp::TileLoop_Void` dispatch in
+  `engine/{terrain,tree,water,tileloop,map}.blood`; added `CommandState.tick`
+  for the tree cycle hash. Extended `oracle/scripts/make_c4_golden.sh` to
+  generate deterministic `c4_loops_{flat,arctic,tropic}` tile lists, before
+  settings, final full maps and final `OTTD-C4SETTINGS 1` snapshots; extended
+  `tools/c4-verify` to replay 15,256/15,134/15,300 tile loops from the three
+  saves and compare initial map, final map, RNG, tick and company state.
+  Evidence: `/tmp/c4_verify /workspace/openttd-blood` ->
+  `C4 LOOPS OK flat tiles=15256 map_tiles=16384 rng=3477991018,3463105707`
+  `C4 LOOPS OK arctic tiles=15134 map_tiles=16384 rng=1963851302,1120334054`
+  `C4 LOOPS OK tropic tiles=15300 map_tiles=16384 rng=1023870439,664259583`
+  `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3`;
+  regenerating C4 goldens twice gave 17/17 byte-identical sha256 hashes
+  (`C4_GOLDENS_DETERMINISTIC`); `/tmp/command_verify` ->
+  `CMD OK table=146 record=51 gates=4 snapshots=4`; `/tmp/content_verify` ->
+  `CONTENT OK files=8 checksums=8 ...`; `blood test` ->
+  `passed=39 failed=0`. Remaining gaps: non-supported tile-type loops,
+  rail/road/station/industry/town/object/tunnelbridge procs/foundations,
+  station buoy/dock and rail halftile-water flooding, ambient GRF callbacks,
+  dynamic snow line, `OnTick_Trees`, ship depots/vehicles, town ratings,
+  and C4 30-day hashes still blocked on C5-C12.

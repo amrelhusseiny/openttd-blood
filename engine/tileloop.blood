@@ -1,0 +1,30 @@
+// Tile loop dispatch for the C4 clear/tree/water subset.
+// port of: src/clear_cmd.cpp::_tile_type_clear_procs.tile_loop_proc
+// port of: src/tree_cmd.cpp::_tile_type_trees_procs.tile_loop_proc
+// port of: src/water_cmd.cpp::_tile_type_water_procs.tile_loop_proc
+// port of: src/void_cmd.cpp::_tile_type_void_procs.tile_loop_proc
+namespace engine
+
+/// Dispatches the tile loop for the ported C4 tile types.
+pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    if tile >= map_size(st.map) { return false }
+    let ty = get_tile_type(st.map, tile)
+    if ty == TILE_CLEAR {
+        tile_loop_clear(mut st, tile)
+        return true
+    }
+    if ty == TILE_TREES {
+        let _ = tile_loop_trees(mut st, tile)?
+        return true
+    }
+    if ty == TILE_WATER {
+        let _ = tile_loop_water(mut st, tile)?
+        return true
+    }
+    if ty == TILE_VOID {
+        // TileLoop_Void forwards to TileLoop_Water.
+        let _ = tile_loop_water(mut st, tile)?
+        return true
+    }
+    fail std.Malformed { at: ty.to_u64() }
+}

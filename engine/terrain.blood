@@ -628,3 +628,136 @@ fn do_clear_nested(mut st: CommandState, flags: DoCommandFlags, t: u32) -> Comma
     return res2
 }
 
+
+// ---- clear tile loop (C4) ----
+
+/// port of: src/clear_cmd.cpp::NeighbourIsNormal
+fn neighbour_is_normal(map: GameMap, tile: u32) -> bool {
+    let dir = 0u8
+    while dir < 4u8 {
+        let off = tile_offs_by_diag_dir(dir)
+        let t = tile_add(tile, tile_diff_xy(map, off.0, off.1))
+        if is_valid_tile(map, t) {
+            if get_tropic_zone(map, t) != TROPIC_ZONE_DESERT { return true }
+            if has_tile_water_class(map, t) && get_water_class(map, t) == WATER_CLASS_SEA { return true }
+        }
+        dir += 1u8
+    }
+    return false
+}
+
+/// port of: src/clear_cmd.cpp::TileLoopClearDesert
+fn tile_loop_clear_desert(mut st: CommandState, tile: u32) {
+    let ground = get_clear_ground(st.map, tile)
+    let current = if ground == CLEAR_DESERT || ground == CLEAR_ROCKS {
+        get_clear_density(st.map, tile)
+    } else {
+        0u8
+    }
+    let expected = if get_tropic_zone(st.map, tile) == TROPIC_ZONE_DESERT {
+        if neighbour_is_normal(st.map, tile) { 1u8 } else { 3u8 }
+    } else {
+        0u8
+    }
+    if current == expected { return }
+    if ground == CLEAR_ROCKS {
+        set_clear_ground_density_tile(mut st.map, tile, CLEAR_ROCKS, expected)
+    } else if expected == 0u8 {
+        set_clear_ground_density_tile(mut st.map, tile, CLEAR_GRASS, 3u8)
+    } else {
+        set_clear_ground_density_tile(mut st.map, tile, CLEAR_DESERT, expected)
+    }
+    // MarkTileDirtyByTile belongs to the viewport subsystem.
+}
+
+/// port of: src/clear_cmd.cpp::TileLoopClearAlps
+fn tile_loop_clear_alps(mut st: CommandState, tile: u32) {
+    let k = get_tile_z(st.map, tile) - st.terrain.snow_line_height.to_i32() + 1i32
+    if !is_snow_tile(st.map, tile) {
+        if k >= 0i32 {
+            make_snow(mut st.map, tile, 0u8)
+            // MarkTileDirtyByTile belongs to the viewport subsystem.
+        }
+        return
+    }
+    let current = get_clear_density(st.map, tile)
+    let req: u8 = if k < 0i32 { 0u8 } else if k > 3i32 { 3u8 } else { k.to_u8() }
+    if current == req {
+        if k >= 0i32 { return }
+        clear_snow(mut st.map, tile)
+    } else if current < req {
+        add_clear_density(mut st.map, tile, 1i32)
+    } else {
+        add_clear_density(mut st.map, tile, -1i32)
+    }
+    // MarkTileDirtyByTile belongs to the viewport subsystem.
+}
+
+/// port of: src/clear_cmd.cpp::UpdateFences
+fn update_fences(mut st: CommandState, tile: u32) {
+    let dirty = false
+    let dir = 0u8
+    while dir < 4u8 {
+        if get_fence(st.map, tile, dir) == 0u8 {
+            let off = tile_offs_by_diag_dir(dir)
+            let neighbour = tile_add(tile, tile_diff_xy(st.map, off.0, off.1))
+            let same_fields = is_valid_tile(st.map, neighbour) &&
+                is_tile_type(st.map, neighbour, TILE_CLEAR) &&
+                is_clear_ground(st.map, neighbour, CLEAR_FIELDS)
+            if !same_fields {
+                set_fence(mut st.map, tile, dir, 3u8)
+                dirty = true
+            }
+        }
+        dir += 1u8
+    }
+    // MarkTileDirtyByTile belongs to the viewport subsystem.
+    let _ = dirty
+}
+
+/// port of: src/clear_cmd.cpp::TileLoop_Clear
+pub fn tile_loop_clear(mut st: CommandState, tile: u32) {
+    // AmbientSoundEffect requires a GRF ambient callback; the base set has none.
+    if st.terrain.landscape == 2u8 {
+        tile_loop_clear_desert(mut st, tile)
+    } else if st.terrain.landscape == 1u8 {
+        tile_loop_clear_alps(mut st, tile)
+    }
+
+    if is_snow_tile(st.map, tile) { return }
+
+    let ground = get_clear_ground(st.map, tile)
+    if ground == CLEAR_GRASS {
+        if get_clear_density(st.map, tile) == 3u8 { return }
+        if st.game_mode != GameMode.Editor {
+            if get_clear_counter(st.map, tile) < 7u8 {
+                add_clear_counter(mut st.map, tile, 1i32)
+                return
+            }
+            set_clear_counter(mut st.map, tile, 0u8)
+            add_clear_density(mut st.map, tile, 1i32)
+        } else {
+            let r = st.random_next()
+            let g = if (r & 0xFFu32) > 21u32 { CLEAR_GRASS } else { CLEAR_ROUGH }
+            set_clear_ground_density_tile(mut st.map, tile, g, 3u8)
+        }
+    } else if ground == CLEAR_FIELDS {
+        update_fences(mut st, tile)
+        if st.game_mode == GameMode.Editor { return }
+        if get_clear_counter(st.map, tile) < 7u8 {
+            add_clear_counter(mut st.map, tile, 1i32)
+            return
+        }
+        set_clear_counter(mut st.map, tile, 0u8)
+        if get_industry_index_of_field(st.map, tile) == 0xFFFFu16 && get_field_type(st.map, tile) >= 7u8 {
+            make_clear(mut st.map, st.terrain, tile, CLEAR_GRASS, 2u8)
+        } else {
+            let ft = get_field_type(st.map, tile)
+            let next = if ft < 8u8 { ft + 1u8 } else { 0u8 }
+            set_field_type(mut st.map, tile, next)
+        }
+    } else {
+        return
+    }
+    // MarkTileDirtyByTile belongs to the viewport subsystem.
+}

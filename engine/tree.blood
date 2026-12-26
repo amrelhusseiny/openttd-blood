@@ -319,3 +319,164 @@ pub fn clear_tile_trees(mut st: CommandState, flags: DoCommandFlags, tile: u32) 
 pub fn terraform_tile_trees(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
     return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
 }
+
+// ---- tree tile loop (C4) ----
+
+/// port of: src/tree_cmd.cpp::TileLoopTreesDesert
+fn tile_loop_trees_desert(mut st: CommandState, tile: u32) {
+    let zone = get_tropic_zone(st.map, tile)
+    if zone == TROPIC_ZONE_DESERT {
+        if get_tree_ground(st.map, tile) != TREE_GROUND_SNOW_OR_DESERT {
+            set_tree_ground_density(mut st.map, tile, TREE_GROUND_SNOW_OR_DESERT, 3u8)
+            // MarkTileDirtyByTile belongs to the viewport subsystem.
+        }
+    } else if zone == TROPIC_ZONE_RAINFOREST {
+        // Sound playback is disabled headlessly, but Random() is always consumed.
+        let r = st.random_next()
+        let _hit = ((((r & 0xFFFFu32) * 200u32 + 100u32) >> 16u32) < 1u32)
+        let _ = r
+        let _ = _hit
+    }
+}
+
+/// port of: src/tree_cmd.cpp::TileLoopTreesAlps
+fn tile_loop_trees_alps(mut st: CommandState, tile: u32) {
+    let k = get_tile_z(st.map, tile) - st.terrain.snow_line_height.to_i32() + 1i32
+    let ground = get_tree_ground(st.map, tile)
+    if k < 0i32 {
+        if ground == TREE_GROUND_SNOW_OR_DESERT {
+            set_tree_ground_density(mut st.map, tile, TREE_GROUND_GRASS, 3u8)
+        } else if ground == TREE_GROUND_ROUGH_SNOW {
+            set_tree_ground_density(mut st.map, tile, TREE_GROUND_ROUGH, 3u8)
+        } else {
+            return
+        }
+    } else {
+        let density: u8 = if k > 3i32 { 3u8 } else { k.to_u8() }
+        if ground != TREE_GROUND_SNOW_OR_DESERT && ground != TREE_GROUND_ROUGH_SNOW {
+            let tg = if ground == TREE_GROUND_ROUGH { TREE_GROUND_ROUGH_SNOW } else { TREE_GROUND_SNOW_OR_DESERT }
+            set_tree_ground_density(mut st.map, tile, tg, density)
+        } else if get_tree_density(st.map, tile) != density {
+            set_tree_ground_density(mut st.map, tile, ground, density)
+        } else {
+            if get_tree_density(st.map, tile) == 3u8 {
+                let r = st.random_next()
+                let _ = r
+            }
+            return
+        }
+    }
+    // MarkTileDirtyByTile belongs to the viewport subsystem.
+}
+
+/// port of: src/tree_cmd.cpp::TreesOnTileCanSpread
+fn trees_on_tile_can_spread(st: CommandState, tile: u32) -> bool {
+    if st.terrain.landscape == 2u8 {
+        let zone = get_tropic_zone(st.map, tile)
+        if zone == TROPIC_ZONE_DESERT { return false }
+        if zone == TROPIC_ZONE_RAINFOREST {
+            return st.terrain.extra_tree_placement == 2u8 || st.terrain.extra_tree_placement == 1u8
+        }
+        return st.terrain.extra_tree_placement == 2u8
+    }
+    return st.terrain.extra_tree_placement == 2u8
+}
+
+/// port of: src/tree_cmd.cpp::TileLoop_Trees
+pub fn tile_loop_trees(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    if get_tree_ground(st.map, tile) == TREE_GROUND_SHORE {
+        let _ = tile_loop_water(mut st, tile)?
+    } else if st.terrain.landscape == 2u8 {
+        tile_loop_trees_desert(mut st, tile)
+    } else if st.terrain.landscape == 1u8 {
+        tile_loop_trees_alps(mut st, tile)
+    }
+    // AmbientSoundEffect requires a GRF ambient callback; the base set has none.
+
+    let cycle = std.u32.wrapping_add(
+        std.u32.wrapping_add(
+            std.u32.wrapping_mul(11u32, tile_x(st.map, tile)),
+            std.u32.wrapping_mul(9u32, tile_y(st.map, tile)),
+        ),
+        (st.tick >> 8u64).to_u32(),
+    )
+    if (cycle & 7u32) == 7u32 && get_tree_ground(st.map, tile) == TREE_GROUND_GRASS {
+        let density = get_tree_density(st.map, tile)
+        if density < 3u8 {
+            set_tree_ground_density(mut st.map, tile, TREE_GROUND_GRASS, density + 1u8)
+            // MarkTileDirtyByTile belongs to the viewport subsystem.
+        }
+    }
+    if st.terrain.extra_tree_placement == 3u8 { return true }
+    if cycle % 16u32 != 15u32 { return true }
+
+    let growth = get_tree_growth(st.map, tile)
+    if growth == TREE_GROWTH_GROWN {
+        if st.terrain.landscape == 2u8 && get_tree_type(st.map, tile) != TREE_CACTUS &&
+            get_tropic_zone(st.map, tile) == TROPIC_ZONE_DESERT {
+            add_tree_growth(mut st.map, tile, 1i32)
+        } else {
+            let r = st.random_next()
+            let choice = r & 7u32
+            if choice == 0u32 {
+                add_tree_growth(mut st.map, tile, 1i32)
+            } else if choice == 1u32 || choice == 2u32 {
+                let planted_extra = false
+                if choice == 1u32 && get_tree_count(st.map, tile) < 4u8 && trees_on_tile_can_spread(st, tile) {
+                    add_tree_count(mut st.map, tile, 1i32)
+                    set_tree_growth(mut st.map, tile, TREE_GROWTH_GROWING1)
+                    planted_extra = true
+                }
+                if !planted_extra {
+                    if !trees_on_tile_can_spread(st, tile) { return true }
+                    let treetype = get_tree_type(st.map, tile)
+                    let dir = st.random_next_limit(8u32)
+                    let spread_tile = tile_add_by_dir(st.map, tile, dir.to_u8())
+                    if spread_tile >= map_size(st.map) || !is_valid_tile(st.map, spread_tile) { return true }
+                    if !can_plant_trees_on_tile(st.map, spread_tile, false) { return true }
+                    if is_tile_type(st.map, spread_tile, TILE_CLEAR) &&
+                        is_clear_ground(st.map, spread_tile, CLEAR_GRASS) &&
+                        !is_snow_tile(st.map, spread_tile) &&
+                        get_clear_density(st.map, spread_tile) != 3u8 {
+                        return true
+                    }
+                    plant_trees_on_tile(mut st, spread_tile, treetype, 0u8, TREE_GROWTH_GROWING1)
+                }
+            } else {
+                return true
+            }
+        }
+    } else if growth == 6u8 { // TreeGrowthStage::Dead
+        if !trees_on_tile_can_spread(st, tile) {
+            set_tree_growth(mut st.map, tile, TREE_GROWTH_GROWING1)
+        } else if get_tree_count(st.map, tile) > 1u8 {
+            add_tree_count(mut st.map, tile, -1i32)
+            set_tree_growth(mut st.map, tile, TREE_GROWTH_GROWN)
+        } else {
+            let ground = get_tree_ground(st.map, tile)
+            if ground == TREE_GROUND_SHORE {
+                make_shore(mut st.map, st.terrain, tile, false)
+            } else if ground == TREE_GROUND_GRASS {
+                make_clear(mut st.map, st.terrain, tile, CLEAR_GRASS, get_tree_density(st.map, tile))
+            } else if ground == TREE_GROUND_ROUGH {
+                make_clear(mut st.map, st.terrain, tile, CLEAR_ROUGH, 3u8)
+            } else if ground == TREE_GROUND_ROUGH_SNOW {
+                let density = get_tree_density(st.map, tile)
+                make_clear(mut st.map, st.terrain, tile, CLEAR_ROUGH, 3u8)
+                make_snow(mut st.map, tile, density)
+            } else {
+                let density = get_tree_density(st.map, tile)
+                if st.terrain.landscape == 2u8 {
+                    make_clear(mut st.map, st.terrain, tile, CLEAR_DESERT, density)
+                } else {
+                    make_clear(mut st.map, st.terrain, tile, CLEAR_GRASS, 3u8)
+                    make_snow(mut st.map, tile, density)
+                }
+            }
+        }
+    } else {
+        add_tree_growth(mut st.map, tile, 1i32)
+    }
+    // MarkTileDirtyByTile belongs to the viewport subsystem.
+    return true
+}

@@ -1,7 +1,7 @@
 # Progress
 
 Generated/updated by `tools/progress` once implemented; until then updated
-by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, B3, C1, C2 PASS**; C3 in progress (framework + 6 misc commands verified against oracle; remaining 140 procs blocked on later subsystems).
+by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, B3, C1, C2 PASS**; C3/C4 in progress (C3 framework + 6 misc commands and C4 terrain/tree/water commands + tile loops verified against oracle; remaining procs and 30-day simulation blocked on C5-C12).
 
 | ID | Name | Status | Evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, B3, C1, C2 
 | C1 | RNG sequence | PASS | `oracle/golden/rng_1m.txt` (sha256 `fcf09c0e…`, two oracle runs identical); `/tmp/rng_verify` -> `RNG OK: verified 1000000 values`; `blood test engine` passed=7 |
 | C2 | Date/calendar/economy timers | PASS | `engine/timers.blood` ports `Trigger/Priority/TPeriod`, `TimerManager` registration/unregistration/period changes, interval/timeout timers and snapshot trigger dispatch; `engine/calendar.blood` ports full economy/calendar `Elapsed` including day/week/month/quarter/year trigger dispatch and max-year wrap. `/tmp/calendar_verify /workspace/openttd-blood` -> `timers verified: 11/11` (`30d=712253 1y=712588` for all 11 saves, tick deltas match oracle goldens); `blood test` -> `passed=25 failed=0` |
 | C3 | Command system | IN PROGRESS | `engine/command.blood` ports OverflowSafeInt, CommandCost/flags/types, pause-level lookup, InternalPost/Execute/ProcessResult and standalone misc procs (Increase/DecreaseLoan, SetCompanyMaxLoan, Pause, MoneyCheat, ChangeBankBalance). Oracle goldens `oracle/golden/commands.record` (51 commands) + 4 `commands_*.cmdstate` snapshots; `/tmp/command_verify /workspace/openttd-blood` -> `CMD OK table=146 record=51 gates=4 snapshots=4`; `blood test engine` -> `passed=24 failed=0`; remaining command procs await C4-C12 subsystems |
-| C4 | Terraform, clear, trees, water | IN PROGRESS | `engine/map.blood`, `engine/economy.blood`, `engine/terrain.blood`, `engine/tree.blood`, `engine/water.blood`, `engine/command.blood`; oracle goldens `oracle/golden/c4.record` (28 commands), `c4_before/after.{map,c4settings}`; `/tmp/c4_verify /workspace/openttd-blood` -> `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926`; `blood test` -> `passed=39 failed=0`; remaining C4 gaps: ship depots/water vehicles, town ratings, remaining tile-type procs, 30-day simulation hashes pending C5-C13 |
+| C4 | Terraform, clear, trees, water | IN PROGRESS | `engine/map.blood`, `engine/economy.blood`, `engine/terrain.blood`, `engine/tree.blood`, `engine/water.blood`, `engine/tileloop.blood`, `engine/command.blood`; oracle goldens `oracle/golden/c4.record` (28 commands), `c4_before/after.{map,c4settings}`, `c4_loops_{flat,arctic,tropic}.{tiles,map}` + before/after settings; `/tmp/c4_verify /workspace/openttd-blood` -> `C4 LOOPS OK flat tiles=15256 ...`, `C4 LOOPS OK arctic tiles=15134 ...`, `C4 LOOPS OK tropic tiles=15300 ...`, `C4 OK record=28 prices=71 map_tiles=16384 rng=4145302212,3799137926 loops=3`; `blood test` -> `passed=39 failed=0`; remaining C4 gaps: ship depots/water vehicles, town ratings, non-supported tile-type procs/loops/foundations, rail halftile/station flood exemptions, `OnTick_Trees`, 30-day simulation hashes pending C5-C13 |
 | C5 | Towns | NOT STARTED | |
 | C6 | Industries | NOT STARTED | |
 | C7 | Rail, signals, trains, YAPF | NOT STARTED | |
