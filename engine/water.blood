@@ -1,0 +1,378 @@
+// Water map constructors/accessors and water commands (C4 subset).
+// port of: src/water_map.h (MakeShore, MakeWater, MakeSea, MakeRiver, MakeCanal,
+//          MakeLockTile, MakeLock, lock accessors)
+// port of: src/water_cmd.cpp::ClearTile_Water, TerraformTile_Water,
+//          MakeWaterKeepingClass, RemoveLock, DoBuildLock, CmdBuildLock,
+//          CmdBuildCanal, ClearNeighbourNonFloodingStates
+namespace engine
+
+pub const LOCK_PART_MIDDLE: u8 = 0u8
+pub const LOCK_PART_LOWER: u8 = 1u8
+pub const LOCK_PART_UPPER: u8 = 2u8
+pub const LOCK_PART_END: u8 = 3u8
+
+pub const STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION: u32 = 0xFA5u32
+pub const STR_ERROR_BUILDING_MUST_BE_DEMOLISHED: u32 = 0xFA7u32
+pub const STR_ERROR_OWNED_BY: u32 = 0xFACu32
+pub const STR_ERROR_MUST_BE_BUILT_ON_WATER: u32 = 0x105Cu32
+pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_LOCK: u32 = 0x1076u32
+
+/// port of: src/water_map.h::IsLock
+pub fn is_lock(map: GameMap, tile: u32) -> bool {
+    return get_water_tile_type(map, tile) == WATER_TILE_LOCK
+}
+
+/// port of: src/water_map.h::GetLockDirection
+pub fn get_lock_direction(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x03u8
+}
+
+/// port of: src/water_map.h::GetLockPart
+pub fn get_lock_part(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 2u8) & 0x03u8
+}
+
+/// port of: src/water_map.h::GetWaterTileRandomBits
+pub fn get_water_tile_random_bits(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m4
+}
+
+/// port of: src/water_map.h::MakeShore
+pub fn make_shore(mut map: GameMap, settings: TerrainSettings, tile: u32, rocks: bool) {
+    set_tile_type(mut map, settings, tile, TILE_WATER)
+    set_tile_owner(mut map, tile, OWNER_WATER)
+    set_water_class(mut map, tile, WATER_CLASS_SEA)
+    set_docking_tile_state(mut map, tile, false)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: 0u16, m3: 0u8, m4: 0u8,
+        m5: ((if rocks { WATER_TILE_COAST_ROCKS } else { WATER_TILE_COAST }) << 4u8),
+        m6: t.m6 & 0x03u8, m7: 0u8, m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/water_map.h::MakeWater
+pub fn make_water_tile(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, wc: u8, random_bits: u8, rocks: bool) {
+    set_tile_type(mut map, settings, tile, TILE_WATER)
+    set_tile_owner(mut map, tile, owner)
+    set_water_class(mut map, tile, wc)
+    set_docking_tile_state(mut map, tile, false)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: 0u16, m3: 0u8, m4: random_bits,
+        m5: ((if rocks { WATER_TILE_CLEAR_ROCKS } else { WATER_TILE_CLEAR }) << 4u8),
+        m6: t.m6 & 0x03u8, m7: 0u8, m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/water_map.h::MakeSea
+pub fn make_sea(mut map: GameMap, settings: TerrainSettings, tile: u32, rocks: bool) {
+    make_water_tile(mut map, settings, tile, OWNER_WATER, WATER_CLASS_SEA, 0u8, rocks)
+}
+
+/// port of: src/water_map.h::MakeRiver
+pub fn make_river(mut map: GameMap, settings: TerrainSettings, tile: u32, random_bits: u8) {
+    make_water_tile(mut map, settings, tile, OWNER_WATER, WATER_CLASS_RIVER, random_bits, false)
+}
+
+/// port of: src/water_map.h::MakeCanal
+pub fn make_canal(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, random_bits: u8) {
+    make_water_tile(mut map, settings, tile, owner, WATER_CLASS_CANAL, random_bits, false)
+}
+
+/// port of: src/water_map.h::MakeLockTile
+pub fn make_lock_tile(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, part: u8, dir: u8, original_water_class: u8) {
+    set_tile_type(mut map, settings, tile, TILE_WATER)
+    set_tile_owner(mut map, tile, owner)
+    set_water_class(mut map, tile, original_water_class)
+    set_docking_tile_state(mut map, tile, false)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: 0u16, m3: 0u8, m4: 0u8,
+        m5: (WATER_TILE_LOCK << 4u8) | ((part & 0x03u8) << 2u8) | (dir & 0x03u8),
+        m6: t.m6 & 0x03u8, m7: 0u8, m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/water_map.h::MakeLock
+pub fn make_lock(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, dir: u8, wc_lower: u8, wc_upper: u8, wc_middle: u8) {
+    let off = tile_offs_by_diag_dir(dir)
+    let delta = tile_diff_xy(map, off.0, off.1)
+    let lower_tile = tile_add(tile, -delta)
+    let upper_tile = tile_add(tile, delta)
+    make_lock_tile(mut map, settings, tile, owner, LOCK_PART_MIDDLE, dir, wc_middle)
+    let lower_owner = if is_water_tile(map, lower_tile) { get_tile_owner(map, lower_tile) } else { owner }
+    make_lock_tile(mut map, settings, lower_tile, lower_owner, LOCK_PART_LOWER, dir, wc_lower)
+    let upper_owner = if is_water_tile(map, upper_tile) { get_tile_owner(map, upper_tile) } else { owner }
+    make_lock_tile(mut map, settings, upper_tile, upper_owner, LOCK_PART_UPPER, dir, wc_upper)
+}
+
+/// port of: src/vehicle.cpp::EnsureNoVehicleOnGround (vehicle list belongs to C7-C10)
+fn ensure_no_vehicle_on_ground(mut st: CommandState, tile: u32) -> CommandCost {
+    let _ = st
+    let _ = tile
+    return CommandCost.new()
+}
+
+/// port of: src/water_cmd.cpp::MakeWaterKeepingClass
+fn make_water_keeping_class(mut st: CommandState, tile: u32, owner: u8) {
+    let wc = get_water_class(st.map, tile)
+    let sz = get_tile_slope_z(st.map, tile)
+    let mut_wc = wc
+    if sz.slope != SLOPE_FLAT {
+        if mut_wc == WATER_CLASS_CANAL {
+            // infrastructure.water-- belongs to company finance.
+            mut_wc = WATER_CLASS_INVALID
+        }
+        if mut_wc != WATER_CLASS_RIVER || get_inclined_slope_direction(sz.slope) == DIAGDIR_INVALID {
+            mut_wc = WATER_CLASS_INVALID
+        }
+    }
+    if mut_wc == WATER_CLASS_SEA && sz.z > 0i32 {
+        // infrastructure.water++ belongs to company finance.
+        mut_wc = WATER_CLASS_CANAL
+    }
+    do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+    if mut_wc == WATER_CLASS_SEA {
+        make_sea(mut st.map, st.terrain, tile, false)
+    } else if mut_wc == WATER_CLASS_CANAL {
+        let r = st.random_next()
+        make_canal(mut st.map, st.terrain, tile, owner, (r & 0xFFu32).to_u8())
+    } else if mut_wc == WATER_CLASS_RIVER {
+        let r = st.random_next()
+        make_river(mut st.map, st.terrain, tile, (r & 0xFFu32).to_u8())
+    }
+    // CheckForDockingTile(tile) when wc != Invalid belongs to the station subsystem.
+}
+
+/// port of: src/water_cmd.cpp::RemoveLock
+fn remove_lock(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost {
+    if get_tile_owner(st.map, tile) != OWNER_NONE {
+        let ret = check_ownership(st, get_tile_owner(st.map, tile))
+        if ret.failed() { return ret }
+    }
+    let dir = get_lock_direction(st.map, tile)
+    let off = tile_offs_by_diag_dir(dir)
+    let delta = tile_diff_xy(st.map, off.0, off.1)
+    let tminus = tile_add(tile, -delta)
+    let tplus = tile_add(tile, delta)
+    let ret = ensure_no_vehicle_on_ground(mut st, tile)
+    if ret.succeeded() { let _ = ensure_no_vehicle_on_ground(mut st, tplus) }
+    if ret.succeeded() { let _ = ensure_no_vehicle_on_ground(mut st, tminus) }
+    if ret.failed() { return ret }
+    if flags.test(DoCommandFlag.Execute) {
+        // infrastructure.water -= 3 * LOCK_DEPOT_TILE_FACTOR (company finance).
+        if get_water_class(st.map, tile) == WATER_CLASS_RIVER {
+            let r = st.random_next()
+            make_river(mut st.map, st.terrain, tile, (r & 0xFFu32).to_u8())
+        } else {
+            do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+            clear_neighbour_non_flooding_states(mut st.map, tile)
+        }
+        let owner_plus = get_tile_owner(st.map, tplus)
+        let owner_minus = get_tile_owner(st.map, tminus)
+        make_water_keeping_class(mut st, tplus, owner_plus)
+        make_water_keeping_class(mut st, tminus, owner_minus)
+    }
+    let price = if PRICE_CLEAR_LOCK.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_LOCK.to_u64()] } else { 0i64 }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, price)
+}
+
+/// port of: src/water_cmd.cpp::ClearTile_Water
+pub fn clear_tile_water(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    let wtt = get_water_tile_type(st.map, tile)
+    if wtt == WATER_TILE_CLEAR || wtt == WATER_TILE_CLEAR_ROCKS {
+        if flags.test(DoCommandFlag.NoWater) { return CommandCost.error(STR_ERROR_CAN_T_BUILD_ON_WATER) }
+        let base_cost = if is_canal(st.map, tile) {
+            if PRICE_CLEAR_CANAL.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_CANAL.to_u64()] } else { 0i64 }
+        } else {
+            if PRICE_CLEAR_WATER.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_WATER.to_u64()] } else { 0i64 }
+        }
+        if !st.terrain.freeform_edges &&
+            (!is_inside_mm_u32(tile_x(st.map, tile), 1u32, map_max_x(st.map) - 1u32) ||
+             !is_inside_mm_u32(tile_y(st.map, tile), 1u32, map_max_y(st.map) - 1u32)) {
+            return CommandCost.error(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP)
+        }
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.failed() { return ret }
+        let owner = get_tile_owner(st.map, tile)
+        if owner != OWNER_WATER && owner != OWNER_NONE {
+            let own_ret = check_ownership(st, owner)
+            if own_ret.failed() { return own_ret }
+        }
+        if flags.test(DoCommandFlag.Execute) {
+            // canal infrastructure count and river town rating belong to finance/town subsystems.
+            do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+            clear_neighbour_non_flooding_states(mut st.map, tile)
+        }
+        return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, base_cost)
+    }
+    if wtt == WATER_TILE_COAST || wtt == WATER_TILE_COAST_ROCKS {
+        let slope = get_tile_slope(st.map, tile)
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.failed() { return ret }
+        if flags.test(DoCommandFlag.Execute) {
+            do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+            clear_neighbour_non_flooding_states(mut st.map, tile)
+        }
+        if is_slope_with_one_corner_raised(slope) {
+            let p = if PRICE_CLEAR_WATER.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_WATER.to_u64()] } else { 0i64 }
+            return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, p)
+        }
+        let p = if PRICE_CLEAR_ROUGH.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_ROUGH.to_u64()] } else { 0i64 }
+        return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, p)
+    }
+    if wtt == WATER_TILE_LOCK {
+        if flags.test(DoCommandFlag.Auto) { return CommandCost.error(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED) }
+        if st.current_company == OWNER_WATER { return cmd_error() }
+        let part = get_lock_part(st.map, tile)
+        let dir = get_lock_direction(st.map, tile)
+        let dx = 0i32
+        let dy = 0i32
+        if part == LOCK_PART_LOWER {
+            let off = tile_offs_by_diag_dir(dir)
+            dx = off.0
+            dy = off.1
+        } else if part == LOCK_PART_UPPER {
+            let off = tile_offs_by_diag_dir(dir)
+            dx = -off.0
+            dy = -off.1
+        }
+        let middle = tile_add(tile, tile_diff_xy(st.map, dx, dy))
+        return remove_lock(mut st, middle, flags)
+    }
+    if wtt == WATER_TILE_DEPOT {
+        if flags.test(DoCommandFlag.Auto) { return CommandCost.error(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED) }
+        // RemoveShipDepot depends on the depot subsystem (not yet ported).
+        fail std.Malformed { at: 3u64 }
+    }
+    fail std.Malformed { at: wtt.to_u64() }
+}
+
+/// port of: src/water_cmd.cpp::TerraformTile_Water
+pub fn terraform_tile_water(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    if is_water_tile(st.map, tile) && is_canal(st.map, tile) {
+        return CommandCost.error(STR_ERROR_MUST_DEMOLISH_CANAL_FIRST)
+    }
+    if is_water_tile(st.map, tile) && is_river(st.map, tile) {
+        return CommandCost.error(STR_ERROR_MUST_DEMOLISH_RIVER_FIRST)
+    }
+    return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+}
+
+/// port of: src/water_cmd.cpp::CmdBuildCanal
+pub fn cmd_build_canal(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, wc: u8, diagonal: bool) -> CommandCost fails { std.Malformed } {
+    if start_tile >= map_size(st.map) || !is_valid_water_class(wc) { return cmd_error() }
+    if wc != WATER_CLASS_CANAL && st.game_mode != GameMode.Editor { return cmd_error() }
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let canal_price = if PRICE_BUILD_CANAL.to_u64() < st.prices.len() { st.prices[PRICE_BUILD_CANAL.to_u64()] } else { 0i64 }
+    let tiles = ortho_diagonal_tiles(st.map, tile, start_tile, diagonal)
+    let ti = 0u64
+    while ti < tiles.len() {
+        let current_tile = tiles[ti]
+        ti += 1u64
+        let slope = get_tile_slope(st.map, current_tile)
+        if slope != SLOPE_FLAT && (wc != WATER_CLASS_RIVER || !is_inclined_slope(slope)) {
+            return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED)
+        }
+        let water = is_water_tile(st.map, current_tile)
+        if water && is_canal(st.map, current_tile) && st.game_mode != GameMode.Editor &&
+            (get_tile_owner(st.map, current_tile) == st.current_company || get_tile_owner(st.map, current_tile) == OWNER_NONE) {
+            continue
+        }
+        let ret = do_command_at(mut st, 4u64, flags, current_tile, CommandArgs.None)?
+        if ret.failed() { return ret }
+        if !water { cost.add_cost(ret.get_cost()) }
+        if flags.test(DoCommandFlag.Execute) {
+            // canal infrastructure counts belong to company finance.
+            if wc == WATER_CLASS_RIVER {
+                let r = st.random_next()
+                make_river(mut st.map, st.terrain, current_tile, (r & 0xFFu32).to_u8())
+                // editor desert-zone clearing belongs to C5/editor work.
+            } else if wc == WATER_CLASS_SEA && tile_height(st.map, current_tile) == 0u8 {
+                make_sea(mut st.map, st.terrain, current_tile, false)
+            } else {
+                let r = st.random_next()
+                make_canal(mut st.map, st.terrain, current_tile, st.current_company, (r & 0xFFu32).to_u8())
+            }
+        }
+        cost.add_cost(canal_price)
+    }
+    if cost.get_cost() == 0i64 { return CommandCost.error(STR_ERROR_ALREADY_BUILT) }
+    return cost
+}
+
+/// port of: src/water_cmd.cpp::DoBuildLock
+fn do_build_lock(mut st: CommandState, tile: u32, dir: u8, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let off = tile_offs_by_diag_dir(dir)
+    let delta = tile_diff_xy(st.map, off.0, off.1)
+    let tplus = tile_add(tile, delta)
+    let tminus = tile_add(tile, -delta)
+    let ret = ensure_no_vehicle_on_ground(mut st, tile)
+    if ret.succeeded() { let _ = ensure_no_vehicle_on_ground(mut st, tplus) }
+    if ret.succeeded() { let _ = ensure_no_vehicle_on_ground(mut st, tminus) }
+    if ret.failed() { return ret }
+
+    let wc_middle = if has_tile_water_ground(st.map, tile) { get_water_class(st.map, tile) } else { WATER_CLASS_CANAL }
+    let ret1 = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    if ret1.failed() { return ret1 }
+    cost.add_cost(ret1.get_cost())
+
+    let canal_price = if PRICE_BUILD_CANAL.to_u64() < st.prices.len() { st.prices[PRICE_BUILD_CANAL.to_u64()] } else { 0i64 }
+    if !is_water_tile(st.map, tminus) {
+        let ret2 = do_command_at(mut st, 4u64, flags, tminus, CommandArgs.None)?
+        if ret2.failed() { return ret2 }
+        cost.add_cost(ret2.get_cost())
+        cost.add_cost(canal_price)
+    }
+    if !is_tile_flat(st.map, tminus) { return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION) }
+    let wc_lower = if is_water_tile(st.map, tminus) { get_water_class(st.map, tminus) } else { WATER_CLASS_CANAL }
+
+    if !is_water_tile(st.map, tplus) {
+        let ret3 = do_command_at(mut st, 4u64, flags, tplus, CommandArgs.None)?
+        if ret3.failed() { return ret3 }
+        cost.add_cost(ret3.get_cost())
+        cost.add_cost(canal_price)
+    }
+    if !is_tile_flat(st.map, tplus) { return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION) }
+    let wc_upper = if is_water_tile(st.map, tplus) { get_water_class(st.map, tplus) } else { WATER_CLASS_CANAL }
+
+    let parts: Vec<u8> = [LOCK_PART_MIDDLE, LOCK_PART_LOWER, LOCK_PART_UPPER]
+    let ptiles: Vec<u32> = [tile, tminus, tplus]
+    let min_h: Vec<i32> = [2i32, 3i32, 2i32]
+    let pi = 0u64
+    while pi < 3u64 {
+        let t = ptiles[pi]
+        if is_bridge_above(st.map, t) {
+            let height_diff = get_tile_max_z(st.map, tile) + min_h[pi] - get_bridge_height(st.map, get_southern_bridge_end(st.map, t))
+            if height_diff > 0i32 { return CommandCost.error(STR_ERROR_BRIDGE_TOO_LOW_FOR_LOCK) }
+        }
+        pi += 1u64
+    }
+    let _ = parts
+
+    if flags.test(DoCommandFlag.Execute) {
+        // infrastructure.water accounting belongs to company finance.
+        make_lock(mut st.map, st.terrain, tile, st.current_company, dir, wc_lower, wc_upper, wc_middle)
+    }
+    let lock_price = if PRICE_BUILD_LOCK.to_u64() < st.prices.len() { st.prices[PRICE_BUILD_LOCK.to_u64()] } else { 0i64 }
+    cost.add_cost(lock_price)
+    return cost
+}
+
+/// port of: src/water_cmd.cpp::CmdBuildLock
+pub fn cmd_build_lock(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    let dir = get_inclined_slope_direction(get_tile_slope(st.map, tile))
+    if dir == DIAGDIR_INVALID { return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION) }
+    let lower_tile = tile_add_by_diag_dir(st.map, tile, reverse_diag_dir(dir))
+    if !st.terrain.freeform_edges &&
+        (!is_inside_mm_u32(tile_x(st.map, lower_tile), 1u32, map_max_x(st.map) - 1u32) ||
+         !is_inside_mm_u32(tile_y(st.map, lower_tile), 1u32, map_max_y(st.map) - 1u32)) {
+        return CommandCost.error(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP)
+    }
+    return do_build_lock(mut st, tile, dir, flags)?
+}

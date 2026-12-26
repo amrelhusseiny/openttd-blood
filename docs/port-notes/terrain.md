@@ -64,3 +64,33 @@ Trees (`src/tree_cmd.cpp`, `tree_map.h`), water commands/tile procs
 (`src/water_cmd.cpp`), and clear/terraform tile-type procs for trees/water/rail/
 road/station/industry/object/tunnelbridge are not yet ported. Those are
 tracked in `docs/PORT_GAPS.md`.
+
+## C4 trees and water increment
+
+Ported after the first C4 commit:
+
+- `src/tree_map.h`, `src/tree_cmd.cpp::CanPlantTreesOnTile`,
+  `TreeGroundFromClearGround`, `PlantTreesOnTile`, `GetRandomTreeType`,
+  `CmdPlantTree`, `ClearTile_Trees`, tree terraform lambda
+  (`engine/tree.blood`).
+- `src/water_map.h` (`IsLock`, `GetLockDirection`, `GetLockPart`,
+  `MakeShore`, `MakeWater`, `MakeSea`, `MakeRiver`, `MakeCanal`,
+  `MakeLockTile`, `MakeLock`, `SetNonFloodingWaterTile`),
+  `src/water_cmd.cpp::CmdBuildCanal`, `CmdBuildLock`, `DoBuildLock`,
+  `RemoveLock`, `ClearTile_Water`, `TerraformTile_Water`,
+  `MakeWaterKeepingClass`, `ClearNeighbourNonFloodingStates`
+  (`engine/water.blood`, `engine/map.blood`).
+- `engine/map.blood` additions: `SetWaterClass`, `SetWaterTileType`,
+  `SetDockingTile`, non-flooding water state, direction offsets,
+  `get_inclined_slope_direction`, `has_tile_water_ground`,
+  `check_ownership`.
+- `engine/command.blood`: dispatch for `BuildCanal` (89), `BuildLock` (113),
+  and `ClearNeighbourNonFloodingStates` in `DoClearSquare`.
+- `engine/economy.blood`: `PRICE_BUILD_TREES`.
+
+C4 oracle golden script now records 28 commands covering clear/terraform/
+level/clear-area, field/rough/rocks/tree clearing, fixed/random tree planting,
+tree-count increment/error cases, canal building (including already-built
+error), canal/sea water clearing, water non-flooding neighbours, sloped terrain
+creation, lock construction and lock removal. `tools/c4-verify` replays all
+28 and compares costs/errors, map, RNG, company limits/money and prices.

@@ -6,6 +6,11 @@
 // port of: src/tilearea.cpp::CreateOrthoDiagonalArea, src/tilearea_*.cpp iterators
 namespace engine
 
+pub const STR_ERROR_SITE_UNSUITABLE: u32 = 0xFAAu32
+pub const STR_ERROR_TREE_PLANT_LIMIT_REACHED: u32 = 0xFB0u32
+pub const STR_ERROR_TREE_ALREADY_HERE: u32 = 0x1063u32
+pub const STR_ERROR_TREE_WRONG_TERRAIN_FOR_TREE_TYPE: u32 = 0x1064u32
+pub const STR_ERROR_FLAT_LAND_REQUIRED: u32 = 0xFA4u32
 pub const STR_ERROR_OFF_EDGE_OF_MAP: u32 = 0xFA1u32
 pub const STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP: u32 = 0xFA2u32
 pub const STR_ERROR_TERRAFORM_LIMIT_REACHED: u32 = 0xFAEu32
@@ -75,7 +80,9 @@ pub fn clear_tile_proc(mut st: CommandState, tile: u32, flags: DoCommandFlags) -
     let ty = get_tile_type(st.map, tile)
     if ty == TILE_CLEAR { return clear_tile_process(mut st, flags, tile) }
     if ty == TILE_VOID { return clear_tile_void(st, flags, tile) }
-    // Trees, Water and remaining tile types are not ported yet (tracked in docs/PORT_GAPS.md).
+    if ty == TILE_TREES { return clear_tile_trees(mut st, flags, tile) }
+    if ty == TILE_WATER { return clear_tile_water(mut st, flags, tile)? }
+    // Other tile types are ported in later checkpoints.
     fail std.Malformed { at: ty.to_u64() }
 }
 
@@ -411,7 +418,9 @@ fn terraform_tile_proc(mut st: CommandState, t: u32, tile_flags: DoCommandFlags,
     let ty = get_tile_type(st.map, t)
     if ty == TILE_VOID { return CommandCost.error(STR_ERROR_OFF_EDGE_OF_MAP) }
     if ty == TILE_CLEAR { return do_command_at(mut st, 4u64, tile_flags, t, CommandArgs.None)? }
-    // Other tile-type terraform procs (trees/water/rail/...) are ported in later C4/C7-C12 steps.
+    if ty == TILE_TREES { return terraform_tile_trees(mut st, tile_flags, t)? }
+    if ty == TILE_WATER { return terraform_tile_water(mut st, tile_flags, t)? }
+    // Rail/road/station/industry/object/tunnelbridge terraform procs ported in later checkpoints.
     fail std.Malformed { at: ty.to_u64() }
 }
 
@@ -619,13 +628,3 @@ fn do_clear_nested(mut st: CommandState, flags: DoCommandFlags, t: u32) -> Comma
     return res2
 }
 
-/// port of: src/tree_cmd.cpp::CmdPlantTree (reserved for the next C4 increment)
-pub fn cmd_plant_tree(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, tree: u8, diagonal: bool) -> CommandCost fails { std.Malformed } {
-    let _ = st
-    let _ = flags
-    let _ = tile
-    let _ = start_tile
-    let _ = tree
-    let _ = diagonal
-    fail std.Malformed { at: 33u64 }
-}

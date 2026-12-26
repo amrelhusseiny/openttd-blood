@@ -411,8 +411,59 @@ pub fn make_clear(mut map: GameMap, settings: TerrainSettings, tile: u32, g: u8,
 
 /// port of: src/landscape.cpp::DoClearSquare (map-state portion)
 pub fn do_clear_square(mut map: GameMap, settings: TerrainSettings, tile: u32, generating_world: bool) {
-    // Animation/docking/neighbour-water side effects belong to the water/UI subsystems.
+    // Animation/docking side effects belong to the viewport/station subsystems.
     make_clear(mut map, settings, tile, CLEAR_GRASS, if generating_world { 3u8 } else { 0u8 })
+    clear_neighbour_non_flooding_states(mut map, tile)
+}
+
+/// port of: src/water_map.h::SetNonFloodingWaterTile
+pub fn set_non_flooding_water_tile(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m3: if b { t.m3 | 0x01u8 } else { t.m3 & 0xFEu8 },
+        ..t
+    }
+}
+
+/// port of: src/water_cmd.cpp::ClearNeighbourNonFloodingStates
+pub fn clear_neighbour_non_flooding_states(mut map: GameMap, tile: u32) {
+    let dxs: Vec<i32> = [-1i32, -1i32, -1i32, 0i32, 1i32, 1i32, 1i32, 0i32]
+    let dys: Vec<i32> = [-1i32, 0i32, 1i32, 1i32, 1i32, 0i32, -1i32, -1i32]
+    let i = 0u64
+    while i < 8u64 {
+        let dest = tile_add(tile, tile_diff_xy(map, dxs[i], dys[i]))
+        if is_valid_tile(map, dest) && is_tile_type(map, dest, TILE_WATER) {
+            set_non_flooding_water_tile(mut map, dest, false)
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/water_map.h::SetWaterClass
+pub fn set_water_class(mut map: GameMap, tile: u32, wc: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m1: (t.m1 & 0x9Fu8) | ((wc & 0x03u8) << 5u8),
+        ..t
+    }
+}
+
+/// port of: src/water_map.h::SetWaterTileType
+pub fn set_water_tile_type(mut map: GameMap, tile: u32, wt: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m5: (t.m5 & 0x0Fu8) | ((wt & 0x0Fu8) << 4u8),
+        ..t
+    }
+}
+
+/// port of: src/water_map.h::SetDockingTile (mutating form)
+pub fn set_docking_tile_state(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m1: if b { t.m1 | 0x80u8 } else { t.m1 & 0x7Fu8 },
+        ..t
+    }
 }
 
 /// port of: src/tile_map.h::GetTropicZone
@@ -898,4 +949,36 @@ pub fn ortho_diagonal_tiles(map: GameMap, corner1: u32, corner2: u32, diagonal: 
         }
     }
     return out
+}
+
+/// port of: src/slope_func.h::GetInclinedSlopeDirection
+pub fn get_inclined_slope_direction(s: u8) -> u8 {
+    if s == SLOPE_NE { return DIAGDIR_NE }
+    if s == SLOPE_SE { return DIAGDIR_SE }
+    if s == SLOPE_SW { return DIAGDIR_SW }
+    if s == SLOPE_NW { return DIAGDIR_NW }
+    return DIAGDIR_INVALID
+}
+
+/// port of: src/water_map.h::HasTileWaterGround
+pub fn has_tile_water_ground(map: GameMap, tile: u32) -> bool {
+    return has_tile_water_class(map, tile) && is_tile_on_water(map, tile) && !is_coast_tile(map, tile)
+}
+
+/// port of: src/water_map.h::IsValidWaterClass
+pub fn is_valid_water_class(wc: u8) -> bool { return wc < WATER_CLASS_INVALID }
+
+/// port of: src/water_map.h::SetWaterClass (already mutating)
+pub fn is_tile_owner(map: GameMap, tile: u32, owner: u8) -> bool { return get_tile_owner(map, tile) == owner }
+
+/// port of: src/core/math_func.hpp::IsInsideMM for unsigned tile coordinates
+pub fn is_inside_mm_u32(x: u32, lo: u32, hi: u32) -> bool { return x >= lo && x < hi }
+
+/// port of: src/company_cmd.cpp::CheckOwnership / CheckTileOwnership
+pub fn check_ownership(st: CommandState, owner: u8) -> CommandCost {
+    if owner == st.current_company { return CommandCost.new() }
+    return CommandCost.error(0xFACu32)
+}
+pub fn check_tile_ownership(st: CommandState, map: GameMap, tile: u32) -> CommandCost {
+    return check_ownership(st, get_tile_owner(map, tile))
 }

@@ -1,0 +1,321 @@
+// Tree map accessors, tree clearing and CmdPlantTree.
+// port of: src/tree_map.h
+// port of: src/tree_cmd.cpp::CanPlantTreesOnTile, TreeGroundFromClearGround,
+//          PlantTreesOnTile, GetRandomTreeType, CmdPlantTree, ClearTile_Trees
+// port of: src/table/tree_land.h tree type base/count tables
+namespace engine
+
+pub const TREE_TEMPERATE: u8 = 0x00u8
+pub const TREE_SUB_ARCTIC: u8 = 0x0Cu8
+pub const TREE_RAINFOREST: u8 = 0x14u8
+pub const TREE_CACTUS: u8 = 0x1Bu8
+pub const TREE_SUB_TROPICAL: u8 = 0x1Cu8
+pub const TREE_TOYLAND: u8 = 0x20u8
+pub const TREE_INVALID: u8 = 0xFFu8
+
+pub const TREE_COUNT_TEMPERATE: u8 = 12u8
+pub const TREE_COUNT_SUB_ARCTIC: u8 = 8u8
+pub const TREE_COUNT_RAINFOREST: u8 = 7u8
+pub const TREE_COUNT_SUB_TROPICAL: u8 = 4u8
+pub const TREE_COUNT_TOYLAND: u8 = 9u8
+
+pub const TREE_GROUND_GRASS: u8 = 0u8
+pub const TREE_GROUND_ROUGH: u8 = 1u8
+pub const TREE_GROUND_SNOW_OR_DESERT: u8 = 2u8
+pub const TREE_GROUND_SHORE: u8 = 3u8
+pub const TREE_GROUND_ROUGH_SNOW: u8 = 4u8
+
+pub const TREE_GROWTH_GROWING1: u8 = 0u8
+pub const TREE_GROWTH_GROWN: u8 = 3u8
+
+pub const TROPIC_ZONE_NORMAL: u8 = 0u8
+pub const TROPIC_ZONE_DESERT: u8 = 1u8
+pub const TROPIC_ZONE_RAINFOREST: u8 = 2u8
+
+
+fn tree_in_mm(x: u8, lo: u8, hi: u8) -> bool { return x >= lo && x < hi }
+
+fn tree_landscape_base(landscape: u8) -> u8 {
+    if landscape == 0u8 { return 0u8 }
+    if landscape == 1u8 { return 12u8 }
+    if landscape == 2u8 { return 20u8 }
+    return 32u8
+}
+
+fn tree_landscape_count(landscape: u8) -> u8 {
+    if landscape == 0u8 { return 12u8 }
+    if landscape == 1u8 { return 8u8 }
+    if landscape == 2u8 { return 12u8 }
+    return 9u8
+}
+
+/// port of: src/tree_map.h::GetTreeType
+pub fn get_tree_type(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m3
+}
+
+/// port of: src/tree_map.h::GetTreeGround
+pub fn get_tree_ground(map: GameMap, tile: u32) -> u8 {
+    return ((map.tiles[tile.to_u64()].m2 >> 6u16) & 0x0007u16).to_u8()
+}
+
+/// port of: src/tree_map.h::GetTreeDensity
+pub fn get_tree_density(map: GameMap, tile: u32) -> u8 {
+    return ((map.tiles[tile.to_u64()].m2 >> 4u16) & 0x0003u16).to_u8()
+}
+
+/// port of: src/tree_map.h::SetTreeGroundDensity
+pub fn set_tree_ground_density(mut map: GameMap, tile: u32, g: u8, d: u8) {
+    let t = map.tiles[tile.to_u64()]
+    let m2 = (t.m2 & 0xFF0Fu16) | ((d.to_u16() & 0x03u16) << 4u16) | ((g.to_u16() & 0x07u16) << 6u16)
+    map.tiles[tile.to_u64()] = Tile { m2: m2, ..t }
+    set_water_class(mut map, tile, if g == TREE_GROUND_SHORE { WATER_CLASS_SEA } else { WATER_CLASS_INVALID })
+}
+
+/// port of: src/tree_map.h::GetTreeCount
+pub fn get_tree_count(map: GameMap, tile: u32) -> u8 {
+    return (((map.tiles[tile.to_u64()].m5 >> 6u8) & 0x03u8) + 1u8)
+}
+
+/// port of: src/tree_map.h::AddTreeCount
+pub fn add_tree_count(mut map: GameMap, tile: u32, c: i32) {
+    let t = map.tiles[tile.to_u64()]
+    let v = (t.m5.to_i64() + (c.to_i64() << 6i64)) & 0xFFi64
+    map.tiles[tile.to_u64()] = Tile { m5: v.to_u8(), ..t }
+}
+
+/// port of: src/tree_map.h::GetTreeGrowth
+pub fn get_tree_growth(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x07u8
+}
+
+/// port of: src/tree_map.h::AddTreeGrowth
+pub fn add_tree_growth(mut map: GameMap, tile: u32, a: i32) {
+    let t = map.tiles[tile.to_u64()]
+    let v = (t.m5.to_i64() + a.to_i64()) & 0xFFi64
+    map.tiles[tile.to_u64()] = Tile { m5: v.to_u8(), ..t }
+}
+
+/// port of: src/tree_map.h::SetTreeGrowth
+pub fn set_tree_growth(mut map: GameMap, tile: u32, g: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xF8u8) | (g & 0x07u8), ..t }
+}
+
+/// port of: src/tree_map.h::MakeTree
+pub fn make_tree(mut map: GameMap, settings: TerrainSettings, tile: u32, ty: u8, count: u8, growth: u8, ground: u8, density: u8) {
+    set_tile_type(mut map, settings, tile, TILE_TREES)
+    set_tile_owner(mut map, tile, OWNER_NONE)
+    set_water_class(mut map, tile, if ground == TREE_GROUND_SHORE { WATER_CLASS_SEA } else { WATER_CLASS_INVALID })
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: ((ground.to_u16() & 0x07u16) << 6u16) | ((density.to_u16() & 0x03u16) << 4u16),
+        m3: ty,
+        m4: 0u8,
+        m5: ((count & 0x03u8) << 6u8) | (growth & 0x07u8),
+        m6: t.m6 & 0x03u8,
+        m7: 0u8,
+        m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/tree_cmd.cpp::CanPlantTreesOnTile
+fn can_plant_trees_on_tile(map: GameMap, tile: u32, allow_desert: bool) -> bool {
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_WATER {
+        return !is_bridge_above(map, tile) && get_water_tile_type(map, tile) == WATER_TILE_COAST &&
+            !is_slope_with_one_corner_raised(get_tile_slope(map, tile))
+    }
+    if ty == TILE_CLEAR {
+        return !is_bridge_above(map, tile) && !is_clear_ground(map, tile, CLEAR_FIELDS) &&
+            !is_clear_ground(map, tile, CLEAR_ROCKS) &&
+            (allow_desert || !is_clear_ground(map, tile, CLEAR_DESERT))
+    }
+    return false
+}
+
+/// port of: src/tree_cmd.cpp::TreeGroundFromClearGround
+fn tree_ground_from_clear_ground(clearground: u8) -> u8 {
+    if clearground == CLEAR_GRASS { return TREE_GROUND_GRASS }
+    if clearground == CLEAR_ROUGH { return TREE_GROUND_ROUGH }
+    return TREE_GROUND_SNOW_OR_DESERT
+}
+
+/// port of: src/tree_cmd.cpp::PlantTreesOnTile
+fn plant_trees_on_tile(mut st: CommandState, tile: u32, treetype: u8, count: u8, growth: u8) {
+    let ground = TREE_GROUND_GRASS
+    let density = 3u8
+    let ty = get_tile_type(st.map, tile)
+    if ty == TILE_WATER {
+        ground = TREE_GROUND_SHORE
+        clear_neighbour_non_flooding_states(mut st.map, tile)
+    } else if ty == TILE_CLEAR {
+        let clearground = get_clear_ground(st.map, tile)
+        if is_snow_tile(st.map, tile) {
+            ground = if clearground == CLEAR_ROUGH { TREE_GROUND_ROUGH_SNOW } else { TREE_GROUND_SNOW_OR_DESERT }
+        } else {
+            ground = tree_ground_from_clear_ground(clearground)
+        }
+        if clearground != CLEAR_ROUGH { density = get_clear_density(st.map, tile) }
+    }
+    make_tree(mut st.map, st.terrain, tile, treetype, count, growth, ground, density)
+}
+
+/// port of: src/tree_cmd.cpp::GetRandomTreeType
+fn get_random_tree_type(terrain: TerrainSettings, map: GameMap, tile: u32, seed: u8) -> u8 {
+    let s = seed.to_u32()
+    if terrain.landscape == 0u8 {
+        return ((s * 12u32 / 256u32) + 0u32).to_u8()
+    }
+    if terrain.landscape == 1u8 {
+        return ((s * 8u32 / 256u32) + 12u32).to_u8()
+    }
+    if terrain.landscape == 2u8 {
+        let zone = get_tropic_zone(map, tile)
+        if zone == TROPIC_ZONE_NORMAL {
+            return ((s * 4u32 / 256u32) + 28u32).to_u8()
+        }
+        if zone == TROPIC_ZONE_DESERT {
+            return if seed > 12u8 { TREE_INVALID } else { TREE_CACTUS }
+        }
+        return ((s * 7u32 / 256u32) + 20u32).to_u8()
+    }
+    return ((s * 9u32 / 256u32) + 32u32).to_u8()
+}
+
+/// port of: src/tree_cmd.cpp::CmdPlantTree
+pub fn cmd_plant_tree(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, tree_to_plant: u8, diagonal: bool) -> CommandCost fails { std.Malformed } {
+    let mut_msg = INVALID_STRING_ID
+    let cost = CommandCost.expense(EXPENSES_OTHER)
+
+    if start_tile >= map_size(st.map) { return cmd_error() }
+    if tree_to_plant != TREE_INVALID {
+        let base = tree_landscape_base(st.terrain.landscape)
+        let cnt = tree_landscape_count(st.terrain.landscape)
+        if !(tree_to_plant >= base && tree_to_plant < base + cnt) { return cmd_error() }
+    }
+
+    let c_valid = st.game_mode != GameMode.Editor && st.company_valid_id(st.current_company)
+    let limit = if c_valid {
+        (((st.company_tree_limit(st.current_company) >> 16u32) & 0xFFFFu32).to_i32())
+    } else {
+        2147483647i32
+    }
+    let budget = limit
+    let build_price = if PRICE_BUILD_TREES.to_u64() < st.prices.len() { st.prices[PRICE_BUILD_TREES.to_u64()] } else { 0i64 }
+
+    let tiles = ortho_diagonal_tiles(st.map, tile, start_tile, diagonal)
+    let ti = 0u64
+    while ti < tiles.len() {
+        let current_tile = tiles[ti]
+        ti += 1u64
+        let tile_type = get_tile_type(st.map, current_tile)
+        if tile_type == TILE_TREES {
+            if get_tree_count(st.map, current_tile) == 4u8 {
+                mut_msg = STR_ERROR_TREE_ALREADY_HERE
+                continue
+            }
+            budget -= 1i32
+            if budget < 1i32 {
+                mut_msg = STR_ERROR_TREE_PLANT_LIMIT_REACHED
+            } else {
+                if flags.test(DoCommandFlag.Execute) {
+                    add_tree_count(mut st.map, current_tile, 1)
+                    if c_valid {
+                        let lim = st.company_tree_limit(st.current_company)
+                        st.set_company_tree_limit(st.current_company, lim - (1u32 << 16u32))
+                    }
+                }
+                cost.add_cost(build_price * 2i64)
+            }
+        } else if tile_type == TILE_WATER || tile_type == TILE_CLEAR {
+            if tile_type == TILE_WATER {
+                if !is_coast(st.map, current_tile) ||
+                    is_slope_with_one_corner_raised(get_tile_slope(st.map, current_tile)) {
+                    mut_msg = STR_ERROR_CAN_T_BUILD_ON_WATER
+                    continue
+                }
+            }
+            if is_bridge_above(st.map, current_tile) {
+                mut_msg = STR_ERROR_SITE_UNSUITABLE
+                continue
+            }
+            let mut_treetype = tree_to_plant
+            if st.terrain.landscape == 2u8 && mut_treetype != TREE_INVALID {
+                let zone = get_tropic_zone(st.map, current_tile)
+                let bad = (mut_treetype == TREE_CACTUS && zone != TROPIC_ZONE_DESERT) ||
+                    (tree_in_mm(mut_treetype, TREE_RAINFOREST, TREE_CACTUS) && zone != TROPIC_ZONE_RAINFOREST && st.game_mode != GameMode.Editor) ||
+                    (tree_in_mm(mut_treetype, TREE_SUB_TROPICAL, TREE_TOYLAND) && zone != TROPIC_ZONE_NORMAL)
+                if bad {
+                    mut_msg = STR_ERROR_TREE_WRONG_TERRAIN_FOR_TREE_TYPE
+                    continue
+                }
+            }
+            budget -= 1i32
+            if budget < 1i32 {
+                mut_msg = STR_ERROR_TREE_PLANT_LIMIT_REACHED
+            } else {
+                let needs_clear = false
+                if tile_type == TILE_CLEAR {
+                    let cg = get_clear_ground(st.map, current_tile)
+                    if cg == CLEAR_FIELDS || cg == CLEAR_ROCKS { needs_clear = true }
+                } else if tile_type == TILE_WATER {
+                    if get_water_tile_type(st.map, current_tile) != WATER_TILE_COAST { needs_clear = true }
+                }
+                if needs_clear {
+                    let ret = do_command_at(mut st, 4u64, flags, current_tile, CommandArgs.None)?
+                    if ret.failed() { return ret }
+                    cost.add_cost(ret.get_cost())
+                }
+                // Town rating update (ClosestTownFromTile/ChangeTownRating) belongs to C5 towns; map/command result unaffected.
+                if flags.test(DoCommandFlag.Execute) {
+                    if mut_treetype == TREE_INVALID {
+                        let rnd = st.random_next()
+                        let seed = ((rnd >> 24u32) & 0xFFu32).to_u8()
+                        mut_treetype = get_random_tree_type(st.terrain, st.map, current_tile, seed)
+                        if mut_treetype == TREE_INVALID { mut_treetype = TREE_CACTUS }
+                    }
+                    plant_trees_on_tile(mut st, current_tile, mut_treetype, 0u8,
+                        if st.game_mode == GameMode.Editor { TREE_GROWTH_GROWN } else { TREE_GROWTH_GROWING1 })
+                    if c_valid {
+                        let lim = st.company_tree_limit(st.current_company)
+                        st.set_company_tree_limit(st.current_company, lim - (1u32 << 16u32))
+                    }
+                    if st.game_mode == GameMode.Editor && tree_in_mm(mut_treetype, TREE_RAINFOREST, TREE_CACTUS) {
+                        set_tropic_zone(mut st.map, current_tile, TROPIC_ZONE_RAINFOREST)
+                    }
+                }
+                cost.add_cost(build_price)
+            }
+        } else {
+            mut_msg = STR_ERROR_SITE_UNSUITABLE
+        }
+        if budget < 0i32 { break }
+    }
+
+    if cost.get_cost() == 0i64 {
+        return CommandCost.error(mut_msg)
+    }
+    return cost
+}
+
+/// port of: src/tree_cmd.cpp::ClearTile_Trees
+pub fn clear_tile_trees(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost {
+    // ClosestTownFromTile/ChangeTownRating belongs to C5 towns.
+    let num = get_tree_count(st.map, tile).to_i64()
+    if tree_in_mm(get_tree_type(st.map, tile), TREE_RAINFOREST, TREE_CACTUS) { num *= 4i64 }
+    if flags.test(DoCommandFlag.Execute) {
+        do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+        if flags.test(DoCommandFlag.ClearToRocks) {
+            make_clear(mut st.map, st.terrain, tile, CLEAR_ROCKS, 3u8)
+        }
+    }
+    let price = if PRICE_CLEAR_TREES.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_TREES.to_u64()] } else { 0i64 }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, num * price)
+}
+
+/// port of: src/tree_cmd.cpp::_tile_type_trees_procs.terraform_tile_proc (lambda)
+pub fn terraform_tile_trees(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+}

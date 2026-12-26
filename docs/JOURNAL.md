@@ -172,3 +172,20 @@
   -> `C4 OK record=9 prices=71 map_tiles=16384 rng=627942962,4263900239`.
   `blood test` -> `passed=39 failed=0`. Trees/water command procs and full
   30-day simulation hashes remain for later C4/C5+ increments.
+
+- **C4 trees/water increment (in progress)**: Added `engine/tree.blood`
+  (`src/tree_map.h` accessors/MakeTree, `CanPlantTreesOnTile`,
+  `PlantTreesOnTile`, `GetRandomTreeType`, `CmdPlantTree`, `ClearTile_Trees`,
+  tree terraform lambda), `engine/water.blood` (`src/water_map.h`
+  Make*/lock accessors, `ClearTile_Water`, `TerraformTile_Water`,
+  `CmdBuildCanal`, `CmdBuildLock`, `DoBuildLock`, `RemoveLock`,
+  `MakeWaterKeepingClass`), plus `engine/map.blood` water/alignment helpers
+  and `DoClearSquare` non-flooding neighbour updates. Extended the C4 oracle
+  script to 28 recorded commands (tree planting/clearing, field/rough/rocks
+  clearing, canal build/already-built, sea/canal clearing, slope build, lock
+  build/remove); regenerated `oracle/golden/c4.*`. Evidence:
+  `/tmp/c4_verify /workspace/openttd-blood` -> `C4 OK record=28 prices=71
+  map_tiles=16384 rng=4145302212,3799137926`; `blood test` ->
+  `passed=39 failed=0`. Remaining gaps: ship depots/water vehicles, town
+  rating side effects, editor desert clearing, other tile types, 30-day hashes
+  (C5-C13).

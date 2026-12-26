@@ -749,6 +749,8 @@ pub enum CommandArgs {
     Level { start_tile: u32, diagonal: bool, mode: u8 },
     PlantTree { start_tile: u32, tree: u8, diagonal: bool },
     ClearArea { start_tile: u32, diagonal: bool },
+    BuildCanal { start_tile: u32, wc: u8, diagonal: bool },
+    BuildLock {},
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -916,6 +918,12 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
         if args is CommandArgs.ClearArea { start_tile, diagonal } {
             return cmd_clear_area(mut st, flags, tile, start_tile, diagonal)?
         }
+    } else if cmd == 89u64 { // Commands::BuildCanal
+        if args is CommandArgs.BuildCanal { start_tile, wc, diagonal } {
+            return cmd_build_canal(mut st, flags, tile, start_tile, wc, diagonal)?
+        }
+    } else if cmd == 113u64 { // Commands::BuildLock
+        if args is CommandArgs.BuildLock { return cmd_build_lock(mut st, flags, tile)? }
     } else if cmd == 112u64 { // Commands::LevelLand
         if args is CommandArgs.Level { start_tile, diagonal, mode } {
             return cmd_level_land(mut st, flags, tile, start_tile, diagonal, mode)?.cost
