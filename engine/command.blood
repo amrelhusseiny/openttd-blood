@@ -562,6 +562,13 @@ pub fn CommandState.economy_max_loan(st: CommandState) -> i64 { return st.econom
 pub fn CommandState.set_economy_max_loan(mut st: CommandState, amount: i64) { st.economy_max_loan = amount }
 pub fn CommandState.set_command_pause_level(mut st: CommandState, level: u8) { st.command_pause_level = level }
 pub fn CommandState.set_infinite_money(mut st: CommandState, enabled: bool) { st.infinite_money = enabled }
+pub fn CommandState.set_company_avail_railtypes(mut st: CommandState, id: u8, mask: u64) {
+    if find_company_index(st, id) is .Some(i) {
+        let c = st.companies[i]
+        c.avail_railtypes = mask
+        st.companies[i] = c
+    }
+}
 pub fn CommandState.company_has_rail_type(st: CommandState, id: u8, railtype: u8) -> bool {
     if railtype >= 64u8 { return false }
     if find_company_index(st, id) is .Some(i) {
@@ -894,6 +901,7 @@ pub enum CommandArgs {
     BuildRailDepot { railtype: u8, dir: u8 },
     BuildSignal { track: u8, sigtype: u8, sigvar: u8, convert: bool, skip: bool, ctrl: bool, cycle_start: u8, cycle_stop: u8, num_dir_cycle: u8, signals_copy: u8 },
     RemoveSignal { track: u8 },
+    ConvertRail { area_start: u32, totype: u8, diagonal: bool },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1082,6 +1090,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 9u64 { // Commands::RemoveSignal
         if args is CommandArgs.RemoveSignal { track } {
             return cmd_remove_single_signal(mut st, flags, tile, track)?
+        }
+    } else if cmd == 15u64 { // Commands::ConvertRail
+        if args is CommandArgs.ConvertRail { area_start, totype, diagonal } {
+            return cmd_convert_rail(mut st, flags, tile, area_start, totype, diagonal)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

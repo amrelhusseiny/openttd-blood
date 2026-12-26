@@ -212,6 +212,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     st.add_company(0u8, before_money, 1950i32, false)
     st.set_current_company(0u8)
     st.set_local_company(0u8)
+    if prefix == "c7_rail_convert" {
+        st.set_company_avail_railtypes(0u8, 15u64)
+    }
 
     if !compare_rng(st, "${root}/oracle/golden/${prefix}_before.c4settings", "${tag} before") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_before.mapchecksum", "${tag} before") { return false }
@@ -279,6 +282,13 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         } else if r.cmd_id == 9u64 && bytes.len() == 5u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.RemoveSignal { track: bytes[4u64] }
+        } else if r.cmd_id == 15u64 && bytes.len() == 10u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.ConvertRail {
+                area_start: read_le_u32(bytes, 4u64),
+                totype: bytes[8u64],
+                diagonal: bytes[9u64] != 0u8,
+            }
         } else {
             std.sys.Stdio.write_out("${tag} FAIL decode step ${ri} cmd=${r.cmd_id} len=${bytes.len()}\n") catch { _ => () }
             return false
@@ -332,5 +342,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_rail_track", "C7 RAIL TRACK", 16u64) { return 1u8 }
     if !verify_case(root, "c7_rail_depot", "C7 RAIL DEPOT", 15u64) { return 1u8 }
     if !verify_case(root, "c7_rail_signal", "C7 RAIL SIGNAL", 34u64) { return 1u8 }
+    if !verify_case(root, "c7_rail_convert", "C7 RAIL CONVERT", 21u64) { return 1u8 }
     return 0u8
 }

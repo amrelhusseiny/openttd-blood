@@ -142,18 +142,46 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL SIGNAL OK record=34 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=55 failed=0`.
 
+### C7 rail conversion increment
+- `engine/rail.blood` adds `RailConvertCost` (build+clear rebuild cost,
+  compatible rail upgrade path) and `CmdConvertRail` for the railway
+  plain/depot subset: ValParamRailType/area bounds, ownership, same-type skip,
+  railtype compatibility, execute `SetRailType`, per-tile/plain-track/depot
+  conversion cost and `STR_ERROR_NO_SUITABLE_RAILROAD_TRACK` when nothing is
+  convertible. Crossing/station/tunnelbridge conversion remains explicitly
+  gated to later increments.
+- `CmdBuildSingleRail` conversion branch now calls command 15 (`ConvertRail`)
+  when the rail types differ and only the existing type powers the new type,
+  preserving its cost, or returns CMD_ERROR otherwise.
+- `engine/command.blood` adds `CommandArgs.ConvertRail`, command 15 dispatch
+  and `CommandState.set_company_avail_railtypes`.
+- Oracle instrumentation adds `convert-rail END START TOTYPE DIAGONAL` and
+  test-setup `set-company-avail-railtypes COMPANY MASK` ops (synced and
+  documented). `oracle/scripts/make_c7_rail_convert_golden.sh` generates a
+  deterministic 21-command flat.sav record: rail/electric/mono/maglev/rail
+  conversion round-trip with 1/2 tracks costs, same-type/grass/off-map errors,
+  depot conversion and diagonal flag, multi-tile area conversion, single-rail
+  build-time electric conversion cost, add-track without conversion on
+  electric, incompatible mono-on-electric rejection, and unavailable railtype
+  rejection. `tools/c7-verify` sets the matching available railtype mask for
+  this case and replays all commands.
+- Evidence: `C7 RAIL CONVERT OK record=21 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=56 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
-  infrastructure rail counters (C12 company finance) remain unported.
-- `CmdBuildSingleRail` railtype conversion branch, rail/road level crossings,
-  water/coast docking (`CheckForDockingTile` and station ownership checks) and
-  non-flat subset coverage need dedicated oracle goldens. `CmdRemoveSingleRail`
-  road level crossings and train/map reservation-train hooks remain unported;
-  train reservation bits are preserved where tested.
+  infrastructure rail counters (C12 company finance) remain unported. The
+  conversion golden uses the oracle `set-company-avail-railtypes` test setup
+  operation to expose all base rail types.
+- `CmdBuildSingleRail` rail/road level crossings, water/coast docking
+  (`CheckForDockingTile` and station ownership checks) and non-flat subset
+  coverage need dedicated oracle goldens. `CmdRemoveSingleRail` road level
+  crossings and train/map reservation-train hooks remain unported; train
+  reservation bits are preserved where tested.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
   tiles; depots are covered by the 15-command golden; signals are covered by
   the 34-command golden but not by `CmdSignalTrackHelper` drag/autofill;
-  conversion, train vehicles, YAPF/pathfinding, NewGRF railtypes and rail UI
-  remain unported.
+  `CmdConvertRail` crossing/station/tunnelbridge tiles, train vehicles,
+  YAPF/pathfinding, NewGRF railtypes and rail UI remain unported.

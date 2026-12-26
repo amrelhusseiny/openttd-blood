@@ -290,6 +290,20 @@ pub fn rail_clear_cost(st: CommandState, railtype: u8) -> i64 {
     return if clear_price > limit { clear_price } else { limit }
 }
 
+/// port of: src/rail.h::RailConvertCost
+pub fn rail_convert_cost(st: CommandState, from: u8, to: u8) -> i64 {
+    let build_from = rail_build_cost(st, from)
+    let build_to = rail_build_cost(st, to)
+    let rebuildcost = overflow_safe_add(build_to, rail_clear_cost(st, from))
+    if has_power_on_rail(from, to) || has_power_on_rail(to, from) {
+        let diff = overflow_safe_sub(build_to, build_from)
+        let upgraded = if diff > 0i64 { diff } else { 0i64 }
+        let upgradecost = overflow_safe_add(build_to / 8i64, upgraded)
+        return if upgradecost < rebuildcost { upgradecost } else { rebuildcost }
+    }
+    return rebuildcost
+}
+
 /// port of: src/rail.cpp::ValParamRailType (company avail_railtypes subset; engine/date introduction gap)
 pub fn val_param_rail_type(st: CommandState, railtype: u8) -> bool {
     return railtype < RAILTYPE_END && st.company_has_rail_type(st.current_company, railtype)
@@ -1045,6 +1059,52 @@ pub fn cmd_remove_single_signal(
     return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(PRICE_CLEAR_SIGNALS))
 }
 
+/// port of: src/rail_cmd.cpp::CmdConvertRail (railway plain/depot subset)
+pub fn cmd_convert_rail(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, area_start: u32, totype: u8, diagonal: bool,
+) -> CommandCost fails { std.Malformed } {
+    if !val_param_rail_type(st, totype) || area_start >= map_size(st.map) { return cmd_error() }
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let mut_error = CommandCost.error(STR_ERROR_NO_SUITABLE_RAILROAD_TRACK)
+    let mut_found = false
+    let tiles = ortho_diagonal_tiles(st.map, tile, area_start, diagonal)
+    let i = 0u64
+    while i < tiles.len() {
+        let cur = tiles[i]
+        let tt = get_tile_type(st.map, cur)
+        if tt == TILE_RAILWAY {
+            let from = get_rail_type(st.map, cur)
+            if from != totype {
+                let own = check_tile_ownership(st, st.map, cur)
+                if own.failed() {
+                    mut_error = own
+                } else {
+                    // Train checks and reservations belong to C7 trains.
+                    if flags.test(DoCommandFlag.Execute) {
+                        set_rail_type(mut st.map, cur, totype)
+                        // Infrastructure counts/YAPF/vehicle hooks belong to C12/C7.
+                    }
+                    let rtt = get_rail_tile_type(st.map, cur)
+                    if rtt == RAILTILE_DEPOT {
+                        mut_found = true
+                        cost.add_cost(rail_convert_cost(st, from, totype))
+                    } else {
+                        mut_found = true
+                        let cnt = trackbits_count(get_track_bits(st.map, cur))
+                        cost.add_cost(overflow_safe_mul(rail_convert_cost(st, from, totype), cnt.to_i64()))
+                    }
+                }
+            }
+        } else if tt == TILE_ROAD || tt == TILE_STATION || tt == TILE_TUNNELBRIDGE {
+            // Crossing/station/tunnelbridge conversion belongs to later C7/C11 increments.
+            fail std.Malformed { at: tt.to_u64() }
+        }
+        i += 1u64
+    }
+    if mut_found { return cost }
+    return mut_error
+}
+
 /// port of: src/rail_cmd.cpp::CmdBuildSingleRail (base clear/plain-rail subset)
 pub fn cmd_build_single_rail(
     mut st: CommandState, flags: DoCommandFlags, tile: u32,
@@ -1088,8 +1148,15 @@ pub fn cmd_build_single_rail(
         }
         if get_rail_type(st.map, tile) != railtype &&
             !has_power_on_rail(railtype, get_rail_type(st.map, tile)) {
-            // ConvertRail belongs to the C7 rail conversion subsystem.
-            fail std.Malformed { at: railtype.to_u64() }
+            if has_power_on_rail(get_rail_type(st.map, tile), railtype) {
+                let conv = do_command_at(mut st, 15u64, flags, tile, CommandArgs.ConvertRail {
+                    area_start: tile, totype: railtype, diagonal: false,
+                })?
+                if conv.failed() { return conv }
+                cost.add_cost(conv.get_cost())
+            } else {
+                return cmd_error()
+            }
         }
         if flags.test(DoCommandFlag.Execute) {
             set_rail_ground_type(mut st.map, tile, RAIL_GROUND_BARREN)
@@ -1167,6 +1234,23 @@ test "rail clear/remove roundtrip updates tile to clear ground" {
     set_track_reservation(mut map, tile, TRACK_BIT_Y)
     assert get_rail_reservation_track_bits(map, tile) == TRACK_BIT_Y
     assert has_signal_on_track(map, tile, TRACK_X) == false
+}
+
+test "rail convert cost helper" {
+    let st = CommandState.new(GameMode.Normal)
+    let prices: Vec<i64> = []
+    let pi = 0u64
+    while pi < 71u64 {
+        if pi == 1u64 { prices.push(75i64) } else if pi == 27u64 { prices.push(-53i64) } else { prices.push(0i64) }
+        pi += 1u64
+    }
+    st.set_prices(move prices)
+    assert rail_build_cost(st, RAILTYPE_RAIL) == 75i64
+    assert rail_build_cost(st, RAILTYPE_ELECTRIC) == 112i64
+    assert rail_clear_cost(st, RAILTYPE_RAIL) == -53i64
+    assert rail_convert_cost(st, RAILTYPE_RAIL, RAILTYPE_ELECTRIC) == 51i64
+    assert rail_convert_cost(st, RAILTYPE_RAIL, RAILTYPE_MONO) == 97i64
+    assert rail_convert_cost(st, RAILTYPE_MONO, RAILTYPE_MAGLEV) == 172i64
 }
 
 test "rail signal map accessors and tables" {

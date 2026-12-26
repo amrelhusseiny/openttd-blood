@@ -754,3 +754,11 @@
   signal golden and extended `tools/c7-verify`. Evidence:
   `C7 RAIL SIGNAL OK record=34 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=55 failed=0`.
+
+- **C7 rail conversion increment**: Ported `RailConvertCost`, plain/depot
+  `CmdConvertRail`, command 15 dispatch and `CmdBuildSingleRail` build-time
+  conversion branch; added oracle `convert-rail` and test-setup
+  `set-company-avail-railtypes` ops. Added deterministic 21-command
+  conversion golden and extended `tools/c7-verify`. Evidence:
+  `C7 RAIL CONVERT OK record=21 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=56 failed=0`.
