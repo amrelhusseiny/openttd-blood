@@ -1,0 +1,48 @@
+// Verify Blood savegame map dumps against oracle OTTD-MAP 1 dumps for all
+// corpus saves. Usage: verify_maps SAVES_DIR [names...]
+namespace saveload
+
+priv fn verify_one(dir: str, name: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let save_path = "${dir}/${name}.sav"
+    let map_path = "${dir}/${name}.map"
+    let save = std.sys.Fs.read(save_path) catch { _ => return false }
+    let expected = std.sys.Fs.read_text(map_path) catch { _ => return false }
+    let map = read_save_map(save.view_of()) catch { _ => return false }
+    let got_bytes = map_dump_text(map)
+    let got_text = std.text.from_utf8(got_bytes) catch { _ => return false }
+    if got_text == expected {
+        std.sys.Stdio.write_out("MAP OK ${name}\n") catch { _ => return false }
+        return true
+    }
+    std.sys.Stdio.write_out("MAP DIFF ${name}\n") catch { _ => return false }
+    return false
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    if args.len() < 1 {
+        std.sys.Stdio.write_out("usage: verify_maps SAVES_DIR [names...]\n") catch { _ => return 2u8 }
+        return 2u8
+    }
+    let dir = args[0].clone()
+    let names: Vec<str> = if args.len() >= 2 {
+        args.slice(1u64, args.len())
+    } else {
+        ["temperate", "arctic", "tropic", "toyland", "steep", "town_industry",
+         "flat", "rail", "road", "ship", "aircraft"]
+    }
+    let ok = 0u64
+    let total = names.len()
+    for i in 0..total {
+        if verify_one(dir, names[i]) { ok += 1u64 }
+    }
+    std.sys.Stdio.write_out("maps verified: ${ok}/${total}\n") catch { _ => return 2u8 }
+    if ok == total { return 0u8 }
+    return 1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}

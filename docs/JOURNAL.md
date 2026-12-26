@@ -56,3 +56,14 @@
   fields match oracle goldens at 30 days (`date 712253`, year 1950) and 1
   year (`date 712588`, year 1951) for temperate; timer callback dispatch is
   still a documented gap.
+- **A2**: Clean `oracle/build.sh` verification build started from pristine
+  tag `16.0` + patch using a separate build directory
+  (`/tmp/oracle-build-verify`) while keeping the working oracle binary.
+- **B2**: Implemented `saveload/savegame.blood` (Blood + `xz` package):
+  OTTX header, XZ decompression, savegame chunk walker (gamma/table/RIFF/
+  sparse), `MAPS` dimensions (big-endian u32), and all 11 map tile arrays
+  (`MAPT/MAPH/MAPO/MAP2/M3LO/M3HI/MAP5/MAPE/MAP7/MAP8`). `verify_maps`
+  reports `MAP OK` for all 11 corpus saves and `maps verified: 11/11`
+  (0 differing fields); oracle `load-raw` map dumps also match all 11 saved
+  maps. Non-map state chunks (DATE/VEHS/CITY/INDY/STNN/PLYR/...) are walked
+  and skipped, not yet decoded.

@@ -1,0 +1,240 @@
+// OpenTTD 16.0 savegame (OTTX / XZ) map reader.
+// port of: src/saveload/saveload.cpp::SlReadSimpleGamma, SlLoadChunk
+// port of: src/saveload/map_sl.cpp::MAPSChunkHandler, MAPT/MAPH/MAPO/MAP2/M3LO/M3HI/MAP5/MAPE/MAP7/MAP8
+namespace saveload
+
+@derive(Copy)
+pub struct TileData {
+    tile_type: u8,
+    height: u8,
+    m1: u8,
+    m2: u16,
+    m3: u8,
+    m4: u8,
+    m5: u8,
+    m6: u8,
+    m7: u8,
+    m8: u16,
+}
+
+pub struct SaveMap {
+    width: u64,
+    height: u64,
+    tiles: Vec<TileData>,
+}
+
+@derive(Copy)
+struct Span {
+    start: u64,
+    finish: u64,
+    present: bool,
+}
+
+/// port of: src/saveload/saveload.cpp::SlReadSimpleGamma
+pub fn read_simple_gamma(bytes: [u8], start: u64) -> (u64, u64) fails { std.Malformed } {
+    if start >= bytes.len() { fail std.Malformed { at: start } }
+    let b0 = bytes[start]
+    let pos = start + 1u64
+    let i: u64 = (b0 & 0x7Fu8).to_u64()
+    if (b0 & 0x80u8) == 0u8 { return (i, pos) }
+
+    if (i & 0x40u64) != 0u64 {
+        i = i & 0x3Fu64
+        if (i & 0x20u64) != 0u64 {
+            i = i & 0x1Fu64
+            if (i & 0x10u64) != 0u64 {
+                i = i & 0x0Fu64
+                if (i & 0x08u64) != 0u64 { fail std.Malformed { at: start } }
+                if pos >= bytes.len() { fail std.Malformed { at: pos } }
+                i = bytes[pos].to_u64()
+                pos = pos + 1u64
+            }
+            if pos >= bytes.len() { fail std.Malformed { at: pos } }
+            i = (i << 8u64) | bytes[pos].to_u64()
+            pos = pos + 1u64
+        }
+        if pos >= bytes.len() { fail std.Malformed { at: pos } }
+        i = (i << 8u64) | bytes[pos].to_u64()
+        pos = pos + 1u64
+    }
+    if pos >= bytes.len() { fail std.Malformed { at: pos } }
+    i = (i << 8u64) | bytes[pos].to_u64()
+    pos = pos + 1u64
+    return (i, pos)
+}
+
+pub fn read_be16(bytes: [u8], pos: u64) -> u16 {
+    ((bytes[pos].to_u16() << 8u16) | bytes[pos + 1u64].to_u16())
+}
+
+pub fn read_be32(bytes: [u8], pos: u64) -> u32 {
+    (bytes[pos].to_u32() << 24u32) | (bytes[pos + 1u64].to_u32() << 16u32) |
+        (bytes[pos + 2u64].to_u32() << 8u32) | bytes[pos + 3u64].to_u32()
+}
+
+/// Read an OTTX savegame and return its raw decompressed chunk stream.
+pub fn decompress_savegame(file_bytes: [u8]) -> Vec<u8> fails { std.Malformed } {
+    if file_bytes.len() < 8u64 { fail std.Malformed { at: 0 } }
+    if !(file_bytes[0] == 79u8 && file_bytes[1] == 84u8 && file_bytes[2] == 84u8 && file_bytes[3] == 88u8) {
+        fail std.Malformed { at: 0 }
+    }
+    let max_out: u64 = 256u64 * 1024u64 * 1024u64
+    let raw = xz.decompress(file_bytes[8u64..file_bytes.len()], max_out) catch { _ => fail std.Malformed { at: 8 } }
+    return raw
+}
+
+/// Parse the decompressed chunk stream and extract the map tile arrays.
+pub fn read_save_map(file_bytes: [u8]) -> SaveMap fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let maps = Span { start: 0u64, finish: 0u64, present: false }
+    let mapt = Span { start: 0u64, finish: 0u64, present: false }
+    let maph = Span { start: 0u64, finish: 0u64, present: false }
+    let mapo = Span { start: 0u64, finish: 0u64, present: false }
+    let map2 = Span { start: 0u64, finish: 0u64, present: false }
+    let m3lo = Span { start: 0u64, finish: 0u64, present: false }
+    let m3hi = Span { start: 0u64, finish: 0u64, present: false }
+    let map5 = Span { start: 0u64, finish: 0u64, present: false }
+    let mape = Span { start: 0u64, finish: 0u64, present: false }
+    let map7 = Span { start: 0u64, finish: 0u64, present: false }
+    let map8 = Span { start: 0u64, finish: 0u64, present: false }
+
+    let pos = 0u64
+    while pos + 4u64 <= r.len() {
+        if r[pos] == 0u8 && r[pos + 1u64] == 0u8 && r[pos + 2u64] == 0u8 && r[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(r[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        pos = pos + 4u64
+        if pos >= r.len() { fail std.Malformed { at: pos } }
+        let m = r[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > r.len() { fail std.Malformed { at: pos } }
+            let b1 = r[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (r[pos + 1u64].to_u64() << 8u64) | r[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > r.len() { fail std.Malformed { at: pos } }
+            let span = Span { start: pos, finish: pos + len, present: true }
+            if tag == "MAPT" { mapt = span }
+            else if tag == "MAPH" { maph = span }
+            else if tag == "MAPO" { mapo = span }
+            else if tag == "MAP2" { map2 = span }
+            else if tag == "M3LO" { m3lo = span }
+            else if tag == "M3HI" { m3hi = span }
+            else if tag == "MAP5" { map5 = span }
+            else if tag == "MAPE" { mape = span }
+            else if tag == "MAP7" { map7 = span }
+            else if tag == "MAP8" { map8 = span }
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            let first_start = pos
+            loop {
+                let pair = read_simple_gamma(r, pos)?
+                let seg_len = pair.0
+                pos = pair.1
+                if seg_len == 0u64 { break }
+                if pos + seg_len - 1u64 > r.len() { fail std.Malformed { at: pos } }
+                pos = pos + seg_len - 1u64
+            }
+            if tag == "MAPS" {
+                maps = Span { start: first_start, finish: pos, present: true }
+            }
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+
+    if !maps.present || !mapt.present || !maph.present || !mapo.present || !map2.present ||
+       !m3lo.present || !m3hi.present || !map5.present || !mape.present || !map7.present || !map8.present {
+        fail std.Malformed { at: pos }
+    }
+
+    // MAPS is a Table: [gamma header_len][header bytes][gamma entry_len][8 bytes dim_x,dim_y BE][gamma 0]
+    let p0 = read_simple_gamma(r, maps.start)?
+    let p1 = p0.1 + p0.0 - 1u64
+    let p2 = read_simple_gamma(r, p1)?
+    if p2.0 < 9u64 { fail std.Malformed { at: p1 } }
+    let dims_pos = p2.1
+    let width = read_be32(r, dims_pos).to_u64()
+    let height = read_be32(r, dims_pos + 4u64).to_u64()
+    let n = width * height
+    if mapt.finish - mapt.start < n || maph.finish - maph.start < n || mapo.finish - mapo.start < n ||
+       map2.finish - map2.start < n * 2u64 || m3lo.finish - m3lo.start < n || m3hi.finish - m3hi.start < n ||
+       map5.finish - map5.start < n || mape.finish - mape.start < n || map7.finish - map7.start < n ||
+       map8.finish - map8.start < n * 2u64 {
+        fail std.Malformed { at: dims_pos }
+    }
+
+    let tiles: Vec<TileData> = []
+    let i = 0u64
+    while i < n {
+        tiles.push(TileData {
+            tile_type: r[mapt.start + i],
+            height: r[maph.start + i],
+            m1: r[mapo.start + i],
+            m2: read_be16(r, map2.start + i * 2u64),
+            m3: r[m3lo.start + i],
+            m4: r[m3hi.start + i],
+            m5: r[map5.start + i],
+            m6: r[mape.start + i],
+            m7: r[map7.start + i],
+            m8: read_be16(r, map8.start + i * 2u64),
+        })
+        i = i + 1u64
+    }
+    return SaveMap { width: width, height: height, tiles: tiles }
+}
+
+/// Serialise a SaveMap to the canonical OTTD-MAP 1 text format.
+pub fn map_dump_text(map: SaveMap) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-MAP 1\n")
+    out.push_str("size_x ")
+    out.push_u64(map.width)
+    out.push_str("\nsize_y ")
+    out.push_u64(map.height)
+    out.push_str("\ntiles ")
+    out.push_u64(map.tiles.len())
+    out.push_str("\n")
+    let i = 0u64
+    while i < map.tiles.len() {
+        let t = map.tiles[i]
+        out.push_u64(i)
+        out.push_str(" ")
+        out.push_u64(t.tile_type.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.height.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m1.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m2.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m3.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m4.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m5.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m6.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m7.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m8.to_u64())
+        out.push_str("\n")
+        i = i + 1u64
+    }
+    return std.bytes.Bytes.into_vec(out)
+}
+
+test "gamma decoding matches savegame encoding" {
+    let bytes: Vec<u8> = [0u8, 127u8, 0x81u8, 0x00u8, 0xC2u8, 0x01u8, 0x02u8]
+    let p0 = read_simple_gamma(bytes.view_of(), 0u64)?
+    assert p0.0 == 0u64
+    let p1 = read_simple_gamma(bytes.view_of(), 1u64)?
+    assert p1.0 == 127u64
+    let p2 = read_simple_gamma(bytes.view_of(), 2u64)?
+    assert p2.0 == 256u64
+    let p3 = read_simple_gamma(bytes.view_of(), 4u64)?
+    assert p3.0 == 131330u64
+}

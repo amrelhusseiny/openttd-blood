@@ -40,6 +40,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `render-screen PATH PALFRAME` | Render the full current screen. |
 | `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`). |
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
+| `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
 | `save PATH` | Save the current game to PATH. |
 | `record PATH INITIAL_SAVE` | Begin recording commands to PATH. |
 | `record-end` | End the recording. |

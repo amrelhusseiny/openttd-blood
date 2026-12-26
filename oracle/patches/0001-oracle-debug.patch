@@ -797,10 +797,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..fe14efc
+index 0000000..f0aefcb
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,408 @@
+@@ -0,0 +1,413 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -839,6 +839,7 @@ index 0000000..fe14efc
 +#include "../safeguards.h"
 +
 +void DoPaletteAnimations();
++extern bool SafeLoad(const std::string &filename, SaveLoadOperation fop, DetailedFileType dft, GameMode newgm, Subdirectory subdir, std::shared_ptr<struct LoadFilter> lf = nullptr);
 +
 +static int ParseInt(const std::string &s)
 +{
@@ -1189,6 +1190,10 @@ index 0000000..fe14efc
 +			this->InjectCommand(tok);
 +		} else if (op == "load") {
 +			if (tok.size() > 1) this->DoLoad(tok[1]);
++		} else if (op == "load-raw") {
++			if (tok.size() > 1) {
++				SafeLoad(tok[1], SaveLoadOperation::Load, DetailedFileType::GameFile, GameMode::Normal, Subdirectory::None);
++			}
 +		} else if (op == "save") {
 +			if (tok.size() > 1) this->DoSave(tok[1]);
 +		} else if (op == "record") {
