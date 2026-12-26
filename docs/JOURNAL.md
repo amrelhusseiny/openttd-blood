@@ -599,3 +599,17 @@
   `C6 INDUSTRY BUILD OK record=8 states=3`;
   `C6_BUILD_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
   re-verified.
+
+- **C6 normal-density industry builder increment**: Ported
+  `IndustryBuildData::SetupTargetCount`/`TryBuildNewIndustry`/`EconomyMonthlyLoop`
+  and `PlaceIndustry`/`CreateNewIndustry`/`GetIndustryGamePlayProbability`
+  into `engine/industry_build.blood`, wiring daily build-chance events and
+  monthly wanted_inds growth. Added runtime builder/economy-fluct state and
+  oracle `dump-builder-state` (`OTTD-BUILDER 1`), synced into the patch.
+  Added deterministic flat.sav builder golden with 550 monthly callbacks +
+  100,000 daily callbacks and five checkpoints verifying RNG, economy/builder
+  state, map checksum and industry state, and extended `tools/c6-verify` to
+  replay with rebuilt town caches. Evidence:
+  `C6 INDUSTRY BUILDER OK saves=1 months=550 days=100000 checkpoints=5`;
+  `C6_BUILDER_GOLDENS_DETERMINISTIC`; full verifier suite and `PATCH_SYNCED`
+  re-verified.

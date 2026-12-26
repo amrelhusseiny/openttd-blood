@@ -773,6 +773,195 @@ priv fn parse_c4_prices(text: str) -> Vec<i64> {
     return out
 }
 
+@derive(Copy)
+struct BuilderTypeLine {
+    it: u64,
+    probability: u32,
+    min_number: u8,
+    target_count: u16,
+    max_wait: u16,
+    wait_count: u16,
+}
+
+struct BuilderState {
+    fluct: i16,
+    wanted_inds: u32,
+    builds: Vec<BuilderTypeLine>,
+}
+
+priv fn parse_builder_state(text: str) -> BuilderState fails { std.Malformed } {
+    let out = BuilderState { fluct: 0i16, wanted_inds: 0u32, builds: Vec.new<BuilderTypeLine>() }
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 2u64 {
+            if p[0] == "fluct" { out.fluct = parse_i64_or0(p[1]).to_i16() }
+            else if p[0] == "wanted_inds" { out.wanted_inds = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "build" && p.len() == 12u64 {
+                out.builds.push(BuilderTypeLine {
+                    it: parse_u64_or0(p[1]),
+                    probability: parse_u64_or0(p[3]).to_u32(),
+                    min_number: parse_u64_or0(p[5]).to_u8(),
+                    target_count: parse_u64_or0(p[7]).to_u16(),
+                    max_wait: parse_u64_or0(p[9]).to_u16(),
+                    wait_count: parse_u64_or0(p[11]).to_u16(),
+                })
+            }
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn compare_builder_state(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want = parse_builder_state(text) catch { _ => return false }
+    if st.economy_fluct() != want.fluct || st.industry_wanted_inds() != want.wanted_inds ||
+        want.builds.len() != 240u64 || st.industry_builddata.len() < 240u64 {
+        std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} builder header fluct=${st.economy_fluct()}/${want.fluct} wanted=${st.industry_wanted_inds()}/${want.wanted_inds} n=${want.builds.len()}\n") catch { _ => () }
+        return false
+    }
+    let i = 0u64
+    while i < 240u64 {
+        let b = st.industry_builddata[i]
+        let w = want.builds[i]
+        if w.it != i || b.probability != w.probability || b.min_number != w.min_number ||
+            b.target_count != w.target_count || b.max_wait != w.max_wait ||
+            b.wait_count != w.wait_count {
+            std.sys.Stdio.write_out("C6 RUNTIME FAIL ${tag} build ${i}: prob=${b.probability}/${w.probability} min=${b.min_number}/${w.min_number} tgt=${b.target_count}/${w.target_count} maxw=${b.max_wait}/${w.max_wait} wait=${b.wait_count}/${w.wait_count}\n") catch { _ => () }
+            return false
+        }
+        i += 1u64
+    }
+    return true
+}
+
+priv fn verify_builder_step(mut st: engine.CommandState, root: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_builder_${tag}.c4settings", "builder_${tag}") { return false }
+    if !compare_econ_state(st, "${root}/oracle/golden/c6_ind_builder_${tag}.ecstate", "builder_${tag}") { return false }
+    if !compare_builder_state(st, "${root}/oracle/golden/c6_ind_builder_${tag}.builder", "builder_${tag}") { return false }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_builder_${tag}.mapchecksum", "builder_${tag}") { return false }
+    return compare_state_file(st, "${root}/oracle/golden/c6_ind_builder_${tag}.txt", "builder_${tag}")
+}
+
+priv fn verify_builder_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let name = "flat"
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_builder_initial.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let prices = parse_c4_prices(before_text)
+    st.set_prices(move prices)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+
+    let towns_sw = saveload.read_save_towns(save) catch { _ => return false }
+    let houses_text = std.sys.Fs.read_text("${root}/content/base/houses.txt") catch { _ => return false }
+    let houses = engine.parse_houses_text(houses_text) catch { _ => return false }
+    let towns: Vec<engine.Town> = []
+    let ti = 0u64
+    while ti < towns_sw.len() {
+        let sw = towns_sw[ti]
+        let t = engine.Town.new(ti.to_u16(), sw.xy)
+        t.townnamegrfid = sw.townnamegrfid
+        t.townnametype = sw.townnametype
+        t.townnameparts = sw.townnameparts
+        t.name = sw.name
+        t.flags = sw.flags
+        t.statues = sw.statues
+        t.have_ratings = sw.have_ratings
+        t.ratings = sw.ratings
+        t.unwanted = sw.unwanted
+        t.goal = sw.goal
+        t.text = sw.text
+        t.time_until_rebuild = sw.time_until_rebuild
+        t.grow_counter = sw.grow_counter
+        t.growth_rate = sw.growth_rate
+        t.fund_buildings_months = sw.fund_buildings_months
+        t.road_build_months = sw.road_build_months
+        t.exclusivity = sw.exclusivity
+        t.exclusive_counter = sw.exclusive_counter
+        t.larger_town = sw.larger_town
+        t.layout = sw.layout
+        t.valid_history = sw.valid_history
+        towns.push(t)
+        ti += 1u64
+    }
+    let sm2 = saveload.read_save_map(save) catch { _ => return false }
+    let gm2 = build_map(sm2)
+    engine.rebuild_town_caches(mut towns, gm2, houses)
+    st.set_houses(move houses)
+    st.set_towns(move towns)
+
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+
+    let econ_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_builder_initial.ecstate") catch { _ => return false }
+    let econ = parse_econ_state(econ_text) catch { _ => return false }
+    let bld_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_builder_initial.builder") catch { _ => return false }
+    let bld = parse_builder_state(bld_text) catch { _ => return false }
+    st.set_economy_type(econ.economy_type)
+    st.set_industry_economy_state(econ.counter, econ.increment, bld.wanted_inds, econ.density)
+    st.set_economy_fluct(bld.fluct)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+    st.set_current_company(0u8)
+
+    if !verify_builder_step(mut st, root, "initial") { return false }
+
+    let m = 0u32
+    while m < 550u32 {
+        engine.industry_monthly(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("C6 BUILDER FAIL month ${m} engine failure\n") catch { _ => () }
+                return false
+            }
+        }
+        m += 1u32
+    }
+    if !verify_builder_step(mut st, root, "m550") { return false }
+
+    let d = 0u64
+    while d < 20000u64 {
+        engine.industry_day(mut st) catch { _ => return false }
+        d += 1u64
+    }
+    if !verify_builder_step(mut st, root, "d20000") { return false }
+    d = 0u64
+    while d < 30000u64 {
+        engine.industry_day(mut st) catch { _ => return false }
+        d += 1u64
+    }
+    if !verify_builder_step(mut st, root, "d50000") { return false }
+    d = 0u64
+    while d < 50000u64 {
+        engine.industry_day(mut st) catch { _ => return false }
+        d += 1u64
+    }
+    return verify_builder_step(mut st, root, "d100000")
+}
+
 priv fn verify_build_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     let name = "flat"
     let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_build_before.c4settings") catch { _ => return false }
@@ -1091,5 +1280,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY BUILD OK record=8 states=3\n") catch { _ => return 2u8 }
+    if !verify_builder_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY BUILDER OK saves=1 months=550 days=100000 checkpoints=5\n") catch { _ => return 2u8 }
     return 0u8
 }

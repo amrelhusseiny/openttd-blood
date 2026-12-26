@@ -717,12 +717,11 @@ pub fn industry_day(mut st: CommandState) fails { std.Malformed } {
     let j = 0u16
     while j < change_loop {
         if industry_chance16(mut st, perc, 100u32) {
-            // TryBuildNewIndustry: with IndustryDensity::FundedOnly target counts
-            // are all zero and no RNG is consumed; other densities require the
-            // industry placement/construction subsystem.
-            if st.industry_density != 0u8 {
-                st.set_current_company(saved_company)
-                fail std.Malformed { at: st.industry_density.to_u64() }
+            builder_try_build_new_industry(mut st) catch {
+                _ => {
+                    st.set_current_company(saved_company)
+                    fail std.Malformed { at: j.to_u64() }
+                }
             }
         } else {
             let ridx = industry_get_random(mut st)
@@ -742,6 +741,7 @@ pub fn industry_day(mut st: CommandState) fails { std.Malformed } {
 
 /// port of: src/industry_cmd.cpp::_economy_industries_monthly callback body (minus UI/news)
 pub fn industry_monthly(mut st: CommandState) fails { std.Malformed } {
+    builder_economy_monthly(mut st)
     let i = 0u64
     while i < st.industries.len() {
         if st.industries[i].removed {

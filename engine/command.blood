@@ -451,6 +451,8 @@ pub struct CommandState {
     industry_daily_increment: u32,
     industry_wanted_inds: u32,
     industry_density: u8,
+    economy_fluct: i16,
+    industry_builddata: Vec<IndustryBuildTypeData>,
     industry_cargo_scale: u16,
     town_cargo_scale: u16,
     trees_tick_ctr: u8,
@@ -465,6 +467,15 @@ pub struct CommandState {
 }
 
 pub fn CommandState.new(game_mode: GameMode) -> CommandState {
+    let builddata: Vec<IndustryBuildTypeData> = []
+    let bi = 0u64
+    while bi < 240u64 {
+        builddata.push(IndustryBuildTypeData {
+            probability: 0u32, min_number: 0u8, target_count: 0u16,
+            max_wait: 1u16, wait_count: 0u16,
+        })
+        bi += 1u64
+    }
     return CommandState {
         game_mode: game_mode,
         command_pause_level: 1u8,
@@ -494,6 +505,8 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         industry_daily_increment: 0u32,
         industry_wanted_inds: 0u32,
         industry_density: 4u8, // IndustryDensity::Normal
+        economy_fluct: 0i16,
+        industry_builddata: builddata,
         industry_cargo_scale: 100u16,
         town_cargo_scale: 100u16,
         trees_tick_ctr: 0u8,
@@ -571,6 +584,8 @@ pub fn CommandState.industry_daily_change_counter(st: CommandState) -> u32 { ret
 pub fn CommandState.industry_daily_increment(st: CommandState) -> u32 { return st.industry_daily_increment }
 pub fn CommandState.industry_wanted_inds(st: CommandState) -> u32 { return st.industry_wanted_inds }
 pub fn CommandState.industry_density(st: CommandState) -> u8 { return st.industry_density }
+pub fn CommandState.economy_fluct(st: CommandState) -> i16 { return st.economy_fluct }
+pub fn CommandState.set_economy_fluct(mut st: CommandState, fluct: i16) { st.economy_fluct = fluct }
 pub fn CommandState.set_industry_economy_state(mut st: CommandState, counter: u32, increment: u32, wanted_inds: u32, density: u8) {
     st.industry_daily_change_counter = counter
     st.industry_daily_increment = increment

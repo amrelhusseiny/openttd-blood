@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..eca1310
+index 0000000..4f5360d
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,550 @@
+@@ -0,0 +1,569 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -374,6 +374,25 @@ index 0000000..eca1310
 +	out << "wanted_inds " << _industry_builder.wanted_inds << "\n";
 +	out << "economy_type " << static_cast<unsigned>(_settings_game.economy.type) << "\n";
 +	out << "industry_density " << static_cast<unsigned>(_settings_game.difficulty.industry_density) << "\n";
++}
++
++void DumpBuilderState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-BUILDER 1\n";
++	out << "fluct " << static_cast<int>(_economy.fluct) << "\n";
++	out << "wanted_inds " << _industry_builder.wanted_inds << "\n";
++	for (unsigned it = 0; it < NUM_INDUSTRYTYPES; it++) {
++		const IndustryTypeBuildData &bd = _industry_builder.builddata[it];
++		out << "build " << it
++		    << " probability " << bd.probability
++		    << " min_number " << static_cast<unsigned>(bd.min_number)
++		    << " target_count " << bd.target_count
++		    << " max_wait " << bd.max_wait
++		    << " wait_count " << bd.wait_count
++		    << "\n";
++	}
 +}
 +
 +std::string BuildStateDump(bool include_hash)
@@ -1255,10 +1274,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..952f34b
+index 0000000..2ea244e
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,679 @@
+@@ -0,0 +1,682 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1314,6 +1333,7 @@ index 0000000..952f34b
 +void DumpIndustryState(const std::string &path);
 +void DumpMapChecksum(const std::string &path);
 +void DumpEconomyState(const std::string &path);
++void DumpBuilderState(const std::string &path);
 +}
 +
 +void DoPaletteAnimations();
@@ -1865,6 +1885,8 @@ index 0000000..952f34b
 +			}
 +		} else if (op == "dump-economy-state") {
 +			if (tok.size() > 1) Oracle::DumpEconomyState(tok[1]);
++		} else if (op == "dump-builder-state") {
++			if (tok.size() > 1) Oracle::DumpBuilderState(tok[1]);
 +		} else if (op == "tile-loop") {
 +			if (tok.size() > 1) {
 +				TileIndex t = TileIndex(ParseU64(tok[1]));

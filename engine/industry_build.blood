@@ -832,3 +832,251 @@ pub fn cmd_build_industry(mut st: CommandState, flags: DoCommandFlags, tile: u32
 
     return CommandCost.expense_cost(EXPENSES_OTHER, build_construction_cost(st, itype))
 }
+
+// ---- gameplay industry builder (IndustryBuildData) ----
+
+/// port of: src/industry.h::IndustryTypeBuildData (fields)
+@derive(Copy)
+pub struct IndustryBuildTypeData {
+    probability: u32,
+    min_number: u8,
+    target_count: u16,
+    max_wait: u16,
+    wait_count: u16,
+}
+
+fn builder_spec_has_layouts(st: CommandState, itype: u8) -> bool {
+    if itype.to_u64() >= st.industries_pack.industries.len() { return false }
+    let list_id = st.industries_pack.industries[itype.to_u64()].layout_list_id
+    let i = 0u64
+    while i < st.industries_pack.layout_lists.len() {
+        if st.industries_pack.layout_lists[i].id == list_id {
+            return st.industries_pack.layout_lists[i].layouts.len() > 0u64
+        }
+        i += 1u64
+    }
+    return false
+}
+
+fn builder_industry_type_count(st: CommandState, itype: u8) -> u32 {
+    let count = 0u32
+    let i = 0u64
+    while i < st.industries.len() {
+        if !st.industries[i].removed && st.industries[i].itype == itype { count += 1u32 }
+        i += 1u64
+    }
+    return count
+}
+
+/// port of: src/industry_cmd.cpp::GetIndustryGamePlayProbability
+fn builder_gameplay_probability(st: CommandState, itype: u64) -> (u32, u8) fails { std.Malformed } {
+    if st.industry_density == 0u8 { return (0u32, 0u8) }
+    if itype >= 37u64 || itype >= st.industries_pack.industries.len() { return (0u32, 0u8) }
+    let spec = st.industries_pack.industries[itype]
+    if !build_spec_enabled(st, itype.to_u8()) || !builder_spec_has_layouts(st, itype.to_u8()) {
+        return (0u32, 0u8)
+    }
+    let cal_year = calendar_convert_date_to_ymd(st.calendar_date).year
+    let beh = spec.behaviour
+    if (beh & (1i64 << 8i64)) != 0i64 && cal_year > 1950i32 { return (0u32, 0u8) }
+    if (beh & (1i64 << 9i64)) != 0i64 && cal_year < 1960i32 { return (0u32, 0u8) }
+    let landscape = st.terrain.landscape.to_u64()
+    if landscape >= spec.appear_ingame.len() { return (0u32, 0u8) }
+    let chance = spec.appear_ingame[landscape].to_u32() & 0xFFu32
+    if (spec.callback_mask & 1i64) != 0i64 {
+        // Industry Probability callback is a NewGRF gap.
+        fail std.Malformed { at: itype }
+    }
+    if chance == 0u32 { return (0u32, 0u8) }
+    let min_number: u8 = if (beh & (1i64 << 17i64)) != 0i64 { 1u8 } else { 0u8 }
+    return (chance, min_number)
+}
+
+/// port of: src/industry_cmd.cpp::IndustryBuildData::SetupTargetCount
+fn builder_setup_target_count(mut st: CommandState) fails { std.Malformed } {
+    let changed = false
+    let num_planned = 0u32
+    let it = 0u64
+    while it < 240u64 {
+        let pr = builder_gameplay_probability(st, it)?
+        let bd = st.industry_builddata[it]
+        if pr.0 != bd.probability || pr.1 != bd.min_number { changed = true }
+        st.industry_builddata[it].probability = pr.0
+        st.industry_builddata[it].min_number = pr.1
+        num_planned += st.industry_builddata[it].target_count.to_u32()
+        it += 1u64
+    }
+    let total_amount = st.industry_wanted_inds >> 16u32
+    if num_planned != total_amount { changed = true }
+    if !changed { return }
+
+    let force_build = 0u32
+    let total_prob = 0u32
+    it = 0u64
+    while it < 240u64 {
+        let bd = st.industry_builddata[it]
+        force_build += bd.min_number.to_u32()
+        st.industry_builddata[it].target_count = bd.min_number.to_u16()
+        total_prob += bd.probability
+        it += 1u64
+    }
+    if total_prob == 0u32 { return }
+    let mut_amount: u32 = if total_amount <= force_build { 0u32 } else { total_amount - force_build }
+    while mut_amount > 0u32 {
+        let r = st.random_next_range(total_prob)
+        let mut_r = r
+        it = 0u64
+        while it < 240u64 {
+            let prob = st.industry_builddata[it].probability
+            if mut_r < prob { break }
+            mut_r -= prob
+            it += 1u64
+        }
+        if it < 240u64 {
+            st.industry_builddata[it].target_count =
+                st.industry_builddata[it].target_count + 1u16
+        }
+        mut_amount -= 1u32
+    }
+}
+
+/// port of: src/industry_cmd.cpp::CreateNewIndustry
+fn builder_create_new_industry(mut st: CommandState, itype: u8, creation_type: u8) -> bool fails { std.Malformed } {
+    let tile_rnd = st.random_next()
+    let tile = random_tile_seed(st.map, tile_rnd)
+    let seed = st.random_next()
+    let seed2 = st.random_next()
+    let ids = build_spec_layout_ids(st, itype)?
+    if ids.len() == 0u64 { fail std.Malformed { at: itype.to_u64() } }
+    let layout = st.random_next_range(ids.len().to_u32())
+    let cells = build_layout_cells(st, ids[layout.to_u64()])?
+    let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+    let ret = build_create_new_industry_helper(mut st, tile, itype, flags, cells,
+        layout.to_u64(), seed, (seed2 & 0xFFFFu32).to_u16(), OWNER_NONE, creation_type)?
+    return ret.succeeded()
+}
+
+/// port of: src/industry_cmd.cpp::PlaceIndustry
+fn builder_place_industry(mut st: CommandState, itype: u8, creation_type: u8, try_hard: bool) -> bool fails { std.Malformed } {
+    let tries: u32 = if try_hard { 10000u32 } else { 2000u32 }
+    let i = 0u32
+    while i < tries {
+        if builder_create_new_industry(mut st, itype, creation_type)? { return true }
+        i += 1u32
+    }
+    return false
+}
+
+/// port of: src/industry_cmd.cpp::IndustryBuildData::TryBuildNewIndustry
+pub fn builder_try_build_new_industry(mut st: CommandState) fails { std.Malformed } {
+    builder_setup_target_count(mut st)?
+
+    let missing = 0i32
+    let count = 0u32
+    let total_prob = 0u32
+    let forced_build = 240u64 // NUM_INDUSTRYTYPES
+    let it = 0u64
+    while it < 240u64 {
+        let bd = st.industry_builddata[it]
+        let type_count = builder_industry_type_count(st, it.to_u8())
+        let difference = bd.target_count.to_i32() - type_count.to_i32()
+        missing += difference
+        if bd.wait_count == 0u16 && difference > 0i32 {
+            if type_count == 0u32 && bd.min_number > 0u8 {
+                let use_forced = forced_build == 240u64 ||
+                    difference > (st.industry_builddata[forced_build].target_count.to_i32() -
+                        builder_industry_type_count(st, forced_build.to_u8()).to_i32())
+                if use_forced { forced_build = it }
+            }
+            total_prob += difference.to_u32()
+            count += 1u32
+        }
+        it += 1u64
+    }
+
+    let effective_count: u32 = if st.economy_fluct <= 0i16 ||
+        (forced_build == 240u64 && (missing <= 0i32 || total_prob == 0u32)) {
+        0u32
+    } else { count }
+
+    if effective_count >= 1u32 {
+        let chosen = 0u64
+        if forced_build != 240u64 {
+            chosen = forced_build
+        } else {
+            let r = if effective_count > 1u32 { st.random_next_range(total_prob) } else { 0u32 }
+            let mut_r = r
+            it = 0u64
+            while it < 240u64 {
+                let bd = st.industry_builddata[it]
+                let type_count = builder_industry_type_count(st, it.to_u8())
+                let difference = bd.target_count.to_i32() - type_count.to_i32()
+                if bd.wait_count == 0u16 && difference > 0i32 {
+                    if effective_count == 1u32 {
+                        chosen = it
+                        break
+                    }
+                    if mut_r < difference.to_u32() {
+                        chosen = it
+                        break
+                    }
+                    mut_r -= difference.to_u32()
+                }
+                it += 1u64
+            }
+        }
+        let ok = builder_place_industry(mut st, chosen.to_u8(), 0u8, false)?
+        let bd = st.industry_builddata[chosen]
+        if !ok {
+            st.industry_builddata[chosen].wait_count = bd.max_wait + 1u16
+            let nw = bd.max_wait.to_u32() + 2u32
+            st.industry_builddata[chosen].max_wait = if nw > 1000u32 { 1000u16 } else { nw.to_u16() }
+        } else {
+            let hw = bd.max_wait / 2u16
+            st.industry_builddata[chosen].max_wait = if hw < 1u16 { 1u16 } else { hw }
+        }
+    }
+
+    it = 0u64
+    while it < 240u64 {
+        if st.industry_builddata[it].wait_count > 0u16 {
+            st.industry_builddata[it].wait_count =
+                st.industry_builddata[it].wait_count - 1u16
+        }
+        it += 1u64
+    }
+}
+
+/// port of: src/industry_cmd.cpp::IndustryBuildData::EconomyMonthlyLoop
+pub fn builder_economy_monthly(mut st: CommandState) {
+    if st.industry_density == 0u8 { return }
+    let new_inds_per_month: u32 = (0x38000u32) / (10u32 * 12u32)
+    let mb_raw = map_scale_by_size(st.map, 3u32)
+    let max_behind = 1u32 + if mb_raw > 99u32 { 99u32 } else { mb_raw }
+    let current = current_industry_count(st)
+    if current + max_behind >= (st.industry_wanted_inds >> 16u32) {
+        st.industry_wanted_inds = std.u32.wrapping_add(
+            st.industry_wanted_inds, map_scale_by_size(st.map, new_inds_per_month))
+    }
+}
+
+/// port of: src/industry_cmd.cpp::ClearTile_Industry (base command semantics)
+pub fn clear_tile_industry(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    let id = get_industry_index(st.map, tile)
+    let idx = if find_industry_index(st, id) is .Some(i) { i } else { return cmd_error() }
+    let itype = st.industries[idx].itype.to_u64()
+    if itype >= st.industries_pack.industries.len() { return cmd_error() }
+
+    if flags.test(DoCommandFlag.Auto) {
+        return command_cost_with_param(0xFB2u32, 0u64)
+    }
+    if st.game_mode != GameMode.Editor && st.current_company != OWNER_WATER {
+        return CommandCost.error(INVALID_STRING_ID)
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        delete_industry(mut st, idx)?
+    }
+    let removal = st.industries_pack.industries[itype].removal_multiplier
+    let cost = overflow_safe_mul(st.price(49i64), removal) >> 8i64
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, cost)
+}

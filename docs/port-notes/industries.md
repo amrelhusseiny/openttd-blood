@@ -255,6 +255,30 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY BUILD OK record=8 states=3`;
   `C6_BUILD_GOLDENS_DETERMINISTIC`.
 
+### C6 normal-density IndustryBuildData/TryBuildNewIndustry increment
+- `engine/industry_build.blood` ports `IndustryBuildData::SetupTargetCount`,
+  `TryBuildNewIndustry`, `PlaceIndustry`, `CreateNewIndustry`,
+  `GetIndustryGamePlayProbability`, `EconomyMonthlyLoop` and
+  `IndustryTypeBuildData` state; `industry_day` now calls
+  `TryBuildNewIndustry` for build-chance events and `industry_monthly` calls
+  `EconomyMonthlyLoop`.
+- `CommandState` carries `economy_fluct` and 240 `IndustryBuildData` entries
+  (reset defaults `max_wait=1`), with runtime accessors for oracle comparison.
+- Oracle adds `dump-builder-state PATH` (`OTTD-BUILDER 1` with fluct,
+  wanted_inds and all 240 builder entries), synced into the oracle patch.
+- `oracle/scripts/make_c6_industry_builder_golden.sh` runs flat.sav with
+  Normal density and Smooth economy: 550 monthly callbacks (oil-well closure,
+  wanted_inds growth to 13) followed by 100,000 daily callbacks with builder
+  attempts (failed bank placements updating wait/max_wait and successful
+  placements reusing closed industry IDs), with five checkpoints containing
+  RNG, economy, builder, map checksum and INDSTATE snapshots. Regeneration is
+  byte-identical.
+- `tools/c6-verify` loads map/towns/houses with rebuilt town caches and replays
+  all 550 months and 100,000 days, checking all five checkpoint files including
+  all 240 builder entries.
+- Evidence: `C6 INDUSTRY BUILDER OK saves=1 months=550 days=100000
+  checkpoints=5`; `C6_BUILDER_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` cargo movement to stations/cargo packets and
   received/transported histories, construction-stage/animation NewGRF
@@ -275,8 +299,7 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   Daily loop news/`WhoCanServiceIndustry`/window invalidations are UI gaps.
 - `CmdIndustrySetText` and encoded-string decode/command arguments remain
   unported. `CmdBuildIndustry` base-spec `fund=true` paths are verified on
-  `flat.sav`; the non-deity prospecting branch, normal-density
-  `IndustryBuildData`/`TryBuildNewIndustry` placement, map-generation
+  `flat.sav`; the non-deity prospecting branch, map-generation
   (`_generating_world`) construction paths, object clearing
   (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations in the
   build corpus) remain gaps. Other industry construction/actions, cargo

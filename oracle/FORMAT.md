@@ -46,6 +46,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `industry-day N` | Run the economy daily industry callback body N times (`ChangeIndustryProduction(false)` random industry loop; FundedOnly no-place verification). |
 | `set-industry-settings TYPE DENSITY` | Set `_settings_game.economy.type` and `_settings_game.difficulty.industry_density` ordinals (used by C6 original-economy daily goldens). |
 | `dump-economy-state PATH` | Write an `OTTD-ECONOMY 1` snapshot of industry daily counter/increment, wanted industries, economy type and industry density (below). |
+| `dump-builder-state PATH` | Write an `OTTD-BUILDER 1` snapshot of economy fluct, wanted_inds and all 240 IndustryBuildData entries (below). |
 | `set-game-mode N` | Set `_game_mode` to the `GameMode` ordinal (0 Menu, 1 Normal, 2 Editor, 3 Bootstrap); used by the C4 editor river golden. |
 | `dump-town-state PATH` | Write an `OTTD-TOWNSTATE 1` snapshot of all town decoded fields (below). |
 | `dump-industry-state PATH` | Write an `OTTD-INDSTATE 1` snapshot of detailed industry state, cargo slots and histories (below). |
@@ -144,6 +145,19 @@ industry_daily_increment <uint32>
 wanted_inds <uint32>
 economy_type <uint8 ordinal>
 industry_density <uint8 ordinal>
+```
+
+## OTTD-BUILDER 1 (text)
+
+Normal-density industry builder state used by C6 builder goldens:
+
+```
+OTTD-BUILDER 1
+fluct <int16>
+wanted_inds <uint32>
+build <itype> probability <uint32> min_number <uint8> target_count <uint16>
+      max_wait <uint16> wait_count <uint16>
+... (all 240 industry types in ascending order)
 ```
 
 ## OTTD-MAPCHECKSUM 1 (text)
