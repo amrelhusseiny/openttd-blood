@@ -1,0 +1,210 @@
+// port of: src/timer/timer_game_common.cpp::_month_date_from_year_day, _accum_days_for_month
+// port of: src/timer/timer_game_common.h::TimerGame::IsLeapYear, DateAtStartOfYear
+// port of: src/timer/timer_game_common.cpp::TimerGame::CalendarConvertDateToYMD, CalendarConvertYMDToDate
+// port of: src/timer/timer_game_economy.cpp::TimerManager<TimerGameEconomy>::Elapsed (time step fields)
+// port of: src/timer/timer_game_calendar.cpp::TimerManager<TimerGameCalendar>::Elapsed (time step fields)
+namespace engine
+
+/// port of: src/timer/timer_game_common.h::TimerGame::YearMonthDay
+@derive(Copy, std.Eq)
+pub struct YearMonthDay {
+    year: i32,
+    month: u8,
+    day: u8,
+}
+
+/// port of: src/timer/timer_game_common.h::TimerGame::IsLeapYear
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4i32 == 0i32 && (year % 100i32 != 0i32 || year % 400i32 == 0i32)
+}
+
+/// port of: src/timer/timer_game_common.h::TimerGame::DateAtStartOfYear
+pub fn date_at_start_of_year(year: i32) -> i32 {
+    let number_of_leap_years: i32 = if year == 0i32 { 0i32 } else { (year - 1i32) / 4i32 - (year - 1i32) / 100i32 + (year - 1i32) / 400i32 + 1i32 }
+    (365i32 * year) + number_of_leap_years
+}
+
+/// port of: src/timer/timer_game_common.cpp::_month_date_from_year_day
+fn month_date_from_year_day(rem: i32) -> u16 {
+    let table: Vec<u16> = [
+        1u16,         2u16,         3u16,         4u16,         5u16,         6u16,         7u16,         8u16,         9u16,         10u16,         11u16,         12u16,
+        13u16,         14u16,         15u16,         16u16,         17u16,         18u16,         19u16,         20u16,         21u16,         22u16,         23u16,         24u16,
+        25u16,         26u16,         27u16,         28u16,         29u16,         30u16,         31u16,         33u16,         34u16,         35u16,         36u16,         37u16,
+        38u16,         39u16,         40u16,         41u16,         42u16,         43u16,         44u16,         45u16,         46u16,         47u16,         48u16,         49u16,
+        50u16,         51u16,         52u16,         53u16,         54u16,         55u16,         56u16,         57u16,         58u16,         59u16,         60u16,         61u16,
+        65u16,         66u16,         67u16,         68u16,         69u16,         70u16,         71u16,         72u16,         73u16,         74u16,         75u16,         76u16,
+        77u16,         78u16,         79u16,         80u16,         81u16,         82u16,         83u16,         84u16,         85u16,         86u16,         87u16,         88u16,
+        89u16,         90u16,         91u16,         92u16,         93u16,         94u16,         95u16,         97u16,         98u16,         99u16,         100u16,         101u16,
+        102u16,         103u16,         104u16,         105u16,         106u16,         107u16,         108u16,         109u16,         110u16,         111u16,         112u16,         113u16,
+        114u16,         115u16,         116u16,         117u16,         118u16,         119u16,         120u16,         121u16,         122u16,         123u16,         124u16,         125u16,
+        126u16,         129u16,         130u16,         131u16,         132u16,         133u16,         134u16,         135u16,         136u16,         137u16,         138u16,         139u16,
+        140u16,         141u16,         142u16,         143u16,         144u16,         145u16,         146u16,         147u16,         148u16,         149u16,         150u16,         151u16,
+        152u16,         153u16,         154u16,         155u16,         156u16,         157u16,         158u16,         159u16,         161u16,         162u16,         163u16,         164u16,
+        165u16,         166u16,         167u16,         168u16,         169u16,         170u16,         171u16,         172u16,         173u16,         174u16,         175u16,         176u16,
+        177u16,         178u16,         179u16,         180u16,         181u16,         182u16,         183u16,         184u16,         185u16,         186u16,         187u16,         188u16,
+        189u16,         190u16,         193u16,         194u16,         195u16,         196u16,         197u16,         198u16,         199u16,         200u16,         201u16,         202u16,
+        203u16,         204u16,         205u16,         206u16,         207u16,         208u16,         209u16,         210u16,         211u16,         212u16,         213u16,         214u16,
+        215u16,         216u16,         217u16,         218u16,         219u16,         220u16,         221u16,         222u16,         223u16,         225u16,         226u16,         227u16,
+        228u16,         229u16,         230u16,         231u16,         232u16,         233u16,         234u16,         235u16,         236u16,         237u16,         238u16,         239u16,
+        240u16,         241u16,         242u16,         243u16,         244u16,         245u16,         246u16,         247u16,         248u16,         249u16,         250u16,         251u16,
+        252u16,         253u16,         254u16,         255u16,         257u16,         258u16,         259u16,         260u16,         261u16,         262u16,         263u16,         264u16,
+        265u16,         266u16,         267u16,         268u16,         269u16,         270u16,         271u16,         272u16,         273u16,         274u16,         275u16,         276u16,
+        277u16,         278u16,         279u16,         280u16,         281u16,         282u16,         283u16,         284u16,         285u16,         286u16,         289u16,         290u16,
+        291u16,         292u16,         293u16,         294u16,         295u16,         296u16,         297u16,         298u16,         299u16,         300u16,         301u16,         302u16,
+        303u16,         304u16,         305u16,         306u16,         307u16,         308u16,         309u16,         310u16,         311u16,         312u16,         313u16,         314u16,
+        315u16,         316u16,         317u16,         318u16,         319u16,         321u16,         322u16,         323u16,         324u16,         325u16,         326u16,         327u16,
+        328u16,         329u16,         330u16,         331u16,         332u16,         333u16,         334u16,         335u16,         336u16,         337u16,         338u16,         339u16,
+        340u16,         341u16,         342u16,         343u16,         344u16,         345u16,         346u16,         347u16,         348u16,         349u16,         350u16,         353u16,
+        354u16,         355u16,         356u16,         357u16,         358u16,         359u16,         360u16,         361u16,         362u16,         363u16,         364u16,         365u16,
+        366u16,         367u16,         368u16,         369u16,         370u16,         371u16,         372u16,         373u16,         374u16,         375u16,         376u16,         377u16,
+        378u16,         379u16,         380u16,         381u16,         382u16,         383u16,     ]
+    table[rem.to_u64()]
+}
+
+/// port of: src/timer/timer_game_common.cpp::_accum_days_for_month
+fn accum_days_for_month() -> Vec<u16> {
+    [
+        0u16, 31u16, 60u16, 91u16, 121u16, 152u16,
+        182u16, 213u16, 244u16, 274u16, 305u16, 335u16,
+    ]
+}
+
+/// port of: src/timer/timer_game_common.cpp::TimerGame::CalendarConvertDateToYMD
+pub fn calendar_convert_date_to_ymd(date: i32) -> YearMonthDay {
+    let yr: i32 = 400i32 * (date / (365i32 * 400i32 + 97i32))
+    let rem: i32 = date % (365i32 * 400i32 + 97i32)
+    if rem >= 365i32 * 100i32 + 25i32 {
+        rem -= 365i32 * 100i32 + 25i32
+        let yr_add = 100i32 + 100i32 * (rem / (365i32 * 100i32 + 24i32))
+        let rem_mod = rem % (365i32 * 100i32 + 24i32)
+        return calendar_convert_date_to_ymd_tail(yr + yr_add, rem_mod)
+    }
+    calendar_convert_date_to_ymd_tail(yr, rem)
+}
+
+fn calendar_convert_date_to_ymd_tail(yr0: i32, rem0: i32) -> YearMonthDay {
+    let yr = yr0
+    let rem = rem0
+    if !is_leap_year(yr) && rem >= 365i32 * 4i32 {
+        yr += 4i32
+        rem -= 365i32 * 4i32
+    }
+    yr += 4i32 * (rem / (365i32 * 4i32 + 1i32))
+    rem = rem % (365i32 * 4i32 + 1i32)
+    loop {
+        let year_len: i32 = if is_leap_year(yr) { 366i32 } else { 365i32 }
+        if rem < year_len { break }
+        rem -= year_len
+        yr += 1i32
+    }
+    if !is_leap_year(yr) && rem >= 59i32 {
+        rem += 1i32
+    }
+    let x = month_date_from_year_day(rem)
+    YearMonthDay {
+        year: yr,
+        month: ((x >> 5u16) & 0x1Fu16).to_u8(),
+        day: (x & 0x1Fu16).to_u8(),
+    }
+}
+
+/// port of: src/timer/timer_game_common.cpp::TimerGame::CalendarConvertYMDToDate
+pub fn calendar_convert_ymd_to_date(year: i32, month: u8, day: u8) -> i32 {
+    let acc = accum_days_for_month()
+    let days: i32 = acc[month.to_u64()].to_i32() + day.to_i32() - 1i32
+    if !is_leap_year(year) && days >= 60i32 {
+        days -= 1i32
+    }
+    date_at_start_of_year(year) + days
+}
+
+/// port of: src/timer/timer_game_economy.cpp::TimerManager<TimerGameEconomy>::Elapsed (state fields)
+@derive(Copy)
+pub struct EconomyTimer {
+    date: i32,
+    date_fract: u16,
+    year: i32,
+    month: u8,
+    days_since_last_month: u32,
+}
+
+pub fn EconomyTimer.economy_timer_set_date(mut t: EconomyTimer, date: i32, fract: u16) {
+    t.date = date
+    t.date_fract = fract
+    let ymd = calendar_convert_date_to_ymd(date)
+    t.year = ymd.year
+    t.month = ymd.month
+}
+
+/// Returns true if a new day started.
+pub fn EconomyTimer.economy_timer_elapsed(mut t: EconomyTimer) -> bool {
+    t.date_fract += 1u16
+    if t.date_fract < 74u16 { return false }
+    t.date_fract = 0u16
+    t.date += 1i32
+    t.days_since_last_month += 1u32
+    let ymd = calendar_convert_date_to_ymd(t.date)
+    t.month = ymd.month
+    t.year = ymd.year
+    true
+}
+
+/// port of: src/timer/timer_game_calendar.cpp::TimerManager<TimerGameCalendar>::Elapsed (state fields)
+@derive(Copy)
+pub struct CalendarTimer {
+    date: i32,
+    date_fract: u16,
+    sub_date_fract: u16,
+    year: i32,
+    month: u8,
+}
+
+pub fn CalendarTimer.calendar_timer_set_date(mut t: CalendarTimer, date: i32, fract: u16) {
+    t.date = date
+    t.date_fract = fract
+    let ymd = calendar_convert_date_to_ymd(date)
+    t.year = ymd.year
+    t.month = ymd.month
+}
+
+/// Returns true if date_fract advanced; the caller runs triggers when a day started.
+pub fn CalendarTimer.calendar_timer_elapsed(mut t: CalendarTimer, minutes_per_calendar_year: u16) -> bool {
+    if minutes_per_calendar_year == 0u16 { return false }
+    if minutes_per_calendar_year != 12u16 {
+        t.sub_date_fract += 74u16
+        let threshold: u16 = (minutes_per_calendar_year * 74u16) / 12u16
+        if t.sub_date_fract < threshold { return false }
+        let sub = t.sub_date_fract - threshold
+        t.sub_date_fract = if sub < 73u16 { sub } else { 73u16 }
+    }
+    t.date_fract += 1u16
+    if t.date_fract < 74u16 { return true }
+    t.date_fract = 0u16
+    t.sub_date_fract = 0u16
+    t.date += 1i32
+    let ymd = calendar_convert_date_to_ymd(t.date)
+    t.month = ymd.month
+    t.year = ymd.year
+    true
+}
+
+test "month table encodes leap year calendar" {
+    assert calendar_convert_date_to_ymd(0) == YearMonthDay { year: 0, month: 0, day: 1 }
+    assert calendar_convert_date_to_ymd(59) == YearMonthDay { year: 0, month: 1, day: 29 }
+    assert calendar_convert_date_to_ymd(60) == YearMonthDay { year: 0, month: 2, day: 1 }
+    assert calendar_convert_date_to_ymd(365) == YearMonthDay { year: 0, month: 11, day: 31 }
+    assert calendar_convert_date_to_ymd(366) == YearMonthDay { year: 1, month: 0, day: 1 }
+    assert calendar_convert_ymd_to_date(0, 2, 1) == 60
+    assert calendar_convert_ymd_to_date(1, 2, 1) == date_at_start_of_year(1) + 59
+    assert calendar_convert_ymd_to_date(1920, 0, 1) == date_at_start_of_year(1920)
+}
+
+test "economy timer steps 74 ticks per day" {
+    let t = EconomyTimer { date: 100i32, date_fract: 0u16, year: 0i32, month: 0u8, days_since_last_month: 0u32 }
+    t.economy_timer_set_date(100i32, 0u16)
+    let days: u64 = 0u64
+    for i in 0u64..74u64 { if t.economy_timer_elapsed() { days += 1 } }
+    assert days == 1
+    assert t.date == 101i32
+    assert t.date_fract == 0u16
+}

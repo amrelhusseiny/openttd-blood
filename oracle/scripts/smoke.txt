@@ -1,0 +1,11 @@
+# A3 smoke script: map/state/hash/render/save from a loaded or new game.
+dump-map /workspace/openttd-blood/oracle/golden/smoke.map
+dump-state /workspace/openttd-blood/oracle/golden/smoke.state
+dump-hash /workspace/openttd-blood/oracle/golden/smoke.hash
+render-viewport /workspace/openttd-blood/oracle/golden/smoke_view.idx 320 200 64 64 2 0
+render-window /workspace/openttd-blood/oracle/golden/smoke_toolbar.idx 1 0 320 24 0
+render-screen /workspace/openttd-blood/oracle/golden/smoke_screen.idx 0
+ticks 74
+dump-state /workspace/openttd-blood/oracle/golden/smoke_day1.state
+dump-hash /workspace/openttd-blood/oracle/golden/smoke_day1.hash
+save /workspace/openttd-blood/oracle/golden/smoke.sav
