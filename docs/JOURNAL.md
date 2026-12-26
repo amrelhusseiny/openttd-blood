@@ -39,3 +39,20 @@
 - **C2 engine (partial)**: Ported `IsLeapYear`, `DateAtStartOfYear`,
   `CalendarConvertDateToYMD/YMDToDate` and economy/calendar timer step
   fields in `engine/calendar.blood` (tests pass).
+- **C1 (complete)**: Oracle `rng-seq 1000000 12345` produced
+  `oracle/golden/rng_1m.txt` (9,000,000 bytes, sha256
+  `fcf09c0e771702d7fee5312e03ee28f41b9f69a2c8d7b8d5986590e754cab7fb`,
+  reproduced byte-identically). Blood `engine/rng_verify.blood` compiled
+  natively verified all 1,000,000 values: `RNG OK: verified 1000000 values`.
+  Oracle recorder now records numeric company IDs and supports
+  `OTTD_ORACLE_RECORD` / `OTTD_ORACLE_RECORD_SAVE` for real sessions; frame
+  advances in `GameLoop` for both oracle and human runs.
+- **Tools**: `diffstate` (Blood) reports first differing field with object
+  and tick/date context (`EQUAL` / `DIFF line 4 ...`). `diffimage` (Blood)
+  parses OTTD-IDX 1, reports first differing pixel (`DIFF pixel (100,0)
+  A=82 B=173 diffs=1/64000 camera=(64,64) zoom=2`), writes a diff PNG
+  (verified `PNG image data, 320 x 200, 8-bit/color RGB`).
+- **C2 (partial)**: Blood date conversion and economy/calendar timer step
+  fields match oracle goldens at 30 days (`date 712253`, year 1950) and 1
+  year (`date 712588`, year 1951) for temperate; timer callback dispatch is
+  still a documented gap.

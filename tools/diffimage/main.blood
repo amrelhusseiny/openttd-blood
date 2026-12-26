@@ -1,0 +1,308 @@
+// diffimage: compare two OTTD-IDX 1 palette-index buffers, report the first
+// differing pixel, and write a diff PNG (red = differing, yellow = first diff,
+// grey = equal). No external packages are required; PNG uses stored deflate.
+namespace diffimage
+
+@derive(Copy)
+pub struct IdxHeader {
+    width: u64,
+    height: u64,
+    zoom: i64,
+    camera_x: i64,
+    camera_y: i64,
+    palette_frame: i64,
+    data_offset: u64,
+    valid: bool,
+}
+
+priv fn parse_uint_bytes(s: [u8]) -> u64 {
+    let v = 0u64
+    let i = 0u64
+    while i < s.len() {
+        let c = s[i]
+        if c < 48u8 || c > 57u8 { break }
+        v = v * 10u64 + (c - 48u8).to_u64()
+        i += 1u64
+    }
+    v
+}
+
+priv fn parse_int_bytes(s: [u8]) -> i64 {
+    if s.len() > 0u64 && s[0] == 45u8 {
+        return -(parse_uint_bytes(s[1u64..s.len()]).to_i64())
+    }
+    parse_uint_bytes(s).to_i64()
+}
+
+priv fn line_after(prefix_len: u64, line: [u8]) -> [u8] {
+    if line.len() <= prefix_len { return line[0u64..0u64] }
+    line[prefix_len..line.len()]
+}
+
+pub fn parse_idx(bytes: [u8]) -> IdxHeader {
+    let bad = IdxHeader { width: 0u64, height: 0u64, zoom: 0i64, camera_x: 0i64,
+        camera_y: 0i64, palette_frame: 0i64, data_offset: 0u64, valid: false }
+    let raw = bytes
+    let i = 0u64
+    let line_no = 0u64
+    let h = bad
+    let line_start = 0u64
+    while i < raw.len() {
+        if raw[i] == 10u8 {
+            let line = raw[line_start..i]
+            if line_no == 0u64 {
+                let magic = std.text.from_utf8_slice(line) catch { _ => return bad }
+                if magic != "OTTD-IDX 1" { return bad }
+            } else if line_no > 0u64 && line_no <= 6u64 {
+                let txt = std.text.from_utf8_slice(line) catch { _ => return bad }
+                if line_no == 1u64 && txt.starts_with("width ") { h.width = parse_uint_bytes(line_after(6u64, line)) }
+                if line_no == 2u64 && txt.starts_with("height ") { h.height = parse_uint_bytes(line_after(7u64, line)) }
+                if line_no == 3u64 && txt.starts_with("zoom ") { h.zoom = parse_int_bytes(line_after(5u64, line)) }
+                if line_no == 4u64 && txt.starts_with("camera ") {
+                    let rest = txt[7..].clone()
+                    let parts = rest.split(" ")
+                    if parts.len() >= 2 {
+                        h.camera_x = std.num.parse_i64(parts[0]) catch { _ => 0i64 }
+                        h.camera_y = std.num.parse_i64(parts[1]) catch { _ => 0i64 }
+                    }
+                }
+                if line_no == 5u64 && txt.starts_with("palette_frame ") { h.palette_frame = parse_int_bytes(line_after(14u64, line)) }
+                if line_no == 6u64 && !txt.starts_with("palette_frame ") && line_no == 6u64 {
+                    // ignore unknown sixth line
+                }
+            }
+            line_no += 1u64
+            line_start = i + 1u64
+            if line_no == 6u64 {
+                h.data_offset = line_start
+                h.valid = h.width > 0u64 && h.height > 0u64
+                return h
+            }
+        }
+        i += 1u64
+    }
+    return bad
+}
+
+pub fn first_diff_pixel(a: [u8], b: [u8], header: IdxHeader) -> u64 {
+    if !header.valid { return 0xFFFFFFFFFFFFFFFFu64 }
+    let w = header.data_offset
+    let total = header.width * header.height
+    let i = 0u64
+    while i < total {
+        if w + i >= a.len() || w + i >= b.len() { return 0xFFFFFFFFFFFFFFFFu64 }
+        if a[w + i] != b[w + i] { return i }
+        i += 1u64
+    }
+    return 0xFFFFFFFFFFFFFFFFu64
+}
+
+pub fn count_diff_pixels(a: [u8], b: [u8], header: IdxHeader) -> u64 {
+    if !header.valid { return 0u64 }
+    let w = header.data_offset
+    let total = header.width * header.height
+    let i = 0u64
+    let n = 0u64
+    while i < total {
+        if w + i < a.len() && w + i < b.len() && a[w + i] != b[w + i] { n += 1u64 }
+        i += 1u64
+    }
+    return n
+}
+
+// --- minimal PNG writer (RGB8, stored deflate) ---
+
+priv fn crc32(bytes: [u8]) -> u32 {
+    let crc: u32 = 0xFFFFFFFFu32
+    let i = 0u64
+    while i < bytes.len() {
+        crc = crc ^ bytes[i].to_u32()
+        let j = 0u32
+        while j < 8u32 {
+            if (crc & 1u32) != 0u32 { crc = (crc >> 1u32) ^ 0xEDB88320u32 } else { crc = crc >> 1u32 }
+            j += 1u32
+        }
+        i += 1u64
+    }
+    return crc ^ 0xFFFFFFFFu32
+}
+
+priv fn adler32(bytes: [u8]) -> u32 {
+    let a: u32 = 1u32
+    let b: u32 = 0u32
+    let i = 0u64
+    while i < bytes.len() {
+        a = (a + bytes[i].to_u32()) % 65521u32
+        b = (b + a) % 65521u32
+        i += 1u64
+    }
+    return (b << 16u32) | a
+}
+
+priv fn push_be32(mut v: Vec<u8>, x: u32) {
+    v.push(((x >> 24u32) & 255u32).to_u8())
+    v.push(((x >> 16u32) & 255u32).to_u8())
+    v.push(((x >> 8u32) & 255u32).to_u8())
+    v.push((x & 255u32).to_u8())
+}
+
+priv fn push_le16(mut v: Vec<u8>, x: u16) {
+    v.push((x & 255u16).to_u8())
+    v.push(((x >> 8u16) & 255u16).to_u8())
+}
+
+priv fn png_chunk(mut out: Vec<u8>, kind: str, data: [u8]) {
+    push_be32(mut out, data.len().to_u32())
+    let kind_bytes = std.bytes.of_str(kind)
+    out.push_bytes(kind_bytes.view_of())
+    out.push_bytes(data)
+    let crc_input: Vec<u8> = []
+    crc_input.push_bytes(kind_bytes.view_of())
+    crc_input.push_bytes(data)
+    push_be32(mut out, crc32(crc_input.view_of()))
+}
+
+/// Encode RGB8 image (tightly packed row-major) into PNG bytes.
+pub fn png_encode_rgb(width: u64, height: u64, rgb: [u8]) -> Vec<u8> {
+    let raw: Vec<u8> = []
+    let y = 0u64
+    let row_bytes = width * 3u64
+    while y < height {
+        raw.push(0u8)
+        raw.push_bytes(rgb[y * row_bytes..(y + 1u64) * row_bytes])
+        y += 1u64
+    }
+    let z: Vec<u8> = []
+    z.push(0x78u8)
+    z.push(0x01u8)
+    let pos = 0u64
+    while pos < raw.len() {
+        let remain = raw.len() - pos
+        let n: u64 = if remain > 65535u64 { 65535u64 } else { remain }
+        let last: bool = pos + n >= raw.len()
+        z.push(if last { 1u8 } else { 0u8 })
+        push_le16(mut z, n.to_u16())
+        push_le16(mut z, (~n.to_u16()) & 0xFFFFu16)
+        z.push_bytes(raw[pos..pos + n])
+        pos += n
+    }
+    push_be32(mut z, adler32(raw.view_of()))
+
+    let out: Vec<u8> = []
+    out.push_bytes([137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8])
+    let ihdr: Vec<u8> = []
+    push_be32(mut ihdr, width.to_u32())
+    push_be32(mut ihdr, height.to_u32())
+    ihdr.push(8u8)
+    ihdr.push(2u8)
+    ihdr.push(0u8)
+    ihdr.push(0u8)
+    ihdr.push(0u8)
+    png_chunk(mut out, "IHDR", ihdr.view_of())
+    png_chunk(mut out, "IDAT", z.view_of())
+    png_chunk(mut out, "IEND", [])
+    return out
+}
+
+/// Build a diff RGB8 image from two indexed buffers.
+pub fn build_diff_rgb(a: [u8], b: [u8], header: IdxHeader) -> Vec<u8> {
+    let rgb: Vec<u8> = []
+    let total = header.width * header.height
+    let first = first_diff_pixel(a, b, header)
+    let i = 0u64
+    while i < total {
+        let av = a[header.data_offset + i]
+        let bv = b[header.data_offset + i]
+        if i == first {
+            rgb.push(255u8)
+            rgb.push(255u8)
+            rgb.push(0u8)
+        } else if av != bv {
+            rgb.push(255u8)
+            rgb.push(0u8)
+            rgb.push(0u8)
+        } else {
+            let g = av >> 2u8
+            rgb.push(g)
+            rgb.push(g)
+            rgb.push(g)
+        }
+        i += 1u64
+    }
+    return rgb
+}
+
+priv fn run_diffimage() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    if args.len() < 3 {
+        std.sys.Stdio.write_out("usage: diffimage A.idx B.idx OUT.png\n") catch { _ => return 2u8 }
+        return 2u8
+    }
+    let a = std.sys.Fs.read(args[0]) catch { _ => return 2u8 }
+    let b = std.sys.Fs.read(args[1]) catch { _ => return 2u8 }
+    let ha = parse_idx(a.view_of())
+    let hb = parse_idx(b.view_of())
+    if !ha.valid || !hb.valid {
+        std.sys.Stdio.write_out("diffimage: invalid OTTD-IDX header\n") catch { _ => return 2u8 }
+        return 2u8
+    }
+    if ha.width != hb.width || ha.height != hb.height {
+        std.sys.Stdio.write_out("diffimage: size mismatch ${ha.width}x${ha.height} vs ${hb.width}x${hb.height}\n") catch { _ => return 1u8 }
+        return 1u8
+    }
+    let total = ha.width * ha.height
+    if ha.data_offset + total > a.len() || hb.data_offset + total > b.len() {
+        std.sys.Stdio.write_out("diffimage: truncated pixel data\n") catch { _ => return 2u8 }
+        return 2u8
+    }
+    let first = first_diff_pixel(a.view_of(), b.view_of(), ha)
+    let diffs = count_diff_pixels(a.view_of(), b.view_of(), ha)
+    if first == 0xFFFFFFFFFFFFFFFFu64 {
+        std.sys.Stdio.write_out("EQUAL pixels=${total} camera=(${ha.camera_x},${ha.camera_y}) zoom=${ha.zoom}\n") catch { _ => return 2u8 }
+        return 0u8
+    }
+    let x = first % ha.width
+    let y = first / ha.width
+    let av = a[ha.data_offset + first]
+    let bv = b[ha.data_offset + first]
+    std.sys.Stdio.write_out("DIFF pixel (${x},${y}) A=${av} B=${bv} diffs=${diffs}/${total} camera=(${ha.camera_x},${ha.camera_y}) zoom=${ha.zoom}\n") catch { _ => return 2u8 }
+    let rgb = build_diff_rgb(a.view_of(), b.view_of(), ha)
+    let png = png_encode_rgb(ha.width, ha.height, rgb.view_of())
+    std.sys.Fs.write(args[2], png) catch { _ => return 2u8 }
+    return 1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_diffimage()
+    }
+}
+
+priv fn make_idx(w: u64, h: u64, pixels: [u8]) -> Vec<u8> {
+    let v: Vec<u8> = []
+    v.push_bytes(std.bytes.of_str("OTTD-IDX 1\n").view_of())
+    v.push_bytes(std.bytes.of_str("width ${w}\n").view_of())
+    v.push_bytes(std.bytes.of_str("height ${h}\n").view_of())
+    v.push_bytes(std.bytes.of_str("zoom 2\n").view_of())
+    v.push_bytes(std.bytes.of_str("camera 4 5\n").view_of())
+    v.push_bytes(std.bytes.of_str("palette_frame 0\n").view_of())
+    v.push_bytes(pixels)
+    return v
+}
+
+test "diffimage parses header and finds first differing pixel" {
+    let a = make_idx(2u64, 2u64, [1u8, 2u8, 3u8, 4u8])
+    let b = make_idx(2u64, 2u64, [1u8, 9u8, 3u8, 4u8])
+    let ha = parse_idx(a.view_of())
+    assert ha.valid
+    assert ha.width == 2u64
+    assert ha.height == 2u64
+    assert ha.camera_x == 4i64
+    assert ha.camera_y == 5i64
+    assert first_diff_pixel(a.view_of(), b.view_of(), ha) == 1u64
+    assert count_diff_pixels(a.view_of(), b.view_of(), ha) == 1u64
+    let png = png_encode_rgb(2u64, 2u64, [255u8, 0u8, 0u8, 0u8, 255u8, 0u8, 0u8, 0u8, 255u8, 255u8, 255u8, 255u8])
+    assert png.len() > 8u64
+    assert png[0] == 137u8
+    assert png[1] == 80u8
+}

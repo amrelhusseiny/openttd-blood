@@ -11,9 +11,9 @@ by hand with real command output. Overall: **A1 in progress**.
 | A4 | Test corpus + goldens | PASS | 11 saves + maps/states + 30d/365d goldens in `oracle/saves/` and `oracle/golden/`; `oracle/saves/MANIFEST.md` |
 | B1 | GRF decoder | NOT STARTED | |
 | B2 | Savegame reader | NOT STARTED | |
-| B3 | Content extraction | NOT STARTED | |
-| C1 | RNG sequence | IN PROGRESS | Blood `Randomizer.next` matches C++ 8-value reference; oracle `rng-seq` command implemented; 1M dump comparison pending |
-| C2 | Date/calendar/economy timers | IN PROGRESS | Blood date conversion + timer step functions ported (`engine/calendar.blood`, tests pass); 30-day oracle comparison pending |
+| B3 | Content extraction | NOT STARTED | `tools/content-extract` not started |
+| C1 | RNG sequence | PASS | `oracle/golden/rng_1m.txt` (sha256 `fcf09c0e…`, two oracle runs identical); `/tmp/rng_verify` -> `RNG OK: verified 1000000 values`; `blood test engine` passed=7 |
+| C2 | Date/calendar/economy timers | IN PROGRESS | `engine/calendar.blood` date fields match oracle 30d/1y goldens (test passes); timer callback dispatch not yet ported |
 | C3 | Command system | NOT STARTED | |
 | C4 | Terraform, clear, trees, water | NOT STARTED | |
 | C5 | Towns | NOT STARTED | |

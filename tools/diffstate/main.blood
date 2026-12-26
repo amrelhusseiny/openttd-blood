@@ -1,6 +1,6 @@
 // diffstate: compare two OTTD-STATE 1 oracle state dumps and report the first
 // differing tick, object id, field and both values.
-namespace tools
+namespace diffstate
 
 priv fn find_header(lines: Vec<str>, key: str) -> str {
     let i = 0u64

@@ -6,7 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 SRC="$ROOT/vendor/openttd"
 WORK="$ROOT/oracle/openttd"
-BUILD="$ROOT/oracle/build"
+BUILD="${ORACLE_BUILD_DIR:-$ROOT/oracle/build}"
 
 if [ ! -d "$SRC/.git" ]; then
     echo "missing vendor/openttd; run scripts/fetch-sources.sh first" >&2
