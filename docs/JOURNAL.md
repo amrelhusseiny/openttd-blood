@@ -673,3 +673,13 @@
   and cargo state. Evidence: `C6 INDUSTRY LUMBER OK record=1 loops=64
   ticks=1024 states=4`; `C6_LUMBER_GOLDENS_DETERMINISTIC`; full C6 verifier
   suite passes.
+
+- **C6 map-generation construction increment**: Ported the
+  `_generating_world` branches in `engine/industry_build.blood` (TerraGenesis
+  slope relaxation, platform pre-check, tile counter/stage 3/2, initial
+  history production and valid-history setup, construction type 2), added
+  `ignore_industry_restrictions` state and oracle `set-generating-world`.
+  Added deterministic flat.sav 1-command/6-tile-loop worldgen golden with
+  before/built/completed checkpoints and extended `tools/c6-verify` replay.
+  Evidence: `C6 INDUSTRY WORLDGEN OK record=1 loops=6 states=3`;
+  `C6_WORLDGEN_GOLDENS_DETERMINISTIC`; full C6 verifier replay passed.

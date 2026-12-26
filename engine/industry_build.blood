@@ -302,7 +302,8 @@ fn build_check_tile_slopes(st: CommandState, tile: u32, cells: Vec<BuildLayoutCe
         }
         ci += 1u64
     }
-    if !refused_slope {
+    if !refused_slope ||
+        (st.terrain.land_generator == 1u8 && st.generating_world && !st.ignore_industry_restrictions) {
         return CommandCost.new()
     }
     return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
@@ -599,12 +600,27 @@ fn build_do_create_new_industry(
         }
     }
 
+    let mut_valid_history = 0u64
+    if st.generating_world {
+        let gpi = 0u64
+        while gpi < prod.len() {
+            if prod[gpi].cargo != 255u8 {
+                if prod[gpi].history.len() < 2u64 { fail std.Malformed { at: gpi } }
+                let add = scale_by_cargo_scale(mut st, prod[gpi].rate.to_u32() * 8u32, false)
+                let oldp = prod[gpi].history[1].production
+                prod[gpi].history[1].production = std.u16.wrapping_add(oldp, add.to_u16())
+            }
+            gpi += 1u64
+        }
+        mut_valid_history = update_valid_history(0u64, history_year_range(), st.month.to_u32())
+    }
+
     let r = st.random_next()
     st.industries[idx].location_tile = tile
     st.industries[idx].location_w = 1u8
     st.industries[idx].location_h = 1u8
     st.industries[idx].town = town.id
-    st.industries[idx].valid_history = 0u64
+    st.industries[idx].valid_history = mut_valid_history
     st.industries[idx].produced = prod
     st.industries[idx].accepted = acc
     st.industries[idx].prod_level = PRODLEVEL_DEFAULT
@@ -654,6 +670,10 @@ fn build_do_create_new_industry(
 
             let rnd = (st.random_next() & 0xFFu32).to_u8()
             make_industry(mut st.map, st.terrain, cur_tile, id, gfx.to_u16(), rnd, wc)
+            if st.generating_world {
+                set_industry_construction_counter(mut st.map, cur_tile, 3u8)
+                set_industry_construction_stage(mut st.map, cur_tile, 2u8)
+            }
 
             let tx = tile_x(st.map, cur_tile)
             let ty = tile_y(st.map, cur_tile)
@@ -736,6 +756,11 @@ fn build_create_new_industry_helper(
     // 4. Expensive: NewGRF-defined checks on industry tiles.
     let ret5 = build_check_tile_slopes(st, tile, cells)?
     if ret5.failed() { return ret5 }
+
+    if st.terrain.land_generator == 1u8 && st.generating_world && !st.ignore_industry_restrictions &&
+        !build_check_can_level_industry_platform(mut st, tile, DoCommandFlags.empty().set(DoCommandFlag.NoWater), cells)? {
+        return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+    }
 
     if st.industries.len() >= 64000u64 {
         return CommandCost.error(STR_ERROR_TOO_MANY_INDUSTRIES)

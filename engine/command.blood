@@ -433,6 +433,7 @@ pub struct CommandState {
     networking: bool,
     shift_pressed: bool,
     generating_world: bool,
+    ignore_industry_restrictions: bool,
     pause_mode: PauseModes,
     last_build_coordinate: u32,
     last_error_message: u32,
@@ -487,6 +488,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         networking: false,
         shift_pressed: false,
         generating_world: false,
+        ignore_industry_restrictions: false,
         pause_mode: PauseModes.empty(),
         last_build_coordinate: 0u32,
         last_error_message: INVALID_STRING_ID,
@@ -639,6 +641,8 @@ pub fn CommandState.set_company_limits(mut st: CommandState, id: u8, terraform: 
 pub fn CommandState.game_mode(st: CommandState) -> GameMode { return st.game_mode }
 pub fn CommandState.generating_world(st: CommandState) -> bool { return st.generating_world }
 pub fn CommandState.set_generating_world(mut st: CommandState, enabled: bool) { st.generating_world = enabled }
+pub fn CommandState.ignore_industry_restrictions(st: CommandState) -> bool { return st.ignore_industry_restrictions }
+pub fn CommandState.set_ignore_industry_restrictions(mut st: CommandState, enabled: bool) { st.ignore_industry_restrictions = enabled }
 pub fn CommandState.set_additional_money(mut st: CommandState, amount: i64) { st.additional_money = amount }
 pub fn CommandState.additional_money(st: CommandState) -> i64 { return st.additional_money }
 pub fn CommandState.map_width(st: CommandState) -> u32 { return st.map.width }

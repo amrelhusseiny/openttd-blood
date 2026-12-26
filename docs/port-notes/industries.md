@@ -389,6 +389,27 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY LUMBER OK record=1 loops=64 ticks=1024 states=4`;
   `C6_LUMBER_GOLDENS_DETERMINISTIC`.
 
+### C6 map-generation (_generating_world) construction increment
+- `engine/industry_build.blood` ports the `_generating_world` construction
+  branches: tile slope refusal relaxation for TerraGenesis, the
+  `CheckIfCanLevelIndustryPlatform` pre-check before allocation, construction
+  counter 3 / stage 2 on newly planted industry tiles, initial
+  `history[LAST_MONTH].production` from scaled production rate (`rate * 8`),
+  valid-history initialization, and map-generation construction type.
+  `CommandState` adds the `ignore_industry_restrictions` state default false
+  for the conditional checks.
+- Oracle adds `set-generating-world 0|1` (synced and documented).
+- `oracle/scripts/make_c6_industry_worldgen_golden.sh` creates a deterministic
+  1-command flat.sav golden: `_generating_world=1` build of a coal mine at
+  tile 2193 (construction type 2, stage-2 tiles with counter 3, initial
+  history production 128 and valid_history 2), followed by one tile-loop on
+  each of the six layout tiles to complete construction. Checkpoints cover
+  before/built/completed C4 settings, map checksums and INDSTATE snapshots.
+- `tools/c6-verify` replays the build and six tile loops, checking RNG, map
+  checksums and industry state.
+- Evidence: `C6 INDUSTRY WORLDGEN OK record=1 loops=6 states=3`;
+  `C6_WORLDGEN_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -414,9 +435,10 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   codes (gender/plural/case/currency/cargo/station names and automatic
   colour push/pop) and NewGRF/game-script string tables remain unported; those
   paths fail explicitly.
-- `CmdBuildIndustry` deity fund/prospect and non-deity normal/raw-prospect/
-  raw-disabled paths are verified on `flat.sav`; map-generation
-  (`_generating_world`) construction paths, object clearing
-  (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations in the
-  build corpus) remain gaps. Other industry construction/actions, cargo
-  delivery/acceptance and NewGRF translation/callbacks remain.
+- `CmdBuildIndustry` deity fund/prospect, non-deity normal/raw-prospect/
+  raw-disabled and `_generating_world` map-generation construction paths are
+  verified on `flat.sav`; full `GenerateIndustries` map generation, object
+  clearing (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations
+  in the build corpus) remain gaps. Other industry
+  construction/actions, cargo delivery/acceptance and NewGRF
+  translation/callbacks remain.

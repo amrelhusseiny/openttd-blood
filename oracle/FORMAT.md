@@ -44,6 +44,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `set-economy-date DATE FRACT DAYS` | Call `TimerGameEconomy::SetDate(DATE, FRACT)` and set `days_since_last_month = DAYS`; used to position targeted C6 monthly-update goldens. |
 | `set-economy-fluct N` | Set `_economy.fluct` to the signed int16 value `N`; used by C6 cargo/recession goldens. |
 | `set-raw-industry-construction N` | Set `_settings_game.construction.raw_industry_construction` to `N` (0 none, 1 normal, 2 prospect); used by C6 non-deity build goldens. |
+| `set-generating-world 0|1` | Set `_generating_world`; used by C6 map-generation construction goldens. |
 | `industry-month` | Run the economy monthly industry callback body (`_industry_builder.EconomyMonthlyLoop`, `UpdateIndustryStatistics`, closure/`ChangeIndustryProduction`); used by C6 industry monthly goldens. |
 | `industry-day N` | Run the economy daily industry callback body N times (`ChangeIndustryProduction(false)` random industry loop; FundedOnly no-place verification). |
 | `set-industry-settings TYPE DENSITY` | Set `_settings_game.economy.type` and `_settings_game.difficulty.industry_density` ordinals (used by C6 original-economy daily goldens). |
