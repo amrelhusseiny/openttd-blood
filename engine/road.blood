@@ -1,0 +1,230 @@
+// Road map accessors and basic road-bit helpers.
+// port of: src/road_type.h, src/road_func.h, src/road_map.h
+namespace engine
+
+pub const ROADTYPE_ROAD: u8 = 0u8
+pub const ROADTYPE_TRAM: u8 = 1u8
+pub const ROADTYPE_END: u8 = 63u8
+pub const INVALID_ROADTYPE: u8 = 63u8
+pub const ROADTRAMTYPE_ROAD: u8 = 0u8
+pub const ROADTRAMTYPE_TRAM: u8 = 1u8
+
+pub const ROADTILE_NORMAL: u8 = 0u8
+pub const ROADTILE_CROSSING: u8 = 1u8
+pub const ROADTILE_DEPOT: u8 = 2u8
+
+pub const ROADBIT_NW: u8 = 1u8 << 0u8
+pub const ROADBIT_SW: u8 = 1u8 << 1u8
+pub const ROADBIT_SE: u8 = 1u8 << 2u8
+pub const ROADBIT_NE: u8 = 1u8 << 3u8
+pub const ROAD_X: u8 = ROADBIT_SW | ROADBIT_NE
+pub const ROAD_Y: u8 = ROADBIT_NW | ROADBIT_SE
+pub const ROAD_ALL: u8 = 0x0Fu8
+
+/// port of: src/road_func.h::DiagDirToRoadBits
+pub fn diag_dir_to_road_bits(d: u8) -> u8 { return 1u8 << (3u8 ^ d) }
+
+/// port of: src/road_func.h::AxisToRoadBits
+pub fn axis_to_road_bits(a: u8) -> u8 { return if a == AXIS_X { ROAD_X } else { ROAD_Y } }
+
+/// port of: src/road_func.h::MirrorRoadBits
+pub fn mirror_road_bits(r: u8) -> u8 {
+    return (((r >> 0u8) & 0x03u8) << 2u8) | ((r >> 2u8) & 0x03u8)
+}
+
+/// port of: src/road_func.h::IsStraightRoad
+pub fn is_straight_road(r: u8) -> bool { return r == ROAD_X || r == ROAD_Y }
+
+/// port of: src/road_func.h::IsValidRoadBits
+pub fn is_valid_road_bits(r: u8) -> bool { return (r & 0xF0u8) == 0u8 && r != 0u8 }
+
+/// port of: src/road_map.h::GetRoadTileType
+pub fn get_road_tile_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 6u8) & 0x03u8
+}
+
+/// port of: src/road_map.h::IsNormalRoad
+pub fn is_normal_road(map: GameMap, tile: u32) -> bool {
+    return get_road_tile_type(map, tile) == ROADTILE_NORMAL
+}
+
+/// port of: src/road_map.h::IsNormalRoadTile
+pub fn is_normal_road_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_ROAD) && is_normal_road(map, tile)
+}
+
+/// port of: src/road_map.h::IsRoadDepot
+pub fn is_road_depot(map: GameMap, tile: u32) -> bool {
+    return get_road_tile_type(map, tile) == ROADTILE_DEPOT
+}
+
+/// port of: src/road_map.h::IsRoadDepotTile
+pub fn is_road_depot_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_ROAD) && is_road_depot(map, tile)
+}
+
+/// port of: src/road_map.h::GetRoadBits
+pub fn get_road_bits(map: GameMap, tile: u32, rtt: u8) -> u8 {
+    let t = map.tiles[tile.to_u64()]
+    if rtt == ROADTRAMTYPE_TRAM { return t.m3 & 0x0Fu8 }
+    return t.m5 & 0x0Fu8
+}
+
+/// port of: src/road_map.h::GetAllRoadBits
+pub fn get_all_road_bits(map: GameMap, tile: u32) -> u8 {
+    return get_road_bits(map, tile, ROADTRAMTYPE_ROAD) | get_road_bits(map, tile, ROADTRAMTYPE_TRAM)
+}
+
+/// port of: src/road_map.h::SetRoadBits
+pub fn set_road_bits(mut map: GameMap, tile: u32, r: u8, rtt: u8) {
+    let t = map.tiles[tile.to_u64()]
+    if rtt == ROADTRAMTYPE_TRAM {
+        map.tiles[tile.to_u64()] = Tile { m3: (t.m3 & 0xF0u8) | (r & 0x0Fu8), ..t }
+    } else {
+        map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xF0u8) | (r & 0x0Fu8), ..t }
+    }
+}
+
+/// port of: src/road_map.h::GetRoadTypeRoad
+pub fn get_road_type_road(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m4 & 0x3Fu8
+}
+
+/// port of: src/road_map.h::GetRoadTypeTram
+pub fn get_road_type_tram(map: GameMap, tile: u32) -> u8 {
+    return ((map.tiles[tile.to_u64()].m8 >> 6u16) & 0x003Fu16).to_u8()
+}
+
+/// port of: src/road_map.h::GetRoadType
+pub fn get_road_type(map: GameMap, tile: u32, rtt: u8) -> u8 {
+    if rtt == ROADTRAMTYPE_TRAM { return get_road_type_tram(map, tile) }
+    return get_road_type_road(map, tile)
+}
+
+/// port of: src/road_map.h::HasTileRoadType
+pub fn has_tile_road_type(map: GameMap, tile: u32, rtt: u8) -> bool {
+    return get_road_type(map, tile, rtt) != INVALID_ROADTYPE
+}
+
+/// port of: src/road_map.h::HasRoadTypeRoad
+pub fn has_road_type_road(map: GameMap, tile: u32) -> bool {
+    return get_road_type_road(map, tile) != INVALID_ROADTYPE
+}
+
+/// port of: src/road_map.h::MayHaveRoad
+pub fn may_have_road(map: GameMap, tile: u32) -> bool {
+    let ty = get_tile_type(map, tile)
+    return ty == TILE_ROAD || ty == TILE_STATION || ty == TILE_TUNNELBRIDGE
+}
+
+/// port of: src/road_map.h::GetRoadOwner
+pub fn get_road_owner(map: GameMap, tile: u32, rtt: u8) -> u8 {
+    let t = map.tiles[tile.to_u64()]
+    if rtt == ROADTRAMTYPE_ROAD {
+        if is_normal_road_tile(map, tile) { return t.m1 & 0x1Fu8 }
+        return t.m7 & 0x1Fu8
+    }
+    let o = (t.m3 >> 4u8) & 0x0Fu8
+    return if o == OWNER_TOWN { OWNER_NONE } else { o }
+}
+
+/// port of: src/road_map.h::SetRoadOwner
+pub fn set_road_owner(mut map: GameMap, tile: u32, rtt: u8, o: u8) {
+    let t = map.tiles[tile.to_u64()]
+    if rtt == ROADTRAMTYPE_ROAD {
+        if is_normal_road_tile(map, tile) {
+            map.tiles[tile.to_u64()] = Tile { m1: (t.m1 & 0xE0u8) | (o & 0x1Fu8), ..t }
+        } else {
+            map.tiles[tile.to_u64()] = Tile { m7: (t.m7 & 0xE0u8) | (o & 0x1Fu8), ..t }
+        }
+    } else {
+        let v = if o == OWNER_NONE { OWNER_TOWN } else { o }
+        map.tiles[tile.to_u64()] = Tile { m3: (t.m3 & 0x0Fu8) | ((v & 0x0Fu8) << 4u8), ..t }
+    }
+}
+
+/// port of: src/road_map.h::GetDisallowedRoadDirections
+pub fn get_disallowed_road_directions(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 4u8) & 0x03u8
+}
+
+/// port of: src/road_map.h::SetDisallowedRoadDirections
+pub fn set_disallowed_road_directions(mut map: GameMap, tile: u32, drd: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xCFu8) | ((drd & 0x03u8) << 4u8), ..t }
+}
+
+/// port of: src/road_map.h::SetRoadTypeRoad
+pub fn set_road_type_road(mut map: GameMap, tile: u32, rt: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m4: (t.m4 & 0xC0u8) | (rt & 0x3Fu8), ..t }
+}
+
+/// port of: src/road_map.h::SetRoadTypeTram
+pub fn set_road_type_tram(mut map: GameMap, tile: u32, rt: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m8: (t.m8 & 0xF03Fu16) | ((rt & 0x3Fu8).to_u16() << 6u16), ..t }
+}
+
+/// port of: src/road_map.h::SetRoadType
+pub fn set_road_type(mut map: GameMap, tile: u32, rtt: u8, rt: u8) {
+    if rtt == ROADTRAMTYPE_TRAM { set_road_type_tram(mut map, tile, rt) }
+    else { set_road_type_road(mut map, tile, rt) }
+}
+
+/// port of: src/road_map.h::MakeRoadNormal
+pub fn make_road_normal(mut map: GameMap, settings: TerrainSettings, tile: u32, bits: u8, road_rt: u8, tram_rt: u8, town: u16, road: u8, tram: u8) {
+    set_tile_type(mut map, settings, tile, TILE_ROAD)
+    set_tile_owner(mut map, tile, road)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: town,
+        m3: if tram_rt != INVALID_ROADTYPE { bits & 0x0Fu8 } else { 0u8 },
+        m5: (if road_rt != INVALID_ROADTYPE { bits & 0x0Fu8 } else { 0u8 }) | (ROADTILE_NORMAL << 6u8),
+        m6: t.m6 & 0x03u8,
+        m7: 0u8,
+        m8: 0u16,
+        ..t
+    }
+    set_road_type_road(mut map, tile, road_rt)
+    set_road_type_tram(mut map, tile, tram_rt)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, tram)
+}
+
+test "road bits helpers match C++ road_func" {
+    assert diag_dir_to_road_bits(DIAGDIR_NE) == ROADBIT_NE
+    assert diag_dir_to_road_bits(DIAGDIR_SE) == ROADBIT_SE
+    assert diag_dir_to_road_bits(DIAGDIR_SW) == ROADBIT_SW
+    assert diag_dir_to_road_bits(DIAGDIR_NW) == ROADBIT_NW
+    assert axis_to_road_bits(AXIS_X) == ROAD_X
+    assert axis_to_road_bits(AXIS_Y) == ROAD_Y
+    assert is_straight_road(ROAD_X) && is_straight_road(ROAD_Y)
+    assert !is_straight_road(ROAD_ALL)
+    assert mirror_road_bits(ROADBIT_NW) == ROADBIT_SE
+    assert mirror_road_bits(ROADBIT_SW) == ROADBIT_NE
+    assert mirror_road_bits(ROAD_X) == ROAD_X
+    assert mirror_road_bits(ROAD_Y) == ROAD_Y
+    assert !is_valid_road_bits(0u8) && is_valid_road_bits(ROAD_X)
+}
+
+test "road map fields match MakeRoadNormal/accessors" {
+    let map = GameMap.new(4u32, 4u32)
+    let settings = TerrainSettings.defaults()
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_road_normal(mut map, settings, tile, ROAD_X, ROADTYPE_ROAD, INVALID_ROADTYPE, 3u16, 15u8, 15u8)
+    assert is_tile_type(map, tile, TILE_ROAD)
+    assert is_normal_road_tile(map, tile)
+    assert get_road_bits(map, tile, ROADTRAMTYPE_ROAD) == ROAD_X
+    assert get_road_type_road(map, tile) == ROADTYPE_ROAD
+    assert get_road_type_tram(map, tile) == INVALID_ROADTYPE
+    assert get_road_owner(map, tile, ROADTRAMTYPE_ROAD) == 15u8
+    assert get_road_owner(map, tile, ROADTRAMTYPE_TRAM) == OWNER_NONE
+    set_road_bits(mut map, tile, ROAD_Y, ROADTRAMTYPE_ROAD)
+    assert get_road_bits(map, tile, ROADTRAMTYPE_ROAD) == ROAD_Y
+    set_disallowed_road_directions(mut map, tile, 2u8)
+    assert get_disallowed_road_directions(map, tile) == 2u8
+    set_road_owner(mut map, tile, ROADTRAMTYPE_ROAD, OWNER_TOWN)
+    assert get_road_owner(map, tile, ROADTRAMTYPE_ROAD) == OWNER_TOWN
+    set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, OWNER_NONE)
+    assert get_road_owner(map, tile, ROADTRAMTYPE_TRAM) == OWNER_NONE
+}

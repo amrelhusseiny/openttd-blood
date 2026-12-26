@@ -339,3 +339,12 @@
   tick, RNG, map and all town state. Evidence:
   `C5 TOWNTICK OK ticks=1 map_tiles=16384 towns=8 ctr1=1 rng=109102511,3162215359`,
   `C4 OK record=38 ... town_tick=1`. Full road/house growth remains open.
+
+- **C5 road map prerequisite increment**: Added `engine/road.blood` porting
+  `src/road_type.h`/`road_func.h` road bits helpers (`DiagDirToRoadBits`,
+  `AxisToRoadBits`, `MirrorRoadBits`, `IsStraightRoad`, `IsValidRoadBits`)
+  and `src/road_map.h` accessors/makers (`GetRoadTileType`, `GetRoadBits`,
+  `SetRoadBits`, road types/owners, disallowed directions, `MakeRoadNormal`);
+  added Blood unit tests for bit helpers and normal road tile layout.
+  Evidence: `blood test -k road` -> `passed=2 failed=0`. `BuildRoad` and
+  `GrowTown*`/house placement remain next.
