@@ -717,3 +717,13 @@
   before/built/cleared checkpoints and record costs. Extended tools/c6-verify
   replay. Evidence: `C6 INDUSTRY FARMDEL OK record=2 states=3`;
   `C6_FARMDEL_GOLDENS_DETERMINISTIC`; full C6 verifier suite passes.
+
+- **C7 rail map accessors and base CmdBuildRail increment**: Started C7 with
+  `docs/port-notes/rail.md` inventory and `engine/rail.blood` porting base
+  rail map accessors/reservation/signal helpers, `MakeRailNormal`/
+  `MakeRailDepot`, track/slope foundation checks and `CmdBuildSingleRail`
+  clear/plain-rail construction; added command 2 dispatch and exposed water
+  flooding rail-halftile behaviour. Added deterministic flat.sav 5-command
+  rail-build golden and `tools/c7-verify` replay. Evidence:
+  `C7 RAIL BUILD OK record=5 map=ok money_ok`;
+  `C7_RAIL_BUILD_GOLDENS_DETERMINISTIC`; full suite re-verified.

@@ -1,0 +1,262 @@
+// C7 rail build verifier against oracle OTTD-RECORD/OTTD-C4SETTINGS/OTTD-MAPCHECKSUM.
+namespace c7_verify
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+priv fn parse_i64_or0(s: str) -> i64 {
+    return std.num.parse_i64(s.trim()) catch { _ => 0i64 }
+}
+priv fn read_le_u32(bytes: Vec<u8>, off: u64) -> u32 {
+    return bytes[off].to_u32() | (bytes[off + 1u64].to_u32() << 8u32) |
+        (bytes[off + 2u64].to_u32() << 16u32) | (bytes[off + 3u64].to_u32() << 24u32)
+}
+priv fn hex_val(c: u8) -> u8 {
+    if c >= 48u8 && c <= 57u8 { return c - 48u8 }
+    if c >= 97u8 && c <= 102u8 { return c - 97u8 + 10u8 }
+    if c >= 65u8 && c <= 70u8 { return c - 65u8 + 10u8 }
+    return 0u8
+}
+priv fn decode_hex_bytes(s: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i * 2u64 + 1u64 < s.len() {
+        out.push((hex_val(s.byte(i * 2u64)) << 4u8) | hex_val(s.byte(i * 2u64 + 1u64)))
+        i += 1u64
+    }
+    return out
+}
+
+struct C4Mini {
+    tick: u64,
+    rng0: u32,
+    rng1: u32,
+    landscape: u8,
+    snow_line_height: u8,
+    freeform_edges: bool,
+}
+
+priv fn parse_c4_mini(text: str) -> C4Mini fails { std.Malformed } {
+    let out = C4Mini { tick: 0u64, rng0: 0u32, rng1: 0u32, landscape: 0u8, snow_line_height: 0u8, freeform_edges: false }
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 2u64 {
+            if p[0] == "tick" { out.tick = parse_u64_or0(p[1]) }
+            else if p[0] == "rng0" { out.rng0 = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "rng1" { out.rng1 = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "landscape" { out.landscape = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "snow_line_height" { out.snow_line_height = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "freeform_edges" { out.freeform_edges = parse_u64_or0(p[1]) != 0u64 }
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_c4_prices(text: str) -> Vec<i64> {
+    let out: Vec<i64> = []
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 3u64 && p[0] == "price" {
+            let idx = parse_u64_or0(p[1])
+            while out.len() <= idx { out.push(0i64) }
+            out[idx] = parse_i64_or0(p[2])
+        }
+        i += 1u64
+    }
+    return out
+}
+
+struct CmdRecordLine {
+    company: u8,
+    cmd_id: u64,
+    args_hex: str,
+    test_cost: i64,
+    test_failed: bool,
+    test_err: u32,
+    exec_cost: i64,
+    exec_failed: bool,
+    exec_err: u32,
+    failed: bool,
+}
+priv fn parse_cmd_record(text: str) -> Vec<CmdRecordLine> fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 4u64 || lines[0] != "OTTD-RECORD 1" { fail std.Malformed { at: 0 } }
+    let out: Vec<CmdRecordLine> = []
+    let i = 2u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("cmd ") {
+            let p = line.split(" ")
+            if p.len() != 16u64 { fail std.Malformed { at: i } }
+            out.push(CmdRecordLine {
+                company: parse_u64_or0(p[5]).to_u8(),
+                cmd_id: parse_u64_or0(p[6]),
+                args_hex: p[8].clone(),
+                test_cost: parse_i64_or0(p[9]),
+                test_failed: parse_u64_or0(p[10]) != 0u64,
+                test_err: parse_u64_or0(p[11]).to_u32(),
+                exec_cost: parse_i64_or0(p[12]),
+                exec_failed: parse_u64_or0(p[13]) != 0u64,
+                exec_err: parse_u64_or0(p[14]).to_u32(),
+                failed: parse_u64_or0(p[15]) != 0u64,
+            })
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_cmdstate_money(text: str, company_id: u8) -> i64 fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 5u64 || lines[0] != "OTTD-CMDSTATE 1" { fail std.Malformed { at: 0 } }
+    let i = 1u64
+    while i < lines.len() {
+        let line = lines[i].clone()
+        if line.starts_with("company ") {
+            let p = line.split(" ")
+            if p.len() >= 10u64 && p[2] == "money" && p[1].len() >= 1u64 && p[1].byte(0u64) == company_id {
+                return parse_i64_or0(p[3])
+            }
+        }
+        i += 1u64
+    }
+    fail std.Malformed { at: 0 }
+}
+
+priv fn runtime_map_checksum(st: engine.CommandState) -> str {
+    let bytes: Vec<u8> = []
+    let i = 0u64
+    while i < st.tile_count() {
+        let t = st.tile_at(i.to_u32())
+        bytes.push(t.tile_type)
+        bytes.push(t.height)
+        bytes.push(t.m1)
+        bytes.push((t.m2 & 0xFFu16).to_u8())
+        bytes.push((t.m2 >> 8u16).to_u8())
+        bytes.push(t.m3)
+        bytes.push(t.m4)
+        bytes.push(t.m5)
+        bytes.push(t.m6)
+        bytes.push(t.m7)
+        bytes.push((t.m8 & 0xFFu16).to_u8())
+        bytes.push((t.m8 >> 8u16).to_u8())
+        i += 1u64
+    }
+    let h = engine.content_fnv1a64(bytes.view_of())
+    return engine.content_fnv_hex(h)
+}
+
+priv fn compare_map_checksum(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let lines = text.lines()
+    let want = "".clone()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 2u64 && p[0] == "map_checksum" { want = p[1].clone(); break }
+        i += 1u64
+    }
+    let got = runtime_map_checksum(st)
+    if got != want {
+        std.sys.Stdio.write_out("C7 RAIL FAIL ${tag} map_checksum ${got} != ${want}\n") catch { _ => () }
+        return false
+    }
+    return true
+}
+
+priv fn compare_rng(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want = parse_c4_mini(text) catch { _ => return false }
+    if st.tick() != want.tick || st.random_state0() != want.rng0 || st.random_state1() != want.rng1 {
+        std.sys.Stdio.write_out("C7 RAIL FAIL ${tag} tick=${st.tick()}/${want.tick} rng=${st.random_state0()},${st.random_state1()}/${want.rng0},${want.rng1}\n") catch { _ => () }
+        return false
+    }
+    return true
+}
+
+priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
+    let tiles: Vec<engine.Tile> = []
+    let i = 0u64
+    while i < sm.tiles.len() {
+        let t = sm.tiles[i]
+        tiles.push(engine.Tile.new(t.tile_type, t.height, t.m1, t.m2, t.m3, t.m4, t.m5, t.m6, t.m7, t.m8))
+        i += 1u64
+    }
+    return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
+}
+
+fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build_before.c4settings") catch { _ => return 2u8 }
+    let before = parse_c4_mini(before_text) catch { _ => return 2u8 }
+    let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return 2u8 }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let prices = parse_c4_prices(before_text)
+    st.set_prices(move prices)
+    let sm = saveload.read_save_map(save) catch { _ => return 2u8 }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+    let before_state = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build_before.cmdstate") catch { _ => return 2u8 }
+    let before_money = parse_cmdstate_money(before_state, 0u8) catch { _ => return 2u8 }
+    st.add_company(0u8, before_money, 1950i32, false)
+    st.set_current_company(0u8)
+    st.set_local_company(0u8)
+
+    if !compare_rng(st, "${root}/oracle/golden/c7_rail_build_before.c4settings", "before") { return 1u8 }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c7_rail_build_before.mapchecksum", "before") { return 1u8 }
+
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return 2u8 }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return 2u8 }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build.record") catch { _ => return 2u8 }
+    let records = parse_cmd_record(record_text) catch { _ => return 2u8 }
+    if records.len() != 5u64 { std.sys.Stdio.write_out("C7 RAIL FAIL record len\n") catch { _ => () }; return 1u8 }
+
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        let bytes = decode_hex_bytes(r.args_hex)
+        if r.cmd_id != 2u64 || bytes.len() != 7u64 { std.sys.Stdio.write_out("C7 RAIL FAIL record decode\n") catch { _ => () }; return 1u8 }
+        let build_tile = read_le_u32(bytes, 0u64)
+        let cargs = engine.CommandArgs.BuildRail {
+            railtype: bytes[4u64], track: bytes[5u64], auto_remove: bytes[6u64] != 0u8,
+        }
+        let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else { std.sys.Stdio.write_out("C7 RAIL FAIL no cmd info\n") catch { _ => () }; return 1u8 }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        st.set_current_company(0u8)
+        let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, build_tile, cargs) catch { _ => { std.sys.Stdio.write_out("C7 RAIL FAIL post step ${ri}\n") catch { _ => () }; return 1u8 } }
+        if outcome.rejected_before() { std.sys.Stdio.write_out("C7 RAIL FAIL rejected_before step ${ri}\n") catch { _ => () }; return 1u8 }
+        if r.company != outcome.record_company() { std.sys.Stdio.write_out("C7 RAIL FAIL company step ${ri} ${r.company} != ${outcome.record_company()}\n") catch { _ => () }; return 1u8 }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C7 RAIL FAIL step ${ri} test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return 1u8
+        }
+        ri += 1u64
+    }
+    if !compare_rng(st, "${root}/oracle/golden/c7_rail_build_after.c4settings", "after") { return 1u8 }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c7_rail_build_after.mapchecksum", "after") { return 1u8 }
+    let after_state = std.sys.Fs.read_text("${root}/oracle/golden/c7_rail_build_after.cmdstate") catch { _ => return 2u8 }
+    let after_money = parse_cmdstate_money(after_state, 0u8) catch { _ => return 2u8 }
+    if st.company_money(0u8) != after_money {
+        std.sys.Stdio.write_out("C7 RAIL FAIL money ${st.company_money(0u8)} != ${after_money}\n") catch { _ => () }
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C7 RAIL BUILD OK record=5 map=ok money_ok\n") catch { _ => return 2u8 }
+    return 0u8
+}

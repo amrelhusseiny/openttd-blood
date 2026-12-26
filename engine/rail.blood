@@ -1,0 +1,567 @@
+// Rail map accessors, track/slope helpers and base CmdBuildRail subset.
+// port of: src/rail_type.h, src/track_type.h
+// port of: src/rail_map.h accessors and MakeRailNormal/MakeRailDepot
+// port of: src/track_func.h::IsValidTrack/DiagDirToDiagTrack/TrackToOppositeTrack/TracksOverlap
+// port of: src/rail_cmd.cpp::GetRailFoundation/CheckRailSlope/CmdBuildSingleRail
+namespace engine
+
+pub const STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION: u32 = 0x103Eu32
+pub const STR_ERROR_MUST_REMOVE_SIGNALS_FIRST: u32 = 0x103Fu32
+pub const STR_ERROR_CAN_T_BUILD_RAILROAD_TRACK: u32 = 0x1046u32
+pub const STR_ERROR_THERE_IS_NO_RAILROAD_TRACK: u32 = 0x104Au32
+
+/// port of: src/rail_type.h::RailType
+pub const RAILTYPE_RAIL: u8 = 0u8
+pub const RAILTYPE_ELECTRIC: u8 = 1u8
+pub const RAILTYPE_MONO: u8 = 2u8
+pub const RAILTYPE_MAGLEV: u8 = 3u8
+pub const RAILTYPE_END: u8 = 64u8
+pub const INVALID_RAILTYPE: u8 = 0xFFu8
+
+/// port of: src/rail_map.h::RailTileType
+pub const RAILTILE_NORMAL: u8 = 0u8
+pub const RAILTILE_SIGNALS: u8 = 1u8
+pub const RAILTILE_DEPOT: u8 = 3u8
+
+/// port of: src/rail_map.h::RailGroundType
+pub const RAIL_GROUND_BARREN: u8 = 0u8
+pub const RAIL_GROUND_HALFTILE_WATER: u8 = 13u8
+
+/// port of: src/track_type.h::Track
+pub const TRACK_X: u8 = 0u8
+pub const TRACK_Y: u8 = 1u8
+pub const TRACK_UPPER: u8 = 2u8
+pub const TRACK_LOWER: u8 = 3u8
+pub const TRACK_LEFT: u8 = 4u8
+pub const TRACK_RIGHT: u8 = 5u8
+pub const TRACK_END: u8 = 6u8
+pub const TRACK_INVALID: u8 = 0xFFu8
+
+pub const TRACK_BIT_X: u8 = 1u8 << 0u8
+pub const TRACK_BIT_Y: u8 = 1u8 << 1u8
+pub const TRACK_BIT_UPPER: u8 = 1u8 << 2u8
+pub const TRACK_BIT_LOWER: u8 = 1u8 << 3u8
+pub const TRACK_BIT_LEFT: u8 = 1u8 << 4u8
+pub const TRACK_BIT_RIGHT: u8 = 1u8 << 5u8
+pub const TRACK_BIT_CROSS: u8 = TRACK_BIT_X | TRACK_BIT_Y
+pub const TRACK_BIT_HORZ: u8 = TRACK_BIT_UPPER | TRACK_BIT_LOWER
+pub const TRACK_BIT_VERT: u8 = TRACK_BIT_LEFT | TRACK_BIT_RIGHT
+pub const TRACK_BIT_ALL: u8 = 0x3Fu8
+
+/// port of: src/slope_type.h::Foundation
+pub const FOUNDATION_NONE: u8 = 0u8
+pub const FOUNDATION_LEVELED: u8 = 1u8
+pub const FOUNDATION_INCLINED_X: u8 = 2u8
+pub const FOUNDATION_INCLINED_Y: u8 = 3u8
+pub const FOUNDATION_STEEP_LOWER: u8 = 4u8
+pub const FOUNDATION_STEEP_BOTH: u8 = 5u8
+pub const FOUNDATION_HALFTILE_W: u8 = 6u8
+pub const FOUNDATION_HALFTILE_S: u8 = 7u8
+pub const FOUNDATION_HALFTILE_E: u8 = 8u8
+pub const FOUNDATION_HALFTILE_N: u8 = 9u8
+pub const FOUNDATION_RAIL_W: u8 = 10u8
+pub const FOUNDATION_RAIL_S: u8 = 11u8
+pub const FOUNDATION_RAIL_E: u8 = 12u8
+pub const FOUNDATION_RAIL_N: u8 = 13u8
+pub const FOUNDATION_INVALID: u8 = 0xFFu8
+
+/// port of: src/track_func.h::IsValidTrack
+pub fn is_valid_track(track: u8) -> bool { return track < TRACK_END }
+
+pub fn track_to_trackbit(track: u8) -> u8 { return 1u8 << track }
+
+/// port of: src/track_func.h::DiagDirToDiagTrack
+pub fn diag_dir_to_diag_track(dir: u8) -> u8 { return dir & 1u8 }
+
+/// port of: src/track_func.h::TrackToOppositeTrack
+pub fn track_to_opposite_track(track: u8) -> u8 { return track ^ 1u8 }
+
+fn trackbits_count(bits: u8) -> u8 {
+    let c = 0u8
+    let v = bits
+    while v != 0u8 {
+        c += v & 1u8
+        v = v >> 1u8
+    }
+    return c
+}
+
+/// port of: src/track_func.h::TracksOverlap
+pub fn tracks_overlap(bits: u8) -> bool {
+    if trackbits_count(bits) <= 1u8 { return false }
+    return bits != TRACK_BIT_HORZ && bits != TRACK_BIT_VERT
+}
+
+fn find_first_track(bits: u8) -> u8 {
+    let i = 0u8
+    while i < TRACK_END {
+        if (bits & (1u8 << i)) != 0u8 { return i }
+        i += 1u8
+    }
+    return TRACK_INVALID
+}
+
+/// port of: src/track_func.h::CornerToTrackBits (Corner W=0,S=1,E=2,N=3)
+fn corner_to_track_bits(corner: u8) -> u8 {
+    if corner == 0u8 { return TRACK_BIT_LEFT }
+    if corner == 1u8 { return TRACK_BIT_LOWER }
+    if corner == 2u8 { return TRACK_BIT_RIGHT }
+    return TRACK_BIT_UPPER
+}
+
+/// port of: src/rail.h::IsCompatibleRail (base rail types)
+pub fn is_compatible_rail(engine_type: u8, tile_type: u8) -> bool {
+    if engine_type == RAILTYPE_RAIL || engine_type == RAILTYPE_ELECTRIC {
+        return tile_type == RAILTYPE_RAIL || tile_type == RAILTYPE_ELECTRIC
+    }
+    if engine_type == RAILTYPE_MONO { return tile_type == RAILTYPE_MONO }
+    if engine_type == RAILTYPE_MAGLEV { return tile_type == RAILTYPE_MAGLEV }
+    return false
+}
+
+/// port of: src/rail.h::HasPowerOnRail (base rail types)
+pub fn has_power_on_rail(engine_type: u8, tile_type: u8) -> bool {
+    if engine_type == RAILTYPE_RAIL {
+        return tile_type == RAILTYPE_RAIL || tile_type == RAILTYPE_ELECTRIC
+    }
+    if engine_type == RAILTYPE_ELECTRIC { return tile_type == RAILTYPE_ELECTRIC }
+    if engine_type == RAILTYPE_MONO { return tile_type == RAILTYPE_MONO }
+    if engine_type == RAILTYPE_MAGLEV { return tile_type == RAILTYPE_MAGLEV }
+    return false
+}
+
+fn railtype_cost_multiplier(railtype: u8) -> i64 {
+    if railtype == RAILTYPE_RAIL { return 8i64 }
+    if railtype == RAILTYPE_ELECTRIC { return 12i64 }
+    if railtype == RAILTYPE_MONO { return 16i64 }
+    if railtype == RAILTYPE_MAGLEV { return 24i64 }
+    return 0i64
+}
+
+/// port of: src/rail.h::RailBuildCost
+pub fn rail_build_cost(st: CommandState, railtype: u8) -> i64 {
+    return overflow_safe_mul(st.price(1i64), railtype_cost_multiplier(railtype)) >> 3i64
+}
+
+/// port of: src/rail.h::RailClearCost
+pub fn rail_clear_cost(st: CommandState, railtype: u8) -> i64 {
+    let clear_price = st.price(27i64)
+    let limit = overflow_safe_mul(-rail_build_cost(st, railtype), 3i64) / 4i64
+    return if clear_price > limit { clear_price } else { limit }
+}
+
+/// port of: src/rail.cpp::ValParamRailType (base types; availability date gap)
+pub fn val_param_rail_type(railtype: u8) -> bool {
+    return railtype < RAILTYPE_END && railtype < 4u8
+}
+
+/// port of: src/rail_map.h::GetRailTileType
+pub fn get_rail_tile_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 6u8) & 0x03u8
+}
+
+/// port of: src/rail_map.h::IsPlainRail
+pub fn is_plain_rail(map: GameMap, tile: u32) -> bool {
+    let rtt = get_rail_tile_type(map, tile)
+    return rtt == RAILTILE_NORMAL || rtt == RAILTILE_SIGNALS
+}
+
+/// port of: src/rail_map.h::IsPlainRailTile
+pub fn is_plain_rail_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_RAILWAY) && is_plain_rail(map, tile)
+}
+
+/// port of: src/rail_map.h::HasSignals
+pub fn has_signals(map: GameMap, tile: u32) -> bool {
+    return get_rail_tile_type(map, tile) == RAILTILE_SIGNALS
+}
+
+/// port of: src/rail_map.h::SetHasSignals
+pub fn set_has_signals(mut map: GameMap, tile: u32, signals: bool) {
+    let t = map.tiles[tile.to_u64()]
+    let v: u8 = if signals { RAILTILE_SIGNALS } else { RAILTILE_NORMAL }
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0x3Fu8) | (v << 6u8), ..t }
+}
+
+/// port of: src/rail_map.h::IsRailDepot
+pub fn is_rail_depot(map: GameMap, tile: u32) -> bool {
+    return get_rail_tile_type(map, tile) == RAILTILE_DEPOT
+}
+
+/// port of: src/rail_map.h::IsRailDepotTile
+pub fn is_rail_depot_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_RAILWAY) && is_rail_depot(map, tile)
+}
+
+/// port of: src/rail_map.h::GetRailType
+pub fn get_rail_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m8 & 0x003Fu16).to_u8()
+}
+
+/// port of: src/rail_map.h::SetRailType
+pub fn set_rail_type(mut map: GameMap, tile: u32, railtype: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m8: (t.m8 & 0xFFC0u16) | (railtype.to_u16() & 0x003Fu16), ..t }
+}
+
+/// port of: src/rail_map.h::GetTrackBits
+pub fn get_track_bits(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x3Fu8
+}
+
+/// port of: src/rail_map.h::SetTrackBits
+pub fn set_track_bits(mut map: GameMap, tile: u32, bits: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xC0u8) | (bits & 0x3Fu8), ..t }
+}
+
+/// port of: src/rail_map.h::HasTrack
+pub fn has_track(map: GameMap, tile: u32, track: u8) -> bool {
+    return (get_track_bits(map, tile) & track_to_trackbit(track)) != 0u8
+}
+
+/// port of: src/rail_map.h::GetRailDepotDirection
+pub fn get_rail_depot_direction(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x03u8
+}
+
+/// port of: src/rail_map.h::GetRailDepotTrack
+pub fn get_rail_depot_track(map: GameMap, tile: u32) -> u8 {
+    return diag_dir_to_diag_track(get_rail_depot_direction(map, tile))
+}
+
+/// port of: src/rail_map.h::GetRailReservationTrackBits
+pub fn get_rail_reservation_track_bits(map: GameMap, tile: u32) -> u8 {
+    let m2 = map.tiles[tile.to_u64()].m2
+    let v = ((m2 >> 8u16) & 0x07u16).to_u8()
+    if v == 0u8 { return 0u8 }
+    let track = v - 1u8
+    let bit = track_to_trackbit(track)
+    if ((m2 >> 11u16) & 1u16) != 0u16 {
+        return bit | track_to_trackbit(track_to_opposite_track(track))
+    }
+    return bit
+}
+
+/// port of: src/rail_map.h::SetTrackReservation
+pub fn set_track_reservation(mut map: GameMap, tile: u32, bits: u8) {
+    let track = find_first_track(bits)
+    let rem = if track != TRACK_INVALID { bits & (~track_to_trackbit(track)) } else { 0u8 }
+    let v: u16 = if track != TRACK_INVALID { (track + 1u8).to_u16() } else { 0u16 }
+    let opp: u16 = if rem != 0u8 { 1u16 } else { 0u16 }
+    let t = map.tiles[tile.to_u64()]
+    let m2 = (t.m2 & 0xF0FFu16) | ((v & 0x07u16) << 8u16) | (opp << 11u16)
+    map.tiles[tile.to_u64()] = Tile { m2: m2, ..t }
+}
+
+/// port of: src/rail_map.h::TryReserveTrack
+pub fn try_reserve_track(mut map: GameMap, tile: u32, track: u8) -> bool {
+    let res = get_rail_reservation_track_bits(map, tile)
+    let bit = track_to_trackbit(track)
+    if (res & bit) != 0u8 { return false }
+    let new_res = res | bit
+    if tracks_overlap(new_res) { return false }
+    set_track_reservation(mut map, tile, new_res)
+    return true
+}
+
+/// port of: src/rail_map.h::UnreserveTrack
+pub fn unreserve_track(mut map: GameMap, tile: u32, track: u8) {
+    let res = get_rail_reservation_track_bits(map, tile) & (~track_to_trackbit(track))
+    set_track_reservation(mut map, tile, res)
+}
+
+/// port of: src/rail_map.h::HasDepotReservation
+pub fn has_depot_reservation(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m5 & (1u8 << 4u8)) != 0u8
+}
+
+/// port of: src/rail_map.h::SetDepotReservation
+pub fn set_depot_reservation(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    let m5 = if b { t.m5 | (1u8 << 4u8) } else { t.m5 & (~(1u8 << 4u8)) }
+    map.tiles[tile.to_u64()] = Tile { m5: m5, ..t }
+}
+
+/// port of: src/rail_map.h::GetDepotReservationTrackBits
+pub fn get_depot_reservation_track_bits(map: GameMap, tile: u32) -> u8 {
+    return if has_depot_reservation(map, tile) { track_to_trackbit(get_rail_depot_track(map, tile)) } else { 0u8 }
+}
+
+/// port of: src/rail_map.h::GetRailGroundType
+pub fn get_rail_ground_type(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m4 & 0x0Fu8
+}
+
+/// port of: src/rail_map.h::SetRailGroundType
+pub fn set_rail_ground_type(mut map: GameMap, tile: u32, rgt: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m4: (t.m4 & 0xF0u8) | (rgt & 0x0Fu8), ..t }
+}
+
+/// port of: src/rail_map.h::IsSnowOrDesertRailGround
+pub fn is_snow_or_desert_rail_ground(map: GameMap, tile: u32) -> bool {
+    return get_rail_ground_type(map, tile) == 12u8
+}
+
+/// port of: src/rail_map.h::SetPresentSignals / GetPresentSignals / IsSignalPresent
+pub fn get_present_signals(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m3 >> 4u8) & 0x0Fu8
+}
+pub fn set_present_signals(mut map: GameMap, tile: u32, signals: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m3: (t.m3 & 0x0Fu8) | ((signals & 0x0Fu8) << 4u8), ..t }
+}
+pub fn is_signal_present(map: GameMap, tile: u32, signalbit: u8) -> bool {
+    return (get_present_signals(map, tile) & (1u8 << signalbit)) != 0u8
+}
+
+/// port of: src/rail_map.h::GetSignalStates / SetSignalStates
+pub fn get_signal_states(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m4 >> 4u8) & 0x0Fu8
+}
+pub fn set_signal_states(mut map: GameMap, tile: u32, states: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m4: (t.m4 & 0x0Fu8) | ((states & 0x0Fu8) << 4u8), ..t }
+}
+
+/// port of: src/rail_map.h::MakeRailNormal
+pub fn make_rail_normal(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, bits: u8, railtype: u8) {
+    set_tile_type(mut map, settings, tile, TILE_RAILWAY)
+    set_tile_owner(mut map, tile, owner)
+    set_docking_tile_state(mut map, tile, false)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: 0u16,
+        m3: 0u8,
+        m4: 0u8,
+        m5: (RAILTILE_NORMAL << 6u8) | (bits & 0x3Fu8),
+        m6: t.m6 & 0x03u8,
+        m7: 0u8,
+        m8: railtype.to_u16(),
+        ..t
+    }
+}
+
+/// port of: src/rail_map.h::SetRailDepotExitDirection
+pub fn set_rail_depot_exit_direction(mut map: GameMap, tile: u32, dir: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xFCu8) | (dir & 0x03u8), ..t }
+}
+
+/// port of: src/rail_map.h::MakeRailDepot
+pub fn make_rail_depot(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, depot_id: u16, dir: u8, railtype: u8) {
+    set_tile_type(mut map, settings, tile, TILE_RAILWAY)
+    set_tile_owner(mut map, tile, owner)
+    set_docking_tile_state(mut map, tile, false)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: depot_id,
+        m3: 0u8,
+        m4: 0u8,
+        m5: (RAILTILE_DEPOT << 6u8) | (dir & 0x03u8),
+        m6: t.m6 & 0x03u8,
+        m7: 0u8,
+        m8: railtype.to_u16(),
+        ..t
+    }
+}
+
+fn valid_tracks_without_foundation(slope: u8) -> u8 {
+    let table: Vec<u8> = [
+        TRACK_BIT_ALL, TRACK_BIT_RIGHT, TRACK_BIT_UPPER, TRACK_BIT_X,
+        TRACK_BIT_LEFT, 0u8, TRACK_BIT_Y, TRACK_BIT_LOWER,
+        TRACK_BIT_LOWER, TRACK_BIT_Y, 0u8, TRACK_BIT_LEFT,
+        TRACK_BIT_X, TRACK_BIT_UPPER, TRACK_BIT_RIGHT,
+    ]
+    if slope.to_u64() >= table.len() { return 0u8 }
+    return table[slope.to_u64()]
+}
+
+fn valid_tracks_on_leveled_foundation(slope: u8) -> u8 {
+    let table: Vec<u8> = [
+        0u8, TRACK_BIT_LEFT, TRACK_BIT_LOWER, TRACK_BIT_Y | TRACK_BIT_LOWER | TRACK_BIT_LEFT,
+        TRACK_BIT_RIGHT, TRACK_BIT_ALL, TRACK_BIT_X | TRACK_BIT_LOWER | TRACK_BIT_RIGHT, TRACK_BIT_ALL,
+        TRACK_BIT_UPPER, TRACK_BIT_X | TRACK_BIT_UPPER | TRACK_BIT_LEFT, TRACK_BIT_ALL, TRACK_BIT_ALL,
+        TRACK_BIT_Y | TRACK_BIT_UPPER | TRACK_BIT_RIGHT, TRACK_BIT_ALL, TRACK_BIT_ALL,
+    ]
+    if slope.to_u64() >= table.len() { return 0u8 }
+    return table[slope.to_u64()]
+}
+
+fn halftile_foundation(corner: u8) -> u8 { return FOUNDATION_HALFTILE_W + corner }
+fn special_rail_foundation(corner: u8) -> u8 { return FOUNDATION_RAIL_W + corner }
+
+/// port of: src/rail_cmd.cpp::GetRailFoundation
+pub fn get_rail_foundation(slope: u8, bits_in: u8) -> u8 {
+    let bits = bits_in & TRACK_BIT_ALL
+    if bits == 0u8 { return FOUNDATION_NONE }
+    if is_steep_slope(slope) {
+        if bits == TRACK_BIT_X { return FOUNDATION_INCLINED_X }
+        if bits == TRACK_BIT_Y { return FOUNDATION_INCLINED_Y }
+        let highest_corner = get_highest_slope_corner(slope)
+        let higher_track = corner_to_track_bits(highest_corner)
+        if bits == higher_track { return halftile_foundation(highest_corner) }
+        if tracks_overlap(bits | higher_track) { return FOUNDATION_INVALID }
+        return if (bits & higher_track) != 0u8 { FOUNDATION_STEEP_BOTH } else { FOUNDATION_STEEP_LOWER }
+    }
+
+    let without = valid_tracks_without_foundation(slope)
+    if (bits & (~without)) == 0u8 { return FOUNDATION_NONE }
+    let on_leveled = valid_tracks_on_leveled_foundation(slope)
+    let valid_on_leveled = (bits & (~on_leveled)) == 0u8
+    let track_corner: u8 = 0u8
+    let mut_corner = track_corner
+    if bits == TRACK_BIT_LEFT { mut_corner = 0u8 }
+    else if bits == TRACK_BIT_LOWER { mut_corner = 1u8 }
+    else if bits == TRACK_BIT_RIGHT { mut_corner = 2u8 }
+    else if bits == TRACK_BIT_UPPER { mut_corner = 3u8 }
+    else if bits == TRACK_BIT_HORZ {
+        if slope == SLOPE_N { return halftile_foundation(3u8) }
+        if slope == SLOPE_S { return halftile_foundation(1u8) }
+        return if valid_on_leveled { FOUNDATION_LEVELED } else { FOUNDATION_INVALID }
+    } else if bits == TRACK_BIT_VERT {
+        if slope == SLOPE_W { return halftile_foundation(0u8) }
+        if slope == SLOPE_E { return halftile_foundation(2u8) }
+        return if valid_on_leveled { FOUNDATION_LEVELED } else { FOUNDATION_INVALID }
+    } else if bits == TRACK_BIT_X {
+        if is_slope_with_one_corner_raised(slope) { return FOUNDATION_INCLINED_X }
+        return if valid_on_leveled { FOUNDATION_LEVELED } else { FOUNDATION_INVALID }
+    } else if bits == TRACK_BIT_Y {
+        if is_slope_with_one_corner_raised(slope) { return FOUNDATION_INCLINED_Y }
+        return if valid_on_leveled { FOUNDATION_LEVELED } else { FOUNDATION_INVALID }
+    } else {
+        return if valid_on_leveled { FOUNDATION_LEVELED } else { FOUNDATION_INVALID }
+    }
+    if !valid_on_leveled { return FOUNDATION_INVALID }
+    if is_slope_with_three_corners_raised(slope) { return FOUNDATION_LEVELED }
+    let opposite = slope_with_three_corners_raised(opposite_corner(mut_corner))
+    if (slope & opposite) == slope_with_one_corner_raised(mut_corner) {
+        return halftile_foundation(mut_corner)
+    }
+    return special_rail_foundation(mut_corner)
+}
+
+/// port of: src/rail_cmd.cpp::CheckRailSlope
+pub fn check_rail_slope(mut st: CommandState, tile: u32, slope: u8, rail_bits: u8, existing: u8) -> CommandCost fails { std.Malformed } {
+    if get_flooding_behaviour(st.map, tile) != FLOODING_NONE {
+        let on_leveled = valid_tracks_on_leveled_foundation(slope)
+        if !is_steep_slope(slope) && ((rail_bits | existing) & (~on_leveled)) != 0u8 {
+            return CommandCost.error(STR_ERROR_CAN_T_BUILD_ON_WATER)
+        }
+    }
+    let f_new = get_rail_foundation(slope, rail_bits | existing)
+    if f_new == FOUNDATION_INVALID ||
+        (f_new != FOUNDATION_NONE && !st.terrain.build_on_slopes) {
+        return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION)
+    }
+    let f_old = get_rail_foundation(slope, existing)
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION,
+        if f_new != f_old { st.price(57i64) } else { 0i64 })
+}
+
+/// port of: src/rail_cmd.cpp::CmdBuildSingleRail (base clear/plain-rail subset)
+pub fn cmd_build_single_rail(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32,
+    railtype: u8, track: u8, auto_remove_signals: bool,
+) -> CommandCost fails { std.Malformed } {
+    if !val_param_rail_type(railtype) || !is_valid_track(track) { return cmd_error() }
+    let tileh = get_tile_slope(st.map, tile)
+    let trackbit = track_to_trackbit(track)
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+
+    let ty = get_tile_type(st.map, tile)
+    if ty == TILE_RAILWAY {
+        let ret = check_tile_ownership(st, st.map, tile)
+        if ret.failed() { return ret }
+        if !is_plain_rail(st.map, tile) {
+            let c = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+            return c
+        }
+        if !is_compatible_rail(get_rail_type(st.map, tile), railtype) {
+            return CommandCost.error(STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION)
+        }
+        let current = get_track_bits(st.map, tile)
+        let future = current | trackbit
+        if current == future { return CommandCost.error(STR_ERROR_ALREADY_BUILT) }
+        if has_signals(st.map, tile) && tracks_overlap(future) {
+            if !auto_remove_signals { return CommandCost.error(STR_ERROR_MUST_REMOVE_SIGNALS_FIRST) }
+            // Signal removal belongs to the C7 signal subsystem.
+            fail std.Malformed { at: tile.to_u64() }
+        }
+        if get_rail_type(st.map, tile) != railtype &&
+            !has_power_on_rail(railtype, get_rail_type(st.map, tile)) {
+            // ConvertRail belongs to the C7 rail conversion subsystem.
+            fail std.Malformed { at: railtype.to_u64() }
+        }
+        let slope_ret = check_rail_slope(mut st, tile, tileh, trackbit, current)?
+        if slope_ret.failed() { return slope_ret }
+        cost.add_command_cost(slope_ret)
+        if flags.test(DoCommandFlag.Execute) {
+            set_rail_ground_type(mut st.map, tile, RAIL_GROUND_BARREN)
+            set_track_bits(mut st.map, tile, future)
+            // Company infrastructure counts belong to the finance subsystem (C12).
+        }
+    } else if ty == TILE_ROAD {
+        // Rail/road level crossings belong to the road/rail crossing increment.
+        fail std.Malformed { at: ty.to_u64() }
+    } else {
+        let water_ground = ty == TILE_WATER && is_slope_with_one_corner_raised(tileh)
+        let slope_ret = check_rail_slope(mut st, tile, tileh, trackbit, 0u8)?
+        if slope_ret.failed() { return slope_ret }
+        cost.add_command_cost(slope_ret)
+
+        let clear_ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+        if clear_ret.failed() { return clear_ret }
+        cost.add_command_cost(clear_ret)
+
+        if water_ground {
+            cost.add_cost(-st.price(34i64))
+            cost.add_cost(st.price(23i64))
+        }
+        if flags.test(DoCommandFlag.Execute) {
+            make_rail_normal(mut st.map, st.terrain, tile, st.current_company, trackbit, railtype)
+            if water_ground {
+                set_rail_ground_type(mut st.map, tile, RAIL_GROUND_HALFTILE_WATER)
+                // CheckForDockingTile belongs to the water/station subsystem.
+            }
+        }
+    }
+
+    // MarkTileDirty / signal buffer / YAPF track layout notifications are UI/pathfinder hooks.
+    cost.add_cost(rail_build_cost(st, railtype))
+    return cost
+}
+
+test "rail map accessors match MakeRailNormal/MakeRailDepot" {
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_rail_normal(mut map, settings, tile, 3u8, TRACK_BIT_X, RAILTYPE_RAIL)
+    assert is_tile_type(map, tile, TILE_RAILWAY)
+    assert get_tile_owner(map, tile) == 3u8
+    assert get_rail_tile_type(map, tile) == RAILTILE_NORMAL
+    assert is_plain_rail_tile(map, tile)
+    assert get_track_bits(map, tile) == TRACK_BIT_X
+    assert get_rail_type(map, tile) == RAILTYPE_RAIL
+    assert !has_signals(map, tile)
+    assert get_rail_ground_type(map, tile) == RAIL_GROUND_BARREN
+    set_track_bits(mut map, tile, TRACK_BIT_X | TRACK_BIT_Y)
+    assert get_track_bits(map, tile) == TRACK_BIT_CROSS
+    assert tracks_overlap(TRACK_BIT_CROSS)
+    assert !tracks_overlap(TRACK_BIT_X)
+    set_has_signals(mut map, tile, true)
+    assert has_signals(map, tile)
+    set_rail_type(mut map, tile, RAILTYPE_ELECTRIC)
+    assert get_rail_type(map, tile) == RAILTYPE_ELECTRIC
+    assert is_compatible_rail(RAILTYPE_RAIL, RAILTYPE_ELECTRIC)
+    assert has_power_on_rail(RAILTYPE_ELECTRIC, RAILTYPE_ELECTRIC)
+    assert !has_power_on_rail(RAILTYPE_ELECTRIC, RAILTYPE_RAIL)
+
+    let dtile = tile_xy(map, 2u32, 2u32)
+    make_rail_depot(mut map, settings, dtile, 0u8, 7u16, 2u8, RAILTYPE_MONO)
+    assert is_rail_depot_tile(map, dtile)
+    assert get_rail_depot_direction(map, dtile) == 2u8
+    assert get_rail_depot_track(map, dtile) == TRACK_X
+    assert get_rail_type(map, dtile) == RAILTYPE_MONO
+}

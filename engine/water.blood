@@ -509,7 +509,7 @@ fn flood_from_dirs_mask(s: u8) -> u32 {
 }
 
 /// port of: src/water_cmd.cpp::GetFloodingBehaviour
-fn get_flooding_behaviour(map: GameMap, tile: u32) -> u8 {
+pub fn get_flooding_behaviour(map: GameMap, tile: u32) -> u8 {
     let ty = get_tile_type(map, tile)
     if ty == TILE_WATER {
         if is_coast(map, tile) {
@@ -521,7 +521,9 @@ fn get_flooding_behaviour(map: GameMap, tile: u32) -> u8 {
         return if get_water_class(map, tile) == WATER_CLASS_SEA { FLOODING_ACTIVE } else { FLOODING_NONE }
     }
     if ty == TILE_RAILWAY {
-        // RailGroundType::HalfTileWater belongs to the rail subsystem (C7).
+        if get_rail_ground_type(map, tile) == RAIL_GROUND_HALFTILE_WATER {
+            return if is_slope_with_one_corner_raised(get_tile_slope(map, tile)) { FLOODING_ACTIVE } else { FLOODING_DRYOUT }
+        }
         return FLOODING_NONE
     }
     if ty == TILE_TREES {
