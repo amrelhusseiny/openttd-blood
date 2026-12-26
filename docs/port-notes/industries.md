@@ -355,6 +355,25 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY PROSPECT OK record=3 states=4`;
   `C6_PROSPECT_GOLDENS_DETERMINISTIC`.
 
+### C6 non-deity CmdBuildIndustry/settings golden increment
+- Oracle instrumentation adds `set-raw-industry-construction N` (script setting
+  transition) and `build-industry-company-post ... COMPANY [ERR]` (executes
+  command 48 as a chosen company), synced into the oracle patch and documented
+  in `oracle/FORMAT.md`.
+- `oracle/scripts/make_c6_industry_nondeity_golden.sh` funds company 0 and
+  generates a deterministic 7-command `flat.sav` record plus 8
+  C4-settings/map-checksum/INDSTATE checkpoints and before/after CMDSTATE
+  snapshots: raw-industry construction=1 normal build at tile 2193 (founder 0,
+  manual construction, raw build cost 4,921,875), construction=2 prospect
+  attempts with two RNG failures and three successes (industries 12-14),
+  followed by construction=0 raw build rejection. Company-0 money falls from
+  10,100,000 to 2,101,955 exactly as recorded.
+- `tools/c6-verify` replays the settings transitions, record commands as
+  company 0, compares costs/errors/RNG/map/industry state at all eight
+  checkpoints and verifies parsed CMDSTATE company money.
+- Evidence: `C6 INDUSTRY NONDEITY OK record=7 states=8 money_ok`;
+  `C6_NONDEITY_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -380,10 +399,9 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   codes (gender/plural/case/currency/cargo/station names and automatic
   colour push/pop) and NewGRF/game-script string tables remain unported; those
   paths fail explicitly.
-- `CmdBuildIndustry` base-spec `fund=true` and deity-prospect (`fund=false`)
-  paths are verified on `flat.sav`; the non-deity raw-industry prospecting
-  branch, map-generation (`_generating_world`) construction paths, object
-  clearing (`_cleared_object_areas`) and `PopulateStationsNearby` (no
-  stations in the build corpus) remain gaps. Other industry
-  construction/actions, cargo delivery/acceptance and NewGRF
-  translation/callbacks remain.
+- `CmdBuildIndustry` deity fund/prospect and non-deity normal/raw-prospect/
+  raw-disabled paths are verified on `flat.sav`; map-generation
+  (`_generating_world`) construction paths, object clearing
+  (`_cleared_object_areas`) and `PopulateStationsNearby` (no stations in the
+  build corpus) remain gaps. Other industry construction/actions, cargo
+  delivery/acceptance and NewGRF translation/callbacks remain.

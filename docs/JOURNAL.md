@@ -654,3 +654,13 @@
   command-48 prospect records and check costs/errors/company/RNG/map/industry
   state. Evidence: `C6 INDUSTRY PROSPECT OK record=3 states=4`;
   `C6_PROSPECT_GOLDENS_DETERMINISTIC`; full C6 verifier replay passed.
+
+- **C6 non-deity CmdBuildIndustry/settings increment**: Added oracle
+  `set-raw-industry-construction` script op and `build-industry-company-post`
+  injection (synced/documented). Added deterministic `flat.sav` 7-command
+  non-deity golden with company funding, raw construction=1 normal build,
+  =2 prospect failures/successes, =0 rejection, 8 C4/map/INDSTATE checkpoints
+  and before/after CMDSTATE money snapshots; extended `tools/c6-verify` to
+  replay as company 0 and check parsed company money. Evidence:
+  `C6 INDUSTRY NONDEITY OK record=7 states=8 money_ok`;
+  `C6_NONDEITY_GOLDENS_DETERMINISTIC`; full C6 verifier replay passed.

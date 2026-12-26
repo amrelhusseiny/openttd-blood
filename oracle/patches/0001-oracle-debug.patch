@@ -865,10 +865,10 @@ index 0000000..f1b917b
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..ecc5ce6
+index 0000000..bd8d24f
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,412 @@
+@@ -0,0 +1,426 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1228,6 +1228,20 @@ index 0000000..ecc5ce6
 +		_current_company = saved;
 +		return ok;
 +	}
++	if (name == "build-industry-company-post") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		IndustryType it = static_cast<IndustryType>(ArgU32(args, 3));
++		uint32_t first_layout = ArgU32(args, 4);
++		bool fund = ArgInt(args, 5) != 0;
++		uint32_t seed = ArgU32(args, 6);
++		CompanyID company = CompanyID(static_cast<uint8_t>(ArgU32(args, 7)));
++		uint32_t err = ArgU32(args, 8, 0);
++		CompanyID saved = _current_company;
++		_current_company = company;
++		bool ok = Command<Commands::BuildIndustry>::Post(StringID(err), tile, it, first_layout, fund, seed);
++		_current_company = saved;
++		return ok;
++	}
 +	if (name == "industry-set-flags-post") {
 +		IndustryID ind = IndustryID(static_cast<uint16_t>(ArgU32(args, 2)));
 +		IndustryControlFlags ctlflags(static_cast<uint8_t>(ArgU32(args, 3)));
@@ -1326,10 +1340,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..a97f7c0
+index 0000000..a68f66e
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,684 @@
+@@ -0,0 +1,687 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1358,6 +1372,7 @@ index 0000000..a97f7c0
 +#include "../timer/timer_game_tick.h"
 +#include "../timer/timer_game_economy.h"
 +#include "../oracle.h"
++#include "../settings_type.h"
 +#include "../spritecache.h"
 +#include "../spritecache_type.h"
 +#include "../spriteloader/sprite_file_type.hpp"
@@ -1937,6 +1952,8 @@ index 0000000..a97f7c0
 +			}
 +		} else if (op == "dump-economy-state") {
 +			if (tok.size() > 1) Oracle::DumpEconomyState(tok[1]);
++		} else if (op == "set-raw-industry-construction") {
++			if (tok.size() > 1) _settings_game.construction.raw_industry_construction = static_cast<uint8_t>(ParseInt(tok[1]));
 +		} else if (op == "set-economy-fluct") {
 +			if (tok.size() > 1) Oracle::SetEconomyFluct(static_cast<int16_t>(ParseInt(tok[1])));
 +		} else if (op == "dump-builder-state") {

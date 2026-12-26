@@ -43,6 +43,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `industry-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Industry()` `N` times (used for C6 industry production goldens). |
 | `set-economy-date DATE FRACT DAYS` | Call `TimerGameEconomy::SetDate(DATE, FRACT)` and set `days_since_last_month = DAYS`; used to position targeted C6 monthly-update goldens. |
 | `set-economy-fluct N` | Set `_economy.fluct` to the signed int16 value `N`; used by C6 cargo/recession goldens. |
+| `set-raw-industry-construction N` | Set `_settings_game.construction.raw_industry_construction` to `N` (0 none, 1 normal, 2 prospect); used by C6 non-deity build goldens. |
 | `industry-month` | Run the economy monthly industry callback body (`_industry_builder.EconomyMonthlyLoop`, `UpdateIndustryStatistics`, closure/`ChangeIndustryProduction`); used by C6 industry monthly goldens. |
 | `industry-day N` | Run the economy daily industry callback body N times (`ChangeIndustryProduction(false)` random industry loop; FundedOnly no-place verification). |
 | `set-industry-settings TYPE DENSITY` | Set `_settings_game.economy.type` and `_settings_game.difficulty.industry_density` ordinals (used by C6 original-economy daily goldens). |
@@ -54,7 +55,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
-| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, `build-industry-post`, `industry-set-flags-post`, `industry-set-exclusivity-post`, `industry-set-text-post IND_ID TEXT_HEX [ERR]` (TEXT_HEX is the raw serialized `EncodedString`, or `-` for empty), `industry-set-production-post`, and existing build ops. |
+| `cmd NAME ARGS...` | Inject a command at the current frame (see `oracle_cmd.cpp`): `terraform`, `money-cheat`, `increase-loan`, `decrease-loan`, `set-company-max-loan`, `change-bank-balance`, `build-industry-post`, `build-industry-company-post TILE TYPE FIRST_LAYOUT FUND SEED COMPANY [ERR]`, `industry-set-flags-post`, `industry-set-exclusivity-post`, `industry-set-text-post IND_ID TEXT_HEX [ERR]` (TEXT_HEX is the raw serialized `EncodedString`, or `-` for empty), `industry-set-production-post`, and existing build ops. |
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
 | `save PATH` | Save the current game to PATH. |
