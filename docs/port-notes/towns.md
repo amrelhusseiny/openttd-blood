@@ -100,6 +100,20 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - Evidence: `C5 TOWNCMD OK record=9 map_tiles=16384 towns=8 rng=532884953,1895541926`;
   `C4 OK ... town_cmds=9`.
 
+## C5 town rating command increment
+
+- Ported `src/town_cmd.cpp::CmdTownRating` (deity-only, company validity,
+  `RATING_MINIMUM`/`RATING_MAXIMUM` clamping, signed int16 raw storage) with
+  command 78 dispatch and `CommandArgs.TownRating`.
+- Oracle injection `town-rating-post` records success/clamp/error paths:
+  rating 200, clamp high 1000, clamp low -1000, invalid town, invalid company,
+  final rating 300. `oracle/scripts/make_c5_townrating_golden.sh` emits
+  `c5_townrating.{record,before/after.townstate,after.map,before/after.c4settings}`.
+- `tools/c4-verify::verify_town_rating` replays all six commands and checks
+  costs/errors, RNG, full map and town rating/cache fields.
+- Evidence: `C5 TOWNRATING OK record=6 map_tiles=16384 towns=8 rating0=300`;
+  `C4 OK ... town_rating=6`.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
@@ -107,11 +121,12 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   `text` is stored as raw decoded bytes but not covered by the oracle snapshot.
 - `InitializeBuildingCounts`/`IncreaseBuildingCount`, town radius/kd-tree
   caches, `Town::UpdateVirtCoord` and station proximity lists are not modeled.
-- Town growth simulation itself (`TownTickHandler`/`GrowTown` and road/house
-  expansion), active-station counting (`CountActiveStations`/`ForAllStationsNearTown`),
+- Town growth simulation itself (`TownTickHandler`/`GrowTown`, `GrowTownAtRoad`,
+  `GrowTownInTile` and road/house expansion), active-station counting
+  (`CountActiveStations`/`ForAllStationsNearTown`),
   received cargo history (`received[].old_act` currently treated as zero),
-  town actions/other commands (`CmdTownRating`, `CmdTownSetText`,
-  `CmdExpandTown`, `CmdDeleteTown`, `CmdDoTownAction`), house construction and
+  town actions/other commands (`CmdTownSetText`, `CmdExpandTown`,
+  `CmdDeleteTown`, `CmdDoTownAction`), house construction and
   town-driven house replacement, building counts, `Town::UpdateRadius`,
   station proximity updates, NewGRF house translation (`HIDS`)/callbacks,
   magic-bulldozer/cheat and permissive council checks, nested-command town

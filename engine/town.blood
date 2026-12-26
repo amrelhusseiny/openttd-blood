@@ -419,3 +419,20 @@ pub fn cmd_town_growth_rate(mut st: CommandState, flags: DoCommandFlags, town_id
     }
     return CommandCost.new()
 }
+
+/// port of: src/town_cmd.cpp::CmdTownRating
+pub fn cmd_town_rating(mut st: CommandState, flags: DoCommandFlags, town_id: u16, company_id: u8, rating: i32) -> CommandCost {
+    if st.current_company != OWNER_DEITY { return cmd_error() }
+    if town_id.to_u64() >= st.towns.len() { return cmd_error() }
+    if !st.company_valid_id(company_id) { return cmd_error() }
+    let mut_r = rating
+    if mut_r < RATING_MINIMUM { mut_r = RATING_MINIMUM }
+    if mut_r > RATING_MAXIMUM { mut_r = RATING_MAXIMUM }
+    if flags.test(DoCommandFlag.Execute) {
+        let raw: u16 = if mut_r < 0i32 { (mut_r + 65536i32).to_u16() } else { mut_r.to_u16() }
+        if company_id.to_u64() < st.towns[town_id.to_u64()].ratings.len() {
+            st.towns[town_id.to_u64()].ratings[company_id.to_u64()] = raw
+        }
+    }
+    return CommandCost.new()
+}

@@ -692,10 +692,10 @@ index 0000000..cee7f72
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..84f5449
+index 0000000..964ad4d
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,317 @@
+@@ -0,0 +1,328 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -879,6 +879,17 @@ index 0000000..84f5449
 +		CompanyID saved = _current_company;
 +		_current_company = OWNER_DEITY;
 +		bool ok = Command<Commands::TownGrowthRate>::Post(StringID(err), tid, rate);
++		_current_company = saved;
++		return ok;
++	}
++	if (name == "town-rating-post") {
++		TownID tid = TownID(static_cast<uint16_t>(ArgU32(args, 2)));
++		CompanyID cid = CompanyID(static_cast<uint8_t>(ArgU32(args, 3)));
++		int16_t rating = static_cast<int16_t>(ArgInt(args, 4));
++		uint32_t err = ArgU32(args, 5, 0);
++		CompanyID saved = _current_company;
++		_current_company = OWNER_DEITY;
++		bool ok = Command<Commands::TownRating>::Post(StringID(err), tid, cid, rating);
 +		_current_company = saved;
 +		return ok;
 +	}

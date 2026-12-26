@@ -319,3 +319,12 @@
   town flags/growth_rate/grow_counter/goal/population/houses. Evidence:
   `C5 TOWNCMD OK record=9 map_tiles=16384 towns=8 rng=532884953,1895541926`,
   `C4 OK record=38 ... house_clear=4 town_cmds=9`; oracle patch resynced.
+
+- **C5 town rating command increment**: Ported
+  `src/town_cmd.cpp::CmdTownRating` with deity gating, company validation,
+  clamp to [-1000, 1000], signed-int16 storage and command 78 dispatch.
+  Added oracle `town-rating-post` injection, six-command golden covering
+  values, clamps and invalid IDs, and `verify_town_rating` in
+  `tools/c4-verify`. Evidence:
+  `C5 TOWNRATING OK record=6 map_tiles=16384 towns=8 rating0=300`,
+  `C4 OK record=38 ... town_cmds=9 town_rating=6`.
