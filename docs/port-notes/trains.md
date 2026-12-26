@@ -316,6 +316,12 @@ line end) with checkpoints every 100 ticks through tick 1200, verifying
 bridge wormhole entry/exit, bridge speed limiting, line-end reversal,
 return crossing and depot return.
 
+`oracle/scripts/make_c7_train_move_tunnel_golden.sh` exercises flat.sav's
+natural 5-tile inclined tunnel pair (4134->4140, depot 4132 exiting east)
+with checkpoints every 100 ticks through tick 1200, verifying tunnel ramp
+entry, visibility-frame hiding, wormhole traversal, exit, line-end
+reversal, return tunnel traversal and depot return.
+
 The tunnel/bridge movement layer ports `GetSlopePixelZ_TunnelBridge`,
 `GetTileTrackStatus_TunnelBridge`, rail tunnel/bridge reservations,
 `TunnelBridgeIsFree`, `PrepareToEnterBridge`,
@@ -323,8 +329,8 @@ The tunnel/bridge movement layer ports `GetSlopePixelZ_TunnelBridge`,
 bridge speed clamp, `TrainController` wormhole traversal,
 `UpdateStatusAfterSwap` wormhole handling, `ClearPathReservation` and
 `FreeTrainTrackReservation` tunnel/bridge branches, wormhole collision
-scanning and TunnelBridge signal segment exploration. Tunnel entry/exit
-uses the same code path but still needs an inclined tunnel route golden.
+scanning and TunnelBridge signal segment exploration. Both bridge and
+inclined-tunnel entry/exit are covered by deterministic movement goldens.
 
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
@@ -369,6 +375,7 @@ C7 TRAIN MOVE SIGNAL OK record=5 ticks=200 map=ok money_ok
 C7 TRAIN MOVE SIGNAL RED OK record=7 ticks=300 map=ok money_ok
 C7 TRAIN MOVE CURVE OK record=15 ticks=600 map=ok money_ok
 C7 TRAIN MOVE BRIDGE OK record=11 ticks=1200 map=ok money_ok
+C7 TRAIN MOVE TUNNEL OK record=9 ticks=1200 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -433,8 +440,7 @@ C7 TRAIN MOVE BRIDGE OK record=11 ticks=1200 map=ok money_ok
   force-proceed branches, signal exit/combo/PBS semantics beyond the
   convention block subset, junctions/YAPF path selection (`ChooseTrainTrack`
   multi-track/force-reservation and `ExtendTrainReservation`), level-crossing
-  bar/update hooks, tunnel entry/exit golden coverage (bridge wormhole
-  motion is verified), station/waypoint entry and orders/loading,
+  bar/update hooks, station/waypoint entry and orders/loading,
   collision/crash effects, train visual effects (`ShowVisualEffect` creates
   oracle effect vehicles) and breakdowns, train stats/finance, NewGRF
   vehicle callbacks, UI/rendering and audio for trains are future increments.

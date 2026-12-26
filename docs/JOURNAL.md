@@ -928,6 +928,14 @@
   record=15 ticks=600 map=ok money_ok`; `DETERMINISTIC_CURVE`; `blood test`
   -> `passed=60 failed=0`.
 
+- **C7 rail tunnel train movement golden**: Added deterministic 9-command
+  1200-tick `c7_train_move_tunnel` golden on flat.sav's natural 5-tile
+  inclined tunnel pair (4134->4140, depot 4132 exit east) covering tunnel
+  ramp entry, visibility-frame hiding, wormhole traversal, exit, line-end
+  reversal, return tunnel traversal and depot return. Evidence:
+  `C7 TRAIN MOVE TUNNEL OK record=9 ticks=1200 map=ok money_ok`;
+  `DETERMINISTIC_TUNNEL`; `blood test` -> `passed=60 failed=0`.
+
 - **C7 rail bridge train movement increment**: Ported tunnel/bridge
   `GetSlopePixelZ_TunnelBridge`, `GetTileTrackStatus_TunnelBridge`,
   rail tunnel/bridge reservations, `TunnelBridgeIsFree`,

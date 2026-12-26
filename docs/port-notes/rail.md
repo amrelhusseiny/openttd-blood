@@ -417,8 +417,10 @@ on the corpus saves and rail command record goldens.
   town-owned bridge speed/rating rules) remains gated; rail bridge/tunnel
   construction currently covers new-build flat/clear/slope-entrance paths,
   tunnel slope excavation, rail conversion and clearing. Tunnel bridge vehicle
-  checks, south/north town ownership edge rules, bridge/tunnel length settings
-  beyond corpus defaults and road/aqueduct bridge paths remain partial.
+  movement checks are covered by train bridge/tunnel goldens in
+  `docs/port-notes/trains.md`; south/north town ownership edge rules,
+  bridge/tunnel length settings beyond corpus defaults and road/aqueduct
+  bridge paths remain partial.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
   tiles; depots are covered by the 15-command golden; signals are covered by
