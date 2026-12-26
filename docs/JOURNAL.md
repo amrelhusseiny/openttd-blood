@@ -770,3 +770,9 @@
   golden and extended `tools/c7-verify` (town loading + command 26). Evidence:
   `C7 RAIL CROSSING OK record=23 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`.
+
+- **C7 rail/depot slope foundation golden increment**: Added deterministic
+  22-command flat slope golden covering six track orientations, four depot
+  directions and sloped track stacking; extended `tools/c7-verify`. Evidence:
+  `C7 RAIL SLOPE OK record=22 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`.

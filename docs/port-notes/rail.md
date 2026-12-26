@@ -197,6 +197,18 @@ on the corpus saves and rail command record goldens.
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`;
   `engine.level crossing clear roundtrip` passes.
 
+### C7 rail/depot slope foundation golden increment
+- `oracle/scripts/make_c7_rail_slope_golden.sh` generates a deterministic
+  22-command flat.sav record exercising the existing `GetRailFoundation` /
+  `CheckRailSlope` / depot `CanBuildDepotByTileh` implementations on real
+  sloped grass tiles (flat.sav slope 3 and 12 areas): all six track
+  orientations on both slope families, all four depot exit directions on both
+  slope families, and stacking additional tracks onto an already-built sloped
+  rail tile. Costs cover rail build + foundation price + clear cost vs plain
+  build costs. `tools/c7-verify` replays it with the existing command set.
+- Evidence: `C7 RAIL SLOPE OK record=22 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -204,10 +216,13 @@ on the corpus saves and rail command record goldens.
   conversion golden uses the oracle `set-company-avail-railtypes` test setup
   operation to expose all base rail types.
 - `CmdBuildSingleRail` water/coast docking (`CheckForDockingTile` and station
-  ownership checks) and non-flat subset coverage need dedicated oracle
-  goldens. `CmdRemoveSingleRail` train/map reservation-train hooks and
-  level-crossing barrier/adjacent update hooks remain unported; reservation
-  bits are preserved where tested, and no-vehicle barrier updates are no-ops.
+  ownership checks) remains unported; water/coast clearing/foundation build was
+  exercised by the track golden and slopes 3/12 are covered by the slope
+  golden, while one-corner-raised, three-corner-raised, steep, non-level
+  bridge/foundation and build-on-slopes-disabled goldens remain to be added.
+  `CmdRemoveSingleRail` train/map reservation-train hooks and level-crossing
+  barrier/adjacent update hooks remain unported; reservation bits are preserved
+  where tested, and no-vehicle barrier updates are no-ops.
 - `CmdBuildRoad` crossing update when adding a missing road type to an existing
   crossing (tram/second type) is gated as Malformed; road-side crossing branch
   for `RoadType`/tram variations, `CmdRemoveRoad` crossing long variants,

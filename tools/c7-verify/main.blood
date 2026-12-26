@@ -364,5 +364,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_rail_signal", "C7 RAIL SIGNAL", 34u64) { return 1u8 }
     if !verify_case(root, "c7_rail_convert", "C7 RAIL CONVERT", 21u64) { return 1u8 }
     if !verify_case(root, "c7_rail_crossing", "C7 RAIL CROSSING", 23u64) { return 1u8 }
+    if !verify_case(root, "c7_rail_slope", "C7 RAIL SLOPE", 22u64) { return 1u8 }
     return 0u8
 }
