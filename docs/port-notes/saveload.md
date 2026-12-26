@@ -22,8 +22,11 @@ Verified present in OpenTTD 16.0 (`vendor/openttd`, commit `c86acf0`):
   corpus saves (62 chunks in `temperate.sav`) to extract the 11 map chunks.
 - Reproduces the oracle `OTTD-MAP 1` dump exactly: 11/11 saves, 0 differing
   fields (`verify_maps` -> `MAP OK <name>` for every save).
-- Non-map chunks (`DATE`, `VEHS`, `CITY`, `INDY`, `STNN`, `PLYR`, ...) are
-  currently skipped by the chunk walker, not decoded into game objects yet;
-  this is tracked as the next saveload increment for C2/C5/C6/C11/C12.
+- `CITY` is decoded by `saveload/town_sl.blood` (table header + scalar town
+  fields; nested cargo/profile fields skipped); `docs/port-notes/towns.md`
+  tracks the C5 town loader and confirms all 11 corpus saves match oracle town
+  state (`C5 LOAD OK saves=11 towns=64`).
+- Other non-map chunks (`DATE`, `VEHS`, `INDY`, `STNN`, `PLYR`, ...) are still
+  skipped by the chunk walker; decode increments follow C5-C12.
 - Oracle `load-raw PATH` loads a save without advancing a tick so its map
   dump is the saved map; verified 11/11 identical to `oracle/saves/*.map`.

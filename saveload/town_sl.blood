@@ -1,0 +1,187 @@
+// OpenTTD 16.0 CITY chunk reader (town scalar fields; cargo/name lists skipped).
+// port of: src/saveload/town_sl.cpp::CITYChunkHandler, _town_desc scalar fields
+// port of: src/saveload/saveload.cpp::SlTableHeader, SlIterateArray, SlReadSimpleGamma
+namespace saveload
+
+pub struct HeaderField {
+    storage: u8,
+    key: str,
+}
+
+@derive(Copy)
+pub struct SaveTown {
+    xy: u32,
+    townnamegrfid: u32,
+    townnametype: u16,
+    townnameparts: u32,
+    flags: u8,
+    statues: u16,
+    have_ratings: u16,
+    time_until_rebuild: u16,
+    grow_counter: u16,
+    growth_rate: u16,
+    fund_buildings_months: u8,
+    road_build_months: u8,
+    exclusivity: u8,
+    exclusive_counter: u8,
+    larger_town: bool,
+    layout: u8,
+    valid_history: u64,
+}
+
+fn town_field_size(low: u8) -> u8 {
+    if low == 1u8 || low == 2u8 { return 1u8 }
+    if low == 3u8 || low == 4u8 || low == 9u8 { return 2u8 }
+    if low == 5u8 || low == 6u8 { return 4u8 }
+    if low == 7u8 || low == 8u8 { return 8u8 }
+    return 0u8
+}
+
+fn read_be_var(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+/// port of: src/saveload/town_sl.cpp::CITYChunkHandler::Load table header/object decode
+fn parse_city_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveTown> fails { std.Malformed } {
+    let towns: Vec<SaveTown> = []
+    let hdr = read_simple_gamma(bytes, start)?
+    let header_len = hdr.0
+    let header_start = hdr.1
+    if header_len == 0u64 { fail std.Malformed { at: start } }
+    let header_end = header_start + header_len - 1u64
+    if header_end > finish || header_end > bytes.len() { fail std.Malformed { at: header_start } }
+
+    let fields: Vec<HeaderField> = []
+    let hp = header_start
+    while hp < header_end {
+        let storage = bytes[hp]
+        hp = hp + 1u64
+        if storage == 0u8 { break }
+        let low = storage & 0x0Fu8
+        if low == 11u8 { break } // Struct/StructList nested headers start here; not needed for scalar decode.
+        let kl = read_simple_gamma(bytes, hp)?
+        hp = kl.1
+        let klen = kl.0
+        if hp + klen > header_end { fail std.Malformed { at: hp } }
+        let key = std.text.from_utf8_slice(bytes[hp..hp + klen]) catch { _ => fail std.Malformed { at: hp } }
+        hp = hp + klen
+        fields.push(HeaderField { storage: storage, key: key })
+    }
+
+    let pos = header_end
+    while pos < finish {
+        let ol = read_simple_gamma(bytes, pos)?
+        let obj_len = ol.0
+        let obj_start = ol.1
+        if obj_len == 0u64 { break }
+        let body_len = obj_len - 1u64
+        let obj_end = obj_start + body_len
+        if obj_end > finish || obj_end > bytes.len() { fail std.Malformed { at: obj_start } }
+
+        let t = SaveTown {
+            xy: 0u32, townnamegrfid: 0u32, townnametype: 0u16, townnameparts: 0u32,
+            flags: 0u8, statues: 0u16, have_ratings: 0u16,
+            time_until_rebuild: 0u16, grow_counter: 0u16, growth_rate: 0u16,
+            fund_buildings_months: 0u8, road_build_months: 0u8,
+            exclusivity: 0u8, exclusive_counter: 0u8, larger_town: false,
+            layout: 0u8, valid_history: 0u64,
+        }
+        let p = obj_start
+        let fi = 0u64
+        while fi < fields.len() && p < obj_end {
+            let storage = fields[fi].storage
+            let key = fields[fi].key.clone()
+            fi = fi + 1u64
+            let low = storage & 0x0Fu8
+            let has_len = (storage & 0x10u8) != 0u8
+            if low == 10u8 { // String: gamma length + bytes.
+                let sl = read_simple_gamma(bytes, p)?
+                p = sl.1 + sl.0
+            } else if has_len {
+                let cl = read_simple_gamma(bytes, p)?
+                p = cl.1
+                let count = cl.0
+                let sz = town_field_size(low).to_u64()
+                if sz == 0u64 { fail std.Malformed { at: p } }
+                p = p + count * sz
+            } else {
+                let sz = town_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                if p + sz.to_u64() > obj_end { fail std.Malformed { at: p } }
+                let v = read_be_var(bytes, p, sz)
+                p = p + sz.to_u64()
+                if key == "xy" { t.xy = v.to_u32() }
+                else if key == "townnamegrfid" { t.townnamegrfid = v.to_u32() }
+                else if key == "townnametype" { t.townnametype = v.to_u16() }
+                else if key == "townnameparts" { t.townnameparts = v.to_u32() }
+                else if key == "flags" { t.flags = v.to_u8() }
+                else if key == "statues" { t.statues = v.to_u16() }
+                else if key == "have_ratings" { t.have_ratings = v.to_u16() }
+                else if key == "time_until_rebuild" { t.time_until_rebuild = v.to_u16() }
+                else if key == "grow_counter" { t.grow_counter = v.to_u16() }
+                else if key == "growth_rate" { t.growth_rate = v.to_u16() }
+                else if key == "fund_buildings_months" { t.fund_buildings_months = v.to_u8() }
+                else if key == "road_build_months" { t.road_build_months = v.to_u8() }
+                else if key == "exclusivity" { t.exclusivity = v.to_u8() }
+                else if key == "exclusive_counter" { t.exclusive_counter = v.to_u8() }
+                else if key == "larger_town" { t.larger_town = v != 0u64 }
+                else if key == "layout" { t.layout = v.to_u8() }
+                else if key == "valid_history" { t.valid_history = v }
+            }
+            if key == "valid_history" { break }
+        }
+        towns.push(t)
+        pos = obj_end
+    }
+    return towns
+}
+
+/// Read the CITY chunk from an OTTX savegame.
+pub fn read_save_towns(file_bytes: [u8]) -> Vec<SaveTown> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let city_start = 0u64
+    let city_finish = 0u64
+    let city_present = false
+    let pos = 0u64
+    while pos + 4u64 <= r.len() {
+        if r[pos] == 0u8 && r[pos + 1u64] == 0u8 && r[pos + 2u64] == 0u8 && r[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(r[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        pos = pos + 4u64
+        if pos >= r.len() { fail std.Malformed { at: pos } }
+        let m = r[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > r.len() { fail std.Malformed { at: pos } }
+            let b1 = r[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (r[pos + 1u64].to_u64() << 8u64) | r[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > r.len() { fail std.Malformed { at: pos } }
+            if tag == "CITY" { city_start = pos; city_finish = pos + len; city_present = true }
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            let first_start = pos
+            loop {
+                let pair = read_simple_gamma(r, pos)?
+                let seg_len = pair.0
+                pos = pair.1
+                if seg_len == 0u64 { break }
+                if pos + seg_len - 1u64 > r.len() { fail std.Malformed { at: pos } }
+                pos = pos + seg_len - 1u64
+            }
+            if tag == "CITY" { city_start = first_start; city_finish = pos; city_present = true }
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+    if !city_present { return Vec.new<SaveTown>() }
+    return parse_city_chunk(r, city_start, city_finish)?
+}

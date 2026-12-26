@@ -552,6 +552,21 @@ pub fn set_clear_ground_density_tile(mut map: GameMap, tile: u32, g: u8, density
     }
 }
 
+/// port of: src/town_map.h::GetTownIndex
+pub fn get_town_index(map: GameMap, tile: u32) -> u16 {
+    return map.tiles[tile.to_u64()].m2
+}
+
+/// port of: src/town_map.h::GetCleanHouseType
+pub fn get_clean_house_type(map: GameMap, tile: u32) -> u16 {
+    return map.tiles[tile.to_u64()].m8 & 0x0FFFu16
+}
+
+/// port of: src/town_map.h::IsHouseCompleted
+pub fn is_house_completed(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m3 & 0x80u8) != 0u8
+}
+
 /// port of: src/clear_map.h::GetFieldType
 pub fn get_field_type(map: GameMap, tile: u32) -> u8 {
     return map.tiles[tile.to_u64()].m3 & 0x0Fu8

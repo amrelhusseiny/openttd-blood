@@ -1,0 +1,121 @@
+// C5 town loading/cache verifier against oracle OTTD-STATE 1 town lines.
+namespace c5_verify
+
+@derive(Copy)
+struct OracleTown {
+    id: u64,
+    xy: u64,
+    population: u64,
+    houses: u64,
+}
+
+priv fn parse_oracle_towns(text: str) -> Vec<OracleTown> {
+    let out: Vec<OracleTown> = []
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("town ") {
+            let p = line.split(" ")
+            if p.len() >= 8u64 {
+                out.push(OracleTown {
+                    id: parse_u64_or0(p[1]),
+                    xy: parse_u64_or0(p[3]),
+                    population: parse_u64_or0(p[5]),
+                    houses: parse_u64_or0(p[7]),
+                })
+            }
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+
+priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
+    let tiles: Vec<engine.Tile> = []
+    let i = 0u64
+    while i < sm.tiles.len() {
+        let t = sm.tiles[i]
+        tiles.push(engine.Tile.new(t.tile_type, t.height, t.m1, t.m2, t.m3, t.m4, t.m5, t.m6, t.m7, t.m8))
+        i += 1u64
+    }
+    return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
+}
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let names: Vec<str> = [
+        "temperate".clone(), "arctic".clone(), "tropic".clone(), "toyland".clone(),
+        "steep".clone(), "town_industry".clone(), "flat".clone(), "rail".clone(),
+        "road".clone(), "ship".clone(), "aircraft".clone(),
+    ]
+    let ni = 0u64
+    let total_towns = 0u64
+    while ni < names.len() {
+        let name = names[ni].clone()
+        ni += 1u64
+        let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
+        let sm = saveload.read_save_map(save) catch { _ => return 2u8 }
+        let stowns = saveload.read_save_towns(save) catch { _ => return 2u8 }
+        let map = build_map(sm)
+        let houses_text = std.sys.Fs.read_text("${root}/content/base/houses.txt") catch { _ => return 2u8 }
+        let houses = engine.parse_houses_text(houses_text) catch { _ => return 2u8 }
+        let towns: Vec<engine.Town> = []
+        let i = 0u64
+        while i < stowns.len() {
+            let s = stowns[i]
+            let t = engine.Town.new(i.to_u16(), s.xy)
+            t.townnamegrfid = s.townnamegrfid
+            t.townnametype = s.townnametype
+            t.townnameparts = s.townnameparts
+            t.flags = s.flags
+            t.statues = s.statues
+            t.have_ratings = s.have_ratings
+            t.time_until_rebuild = s.time_until_rebuild
+            t.grow_counter = s.grow_counter
+            t.growth_rate = s.growth_rate
+            t.fund_buildings_months = s.fund_buildings_months
+            t.road_build_months = s.road_build_months
+            t.exclusivity = s.exclusivity
+            t.exclusive_counter = s.exclusive_counter
+            t.larger_town = s.larger_town
+            t.layout = s.layout
+            t.valid_history = s.valid_history
+            towns.push(t)
+            i += 1u64
+        }
+        engine.rebuild_town_caches(mut towns, map, houses)
+        let state_text = std.sys.Fs.read_text("${root}/oracle/saves/${name}.state") catch { _ => return 2u8 }
+        let wanted = parse_oracle_towns(state_text)
+        if towns.len() != wanted.len() {
+            std.sys.Stdio.write_out("C5 LOAD FAIL ${name} town count ${towns.len()} != ${wanted.len()}\n") catch { _ => () }
+            return 1u8
+        }
+        let j = 0u64
+        while j < towns.len() {
+            let t = towns[j]
+            let w = wanted[j]
+            if t.id().to_u64() != w.id || t.xy().to_u64() != w.xy ||
+                t.population().to_u64() != w.population || t.num_houses().to_u64() != w.houses {
+                std.sys.Stdio.write_out("C5 LOAD FAIL ${name} town ${j}: got id=${t.id()} xy=${t.xy()} pop=${t.population()} houses=${t.num_houses()} want id=${w.id} xy=${w.xy} pop=${w.population} houses=${w.houses}\n") catch { _ => () }
+                return 1u8
+            }
+            j += 1u64
+        }
+        total_towns += towns.len()
+        std.sys.Stdio.write_out("C5 TOWNS OK ${name} towns=${towns.len()}\n") catch { _ => return 2u8 }
+    }
+    std.sys.Stdio.write_out("C5 LOAD OK saves=${names.len()} towns=${total_towns}\n") catch { _ => return 2u8 }
+    return 0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}

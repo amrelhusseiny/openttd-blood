@@ -264,3 +264,15 @@
   `C4 EDITOR RIVER OK tropic tile=13778 rng=2676613847,2158152181 money=96220`,
   `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3 editor_river=1`;
   `blood test` -> `passed=40 failed=0`.
+
+- **C5 town loading increment (in progress)**: Ported current-format `CITY`
+  chunk table/object decoding from `src/saveload/town_sl.cpp` into
+  `saveload/town_sl.blood` (scalar town fields through `valid_history`),
+  `Town` scalar state and `src/saveload/town_sl.cpp::RebuildTownCaches`
+  population/num_houses subset in `engine/town.blood`, plus
+  `src/town_map.h` house/town tile accessors in `engine/map.blood`.
+  Added `tools/c5-verify` comparing every oracle `OTTD-STATE 1` town line on
+  all 11 corpus saves. Evidence: `/tmp/c5_verify /workspace/openttd-blood` ->
+  `C5 TOWNS OK temperate towns=5 ... aircraft towns=5`,
+  `C5 LOAD OK saves=11 towns=64`. Nested CITY cargo arrays/name strings,
+  building counts, town growth/commands/houses remain for later C5 increments.
