@@ -1,0 +1,901 @@
+// port of: src/tile_type.h, src/map_type.h, src/map_func.h::Map, TileX/TileY/TileXY/TileDiffXY/AddTileIndexDiffCWrap
+// port of: src/tile_map.h, src/tile_map.cpp::GetTileSlopeZ/IsTileFlat/GetTileZ/GetTileMaxZ
+// port of: src/clear_map.h::ClearGround, IsSnowTile, GetClearGround/GetClearDensity, MakeClear
+// port of: src/clear_cmd.cpp::ClearTile_Clear
+// port of: src/landscape.cpp::DoClearSquare
+namespace engine
+
+pub const TILE_SIZE: u32 = 16u32
+pub const TILE_UNIT_MASK: u32 = 15u32
+pub const TILE_PIXELS: u32 = 32u32
+pub const TILE_HEIGHT: i32 = 8i32
+pub const MAX_TILE_HEIGHT: i32 = 255i32
+pub const TILE_TYPE_BITS: u8 = 4u8
+pub const INVALID_TILE: u32 = 0xFFFFFFFFu32
+pub const TILE_CLEAR: u8 = 0u8
+pub const TILE_RAILWAY: u8 = 1u8
+pub const TILE_ROAD: u8 = 2u8
+pub const TILE_HOUSE: u8 = 3u8
+pub const TILE_TREES: u8 = 4u8
+pub const TILE_STATION: u8 = 5u8
+pub const TILE_WATER: u8 = 6u8
+pub const TILE_VOID: u8 = 7u8
+pub const TILE_INDUSTRY: u8 = 8u8
+pub const TILE_TUNNELBRIDGE: u8 = 9u8
+pub const TILE_OBJECT: u8 = 10u8
+
+pub const SLOPE_FLAT: u8 = 0x00u8
+pub const SLOPE_W: u8 = 0x01u8
+pub const SLOPE_S: u8 = 0x02u8
+pub const SLOPE_E: u8 = 0x04u8
+pub const SLOPE_N: u8 = 0x08u8
+pub const SLOPE_STEEP: u8 = 0x10u8
+pub const SLOPE_NW: u8 = 0x09u8
+pub const SLOPE_SW: u8 = 0x03u8
+pub const SLOPE_SE: u8 = 0x06u8
+pub const SLOPE_NE: u8 = 0x0Cu8
+pub const SLOPE_EW: u8 = 0x05u8
+pub const SLOPE_NS: u8 = 0x0Au8
+pub const SLOPE_ELEVATED: u8 = 0x0Fu8
+pub const SLOPE_NWS: u8 = 0x0Bu8
+pub const SLOPE_WSE: u8 = 0x07u8
+pub const SLOPE_SEN: u8 = 0x0Eu8
+pub const SLOPE_ENW: u8 = 0x0Du8
+pub const SLOPE_HALFTILE: u8 = 0x20u8
+pub const SLOPE_HALFTILE_MASK: u8 = 0xE0u8
+
+pub const CLEAR_GRASS: u8 = 0u8
+pub const CLEAR_ROUGH: u8 = 1u8
+pub const CLEAR_ROCKS: u8 = 2u8
+pub const CLEAR_FIELDS: u8 = 3u8
+pub const CLEAR_DESERT: u8 = 5u8
+
+
+pub const OWNER_NONE: u8 = 0x10u8
+pub const OWNER_WATER: u8 = 0x11u8
+pub const OWNER_TOWN: u8 = 0x0Fu8
+
+pub const WATER_TILE_CLEAR: u8 = 0u8
+pub const WATER_TILE_COAST: u8 = 1u8
+pub const WATER_TILE_LOCK: u8 = 2u8
+pub const WATER_TILE_DEPOT: u8 = 3u8
+pub const WATER_TILE_CLEAR_ROCKS: u8 = 4u8
+pub const WATER_TILE_COAST_ROCKS: u8 = 5u8
+pub const WATER_CLASS_SEA: u8 = 0u8
+pub const WATER_CLASS_CANAL: u8 = 1u8
+pub const WATER_CLASS_RIVER: u8 = 2u8
+pub const WATER_CLASS_INVALID: u8 = 3u8
+
+pub const AXIS_X: u8 = 0u8
+pub const AXIS_Y: u8 = 1u8
+pub const DIAGDIR_NE: u8 = 0u8
+pub const DIAGDIR_SE: u8 = 1u8
+pub const DIAGDIR_SW: u8 = 2u8
+pub const DIAGDIR_NW: u8 = 3u8
+pub const DIAGDIR_INVALID: u8 = 0xFFu8
+
+/// port of: src/map_func.h::Tile fields
+@derive(Copy)
+pub struct Tile {
+    tile_type: u8,
+    height: u8,
+    m1: u8,
+    m2: u16,
+    m3: u8,
+    m4: u8,
+    m5: u8,
+    m6: u8,
+    m7: u8,
+    m8: u16,
+}
+
+pub struct GameMap {
+    width: u32,
+    height: u32,
+    log_x: u32,
+    log_y: u32,
+    tiles: Vec<Tile>,
+}
+
+/// Settings subset used by terrain commands.
+@derive(Copy)
+pub struct TerrainSettings {
+    map_height_limit: u8,
+    max_bridge_height: u8,
+    freeform_edges: bool,
+    extra_dynamite: bool,
+    extra_tree_placement: u8,
+    build_on_slopes: bool,
+    autoslope: bool,
+    landscape: u8,
+    snow_line_height: u8,
+    dist_local_authority: u8,
+}
+
+pub fn TerrainSettings.defaults() -> TerrainSettings {
+    return TerrainSettings {
+        map_height_limit: 30u8,
+        max_bridge_height: 12u8,
+        freeform_edges: true,
+        extra_dynamite: true,
+        extra_tree_placement: 2u8,
+        build_on_slopes: true,
+        autoslope: true,
+        landscape: 0u8,
+        snow_line_height: 15u8,
+        dist_local_authority: 20u8,
+    }
+}
+
+priv fn map_log2(v: u32) -> u32 {
+    let n = v
+    let l = 0u32
+    while n > 1u32 {
+        n = n >> 1u32
+        l += 1u32
+    }
+    return l
+}
+
+/// port of: src/map.cpp::Map::Allocate
+pub fn GameMap.new(width: u32, height: u32) -> GameMap {
+    let tiles: Vec<Tile> = []
+    let count = (width.to_u64()) * (height.to_u64())
+    let i = 0u64
+    while i < count {
+        tiles.push(Tile {
+            tile_type: 0u8, height: 0u8, m1: 0u8, m2: 0u16, m3: 0u8,
+            m4: 0u8, m5: 0u8, m6: 0u8, m7: 0u8, m8: 0u16,
+        })
+        i += 1u64
+    }
+    return GameMap { width: width, height: height, log_x: map_log2(width), log_y: map_log2(height), tiles: tiles }
+}
+
+pub fn TerrainSettings.set_map_height_limit(mut s: TerrainSettings, v: u8) { s.map_height_limit = v }
+pub fn TerrainSettings.set_max_bridge_height(mut s: TerrainSettings, v: u8) { s.max_bridge_height = v }
+pub fn TerrainSettings.set_freeform_edges(mut s: TerrainSettings, v: bool) { s.freeform_edges = v }
+pub fn TerrainSettings.set_extra_dynamite(mut s: TerrainSettings, v: bool) { s.extra_dynamite = v }
+pub fn TerrainSettings.set_extra_tree_placement(mut s: TerrainSettings, v: u8) { s.extra_tree_placement = v }
+pub fn TerrainSettings.set_build_on_slopes(mut s: TerrainSettings, v: bool) { s.build_on_slopes = v }
+pub fn TerrainSettings.set_autoslope(mut s: TerrainSettings, v: bool) { s.autoslope = v }
+pub fn TerrainSettings.set_landscape(mut s: TerrainSettings, v: u8) { s.landscape = v }
+pub fn TerrainSettings.set_snow_line_height(mut s: TerrainSettings, v: u8) { s.snow_line_height = v }
+pub fn TerrainSettings.set_dist_local_authority(mut s: TerrainSettings, v: u8) { s.dist_local_authority = v }
+
+pub fn Tile.new(
+    tile_type: u8, height: u8, m1: u8, m2: u16, m3: u8,
+    m4: u8, m5: u8, m6: u8, m7: u8, m8: u16,
+) -> Tile {
+    return Tile {
+        tile_type: tile_type, height: height, m1: m1, m2: m2, m3: m3,
+        m4: m4, m5: m5, m6: m6, m7: m7, m8: m8,
+    }
+}
+
+pub fn GameMap.from_tiles(width: u32, height: u32, move tiles: Vec<Tile>) -> GameMap {
+    return GameMap { width: width, height: height, log_x: map_log2(width), log_y: map_log2(height), tiles: tiles }
+}
+
+pub fn map_size(map: GameMap) -> u32 {
+    return map.width * map.height
+}
+
+pub fn map_size_x(map: GameMap) -> u32 { return map.width }
+pub fn map_size_y(map: GameMap) -> u32 { return map.height }
+pub fn map_max_x(map: GameMap) -> u32 { return map.width - 1u32 }
+pub fn map_max_y(map: GameMap) -> u32 { return map.height - 1u32 }
+
+/// port of: src/map_func.h::TileXY
+pub fn tile_xy(map: GameMap, x: u32, y: u32) -> u32 {
+    return (y << map.log_x) + x
+}
+
+/// port of: src/map_func.h::TileDiffXY
+pub fn tile_diff_xy(map: GameMap, x: i32, y: i32) -> i32 {
+    return y * map.width.to_i32() + x
+}
+
+/// port of: src/map_func.h::TileX
+pub fn tile_x(map: GameMap, tile: u32) -> u32 {
+    return tile & map_max_x(map)
+}
+
+/// port of: src/map_func.h::TileY
+pub fn tile_y(map: GameMap, tile: u32) -> u32 {
+    return tile >> map.log_x
+}
+
+/// port of: src/map_func.h::TileAdd
+@overflow(wrap)
+pub fn tile_add(tile: u32, diff: i32) -> u32 {
+    return tile + diff.to_u32()
+}
+
+/// port of: src/map_func.h::AddTileIndexDiffCWrap
+pub fn add_tile_index_diff_c_wrap(map: GameMap, tile: u32, dx: i32, dy: i32) -> u32 {
+    let x = tile_x(map, tile).to_i64() + dx.to_i64()
+    let y = tile_y(map, tile).to_i64() + dy.to_i64()
+    if x < 0i64 || y < 0i64 || x >= map.width.to_i64() || y >= map.height.to_i64() {
+        return INVALID_TILE
+    }
+    return tile_xy(map, x.to_u32(), y.to_u32())
+}
+
+/// port of: src/tile_map.h::TileHeight
+pub fn tile_height(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].height
+}
+
+/// port of: src/tile_map.h::SetTileHeight
+pub fn set_tile_height(mut map: GameMap, tile: u32, height: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { height: height, ..t }
+}
+
+/// port of: src/tile_map.h::GetTileType
+pub fn get_tile_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].tile_type >> 4u8) & 0x0Fu8
+}
+
+/// port of: src/tile_map.h::IsTileType
+pub fn is_tile_type(map: GameMap, tile: u32, ty: u8) -> bool {
+    return get_tile_type(map, tile) == ty
+}
+
+/// port of: src/tile_map.h::IsInnerTile
+pub fn is_inner_tile(map: GameMap, settings: TerrainSettings, tile: u32) -> bool {
+    let x = tile_x(map, tile)
+    let y = tile_y(map, tile)
+    return x < map_max_x(map) && y < map_max_y(map) && ((x > 0u32 && y > 0u32) || !settings.freeform_edges)
+}
+
+/// port of: src/tile_map.h::SetTileType
+pub fn set_tile_type(mut map: GameMap, settings: TerrainSettings, tile: u32, ty: u8) {
+    let t = map.tiles[tile.to_u64()]
+    let inner = is_inner_tile(map, settings, tile)
+    if inner != (ty != TILE_VOID) {
+        // assertion semantics kept for debug; clamped writes still follow C++ SB.
+    }
+    map.tiles[tile.to_u64()] = Tile {
+        tile_type: (t.tile_type & 0x0Fu8) | ((ty & 0x0Fu8) << 4u8),
+        ..t
+    }
+}
+
+/// port of: src/tile_map.h::IsValidTile
+pub fn is_valid_tile(map: GameMap, tile: u32) -> bool {
+    if tile >= map_size(map) { return false }
+    return !is_tile_type(map, tile, TILE_VOID)
+}
+
+/// port of: src/tile_map.h::GetTileOwner
+pub fn get_tile_owner(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m1 & 0x1Fu8
+}
+
+/// port of: src/tile_map.h::SetTileOwner
+pub fn set_tile_owner(mut map: GameMap, tile: u32, owner: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m1: (t.m1 & 0xE0u8) | (owner & 0x1Fu8),
+        ..t
+    }
+}
+
+/// port of: src/bridge_map.h::IsBridgeAbove
+pub fn is_bridge_above(map: GameMap, tile: u32) -> bool {
+    return ((map.tiles[tile.to_u64()].tile_type >> 2u8) & 0x03u8) != 0u8
+}
+
+/// port of: src/tile_map.cpp::GetTileSlopeGivenHeight
+pub fn get_tile_slope_given_height(hnorth: i32, hwest: i32, heast: i32, hsouth: i32) -> SlopeZ {
+    let hminnw = if hnorth < hwest { hnorth } else { hwest }
+    let hmines = if heast < hsouth { heast } else { hsouth }
+    let hmin = if hminnw < hmines { hminnw } else { hmines }
+    let hmaxnw = if hnorth > hwest { hnorth } else { hwest }
+    let hmaxes = if heast > hsouth { heast } else { hsouth }
+    let hmax = if hmaxnw > hmaxes { hmaxnw } else { hmaxes }
+    let r: u8 = SLOPE_FLAT
+    if hnorth != hmin { r = r | SLOPE_N }
+    if hwest != hmin { r = r | SLOPE_W }
+    if heast != hmin { r = r | SLOPE_E }
+    if hsouth != hmin { r = r | SLOPE_S }
+    if hmax - hmin == 2 { r = r | SLOPE_STEEP }
+    return SlopeZ { slope: r, z: hmin }
+}
+
+@derive(Copy)
+pub struct SlopeZ {
+    slope: u8,
+    z: i32,
+}
+
+/// port of: src/tile_map.cpp::GetTileSlopeZ
+pub fn get_tile_slope_z(map: GameMap, tile: u32) -> SlopeZ {
+    let x1 = tile_x(map, tile)
+    let y1 = tile_y(map, tile)
+    let x2 = if x1 + 1u32 <= map_max_x(map) { x1 + 1u32 } else { map_max_x(map) }
+    let y2 = if y1 + 1u32 <= map_max_y(map) { y1 + 1u32 } else { map_max_y(map) }
+    let hnorth = tile_height(map, tile).to_i32()
+    let hwest = tile_height(map, tile_xy(map, x2, y1)).to_i32()
+    let heast = tile_height(map, tile_xy(map, x1, y2)).to_i32()
+    let hsouth = tile_height(map, tile_xy(map, x2, y2)).to_i32()
+    return get_tile_slope_given_height(hnorth, hwest, heast, hsouth)
+}
+
+/// port of: src/tile_map.cpp::IsTileFlat
+pub fn is_tile_flat(map: GameMap, tile: u32) -> bool {
+    let x1 = tile_x(map, tile)
+    let y1 = tile_y(map, tile)
+    let x2 = if x1 + 1u32 <= map_max_x(map) { x1 + 1u32 } else { map_max_x(map) }
+    let y2 = if y1 + 1u32 <= map_max_y(map) { y1 + 1u32 } else { map_max_y(map) }
+    let z = tile_height(map, tile)
+    if tile_height(map, tile_xy(map, x2, y1)) != z { return false }
+    if tile_height(map, tile_xy(map, x1, y2)) != z { return false }
+    if tile_height(map, tile_xy(map, x2, y2)) != z { return false }
+    return true
+}
+
+/// port of: src/tile_map.cpp::GetTileZ
+pub fn get_tile_z(map: GameMap, tile: u32) -> i32 {
+    let x1 = tile_x(map, tile)
+    let y1 = tile_y(map, tile)
+    let x2 = if x1 + 1u32 <= map_max_x(map) { x1 + 1u32 } else { map_max_x(map) }
+    let y2 = if y1 + 1u32 <= map_max_y(map) { y1 + 1u32 } else { map_max_y(map) }
+    let a = tile_height(map, tile).to_i32()
+    let b = tile_height(map, tile_xy(map, x2, y1)).to_i32()
+    let c = tile_height(map, tile_xy(map, x1, y2)).to_i32()
+    let d = tile_height(map, tile_xy(map, x2, y2)).to_i32()
+    let m0 = if a < b { a } else { b }
+    let m1 = if c < d { c } else { d }
+    return if m0 < m1 { m0 } else { m1 }
+}
+
+/// port of: src/tile_map.cpp::GetTileMaxZ
+pub fn get_tile_max_z(map: GameMap, tile: u32) -> i32 {
+    let x1 = tile_x(map, tile)
+    let y1 = tile_y(map, tile)
+    let x2 = if x1 + 1u32 <= map_max_x(map) { x1 + 1u32 } else { map_max_x(map) }
+    let y2 = if y1 + 1u32 <= map_max_y(map) { y1 + 1u32 } else { map_max_y(map) }
+    let a = tile_height(map, tile).to_i32()
+    let b = tile_height(map, tile_xy(map, x2, y1)).to_i32()
+    let c = tile_height(map, tile_xy(map, x1, y2)).to_i32()
+    let d = tile_height(map, tile_xy(map, x2, y2)).to_i32()
+    let m0 = if a > b { a } else { b }
+    let m1 = if c > d { c } else { d }
+    return if m0 > m1 { m0 } else { m1 }
+}
+
+// ---- clear map ----
+
+/// port of: src/clear_map.h::IsSnowTile
+pub fn is_snow_tile(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m3 & 0x10u8) != 0u8
+}
+
+/// port of: src/clear_map.h::GetClearGround
+pub fn get_clear_ground(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 2u8) & 0x07u8
+}
+
+/// port of: src/clear_map.h::IsClearGround
+pub fn is_clear_ground(map: GameMap, tile: u32, g: u8) -> bool {
+    return get_clear_ground(map, tile) == g
+}
+
+/// port of: src/clear_map.h::GetClearDensity
+pub fn get_clear_density(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x03u8
+}
+
+/// port of: src/clear_map.h::SetClearGroundDensity
+pub fn set_clear_ground_density(map: GameMap, tile: u32, g: u8, density: u8) -> u8 {
+    return (g << 2u8) | (density & 0x03u8)
+}
+
+/// port of: src/clear_map.h::MakeClear
+pub fn make_clear(mut map: GameMap, settings: TerrainSettings, tile: u32, g: u8, density: u8) {
+    set_tile_type(mut map, settings, tile, TILE_CLEAR)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m1: OWNER_NONE,
+        m2: 0u16,
+        m3: 0u8,
+        m4: 0u8,
+        m5: set_clear_ground_density(map, tile, g, density),
+        m6: 0u8, m7: 0u8, m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/landscape.cpp::DoClearSquare (map-state portion)
+pub fn do_clear_square(mut map: GameMap, settings: TerrainSettings, tile: u32, generating_world: bool) {
+    // Animation/docking/neighbour-water side effects belong to the water/UI subsystems.
+    make_clear(mut map, settings, tile, CLEAR_GRASS, if generating_world { 3u8 } else { 0u8 })
+}
+
+/// port of: src/tile_map.h::GetTropicZone
+pub fn get_tropic_zone(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].tile_type & 0x03u8
+}
+
+/// port of: src/tile_map.h::SetTropicZone
+pub fn set_tropic_zone(mut map: GameMap, tile: u32, zone: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        tile_type: (t.tile_type & 0xFCu8) | (zone & 0x03u8),
+        ..t
+    }
+}
+
+/// port of: src/clear_map.h::GetClearCounter
+pub fn get_clear_counter(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 5u8) & 0x07u8
+}
+
+/// port of: src/clear_map.h::AddClearCounter
+pub fn add_clear_counter(mut map: GameMap, tile: u32, c: i32) {
+    let t = map.tiles[tile.to_u64()]
+    let delta = (c << 5).to_i64()
+    let v = (t.m5.to_i64() + delta) & 0xFFi64
+    map.tiles[tile.to_u64()] = Tile { m5: v.to_u8(), ..t }
+}
+
+/// port of: src/clear_map.h::SetClearCounter
+pub fn set_clear_counter(mut map: GameMap, tile: u32, c: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0x1Fu8) | ((c & 0x07u8) << 5u8), ..t }
+}
+
+/// port of: src/clear_map.h::AddClearDensity
+pub fn add_clear_density(mut map: GameMap, tile: u32, d: i32) {
+    let t = map.tiles[tile.to_u64()]
+    let v = (t.m5.to_i64() + d.to_i64()) & 0xFFi64
+    map.tiles[tile.to_u64()] = Tile { m5: v.to_u8(), ..t }
+}
+
+/// port of: src/clear_map.h::SetClearDensity
+pub fn set_clear_density(mut map: GameMap, tile: u32, d: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xFCu8) | (d & 0x03u8), ..t }
+}
+
+/// port of: src/clear_map.h::SetClearGroundDensity (tile mutation form)
+pub fn set_clear_ground_density_tile(mut map: GameMap, tile: u32, g: u8, density: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m5: (g << 2u8) | (density & 0x03u8),
+        ..t
+    }
+}
+
+/// port of: src/clear_map.h::GetFieldType
+pub fn get_field_type(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m3 & 0x0Fu8
+}
+
+/// port of: src/clear_map.h::SetFieldType
+pub fn set_field_type(mut map: GameMap, tile: u32, f: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m3: (t.m3 & 0xF0u8) | (f & 0x0Fu8), ..t }
+}
+
+/// port of: src/clear_map.h::GetFence
+pub fn get_fence(map: GameMap, tile: u32, side: u8) -> u8 {
+    let t = map.tiles[tile.to_u64()]
+    if side == DIAGDIR_SE { return (t.m4 >> 2u8) & 0x07u8 }
+    if side == DIAGDIR_SW { return (t.m4 >> 5u8) & 0x07u8 }
+    if side == DIAGDIR_NE { return (t.m3 >> 5u8) & 0x07u8 }
+    return (t.m6 >> 2u8) & 0x07u8
+}
+
+/// port of: src/clear_map.h::SetFence
+pub fn set_fence(mut map: GameMap, tile: u32, side: u8, h: u8) {
+    let t = map.tiles[tile.to_u64()]
+    if side == DIAGDIR_SE {
+        map.tiles[tile.to_u64()] = Tile { m4: (t.m4 & 0xE3u8) | ((h & 0x07u8) << 2u8), ..t }
+    } else if side == DIAGDIR_SW {
+        map.tiles[tile.to_u64()] = Tile { m4: (t.m4 & 0x1Fu8) | ((h & 0x07u8) << 5u8), ..t }
+    } else if side == DIAGDIR_NE {
+        map.tiles[tile.to_u64()] = Tile { m3: (t.m3 & 0x1Fu8) | ((h & 0x07u8) << 5u8), ..t }
+    } else {
+        map.tiles[tile.to_u64()] = Tile { m6: (t.m6 & 0xE3u8) | ((h & 0x07u8) << 2u8), ..t }
+    }
+}
+
+/// port of: src/clear_map.h::MakeSnow
+pub fn make_snow(mut map: GameMap, tile: u32, density: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m3: t.m3 | 0x10u8, ..t }
+    if get_clear_ground(map, tile) == CLEAR_FIELDS {
+        set_clear_ground_density_tile(mut map, tile, CLEAR_GRASS, density)
+    } else {
+        set_clear_density(mut map, tile, density)
+    }
+}
+
+/// port of: src/clear_map.h::ClearSnow
+pub fn clear_snow(mut map: GameMap, tile: u32) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m3: t.m3 & 0xEFu8, ..t }
+    set_clear_density(mut map, tile, 3u8)
+}
+
+// ---- water map ----
+
+/// port of: src/water_map.h::HasTileWaterClass
+pub fn has_tile_water_class(map: GameMap, tile: u32) -> bool {
+    let ty = get_tile_type(map, tile)
+    return ty == TILE_WATER || ty == TILE_STATION || ty == TILE_INDUSTRY || ty == TILE_OBJECT || ty == TILE_TREES
+}
+
+/// port of: src/water_map.h::GetWaterClass
+pub fn get_water_class(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m1 >> 5u8) & 0x03u8
+}
+
+/// port of: src/water_map.h::IsTileOnWater
+pub fn is_tile_on_water(map: GameMap, tile: u32) -> bool {
+    return get_water_class(map, tile) != WATER_CLASS_INVALID
+}
+
+/// port of: src/water_map.h::GetWaterTileType
+pub fn get_water_tile_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 4u8) & 0x0Fu8
+}
+
+/// port of: src/water_map.h::IsWater (plain water tile type)
+pub fn is_plain_water(map: GameMap, tile: u32) -> bool {
+    return get_water_tile_type(map, tile) == WATER_TILE_CLEAR
+}
+
+/// port of: src/water_map.h::IsWaterTile
+pub fn is_water_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_WATER) && is_plain_water(map, tile)
+}
+
+/// port of: src/water_map.h::IsCoast
+pub fn is_coast(map: GameMap, tile: u32) -> bool {
+    let wtt = get_water_tile_type(map, tile)
+    return wtt == WATER_TILE_COAST || wtt == WATER_TILE_COAST_ROCKS
+}
+
+/// port of: src/water_map.h::IsCoastTile
+pub fn is_coast_tile(map: GameMap, tile: u32) -> bool {
+    if is_tile_type(map, tile, TILE_WATER) && is_coast(map, tile) { return true }
+    return is_tile_type(map, tile, TILE_TREES) && get_water_class(map, tile) != WATER_CLASS_INVALID
+}
+
+/// port of: src/water_map.h::IsCanal
+pub fn is_canal(map: GameMap, tile: u32) -> bool {
+    return is_plain_water(map, tile) && get_water_class(map, tile) == WATER_CLASS_CANAL
+}
+
+/// port of: src/water_map.h::IsRiver
+pub fn is_river(map: GameMap, tile: u32) -> bool {
+    return is_plain_water(map, tile) && get_water_class(map, tile) == WATER_CLASS_RIVER
+}
+
+/// port of: src/water_map.h::IsSea
+pub fn is_sea(map: GameMap, tile: u32) -> bool {
+    return is_plain_water(map, tile) && get_water_class(map, tile) == WATER_CLASS_SEA
+}
+
+/// port of: src/water_map.h::IsDockingTile
+pub fn is_docking_tile(map: GameMap, tile: u32) -> bool {
+    let ty = get_tile_type(map, tile)
+    let eligible = ty == TILE_WATER || ty == TILE_RAILWAY || ty == TILE_STATION || ty == TILE_TUNNELBRIDGE
+    return eligible && (map.tiles[tile.to_u64()].m1 & 0x80u8) != 0u8
+}
+
+/// port of: src/water_map.h::SetDockingTile
+pub fn set_docking_tile(map: GameMap, tile: u32, b: bool) -> u8 {
+    let t = map.tiles[tile.to_u64()]
+    return if b { t.m1 | 0x80u8 } else { t.m1 & 0x7Fu8 }
+}
+
+// ---- tunnel / bridge / alignment ----
+
+/// port of: src/direction_func.h::ReverseDiagDir
+pub fn reverse_diag_dir(d: u8) -> u8 { return 2u8 ^ d }
+
+/// port of: src/direction_func.h::DiagDirToAxis
+pub fn diag_dir_to_axis(d: u8) -> u8 { return d & 1u8 }
+
+/// port of: src/direction_func.h::AxisToDiagDir
+pub fn axis_to_diag_dir(a: u8) -> u8 { return 2u8 - a }
+
+/// port of: src/map.cpp::_tileoffs_by_diagdir (x,y offsets)
+pub fn tile_offs_by_diag_dir(d: u8) -> (i32, i32) {
+    if d == DIAGDIR_NE { return (-1i32, 0i32) }
+    if d == DIAGDIR_SE { return (0i32, 1i32) }
+    if d == DIAGDIR_SW { return (1i32, 0i32) }
+    return (0i32, -1i32)
+}
+
+/// port of: src/map_func.h::TileAddByDiagDir
+pub fn tile_add_by_diag_dir(map: GameMap, tile: u32, d: u8) -> u32 {
+    let off = tile_offs_by_diag_dir(d)
+    return add_tile_index_diff_c_wrap(map, tile, off.0, off.1)
+}
+
+/// port of: src/tunnelbridge_map.h::GetTunnelBridgeDirection
+pub fn get_tunnel_bridge_direction(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x03u8
+}
+
+/// port of: src/tunnelbridge_map.h::GetTunnelBridgeTransportType
+pub fn get_tunnel_bridge_transport_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m5 >> 2u8) & 0x03u8
+}
+
+/// port of: src/tunnel_map.h::IsTunnel
+pub fn is_tunnel(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m5 & 0x80u8) == 0u8
+}
+
+/// port of: src/tunnel_map.h::IsTunnelTile
+pub fn is_tunnel_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_TUNNELBRIDGE) && is_tunnel(map, tile)
+}
+
+/// port of: src/bridge_map.h::IsBridgeTile
+pub fn is_bridge_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_TUNNELBRIDGE) && (map.tiles[tile.to_u64()].m5 & 0x80u8) != 0u8
+}
+
+/// port of: src/bridge_map.h::GetBridgeAxis
+pub fn get_bridge_axis(map: GameMap, tile: u32) -> u8 {
+    return ((map.tiles[tile.to_u64()].tile_type >> 2u8) & 0x03u8) - 1u8
+}
+
+/// port of: src/tunnel_map.cpp::GetOtherTunnelEnd
+pub fn get_other_tunnel_end(map: GameMap, start: u32) -> u32 {
+    let dir = get_tunnel_bridge_direction(map, start)
+    let delta = tile_offs_by_diag_dir(dir)
+    let z = get_tile_z(map, start)
+    let rev = reverse_diag_dir(dir)
+    let step = tile_diff_xy(map, delta.0, delta.1)
+    let mut_tile = start
+    loop {
+        mut_tile = tile_add(mut_tile, step)
+        if is_tunnel_tile(map, mut_tile) && get_tunnel_bridge_direction(map, mut_tile) == rev && get_tile_z(map, mut_tile) == z {
+            return mut_tile
+        }
+    }
+}
+
+/// port of: src/tunnel_map.cpp::IsTunnelInWayDir
+pub fn is_tunnel_in_way_dir(map: GameMap, start: u32, z: i32, dir: u8) -> bool {
+    let delta = tile_offs_by_diag_dir(dir)
+    let step = tile_diff_xy(map, delta.0, delta.1)
+    let mut_tile = start
+    let height = 0i32
+    loop {
+        mut_tile = tile_add(mut_tile, -step)
+        if !is_valid_tile(map, mut_tile) { return false }
+        height = get_tile_z(map, mut_tile)
+        if !(z < height) { break }
+    }
+    return z == height && is_tunnel_tile(map, mut_tile) && get_tunnel_bridge_direction(map, mut_tile) == dir
+}
+
+/// port of: src/tunnel_map.cpp::IsTunnelInWay
+pub fn is_tunnel_in_way(map: GameMap, tile: u32, z: i32) -> bool {
+    let d1 = if tile_x(map, tile) > (map_max_x(map) / 2u32) { DIAGDIR_NE } else { DIAGDIR_SW }
+    let d2 = if tile_y(map, tile) > (map_max_y(map) / 2u32) { DIAGDIR_NW } else { DIAGDIR_SE }
+    return is_tunnel_in_way_dir(map, tile, z, d1) || is_tunnel_in_way_dir(map, tile, z, d2)
+}
+
+/// port of: src/bridge_map.cpp::GetBridgeEnd
+pub fn get_bridge_end(map: GameMap, start: u32, dir: u8) -> u32 {
+    let delta = tile_offs_by_diag_dir(dir)
+    let step = tile_diff_xy(map, delta.0, delta.1)
+    let rev = reverse_diag_dir(dir)
+    let mut_tile = start
+    loop {
+        mut_tile = tile_add(mut_tile, step)
+        if is_bridge_tile(map, mut_tile) && get_tunnel_bridge_direction(map, mut_tile) == rev {
+            return mut_tile
+        }
+    }
+}
+
+/// port of: src/bridge_map.cpp::GetNorthernBridgeEnd
+pub fn get_northern_bridge_end(map: GameMap, tile: u32) -> u32 {
+    let axis = get_bridge_axis(map, tile)
+    return get_bridge_end(map, tile, reverse_diag_dir(axis_to_diag_dir(axis)))
+}
+
+/// port of: src/bridge_map.cpp::GetSouthernBridgeEnd
+pub fn get_southern_bridge_end(map: GameMap, tile: u32) -> u32 {
+    let axis = get_bridge_axis(map, tile)
+    return get_bridge_end(map, tile, axis_to_diag_dir(axis))
+}
+
+/// port of: src/bridge_map.cpp::GetOtherBridgeEnd
+pub fn get_other_bridge_end(map: GameMap, tile: u32) -> u32 {
+    return get_bridge_end(map, tile, get_tunnel_bridge_direction(map, tile))
+}
+
+/// port of: src/slope_func.h::IsSteepSlope
+pub fn is_steep_slope(s: u8) -> bool { return (s & SLOPE_STEEP) != 0u8 }
+
+/// port of: src/slope_func.h::RemoveHalftileSlope
+pub fn remove_halftile_slope(s: u8) -> u8 { return s & (~SLOPE_HALFTILE_MASK) }
+
+/// port of: src/slope_func.h::IsSlopeWithOneCornerRaised
+pub fn is_slope_with_one_corner_raised(s: u8) -> bool {
+    return s == SLOPE_W || s == SLOPE_S || s == SLOPE_E || s == SLOPE_N
+}
+
+/// port of: src/slope_func.h::IsInclinedSlope
+pub fn is_inclined_slope(s: u8) -> bool {
+    return s == SLOPE_NW || s == SLOPE_SW || s == SLOPE_SE || s == SLOPE_NE
+}
+
+/// port of: src/slope_func.h::IsSlopeWithThreeCornersRaised
+pub fn is_slope_with_three_corners_raised(s: u8) -> bool {
+    if (s & SLOPE_HALFTILE) != 0u8 || is_steep_slope(s) { return false }
+    return is_slope_with_one_corner_raised(s ^ SLOPE_ELEVATED)
+}
+
+/// port of: src/slope_func.h::ComplementSlope
+pub fn complement_slope(s: u8) -> u8 { return s ^ SLOPE_ELEVATED }
+
+/// port of: src/slope_func.h::HasSlopeHighestCorner
+pub fn has_slope_highest_corner(s: u8) -> bool {
+    let r = remove_halftile_slope(s)
+    return is_steep_slope(r) || is_slope_with_one_corner_raised(r)
+}
+
+/// port of: src/slope_func.h::GetHighestSlopeCorner (Corner numeric: W=0,S=1,E=2,N=3)
+pub fn get_highest_slope_corner(s: u8) -> u8 {
+    let r = remove_halftile_slope(s)
+    if r == SLOPE_W || r == (SLOPE_STEEP | SLOPE_NWS) { return 0u8 }
+    if r == SLOPE_S || r == (SLOPE_STEEP | SLOPE_WSE) { return 1u8 }
+    if r == SLOPE_E || r == (SLOPE_STEEP | SLOPE_SEN) { return 2u8 }
+    return 3u8
+}
+
+/// port of: src/slope_func.h::OppositeCorner
+pub fn opposite_corner(c: u8) -> u8 { return c ^ 2u8 }
+
+/// port of: src/slope_func.h::SlopeWithOneCornerRaised
+pub fn slope_with_one_corner_raised(c: u8) -> u8 { return 1u8 << c }
+
+/// port of: src/slope_func.h::SlopeWithThreeCornersRaised
+pub fn slope_with_three_corners_raised(c: u8) -> u8 {
+    return slope_with_one_corner_raised(c) ^ SLOPE_ELEVATED
+}
+
+/// port of: src/slope_func.h::FlatteningFoundation
+pub fn flattening_foundation(s: u8) -> u8 {
+    return if s == SLOPE_FLAT { 0u8 } else { 1u8 } // Foundation::None=0, Leveled=1
+}
+
+/// port of: src/slope_func.h::InclinedFoundation
+pub fn inclined_foundation(axis: u8) -> u8 {
+    return if axis == AXIS_X { 2u8 } else { 3u8 } // InclinedX=2, InclinedY=3
+}
+
+/// port of: src/tunnelbridge_cmd.cpp::GetBridgeFoundation
+pub fn get_bridge_foundation(tileh: u8, axis: u8) -> u8 {
+    if tileh == SLOPE_FLAT ||
+       ((tileh == SLOPE_NE || tileh == SLOPE_SW) && axis == AXIS_X) ||
+       ((tileh == SLOPE_NW || tileh == SLOPE_SE) && axis == AXIS_Y) {
+        return 0u8
+    }
+    if has_slope_highest_corner(tileh) { return inclined_foundation(axis) }
+    return flattening_foundation(tileh)
+}
+
+/// port of: src/landscape.cpp::ApplyFoundationToSlope (only dz returned; no slope output needed by callers)
+pub fn apply_foundation_to_slope(f: u8, s: u8) -> u32 {
+    if f == 0u8 { return 0u32 }
+    if f == 1u8 { return 1u32 + if is_steep_slope(s) { 1u32 } else { 0u32 } }
+    if f == 2u8 || f == 3u8 {
+        return if is_steep_slope(s) { 1u32 } else { 0u32 }
+    }
+    // Remaining foundation kinds are not used by GetBridgeHeight.
+    return 0u32
+}
+
+/// port of: src/bridge_map.cpp::GetBridgeHeight
+pub fn get_bridge_height(map: GameMap, tile: u32) -> i32 {
+    let sz = get_tile_slope_z(map, tile)
+    let f = get_bridge_foundation(sz.slope, diag_dir_to_axis(get_tunnel_bridge_direction(map, tile)))
+    return sz.z + 1i32 + apply_foundation_to_slope(f, sz.slope).to_i32()
+}
+
+/// port of: src/tile_map.h::GetTileSlope
+pub fn get_tile_slope(map: GameMap, tile: u32) -> u8 {
+    return get_tile_slope_z(map, tile).slope
+}
+
+/// port of: src/map_func.h::TileAddByDiagDir using TileDiffXY arithmetic where needed
+pub fn tile_add_xy(map: GameMap, tile: u32, dx: i32, dy: i32) -> u32 {
+    return tile_add(tile, tile_diff_xy(map, dx, dy))
+}
+
+// ---- tile area iteration ----
+
+/// port of: src/tilearea_orthogonal.cpp::OrthogonalTileArea(start,end) + iterator
+/// port of: src/tilearea_diagonal.cpp::DiagonalTileArea(start,end) + iterator
+pub fn ortho_diagonal_tiles(map: GameMap, corner1: u32, corner2: u32, diagonal: bool) -> Vec<u32> {
+    let out: Vec<u32> = []
+    if diagonal {
+        let start = corner1
+        let end = corner2
+        let start_x = tile_x(map, start)
+        let start_y = tile_y(map, start)
+        let end_x = tile_x(map, end)
+        let end_y = tile_y(map, end)
+        let a0 = end_y.to_i32() + end_x.to_i32() - start_y.to_i32() - start_x.to_i32()
+        let b0 = end_y.to_i32() - end_x.to_i32() - start_y.to_i32() + start_x.to_i32()
+        let a_max = if a0 > 0i32 { a0 + 1i32 } else { a0 - 1i32 }
+        let b_max = if b0 > 0i32 { b0 + 1i32 } else { b0 - 1i32 }
+        let a_cur = 0i32
+        let b_cur = 0i32
+        let current = start
+        while current != INVALID_TILE {
+            out.push(current)
+            let new_line = false
+            let next_tile = INVALID_TILE
+            loop {
+                if a_max == 1i32 || a_max == -1i32 {
+                    a_cur = 0i32
+                    if b_max > 0i32 {
+                        b_cur = if b_cur + 2i32 < b_max { b_cur + 2i32 } else { b_max }
+                    } else {
+                        b_cur = if b_cur - 2i32 > b_max { b_cur - 2i32 } else { b_max }
+                    }
+                } else {
+                    if a_max > 0i32 {
+                        a_cur += 2i32
+                        new_line = a_cur >= a_max
+                    } else {
+                        a_cur -= 2i32
+                        new_line = a_cur <= a_max
+                    }
+                    if new_line {
+                        let abs_a = if a_cur < 0i32 { -a_cur } else { a_cur }
+                        if abs_a % 2i32 != 0i32 { a_cur = 0i32 }
+                        else { a_cur = if a_max > 0i32 { 1i32 } else { -1i32 } }
+                        if b_max > 0i32 { b_cur += 1i32 } else { b_cur -= 1i32 }
+                    }
+                }
+                let x = start_x.to_i64() + ((a_cur - b_cur) / 2i32).to_i64()
+                let y = start_y.to_i64() + ((b_cur + a_cur) / 2i32).to_i64()
+                if x < 0i64 || y < 0i64 || x >= map.width.to_i64() || y >= map.height.to_i64() {
+                    next_tile = INVALID_TILE
+                } else {
+                    next_tile = tile_xy(map, x.to_u32(), y.to_u32())
+                }
+                if next_tile != INVALID_TILE || b_max == b_cur { break }
+            }
+            if b_max == b_cur { next_tile = INVALID_TILE }
+            current = next_tile
+        }
+    } else {
+        let start = corner1
+        let end = corner2
+        let sx = if tile_x(map, start) < tile_x(map, end) { tile_x(map, start) } else { tile_x(map, end) }
+        let ex = if tile_x(map, start) > tile_x(map, end) { tile_x(map, start) } else { tile_x(map, end) }
+        let sy = if tile_y(map, start) < tile_y(map, end) { tile_y(map, start) } else { tile_y(map, end) }
+        let ey = if tile_y(map, start) > tile_y(map, end) { tile_y(map, start) } else { tile_y(map, end) }
+        let w = ex - sx + 1u32
+        let h = ey - sy + 1u32
+        let y = 0u32
+        while y < h {
+            let x = 0u32
+            while x < w {
+                out.push(tile_xy(map, sx + x, sy + y))
+                x += 1u32
+            }
+            y += 1u32
+        }
+    }
+    return out
+}

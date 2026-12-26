@@ -396,6 +396,9 @@ pub struct Company {
     max_loan: i64,
     inaugurated: i32,
     is_ai: bool,
+    terraform_limit: u32,
+    clear_limit: u32,
+    tree_limit: u32,
 }
 
 /// port of: src/openttd.h::PauseMode bitset
@@ -433,6 +436,12 @@ pub struct CommandState {
     last_build_coordinate: u32,
     last_error_message: u32,
     last_error_extra: u32,
+    map: GameMap,
+    terrain: TerrainSettings,
+    prices: Vec<i64>,
+    random: Randomizer,
+    command_depth: u32,
+    additional_money: i64,
 }
 
 pub fn CommandState.new(game_mode: GameMode) -> CommandState {
@@ -451,6 +460,12 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         last_build_coordinate: 0u32,
         last_error_message: INVALID_STRING_ID,
         last_error_extra: INVALID_STRING_ID,
+        map: GameMap.new(1u32, 1u32),
+        terrain: TerrainSettings.defaults(),
+        prices: Vec.new<i64>(),
+        random: Randomizer { state0: 0u32, state1: 0u32 },
+        command_depth: 0u32,
+        additional_money: 0i64,
     }
 }
 
@@ -458,6 +473,9 @@ pub fn Company.id(c: Company) -> u8 { return c.id }
 pub fn Company.money(c: Company) -> i64 { return c.money }
 pub fn Company.current_loan(c: Company) -> i64 { return c.current_loan }
 pub fn Company.max_loan_raw(c: Company) -> i64 { return c.max_loan }
+pub fn Company.terraform_limit(c: Company) -> u32 { return c.terraform_limit }
+pub fn Company.clear_limit(c: Company) -> u32 { return c.clear_limit }
+pub fn Company.tree_limit(c: Company) -> u32 { return c.tree_limit }
 
 pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugurated: i32, is_ai: bool) {
     st.companies.push(Company {
@@ -467,6 +485,9 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
         max_loan: COMPANY_MAX_LOAN_DEFAULT,
         inaugurated: inaugurated,
         is_ai: is_ai,
+        terraform_limit: 4096u32 << 16u32,
+        clear_limit: 4096u32 << 16u32,
+        tree_limit: 4096u32 << 16u32,
     })
 }
 
@@ -481,6 +502,103 @@ pub fn CommandState.economy_max_loan(st: CommandState) -> i64 { return st.econom
 pub fn CommandState.set_economy_max_loan(mut st: CommandState, amount: i64) { st.economy_max_loan = amount }
 pub fn CommandState.set_command_pause_level(mut st: CommandState, level: u8) { st.command_pause_level = level }
 pub fn CommandState.set_infinite_money(mut st: CommandState, enabled: bool) { st.infinite_money = enabled }
+pub fn CommandState.set_map(mut st: CommandState, move map: GameMap) { st.map = map }
+pub fn CommandState.set_terrain(mut st: CommandState, terrain: TerrainSettings) { st.terrain = terrain }
+pub fn CommandState.set_prices(mut st: CommandState, move prices: Vec<i64>) { st.prices = prices }
+pub fn CommandState.set_random(mut st: CommandState, state0: u32, state1: u32) {
+    st.random = Randomizer { state0: state0, state1: state1 }
+}
+pub fn CommandState.random_state0(st: CommandState) -> u32 { return st.random.state0 }
+pub fn CommandState.random_state1(st: CommandState) -> u32 { return st.random.state1 }
+pub fn CommandState.price(st: CommandState, idx: i64) -> i64 {
+    if idx < 0i64 || idx.to_u64() >= st.prices.len() { return 0i64 }
+    return st.prices[idx.to_u64()]
+}
+pub fn CommandState.set_company_limits(mut st: CommandState, id: u8, terraform: u32, clear: u32, tree: u32) {
+    let i = 0u64
+    while i < st.companies.len() {
+        if st.companies[i].id == id {
+            let c = st.companies[i]
+            st.companies[i] = Company { terraform_limit: terraform, clear_limit: clear, tree_limit: tree, ..c }
+            return
+        }
+        i += 1u64
+    }
+}
+pub fn CommandState.game_mode(st: CommandState) -> GameMode { return st.game_mode }
+pub fn CommandState.generating_world(st: CommandState) -> bool { return st.generating_world }
+pub fn CommandState.set_generating_world(mut st: CommandState, enabled: bool) { st.generating_world = enabled }
+pub fn CommandState.set_additional_money(mut st: CommandState, amount: i64) { st.additional_money = amount }
+pub fn CommandState.additional_money(st: CommandState) -> i64 { return st.additional_money }
+pub fn CommandState.map_width(st: CommandState) -> u32 { return st.map.width }
+pub fn CommandState.map_height(st: CommandState) -> u32 { return st.map.height }
+pub fn CommandState.map_size(st: CommandState) -> u32 { return map_size(st.map) }
+pub fn CommandState.tile_at(st: CommandState, tile: u32) -> Tile { return st.map.tiles[tile.to_u64()] }
+pub fn CommandState.tile_count(st: CommandState) -> u64 { return st.map.tiles.len() }
+pub fn CommandState.set_company_terraform_limit(mut st: CommandState, id: u8, value: u32) {
+    let i = 0u64
+    while i < st.companies.len() {
+        if st.companies[i].id == id {
+            let c = st.companies[i]
+            st.companies[i] = Company { terraform_limit: value, ..c }
+            return
+        }
+        i += 1u64
+    }
+}
+pub fn CommandState.set_company_clear_limit(mut st: CommandState, id: u8, value: u32) {
+    let i = 0u64
+    while i < st.companies.len() {
+        if st.companies[i].id == id {
+            let c = st.companies[i]
+            st.companies[i] = Company { clear_limit: value, ..c }
+            return
+        }
+        i += 1u64
+    }
+}
+pub fn CommandState.set_company_tree_limit(mut st: CommandState, id: u8, value: u32) {
+    let i = 0u64
+    while i < st.companies.len() {
+        if st.companies[i].id == id {
+            let c = st.companies[i]
+            st.companies[i] = Company { tree_limit: value, ..c }
+            return
+        }
+        i += 1u64
+    }
+}
+pub fn CommandState.company_terraform_limit(st: CommandState, id: u8) -> u32 {
+    if st.get_company(id) is .Some(c) { return c.terraform_limit }
+    return 0u32
+}
+pub fn CommandState.company_clear_limit(st: CommandState, id: u8) -> u32 {
+    if st.get_company(id) is .Some(c) { return c.clear_limit }
+    return 0u32
+}
+pub fn CommandState.company_tree_limit(st: CommandState, id: u8) -> u32 {
+    if st.get_company(id) is .Some(c) { return c.tree_limit }
+    return 0u32
+}
+pub fn CommandState.random_next_limit(mut st: CommandState, limit: u32) -> u32 {
+    let r = st.random
+    let v = r.next_limit(limit)
+    st.random = r
+    return v
+}
+pub fn CommandState.random_next_range(mut st: CommandState, limit: u32) -> u32 {
+    let r = st.random
+    let v = r.next_limit(limit)
+    st.random = r
+    return v
+}
+pub fn CommandState.random_next(mut st: CommandState) -> u32 {
+    let r = st.random
+    let v = r.next()
+    st.random = r
+    return v
+}
+
 pub fn CommandState.companies_count(st: CommandState) -> u64 { return st.companies.len() }
 pub fn CommandState.company_at(st: CommandState, index: u64) -> Option<Company> {
     if index >= st.companies.len() { return .None }
@@ -627,6 +745,10 @@ pub enum CommandArgs {
     Loan { cmd: u8, amount: i64 },
     SetCompanyMaxLoan { company: u8, amount: i64 },
     ChangeBankBalance { tile: u32, delta: i64, company: u8, expenses_type: u8 },
+    Terraform { slope: u8, dir_up: bool },
+    Level { start_tile: u32, diagonal: bool, mode: u8 },
+    PlantTree { start_tile: u32, tree: u8, diagonal: bool },
+    ClearArea { start_tile: u32, diagonal: bool },
 }
 
 /// port of: src/misc_cmd.cpp::CmdIncreaseLoan
@@ -779,8 +901,26 @@ pub fn cmd_change_bank_balance(mut st: CommandState, flags: DoCommandFlags, tile
 }
 
 /// port of: src/command_func.h::CommandTraits<Tcmd>::proc invocation
-fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, args: CommandArgs) -> CommandCost fails { std.Malformed } {
-    if cmd == 55u64 { // Commands::IncreaseLoan
+fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile: u32, args: CommandArgs) -> CommandCost fails { std.Malformed } {
+    if cmd == 4u64 { // Commands::LandscapeClear
+        if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }
+    } else if cmd == 10u64 { // Commands::TerraformLand
+        if args is CommandArgs.Terraform { slope, dir_up } {
+            return cmd_terraform_land(mut st, flags, tile, slope, dir_up)?.cost
+        }
+    } else if cmd == 33u64 { // Commands::PlantTree
+        if args is CommandArgs.PlantTree { start_tile, tree, diagonal } {
+            return cmd_plant_tree(mut st, flags, tile, start_tile, tree, diagonal)?
+        }
+    } else if cmd == 86u64 { // Commands::ClearArea
+        if args is CommandArgs.ClearArea { start_tile, diagonal } {
+            return cmd_clear_area(mut st, flags, tile, start_tile, diagonal)?
+        }
+    } else if cmd == 112u64 { // Commands::LevelLand
+        if args is CommandArgs.Level { start_tile, diagonal, mode } {
+            return cmd_level_land(mut st, flags, tile, start_tile, diagonal, mode)?.cost
+        }
+    } else if cmd == 55u64 { // Commands::IncreaseLoan
         if args is CommandArgs.Loan { cmd, amount } { return cmd_increase_loan(mut st, flags, cmd, amount) }
     } else if cmd == 56u64 { // Commands::DecreaseLoan
         if args is CommandArgs.Loan { cmd, amount } { return cmd_decrease_loan(mut st, flags, cmd, amount) }
@@ -821,18 +961,47 @@ fn internal_do_after(mut st: CommandState, mut res: CommandCost, flags: DoComman
     }
 }
 
+/// port of: src/command_func.h::CommandHelper::Do (nested/top-level Do semantics)
+pub fn do_command_at(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile: u32, args: CommandArgs) -> CommandCost fails { std.Malformed } {
+    let prev_depth = st.command_depth
+    st.command_depth = prev_depth + 1u32
+    let top = st.command_depth == 1u32
+    // Do not even think about executing out-of-bounds tile-commands.
+    if tile != 0u32 && (tile >= map_size(st.map) || (!is_valid_tile(st.map, tile) && !command_has_all_tiles(cmd))) {
+        st.command_depth = prev_depth
+        return cmd_error()
+    }
+    if top || !flags.test(DoCommandFlag.Execute) {
+        internal_do_before(mut st, top, true)
+        let res = run_command_proc(mut st, cmd, flags.reset(DoCommandFlag.Execute), tile, args)?
+        internal_do_after(mut st, mut res, flags, top, true)
+        if res.failed() || !flags.test(DoCommandFlag.Execute) {
+            st.command_depth = prev_depth
+            return res
+        }
+    }
+    internal_do_before(mut st, top, false)
+    let res2 = run_command_proc(mut st, cmd, flags, tile, args)?
+    internal_do_after(mut st, mut res2, flags, top, false)
+    st.command_depth = prev_depth
+    return res2
+}
+
+priv fn command_has_all_tiles(cmd: u64) -> bool {
+    return cmd == 10u64 || cmd == 112u64
+}
+
+priv fn command_id_has_all_tiles(st: CommandState, pack: CommandsPack, cmd: u64) -> bool {
+    let _ = st
+    if pack.by_id(cmd) is .Some(info) {
+        return (info.flags & 16u64) != 0u64
+    }
+    return command_has_all_tiles(cmd)
+}
+
 /// port of: src/command_func.h::CommandHelper::Do
 pub fn do_command(mut st: CommandState, cmd: u64, flags: DoCommandFlags, args: CommandArgs) -> CommandCost fails { std.Malformed } {
-    // Tile bounds check only applies to commands whose first argument is a TileIndex.
-    internal_do_before(mut st, true, true)
-    let res = run_command_proc(mut st, cmd, flags.reset(DoCommandFlag.Execute), args)?
-    internal_do_after(mut st, mut res, flags, true, true)
-    if res.failed() || !flags.test(DoCommandFlag.Execute) { return res }
-
-    internal_do_before(mut st, true, false)
-    let res2 = run_command_proc(mut st, cmd, flags, args)?
-    internal_do_after(mut st, mut res2, flags, true, false)
-    return res2
+    return do_command_at(mut st, cmd, flags, 0u32, args)?
 }
 
 /// Result captured for command parity comparisons against OTTD-RECORD.
@@ -966,8 +1135,24 @@ pub fn post_command(mut st: CommandState, pack: CommandsPack, cmd: u64, err_mess
     }
     let saved_company = prep.1
 
+    // Do not even think about executing out-of-bounds tile-commands.
+    if tile != 0u32 && (tile >= map_size(st.map) || (!is_valid_tile(st.map, tile) && !command_id_has_all_tiles(st, pack, cmd))) {
+        st.current_company = saved_company
+        return CommandOutcome {
+            test_cost: cmd_error(),
+            exec_cost: cmd_error(),
+            failed: true,
+            rejected_before: true,
+            rejection_message: INVALID_STRING_ID,
+            record_company: st.current_company,
+        }
+    }
+
     let test_flags = command_flags_to_dc_flags(cmd_flags)
-    let res_test = run_command_proc(mut st, cmd, test_flags, args)?
+    let prev_depth = st.command_depth
+    st.command_depth = 1u32
+    let res_test = run_command_proc(mut st, cmd, test_flags, tile, args)?
+    st.command_depth = prev_depth
     let validate = internal_execute_validate(mut st, mut res_test, cmd_flags, estimate_only, false)
     if validate.0 {
         let record_company = st.current_company
@@ -985,8 +1170,12 @@ pub fn post_command(mut st: CommandState, pack: CommandsPack, cmd: u64, err_mess
         }
     }
 
-    let res_exec = run_command_proc(mut st, cmd, test_flags.set(DoCommandFlag.Execute), args)?
-    let final_res = internal_execute_process_result(mut st, cmd, cmd_flags, res_test, res_exec, 0i64, tile, saved_company, pack)
+    st.additional_money = 0i64
+    st.command_depth = 1u32
+    let res_exec = run_command_proc(mut st, cmd, test_flags.set(DoCommandFlag.Execute), tile, args)?
+    st.command_depth = prev_depth
+    let extra_cash = st.additional_money
+    let final_res = internal_execute_process_result(mut st, cmd, cmd_flags, res_test, res_exec, extra_cash, tile, saved_company, pack)
     return CommandOutcome {
         test_cost: res_test,
         exec_cost: final_res,

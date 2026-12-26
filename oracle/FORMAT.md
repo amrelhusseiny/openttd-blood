@@ -174,3 +174,37 @@ company <id> money <int64> current_loan <int64> max_loan <int64> max_loan_effect
 `max_loan` is the stored company override (`INT64_MIN` means default);
 `max_loan_effective` is `Company::GetMaxLoan()`, which falls back to the
 economy maximum loan.
+
+## OTTD-C4SETTINGS 1 (text)
+
+Landscape/terraform command settings, prices, RNG and company limits:
+
+```
+OTTD-C4SETTINGS 1
+map_height_limit <uint8>
+max_bridge_height <uint8>
+freeform_edges <0|1>
+extra_dynamite <0|1>
+extra_tree_placement <uint8>
+build_on_slopes <0|1>
+autoslope <0|1>
+landscape <uint8>
+snow_line_height <uint8>
+dist_local_authority <uint8>
+construction_cost <int>
+vehicle_costs <int>
+inflation_prices <int>
+current_company <uint8>
+local_company <uint8>
+rng0 <uint32>
+rng1 <uint32>
+price <index> <int>
+...
+company <id> money <int> terraform_limit <uint32> clear_limit <uint32> tree_limit <uint32>
+...
+```
+
+`dump-c4-settings PATH` writes this format. Script command additions for C4
+(command-recorded via `Post`): `terraform-post TILE SLOPE UP`,
+`level-post END START DIAGONAL MODE`, `clear-area-post END START DIAGONAL`,
+`build-canal-post TILE START WATERCLASS DIAGONAL`, `build-lock-post TILE`.

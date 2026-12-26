@@ -1,0 +1,631 @@
+// Terraform / clear / landscape command procs.
+// port of: src/clear_cmd.cpp::ClearTile_Clear
+// port of: src/void_cmd.cpp::_tile_type_void_procs (clear/terraform procs)
+// port of: src/landscape.cpp::CmdLandscapeClear, CmdClearArea
+// port of: src/terraform_cmd.cpp::TerraformTileHeight, CmdTerraformLand, CmdLevelLand
+// port of: src/tilearea.cpp::CreateOrthoDiagonalArea, src/tilearea_*.cpp iterators
+namespace engine
+
+pub const STR_ERROR_OFF_EDGE_OF_MAP: u32 = 0xFA1u32
+pub const STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP: u32 = 0xFA2u32
+pub const STR_ERROR_TERRAFORM_LIMIT_REACHED: u32 = 0xFAEu32
+pub const STR_ERROR_CLEARING_LIMIT_REACHED: u32 = 0xFAFu32
+pub const STR_ERROR_ALREADY_AT_SEA_LEVEL: u32 = 0xFBCu32
+pub const STR_ERROR_TOO_HIGH: u32 = 0xFBDu32
+pub const STR_ERROR_ALREADY_LEVELLED: u32 = 0xFBEu32
+pub const STR_ERROR_EXCAVATION_WOULD_DAMAGE: u32 = 0xFBBu32
+pub const STR_ERROR_BRIDGE_TOO_HIGH_AFTER_LOWER_LAND: u32 = 0xFBFu32
+pub const STR_ERROR_MUST_DEMOLISH_BRIDGE_FIRST: u32 = 0x1067u32
+pub const STR_ERROR_MUST_DEMOLISH_CANAL_FIRST: u32 = 0x1061u32
+pub const STR_ERROR_MUST_DEMOLISH_RIVER_FIRST: u32 = 0xFC0u32
+pub const STR_ERROR_CAN_T_BUILD_ON_WATER: u32 = 0x105Du32
+pub const STR_ERROR_ALREADY_BUILT: u32 = 0xFABu32
+
+pub const LEVEL_MODE_LEVEL: u8 = 0u8
+pub const LEVEL_MODE_LOWER: u8 = 1u8
+pub const LEVEL_MODE_RAISE: u8 = 2u8
+
+pub fn CommandState.constructor_init() -> bool { return true }
+
+fn price_at(st: CommandState, idx: i64) -> i64 {
+    if idx < 0i64 || idx.to_u64() >= st.prices.len() { return 0i64 }
+    return st.prices[idx.to_u64()]
+}
+
+/// port of: src/clear_cmd.cpp::ClearTile_Clear
+pub fn clear_tile_process(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost {
+    let clear_price_table: Vec<i64> = [
+        PRICE_CLEAR_GRASS, PRICE_CLEAR_ROUGH, PRICE_CLEAR_ROCKS, PRICE_CLEAR_FIELDS,
+        PRICE_CLEAR_ROUGH, PRICE_CLEAR_ROUGH, PRICE_CLEAR_ROUGH, PRICE_CLEAR_ROUGH,
+    ]
+    let price = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let ground = get_clear_ground(st.map, tile)
+    let density = get_clear_density(st.map, tile)
+    let gidx = if ground.to_u64() < 8u64 { ground.to_u64() } else { 1u64 }
+    let gprice = price_at(st, clear_price_table[gidx])
+    if is_snow_tile(st.map, tile) {
+        price.add_cost(gprice)
+        price.add_cost(if price_at(st, PRICE_CLEAR_ROUGH) >= price_at(st, PRICE_CLEAR_GRASS) {
+            price_at(st, PRICE_CLEAR_ROUGH) - price_at(st, PRICE_CLEAR_GRASS)
+        } else {
+            price_at(st, PRICE_CLEAR_GRASS) - price_at(st, PRICE_CLEAR_ROUGH)
+        })
+    } else if ground != CLEAR_GRASS || density != 0u8 {
+        price.add_cost(gprice)
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+        if flags.test(DoCommandFlag.ClearToRocks) {
+            make_clear(mut st.map, st.terrain, tile, CLEAR_ROCKS, 3u8)
+        }
+    }
+    return price
+}
+
+/// port of: src/void_cmd.cpp::_tile_type_void_procs.clear_tile_proc
+pub fn clear_tile_void(st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost {
+    let _ = st
+    let _ = flags
+    let _ = tile
+    return CommandCost.error(STR_ERROR_OFF_EDGE_OF_MAP)
+}
+
+/// port of: src/clear_cmd.cpp::_tile_type_clear_procs.clear_tile_proc dispatch
+pub fn clear_tile_proc(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    let ty = get_tile_type(st.map, tile)
+    if ty == TILE_CLEAR { return clear_tile_process(mut st, flags, tile) }
+    if ty == TILE_VOID { return clear_tile_void(st, flags, tile) }
+    // Trees, Water and remaining tile types are not ported yet (tracked in docs/PORT_GAPS.md).
+    fail std.Malformed { at: ty.to_u64() }
+}
+
+/// port of: src/landscape.cpp::CmdLandscapeClear
+pub fn cmd_landscape_clear(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let do_clear = false
+    if flags.test(DoCommandFlag.ForceClearTile) && has_tile_water_class(st.map, tile) &&
+        is_tile_on_water(st.map, tile) && !is_water_tile(st.map, tile) && !is_coast_tile(st.map, tile) {
+        if flags.test(DoCommandFlag.Auto) && get_water_class(st.map, tile) == WATER_CLASS_CANAL {
+            return CommandCost.error(STR_ERROR_MUST_DEMOLISH_CANAL_FIRST)
+        }
+        // Buoy tiles belong to the station subsystem (not yet ported); non-station tiles are not buoys.
+        if !is_tile_type(st.map, tile, TILE_STATION) || get_tile_owner(st.map, tile) == st.current_company {
+            do_clear = true
+            if get_water_class(st.map, tile) == WATER_CLASS_CANAL {
+                cost.add_cost(price_at(st, PRICE_CLEAR_CANAL))
+            } else {
+                cost.add_cost(price_at(st, PRICE_CLEAR_WATER))
+            }
+        }
+    }
+
+    let has_company = !(flags.test(DoCommandFlag.Auto) || flags.test(DoCommandFlag.Bankrupt)) && st.company_valid_id(st.current_company)
+    if has_company {
+        let lim = (st.company_clear_limit(st.current_company) >> 16u32) & 0xFFFFu32
+        if lim < 1u32 { return CommandCost.error(STR_ERROR_CLEARING_LIMIT_REACHED) }
+    }
+
+    // FindClearedObject is null when no object has been cleared; the object subsystem is not ported yet.
+    let tile_cost = clear_tile_proc(mut st, tile, flags)?
+    cost.add_command_cost(tile_cost)
+
+    if flags.test(DoCommandFlag.Execute) {
+        if has_company {
+            let lim = st.company_clear_limit(st.current_company)
+            st.set_company_clear_limit(st.current_company, lim - (1u32 << 16u32))
+        }
+        if do_clear {
+            if is_water_tile(st.map, tile) && is_canal(st.map, tile) {
+                // infrastructure.water accounting belongs to the company finance subsystem.
+            }
+            do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+            // ClearNeighbourNonFloodingStates applies to water neighbours; ported with water tiles.
+        }
+    }
+    return cost
+}
+
+@derive(Copy)
+pub struct HeightEntry {
+    tile: u32,
+    height: i32,
+}
+
+pub struct TerraformerState {
+    dirty_tiles: Vec<u32>,
+    tile_to_new_height: Vec<HeightEntry>,
+}
+
+fn terraformer_state_new() -> TerraformerState {
+    return TerraformerState {
+        dirty_tiles: Vec.new<u32>(),
+        tile_to_new_height: Vec.new<HeightEntry>(),
+    }
+}
+
+/// port of: src/terraform_cmd.cpp::TerraformGetHeightOfTile
+fn terraform_get_height_of_tile(ts: TerraformerState, map: GameMap, tile: u32) -> i32 {
+    let i = 0u64
+    while i < ts.tile_to_new_height.len() {
+        if ts.tile_to_new_height[i].tile == tile { return ts.tile_to_new_height[i].height }
+        i += 1u64
+    }
+    return tile_height(map, tile).to_i32()
+}
+
+/// port of: src/terraform_cmd.cpp::TerraformSetHeightOfTile
+fn terraform_set_height_of_tile(mut ts: TerraformerState, tile: u32, height: i32) {
+    let i = 0u64
+    while i < ts.tile_to_new_height.len() {
+        if ts.tile_to_new_height[i].tile == tile {
+            ts.tile_to_new_height[i] = HeightEntry { tile: tile, height: height }
+            return
+        }
+        i += 1u64
+    }
+    ts.tile_to_new_height.push(HeightEntry { tile: tile, height: height })
+}
+
+/// port of: src/terraform_cmd.cpp::TerraformAddDirtyTile (std::set<TileIndex>)
+fn terraform_add_dirty_tile(mut ts: TerraformerState, tile: u32) {
+    let i = 0u64
+    while i < ts.dirty_tiles.len() {
+        if ts.dirty_tiles[i] == tile { return }
+        i += 1u64
+    }
+    ts.dirty_tiles.push(tile)
+}
+
+/// port of: src/terraform_cmd.cpp::TerraformAddDirtyTileAround
+fn terraform_add_dirty_tile_around(mut ts: TerraformerState, map: GameMap, tile: u32) {
+    if tile_y(map, tile) >= 1u32 { terraform_add_dirty_tile(mut ts, tile_add(tile, tile_diff_xy(map, 0i32, -1i32))) }
+    if tile_y(map, tile) >= 1u32 && tile_x(map, tile) >= 1u32 {
+        terraform_add_dirty_tile(mut ts, tile_add(tile, tile_diff_xy(map, -1i32, -1i32)))
+    }
+    if tile_x(map, tile) >= 1u32 { terraform_add_dirty_tile(mut ts, tile_add(tile, tile_diff_xy(map, -1i32, 0i32))) }
+    terraform_add_dirty_tile(mut ts, tile)
+}
+
+priv fn sort_tiles(mut v: Vec<u32>) {
+    let i = 1u64
+    while i < v.len() {
+        let key = v[i]
+        let j = i
+        while j > 0u64 && v[j - 1u64] > key {
+            v[j] = v[j - 1u64]
+            j -= 1u64
+        }
+        v[j] = key
+        i += 1u64
+    }
+}
+
+priv fn diag_offset_x(dir: u8) -> i32 {
+    if dir == DIAGDIR_NE { return -1i32 }
+    if dir == DIAGDIR_SW { return 1i32 }
+    return 0i32
+}
+
+priv fn diag_offset_y(dir: u8) -> i32 {
+    if dir == DIAGDIR_SE { return 1i32 }
+    if dir == DIAGDIR_NW { return -1i32 }
+    return 0i32
+}
+
+/// port of: src/terraform_cmd.cpp::TerraformTileHeight
+fn terraform_tile_height(
+    mut ts: TerraformerState, mut st: CommandState, tile: u32, height: i32,
+) -> (CommandCost, u32) fails { std.Malformed } {
+    if tile >= map_size(st.map) { fail std.Malformed { at: tile.to_u64() } }
+    if height < 0i32 { return (CommandCost.error(STR_ERROR_ALREADY_AT_SEA_LEVEL), INVALID_TILE) }
+    if height > st.terrain.map_height_limit.to_i32() {
+        return (CommandCost.error(STR_ERROR_TOO_HIGH), INVALID_TILE)
+    }
+    if height == terraform_get_height_of_tile(ts, st.map, tile) { return (cmd_error(), INVALID_TILE) }
+
+    let x = tile_x(st.map, tile)
+    let y = tile_y(st.map, tile)
+    if !st.terrain.freeform_edges &&
+        (x <= 1u32 || y <= 1u32 || x >= map_max_x(st.map) - 1u32 || y >= map_max_y(st.map) - 1u32) {
+        let nx = if x == 1u32 { 0u32 } else { x }
+        let ny = if y == 1u32 { 0u32 } else { y }
+        return (CommandCost.error(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP), tile_xy(st.map, nx, ny))
+    }
+
+    terraform_add_dirty_tile_around(mut ts, st.map, tile)
+    terraform_set_height_of_tile(mut ts, tile, height)
+    let total_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    total_cost.add_cost(price_at(st, PRICE_TERRAFORM))
+
+    let dir = 0u8
+    while dir < 4u8 {
+        let neigh = add_tile_index_diff_c_wrap(st.map, tile, diag_offset_x(dir), diag_offset_y(dir))
+        if neigh != INVALID_TILE {
+            let r = terraform_get_height_of_tile(ts, st.map, neigh)
+            let height_diff = height - r
+            if height_diff < 0i32 { height_diff = -height_diff }
+            if height_diff > 1i32 {
+                let diff = height - r
+                let adj = diff + (if diff < 0i32 { 1i32 } else { -1i32 })
+                let sub = terraform_tile_height(mut ts, mut st, neigh, r + adj)?
+                if sub.0.failed() { return (sub.0, sub.1) }
+                total_cost.add_cost(sub.0.get_cost())
+            }
+        }
+        dir += 1u8
+    }
+    return (total_cost, INVALID_TILE)
+}
+
+@derive(Copy)
+pub struct TerraformResult {
+    cost: CommandCost,
+    error_tile: u32,
+}
+
+/// port of: src/terraform_cmd.cpp::CmdTerraformLand
+pub fn cmd_terraform_land_full(mut st: CommandState, flags: DoCommandFlags, tile: u32, slope: u8, dir_up: bool) -> TerraformResult fails { std.Malformed } {
+    let total_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let direction = if dir_up { 1i32 } else { -1i32 }
+    let ts = terraformer_state_new()
+    let size = map_size(st.map)
+
+    if (slope & SLOPE_W) != 0u8 {
+        let t = tile_add(tile, tile_diff_xy(st.map, 1i32, 0i32))
+        if t < size {
+            let r = terraform_tile_height(mut ts, mut st, t, tile_height(st.map, t).to_i32() + direction)?
+            if r.0.failed() { return TerraformResult { cost: r.0, error_tile: r.1 } }
+            total_cost.add_cost(r.0.get_cost())
+        }
+    }
+    if (slope & SLOPE_S) != 0u8 {
+        let t = tile_add(tile, tile_diff_xy(st.map, 1i32, 1i32))
+        if t < size {
+            let r = terraform_tile_height(mut ts, mut st, t, tile_height(st.map, t).to_i32() + direction)?
+            if r.0.failed() { return TerraformResult { cost: r.0, error_tile: r.1 } }
+            total_cost.add_cost(r.0.get_cost())
+        }
+    }
+    if (slope & SLOPE_E) != 0u8 {
+        let t = tile_add(tile, tile_diff_xy(st.map, 0i32, 1i32))
+        if t < size {
+            let r = terraform_tile_height(mut ts, mut st, t, tile_height(st.map, t).to_i32() + direction)?
+            if r.0.failed() { return TerraformResult { cost: r.0, error_tile: r.1 } }
+            total_cost.add_cost(r.0.get_cost())
+        }
+    }
+    if (slope & SLOPE_N) != 0u8 {
+        let t = tile_add(tile, tile_diff_xy(st.map, 0i32, 0i32))
+        let r = terraform_tile_height(mut ts, mut st, t, tile_height(st.map, t).to_i32() + direction)?
+        if r.0.failed() { return TerraformResult { cost: r.0, error_tile: r.1 } }
+        total_cost.add_cost(r.0.get_cost())
+    }
+
+    // std::set<TileIndex> iterates in ascending key order.
+    sort_tiles(mut ts.dirty_tiles)
+    let pass = 0u32
+    while pass < 2u32 {
+        let di = 0u64
+        while di < ts.dirty_tiles.len() {
+            let t = ts.dirty_tiles[di]
+            di += 1u64
+            if is_tile_type(st.map, t, TILE_VOID) { continue }
+
+            let z_N = terraform_get_height_of_tile(ts, st.map, tile_add(t, tile_diff_xy(st.map, 0i32, 0i32)))
+            let z_W = terraform_get_height_of_tile(ts, st.map, tile_add(t, tile_diff_xy(st.map, 1i32, 0i32)))
+            let z_S = terraform_get_height_of_tile(ts, st.map, tile_add(t, tile_diff_xy(st.map, 1i32, 1i32)))
+            let z_E = terraform_get_height_of_tile(ts, st.map, tile_add(t, tile_diff_xy(st.map, 0i32, 1i32)))
+            let z_min = z_N
+            if z_W < z_min { z_min = z_W }
+            if z_S < z_min { z_min = z_S }
+            if z_E < z_min { z_min = z_E }
+            let z_max = z_N
+            if z_W > z_max { z_max = z_W }
+            if z_S > z_max { z_max = z_S }
+            if z_E > z_max { z_max = z_E }
+
+            let tileh = if z_max > z_min + 1i32 { SLOPE_STEEP } else { SLOPE_FLAT }
+            if z_W > z_min { tileh = tileh | SLOPE_W }
+            if z_S > z_min { tileh = tileh | SLOPE_S }
+            if z_E > z_min { tileh = tileh | SLOPE_E }
+            if z_N > z_min { tileh = tileh | SLOPE_N }
+
+            if pass == 0u32 {
+                if is_bridge_above(st.map, t) {
+                    let bridge_height = get_bridge_height(st.map, get_southern_bridge_end(st.map, t))
+                    if direction == 1i32 && bridge_height <= z_max {
+                        return TerraformResult { cost: CommandCost.error(STR_ERROR_MUST_DEMOLISH_BRIDGE_FIRST), error_tile: t }
+                    }
+                    if direction == -1i32 && bridge_height > z_min + st.terrain.max_bridge_height.to_i32() {
+                        return TerraformResult { cost: CommandCost.error(STR_ERROR_BRIDGE_TOO_HIGH_AFTER_LOWER_LAND), error_tile: t }
+                    }
+                }
+                if direction == -1i32 && is_tunnel_in_way(st.map, t, z_min) {
+                    return TerraformResult { cost: CommandCost.error(STR_ERROR_EXCAVATION_WOULD_DAMAGE), error_tile: t }
+                }
+            }
+
+            // FindClearedObject(t): no cleared-object areas are tracked in the terrain subset.
+            let indirectly_cleared = false
+            let old_generating_world = st.generating_world
+            if st.game_mode == GameMode.Editor { st.set_generating_world(true) }
+            let tile_flags = flags.set(DoCommandFlag.Auto).set(DoCommandFlag.ForceClearTile)
+            if flags.test(DoCommandFlag.Execute) {
+                let rnd = st.random_next_range(st.terrain.map_height_limit.to_u32())
+                let make_rocks = rnd <= z_max.to_u32()
+                if !dir_up && make_rocks { tile_flags = tile_flags.set(DoCommandFlag.ClearToRocks) }
+            }
+            let use_flags = if pass == 0u32 {
+                tile_flags.reset(DoCommandFlag.Execute).set(DoCommandFlag.NoModifyTownRating)
+            } else {
+                tile_flags
+            }
+
+            let cost = if indirectly_cleared {
+                do_command_at(mut st, 4u64, use_flags, t, CommandArgs.None)?
+            } else {
+                terraform_tile_proc(mut st, t, use_flags, z_min, tileh)?
+            }
+            st.set_generating_world(old_generating_world)
+            if cost.failed() { return TerraformResult { cost: cost, error_tile: t } }
+            if pass == 1u32 { total_cost.add_cost(cost.get_cost()) }
+        }
+        pass += 1u32
+    }
+
+    if st.company_valid_id(st.current_company) {
+        let lim = (st.company_terraform_limit(st.current_company) >> 16u32) & 0xFFFFu32
+        if lim < ts.tile_to_new_height.len().to_u32() {
+            return TerraformResult { cost: CommandCost.error(STR_ERROR_TERRAFORM_LIMIT_REACHED), error_tile: INVALID_TILE }
+        }
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        let hi = 0u64
+        while hi < ts.tile_to_new_height.len() {
+            let e = ts.tile_to_new_height[hi]
+            set_tile_height(mut st.map, e.tile, e.height.to_u8())
+            hi += 1u64
+        }
+        if st.company_valid_id(st.current_company) {
+            let lim = st.company_terraform_limit(st.current_company)
+            let dec = ts.tile_to_new_height.len().to_u32() << 16u32
+            st.set_company_terraform_limit(st.current_company, lim - dec)
+        }
+    }
+    return TerraformResult {
+        cost: total_cost,
+        error_tile: if total_cost.succeeded() { tile } else { INVALID_TILE },
+    }
+}
+
+/// port of: src/terraform_cmd.cpp::CmdTerraformLand
+pub fn cmd_terraform_land(mut st: CommandState, flags: DoCommandFlags, tile: u32, slope: u8, dir_up: bool) -> TerraformResult fails { std.Malformed } {
+    return cmd_terraform_land_full(mut st, flags, tile, slope, dir_up)?
+}
+
+/// port of: src/clear_cmd.cpp tree/terraform lambda and src/terraform_cmd.cpp `_tile_type_procs->terraform_tile_proc`
+fn terraform_tile_proc(mut st: CommandState, t: u32, tile_flags: DoCommandFlags, z_min: i32, tileh: u8) -> CommandCost fails { std.Malformed } {
+    let _ = z_min
+    let _ = tileh
+    let ty = get_tile_type(st.map, t)
+    if ty == TILE_VOID { return CommandCost.error(STR_ERROR_OFF_EDGE_OF_MAP) }
+    if ty == TILE_CLEAR { return do_command_at(mut st, 4u64, tile_flags, t, CommandArgs.None)? }
+    // Other tile-type terraform procs (trees/water/rail/...) are ported in later C4/C7-C12 steps.
+    fail std.Malformed { at: ty.to_u64() }
+}
+
+@derive(Copy)
+pub struct LevelResult {
+    cost: CommandCost,
+    error_tile: u32,
+    extra_cash: i64,
+}
+
+/// port of: src/terraform_cmd.cpp::CmdLevelLand
+pub fn cmd_level_land_full(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, diagonal: bool, lm: u8) -> LevelResult fails { std.Malformed } {
+    if start_tile >= map_size(st.map) { return LevelResult { cost: cmd_error(), error_tile: INVALID_TILE, extra_cash: 0i64 } }
+    let oldh = tile_height(st.map, start_tile)
+    let h = oldh.to_u32()
+    if lm == LEVEL_MODE_LEVEL {
+    } else if lm == LEVEL_MODE_RAISE {
+        h += 1u32
+    } else if lm == LEVEL_MODE_LOWER {
+        if h == 0u32 { h = 0xFFFFFFFFu32 } else { h -= 1u32 }
+    } else {
+        return LevelResult { cost: cmd_error(), error_tile: INVALID_TILE, extra_cash: 0i64 }
+    }
+    if h > st.terrain.map_height_limit.to_u32() {
+        return LevelResult {
+            cost: CommandCost.error(if oldh == 0u8 { STR_ERROR_ALREADY_AT_SEA_LEVEL } else { STR_ERROR_TOO_HIGH }),
+            error_tile: INVALID_TILE,
+            extra_cash: 0i64,
+        }
+    }
+
+    let money = get_available_money_for_command(st)
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let last_error = if lm == LEVEL_MODE_LEVEL {
+        CommandCost.error(STR_ERROR_ALREADY_LEVELLED)
+    } else {
+        cmd_error()
+    }
+    let had_success = false
+    let has_company = st.company_valid_id(st.current_company)
+    let limit: i32 = if has_company {
+        ((st.company_terraform_limit(st.current_company) >> 16u32) & 0xFFFFu32).to_i32()
+    } else {
+        2147483647i32
+    }
+    if limit == 0i32 {
+        return LevelResult { cost: CommandCost.error(STR_ERROR_TERRAFORM_LIMIT_REACHED), error_tile: INVALID_TILE, extra_cash: 0i64 }
+    }
+    let error_tile = INVALID_TILE
+    let tiles = ortho_diagonal_tiles(st.map, tile, start_tile, diagonal)
+    let idx = 0u64
+    while idx < tiles.len() {
+        let t = tiles[idx]
+        idx += 1u64
+        let curh = tile_height(st.map, t).to_u32()
+        while curh != h {
+            let inner_flags = flags.reset(DoCommandFlag.Execute)
+            let r = do_terraform_nested(mut st, inner_flags, t, curh <= h)?
+            if r.0.failed() {
+                last_error = r.0
+                error_tile = r.1
+                if last_error.get_error_message() == STR_ERROR_TERRAFORM_LIMIT_REACHED { limit = 0i32 }
+                break
+            }
+            error_tile = r.1
+            if flags.test(DoCommandFlag.Execute) {
+                money = overflow_safe_sub(money, r.0.get_cost())
+                if money < 0i64 {
+                    return LevelResult { cost: cost, error_tile: error_tile, extra_cash: r.0.get_cost() }
+                }
+                let exec_r = do_terraform_nested(mut st, flags, t, curh <= h)?
+                let _ = exec_r
+            } else {
+                limit -= 1i32
+                if limit <= 0i32 {
+                    had_success = true
+                    break
+                }
+            }
+            cost.add_cost(r.0.get_cost())
+            if curh > h { curh -= 1u32 } else { curh += 1u32 }
+            had_success = true
+        }
+        if limit <= 0i32 { break }
+    }
+    let cc_ret = if had_success { cost } else { last_error }
+    return LevelResult {
+        cost: cc_ret,
+        error_tile: if cc_ret.succeeded() { tile } else { error_tile },
+        extra_cash: 0i64,
+    }
+}
+
+fn do_terraform_nested(mut st: CommandState, flags: DoCommandFlags, t: u32, dir_up: bool) -> (CommandCost, u32) fails { std.Malformed } {
+    let prev = st.command_depth
+    st.command_depth = prev + 1u32
+    let top = st.command_depth == 1u32
+    if t != 0u32 && (t >= map_size(st.map) || (!is_valid_tile(st.map, t) && !flags.test(DoCommandFlag.AllTiles))) {
+        st.command_depth = prev
+        return (cmd_error(), INVALID_TILE)
+    }
+    if top || !flags.test(DoCommandFlag.Execute) {
+        internal_do_before_nested(mut st, top, true)
+        let res = cmd_terraform_land_full(mut st, flags.reset(DoCommandFlag.Execute), t, SLOPE_N, dir_up)?
+        internal_do_after_nested(mut st, res.cost, flags, top, true)
+        if res.cost.failed() || !flags.test(DoCommandFlag.Execute) {
+            st.command_depth = prev
+            return (res.cost, res.error_tile)
+        }
+    }
+    internal_do_before_nested(mut st, top, false)
+    let res2 = cmd_terraform_land_full(mut st, flags, t, SLOPE_N, dir_up)?
+    internal_do_after_nested(mut st, res2.cost, flags, top, false)
+    st.command_depth = prev
+    return (res2.cost, res2.error_tile)
+}
+
+fn internal_do_before_nested(mut st: CommandState, top_level: bool, is_test: bool) {
+    let _ = st
+    let _ = top_level
+    let _ = is_test
+}
+
+fn internal_do_after_nested(mut st: CommandState, res: CommandCost, flags: DoCommandFlags, top_level: bool, is_test: bool) {
+    let _ = st
+    let _ = res
+    let _ = flags
+    let _ = top_level
+    let _ = is_test
+}
+
+/// port of: src/terraform_cmd.cpp::CmdLevelLand
+pub fn cmd_level_land(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, diagonal: bool, lm: u8) -> LevelResult fails { std.Malformed } {
+    let r = cmd_level_land_full(mut st, flags, tile, start_tile, diagonal, lm)?
+    if r.extra_cash != 0i64 { st.set_additional_money(r.extra_cash) }
+    return r
+}
+
+/// port of: src/landscape.cpp::CmdClearArea
+pub fn cmd_clear_area(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, diagonal: bool) -> CommandCost fails { std.Malformed } {
+    if start_tile >= map_size(st.map) { return cmd_error() }
+    let money = get_available_money_for_command(st)
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let last_error = cmd_error()
+    let had_success = false
+    let has_company = !(flags.test(DoCommandFlag.Auto) || flags.test(DoCommandFlag.Bankrupt)) && st.company_valid_id(st.current_company)
+    let limit: i32 = if has_company {
+        ((st.company_clear_limit(st.current_company) >> 16u32) & 0xFFFFu32).to_i32()
+    } else {
+        2147483647i32
+    }
+    let use_flags = flags
+    if tile != start_tile { use_flags = use_flags.set(DoCommandFlag.ForceClearTile) }
+    let tiles = ortho_diagonal_tiles(st.map, tile, start_tile, diagonal)
+    let idx = 0u64
+    while idx < tiles.len() {
+        let t = tiles[idx]
+        idx += 1u64
+        let test_r = do_clear_nested(mut st, use_flags.reset(DoCommandFlag.Execute), t)?
+        if test_r.failed() {
+            last_error = test_r
+            if has_company {
+                let lim = (st.company_clear_limit(st.current_company) >> 16u32) & 0xFFFFu32
+                if lim < 1u32 { break }
+            }
+            continue
+        }
+        had_success = true
+        if use_flags.test(DoCommandFlag.Execute) {
+            money = overflow_safe_sub(money, test_r.get_cost())
+            if test_r.get_cost() > 0i64 && money < 0i64 { return cost }
+            let _ = do_clear_nested(mut st, use_flags, t)?
+        } else {
+            if test_r.get_cost() != 0i64 {
+                limit -= 1i32
+                if limit <= 0i32 { break }
+            }
+        }
+        cost.add_cost(test_r.get_cost())
+    }
+    return if had_success { cost } else { last_error }
+}
+
+fn do_clear_nested(mut st: CommandState, flags: DoCommandFlags, t: u32) -> CommandCost fails { std.Malformed } {
+    let prev = st.command_depth
+    st.command_depth = prev + 1u32
+    let top = st.command_depth == 1u32
+    if t != 0u32 && (t >= map_size(st.map) || (!is_valid_tile(st.map, t) && !flags.test(DoCommandFlag.AllTiles))) {
+        st.command_depth = prev
+        return cmd_error()
+    }
+    if top || !flags.test(DoCommandFlag.Execute) {
+        internal_do_before_nested(mut st, top, true)
+        let res = cmd_landscape_clear(mut st, flags.reset(DoCommandFlag.Execute), t)?
+        internal_do_after_nested(mut st, res, flags, top, true)
+        if res.failed() || !flags.test(DoCommandFlag.Execute) {
+            st.command_depth = prev
+            return res
+        }
+    }
+    internal_do_before_nested(mut st, top, false)
+    let res2 = cmd_landscape_clear(mut st, flags, t)?
+    internal_do_after_nested(mut st, res2, flags, top, false)
+    st.command_depth = prev
+    return res2
+}
+
+/// port of: src/tree_cmd.cpp::CmdPlantTree (reserved for the next C4 increment)
+pub fn cmd_plant_tree(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, tree: u8, diagonal: bool) -> CommandCost fails { std.Malformed } {
+    let _ = st
+    let _ = flags
+    let _ = tile
+    let _ = start_tile
+    let _ = tree
+    let _ = diagonal
+    fail std.Malformed { at: 33u64 }
+}

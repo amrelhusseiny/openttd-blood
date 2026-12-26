@@ -1,0 +1,425 @@
+// c4-verify: verify C4 terrain/clear map state, command costs and RNG/company state
+// against oracle OTTD-C4SETTINGS / OTTD-RECORD / OTTD-MAP goldens.
+namespace c4_verify
+
+@derive(Copy)
+struct CompanySnap {
+    id: u8,
+    money: i64,
+    terraform_limit: u32,
+    clear_limit: u32,
+    tree_limit: u32,
+}
+
+struct C4Settings {
+    map_height_limit: u8,
+    max_bridge_height: u8,
+    freeform_edges: bool,
+    extra_dynamite: bool,
+    extra_tree_placement: u8,
+    build_on_slopes: bool,
+    autoslope: bool,
+    landscape: u8,
+    snow_line_height: u8,
+    dist_local_authority: u8,
+    construction_cost: i64,
+    vehicle_costs: i64,
+    inflation_prices: i64,
+    current_company: u8,
+    local_company: u8,
+    rng0: u32,
+    rng1: u32,
+    prices: Vec<i64>,
+    companies: Vec<CompanySnap>,
+}
+
+struct RecordLine {
+    frame: u64,
+    tick: u64,
+    date: i32,
+    date_fract: u16,
+    company: u8,
+    cmd_id: u64,
+    name: str,
+    args_hex: str,
+    test_cost: i64,
+    test_failed: bool,
+    test_err: u32,
+    exec_cost: i64,
+    exec_failed: bool,
+    exec_err: u32,
+    failed: bool,
+}
+
+priv fn parse_i64_or0(s: str) -> i64 {
+    return std.num.parse_i64(s.trim()) catch { _ => 0i64 }
+}
+
+priv fn parse_u64_or0(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+
+priv fn parse_u32_or0(s: str) -> u32 {
+    return parse_u64_or0(s).to_u32()
+}
+
+priv fn parse_settings(text: str) -> C4Settings fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 2u64 || lines[0] != "OTTD-C4SETTINGS 1" { fail std.Malformed { at: 0 } }
+    let s = C4Settings {
+        map_height_limit: 0u8, max_bridge_height: 0u8, freeform_edges: false,
+        extra_dynamite: false, extra_tree_placement: 0u8, build_on_slopes: false,
+        autoslope: false, landscape: 0u8, snow_line_height: 0u8, dist_local_authority: 0u8,
+        construction_cost: 0i64, vehicle_costs: 0i64, inflation_prices: 0i64,
+        current_company: 0u8, local_company: 0u8, rng0: 0u32, rng1: 0u32,
+        prices: Vec.new<i64>(), companies: Vec.new<CompanySnap>(),
+    }
+    let i = 1u64
+    while i < lines.len() {
+        let line = lines[i]
+        let p = line.split(" ")
+        if p.len() >= 2u64 {
+            if p[0] == "map_height_limit" { s.map_height_limit = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "max_bridge_height" { s.max_bridge_height = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "freeform_edges" { s.freeform_edges = parse_u64_or0(p[1]) != 0u64 }
+            else if p[0] == "extra_dynamite" { s.extra_dynamite = parse_u64_or0(p[1]) != 0u64 }
+            else if p[0] == "extra_tree_placement" { s.extra_tree_placement = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "build_on_slopes" { s.build_on_slopes = parse_u64_or0(p[1]) != 0u64 }
+            else if p[0] == "autoslope" { s.autoslope = parse_u64_or0(p[1]) != 0u64 }
+            else if p[0] == "landscape" { s.landscape = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "snow_line_height" { s.snow_line_height = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "dist_local_authority" { s.dist_local_authority = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "construction_cost" { s.construction_cost = parse_i64_or0(p[1]) }
+            else if p[0] == "vehicle_costs" { s.vehicle_costs = parse_i64_or0(p[1]) }
+            else if p[0] == "inflation_prices" { s.inflation_prices = parse_i64_or0(p[1]) }
+            else if p[0] == "current_company" { s.current_company = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "local_company" { s.local_company = parse_u64_or0(p[1]).to_u8() }
+            else if p[0] == "rng0" { s.rng0 = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "rng1" { s.rng1 = parse_u64_or0(p[1]).to_u32() }
+            else if p[0] == "price" && p.len() == 3u64 {
+                let idx = parse_u64_or0(p[1])
+                let v = parse_i64_or0(p[2])
+                while s.prices.len() <= idx { s.prices.push(0i64) }
+                s.prices[idx] = v
+            } else if p[0] == "company" && p.len() == 10u64 {
+                s.companies.push(CompanySnap {
+                    id: parse_u64_or0(p[1]).to_u8(),
+                    money: parse_i64_or0(p[3]),
+                    terraform_limit: parse_u64_or0(p[5]).to_u32(),
+                    clear_limit: parse_u64_or0(p[7]).to_u32(),
+                    tree_limit: parse_u64_or0(p[9]).to_u32(),
+                })
+            }
+        }
+        i += 1u64
+    }
+    return s
+}
+
+priv fn parse_record(text: str) -> (Vec<RecordLine>, i64) fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 4u64 || lines[0] != "OTTD-RECORD 1" { fail std.Malformed { at: 0 } }
+    if !lines[1].starts_with("save ") { fail std.Malformed { at: 1 } }
+    let out: Vec<RecordLine> = []
+    let end_frame = -1i64
+    let i = 2u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("frame ") {
+        } else if line.starts_with("cmd ") {
+            let p = line.split(" ")
+            if p.len() != 16u64 { fail std.Malformed { at: i } }
+            out.push(RecordLine {
+                frame: parse_u64_or0(p[1]),
+                tick: parse_u64_or0(p[2]),
+                date: parse_i64_or0(p[3]).to_i32(),
+                date_fract: parse_u64_or0(p[4]).to_u16(),
+                company: parse_u64_or0(p[5]).to_u8(),
+                cmd_id: parse_u64_or0(p[6]),
+                name: p[7].clone(),
+                args_hex: p[8].clone(),
+                test_cost: parse_i64_or0(p[9]),
+                test_failed: parse_u64_or0(p[10]) != 0u64,
+                test_err: parse_u32_or0(p[11]),
+                exec_cost: parse_i64_or0(p[12]),
+                exec_failed: parse_u64_or0(p[13]) != 0u64,
+                exec_err: parse_u32_or0(p[14]),
+                failed: parse_u64_or0(p[15]) != 0u64,
+            })
+        } else if line.starts_with("end ") {
+            end_frame = parse_i64_or0(line.split(" ")[1])
+        }
+        i += 1u64
+    }
+    return (out, end_frame)
+}
+
+priv fn hex_nibble(c: u8) -> u8 {
+    if c >= 48u8 && c <= 57u8 { return c - 48u8 }
+    return c - 97u8 + 10u8
+}
+
+priv fn decode_hex(s: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let n = s.len() / 2u64
+    let i = 0u64
+    while i < n {
+        let hi = hex_nibble(s.byte(i * 2u64))
+        let lo = hex_nibble(s.byte(i * 2u64 + 1u64))
+        out.push((hi << 4u8) | lo)
+        i += 1u64
+    }
+    return out
+}
+
+priv fn read_le_u32(b: Vec<u8>, off: u64) -> u32 {
+    return b[off].to_u32() | (b[off + 1u64].to_u32() << 8u32) |
+        (b[off + 2u64].to_u32() << 16u32) | (b[off + 3u64].to_u32() << 24u32)
+}
+
+priv fn map_dump(st: engine.CommandState) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-MAP 1\n")
+    out.push_str("size_x ")
+    out.push_u64(st.map_width().to_u64())
+    out.push_str("\nsize_y ")
+    out.push_u64(st.map_height().to_u64())
+    out.push_str("\ntiles ")
+    out.push_u64(st.tile_count())
+    out.push_str("\n")
+    let i = 0u64
+    while i < st.tile_count() {
+        let t = st.tile_at(i.to_u32())
+        out.push_u64(i)
+        out.push_str(" ")
+        out.push_u64(t.tile_type.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.height.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m1.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m2.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m3.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m4.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m5.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m6.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m7.to_u64())
+        out.push_str(" ")
+        out.push_u64(t.m8.to_u64())
+        out.push_str("\n")
+        i += 1u64
+    }
+    return std.bytes.Bytes.into_vec(move out)
+}
+
+priv fn build_state(root: str, cfg: C4Settings) -> engine.CommandState needs { std.sys.Fs } fails { std.Malformed, std.sys.IoError } {
+    let save_bytes = std.sys.Fs.read("${root}/oracle/saves/flat.sav")?
+    let sm = saveload.read_save_map(save_bytes)?
+    let tiles: Vec<engine.Tile> = []
+    let i = 0u64
+    while i < sm.tiles.len() {
+        let t = sm.tiles[i]
+        tiles.push(engine.Tile.new(t.tile_type, t.height, t.m1, t.m2, t.m3, t.m4, t.m5, t.m6, t.m7, t.m8))
+        i += 1u64
+    }
+    let gm = engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    st.set_map(move gm)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_map_height_limit(cfg.map_height_limit)
+    ts.set_max_bridge_height(cfg.max_bridge_height)
+    ts.set_freeform_edges(cfg.freeform_edges)
+    ts.set_extra_dynamite(cfg.extra_dynamite)
+    ts.set_extra_tree_placement(cfg.extra_tree_placement)
+    ts.set_build_on_slopes(cfg.build_on_slopes)
+    ts.set_autoslope(cfg.autoslope)
+    ts.set_landscape(cfg.landscape)
+    ts.set_snow_line_height(cfg.snow_line_height)
+    ts.set_dist_local_authority(cfg.dist_local_authority)
+    st.set_terrain(ts)
+    st.set_prices(cfg.prices.clone())
+    st.set_random(cfg.rng0, cfg.rng1)
+    st.set_current_company(cfg.current_company)
+    st.set_local_company(cfg.local_company)
+    let ci = 0u64
+    while ci < cfg.companies.len() {
+        let c = cfg.companies[ci]
+        st.add_company(c.id, c.money, 1950i32, false)
+        st.set_company_limits(c.id, c.terraform_limit, c.clear_limit, c.tree_limit)
+        ci += 1u64
+    }
+    return st
+}
+
+priv fn compare_records(st: engine.CommandState, rec: RecordLine, step: u64, pack: engine.CommandsPack) -> Option<str> {
+    let _ = st
+    if p2_err(pack) { return .Some("pack".clone()) }
+    return .None
+}
+priv fn p2_err(_pack: engine.CommandsPack) -> bool { return false }
+
+priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_before.c4settings") catch { _ => return 2u8 }
+    let after_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_after.c4settings") catch { _ => return 2u8 }
+    let before = parse_settings(before_text) catch { _ => return 2u8 }
+    let after = parse_settings(after_text) catch { _ => return 2u8 }
+
+    // Verify price recomputation matches the oracle's _price table.
+    let prices_text = std.sys.Fs.read_text("${root}/content/base/prices.txt") catch { _ => return 2u8 }
+    let prices_pack = engine.parse_prices_text(prices_text) catch { _ => return 2u8 }
+    let recomputed = engine.recompute_prices(prices_pack, before.construction_cost, before.vehicle_costs, before.inflation_prices)
+    if recomputed.len() != before.prices.len() {
+        std.sys.Stdio.write_out("C4 FAIL prices len ${recomputed.len()}/${before.prices.len()}\n") catch { _ => () }
+        return 1u8
+    }
+    let pi = 0u64
+    while pi < recomputed.len() {
+        if recomputed[pi] != before.prices[pi] {
+            std.sys.Stdio.write_out("C4 FAIL price ${pi}: ${recomputed[pi]} != ${before.prices[pi]}\n") catch { _ => () }
+            return 1u8
+        }
+        pi += 1u64
+    }
+
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return 2u8 }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return 2u8 }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c4.record") catch { _ => return 2u8 }
+    let rec = parse_record(record_text) catch { _ => return 2u8 }
+    let records = rec.0
+    let end_frame = rec.1
+    if end_frame != 1i64 {
+        std.sys.Stdio.write_out("C4 FAIL record end frame ${end_frame}\n") catch { _ => () }
+        return 1u8
+    }
+
+    let st = build_state(root, before) catch { _ => return 2u8 }
+    let before_map = map_dump(st)
+    let want_before = std.sys.Fs.read("${root}/oracle/golden/c4_before.map") catch { _ => return 2u8 }
+    if before_map != want_before {
+        let di = 0u64
+        while di < before_map.len() && before_map[di] == want_before[di] { di += 1u64 }
+        std.sys.Stdio.write_out("C4 FAIL initial map mismatch at byte ${di} (bytes ${before_map.len()}/${want_before.len()}) got=${before_map[di]} want=${want_before[di]}\n") catch { _ => () }
+        return 1u8
+    }
+
+    let checks = 0u64
+    let ri = 0u64
+    while ri < records.len() {
+        let r = records[ri]
+        let cmd = r.cmd_id
+        let info = if pack.by_id(cmd) is .Some(x) { x } else { return 2u8 }
+        let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+        let bytes = decode_hex(r.args_hex)
+        let tile = 0u32
+        let cargs = engine.CommandArgs.None
+        if cmd == 4u64 {
+            if bytes.len() != 4u64 { std.sys.Stdio.write_out("C4 FAIL clear args len\n") catch { _ => () }; return 1u8 }
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.None
+        } else if cmd == 10u64 {
+            if bytes.len() != 6u64 { std.sys.Stdio.write_out("C4 FAIL terraform args len\n") catch { _ => () }; return 1u8 }
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.Terraform { slope: bytes[4u64], dir_up: bytes[5u64] != 0u8 }
+        } else if cmd == 112u64 {
+            if bytes.len() != 10u64 { std.sys.Stdio.write_out("C4 FAIL level args len\n") catch { _ => () }; return 1u8 }
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.Level {
+                start_tile: read_le_u32(bytes, 4u64),
+                diagonal: bytes[8u64] != 0u8,
+                mode: bytes[9u64],
+            }
+        } else if cmd == 86u64 {
+            if bytes.len() != 9u64 { std.sys.Stdio.write_out("C4 FAIL clear-area args len\n") catch { _ => () }; return 1u8 }
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.ClearArea {
+                start_tile: read_le_u32(bytes, 4u64),
+                diagonal: bytes[8u64] != 0u8,
+            }
+        } else if cmd == 33u64 {
+            if bytes.len() != 10u64 { std.sys.Stdio.write_out("C4 FAIL plant-tree args len\n") catch { _ => () }; return 1u8 }
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.PlantTree {
+                start_tile: read_le_u32(bytes, 4u64),
+                tree: bytes[8u64],
+                diagonal: bytes[9u64] != 0u8,
+            }
+        } else {
+            std.sys.Stdio.write_out("C4 FAIL unsupported recorded cmd ${cmd}\n") catch { _ => () }
+            return 2u8
+        }
+        let outcome = engine.post_command(mut st, pack, cmd, 0u32, flags, tile, cargs) catch { _ => return 2u8 }
+        if outcome.rejected_before() {
+            std.sys.Stdio.write_out("C4 FAIL step ${ri}: unexpected rejected_before\n") catch { _ => () }
+            return 1u8
+        }
+        if r.cmd_id != cmd || r.name != info.proc {
+            std.sys.Stdio.write_out("C4 FAIL step ${ri}: cmd/name ${r.cmd_id}/${r.name} != ${cmd}/${info.proc}\n") catch { _ => () }
+            return 1u8
+        }
+        if r.company != outcome.record_company() {
+            std.sys.Stdio.write_out("C4 FAIL step ${ri}: company ${r.company}/${outcome.record_company()}\n") catch { _ => () }
+            return 1u8
+        }
+        let tc = outcome.test_cost()
+        let ec = outcome.exec_cost()
+        if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+            r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+            r.failed != outcome.failed() {
+            std.sys.Stdio.write_out("C4 FAIL step ${ri} cmd ${cmd}: test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
+            return 1u8
+        }
+        checks += 1u64
+        ri += 1u64
+    }
+
+    // RNG and company state must match oracle after-settings.
+    if st.random_state0() != after.rng0 || st.random_state1() != after.rng1 {
+        std.sys.Stdio.write_out("C4 FAIL rng ${st.random_state0()},${st.random_state1()} != ${after.rng0},${after.rng1}\n") catch { _ => () }
+        return 1u8
+    }
+    if after.companies.len() != before.companies.len() {
+        std.sys.Stdio.write_out("C4 FAIL companies count changed\n") catch { _ => () }
+        return 1u8
+    }
+    let cj = 0u64
+    while cj < after.companies.len() {
+        let c = after.companies[cj]
+        if st.company_money(c.id) != c.money || st.company_terraform_limit(c.id) != c.terraform_limit ||
+            st.company_clear_limit(c.id) != c.clear_limit || st.company_tree_limit(c.id) != c.tree_limit {
+            std.sys.Stdio.write_out("C4 FAIL company ${c.id} state money=${st.company_money(c.id)}/${c.money} terra=${st.company_terraform_limit(c.id)}/${c.terraform_limit} clear=${st.company_clear_limit(c.id)}/${c.clear_limit} tree=${st.company_tree_limit(c.id)}/${c.tree_limit}\n") catch { _ => () }
+            return 1u8
+        }
+        cj += 1u64
+    }
+
+    let after_map = map_dump(st)
+    let want_after = std.sys.Fs.read("${root}/oracle/golden/c4_after.map") catch { _ => return 2u8 }
+    if after_map != want_after {
+        std.sys.Stdio.write_out("C4 FAIL after map mismatch (${after_map.len()}/${want_after.len()} bytes)\n") catch { _ => () }
+        return 1u8
+    }
+
+    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1}\n") catch { _ => return 2u8 }
+    return 0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_verify()
+    }
+}
+
+test "c4-verify decodes little-endian command args" {
+    let b = decode_hex("680a00000801")
+    assert b.len() == 6u64
+    assert read_le_u32(b, 0u64) == 2664u32
+    assert b[4u64] == 8u8
+    assert b[5u64] == 1u8
+}

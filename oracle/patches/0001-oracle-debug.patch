@@ -137,10 +137,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..c9331f2
+index 0000000..92a13e0
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,360 @@
+@@ -0,0 +1,411 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -166,6 +166,10 @@ index 0000000..c9331f2
 +#include "command_func.h"
 +#include "core/string_consumer.hpp"
 +#include "openttd.h"
++#include "settings_type.h"
++#include "settings_type.h"
++#include "core/random_func.hpp"
++#include "economy_func.h"
 +
 +#include "safeguards.h"
 +
@@ -429,6 +433,53 @@ index 0000000..c9331f2
 +	}
 +}
 +
++void DumpSettings(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-SETTINGS 1\n";
++	out << "map_height_limit " << static_cast<unsigned>(_settings_game.construction.map_height_limit) << "\n";
++	out << "max_bridge_height " << static_cast<unsigned>(_settings_game.construction.max_bridge_height) << "\n";
++	out << "freeform_edges " << (_settings_game.construction.freeform_edges ? 1 : 0) << "\n";
++	out << "rng0 " << _random.state[0] << "\n";
++	out << "rng1 " << _random.state[1] << "\n";
++}
++
++void DumpC4Settings(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-C4SETTINGS 1\n";
++	out << "map_height_limit " << static_cast<unsigned>(_settings_game.construction.map_height_limit) << "\n";
++	out << "max_bridge_height " << static_cast<unsigned>(_settings_game.construction.max_bridge_height) << "\n";
++	out << "freeform_edges " << (_settings_game.construction.freeform_edges ? 1 : 0) << "\n";
++	out << "extra_dynamite " << (_settings_game.construction.extra_dynamite ? 1 : 0) << "\n";
++	out << "extra_tree_placement " << static_cast<unsigned>(_settings_game.construction.extra_tree_placement) << "\n";
++	out << "build_on_slopes " << (_settings_game.construction.build_on_slopes ? 1 : 0) << "\n";
++	out << "autoslope " << (_settings_game.construction.autoslope ? 1 : 0) << "\n";
++	out << "landscape " << static_cast<unsigned>(_settings_game.game_creation.landscape) << "\n";
++	out << "snow_line_height " << static_cast<unsigned>(_settings_game.game_creation.snow_line_height) << "\n";
++	out << "dist_local_authority " << static_cast<unsigned>(_settings_game.economy.dist_local_authority) << "\n";
++	out << "construction_cost " << static_cast<unsigned>(_settings_game.difficulty.construction_cost) << "\n";
++	out << "vehicle_costs " << static_cast<unsigned>(_settings_game.difficulty.vehicle_costs) << "\n";
++	out << "inflation_prices " << _economy.inflation_prices << "\n";
++	out << "current_company " << static_cast<unsigned>(_current_company.base()) << "\n";
++	out << "local_company " << static_cast<unsigned>(_local_company.base()) << "\n";
++	out << "rng0 " << _random.state[0] << "\n";
++	out << "rng1 " << _random.state[1] << "\n";
++	for (Price i : EnumRange(Price::End)) {
++		out << "price " << static_cast<unsigned>(i) << " " << _price[i] << "\n";
++	}
++	for (const Company *c : Company::Iterate()) {
++		out << "company " << static_cast<unsigned>(c->index.base())
++		    << " money " << c->money
++		    << " terraform_limit " << c->terraform_limit
++		    << " clear_limit " << c->clear_limit
++		    << " tree_limit " << c->tree_limit
++		    << "\n";
++	}
++}
++
 +void DumpRngSequence(const std::string &path, uint64_t count, uint32_t seed)
 +{
 +	static const char *digits = "0123456789abcdef";
@@ -503,10 +554,10 @@ index 0000000..c9331f2
 +} // namespace Oracle
 diff --git a/src/oracle.h b/src/oracle.h
 new file mode 100644
-index 0000000..b373177
+index 0000000..e336024
 --- /dev/null
 +++ b/src/oracle.h
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,70 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -549,6 +600,12 @@ index 0000000..b373177
 +/** Dump command-related company/pause state (OTTD-CMDSTATE 1). */
 +void DumpCommandState(const std::string &path);
 +
++/** Dump construction settings used by terrain commands (OTTD-C4SETTINGS 1). */
++void DumpC4Settings(const std::string &path);
++
++/** Dump construction settings and RNG state (OTTD-SETTINGS 1). */
++void DumpSettings(const std::string &path);
++
 +/** Record a frame marker in the active recording. */
 +void RecordFrame();
 +
@@ -573,10 +630,10 @@ index 0000000..b373177
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..51cd761
+index 0000000..615d4eb
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,295 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -705,6 +762,41 @@ index 0000000..51cd761
 +		LevelMode lm = static_cast<LevelMode>(ArgU32(args, 5));
 +		auto res = Command<Commands::LevelLand>::Do(DoCommandFlags{DoCommandFlag::Execute}, end_tile, start_tile, diagonal, lm);
 +		return std::get<0>(res).Succeeded();
++	}
++	if (name == "terraform-post") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Slope slope = static_cast<Slope>(ArgU32(args, 3));
++		bool up = ArgInt(args, 4) != 0;
++		uint32_t err = ArgU32(args, 5, 0);
++		return Command<Commands::TerraformLand>::Post(StringID(err), tile, slope, up);
++	}
++	if (name == "level-post") {
++		TileIndex end_tile = TileIndex(ArgU32(args, 2));
++		TileIndex start_tile = TileIndex(ArgU32(args, 3));
++		bool diagonal = ArgInt(args, 4) != 0;
++		LevelMode lm = static_cast<LevelMode>(ArgU32(args, 5));
++		uint32_t err = ArgU32(args, 6, 0);
++		return Command<Commands::LevelLand>::Post(StringID(err), end_tile, start_tile, diagonal, lm);
++	}
++	if (name == "clear-area-post") {
++		TileIndex end_tile = TileIndex(ArgU32(args, 2));
++		TileIndex start_tile = TileIndex(ArgU32(args, 3));
++		bool diagonal = ArgInt(args, 4) != 0;
++		uint32_t err = ArgU32(args, 5, 0);
++		return Command<Commands::ClearArea>::Post(StringID(err), end_tile, start_tile, diagonal);
++	}
++	if (name == "build-canal-post") {
++		TileIndex end_tile = TileIndex(ArgU32(args, 2));
++		TileIndex start_tile = TileIndex(ArgU32(args, 3));
++		WaterClass wc = static_cast<WaterClass>(ArgU32(args, 4));
++		bool diagonal = ArgInt(args, 5) != 0;
++		uint32_t err = ArgU32(args, 6, 0);
++		return Command<Commands::BuildCanal>::Post(StringID(err), end_tile, start_tile, wc, diagonal);
++	}
++	if (name == "build-lock-post") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		uint32_t err = ArgU32(args, 3, 0);
++		return Command<Commands::BuildLock>::Post(StringID(err), tile);
 +	}
 +	if (name == "plant-tree") {
 +		TileIndex tile = TileIndex(ArgU32(args, 2));
@@ -882,10 +974,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..f0b4811
+index 0000000..63a1a3a
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,614 @@
+@@ -0,0 +1,618 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1459,6 +1551,10 @@ index 0000000..f0b4811
 +			if (tok.size() > 1) Oracle::DumpMap(tok[1]);
 +		} else if (op == "dump-command-state") {
 +			if (tok.size() > 1) Oracle::DumpCommandState(tok[1]);
++		} else if (op == "dump-c4-settings") {
++			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
++		} else if (op == "dump-settings") {
++			if (tok.size() > 1) Oracle::DumpSettings(tok[1]);
 +		} else if (op == "dump-state") {
 +			if (tok.size() > 1) Oracle::DumpState(tok[1]);
 +		} else if (op == "dump-hash") {

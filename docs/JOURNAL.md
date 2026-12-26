@@ -153,3 +153,22 @@
   extraction checksums. Evidence: `/tmp/content_verify /workspace/openttd-blood`
   -> `CONTENT OK files=8 checksums=8 tables=commands:146,cargoes:35,engines:256/116/88/11/41,prices:71,industries:37/60/175,houses:110`;
   `blood test` -> `passed=38 failed=0`; `docs/port-notes/content.md`.
+
+- **C4 (first increment, in progress)**: Ported `engine/map.blood` (tile
+  storage, slope/clear/water/tunnel/bridge helpers, tile-area iterators),
+  `engine/economy.blood` (`RecomputePrices` base-price loop), and
+  `engine/terrain.blood` (`ClearTile_Clear`, `ClearTile_Void`,
+  `CmdLandscapeClear`, `CmdClearArea`, `TerraformTileHeight`,
+  `CmdTerraformLand`, `CmdLevelLand`, clear/void terraform procs). Extended
+  `engine/command.blood` for map/terrain/prices/RNG/company limits, nested
+  `Command::Do` recursion semantics, tile bounds checks, and dispatch for
+  commands 4/10/33/86/112. Extended oracle instrumentation with
+  `OTTD-C4SETTINGS 1` (`DumpC4Settings`, `dump-c4-settings`) and
+  Post-recorded script ops (`terraform-post`, `level-post`,
+  `clear-area-post`, `build-canal-post`, `build-lock-post`).
+  Evidence: `oracle/scripts/make_c4_golden.sh` generated
+  `oracle/golden/c4.record` (9 recorded commands),
+  `c4_before/after.{map,c4settings}`; `/tmp/c4_verify /workspace/openttd-blood`
+  -> `C4 OK record=9 prices=71 map_tiles=16384 rng=627942962,4263900239`.
+  `blood test` -> `passed=39 failed=0`. Trees/water command procs and full
+  30-day simulation hashes remain for later C4/C5+ increments.

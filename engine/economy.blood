@@ -1,0 +1,52 @@
+// Economy price computation subset.
+// port of: src/economy.cpp::RecomputePrices
+// port of: src/economy_type.h::Price, PriceCategory
+namespace engine
+
+/// port of: src/economy_type.h::Price
+pub const PRICE_STATION_VALUE: i64 = 0i64;
+pub const PRICE_TERRAFORM: i64 = 21i64;
+pub const PRICE_CLEAR_GRASS: i64 = 22i64;
+pub const PRICE_CLEAR_ROUGH: i64 = 23i64;
+pub const PRICE_CLEAR_ROCKS: i64 = 24i64;
+pub const PRICE_CLEAR_FIELDS: i64 = 25i64;
+pub const PRICE_CLEAR_TREES: i64 = 26i64;
+pub const PRICE_CLEAR_WATER: i64 = 34i64;
+pub const PRICE_BUILD_CANAL: i64 = 60i64;
+pub const PRICE_CLEAR_CANAL: i64 = 61i64;
+pub const PRICE_BUILD_AQUEDUCT: i64 = 62i64;
+pub const PRICE_CLEAR_AQUEDUCT: i64 = 63i64;
+pub const PRICE_BUILD_LOCK: i64 = 64i64;
+pub const PRICE_CLEAR_LOCK: i64 = 65i64;
+pub const PRICE_END: i64 = 71i64;
+
+pub const PRICE_CATEGORY_NONE: i64 = 0i64;
+pub const PRICE_CATEGORY_RUNNING: i64 = 1i64;
+pub const PRICE_CATEGORY_CONSTRUCTION: i64 = 2i64;
+
+/// port of: src/economy.cpp::RecomputePrices (price bases only; no cargo payments)
+pub fn recompute_prices(pack: PricesPack, construction_cost: i64, vehicle_costs: i64, inflation_prices: i64) -> Vec<i64> {
+    let out: Vec<i64> = []
+    let i = 0u64
+    while i < pack.prices.len() {
+        let spec = pack.prices[i]
+        let price_start = spec.start_price
+        let cat = spec.category
+        let mod = if cat == PRICE_CATEGORY_RUNNING { vehicle_costs }
+            else if cat == PRICE_CATEGORY_CONSTRUCTION { construction_cost }
+            else { 1i64 }
+        let price0 = if mod == 0i64 { overflow_safe_mul(price_start, 6i64) }
+            else if mod == 1i64 { overflow_safe_mul(price_start, 8i64) }
+            else if mod == 2i64 { overflow_safe_mul(price_start, 9i64) }
+            else { price_start }
+        let price1 = overflow_safe_mul(price0, inflation_prices)
+        // _price_base_multiplier is zero by default: shift = 0 - 16 - 3 = -19.
+        let price2 = price1 >> 19i64
+        let final_price = if price2 == 0i64 {
+            if price_start > 1i64 { 1i64 } else if price_start < -1i64 { -1i64 } else { price_start }
+        } else { price2 }
+        out.push(final_price)
+        i += 1u64
+    }
+    return out
+}
