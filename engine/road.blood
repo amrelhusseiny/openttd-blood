@@ -321,3 +321,55 @@ pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pi
     }
     return cost
 }
+
+// ---- town growth road helpers (C5 prerequisites) ----
+
+pub const TOWN_EXPAND_BUILDINGS: u8 = 1u8 << 0u8
+pub const TOWN_EXPAND_ROADS: u8 = 1u8 << 1u8
+
+/// port of: src/town_cmd.cpp::TownAllowedToBuildRoads
+pub fn town_allowed_to_build_roads(modes: u8) -> bool {
+    return (modes & TOWN_EXPAND_ROADS) != 0u8
+}
+
+/// port of: src/town_cmd.cpp::GetTownRoadBits (normal road subset; depot/stop/entrance rules pending)
+pub fn get_town_road_bits(map: GameMap, tile: u32) -> u8 {
+    if is_road_depot_tile(map, tile) { return 0u8 }
+    if is_tile_type(map, tile, TILE_ROAD) && is_normal_road(map, tile) {
+        return get_road_bits(map, tile, ROADTRAMTYPE_ROAD)
+    }
+    return 0u8
+}
+
+/// port of: src/town_cmd.cpp::TownCanGrowRoad (basic road type 0 subset)
+pub fn town_can_grow_road(map: GameMap, tile: u32) -> bool {
+    if !is_tile_type(map, tile, TILE_ROAD) { return true }
+    let rt = get_road_type_road(map, tile)
+    return rt == ROADTYPE_ROAD
+}
+
+/// port of: src/town_cmd.cpp::GenRandomRoadBits
+pub fn gen_random_road_bits(mut st: CommandState) -> u8 {
+    let r = st.random_next()
+    let a = (r & 0x03u32).to_u8()
+    let mut_b = ((r >> 8u32) & 0x03u32).to_u8()
+    if a == mut_b { mut_b = mut_b ^ 2u8 }
+    return (1u8 << a) | (1u8 << mut_b)
+}
+
+test "town road growth helpers" {
+    let map = GameMap.new(4u32, 4u32)
+    let settings = TerrainSettings.defaults()
+    let tile = tile_xy(map, 1u32, 1u32)
+    assert get_town_road_bits(map, tile) == 0u8
+    assert town_can_grow_road(map, tile)
+    make_road_normal(mut map, settings, tile, ROAD_X, ROADTYPE_ROAD, INVALID_ROADTYPE, 0u16, 15u8, 15u8)
+    assert get_town_road_bits(map, tile) == ROAD_X
+    assert town_can_grow_road(map, tile)
+    assert town_allowed_to_build_roads(TOWN_EXPAND_ROADS)
+    assert !town_allowed_to_build_roads(TOWN_EXPAND_BUILDINGS)
+    let st = CommandState.new(GameMode.Normal)
+    st.set_random(123u32, 456u32)
+    let bits = gen_random_road_bits(mut st)
+    assert road_bits_count(bits) == 2i32
+}

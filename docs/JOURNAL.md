@@ -359,3 +359,11 @@
   RNG, company money and full map. Evidence:
   `C5 ROAD OK record=5 map_tiles=16384 rng=109102511,3162215359 money=99701`,
   `C4 OK record=38 ... road=5`. GrowTown house/road growth remains next.
+
+- **C5 town growth road helpers increment**: Added `TownExpandMode` flags,
+  `TownAllowedToBuildRoads`, `GetTownRoadBits` (normal-road subset),
+  `TownCanGrowRoad` and `GenRandomRoadBits` in `engine/road.blood` with Blood
+  unit test covering road growth helper state/RNG. Growth itself
+  (`GrowTown`/`GrowTownAtRoad`/`GrowTownInTile`, house placement) remains
+  open. Evidence: `blood test -k "town road growth"` -> `passed=1 failed=0`;
+  `blood test` -> `passed=43 failed=0`.
