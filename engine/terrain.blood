@@ -413,6 +413,42 @@ pub fn cmd_terraform_land(mut st: CommandState, flags: DoCommandFlags, tile: u32
     return cmd_terraform_land_full(mut st, flags, tile, slope, dir_up)?
 }
 
+fn slope_max_z(s: u8) -> i32 {
+    if s == SLOPE_FLAT { return 0i32 }
+    if is_steep_slope(s) { return 2i32 }
+    return 1i32
+}
+
+fn translated_house_id(st: CommandState, clean: u16) -> u16 {
+    if clean.to_u64() < st.houses.houses.len() {
+        let ov = st.houses.houses[clean.to_u64()].grf_override
+        if ov != 65535i64 && ov >= 0i64 { return ov.to_u16() }
+    }
+    return clean
+}
+
+/// port of: src/town_cmd.cpp::TerraformTile_Town (base specs; Autoslope callback pending)
+fn terraform_tile_town(mut st: CommandState, tile: u32, flags: DoCommandFlags, z_new: i32, tileh_new: u8) -> CommandCost fails { std.Malformed } {
+    let current = st.current_company
+    let autoslope = st.terrain.autoslope && (current < MAX_COMPANIES || (current == OWNER_NONE && st.game_mode == GameMode.Editor))
+    if autoslope {
+        let mut_house = translated_house_id(st, get_clean_house_type(st.map, tile))
+        let np = get_house_north_part(st.houses, mut_house)
+        mut_house = np.house
+        if mut_house.to_u64() < st.houses.houses.len() {
+            let hs = st.houses.houses[mut_house.to_u64()]
+            if (hs.building_flags & 2i64) == 0i64 && !is_steep_slope(tileh_new) &&
+                get_tile_max_z(st.map, tile) == z_new + slope_max_z(tileh_new) {
+                let house2 = translated_house_id(st, get_clean_house_type(st.map, tile))
+                let cs = if house2.to_u64() < st.houses.houses.len() { st.houses.houses[house2.to_u64()].callback_mask } else { 0i64 }
+                if (cs & 4096i64) != 0i64 { fail std.Malformed { at: tile.to_u64() } }
+                return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(PRICE_BUILD_FOUNDATION))
+            }
+        }
+    }
+    return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+}
+
 /// port of: src/clear_cmd.cpp tree/terraform lambda and src/terraform_cmd.cpp `_tile_type_procs->terraform_tile_proc`
 fn terraform_tile_proc(mut st: CommandState, t: u32, tile_flags: DoCommandFlags, z_min: i32, tileh: u8) -> CommandCost fails { std.Malformed } {
     let _ = z_min
@@ -422,6 +458,7 @@ fn terraform_tile_proc(mut st: CommandState, t: u32, tile_flags: DoCommandFlags,
     if ty == TILE_CLEAR { return do_command_at(mut st, 4u64, tile_flags, t, CommandArgs.None)? }
     if ty == TILE_TREES { return terraform_tile_trees(mut st, tile_flags, t)? }
     if ty == TILE_WATER { return terraform_tile_water(mut st, tile_flags, t)? }
+    if ty == TILE_HOUSE { return terraform_tile_town(mut st, t, tile_flags, z_min, tileh)? }
     // Rail/road/station/industry/object/tunnelbridge terraform procs ported in later checkpoints.
     fail std.Malformed { at: ty.to_u64() }
 }

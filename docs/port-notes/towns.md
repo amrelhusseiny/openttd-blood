@@ -224,10 +224,15 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   town state, RNG and injected command outcome.
 - Evidence: `C5 TOWNGROW_HOUSE OK ticks=60 map_tiles=16384 towns=8 rng=2767079266,1677582334`;
   `C4 OK record=38 ... towngrow_house=1`.
-- Remaining: `LevelTownLand`/`TerraformTownTile`, actual bridge/tunnel command
-  construction and bridge type selection, rail-crossing cleanup
-  (`IsPossibleCrossing`), NewGRF house callbacks/HIDS, non-Original layouts,
-  road types other than road type 0, station/tunnel-road cleanup details.
+- `engine/town_growth.blood` ports `TerraformTownTile`/`LevelTownLand`
+  (test-cost threshold, up-then-down TerraformLand execution) and
+  `engine/terrain.blood` dispatches `TILE_HOUSE` terraforming through
+  `TerraformTile_Town` (base-spec autoslope check and fallback to
+  `LandscapeClear`; NewGRF Autoslope callback is not yet ported).
+- Remaining: actual bridge/tunnel command construction and bridge type
+  selection, rail-crossing cleanup (`IsPossibleCrossing`), NewGRF house
+  callbacks/HIDS, non-Original layouts, road types other than road type 0,
+  station/tunnel-road cleanup details.
 
 ## Current gaps
 

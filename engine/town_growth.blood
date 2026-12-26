@@ -117,11 +117,26 @@ fn is_road_allowed_here(mut st: CommandState, tid: u16, tile: u32, dir: u8) -> b
     return ret
 }
 
-fn level_town_land(st: CommandState, tile: u32) {
+/// port of: src/town_cmd.cpp::TerraformTownTile
+fn terraform_town_tile(mut st: CommandState, tile: u32, edges: u8, dir_up: bool) -> bool fails { std.Malformed } {
+    let test_flags = DoCommandFlags.empty().set(DoCommandFlag.Auto).set(DoCommandFlag.NoWater)
+    let r = do_command_at(mut st, 10u64, test_flags, tile, CommandArgs.Terraform { slope: edges, dir_up: dir_up })?
+    if r.failed() || r.get_cost() >= (st.price(PRICE_TERRAFORM) + 2i64) * 8i64 { return false }
+    let exec_flags = test_flags.set(DoCommandFlag.Execute)
+    let _ = do_command_at(mut st, 10u64, exec_flags, tile, CommandArgs.Terraform { slope: edges, dir_up: dir_up })?
+    return true
+}
+
+/// port of: src/town_cmd.cpp::LevelTownLand
+fn level_town_land(mut st: CommandState, tile: u32) fails { std.Malformed } {
     if is_tile_type(st.map, tile, TILE_HOUSE) { return }
-    if get_tile_slope(st.map, tile) == SLOPE_FLAT { return }
-    // Non-flat terraforming path awaits full support.
-    return
+    let tileh = get_tile_slope(st.map, tile)
+    if tileh == SLOPE_FLAT { return }
+    let up_edges = (0xFFu8 ^ tileh) & SLOPE_ELEVATED
+    if !terraform_town_tile(mut st, tile, up_edges, true)? {
+        let down_edges = tileh & SLOPE_ELEVATED
+        let _ = terraform_town_tile(mut st, tile, down_edges, false)?
+    }
 }
 
 fn road_types_allow_house_here(st: CommandState, tile: u32) -> bool {
@@ -465,7 +480,7 @@ fn grow_town_in_tile(mut st: CommandState, tid: u16, tile_in: u32, cur_rb_in: u8
         if !allow_roads { return (GROW_STOPPED, mut_tile) }
         if !st.terrain.allow_town_level_crossings && is_tile_type(st.map, mut_tile, TILE_RAILWAY) { return (GROW_STOPPED, mut_tile) }
         if !st.terrain.build_on_slopes || town_growth_chance16(mut st, 1u32, 6u32) {
-            level_town_land(st, mut_tile)
+            level_town_land(mut st, mut_tile)?
         }
         let layout = st.towns[tid.to_u64()].layout
         if layout != 0u8 { fail std.Malformed { at: layout.to_u64() } } // only Original subset
@@ -528,7 +543,7 @@ fn grow_town_in_tile(mut st: CommandState, tid: u16, tile_in: u32, cur_rb_in: u8
         let mut_allow_house2 = mut_allow_house && road_types_allow_house_here(st, mut_house_tile)
         if mut_allow_house2 {
             if !is_tile_type(st.map, mut_house_tile, TILE_HOUSE) {
-                if town_growth_chance16(mut st, 1u32, 6u32) { level_town_land(st, mut_house_tile) }
+                if town_growth_chance16(mut st, 1u32, 6u32) { level_town_land(mut st, mut_house_tile)? }
                 if try_build_town_house(mut st, tid, mut_house_tile, allow_roads)? { mut_result = GROW_SUCCEED }
             }
             return (mut_result, mut_tile)

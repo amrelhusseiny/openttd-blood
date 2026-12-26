@@ -422,3 +422,10 @@
   Extended `c5_towngrow_house` golden to 60 ticks. Evidence:
   `C5 TOWNGROW_HOUSE OK ticks=60 map_tiles=16384 towns=8 rng=2767079266,1677582334`,
   `C4 OK record=38 ... towngrow_house=1`.
+
+- **C5 LevelTownLand increment**: Ported `TerraformTownTile`, `LevelTownLand`
+  (test-cost threshold and up-then-down execution) and the base-spec
+  `TerraformTile_Town` terraform proc (autoslope flag/NotSloped/slope-height
+  check, build-foundation cost, fallback to `LandscapeClear`, NewGRF autoslope
+  callback pending). Verified 60-tick town growth golden still matches exactly
+  (`C5 TOWNGROW_HOUSE OK ticks=60 ... rng=2767079266,1677582334`).
