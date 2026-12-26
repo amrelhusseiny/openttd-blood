@@ -86,6 +86,7 @@ pub fn clear_tile_proc(mut st: CommandState, tile: u32, flags: DoCommandFlags) -
     if ty == TILE_ROAD { return clear_tile_road(mut st, flags, tile)? }
     if ty == TILE_INDUSTRY { return clear_tile_industry(mut st, flags, tile)? }
     if ty == TILE_RAILWAY { return clear_tile_rail(mut st, tile, flags)? }
+    if ty == TILE_TUNNELBRIDGE { return clear_tile_tunnelbridge(mut st, tile, flags)? }
     // Other tile types are ported in later checkpoints.
     fail std.Malformed { at: ty.to_u64() }
 }

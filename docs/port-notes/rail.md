@@ -237,6 +237,33 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL SIGNAL TRACK OK record=25 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=58 failed=0`.
 
+### C7 rail bridge/tunnel construction and conversion increment
+- `engine/rail.blood` adds `MakeRailBridgeRamp`/`MakeRailTunnel` map helpers,
+  tunnel bridge reservation helpers, `ClearTile_TunnelBridge` rail/auto subset
+  (owner/auto checks, clear cost using `ClearBridge`/`ClearTunnel` +
+  `RailClearCost`, ramp/endpoint clear and bridge-middle removal) and
+  `CmdConvertRail` tunnelbridge conversion with duplicate-endpoint skipping
+  inside the selected tile area and per-piece conversion cost including both
+  ramps and tunnel/bridge length.
+- `engine/map.blood` adds `ClearSingleBridgeMiddle`/`ClearBridgeMiddle` and
+  tunnelbridge reservation accessors; `engine/economy.blood` adds
+  `PRICE_CLEAR_BRIDGE` (29) and `PRICE_CLEAR_TUNNEL` (33).
+- `engine/road.blood` extends `CmdBuildBridge`/`CmdBuildTunnel` with rail
+  transport paths (availability checks, endpoints clearing, slope/bridge
+  height/above checks, `MakeRailBridgeRamp`/`MakeRailTunnel`, rail length cost,
+  bridge length cost multiplier) and makes `CheckBuildAbove` match the C++
+  clear/rail/road/tunnelbridge handlers used by bridge construction.
+- Oracle instrumentation adds `build-bridge END START TRANSPORT BRIDGE RAILTYPE
+  ROADTYPE` and `build-tunnel START TRANSPORT RAILTYPE ROADTYPE` ops (synced and
+  documented). `oracle/scripts/make_c7_rail_tunnel_bridge_golden.sh` generates a
+  deterministic 12-command flat.sav record: rail bridge build, electric
+  conversion, clear, rebuild after clear, rail tunnel build on slope 6/9 pair,
+  tunnel electric conversion, tunnel clear, and invalid start/track slope,
+  overlapping-bridge, railtype and bridge-type cases. `tools/c7-verify` replays
+  commands 5/13 and sets available railtypes for this case.
+- Evidence: `C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=59 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -255,9 +282,15 @@ on the corpus saves and rail command record goldens.
   crossing (tram/second type) is gated as Malformed; road-side crossing branch
   for `RoadType`/tram variations, `CmdRemoveRoad` crossing long variants,
   bridge/tunnel conversion remain unported.
+- `CmdBuildBridge` replacement/upgrade of an existing matching bridge (and
+  town-owned bridge speed/rating rules) remains gated; rail bridge/tunnel
+  construction currently covers new-build flat/clear/slope-entrance paths,
+  tunnel slope excavation, rail conversion and clearing. Tunnel bridge vehicle
+  checks, south/north town ownership edge rules, bridge/tunnel length settings
+  beyond corpus defaults and road/aqueduct bridge paths remain partial.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
   tiles; depots are covered by the 15-command golden; signals are covered by
   the 34-command single-signal and 25-command drag/autofill goldens;
-  `CmdConvertRail` station/tunnelbridge tiles, train vehicles,
-  YAPF/pathfinding, NewGRF railtypes and rail UI remain unported.
+  `CmdConvertRail` station tiles, train vehicles, YAPF/pathfinding, NewGRF
+  railtypes and rail UI remain unported.

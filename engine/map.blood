@@ -1064,6 +1064,35 @@ pub fn get_bridge_end(map: GameMap, start: u32, dir: u8) -> u32 {
     }
 }
 
+/// port of: src/bridge_map.h::ClearSingleBridgeMiddle / ClearBridgeMiddle
+pub fn clear_single_bridge_middle(mut map: GameMap, tile: u32, axis: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        tile_type: t.tile_type & (~(1u8 << (2u8 + axis))),
+        ..t
+    }
+}
+pub fn clear_bridge_middle(mut map: GameMap, tile: u32) {
+    clear_single_bridge_middle(mut map, tile, AXIS_X)
+    clear_single_bridge_middle(mut map, tile, AXIS_Y)
+}
+
+/// port of: src/tunnelbridge_map.h::HasTunnelBridgeReservation / SetTunnelBridgeReservation
+pub fn has_tunnel_bridge_reservation(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m5 & (1u8 << 4u8)) != 0u8
+}
+pub fn set_tunnel_bridge_reservation(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    let m5 = if b { t.m5 | (1u8 << 4u8) } else { t.m5 & (~(1u8 << 4u8)) }
+    map.tiles[tile.to_u64()] = Tile { m5: m5, ..t }
+}
+pub fn get_tunnel_bridge_reservation_track_bits(map: GameMap, tile: u32) -> u8 {
+    if has_tunnel_bridge_reservation(map, tile) {
+        return track_to_trackbit(diag_dir_to_diag_track(get_tunnel_bridge_direction(map, tile)))
+    }
+    return 0u8
+}
+
 /// port of: src/bridge_map.cpp::GetNorthernBridgeEnd
 pub fn get_northern_bridge_end(map: GameMap, tile: u32) -> u32 {
     let axis = get_bridge_axis(map, tile)

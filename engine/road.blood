@@ -909,21 +909,46 @@ fn calc_bridge_len_cost_factor(length_in: u32) -> i64 {
 
 fn check_build_above(mut st: CommandState, tile: u32, flags: DoCommandFlags, axis: u8, height: i32) -> CommandCost fails { std.Malformed } {
     let ty = get_tile_type(st.map, tile)
+    if ty == TILE_CLEAR {
+        return CommandCost.new()
+    }
     if ty == TILE_WATER {
         let wtt = get_water_tile_type(st.map, tile)
         if wtt == WATER_TILE_CLEAR || wtt == WATER_TILE_COAST || wtt == WATER_TILE_CLEAR_ROCKS || wtt == WATER_TILE_COAST_ROCKS {
             return CommandCost.new()
         }
+        if wtt == WATER_TILE_LOCK || wtt == WATER_TILE_DEPOT {
+            let height_diff = get_tile_max_z(st.map, tile) + 3i32 - height
+            if height_diff > 0i32 {
+                return command_cost_with_param(if wtt == WATER_TILE_LOCK { 0x1076u32 } else { 0x1079u32 },
+                    (height_diff * TILE_HEIGHT_STEP).to_u64())
+            }
+            return CommandCost.new()
+        }
         fail std.Malformed { at: wtt.to_u64() }
     }
-    if ty == TILE_CLEAR || ty == TILE_TREES || ty == TILE_HOUSE || ty == TILE_ROAD {
-        if ty == TILE_CLEAR || ty == TILE_TREES {
-            return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    if ty == TILE_RAILWAY {
+        if is_plain_rail(st.map, tile) { return CommandCost.new() }
+        let height_diff = get_tile_max_z(st.map, tile) + 3i32 - height
+        if height_diff <= 0i32 { return CommandCost.new() }
+        return command_cost_with_param(0x1077u32, (height_diff * TILE_HEIGHT_STEP).to_u64())
+    }
+    if ty == TILE_ROAD {
+        if !is_road_depot(st.map, tile) { return CommandCost.new() }
+        let height_diff = get_tile_max_z(st.map, tile) + 3i32 - height
+        if height_diff <= 0i32 { return CommandCost.new() }
+        return command_cost_with_param(0x1078u32, (height_diff * TILE_HEIGHT_STEP).to_u64())
+    }
+    if ty == TILE_TUNNELBRIDGE {
+        if is_tunnel(st.map, tile) { return CommandCost.new() }
+        if axis != diag_dir_to_axis(get_tunnel_bridge_direction(st.map, tile)) &&
+            height > get_bridge_height(st.map, tile) {
+            return CommandCost.new()
         }
-        // Town/road check-build-above handlers have no restrictions for base road tiles (depots pending).
-        if ty == TILE_ROAD && is_road_depot(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
-        if ty == TILE_HOUSE { return CommandCost.new() }
-        return CommandCost.new()
+        return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+    }
+    if ty == TILE_TREES || ty == TILE_HOUSE {
+        return do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
     }
     fail std.Malformed { at: ty.to_u64() }
 }
@@ -958,7 +983,6 @@ pub fn cmd_build_bridge(
     mut st: CommandState, flags: DoCommandFlags, tile_end_in: u32, tile_start_in: u32,
     transport_type: u8, bridge_type: u8, railtype: u8, roadtype: u8,
 ) -> CommandCost fails { std.Malformed } {
-    let _ = railtype
     let mut_tile_end = tile_end_in
     let mut_tile_start = tile_start_in
     if !is_valid_tile(st.map, mut_tile_start) || !is_valid_tile(st.map, mut_tile_end) {
@@ -968,10 +992,15 @@ pub fn cmd_build_bridge(
        tile_x(st.map, mut_tile_end) == 0u32 || tile_y(st.map, mut_tile_end) == 0u32 {
         return CommandCost.error(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP)
     }
-    if transport_type != 1u8 { fail std.Malformed { at: transport_type.to_u64() } }
-    if roadtype != ROADTYPE_ROAD { return cmd_error() }
+    if transport_type != 1u8 && transport_type != 0u8 { return cmd_error() }
+    if transport_type == 0u8 {
+        if !val_param_rail_type(st, railtype) { return cmd_error() }
+    } else {
+        if roadtype != ROADTYPE_ROAD { return cmd_error() }
+    }
     let mut_company = st.current_company
     if mut_company == OWNER_DEITY {
+        if transport_type != 1u8 { return cmd_error() }
         let closest = calc_closest_town_engine(st, mut_tile_start)
         mut_company = OWNER_TOWN
         if closest is .None { mut_company = OWNER_NONE }
@@ -1002,7 +1031,10 @@ pub fn cmd_build_bridge(
     if z_start != z_end { return CommandCost.error(0x1069u32) }
     let allow_on_slopes = st.terrain.build_on_slopes
 
-    if is_bridge_tile(st.map, mut_tile_start) || is_bridge_tile(st.map, mut_tile_end) {
+    if is_bridge_tile(st.map, mut_tile_start) && is_bridge_tile(st.map, mut_tile_end) &&
+        get_other_bridge_end(st.map, mut_tile_start) == mut_tile_end &&
+        get_tunnel_bridge_transport_type(st.map, mut_tile_start) == transport_type {
+        // Replacement/upgrade of an existing matching bridge is gated to a later increment.
         fail std.Malformed { at: mut_tile_start.to_u64() }
     }
     let cost = do_command_at(mut st, 4u64, flags, mut_tile_start, CommandArgs.None)?
@@ -1053,12 +1085,21 @@ pub fn cmd_build_bridge(
     let tram_rt = INVALID_ROADTYPE
     if flags.test(DoCommandFlag.Execute) {
         let dir = axis_to_diag_dir(direction)
-        make_road_bridge_ramp(mut st, mut_tile_start, owner, mut_company, mut_company, bridge_type, dir, road_rt, tram_rt)
-        make_road_bridge_ramp(mut st, mut_tile_end, owner, mut_company, mut_company, bridge_type, reverse_diag_dir(dir), road_rt, tram_rt)
+        if transport_type == 0u8 {
+            make_rail_bridge_ramp(mut st.map, st.terrain, mut_tile_start, owner, bridge_type, dir, railtype)
+            make_rail_bridge_ramp(mut st.map, st.terrain, mut_tile_end, owner, bridge_type, reverse_diag_dir(dir), railtype)
+            set_tunnel_bridge_reservation(mut st.map, mut_tile_start, false)
+            set_tunnel_bridge_reservation(mut st.map, mut_tile_end, false)
+        } else {
+            make_road_bridge_ramp(mut st, mut_tile_start, owner, mut_company, mut_company, bridge_type, dir, road_rt, tram_rt)
+            make_road_bridge_ramp(mut st, mut_tile_end, owner, mut_company, mut_company, bridge_type, reverse_diag_dir(dir), road_rt, tram_rt)
+        }
     }
 
-    // Cost: road cost over all bridge tiles plus bridge price multiplier.
-    if road_rt != INVALID_ROADTYPE {
+    // Cost: transport cost over all bridge tiles plus bridge price multiplier.
+    if transport_type == 0u8 {
+        cost.add_cost(bridge_len.to_i64() * rail_build_cost(st, railtype))
+    } else if road_rt != INVALID_ROADTYPE {
         let build_price = st.price(PRICE_BUILD_ROAD)
         let road_cost = (overflow_safe_mul(build_price, 8i64)) >> 3i64
         cost.add_cost(bridge_len.to_i64() * 2i64 * road_cost)
@@ -1098,11 +1139,15 @@ pub fn cmd_build_tunnel(
     mut st: CommandState, flags: DoCommandFlags, start_tile: u32,
     transport_type: u8, railtype: u8, roadtype: u8,
 ) -> CommandCost fails { std.Malformed } {
-    let _ = railtype
-    if transport_type != 1u8 { fail std.Malformed { at: transport_type.to_u64() } }
-    if roadtype != ROADTYPE_ROAD { return cmd_error() }
+    if transport_type != 1u8 && transport_type != 0u8 { return cmd_error() }
+    if transport_type == 0u8 {
+        if !val_param_rail_type(st, railtype) { return cmd_error() }
+    } else {
+        if roadtype != ROADTYPE_ROAD { return cmd_error() }
+    }
     let mut_company = st.current_company
     if mut_company == OWNER_DEITY {
+        if transport_type != 1u8 { return cmd_error() }
         let closest = calc_closest_town_engine(st, start_tile)
         mut_company = OWNER_TOWN
         if closest is .None { mut_company = OWNER_NONE }
@@ -1161,12 +1206,21 @@ pub fn cmd_build_tunnel(
         cost.add_cost(tf.get_cost())
     }
     cost.add_cost(st.price(PRICE_BUILD_TUNNEL))
-    let build_price = st.price(PRICE_BUILD_ROAD)
-    let road_cost = (overflow_safe_mul(build_price, 8i64)) >> 3i64
-    cost.add_cost((mut_tiles + 2i32).to_i64() * road_cost * 2i64)
+    if transport_type == 0u8 {
+        cost.add_cost((mut_tiles + 2i32).to_i64() * rail_build_cost(st, railtype))
+    } else {
+        let build_price = st.price(PRICE_BUILD_ROAD)
+        let road_cost = (overflow_safe_mul(build_price, 8i64)) >> 3i64
+        cost.add_cost((mut_tiles + 2i32).to_i64() * road_cost * 2i64)
+    }
     if flags.test(DoCommandFlag.Execute) {
-        make_road_tunnel(mut st, start_tile, mut_company, direction, ROADTYPE_ROAD, INVALID_ROADTYPE)
-        make_road_tunnel(mut st, mut_end, mut_company, reverse_diag_dir(direction), ROADTYPE_ROAD, INVALID_ROADTYPE)
+        if transport_type == 0u8 {
+            make_rail_tunnel(mut st.map, st.terrain, start_tile, mut_company, direction, railtype)
+            make_rail_tunnel(mut st.map, st.terrain, mut_end, mut_company, reverse_diag_dir(direction), railtype)
+        } else {
+            make_road_tunnel(mut st, start_tile, mut_company, direction, ROADTYPE_ROAD, INVALID_ROADTYPE)
+            make_road_tunnel(mut st, mut_end, mut_company, reverse_diag_dir(direction), ROADTYPE_ROAD, INVALID_ROADTYPE)
+        }
     }
     return cost
 }

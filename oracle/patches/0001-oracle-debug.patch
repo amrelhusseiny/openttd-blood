@@ -865,10 +865,10 @@ index 0000000..f1b917b
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..5e24999
+index 0000000..9c85221
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,483 @@
+@@ -0,0 +1,502 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -880,6 +880,7 @@ index 0000000..5e24999
 +#include "command_func.h"
 +#include "rail_cmd.h"
 +#include "road_cmd.h"
++#include "tunnelbridge_cmd.h"
 +#include "station_cmd.h"
 +#include "tree_cmd.h"
 +#include "terraform_cmd.h"
@@ -1123,6 +1124,24 @@ index 0000000..5e24999
 +		RailType rt = static_cast<RailType>(ArgU32(args, 4));
 +		bool diagonal = ArgInt(args, 5) != 0;
 +		Command<Commands::ConvertRail>::Post(STR_ERROR_CAN_T_CONVERT_RAIL, end, start, rt, diagonal);
++		return true;
++	}
++	if (name == "build-bridge") {
++		TileIndex end = TileIndex(ArgU32(args, 2));
++		TileIndex start = TileIndex(ArgU32(args, 3));
++		TransportType tt = static_cast<TransportType>(ArgU32(args, 4));
++		BridgeType bt = static_cast<BridgeType>(ArgU32(args, 5));
++		RailType rt = static_cast<RailType>(ArgU32(args, 6));
++		RoadType rd = static_cast<RoadType>(ArgU32(args, 7));
++		Command<Commands::BuildBridge>::Post(STR_ERROR_CAN_T_BUILD_BRIDGE_HERE, end, start, tt, bt, rt, rd);
++		return true;
++	}
++	if (name == "build-tunnel") {
++		TileIndex start = TileIndex(ArgU32(args, 2));
++		TransportType tt = static_cast<TransportType>(ArgU32(args, 3));
++		RailType rt = static_cast<RailType>(ArgU32(args, 4));
++		RoadType rd = static_cast<RoadType>(ArgU32(args, 5));
++		Command<Commands::BuildTunnel>::Post(STR_ERROR_CAN_T_BUILD_TUNNEL_HERE, start, tt, rt, rd);
 +		return true;
 +	}
 +	if (name == "build-rail") {

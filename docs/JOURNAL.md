@@ -785,3 +785,12 @@
   flat signal-track golden and extended `tools/c7-verify`. Evidence:
   `C7 RAIL SIGNAL TRACK OK record=25 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=58 failed=0`.
+
+- **C7 rail bridge/tunnel construction and conversion increment**: Ported
+  `MakeRailBridgeRamp`, `MakeRailTunnel`, `ClearTile_TunnelBridge`,
+  `CheckBuildAbove` handlers, rail bridge/tunnel construction paths in
+  `CmdBuildBridge`/`CmdBuildTunnel`, tunnelbridge conversion in
+  `CmdConvertRail`, command 5/13 replay and oracle build-bridge/build-tunnel.
+  Added deterministic 12-command golden and extended `tools/c7-verify`.
+  Evidence: `C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=59 failed=0`.

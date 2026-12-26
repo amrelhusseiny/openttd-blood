@@ -224,7 +224,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     st.add_company(0u8, before_money, 1950i32, false)
     st.set_current_company(0u8)
     st.set_local_company(0u8)
-    if prefix == "c7_rail_convert" || prefix == "c7_rail_crossing" {
+    if prefix == "c7_rail_convert" || prefix == "c7_rail_crossing" || prefix == "c7_rail_tunnel_bridge" {
         st.set_company_avail_railtypes(0u8, 15u64)
     }
 
@@ -294,6 +294,22 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         } else if r.cmd_id == 9u64 && bytes.len() == 5u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.RemoveSignal { track: bytes[4u64] }
+        } else if r.cmd_id == 5u64 && bytes.len() == 15u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildBridge {
+                start_tile: read_le_u32(bytes, 4u64),
+                transport_type: bytes[8u64],
+                bridge_type: read_le_u32(bytes, 9u64).to_u8(),
+                rail_type: bytes[13u64],
+                road_type: bytes[14u64],
+            }
+        } else if r.cmd_id == 13u64 && bytes.len() == 7u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildTunnel {
+                transport_type: bytes[4u64],
+                rail_type: bytes[5u64],
+                road_type: bytes[6u64],
+            }
         } else if r.cmd_id == 26u64 && bytes.len() == 9u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildRoad {
@@ -385,5 +401,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_rail_crossing", "C7 RAIL CROSSING", 23u64) { return 1u8 }
     if !verify_case(root, "c7_rail_slope", "C7 RAIL SLOPE", 22u64) { return 1u8 }
     if !verify_case(root, "c7_rail_signal_track", "C7 RAIL SIGNAL TRACK", 25u64) { return 1u8 }
+    if !verify_case(root, "c7_rail_tunnel_bridge", "C7 RAIL TUNNEL BRIDGE", 12u64) { return 1u8 }
     return 0u8
 }

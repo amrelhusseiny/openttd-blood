@@ -1470,14 +1470,146 @@ pub fn cmd_convert_rail(
                     }
                 }
             }
-        } else if tt == TILE_STATION || tt == TILE_TUNNELBRIDGE {
-            // Station/tunnelbridge conversion belongs to later C7/C11 increments.
+        } else if tt == TILE_TUNNELBRIDGE {
+            if get_tunnel_bridge_transport_type(st.map, cur) == 0u8 {
+                let endtile = get_other_tunnel_bridge_end(st.map, cur)
+                if endtile < cur {
+                    let contains = false
+                    let ti = 0u64
+                    while ti < tiles.len() {
+                        if tiles[ti] == endtile { contains = true }
+                        ti += 1u64
+                    }
+                    if contains {
+                        i += 1u64
+                        continue
+                    }
+                }
+                let from = get_rail_type(st.map, cur)
+                if from != totype {
+                    let own = check_tile_ownership(st, st.map, cur)
+                    if own.failed() {
+                        mut_error = own
+                    } else {
+                        // Vehicle compatibility checks belong to C7 trains.
+                        let free_ret = tunnel_bridge_is_free(st, cur, endtile)
+                        if free_ret.succeeded() {
+                            if flags.test(DoCommandFlag.Execute) {
+                                set_rail_type(mut st.map, cur, totype)
+                                set_rail_type(mut st.map, endtile, totype)
+                            }
+                            mut_found = true
+                            let len = get_tunnel_bridge_length(st.map, cur, endtile) + 2u32
+                            cost.add_cost(overflow_safe_mul(len.to_i64(), rail_convert_cost(st, from, totype)))
+                        } else {
+                            mut_error = free_ret
+                        }
+                    }
+                }
+            }
+        } else if tt == TILE_STATION {
+            // Station conversion belongs to C11.
             fail std.Malformed { at: tt.to_u64() }
         }
         i += 1u64
     }
     if mut_found { return cost }
     return mut_error
+}
+
+/// port of: src/bridge_map.h::MakeRailBridgeRamp / MakeBridgeRamp
+pub fn make_rail_bridge_ramp(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, bridge_type: u8, dir: u8, railtype: u8) {
+    set_tile_type(mut map, settings, tile, TILE_TUNNELBRIDGE)
+    set_tile_owner(mut map, tile, owner)
+    set_docking_tile_state(mut map, tile, false)
+    let t0 = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        tile_type: t0.tile_type,
+        height: t0.height,
+        m2: 0u16,
+        m3: 0u8,
+        m4: 0u8,
+        m5: (1u8 << 7u8) | (dir & 0x03u8), // TransportType::Rail == 0
+        m6: (t0.m6 & 0x03u8) | ((bridge_type & 0x0Fu8) << 2u8),
+        m7: 0u8,
+        m8: 0u16,
+        ..t0
+    }
+    set_rail_type(mut map, tile, railtype)
+}
+
+/// port of: src/tunnel_map.h::MakeRailTunnel
+pub fn make_rail_tunnel(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8, dir: u8, railtype: u8) {
+    set_tile_type(mut map, settings, tile, TILE_TUNNELBRIDGE)
+    set_tile_owner(mut map, tile, owner)
+    let t0 = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        tile_type: t0.tile_type,
+        height: t0.height,
+        m2: 0u16,
+        m3: 0u8,
+        m4: 0u8,
+        m5: dir & 0x03u8,
+        m6: t0.m6 & 0x03u8,
+        m7: 0u8,
+        m8: 0u16,
+        ..t0
+    }
+    set_rail_type(mut map, tile, railtype)
+}
+
+/// port of: src/vehicle.cpp::TunnelBridgeIsFree (vehicle subsystem stub)
+fn tunnel_bridge_is_free(st: CommandState, tile: u32, endtile: u32) -> CommandCost {
+    let _ = st
+    let _ = tile
+    let _ = endtile
+    return CommandCost.new()
+}
+
+/// port of: src/tunnelbridge_cmd.cpp::TunnelBridgeClearCost (rail subset)
+fn tunnel_bridge_clear_cost(st: CommandState, tile: u32, base_price_idx: i64) -> i64 {
+    let base_cost = st.price(base_price_idx)
+    if get_tunnel_bridge_transport_type(st.map, tile) == 0u8 {
+        return overflow_safe_add(base_cost, rail_clear_cost(st, get_rail_type(st.map, tile)))
+    }
+    return base_cost
+}
+
+/// port of: src/tunnelbridge_cmd.cpp::ClearTile_TunnelBridge (rail/auto subset)
+pub fn clear_tile_tunnelbridge(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    let is_tun = is_tunnel(st.map, tile)
+    if flags.test(DoCommandFlag.Auto) {
+        return CommandCost.error(if is_tun { 0x107Du32 } else { 0x1067u32 })
+    }
+    if get_tunnel_bridge_transport_type(st.map, tile) != 0u8 {
+        // Road/aqueduct tunnel-bridge removal remains in the road/water subset.
+        fail std.Malformed { at: tile.to_u64() }
+    }
+    if st.current_company != OWNER_WATER && st.game_mode != GameMode.Editor {
+        let own = check_tile_ownership(st, st.map, tile)
+        if own.failed() { return own }
+    }
+    let endtile = get_other_tunnel_bridge_end(st.map, tile)
+    let free_ret = tunnel_bridge_is_free(st, tile, endtile)
+    if free_ret.failed() { return free_ret }
+    let base_idx = if is_tun { PRICE_CLEAR_TUNNEL } else { PRICE_CLEAR_BRIDGE }
+    let base_cost = tunnel_bridge_clear_cost(st, tile, base_idx)
+    let len = get_tunnel_bridge_length(st.map, tile, endtile) + 2u32
+    if flags.test(DoCommandFlag.Execute) {
+        let dir = get_tunnel_bridge_direction(st.map, tile)
+        do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+        do_clear_square(mut st.map, st.terrain, endtile, st.generating_world)
+        if !is_tun {
+            let delta_off = tile_offs_by_diag_dir(dir)
+            let delta = tile_diff_xy(st.map, delta_off.0, delta_off.1)
+            let mut_c = tile_add(tile, delta)
+            while mut_c != endtile {
+                clear_bridge_middle(mut st.map, mut_c)
+                mut_c = tile_add(mut_c, delta)
+            }
+        }
+    }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, len.to_i64() * base_cost)
 }
 
 /// port of: src/rail_cmd.cpp::CmdBuildSingleRail (base clear/plain-rail subset)
@@ -1666,6 +1798,32 @@ test "rail clear/remove roundtrip updates tile to clear ground" {
     set_track_reservation(mut map, tile, TRACK_BIT_Y)
     assert get_rail_reservation_track_bits(map, tile) == TRACK_BIT_Y
     assert has_signal_on_track(map, tile, TRACK_X) == false
+}
+
+test "rail tunnelbridge map helpers" {
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_rail_bridge_ramp(mut map, settings, tile, 2u8, 3u8, DIAGDIR_SE, RAILTYPE_ELECTRIC)
+    assert is_tile_type(map, tile, TILE_TUNNELBRIDGE)
+    assert is_bridge_tile(map, tile)
+    assert get_tunnel_bridge_transport_type(map, tile) == 0u8
+    assert get_tunnel_bridge_direction(map, tile) == DIAGDIR_SE
+    assert get_bridge_type(map, tile) == 3u8
+    assert get_rail_type(map, tile) == RAILTYPE_ELECTRIC
+    assert get_tile_owner(map, tile) == 2u8
+    assert !has_tunnel_bridge_reservation(map, tile)
+    set_tunnel_bridge_reservation(mut map, tile, true)
+    assert has_tunnel_bridge_reservation(map, tile)
+    assert get_tunnel_bridge_reservation_track_bits(map, tile) == TRACK_BIT_Y
+    let tile2 = tile_xy(map, 2u32, 2u32)
+    make_rail_tunnel(mut map, settings, tile2, 3u8, DIAGDIR_NW, RAILTYPE_RAIL)
+    assert is_tunnel_tile(map, tile2)
+    assert !is_bridge_tile(map, tile2)
+    assert get_tunnel_bridge_transport_type(map, tile2) == 0u8
+    assert get_tunnel_bridge_direction(map, tile2) == DIAGDIR_NW
+    assert get_rail_type(map, tile2) == RAILTYPE_RAIL
+    assert get_tile_owner(map, tile2) == 3u8
 }
 
 test "rail signal trackdir tables and helpers" {
