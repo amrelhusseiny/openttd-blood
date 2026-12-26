@@ -121,3 +121,21 @@
   (8272 entries, 3376 extra IDs >=4896; repeated temperate run byte-identical).
   Inventoried NewGRF action streams for `openttd.grf` and `ogfxe_extra.grf`
   in `docs/port-notes/grf.md`; Blood action loader still to implement.
+- **B1 (complete)**: Finished NewGRF action loading in Blood
+  (`grf/newgrf.blood`, `grf/verify_grf.blood`). Ported the OpenTTD loading
+  stage order (LabelScan -> Init -> Reserve -> Activation), the InitOnly
+  status of the fallback `media/baseset/openttd.grf`, System GRF detection
+  from Action 8, SkipAct1/5/A/12 and SkipIf (Action 7/9 with labels and
+  0x7d/0x7e/0x7f params), ParamSet (Action 0x0D), Action 0x01 sprite sets,
+  Action 0x0A sprite replace, Action 0x12 font glyphs, Action 0x05 graphics
+  replacements/offsets/duplicates and the system 10-sprite shore special.
+  `verify_grf` now runs both GRFs for every climate and applies
+  `ActivateOldShore` using base/climate shore sprites decoded by Blood.
+  Evidence: `/tmp/verify_grf /workspace/openttd-blood` ->
+  `sprites checked=6992 diffs=0`, `palette digests checked=16386 diffs=0`,
+  `extras checked=13702 diffs=0`,
+  `GRF OK: verified 6992 base/climate sprites + 13702 extra sprites + 16386 palette/animation digests against oracle`.
+  Repeated run output byte-identical (`cmp`); `blood test` ->
+  `passed=18 failed=0`. Remaining unexercised NewGRF branches are recorded in
+  `docs/PORT_GAPS.md`.
+

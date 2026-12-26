@@ -1,7 +1,7 @@
 # Progress
 
 Generated/updated by `tools/progress` once implemented; until then updated
-by hand with real command output. Overall: **A1, A2, A3, A4, B2, C1 PASS**; B3, C2, C3 in progress.
+by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, C1 PASS**; B3, C2, C3 in progress.
 
 | ID | Name | Status | Evidence |
 |---|---|---|---|
@@ -9,7 +9,7 @@ by hand with real command output. Overall: **A1, A2, A3, A4, B2, C1 PASS**; B3, 
 | A2 | Oracle builds reproducibly from pristine 16.0 + patches | PASS | clean `ORACLE_BUILD_DIR=/tmp/oracle-build-verify sh oracle/build.sh` from pristine tag 16.0 + patch -> `[100%] Built target openttd_test` / `OpenTTD norev0000`; clean binary `cmd-table` matches `oracle/golden/cmdtable.txt` and `rng_1m` matches golden byte-for-byte (sha256 `fcf09c0e…`) |
 | A3 | Oracle dumps + determinism | PASS | `oracle/FORMAT.md`; map/state/hash/viewport/window/screen/commands/recorder tested; two smoke runs byte-identical (`DETERMINISTIC`, sha256 state d6a845... / view 523399...); evidence in docs/JOURNAL.md |
 | A4 | Test corpus + goldens | PASS | 11 saves + maps/states + 30d/365d goldens in `oracle/saves/` and `oracle/golden/`; `oracle/saves/MANIFEST.md` |
-| B1 | GRF decoder | IN PROGRESS | `GRF OK: verified 6992 sprites + 16386 palette/animation digests against oracle` (base/climate/recolour sprites 0 md5 diffs; palette base + full 8192-frame cycle for temperate & toyland, 0 diffs). `content/base/palette.txt` extracted from `table/palettes.h`; pending NewGRF actions for openttd.grf/ogfxe_extra.grf (~3376 extra sprites) |
+| B1 | GRF decoder | PASS | `/tmp/verify_grf /workspace/openttd-blood` -> `sprites checked=6992 diffs=0`, `palette digests checked=16386 diffs=0`, `extras checked=13702 diffs=0`, `GRF OK: verified 6992 base/climate sprites + 13702 extra sprites + 16386 palette/animation digests against oracle` (all 4 climates, deterministic repeated output; includes 257-byte recolour sprites). NewGRF loader: `grf/newgrf.blood` ports staged LabelScan/Init/Reserve/Activation loading, InitOnly fallback `openttd.grf`, and Actions 0x01/0x05/0x07/0x09/0x0A/0x0D/0x10/0x12 + ActivateOldShore flags |
 | B2 | Savegame reader | PASS | `saveload/savegame.blood` OTTX/XZ + chunk walker + map chunks; `/tmp/verify_maps oracle/saves` -> 11/11 `MAP OK`, `maps verified: 11/11`; oracle `load-raw` map dumps 11/11 identical (0 differing fields). Non-map chunks skipped (documented in port-notes/saveload.md) |
 | B3 | Content extraction | IN PROGRESS | Blood `tools/content-extract` generates `content/base/commands.txt` (146/146 IDs/procs/flags match oracle cmd-table) and `content/base/landscape_sprites.txt` (extracted from `src/table/landscape_sprite.h`; used by GRF climate loader); engines/industries/houses/economy tables pending |
 | C1 | RNG sequence | PASS | `oracle/golden/rng_1m.txt` (sha256 `fcf09c0e…`, two oracle runs identical); `/tmp/rng_verify` -> `RNG OK: verified 1000000 values`; `blood test engine` passed=7 |

@@ -193,6 +193,51 @@ pub fn verify_indexed_grf(path: str, ranges: Vec<SpriteRange>, digest: DigestMap
     return (c, d)
 }
 
+priv fn base_interest(id: u64) -> bool {
+    return (id >= 4062u64 && id <= 4069u64) || id == 3986u64 || id == 3988u64 ||
+        (id >= 3991u64 && id <= 3999u64)
+}
+
+/// Decode the base/climate sprites needed by ActivateOldShore (4062..4069 + 3981 grass tiles).
+priv fn load_base_interest(root: str, assets: str, climate: str)
+        -> Map<u64, DecodedSprite> needs { std.sys.Fs } {
+    let out = Map.new<u64, DecodedSprite>()
+    let bytes = std.sys.Fs.read("${assets}/ogfx1_base.grf") catch { _ => return out }
+    let loader = open_grf(bytes.view_of()) catch { _ => return out }
+    let id = 0u64
+    while id <= 4069u64 {
+        let pair = next_sprite(bytes.view_of(), mut loader, 0u8, id)
+        if !pair.0 { break }
+        if base_interest(id) { out.insert(id, pair.1) }
+        id = id + 1u64
+    }
+    if climate != "temperate" {
+        let rel = if climate == "arctic" { "ogfxc_arctic.grf" }
+            else if climate == "tropic" { "ogfxh_tropical.grf" }
+            else { "ogfxt_toyland.grf" }
+        let cbytes = std.sys.Fs.read("${assets}/${rel}") catch { _ => return out }
+        let ranges = load_landscape_ranges("${root}/content/base/landscape_sprites.txt", climate) catch { _ => return out }
+        let cl = open_grf(cbytes.view_of()) catch { _ => return out }
+        let ri = 0u64
+        while ri < ranges.len() {
+            let t = ranges[ri].first
+            while t <= ranges[ri].last {
+                let pair = next_sprite(cbytes.view_of(), mut cl, 0u8, t)
+                if !pair.0 { return out }
+                if base_interest(t) { out.insert(t, pair.1) }
+                t = t + 1u64
+            }
+            ri = ri + 1u64
+        }
+    }
+    return out
+}
+
+priv fn dup_from(mut out: Map<u64, DecodedSprite>, src: Map<u64, DecodedSprite>, from: u64, to: u64) {
+    let v = src.get_cloned(from)
+    if v is .Some(s) { out.insert(to, copy_sprite(s)) }
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -245,11 +290,35 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         let full_d = load_digest("${root}/oracle/golden/sprites_full_${cname}.bin") catch { _ => return 2u8 }
         let base_d = load_digest("${root}/oracle/golden/sprites_base_${cname}.bin") catch { _ => return 2u8 }
         let out_map = Map.new<u64, DecodedSprite>()
-        let l1 = load_newgrf("${root}/vendor/openttd/media/baseset/openttd.grf", ci, 6283u64, mut out_map)
-        let l2 = load_newgrf("${assets}/ogfxe_extra.grf", ci, l1.0, mut out_map)
+        let features = GrfFeatures { shore: SHORE_NONE, tram: TRAM_NONE }
+        let l1 = load_newgrf("${root}/vendor/openttd/media/baseset/openttd.grf", ci, true, 6283u64, mut features, mut out_map)
+        let l2 = load_newgrf("${assets}/ogfxe_extra.grf", ci, false, l1.0, mut features, mut out_map)
         if !l1.1 || !l2.1 {
             ediffs = ediffs + 1u64
             std.sys.Stdio.write_out("EXTRAS LOAD FAIL climate=${cname}\n") catch { _ => () }
+        }
+        if features.shore != SHORE_ACTION_5 {
+            let bm = load_base_interest(root, assets, cname)
+            dup_from(mut out_map, bm, 4063u64, 5937u64)
+            dup_from(mut out_map, bm, 4064u64, 5938u64)
+            dup_from(mut out_map, bm, 4068u64, 5939u64)
+            dup_from(mut out_map, bm, 4062u64, 5940u64)
+            dup_from(mut out_map, bm, 4066u64, 5942u64)
+            dup_from(mut out_map, bm, 4065u64, 5944u64)
+            dup_from(mut out_map, bm, 4069u64, 5945u64)
+            dup_from(mut out_map, bm, 4067u64, 5948u64)
+            if features.shore == SHORE_ACTION_A {
+                dup_from(mut out_map, bm, 3997u64, 5936u64)
+                dup_from(mut out_map, bm, 3998u64, 5941u64)
+                dup_from(mut out_map, bm, 3988u64, 5943u64)
+                dup_from(mut out_map, bm, 3996u64, 5946u64)
+                dup_from(mut out_map, bm, 3992u64, 5947u64)
+                dup_from(mut out_map, bm, 3994u64, 5949u64)
+                dup_from(mut out_map, bm, 3995u64, 5950u64)
+                dup_from(mut out_map, bm, 3999u64, 5951u64)
+                dup_from(mut out_map, bm, 3986u64, 5952u64)
+                dup_from(mut out_map, bm, 3991u64, 5953u64)
+            }
         }
         let id_ = 0u64
         while id_ < 8347u64 {

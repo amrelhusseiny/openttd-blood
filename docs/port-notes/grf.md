@@ -58,10 +58,19 @@ Verified present in OpenTTD 16.0 (`vendor/openttd`, commit
   compressed streams, flat and row-chunked sprite payloads (`0x08`),
   palette components, zoom levels 0..5, multi-zoom grouped entries,
   Font and MapGen special paths.
-- Not yet covered: NewGRF action records in `media/baseset/openttd.grf`
-  and `ogfxe_extra.grf` (actions 0/1/2/3/5/6/7/8/9/10/11/12/13/16/18/20),
-  which populate sprite IDs 4896+ (~3376 cache entries), and palette /
-  palette animation / Windows-DOS remap verification.
+- NewGRF loader ported in `grf/newgrf.blood`: staged
+  `LabelScan -> Init -> Reserve -> Activation` processing (matching
+  `LoadNewGRF` / `LoadNewGRFFileFromFile`), `InitOnly` handling for fallback
+  `openttd.grf`, System flag from Action 8, Actions 0x01, 0x05, 0x07, 0x09,
+  0x0A, 0x0D, 0x10, 0x12, SkipAct handlers, `ActivateOldShore` flag
+  tracking, and base/climate shore sprite duplication in the verifier.
+  Full cache verified for all four climates against
+  `oracle/golden/sprites_full_*.bin`: `extras checked=13702 diffs=0`.
+- Remaining gaps: generic GRM/cross-GRF parameter reads, Action 14
+  parameter-default expansion, full TTDPatch flag table and GRF-ID/cargo/
+  rail/road condition types, and Windows-DOS recolour remap. None of these
+  branches are exercised by the base `openttd.grf` / `ogfxe_extra.grf`
+  corpus; see `docs/PORT_GAPS.md`.
 
 ## Palette / animation (B1)
 
@@ -72,8 +81,8 @@ Verified present in OpenTTD 16.0 (`vendor/openttd`, commit
 - Verified against oracle `palette-dump` MD5 digests for the base palette and
   every frame 1..8192 of the full animation cycle, for both temperate and
   toyland water variants: 16,386 checks, 0 diffs.
-- Remaining: `_palmap_w2d`/`_palmap_d2w` Windows remap path and NewGRF action
-  processing for `openttd.grf`/`ogfxe_extra.grf`.
+- Recolour payloads (all 256 2CC map sprites) are verified through the full
+  cache digest; remaining: `_palmap_w2d`/`_palmap_d2w` Windows remap path.
 
 ## Full sprite cache oracle digests (extras)
 
@@ -101,6 +110,5 @@ Verified present in OpenTTD 16.0 (`vendor/openttd`, commit
     6283). Action 0x07/0x09 conditions use climate/global vars, TTDPatch
     flags, GRF IDs and labels (Action 0x10); Action 0x0D ParamSet writes
     GRF params used by later conditions (e.g. 0x7d/0x7e/0x7f).
-  - Next implementation step: Blood NewGRF action simulator covering
-    0x01/0x05/0x07/0x09/0x0A/0x0D/0x10/0x12 + label scan, then compare
-    against `sprites_full_*`.
+  - Completed: Blood NewGRF action loader reproduces all full-cache entries
+    across the four climates with 0 differences against `sprites_full_*`.
