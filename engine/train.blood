@@ -1520,7 +1520,8 @@ fn train_get_current_max_speed(st: CommandState, consist_id: u32) -> i32 fails {
             break
         }
         if u.track == TRACKBITS_WORMHOLE && (u.vehstatus & VEHSTATE_HIDDEN) == 0u8 {
-            fail std.Malformed { at: u.tile.to_u64() }
+            let bridge_speed = get_bridge_speed(st.map, u.tile)
+            if max_speed > bridge_speed { max_speed = bridge_speed }
         }
         cur_id = u.next
         guard += 1u64
@@ -1553,13 +1554,25 @@ fn check_compatible_rail(st: CommandState, v: Vehicle, tile: u32, check_railtype
     return ((v.compatible_railtypes >> rt.to_u64()) & 1u64) != 0u64
 }
 
-/// port of: src/train_cmd.cpp::ClearPathReservation (plain rail/depot/road crossing subset)
-fn train_clear_path_reservation(mut st: CommandState, tile: u32, track_dir: u8) fails { std.Malformed } {
+/// port of: src/train_cmd.cpp::ClearPathReservation (plain rail/depot/road crossing/tunnel/bridge subset)
+fn train_clear_path_reservation(mut st: CommandState, tile: u32, track_dir: u8, v_id: u32) fails { std.Malformed } {
     let dir = trackdir_to_exitdir(track_dir)
-    let _ = dir
-    if is_tile_type(st.map, tile, TILE_TUNNELBRIDGE) { fail std.Malformed { at: tile.to_u64() } }
-    if is_tile_type(st.map, tile, TILE_STATION) { fail std.Malformed { at: tile.to_u64() } }
-    unreserve_rail_track(mut st.map, tile, trackdir_to_track(track_dir))
+    if is_tile_type(st.map, tile, TILE_TUNNELBRIDGE) {
+        // Are we just leaving a tunnel/bridge?
+        if get_tunnel_bridge_direction(st.map, tile) == reverse_diag_dir(dir) {
+            let end = get_other_tunnel_bridge_end(st.map, tile)
+            if tunnel_bridge_is_free_ignore(st, tile, end, v_id).succeeded() {
+                // Free the reservation only if no other train is on the tiles.
+                set_tunnel_bridge_reservation(mut st.map, tile, false)
+                set_tunnel_bridge_reservation(mut st.map, end, false)
+            }
+        }
+    } else if is_tile_type(st.map, tile, TILE_STATION) {
+        fail std.Malformed { at: tile.to_u64() }
+    } else {
+        // Any other tile
+        unreserve_rail_track(mut st.map, tile, trackdir_to_track(track_dir))
+    }
 }
 
 /// port of: src/train_cmd.cpp::TrainCanLeaveTile
@@ -1648,13 +1661,28 @@ fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u
             return res
         }
     }
-    // FollowTileExit (tunnel/bridge/station handling gated)
-    if is_tile_type(st.map, old_tile, TILE_TUNNELBRIDGE) { fail std.Malformed { at: old_tile.to_u64() } }
-    res.new_tile = tile_add_by_diag_dir(st.map, old_tile, res.exitdir)
-    if is_tile_type(st.map, res.new_tile, TILE_STATION) { fail std.Malformed { at: res.new_tile.to_u64() } }
-    if is_tile_type(st.map, res.new_tile, TILE_TUNNELBRIDGE) {
-        // handled below when entering ramps; still evaluate status generically
+    // FollowTileExit (tunnel/bridge in travel direction; stations gated)
+    let mut_tile = old_tile
+    if is_tile_type(st.map, old_tile, TILE_TUNNELBRIDGE) {
+        let enterdir = get_tunnel_bridge_direction(st.map, old_tile)
+        if enterdir == res.exitdir {
+            // we are entering the tunnel / bridge
+            if is_tunnel(st.map, old_tile) {
+                res.is_tunnel = true
+                res.new_tile = get_other_tunnel_end(st.map, old_tile)
+            } else {
+                res.is_bridge = true
+                res.new_tile = get_other_bridge_end(st.map, old_tile)
+            }
+            res.tiles_skipped = get_tunnel_bridge_length(st.map, res.new_tile, old_tile).to_i32()
+            mut_tile = res.new_tile
+        } else {
+            res.new_tile = tile_add_by_diag_dir(st.map, old_tile, res.exitdir)
+        }
+    } else {
+        res.new_tile = tile_add_by_diag_dir(st.map, old_tile, res.exitdir)
     }
+    if is_tile_type(st.map, res.new_tile, TILE_STATION) { fail std.Malformed { at: res.new_tile.to_u64() } }
     // QueryNewTileTrackStatus
     if is_plain_rail_tile(st.map, res.new_tile) {
         res.new_td_bits = track_bits_to_trackdir_bits(get_track_bits(st.map, res.new_tile))
@@ -1691,9 +1719,15 @@ fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u
         }
     }
     if is_tile_type(st.map, res.new_tile, TILE_TUNNELBRIDGE) {
-        let dir = get_tunnel_bridge_direction(st.map, res.new_tile)
-        if dir != res.exitdir { res.err = 4u8; return res }
-        fail std.Malformed { at: res.new_tile.to_u64() }
+        if is_tunnel(st.map, res.new_tile) {
+            if !res.is_tunnel {
+                if get_tunnel_bridge_direction(st.map, res.new_tile) != res.exitdir { res.err = 4u8; return res }
+            }
+        } else {
+            if !res.is_bridge {
+                if get_tunnel_bridge_direction(st.map, res.new_tile) != res.exitdir { res.err = 4u8; return res }
+            }
+        }
     }
     // 90-degree turn filtering (Allow90degTurns=true -> def=false)
     let old_rt2 = get_rail_type(st.map, old_tile)
@@ -1733,9 +1767,98 @@ fn train_choose_track_simple(
     fail std.Malformed { at: tile.to_u64() }
 }
 
+/// port of: src/tunnelbridge_cmd.cpp::PrepareToEnterBridge
+fn train_prepare_to_enter_bridge(mut st: CommandState, v_id: u32) {
+    let v = st.vehicles[v_id.to_u64()]
+    if (v.gv_flags & GVFLAG_GOING_UP) != 0u16 {
+        v.z_pos = v.z_pos + 1i32
+        v.gv_flags = v.gv_flags & (~GVFLAG_GOING_UP)
+    } else {
+        v.gv_flags = v.gv_flags & (~GVFLAG_GOING_DOWN)
+    }
+    st.vehicles[v_id.to_u64()] = v
+}
+
+/// port of: src/tunnelbridge_cmd.cpp::VehicleEnterTile_TunnelBridge (train subset)
+fn train_vehicle_enter_tile_tunnelbridge(mut st: CommandState, v_id: u32, tile: u32, x: i32, y: i32) -> u8 fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    let z = get_slope_pixel_z_rail(st, x, y)? - v0.z_pos
+    let az = if z < 0i32 { -z } else { z }
+    if az > 2i32 { return VETS_CANNOT_ENTER }
+
+    // Direction into the wormhole
+    let dir = get_tunnel_bridge_direction(st.map, tile)
+    // Direction of the vehicle
+    let vdir = dir_to_diag_dir(vehicle_moving_direction(st, v0))
+    // New position of the vehicle on the tile
+    let pos = (if diag_dir_to_axis(vdir) == AXIS_X { x } else { y }) & 0x0F
+    // Number of units moved by the vehicle since entering the tile
+    let frame = if vdir == DIAGDIR_NE || vdir == DIAGDIR_NW { 15i32 - pos } else { pos }
+
+    if is_tunnel(st.map, tile) {
+        if v0.vtype != VEHICLE_TYPE_TRAIN { return 0u8 }
+        if v0.track != TRACKBITS_WORMHOLE && dir == vdir {
+            if vehicle_is_moving_front(st, v0) && frame == 1i32 {
+                // Tunnel sound event has no movement state effect.
+                return 0u8
+            }
+            let visibility: i32 = if dir == DIAGDIR_NE || dir == DIAGDIR_NW { 12i32 } else { 8i32 }
+            if frame == visibility {
+                let t = st.vehicles[v_id.to_u64()]
+                t.tile = tile
+                t.track = TRACKBITS_WORMHOLE
+                t.vehstatus = t.vehstatus | VEHSTATE_HIDDEN
+                st.vehicles[v_id.to_u64()] = t
+                return VETS_ENTERED_WORMHOLE
+            }
+        }
+        let visibility: i32 = if dir == DIAGDIR_NE || dir == DIAGDIR_NW { 12i32 } else { 8i32 }
+        if dir == reverse_diag_dir(vdir) && frame == 16i32 - visibility && z == 0i32 {
+            // We're at the tunnel exit ??
+            let t = st.vehicles[v_id.to_u64()]
+            t.tile = tile
+            t.track = track_to_trackbit(diag_dir_to_diag_track(vdir))
+            t.vehstatus = t.vehstatus & (~VEHSTATE_HIDDEN)
+            st.vehicles[v_id.to_u64()] = t
+            return VETS_ENTERED_WORMHOLE
+        }
+    } else { // IsBridge(tile)
+        if v0.vtype != VEHICLE_TYPE_SHIP {
+            // modify speed of vehicle
+            let spd = get_bridge_speed(st.map, tile)
+            let first_id = v0.first
+            let first = st.vehicles[first_id.to_u64()]
+            if first.cur_speed.to_i32() > spd { first.cur_speed = spd.to_u16() }
+            st.vehicles[first_id.to_u64()] = first
+        }
+        if vdir == dir {
+            // Vehicle enters bridge at the last frame inside this tile.
+            if frame != 15i32 { return 0u8 }
+            let t = st.vehicles[v_id.to_u64()]
+            t.track = TRACKBITS_WORMHOLE
+            st.vehicles[v_id.to_u64()] = t
+            train_prepare_to_enter_bridge(mut st, v_id)
+            return VETS_ENTERED_WORMHOLE
+        } else if vdir == reverse_diag_dir(dir) {
+            let t = st.vehicles[v_id.to_u64()]
+            t.tile = tile
+            if t.track == TRACKBITS_WORMHOLE {
+                t.track = track_to_trackbit(diag_dir_to_diag_track(vdir))
+                st.vehicles[v_id.to_u64()] = t
+                return VETS_ENTERED_WORMHOLE
+            }
+            st.vehicles[v_id.to_u64()] = t
+        }
+    }
+    return 0u8
+}
+
 /// port of: src/rail_cmd.cpp::VehicleEnterTile_Rail (leaving-depot subset)
 fn train_vehicle_enter_tile_rail(mut st: CommandState, v_id: u32, tile: u32, x: i32, y: i32) -> u8 fails { std.Malformed } {
     let v = st.vehicles[v_id.to_u64()]
+    if v.vtype == VEHICLE_TYPE_TRAIN && is_tile_type(st.map, tile, TILE_TUNNELBRIDGE) {
+        return train_vehicle_enter_tile_tunnelbridge(mut st, v_id, tile, x, y)?
+    }
     if v.vtype != VEHICLE_TYPE_TRAIN || !is_rail_depot_tile(st.map, tile) { return 0u8 }
     let dir = get_rail_depot_direction(st.map, tile)
     let fx = x & 0x0F
@@ -1808,6 +1931,28 @@ fn train_ticks_to_leave_depot(st: CommandState, v: Vehicle) -> i32 {
     return (v.y_pos & 0x0F) - (enter_y - length)
 }
 
+/// port of: src/ground_vehicle.hpp::GroundVehicle::UpdateZPositionAndInclination
+fn train_update_z_position_and_inclination(mut st: CommandState, v_id: u32) -> i32 fails { std.Malformed } {
+    let mv = st.vehicles[v_id.to_u64()]
+    let old_z = mv.z_pos
+    mv.z_pos = get_slope_pixel_z_rail(st, mv.x_pos, mv.y_pos)?
+    mv.gv_flags = mv.gv_flags & (~(GVFLAG_GOING_UP | GVFLAG_GOING_DOWN))
+    if mv.track == TRACK_BIT_X || mv.track == TRACK_BIT_Y {
+        let mid_x = (mv.x_pos & (~0x0F)) | 8
+        let mid_y = (mv.y_pos & (~0x0F)) | 8
+        let middle_z = get_slope_pixel_z_rail(st, mid_x, mid_y)?
+        if middle_z != mv.z_pos {
+            if middle_z > mv.z_pos {
+                mv.gv_flags = mv.gv_flags | GVFLAG_GOING_UP
+            } else {
+                mv.gv_flags = mv.gv_flags | GVFLAG_GOING_DOWN
+            }
+        }
+    }
+    st.vehicles[v_id.to_u64()] = mv
+    return old_z
+}
+
 /// port of: src/train_cmd.cpp::FreeTrainTrackReservation (plain rail/no-signal subset)
 fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { std.Malformed } {
     let consist = st.vehicles[consist_id.to_u64()]
@@ -1816,7 +1961,7 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
     let mf = st.vehicles[mf_id.to_u64()]
     let tile0 = mf.tile
     let td0 = train_get_vehicle_trackdir(st, mf)
-    let free_tile0 = true // mf.tile is the current tile and not station/tunnel in this subset
+    let free_tile0 = !(is_tile_type(st.map, tile0, TILE_STATION) || is_tile_type(st.map, tile0, TILE_TUNNELBRIDGE))
     if is_rail_depot_tile(st.map, tile0) && trackdir_to_exitdir(td0) != get_rail_depot_direction(st.map, tile0) {
         return
     }
@@ -1836,7 +1981,7 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
     }
     let mut_tile = tile0
     let mut_td = td0
-    let free_tile = free_tile0
+    let mut_free_tile = free_tile0
     let step_guard = 0u64
     loop {
         let ft = train_follow_rail(st, consist_id, mut_tile, mut_td)?
@@ -1861,10 +2006,11 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
                 break
             }
         }
-        if free_tile {
-            train_clear_path_reservation(mut st, tile, td)?
+        // Don't free first station/bridge/tunnel if we are on it.
+        if mut_free_tile || (!ft.is_station && !ft.is_tunnel && !ft.is_bridge) {
+            train_clear_path_reservation(mut st, tile, td, consist_id)?
         }
-        // Keep free_tile true after first cleared tile (subset always frees).
+        mut_free_tile = true
         mut_tile = tile
         mut_td = td
         step_guard += 1u64
@@ -1872,9 +2018,8 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
     }
 }
 
-/// port of: src/train_cmd.cpp::UpdateStatusAfterSwap (non-wormhole subset)
+/// port of: src/train_cmd.cpp::UpdateStatusAfterSwap
 fn train_update_status_after_swap(mut st: CommandState, v_id: u32, reverse: bool) fails { std.Malformed } {
-    let v = st.vehicles[v_id.to_u64()]
     if reverse {
         let mv = st.vehicles[v_id.to_u64()]
         mv.direction = reverse_dir(mv.direction)
@@ -1884,7 +2029,15 @@ fn train_update_status_after_swap(mut st: CommandState, v_id: u32, reverse: bool
     if v2.track != TRACKBITS_WORMHOLE {
         let _vets = train_vehicle_enter_tile_rail(mut st, v_id, v2.tile, v2.x_pos, v2.y_pos)?
     } else {
-        fail std.Malformed { at: v_id.to_u64() }
+        let vt = tile_virt_xy(st.map, v2.x_pos, v2.y_pos)
+        if is_tile_type(st.map, vt, TILE_TUNNELBRIDGE) {
+            let _vets = train_vehicle_enter_tile_rail(mut st, v_id, vt, v2.x_pos, v2.y_pos)?
+            let v3 = st.vehicles[v_id.to_u64()]
+            if v3.track != TRACKBITS_WORMHOLE && is_bridge_tile(st.map, v3.tile) {
+                let _ = train_update_z_position_and_inclination(mut st, v_id)?
+                return
+            }
+        }
     }
 }
 
@@ -2268,6 +2421,7 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
         let gp = get_new_vehicle_pos(st, v0)
         let gp_x = gp.x
         let gp_y = gp.y
+        let mut_old_tile = gp.old_tile
         if v0.track != TRACKBITS_WORMHOLE {
             if gp.old_tile == gp.new_tile {
                 if v0.track == TRACKBITS_DEPOT {
@@ -2377,7 +2531,7 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                     }
                     let v_now = st.vehicles[v_id.to_u64()]
                     if vehicle_moving_next_id(st, v_now) == INVALID_VEHICLE_ID {
-                        train_clear_path_reservation(mut st, v_now.tile, train_get_vehicle_trackdir(st, v_now))?
+                        train_clear_path_reservation(mut st, v_now.tile, train_get_vehicle_trackdir(st, v_now), v_id)?
                     }
                     let mv = st.vehicles[v_id.to_u64()]
                     mv.tile = gp.new_tile
@@ -2413,30 +2567,49 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                 }
             }
         } else {
-            fail std.Malformed { at: v_id.to_u64() } // wormhole not supported
+            // Wormhole traversal
+            let entered_wormhole = false
+            if is_tile_type(st.map, gp.new_tile, TILE_TUNNELBRIDGE) {
+                let vets = train_vehicle_enter_tile_rail(mut st, v_id, gp.new_tile, gp_x, gp_y)?
+                if (vets & VETS_ENTERED_WORMHOLE) != 0u8 { entered_wormhole = true }
+            }
+            if entered_wormhole {
+                // Perform look-ahead on tunnel/bridge exit.
+                if vehicle_is_moving_front(st, st.vehicles[v_id.to_u64()]) {
+                    let bridge_dir = get_tunnel_bridge_direction(st.map, gp.new_tile)
+                    let _ok = try_reserve_rail_track(mut st.map, gp.new_tile, diag_dir_to_diag_track(bridge_dir))
+                    train_check_next_train_tile(mut st, first_id)?
+                }
+                // Prevent UpdateInclination() being called with wrong parameters
+// if the train was reversed inside the tunnel/bridge.
+                if gp.old_tile == gp.new_tile {
+                    mut_old_tile = get_other_tunnel_bridge_end(st.map, gp.old_tile)
+                }
+            } else {
+                let mv_w = st.vehicles[v_id.to_u64()]
+                mv_w.x_pos = gp_x
+                mv_w.y_pos = gp_y
+                // UpdatePosition() tile hash is omitted; vehicles are scanned directly.
+                st.vehicles[v_id.to_u64()] = mv_w
+                prev_id = v_id
+                let cur_w = st.vehicles[v_id.to_u64()]
+                v_id = vehicle_moving_next_id(st, cur_w)
+                guard += 1u64
+                continue
+            }
         }
         // update image/delta ignored (UI)
         // UpdatePosition (tile hash omitted; scanned directly)
-        let mv3 = st.vehicles[v_id.to_u64()]
-        let old_z = mv3.z_pos
-        mv3.x_pos = gp_x
-        mv3.y_pos = gp_y
-        if gp.new_tile != gp.old_tile {
-            mv3.z_pos = get_slope_pixel_z_rail(st, gp_x, gp_y)?
-            mv3.gv_flags = mv3.gv_flags & (~(GVFLAG_GOING_UP | GVFLAG_GOING_DOWN))
-            if mv3.track == TRACK_BIT_X || mv3.track == TRACK_BIT_Y {
-                let mid_x = (gp_x & (~0x0F)) | 8
-                let mid_y = (gp_y & (~0x0F)) | 8
-                let middle_z = get_slope_pixel_z_rail(st, mid_x, mid_y)?
-                if middle_z != mv3.z_pos {
-                    if middle_z > mv3.z_pos {
-                        mv3.gv_flags = mv3.gv_flags | GVFLAG_GOING_UP
-                    } else {
-                        mv3.gv_flags = mv3.gv_flags | GVFLAG_GOING_DOWN
-                    }
-                }
-            }
+        let mv_pre = st.vehicles[v_id.to_u64()]
+        let old_z = mv_pre.z_pos
+        let mv_pos = st.vehicles[v_id.to_u64()]
+        mv_pos.x_pos = gp_x
+        mv_pos.y_pos = gp_y
+        st.vehicles[v_id.to_u64()] = mv_pos
+        if gp.new_tile != mut_old_tile {
+            let _ = train_update_z_position_and_inclination(mut st, v_id)?
         } else {
+            let mv3 = st.vehicles[v_id.to_u64()]
             if (mv3.gv_flags & (GVFLAG_GOING_UP | GVFLAG_GOING_DOWN)) != 0u16 {
                 let dir = dir_to_diag_dir(vehicle_moving_direction(st, mv3))
                 let d0 = if diag_dir_to_axis(dir) == AXIS_X { mv3.x_pos & 1 } else { mv3.y_pos & 1 }
@@ -2447,14 +2620,15 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                 } else {
                     mv3.z_pos = mv3.z_pos - d
                 }
+                st.vehicles[v_id.to_u64()] = mv3
             }
-            let zcheck = get_slope_pixel_z_rail(st, mv3.x_pos, mv3.y_pos)?
-            if mv3.z_pos != zcheck { fail std.Malformed { at: v_id.to_u64() } }
+            let mv3z = st.vehicles[v_id.to_u64()]
+            let zcheck = get_slope_pixel_z_rail(st, mv3z.x_pos, mv3z.y_pos)?
+            if mv3z.z_pos != zcheck { fail std.Malformed { at: v_id.to_u64() } }
         }
-        st.vehicles[v_id.to_u64()] = mv3
         if prev_id == INVALID_VEHICLE_ID {
             // AffectSpeedByZChange only acts in AccelerationModel::Original.
-            let _ = mv3.z_pos - old_z
+            let _ = st.vehicles[v_id.to_u64()].z_pos - old_z
         }
         if update_signals_crossing {
             if vehicle_is_moving_front(st, st.vehicles[v_id.to_u64()]) {
@@ -2674,7 +2848,9 @@ fn update_signals_on_segment(
                 }
             }
         } else if ty_g == TILE_TUNNELBRIDGE {
-            fail std.Malformed { at: tile_g.to_u64() }
+            let _ = signal_set_add(mut tbd, tile_g, 0xFFu8)
+            let other_end = get_other_tunnel_bridge_end(st.map, tile_g)
+            let _ = signal_set_add(mut tbd, other_end, 0xFFu8)
         } else {
             if dir_g == 0xFFu8 { fail std.Malformed { at: tile_g.to_u64() } }
             let nt = tile_add(tile_g, tile_offs_by_diag_dir_linear(st.map, dir_g))
@@ -2784,7 +2960,23 @@ fn update_signals_on_segment(
                 if exitdir == 0xFFu8 { fail std.Malformed { at: tile.to_u64() } }
                 tile = tile_add_by_diag_dir(st.map, tile, exitdir)
             } else if ty == TILE_TUNNELBRIDGE {
-                fail std.Malformed { at: tile.to_u64() }
+                if get_tile_owner(st.map, tile) != owner { continue }
+                if get_tunnel_bridge_transport_type(st.map, tile) != 0u8 { continue }
+                let dir = get_tunnel_bridge_direction(st.map, tile)
+                if enterdir == 0xFFu8 {
+                    // incoming from the wormhole
+                    if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                    enterdir = dir
+                    exitdir = reverse_diag_dir(dir)
+                    tile = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, exitdir))
+                } else {
+                    // NOT incoming from the wormhole!
+                    if reverse_diag_dir(enterdir) != dir { continue }
+                    if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                    tile = get_other_tunnel_bridge_end(st.map, tile)
+                    enterdir = 0xFFu8
+                    exitdir = 0xFFu8
+                }
             } else {
                 continue
             }
@@ -2937,31 +3129,61 @@ fn vehicle_handle_breakdown(mut st: CommandState, v_id: u32) -> bool fails { std
     fail std.Malformed { at: v.index.to_u64() }
 }
 
-/// port of: src/train_cmd.cpp::CheckTrainCollision (no-collision verification; crash path gated)
+/// port of: src/train_cmd.cpp::CheckTrainCollision (single vehicle pair)
+fn check_train_collision_pair(st: CommandState, mf: Vehicle, u: Vehicle, idx: u64) -> bool fails { std.Malformed } {
+    // Make sure we are a train, and are not in a depot.
+    if u.vtype != VEHICLE_TYPE_TRAIN { return false }
+    if u.track == TRACKBITS_DEPOT { return false }
+    // Do not crash into trains of another company.
+    if u.owner != st.vehicles[mf.first.to_u64()].owner { return false }
+    // Do not collide with our own wagons
+    if u.first == mf.first { return false }
+
+    let xd = u.x_pos - mf.x_pos
+    let yd = u.y_pos - mf.y_pos
+    let hash = (yd + 7i32) | (xd + 7i32)
+    if (hash & (~15i32)) != 0i32 { return false }
+    let min_diff = (u.cached_veh_length.to_i32() + 1i32) / 2i32 +
+        (mf.cached_veh_length.to_i32() + 1i32) / 2i32 - 1i32
+    if xd * xd + yd * yd > min_diff * min_diff { return false }
+    let zd = u.z_pos - mf.z_pos
+    let az = if zd < 0i32 { -zd } else { zd }
+    if az > 5i32 { return false }
+    // TrainsCrashed/effect/news/station rating path not ported yet.
+    fail std.Malformed { at: idx }
+    return false
+}
+
+/// port of: src/train_cmd.cpp::CheckTrainCollision
 fn check_train_collision(mut st: CommandState, mf_id: u32) -> bool fails { std.Malformed } {
     let mf = st.vehicles[mf_id.to_u64()]
     if mf.track == TRACKBITS_DEPOT { return false }
-    if mf.track == TRACKBITS_WORMHOLE { fail std.Malformed { at: mf.tile.to_u64() } }
+    if mf.track == TRACKBITS_WORMHOLE {
+        let tile = mf.tile
+        let end_tile = get_other_tunnel_bridge_end(st.map, tile)
+        let i = 0u64
+        while i < st.vehicles.len() {
+            let u = st.vehicles[i]
+            if u.active && u.tile == tile {
+                if check_train_collision_pair(st, mf, u, i)? { return true }
+            }
+            i += 1u64
+        }
+        let j = 0u64
+        while j < st.vehicles.len() {
+            let u = st.vehicles[j]
+            if u.active && u.tile == end_tile {
+                if check_train_collision_pair(st, mf, u, j)? { return true }
+            }
+            j += 1u64
+        }
+        return false
+    }
     let i = 0u64
     while i < st.vehicles.len() {
         let u = st.vehicles[i]
-        if u.active && u.vtype == VEHICLE_TYPE_TRAIN && u.track != TRACKBITS_DEPOT &&
-            u.owner == st.vehicles[mf.first.to_u64()].owner && u.first != mf.first {
-            let xd = u.x_pos - mf.x_pos
-            let yd = u.y_pos - mf.y_pos
-            let hash = (yd + 7i32) | (xd + 7i32)
-            if (hash & (~15i32)) == 0i32 {
-                let min_diff = (u.cached_veh_length.to_i32() + 1i32) / 2i32 +
-                    (mf.cached_veh_length.to_i32() + 1i32) / 2i32 - 1i32
-                if xd * xd + yd * yd <= min_diff * min_diff {
-                    let zd = u.z_pos - mf.z_pos
-                    let az = if zd < 0i32 { -zd } else { zd }
-                    if az <= 5i32 {
-                        // TrainsCrashed/effect/news/station rating path not ported yet.
-                        fail std.Malformed { at: i }
-                    }
-                }
-            }
+        if u.active {
+            if check_train_collision_pair(st, mf, u, i)? { return true }
         }
         i += 1u64
     }

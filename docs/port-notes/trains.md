@@ -310,6 +310,22 @@ checkpoints 0/100/200/300/400/500/600, verifying `ChooseTrainTrack` quick
 single-track pathing, `VehicleEnterTileCoordinates`, direction changes,
 line-end slowdown/reversal and return through the curves.
 
+`oracle/scripts/make_c7_train_move_bridge_golden.sh` exercises a straight
+rail-bridge route (depot 2620 -> rails -> bridge 2616..2612 -> rails ->
+line end) with checkpoints every 100 ticks through tick 1200, verifying
+bridge wormhole entry/exit, bridge speed limiting, line-end reversal,
+return crossing and depot return.
+
+The tunnel/bridge movement layer ports `GetSlopePixelZ_TunnelBridge`,
+`GetTileTrackStatus_TunnelBridge`, rail tunnel/bridge reservations,
+`TunnelBridgeIsFree`, `PrepareToEnterBridge`,
+`VehicleEnterTile_TunnelBridge` (train subset), `Train::GetCurrentMaxSpeed`
+bridge speed clamp, `TrainController` wormhole traversal,
+`UpdateStatusAfterSwap` wormhole handling, `ClearPathReservation` and
+`FreeTrainTrackReservation` tunnel/bridge branches, wormhole collision
+scanning and TunnelBridge signal segment exploration. Tunnel entry/exit
+uses the same code path but still needs an inclined tunnel route golden.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
 0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/47/114/115/121. For `c7_train_build`,
@@ -352,6 +368,7 @@ C7 TRAIN MOVE REVERSE WAGON OK record=6 ticks=200 map=ok money_ok
 C7 TRAIN MOVE SIGNAL OK record=5 ticks=200 map=ok money_ok
 C7 TRAIN MOVE SIGNAL RED OK record=7 ticks=300 map=ok money_ok
 C7 TRAIN MOVE CURVE OK record=15 ticks=600 map=ok money_ok
+C7 TRAIN MOVE BRIDGE OK record=11 ticks=1200 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -416,7 +433,8 @@ C7 TRAIN MOVE CURVE OK record=15 ticks=600 map=ok money_ok
   force-proceed branches, signal exit/combo/PBS semantics beyond the
   convention block subset, junctions/YAPF path selection (`ChooseTrainTrack`
   multi-track/force-reservation and `ExtendTrainReservation`), level-crossing
-  bar/update hooks, tunnel/bridge wormhole motion, station/waypoint entry and orders/loading, collision/crash
-  effects, train visual effects (`ShowVisualEffect` creates oracle effect
-  vehicles) and breakdowns, train stats/finance, NewGRF vehicle callbacks,
-  UI/rendering and audio for trains are future increments.
+  bar/update hooks, tunnel entry/exit golden coverage (bridge wormhole
+  motion is verified), station/waypoint entry and orders/loading,
+  collision/crash effects, train visual effects (`ShowVisualEffect` creates
+  oracle effect vehicles) and breakdowns, train stats/finance, NewGRF
+  vehicle callbacks, UI/rendering and audio for trains are future increments.

@@ -901,3 +901,43 @@
   deterministic 7-command flat golden and c7-verify full cache comparison.
   Evidence: `C7 CACHE OK record=7 map=ok money_ok`;
   `C7_CACHE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+- **C7 train movement tick increment**: Ported base train tick/movement
+  (`Train::Tick`/`TrainLocoHandler`/`UpdateSpeed`/`GetAcceleration`,
+  `TrainController` plain-rail/depot motion, `CheckTrainStayInDepot`,
+  `VehicleServiceInDepot`, reservations, slope pixel Z/foundations,
+  follow-track/`CheckNextTrainTile` plain rail subset, `CallVehicleTicks`
+  counters/caches), oracle `vehicle-ticks`/`dump-train-motion` ops,
+  deterministic `c7_train_move` golden and c7-verify replay. Evidence:
+  `C7 TRAIN MOVE OK record=4 ticks=200 map=ok money_ok`; `blood test` ->
+  `passed=60 failed=0`.
+
+- **C7 wagon, reversal and signal movement increments**: Added linked-wagon
+  movement, line-end slowdown/flip reversal, `UpdateStatusAfterSwap`/wagon
+  advance swap, depot re-entry, conventional signal segment
+  exploration/update and red-signal stopping; added deterministic
+  `c7_train_move_wagon`, `c7_train_move_reverse`,
+  `c7_train_move_reverse_wagon`, `c7_train_move_signal` and
+  `c7_train_move_signal_red` goldens. Evidence: corresponding
+  `C7 TRAIN MOVE ... OK` verifier outputs; `blood test` -> `passed=60
+  failed=0`.
+
+- **C7 curved train movement golden**: Added deterministic 15-command
+  `c7_train_move_curve` golden traversing X straight, LOWER curve, Y,
+  UPPER curve and X straight with checkpoints every 100 ticks through line
+  end reversal and depot return. Evidence: `C7 TRAIN MOVE CURVE OK
+  record=15 ticks=600 map=ok money_ok`; `DETERMINISTIC_CURVE`; `blood test`
+  -> `passed=60 failed=0`.
+
+- **C7 rail bridge train movement increment**: Ported tunnel/bridge
+  `GetSlopePixelZ_TunnelBridge`, `GetTileTrackStatus_TunnelBridge`,
+  rail tunnel/bridge reservations, `TunnelBridgeIsFree`,
+  `PrepareToEnterBridge`, `VehicleEnterTile_TunnelBridge` train subset,
+  bridge speed limiting in `Train::GetCurrentMaxSpeed`, `TrainController`
+  wormhole traversal, `UpdateStatusAfterSwap` wormhole handling,
+  `ClearPathReservation`/`FreeTrainTrackReservation` tunnel/bridge
+  branches, wormhole collision scanning and TunnelBridge signal segment
+  exploration. Added deterministic 11-command 1200-tick
+  `c7_train_move_bridge` golden covering bridge entry, wormhole traversal,
+  exit, line-end reversal, return crossing and depot return. Evidence:
+  `C7 TRAIN MOVE BRIDGE OK record=11 ticks=1200 map=ok money_ok`;
+  `DETERMINISTIC_BRIDGE`; `blood test` -> `passed=60 failed=0`.

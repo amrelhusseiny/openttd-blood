@@ -862,6 +862,11 @@ fn bridge_spec(bt: u8) -> BridgeSpecSubset {
     return BridgeSpecSubset { avail_year: 2010i32, min_length: 2u32, max_length: 65535u32, price: 510u16, speed: 608u16 }
 }
 
+/// port of: src/bridge.h::GetBridgeSpec.GetSpeed for an existing bridge tile
+pub fn get_bridge_speed(map: GameMap, tile: u32) -> i32 {
+    return bridge_spec(get_bridge_type(map, tile)).speed.to_i32()
+}
+
 fn check_bridge_availability(st: CommandState, bridge_type: u8, bridge_len: u32, flags: DoCommandFlags) -> CommandCost {
     if flags.test(DoCommandFlag.QueryCost) {
         if bridge_len <= 64u32 { return CommandCost.new() }

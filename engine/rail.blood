@@ -784,6 +784,27 @@ pub fn get_slope_pixel_z_rail(st: CommandState, x: i32, y: i32) -> i32 fails { s
         }
         return get_tile_max_z(st.map, tile) * TILE_HEIGHT
     }
+    if is_tile_type(st.map, tile, TILE_TUNNELBRIDGE) {
+        let sz = get_tile_slope_z(st.map, tile)
+        let mut_tileh = sz.slope
+        let mut_z = sz.z * TILE_HEIGHT
+        if is_tunnel(st.map, tile) {
+            // In the tunnel entrance (ground_vehicle == true).
+            return mut_z
+        }
+        let dir = get_tunnel_bridge_direction(st.map, tile)
+        let f = get_bridge_foundation(mut_tileh, diag_dir_to_axis(dir))
+        let res = apply_foundation_to_slope_full(f, mut_tileh)?
+        mut_z = mut_z + res.0.to_i32() * TILE_HEIGHT
+        mut_tileh = res.1
+        // On the bridge ramp (ground_vehicle == true).
+        if mut_tileh != SLOPE_FLAT { return mut_z + TILE_HEIGHT }
+        if dir == DIAGDIR_NE { mut_tileh = SLOPE_NE }
+        else if dir == DIAGDIR_SE { mut_tileh = SLOPE_SE }
+        else if dir == DIAGDIR_SW { mut_tileh = SLOPE_SW }
+        else { mut_tileh = SLOPE_NW }
+        return mut_z + get_partial_pixel_z(x & 0x0F, y & 0x0F, mut_tileh)?
+    }
     fail std.Malformed { at: tile.to_u64() }
 }
 
@@ -1136,6 +1157,7 @@ pub fn get_tile_track_status_rail(map: GameMap, tile: u32, side: u8) -> TrackSta
     if ty == TILE_TUNNELBRIDGE {
         if get_tunnel_bridge_transport_type(map, tile) != 0u8 { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
         let dir = get_tunnel_bridge_direction(map, tile)
+        if side != 0xFFu8 && side != reverse_diag_dir(dir) { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
         let track = diag_dir_to_diag_track(dir)
         return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(track)), signals: 0u16 }
     }
@@ -1180,6 +1202,11 @@ pub fn get_reserved_trackbits(map: GameMap, tile: u32) -> u8 {
             return track_to_trackbit(get_crossing_rail_track(map, tile))
         }
     }
+    if ty == TILE_TUNNELBRIDGE {
+        if get_tunnel_bridge_transport_type(map, tile) == 0u8 {
+            return get_tunnel_bridge_reservation_track_bits(map, tile)
+        }
+    }
     return 0u8
 }
 
@@ -1210,6 +1237,13 @@ pub fn try_reserve_rail_track(mut map: GameMap, tile: u32, track: u8) -> bool {
             return true
         }
     }
+    if ty == TILE_TUNNELBRIDGE {
+        if get_tunnel_bridge_transport_type(map, tile) == 0u8 &&
+            get_tunnel_bridge_reservation_track_bits(map, tile) == 0u8 {
+            set_tunnel_bridge_reservation(mut map, tile, true)
+            return true
+        }
+    }
     return false
 }
 
@@ -1227,6 +1261,11 @@ pub fn unreserve_rail_track(mut map: GameMap, tile: u32, track: u8) {
     if ty == TILE_ROAD {
         if is_level_crossing(map, tile) {
             set_crossing_reservation(mut map, tile, false)
+        }
+    }
+    if ty == TILE_TUNNELBRIDGE {
+        if get_tunnel_bridge_transport_type(map, tile) == 0u8 {
+            set_tunnel_bridge_reservation(mut map, tile, false)
         }
     }
 }
@@ -1807,11 +1846,38 @@ pub fn make_rail_tunnel(mut map: GameMap, settings: TerrainSettings, tile: u32, 
 }
 
 /// port of: src/vehicle.cpp::TunnelBridgeIsFree (vehicle subsystem stub)
-fn tunnel_bridge_is_free(st: CommandState, tile: u32, endtile: u32) -> CommandCost {
-    let _ = st
-    let _ = tile
-    let _ = endtile
+/// port of: src/vehicle.cpp::TunnelBridgeIsFree
+pub fn tunnel_bridge_is_free_ignore(st: CommandState, tile: u32, endtile: u32, ignore: u32) -> CommandCost {
+    // Value v is not safe in MP games, however, it is used to generate a local
+// error message only (which may be different for different machines).
+// Such a message does not affect MP synchronisation.
+    let t = tile
+    let pass = 0u64
+    while pass < 2u64 {
+        let i = 0u64
+        while i < st.vehicles.len() {
+            let v = st.vehicles[i]
+            if v.active && v.tile == t {
+                if v.vtype != VEHICLE_TYPE_TRAIN && v.vtype != VEHICLE_TYPE_ROAD && v.vtype != VEHICLE_TYPE_SHIP {
+                    i += 1u64
+                    continue
+                }
+                if v.index == ignore {
+                    i += 1u64
+                    continue
+                }
+                return CommandCost.error(0x1091u32 + v.vtype.to_u32())
+            }
+            i += 1u64
+        }
+        t = endtile
+        pass += 1u64
+    }
     return CommandCost.new()
+}
+
+fn tunnel_bridge_is_free(st: CommandState, tile: u32, endtile: u32) -> CommandCost {
+    return tunnel_bridge_is_free_ignore(st, tile, endtile, INVALID_VEHICLE_ID)
 }
 
 /// port of: src/tunnelbridge_cmd.cpp::TunnelBridgeClearCost (rail subset)
