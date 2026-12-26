@@ -113,6 +113,44 @@ priv fn sprite_matches(spr: DecodedSprite, digest: DigestMaps, gid: u64) -> bool
     return false
 }
 
+pub fn verify_palette_digest(path: str, data: PaletteData, toyland: bool, checks: u64, diffs: u64)
+    -> (u64, u64) needs { std.sys.Fs, std.sys.Stdio } {
+    let c: u64 = checks
+    let d: u64 = diffs
+    let text = std.sys.Fs.read_text(path) catch { _ => return (c, d + 1u64) }
+    let lines = text.lines()
+    if lines.len() < 3u64 { return (c, d + 1u64) }
+    if lines[0] != "OTTD-PALETTE-DIGEST 1" { return (c, d + 1u64) }
+    let base_cols = lines[1].split(" ")
+    if base_cols.len() < 2u64 { return (c, d + 1u64) }
+    let base_md5 = md5_hex(serialize_palette_rgba(data.colors).view_of())
+    if base_md5 == base_cols[1] { c = c + 1u64 } else { d = d + 1u64 }
+    let frame_cols = lines[2].split(" ")
+    if frame_cols.len() < 2u64 { return (c, d + 1u64) }
+    let frames = parse_u64_or0(frame_cols[1])
+    let i = 3u64
+    while i < lines.len() {
+        let cols = lines[i].split(" ")
+        if cols.len() >= 2u64 {
+            let f = parse_u64_or0(cols[0])
+            if f >= 1u64 && f <= frames {
+                let colors = apply_palette_animation(data, data.colors, toyland, (f * 8u64).to_i64())
+                let got = md5_hex(serialize_palette_rgba(colors).view_of())
+                if got == cols[1] { c = c + 1u64 } else {
+                    d = d + 1u64
+                    if d <= 8u64 {
+                        std.sys.Stdio.write_out("PALETTE DIFF frame=${f} got=${got} expected=${cols[1]}\n") catch { _ => () }
+                    }
+                }
+            } else {
+                d = d + 1u64
+            }
+        }
+        i = i + 1u64
+    }
+    return (c, d)
+}
+
 pub fn verify_indexed_grf(path: str, ranges: Vec<SpriteRange>, digest: DigestMaps, checked: u64, diffs: u64) -> (u64, u64)
     needs { std.sys.Fs, std.sys.Stdio } {
     let c: u64 = checked
@@ -188,9 +226,20 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     checked = r5.0
     diffs = r5.1
 
+    let pdata = load_palette("${root}/content/base/palette.txt") catch { _ => return 2u8 }
+    let pchecks: u64 = 0u64
+    let pdiffs: u64 = 0u64
+    let pr1 = verify_palette_digest("${root}/oracle/golden/palette_temperate.txt", pdata, false, pchecks, pdiffs)
+    pchecks = pr1.0
+    pdiffs = pr1.1
+    let pr2 = verify_palette_digest("${root}/oracle/golden/palette_toyland.txt", pdata, true, pchecks, pdiffs)
+    pchecks = pr2.0
+    pdiffs = pr2.1
+
     std.sys.Stdio.write_out("sprites checked=${checked} diffs=${diffs}\n") catch { _ => return 2u8 }
-    if diffs == 0u64 && checked > 0u64 {
-        std.sys.Stdio.write_out("GRF OK: verified ${checked} sprites against oracle digests\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("palette digests checked=${pchecks} diffs=${pdiffs}\n") catch { _ => return 2u8 }
+    if diffs == 0u64 && pdiffs == 0u64 && checked > 0u64 && pchecks > 0u64 {
+        std.sys.Stdio.write_out("GRF OK: verified ${checked} sprites + ${pchecks} palette/animation digests against oracle\n") catch { _ => return 2u8 }
         return 0u8
     }
     return 1u8

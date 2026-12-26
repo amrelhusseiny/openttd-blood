@@ -101,3 +101,16 @@
   Still open for B1: NewGRF action processing for `openttd.grf` and
   `ogfxe_extra.grf` (IDs 4896+, ~3376 cache entries) and palette/animation
   tables.
+- **B1 palette/animation**: Extended Blood `tools/content-extract` to generate
+  `content/base/palette.txt` (256 base colours + 56 extra animation colours)
+  from `src/table/palettes.h`. Added oracle `palette-dump` with resettable
+  animation counter (`palette.cpp` oracle hook) producing per-frame MD5
+  digests for the full 8192-frame cycle (`oracle/golden/palette_temperate.txt`,
+  `palette_toyland.txt`, deterministic: repeated run byte-identical).
+  Implemented `grf/palette.blood` (palette parser, `DoPaletteAnimations` port
+  with exact EXTR/EXTR2 fixed-point formulas, radio blink, Toyland water
+  variants). Evidence: `/tmp/verify_grf /workspace/openttd-blood` ->
+  `sprites checked=6992 diffs=0`, `palette digests checked=16386 diffs=0`,
+  `GRF OK: verified 6992 sprites + 16386 palette/animation digests against
+  oracle`. Remaining B1: NewGRF action loader for `openttd.grf` /
+  `ogfxe_extra.grf` sprite additions/replacements.

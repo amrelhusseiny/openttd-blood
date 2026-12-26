@@ -774,6 +774,28 @@ index 0000000..1235aee
 +	}
 +	return false;
 +}
+diff --git a/src/palette.cpp b/src/palette.cpp
+index 4009d62..28e1257 100644
+--- a/src/palette.cpp
++++ b/src/palette.cpp
+@@ -22,6 +22,8 @@
+ #include "safeguards.h"
+ 
+ Palette _cur_palette;
++static int _palette_animation_counter = 0;
++void OracleSetPaletteAnimationCounter(int v) { _palette_animation_counter = v; }
+ 
+ static std::recursive_mutex _palette_mutex; ///< To coordinate access to _cur_palette.
+ 
+@@ -252,7 +254,7 @@ void DoPaletteAnimations()
+ 	std::lock_guard<std::recursive_mutex> lock(_palette_mutex);
+ 
+ 	/* Animation counter for the palette animation. */
+-	static int palette_animation_counter = 0;
++	int &palette_animation_counter = _palette_animation_counter;
+ 	palette_animation_counter += 8;
+ 
+ 	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
 diff --git a/src/video/CMakeLists.txt b/src/video/CMakeLists.txt
 index ae0da24..17ecd42 100644
 --- a/src/video/CMakeLists.txt
@@ -797,10 +819,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..790cbca
+index 0000000..4374efe
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,535 @@
+@@ -0,0 +1,571 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -833,6 +855,7 @@ index 0000000..790cbca
 +#include "../spriteloader/sprite_file_type.hpp"
 +#include "../3rdparty/md5/md5.h"
 +#include "../table/landscape_sprite.h"
++#include "../table/palettes.h"
 +
 +#include "oracle_v.h"
 +
@@ -844,6 +867,7 @@ index 0000000..790cbca
 +#include "../safeguards.h"
 +
 +void DoPaletteAnimations();
++void OracleSetPaletteAnimationCounter(int v);
 +extern bool SafeLoad(const std::string &filename, SaveLoadOperation fop, DetailedFileType dft, GameMode newgm, Subdirectory subdir, std::shared_ptr<struct LoadFilter> lf = nullptr);
 +
 +static int ParseInt(const std::string &s)
@@ -1174,6 +1198,40 @@ index 0000000..790cbca
 +		} else if (op == "at") {
 +			uint64_t target = tok.size() > 1 ? ParseU64(tok[1]) : 0;
 +			while (Oracle::Frame() < target) this->RunTick();
++		} else if (op == "palette-dump") {
++			if (tok.size() > 1) {
++				int frames = tok.size() > 2 ? ParseInt(tok[2]) : 8192;
++				auto md5_pal = [&](const Palette &pal, std::string &hexout) {
++					uint8_t buf[256 * 4];
++					for (int i = 0; i < 256; i++) {
++						buf[i * 4 + 0] = pal.palette[i].r;
++						buf[i * 4 + 1] = pal.palette[i].g;
++						buf[i * 4 + 2] = pal.palette[i].b;
++						buf[i * 4 + 3] = pal.palette[i].a;
++					}
++					Md5 md5;
++					md5.Append(buf, sizeof(buf));
++					MD5Hash h;
++					md5.Finish(h);
++					static const char *digits = "0123456789abcdef";
++					hexout.clear();
++					for (uint8_t bb : h) { hexout.push_back(digits[(bb >> 4) & 0xF]); hexout.push_back(digits[bb & 0xF]); }
++				};
++				std::ofstream out(tok[1], std::ios::binary | std::ios::trunc);
++				out << "OTTD-PALETTE-DIGEST 1\n";
++				_cur_palette = _palette;
++				std::string hx;
++				md5_pal(_cur_palette, hx);
++				out << "base " << hx << "\n";
++				out << "frames " << frames << "\n";
++				OracleSetPaletteAnimationCounter(0);
++				for (int f = 1; f <= frames; f++) {
++					OracleSetPaletteAnimationCounter(f * 8 - 8);
++					DoPaletteAnimations();
++					md5_pal(_cur_palette, hx);
++					out << f << " " << hx << "\n";
++				}
++			}
 +		} else if (op == "sprite-dump-base") {
 +			if (tok.size() > 1) {
 +				std::string climate = tok.size() > 2 ? tok[2] : "temperate";
