@@ -52,6 +52,29 @@ C5 LOAD OK saves=11 towns=64
 The verifier compares all decoded fields plus rebuilt `population`/`houses`
 against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 
+## C5 house clearing increment
+
+- `engine/town.blood` ports `src/town_cmd.cpp::GetHouseNorthPart`,
+  `ClearTownHouse`, `DoClearTownHouseHelper` map-state portion,
+  `ClearTile_Town`, `ChangeTownRating` (persistent rating/have_ratings path)
+  and `src/newgrf_house.cpp::CanDeleteHouse` base/AI-protected/player-protected
+  behavior; `engine/terrain.blood` dispatches `TILE_HOUSE` clear tiles.
+- `engine/command.blood` stores decoded `towns` and parsed `HouseSpec`
+  `houses` in `CommandState` with setters/getters for town fields.
+- `engine/map.blood` adds `is_house_player_protected`;
+  `engine/economy.blood` adds `PRICE_CLEAR_HOUSE`.
+- `oracle/scripts/make_c5_house_golden.sh` records four clear commands on
+  flat.sav: complete single-tile church (flag/rating/population/house
+  update), rating-refused 2x2 stadium sub-tile, successful town1 2x2 stadium
+  cleared via its south-east sub-tile, and incomplete house (house count down
+  without population subtraction). Goldens:
+  `c5_house.{record,before/after.map,before/after.townstate,before/after.c4settings}`.
+- `tools/c4-verify` (`verify_house_clear`) replays the record and checks all
+  command costs/errors, full map, RNG, tick, company money/limits and every
+  town's flags/have_ratings/rating0/population/houses.
+- Evidence: `C5 HOUSE OK record=4 map_tiles=16384 towns=8 rng=109102511,3162215359 money=98033`;
+  `C4 OK ... house_clear=4`.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
@@ -59,9 +82,12 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   `text` is stored as raw decoded bytes but not covered by the oracle snapshot.
 - `InitializeBuildingCounts`/`IncreaseBuildingCount`, town radius/kd-tree
   caches, `Town::UpdateVirtCoord` and station proximity lists are not modeled.
-- Town commands, ratings/town actions, town growth (`TownTickHandler`),
-  house construction/removal, NewGRF house translation (`HIDS`) and town timer
-  callbacks remain for later C5 increments.
+- Town commands/actions, town growth (`TownTickHandler`), house construction
+  and town-driven house replacement, building counts, `Town::UpdateRadius`,
+  station proximity updates, NewGRF house translation (`HIDS`)/callbacks,
+  magic-bulldozer/cheat and permissive council checks, nested-command town
+  rating test-mode semantics, and town timer callbacks remain for later C5
+  increments.
 - Only current-format 16.0 saves are decoded; pre-16.0 compatibility tables
   are not ported. The oracle `OTTD-TOWNSTATE 1` format is documented in
   `oracle/FORMAT.md`.

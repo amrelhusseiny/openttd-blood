@@ -431,6 +431,14 @@ pub struct HousesPack {
     houses: Vec<HouseSpecData>,
 }
 
+pub fn HousesPack.empty() -> HousesPack {
+    return HousesPack {
+        new_house_offset: 0i64, num_houses: 0i64, invalid_house_id: 0i64,
+        house_num_accepts: 0i64, house_original_num_accepts: 0i64,
+        house_no_class: 0i64, houses: Vec.new<HouseSpecData>(),
+    }
+}
+
 pub fn parse_houses_text(text: str) -> HousesPack fails { std.Malformed } {
     let lines = text.lines()
     if lines.len() < 9u64 || lines[0] != "OTTD-HOUSES 1" { fail std.Malformed { at: 0 } }

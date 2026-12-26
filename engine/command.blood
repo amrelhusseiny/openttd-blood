@@ -443,6 +443,8 @@ pub struct CommandState {
     tick: u64,
     trees_tick_ctr: u8,
     depots: Vec<Depot>,
+    towns: Vec<Town>,
+    houses: HousesPack,
     command_depth: u32,
     additional_money: i64,
 }
@@ -470,6 +472,8 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         tick: 0u64,
         trees_tick_ctr: 0u8,
         depots: Vec.new<Depot>(),
+        towns: Vec.new<Town>(),
+        houses: HousesPack.empty(),
         command_depth: 0u32,
         additional_money: 0i64,
     }
@@ -521,6 +525,19 @@ pub fn CommandState.set_tick(mut st: CommandState, tick: u64) { st.tick = tick }
 pub fn CommandState.tick(st: CommandState) -> u64 { return st.tick }
 pub fn CommandState.set_trees_tick_ctr(mut st: CommandState, ctr: u8) { st.trees_tick_ctr = ctr }
 pub fn CommandState.trees_tick_ctr(st: CommandState) -> u8 { return st.trees_tick_ctr }
+pub fn CommandState.set_towns(mut st: CommandState, move towns: Vec<Town>) { st.towns = towns }
+pub fn CommandState.set_houses(mut st: CommandState, move houses: HousesPack) { st.houses = houses }
+pub fn CommandState.town_count(st: CommandState) -> u64 { return st.towns.len() }
+pub fn CommandState.town_id(st: CommandState, index: u64) -> u16 { return st.towns[index].id }
+pub fn CommandState.town_xy(st: CommandState, index: u64) -> u32 { return st.towns[index].xy }
+pub fn CommandState.town_population(st: CommandState, index: u64) -> u32 { return st.towns[index].population }
+pub fn CommandState.town_num_houses(st: CommandState, index: u64) -> u32 { return st.towns[index].num_houses }
+pub fn CommandState.town_flags(st: CommandState, index: u64) -> u8 { return st.towns[index].flags }
+pub fn CommandState.town_have_ratings(st: CommandState, index: u64) -> u16 { return st.towns[index].have_ratings }
+pub fn CommandState.town_rating_raw(st: CommandState, index: u64, company: u8) -> u16 {
+    if company.to_u64() < st.towns[index].ratings.len() { return st.towns[index].ratings[company.to_u64()] }
+    return 0u16
+}
 pub fn CommandState.price(st: CommandState, idx: i64) -> i64 {
     if idx < 0i64 || idx.to_u64() >= st.prices.len() { return 0i64 }
     return st.prices[idx.to_u64()]

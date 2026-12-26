@@ -49,22 +49,42 @@ pub fn Town.xy(t: Town) -> u32 { return t.xy }
 pub fn Town.population(t: Town) -> u32 { return t.population }
 pub fn Town.num_houses(t: Town) -> u32 { return t.num_houses }
 
-/// port of: src/town_cmd.cpp::GetHouseNorthPart (returns true iff the house tile is the north tile)
-fn house_is_north_tile(gid: u16, houses: HousesPack) -> bool {
+@derive(Copy)
+pub struct HouseNorthPart {
+    house: u16,
+    dx: i32,
+    dy: i32,
+}
+
+/// port of: src/town_cmd.cpp::GetHouseNorthPart
+pub fn get_house_north_part(houses: HousesPack, gid: u16) -> HouseNorthPart {
     if gid >= 3u16 {
         let g = gid.to_u64()
         if g > 0u64 && g < houses.houses.len() {
-            if (houses.houses[g - 1u64].building_flags & 4i64) != 0i64 { return false } // Size2x1
-            if (houses.houses[g - 1u64].building_flags & 24i64) != 0i64 { return false } // Size1x2/Size2x2
+            if (houses.houses[g - 1u64].building_flags & 4i64) != 0i64 {
+                return HouseNorthPart { house: (gid - 1u16), dx: -1i32, dy: 0i32 }
+            }
+            if (houses.houses[g - 1u64].building_flags & 24i64) != 0i64 {
+                return HouseNorthPart { house: (gid - 1u16), dx: 0i32, dy: -1i32 }
+            }
         }
         if g >= 2u64 && g - 2u64 < houses.houses.len() {
-            if (houses.houses[g - 2u64].building_flags & 16i64) != 0i64 { return false } // Size2x2
+            if (houses.houses[g - 2u64].building_flags & 16i64) != 0i64 {
+                return HouseNorthPart { house: (gid - 2u16), dx: -1i32, dy: 0i32 }
+            }
         }
         if g >= 3u64 && g - 3u64 < houses.houses.len() {
-            if (houses.houses[g - 3u64].building_flags & 16i64) != 0i64 { return false } // Size2x2
+            if (houses.houses[g - 3u64].building_flags & 16i64) != 0i64 {
+                return HouseNorthPart { house: (gid - 3u16), dx: -1i32, dy: -1i32 }
+            }
         }
     }
-    return true
+    return HouseNorthPart { house: gid, dx: 0i32, dy: 0i32 }
+}
+
+fn house_is_north_tile(gid: u16, houses: HousesPack) -> bool {
+    let np = get_house_north_part(houses, gid)
+    return np.dx == 0i32 && np.dy == 0i32
 }
 
 /// port of: src/saveload/town_sl.cpp::RebuildTownCaches (population/num_houses subset)
@@ -93,4 +113,128 @@ pub fn rebuild_town_caches(mut towns: Vec<Town>, map: GameMap, houses: HousesPac
         }
         tile += 1u64
     }
+}
+
+
+// ---- house clearing / town rating (C5) ----
+
+pub const RATING_MINIMUM: i32 = -1000i32
+pub const RATING_MAXIMUM: i32 = 1000i32
+pub const RATING_HOUSE_MINIMUM: i32 = -1000i32
+pub const STR_ERROR_BUILDING_IS_PROTECTED: u32 = 0xFA8u32
+pub const STR_ERROR_LOCAL_AUTHORITY_REFUSES_TO_ALLOW_THIS: u32 = 0xFB4u32
+pub const TOWN_FLAG_HAS_CHURCH: u8 = 1u8 << 1u8
+pub const TOWN_FLAG_HAS_STADIUM: u8 = 1u8 << 2u8
+
+/// port of: src/town_cmd.cpp::GetRating (test-mode override map not modeled)
+fn town_get_rating(st: CommandState, tid: u16, company: u8) -> i32 {
+    let raw = st.town_rating_raw(tid.to_u64(), company)
+    if (raw & 0x8000u16) != 0u16 { return raw.to_i32() - 65536i32 }
+    return raw.to_i32()
+}
+
+/// port of: src/town_cmd.cpp::ChangeTownRating (persistent ratings; UI/test-mode hooks omitted)
+pub fn change_town_rating(mut st: CommandState, tid: u16, add: i32, max: i32, flags: DoCommandFlags) {
+    if flags.test(DoCommandFlag.NoModifyTownRating) || !st.company_valid_id(st.current_company) { return }
+    if tid.to_u64() >= st.towns.len() { return }
+    if !flags.test(DoCommandFlag.Execute) { return }
+    let rating = town_get_rating(st, tid, st.current_company)
+    if add < 0i32 {
+        if rating > max {
+            rating = rating + add
+            if rating < max { rating = max }
+        }
+    } else {
+        if rating < max {
+            rating = rating + add
+            if rating > max { rating = max }
+        }
+    }
+    let raw: u16 = if rating < 0i32 { (rating + 65536i32).to_u16() } else { rating.to_u16() }
+    st.towns[tid.to_u64()].ratings[st.current_company.to_u64()] = raw
+    st.towns[tid.to_u64()].have_ratings = st.towns[tid.to_u64()].have_ratings | (1u16 << st.current_company)
+}
+
+/// port of: src/newgrf_house.cpp::CanDeleteHouse (base/player-protected behavior; Generic callbacks await NewGRF houses)
+fn can_delete_house(st: CommandState, tile: u32) -> bool {
+    let valid_human = st.company_valid_id(st.current_company) && st.get_company(st.current_company) is .Some(c) && !c.is_ai
+    if valid_human || st.current_company == OWNER_WATER || st.current_company == OWNER_NONE ||
+        st.game_mode == GameMode.Editor || st.generating_world {
+        return true
+    }
+    if is_house_player_protected(st.map, tile) { return false }
+    let hid = get_clean_house_type(st.map, tile)
+    if hid.to_u64() >= st.houses.houses.len() { return true }
+    let extra = st.houses.houses[hid.to_u64()].extra_flags
+    return (extra & 2i64) == 0i64 // HouseExtraFlag::BuildingIsProtected
+}
+
+/// port of: src/town_cmd.cpp::DoClearTownHouseHelper (building counts/NewGRF inspect omitted)
+fn do_clear_town_house_helper(mut st: CommandState, tile: u32, house: u16) {
+    let _ = house
+    do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+}
+
+/// port of: src/town_cmd.cpp::ClearTownHouse (stations near/radius updates omitted)
+fn clear_town_house(mut st: CommandState, tid: u16, tile: u32) {
+    let orig_house = get_clean_house_type(st.map, tile)
+    let np = get_house_north_part(st.houses, orig_house)
+    let house = np.house
+    let north_tile = tile_add(tile, tile_diff_xy(st.map, np.dx, np.dy))
+    if house.to_u64() >= st.houses.houses.len() || tid.to_u64() >= st.towns.len() { return }
+    let hs_flags = st.houses.houses[house.to_u64()].building_flags
+    let hs_pop = st.houses.houses[house.to_u64()].population
+    if is_house_completed(st.map, north_tile) {
+        st.towns[tid.to_u64()].population = std.u32.wrapping_sub(st.towns[tid.to_u64()].population, hs_pop.to_u32())
+    }
+    st.towns[tid.to_u64()].num_houses = std.u32.wrapping_sub(st.towns[tid.to_u64()].num_houses, 1u32)
+    if (hs_flags & 64i64) != 0i64 { // IsChurch
+        st.towns[tid.to_u64()].flags = st.towns[tid.to_u64()].flags & (~TOWN_FLAG_HAS_CHURCH)
+    } else if (hs_flags & 128i64) != 0i64 { // IsStadium
+        st.towns[tid.to_u64()].flags = st.towns[tid.to_u64()].flags & (~TOWN_FLAG_HAS_STADIUM)
+    }
+
+    let mut_house = house
+    do_clear_town_house_helper(mut st, north_tile, mut_house)
+    if (hs_flags & 24i64) != 0i64 { // BUILDING_2_TILES_Y
+        mut_house = mut_house + 1u16
+        do_clear_town_house_helper(mut st, tile_add(north_tile, tile_diff_xy(st.map, 0i32, 1i32)), mut_house)
+    }
+    if (hs_flags & 20i64) != 0i64 { // BUILDING_2_TILES_X
+        mut_house = mut_house + 1u16
+        do_clear_town_house_helper(mut st, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 0i32)), mut_house)
+    }
+    if (hs_flags & 16i64) != 0i64 { // BUILDING_HAS_4_TILES
+        mut_house = mut_house + 1u16
+        do_clear_town_house_helper(mut st, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 1i32)), mut_house)
+    }
+}
+
+/// port of: src/town_cmd.cpp::ClearTile_Town
+pub fn clear_tile_town(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    if flags.test(DoCommandFlag.Auto) { return CommandCost.error(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED) }
+    if !can_delete_house(st, tile) { return CommandCost.error(STR_ERROR_BUILDING_IS_PROTECTED) }
+    let hid = get_clean_house_type(st.map, tile)
+    if hid.to_u64() >= st.houses.houses.len() { return cmd_error() }
+    let removal_cost = st.houses.houses[hid.to_u64()].removal_cost
+    let remove_rating = st.houses.houses[hid.to_u64()].remove_rating_decrease
+    let price = if PRICE_CLEAR_HOUSE.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_HOUSE.to_u64()] } else { 0i64 }
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    cost.add_cost(overflow_safe_mul(price, removal_cost) >> 8i64)
+    let rating = remove_rating.to_i32()
+    let tid = get_town_index(st.map, tile)
+    if tid.to_u64() >= st.towns.len() { return cmd_error() }
+    if st.company_valid_id(st.current_company) {
+        if !flags.test(DoCommandFlag.NoTestTownRating) {
+            if rating > RATING_MAXIMUM { return CommandCost.error(STR_ERROR_BUILDING_IS_PROTECTED) }
+            if rating > town_get_rating(st, tid, st.current_company) {
+                return command_cost_with_param(STR_ERROR_LOCAL_AUTHORITY_REFUSES_TO_ALLOW_THIS, tid.to_u64())
+            }
+        }
+    }
+    change_town_rating(mut st, tid, -rating, RATING_HOUSE_MINIMUM, flags)
+    if flags.test(DoCommandFlag.Execute) {
+        clear_town_house(mut st, tid, tile)
+    }
+    return cost
 }

@@ -82,6 +82,7 @@ pub fn clear_tile_proc(mut st: CommandState, tile: u32, flags: DoCommandFlags) -
     if ty == TILE_VOID { return clear_tile_void(st, flags, tile) }
     if ty == TILE_TREES { return clear_tile_trees(mut st, flags, tile) }
     if ty == TILE_WATER { return clear_tile_water(mut st, flags, tile)? }
+    if ty == TILE_HOUSE { return clear_tile_town(mut st, flags, tile)? }
     // Other tile types are ported in later checkpoints.
     fail std.Malformed { at: ty.to_u64() }
 }

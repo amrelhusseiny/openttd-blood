@@ -567,6 +567,11 @@ pub fn is_house_completed(map: GameMap, tile: u32) -> bool {
     return (map.tiles[tile.to_u64()].m3 & 0x80u8) != 0u8
 }
 
+/// port of: src/town_map.h::IsHousePlayerProtected
+pub fn is_house_player_protected(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m3 & 0x20u8) != 0u8
+}
+
 /// port of: src/clear_map.h::GetFieldType
 pub fn get_field_type(map: GameMap, tile: u32) -> u8 {
     return map.tiles[tile.to_u64()].m3 & 0x0Fu8

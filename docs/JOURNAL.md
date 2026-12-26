@@ -289,3 +289,19 @@
   `C5 TOWNS OK temperate towns=5 ... aircraft towns=5`,
   `C5 LOAD OK saves=11 towns=64`; C5 goldens regenerated twice
   byte-identically; oracle patch resynced (`PATCH_SYNCED`).
+
+- **C5 house clearing increment**: Integrated `towns` and `houses` into
+  `engine.CommandState` (loaded from `CITY` and `content/base/houses.txt`),
+  added `src/town_map.h::IsHousePlayerProtected` and `PRICE_CLEAR_HOUSE`, and
+  ported `src/town_cmd.cpp` `GetHouseNorthPart`, `ClearTownHouse`,
+  `DoClearTownHouseHelper` map-state, `ClearTile_Town`, `ChangeTownRating`
+  persistent path and `src/newgrf_house.cpp::CanDeleteHouse` base behavior;
+  `clear_tile_proc` dispatches `TILE_HOUSE`. Added
+  `oracle/scripts/make_c5_house_golden.sh` recording four house clears on
+  flat.sav (church, rating refusal, successful 2x2 stadium via south-east
+  sub-tile, incomplete house) with map/townstate/settings goldens. Extended
+  `tools/c4-verify` to replay the record and compare map, RNG, company
+  money/limits, command costs/errors and town flags/ratings/population/houses.
+  Evidence: `/tmp/c4_verify` ->
+  `C5 HOUSE OK record=4 map_tiles=16384 towns=8 rng=109102511,3162215359 money=98033`,
+  `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3 editor_river=1 house_clear=4`.
