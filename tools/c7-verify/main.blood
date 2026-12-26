@@ -343,7 +343,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_train_build" || prefix == "c7_train_sell" || prefix == "c7_wagon_build" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_before.state", "${tag} before") { return false }
     }
-    if prefix == "c7_wagon_consist" || prefix == "c7_consist_sell" || prefix == "c7_reverse" || prefix == "c7_move" {
+    if prefix == "c7_wagon_consist" || prefix == "c7_consist_sell" || prefix == "c7_reverse" || prefix == "c7_move" || prefix == "c7_refit" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_before.vehicles", "${tag} before") { return false }
     }
 
@@ -474,6 +474,21 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
                 backup_order: bytes[5u64] != 0u8,
                 client_id: bytes[6u64],
             }
+        } else if r.cmd_id == 36u64 && bytes.len() == 9u64 {
+            let veh_id = read_le_u32(bytes, 0u64)
+            if veh_id.to_u64() < st.vehicles.len() && st.vehicles[veh_id.to_u64()].active {
+                tile = st.vehicles[veh_id.to_u64()].tile
+            } else {
+                tile = 0u32
+            }
+            cargs = engine.CommandArgs.RefitVehicle {
+                veh_id: veh_id,
+                cargo: bytes[4u64],
+                subtype: bytes[5u64],
+                auto_refit: bytes[6u64] != 0u8,
+                only_this: bytes[7u64] != 0u8,
+                num_vehicles: bytes[8u64],
+            }
         } else if r.cmd_id == 39u64 && bytes.len() == 9u64 {
             let src_veh = read_le_u32(bytes, 0u64)
             if src_veh.to_u64() < st.vehicles.len() && st.vehicles[src_veh.to_u64()].active &&
@@ -557,7 +572,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_train_build" || prefix == "c7_train_sell" || prefix == "c7_wagon_build" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_after.state", "${tag} after") { return false }
     }
-    if prefix == "c7_wagon_consist" || prefix == "c7_consist_sell" || prefix == "c7_reverse" || prefix == "c7_move" {
+    if prefix == "c7_wagon_consist" || prefix == "c7_consist_sell" || prefix == "c7_reverse" || prefix == "c7_move" || prefix == "c7_refit" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_after.vehicles", "${tag} after") { return false }
     }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
@@ -583,5 +598,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_consist_sell", "C7 CONSIST SELL", 10u64) { return 1u8 }
     if !verify_case(root, "c7_reverse", "C7 REVERSE", 12u64) { return 1u8 }
     if !verify_case(root, "c7_move", "C7 MOVE", 12u64) { return 1u8 }
+    if !verify_case(root, "c7_refit", "C7 REFIT", 12u64) { return 1u8 }
     return 0u8
 }

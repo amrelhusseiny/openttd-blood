@@ -360,6 +360,14 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 MOVE OK record=12 map=ok money_ok`;
   `C7_MOVE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 train refit validation increment
+- Added command 36 `CmdRefitVehicle` base validation/no-op path and oracle
+  `refit-vehicle-post` op (synced), deterministic 12-command flat `c7_refit`
+  golden (zero-cost valid refits, invalid cargo/id/effect errors, free-wagon
+  auto-refit, detail unchanged) and c7-verify detail comparison.
+- Evidence: `C7 REFIT OK record=12 map=ok money_ok`;
+  `C7_REFIT_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -393,6 +401,6 @@ on the corpus saves and rail command record goldens.
   engine purchase with saved engine availability; wagons, multiheads,
   articulated parts, full refit capacities, `ConsistChanged` caches and
   capacity updates, train movement/orders/tick, moving-train reversal,
-  multiheaded sales/chain validation, moving non-head/split chains, train
-  save loading fields, YAPF and train/signal interaction remain unported (see
-  `docs/port-notes/trains.md`).
+  multiheaded sales/chain validation, moving non-head/split chains, refit-mask
+  initialization/capacity refitting, train save loading fields, YAPF and
+  train/signal interaction remain unported (see `docs/port-notes/trains.md`).

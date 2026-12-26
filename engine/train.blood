@@ -169,17 +169,60 @@ fn cmd_build_rail_vehicle(
     return (CommandCost.new(), vid)
 }
 
-/// port of: src/vehicle_cmd.cpp::CmdRefitVehicle / RefitVehicle (no-cargo base engine subset)
+/// port of: src/vehicle_cmd.cpp::CmdRefitVehicle / RefitVehicle (base no-refit-mask subset)
+/// With base content all engine refit masks are empty, so RefitVehicle validates and
+/// computes capacities without changing cargo state or charging cost.
+pub fn cmd_refit_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, new_cargo: u8, new_subtype: u8,
+    auto_refit: bool, only_this: bool, num_vehicles: u8,
+) -> CommandCost fails { std.Malformed } {
+    let _ = new_subtype
+    let _ = only_this
+    let _ = num_vehicles
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
+    let front = vehicle_first(st, v)
+    if front.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    let free_wagon = v.vtype == VEHICLE_TYPE_TRAIN && (front.subtype & GVSF_FREE_WAGON) != 0u8
+    if !flags.test(DoCommandFlag.QueryCost) && !free_wagon &&
+        !vehicle_is_stopped_in_depot(st, front) {
+        if !auto_refit {
+            return CommandCost.error(STR_ERROR_TRAIN_MUST_BE_STOPPED_INSIDE_DEPOT + front.vtype.to_u32())
+        }
+        // Auto-refit outside a depot additionally requires a loading order (C11).
+        fail std.Malformed { at: veh_id.to_u64() }
+    }
+    if (front.vehstatus & VEHSTATE_CRASHED) != 0u8 {
+        return CommandCost.error(STR_ERROR_VEHICLE_IS_DESTROYED)
+    }
+    if new_cargo >= 64u8 { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN { fail std.Malformed { at: veh_id.to_u64() } }
+    // RefitVehicle base loop: all base engine info.refit_mask values are zero, so no
+    // vehicle is refittable and state/cost remain unchanged.
+    let cur = front.index
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let cv = st.vehicles[cur.to_u64()]
+        if cv.engine_type >= st.engines.len().to_u16() { fail std.Malformed { at: cur.to_u64() } }
+        let ce = st.engines[cv.engine_type.to_u64()]
+        if ce.refit_mask != 0u64 { fail std.Malformed { at: cur.to_u64() } }
+        cur = cv.next
+        guard += 1u64
+    }
+    return CommandCost.expense_cost(EXPENSES_TRAIN_RUN, 0i64)
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdRefitVehicle (build-time refit path subset)
 fn cmd_refit_vehicle_base(
     st: CommandState, flags: DoCommandFlags, vid: u32, new_cargo: u8,
 ) -> CommandCost fails { std.Malformed } {
-    let _ = flags
     let v = st.vehicles[vid.to_u64()]
     if !engine_can_carry_cargo(st, v.engine_type) {
         // RefitVehicle skips the vehicle because Engine::CanCarryCargo() is false.
         return CommandCost.expense_cost(EXPENSES_TRAIN_RUN, 0i64)
     }
-    // Base engines with cargo capacity need DetermineCapacity/refit capacity handling.
     let _ = new_cargo
     fail std.Malformed { at: vid.to_u64() }
 }

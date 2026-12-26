@@ -871,3 +871,10 @@
   c7-verify detail comparison. Evidence: `C7 MOVE OK record=12 map=ok
   money_ok`; `C7_MOVE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60
   failed=0`.
+
+- **C7 train refit validation increment**: Added command 36
+  `CmdRefitVehicle` base validation/no-op path for empty base train refit
+  masks, oracle `refit-vehicle-post`, deterministic 12-command flat golden
+  and c7-verify detail comparison. Evidence: `C7 REFIT OK record=12 map=ok
+  money_ok`; `C7_REFIT_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60
+  failed=0`.

@@ -131,6 +131,16 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   single-vehicle moves (`move_chain=false`), multihead/articulated moves and
   chain length/limit validation remain gated gaps.
 
+### Refit vehicle (`CmdRefitVehicle` command 36)
+
+- `cmd_refit_vehicle` base train subset: buildable/ownership checks, free-wagon
+  vs depot-stopped validation, crashed check, cargo `< NUM_CARGO` validation,
+  and the `RefitVehicle` chain loop. Base content engine masks are empty in
+  `content/base/engines.txt`; on the available corpus trains this makes valid
+  refits zero-cost no-ops (verified by oracle), and any non-empty engine refit
+  mask is gated until `CalculateRefitMasks`/default refit-mask initialization
+  and capacity re-fitting are ported.
+
 ## Verification
 
 `oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
@@ -196,15 +206,20 @@ wagon; attach chain after engine4; attach separate wagon after engine5; move
 tail subchain 6->7 from engine4 after engine5 producing
 engine5->wagon6->wagon7->wagon8; same-chain no-op; invalid dest/src errors.
 
+`oracle/scripts/make_c7_refit_golden.sh` generates a deterministic 12-command
+flat.sav refit-validation golden: wagon/engine refits to different/default
+cargo (zero cost, no state/cargo change), `only_this=0`, invalid cargo 64,
+invalid vehicle id and effect id errors, and `auto_refit=1` on a free wagon.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/35/39/41/114/115. For `c7_train_build`,
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/114/115. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
-for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse` and `c7_move` it
-compares the full `OTTD-VEHICLES 1` detail list (plus mid-run consist
-snapshots for sale).
+for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse`, `c7_move` and
+`c7_refit` it compares the full `OTTD-VEHICLES 1` detail list (plus mid-run
+consist snapshots for sale).
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -222,6 +237,7 @@ C7 WAGON CONSIST OK record=7 map=ok money_ok
 C7 CONSIST SELL OK record=10 map=ok money_ok
 C7 REVERSE OK record=12 map=ok money_ok
 C7 MOVE OK record=12 map=ok money_ok
+C7 REFIT OK record=12 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -258,9 +274,11 @@ C7 MOVE OK record=12 map=ok money_ok
   group/infrastructure stats hooks and multiheaded/articulated sale remain
   gaps; the new-front-engine config-transfer branch is implemented for the
   modeled fields but not yet covered by an oracle golden.
-- Full `CmdRefitVehicle`/`RefitVehicle` capacity/refit-mask handling for
-  engines with cargo capacity, aircraft mail capacity and refit costs beyond
-  base `EngineInfo.refit_cost` are not ported.
+- Full `CmdRefitVehicle`/`RefitVehicle` capacity/refit-mask handling,
+  `CalculateRefitMasks`/default refit-mask initialization, cargo-class/multiplier
+  capacity updates, aircraft mail capacity and refit costs beyond base
+  `EngineInfo.refit_cost` are not ported. Only the base zero-refit-mask
+  validation/no-op path is verified.
 - `VEHS` loader decodes header/common/effect scalar fields and skips nested
   arrays/order/name strings; cargo packet references, cargo counts for
   non-effect vehicles, train chain `next`/`previous` links, orders,
