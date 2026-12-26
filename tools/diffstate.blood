@@ -1,0 +1,89 @@
+// diffstate: compare two OTTD-STATE 1 oracle state dumps and report the first
+// differing tick, object id, field and both values.
+namespace tools
+
+priv fn find_header(lines: Vec<str>, key: str) -> str {
+    let i = 0u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with(key) {
+            return line.clone()
+        }
+        i += 1u64
+    }
+    return "<missing>"
+}
+
+priv fn object_label(line: str) -> str {
+    let parts = line.split(" ")
+    if parts.len() >= 2 {
+        let kind = parts[0]
+        if kind == "company" || kind == "vehicle" || kind == "town" ||
+           kind == "industry" || kind == "station" {
+            return "${kind} id ${parts[1]}"
+        }
+    }
+    return "header/global"
+}
+
+/// Returns an empty string when both dumps are identical; otherwise a report
+/// of the first differing line and the tick/state context.
+pub fn first_difference(a: str, b: str) -> str {
+    let la = a.lines()
+    let lb = b.lines()
+    let n = if la.len() < lb.len() { la.len() } else { lb.len() }
+    let i = 0u64
+    while i < n {
+        let xa = la[i]
+        let xb = lb[i]
+        if xa != xb {
+            let tick = find_header(la, "tick ")
+            let date = find_header(la, "date ")
+            let obj = object_label(xa)
+            return "DIFF line ${i + 1} (${obj}) [${tick}; ${date}]\n  A: ${xa}\n  B: ${xb}"
+        }
+        i += 1u64
+    }
+    if la.len() != lb.len() {
+        return "DIFF line count ${la.len()} vs ${lb.len()}"
+    }
+    return ""
+}
+
+priv fn run_diff() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    if args.len() < 2 {
+        std.sys.Stdio.write_out("usage: diffstate A.state B.state\n") catch { _ => return 2u8 }
+        return 2u8
+    }
+    let a = std.sys.Fs.read_text(args[0]) catch { _ => return 2u8 }
+    let b = std.sys.Fs.read_text(args[1]) catch { _ => return 2u8 }
+    let d = first_difference(a, b)
+    if d == "" {
+        std.sys.Stdio.write_out("EQUAL\n") catch { _ => return 2u8 }
+        return 0u8
+    }
+    std.sys.Stdio.write_out("${d}\n") catch { _ => return 2u8 }
+    return 1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_diff()
+    }
+}
+
+test "diffstate reports identical dumps as empty" {
+    let s = "OTTD-STATE 1\ntick 5\ndate 7\ncompany 0 money 10\n"
+    assert first_difference(s, s) == ""
+}
+
+test "diffstate reports first differing field and object" {
+    let a = "OTTD-STATE 1\ntick 5\ndate 7\ncompany 0 money 10\n"
+    let b = "OTTD-STATE 1\ntick 5\ndate 7\ncompany 0 money 11\n"
+    let d = first_difference(a, b)
+    assert d.contains("company id 0")
+    assert d.contains("money 10")
+    assert d.contains("money 11")
+    assert d.contains("tick 5")
+}
