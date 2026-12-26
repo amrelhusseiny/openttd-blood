@@ -1696,6 +1696,145 @@ priv fn verify_industry_nondeity_golden(root: str) -> bool needs { std.sys.Fs, s
     return true
 }
 
+priv fn compare_lumber_step(st: engine.CommandState, root: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    if !compare_c4_rng(st, "${root}/oracle/golden/c6_ind_lumber_${tag}.c4settings", "lumber_${tag}") {
+        return false
+    }
+    if !compare_map_checksum(st, "${root}/oracle/golden/c6_ind_lumber_${tag}.mapchecksum", "lumber_${tag}") {
+        return false
+    }
+    return compare_state_file(st, "${root}/oracle/golden/c6_ind_lumber_${tag}.txt", "lumber_${tag}")
+}
+
+priv fn verify_industry_lumber_golden(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let name = "tropic"
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_lumber_before.c4settings") catch { _ => return false }
+    let before = parse_c4_mini(before_text) catch { _ => return false }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return false }
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_landscape(before.landscape)
+    ts.set_snow_line_height(before.snow_line_height)
+    ts.set_freeform_edges(before.freeform_edges)
+    st.set_terrain(ts)
+    let prices = parse_c4_prices(before_text)
+    st.set_prices(move prices)
+    let sm = saveload.read_save_map(save) catch { _ => return false }
+    let gm = build_map(sm)
+    st.set_map(move gm)
+
+    let towns_sw = saveload.read_save_towns(save) catch { _ => return false }
+    let houses_text = std.sys.Fs.read_text("${root}/content/base/houses.txt") catch { _ => return false }
+    let houses = engine.parse_houses_text(houses_text) catch { _ => return false }
+    let towns: Vec<engine.Town> = []
+    let ti = 0u64
+    while ti < towns_sw.len() {
+        let sw = towns_sw[ti]
+        let t = engine.Town.new(ti.to_u16(), sw.xy)
+        t.townnamegrfid = sw.townnamegrfid
+        t.townnametype = sw.townnametype
+        t.townnameparts = sw.townnameparts
+        t.name = sw.name
+        t.flags = sw.flags
+        t.statues = sw.statues
+        t.have_ratings = sw.have_ratings
+        t.ratings = sw.ratings
+        t.unwanted = sw.unwanted
+        t.goal = sw.goal
+        t.text = sw.text
+        t.time_until_rebuild = sw.time_until_rebuild
+        t.grow_counter = sw.grow_counter
+        t.growth_rate = sw.growth_rate
+        t.fund_buildings_months = sw.fund_buildings_months
+        t.road_build_months = sw.road_build_months
+        t.exclusivity = sw.exclusivity
+        t.exclusive_counter = sw.exclusive_counter
+        t.larger_town = sw.larger_town
+        t.layout = sw.layout
+        t.valid_history = sw.valid_history
+        towns.push(t)
+        ti += 1u64
+    }
+    let sm2 = saveload.read_save_map(save) catch { _ => return false }
+    let gm2 = build_map(sm2)
+    engine.rebuild_town_caches(mut towns, gm2, houses)
+    st.set_houses(move houses)
+    st.set_towns(move towns)
+
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt") catch { _ => return false }
+    let cargoes = engine.parse_cargoes_text(cargoes_text) catch { _ => return false }
+    st.set_cargoes(move cargoes)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let pack_ind = engine.parse_industries_text(industries_text) catch { _ => return false }
+    st.set_industries_pack(move pack_ind)
+    let inds = saveload.read_save_industries(save) catch { _ => return false }
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < inds.len() {
+        industries.push(to_engine_industry(ii.to_u16(), inds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(move industries)
+    st.set_economy_type(engine.ECONOMY_SMOOTH)
+    st.set_industry_cargo_scale(100u16)
+    st.set_town_cargo_scale(100u16)
+    st.set_tick(before.tick)
+    st.set_random(before.rng0, before.rng1)
+    st.set_current_company(0u8)
+
+    if !compare_lumber_step(st, root, "before") { return false }
+
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c6_ind_lumber.record") catch { _ => return false }
+    let records = parse_cmd_record(record_text) catch { _ => return false }
+    if records.len() != 1u64 { return false }
+    let r = records[0]
+    let bytes = decode_hex_bytes(r.args_hex)
+    if r.cmd_id != 48u64 || bytes.len() != 14u64 { return false }
+    let build_tile = read_le_u32(bytes, 0u64)
+    let cargs = engine.CommandArgs.BuildIndustry {
+        itype: bytes[4u64], first_layout: read_le_u32(bytes, 5u64),
+        fund: bytes[9u64] != 0u8, seed: read_le_u32(bytes, 10u64),
+    }
+    let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else { return false }
+    let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+    st.set_current_company(engine.OWNER_DEITY)
+    let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, build_tile, cargs) catch { _ => return false }
+    st.set_current_company(0u8)
+    if outcome.rejected_before() { return false }
+    if r.company != outcome.record_company() { return false }
+    let tc = outcome.test_cost()
+    let ec = outcome.exec_cost()
+    if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+        r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+        r.failed != outcome.failed() {
+        return false
+    }
+    if !compare_lumber_step(st, root, "built") { return false }
+
+    let tiles: Vec<u32> = [7465u32, 7466u32, 7593u32, 7594u32]
+    let ti2 = 0u64
+    while ti2 < tiles.len() {
+        let rep = 0u64
+        while rep < 16u64 {
+            engine.tile_loop_industry(mut st, tiles[ti2]) catch { _ => return false }
+            rep += 1u64
+        }
+        ti2 += 1u64
+    }
+    if !compare_lumber_step(st, root, "comp") { return false }
+
+    let tk = 0u64
+    while tk < 1024u64 {
+        let cur = st.tick()
+        st.set_tick(cur + 1u64)
+        engine.on_tick_industry(mut st) catch { _ => return false }
+        tk += 1u64
+    }
+    return compare_lumber_step(st, root, "t1024")
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -1806,5 +1945,9 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         return 1u8
     }
     std.sys.Stdio.write_out("C6 INDUSTRY NONDEITY OK record=7 states=8 money_ok\n") catch { _ => return 2u8 }
+    if !verify_industry_lumber_golden(root) {
+        return 1u8
+    }
+    std.sys.Stdio.write_out("C6 INDUSTRY LUMBER OK record=1 loops=64 ticks=1024 states=4\n") catch { _ => return 2u8 }
     return 0u8
 }

@@ -664,3 +664,12 @@
   replay as company 0 and check parsed company money. Evidence:
   `C6 INDUSTRY NONDEITY OK record=7 states=8 money_ok`;
   `C6_NONDEITY_GOLDENS_DETERMINISTIC`; full C6 verifier replay passed.
+
+- **C6 lumber-mill construction/ChopLumberMillTrees increment**: Added
+  deterministic `make_c6_industry_lumber_golden.sh` on tropic.sav: build type25
+  mill, complete all four tiles with 64 tile-loop calls, run 1,024 industry
+  ticks to trigger two tree cuts, with 4 C4/map/INDSTATE checkpoints.
+  Extended `tools/c6-verify` to replay construction loops, tree clearing, RNG
+  and cargo state. Evidence: `C6 INDUSTRY LUMBER OK record=1 loops=64
+  ticks=1024 states=4`; `C6_LUMBER_GOLDENS_DETERMINISTIC`; full C6 verifier
+  suite passes.

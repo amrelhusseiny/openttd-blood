@@ -374,6 +374,21 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY NONDEITY OK record=7 states=8 money_ok`;
   `C6_NONDEITY_GOLDENS_DETERMINISTIC`.
 
+### C6 lumber-mill construction / ChopLumberMillTrees increment
+- `oracle/scripts/make_c6_industry_lumber_golden.sh` builds a tropic lumber
+  mill (type 25, layout 0) at tile 7465 on `tropic.sav`, completes all four
+  construction tiles via 64 oracle `tile-loop` calls (16 per tile, exercising
+  construction-stage counters, completion and tile-stage randomisation), then
+  advances 1,024 industry ticks to trigger two `ChopLumberMillTrees` cuts
+  (counter 965 -> 512 / 0 cycles, forest clearing, +45 waiting per cut). The
+  golden includes 4 C4/map-checksum/INDSTATE checkpoints and a 1-command
+  `OTTD-RECORD 1` record.
+- `tools/c6-verify` replays the build command, all 64 tile-loop calls and 1,024
+  ticks, comparing construction state, map checksums (tree removal), RNG and
+  all industry/cargo fields.
+- Evidence: `C6 INDUSTRY LUMBER OK record=1 loops=64 ticks=1024 states=4`;
+  `C6_LUMBER_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -382,10 +397,10 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   station-side histories, construction-stage/animation NewGRF callbacks,
   effect vehicles/smoke/bubble effects, live animated-tile list and
   `AnimateAnimatedTiles`, incomplete-tile oracle golden coverage remain.
-- `ProduceIndustryGoods`/`ChopLumberMillTrees` are ported for base specs, but
-  the committed corpus saves contain no lumber-mill type 25, so the lumber
-  cutting branch is not exercised by oracle goldens; NewGRF `SpecialEffect`
-  callbacks remain unported.
+- `ChopLumberMillTrees` is verified on a built lumber-mill in `tropic.sav`
+  (construction + tree cutting + waiting cargo); the `_industry_sound_ctr` /
+  lumber-mill sound sequence state and NewGRF `SpecialEffect` callbacks remain
+  unported (sound is a headless gap).
 - `Industry::~Industry` still omits station-side destructor effects (neutral
   station docking cleanup, oil-rig station deletion, station cargo/subsidy/news
   bookkeeping and cargo-packet invalidation) and the `PlantFields` field
