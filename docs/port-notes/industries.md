@@ -447,6 +447,21 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY GENERATE OK states=2 industries=22 builder_ok`;
   `C6_GENERATE_GOLDENS_DETERMINISTIC`.
 
+### C6 custom-density GenerateIndustries increment
+- `CommandState` adds `custom_industry_number` (default 1, matching the
+  OpenTTD setting) and `GetNumberOfIndustries` uses it for
+  `IndustryDensity::Custom` (clamped to 64000). Oracle adds
+  `set-custom-industry-number N`.
+- `oracle/scripts/make_c6_industry_custom_golden.sh` sets Smooth economy,
+  Custom density and custom count 5 on flat.sav, then calls
+  `GenerateIndustries`; 11 existing industries become 21 and wanted_inds
+  resets to 1376256. Before/after C4, map-checksum, INDSTATE and builder
+  snapshots are deterministic.
+- `tools/c6-verify` replays custom density/count generation and compares all
+  artifacts including builder reset.
+- Evidence: `C6 INDUSTRY CUSTOMGEN OK states=2 industries=21 builder_ok`;
+  `C6_CUSTOM_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -474,8 +489,8 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   paths fail explicitly.
 - `CmdBuildIndustry` deity fund/prospect, non-deity normal/raw-prospect/
   raw-disabled, `_generating_world` construction and `GenerateIndustries`
-  Normal-density map-fill paths are verified on `flat.sav`; custom industry
-  count, object clearing (`_cleared_object_areas`) and
+  Normal- and custom-density map-fill paths are verified on `flat.sav`;
+  object clearing (`_cleared_object_areas`) and
   `PopulateStationsNearby` (no stations in the build corpus) remain gaps. Other industry
   construction/actions, cargo delivery/acceptance and NewGRF
   translation/callbacks remain.

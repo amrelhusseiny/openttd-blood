@@ -701,3 +701,12 @@
   tools/c6-verify replay. Evidence: `C6 INDUSTRY GENERATE OK states=2
   industries=22 builder_ok`; `C6_GENERATE_GOLDENS_DETERMINISTIC`; full C6
   verifier suite passes.
+
+- **C6 custom-density GenerateIndustries increment**: Added
+  CommandState custom_industry_number (default 1), custom-density
+  GetNumberOfIndustries and oracle set-custom-industry-number. Added
+  deterministic flat.sav custom-density (count 5) generation golden: 11 -> 21
+  industries, wanted_inds 1376256, before/after C4/map/INDSTATE/builder
+  checkpoints; extended tools/c6-verify replay. Evidence:
+  `C6 INDUSTRY CUSTOMGEN OK states=2 industries=21 builder_ok`;
+  `C6_CUSTOM_GOLDENS_DETERMINISTIC`; full C6 verifier suite passes.

@@ -1181,11 +1181,11 @@ fn get_scaled_probabilities(st: CommandState, water: bool) -> GenerationProbabil
 
 /// port of: src/industry_cmd.cpp::GetNumberOfIndustries
 fn get_number_of_industries(st: CommandState) -> u32 fails { std.Malformed } {
-    if st.industry_density == 6u8 {
-        // Custom industry count setting is not carried by CommandState.
-        fail std.Malformed { at: 6 }
-    }
     let density: u8 = if st.game_mode != GameMode.Editor { st.industry_density } else { 2u8 }
+    if density == 6u8 {
+        let n = st.custom_industry_number.to_u32()
+        return if n > 64000u32 { 64000u32 } else { n }
+    }
     let table: Vec<u32> = [0u32, 0u32, 10u32, 25u32, 55u32, 80u32, 0u32]
     if density.to_u64() >= table.len() { fail std.Malformed { at: density.to_u64() } }
     let scaled = map_scale_by_size(st.map, table[density.to_u64()])
