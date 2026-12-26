@@ -23,6 +23,69 @@ fn rail_types_has_power_on_rail(engine_types: u64, tile_type: u8) -> bool {
     return false
 }
 
+/// port of: src/rail.h::IsCompatibleRail(RailTypes engine_types, RailType tile_type)
+fn rail_types_is_compatible(engine_types: u64, tile_type: u8) -> bool {
+    if tile_type >= 64u8 { return false }
+    return (get_all_compatible_rail_types(engine_types) & (1u64 << tile_type.to_u64())) != 0u64
+}
+
+/// port of: src/train_cmd.cpp::CmdBuildRailWagon (single free wagon base engine subset)
+fn cmd_build_rail_wagon(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16, e: EngineState,
+) -> (CommandCost, Option<u32>) fails { std.Malformed } {
+    if !rail_types_is_compatible(e.railtypes, get_rail_type(st.map, tile)) {
+        return (cmd_error(), .None)
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        // Connecting identical free-wagon chains uses CmdMoveRailVehicle; handled later.
+        let vi = 0u64
+        while vi < st.vehicles.len() {
+            let ov = st.vehicles[vi]
+            if ov.active && ov.vtype == VEHICLE_TYPE_TRAIN && ov.tile == tile &&
+                (ov.vehstatus & VEHSTATE_CRASHED) == 0u8 &&
+                (ov.subtype & GVSF_FREE_WAGON) != 0u8 && ov.engine_type == eid {
+                fail std.Malformed { at: vi }
+            }
+            vi += 1u64
+        }
+        let alloc = vehicle_allocate(mut st, VEHICLE_TYPE_TRAIN)
+        if alloc is .None { return (cmd_error(), .None) }
+        let new_id = if alloc is .Some(i) { i } else { return (cmd_error(), .None) }
+        let dir = get_rail_depot_direction(st.map, tile)
+        let x = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + vehicle_initial_x_fract(dir)
+        let y = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + vehicle_initial_y_fract(dir)
+        let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+        let v = st.vehicles[new_id.to_u64()]
+        let mut_v = v
+        mut_v.vtype = VEHICLE_TYPE_TRAIN
+        mut_v.spritenum = e.image_index
+        mut_v.engine_type = eid
+        mut_v.gcache_first_engine = 0xFFFFu16
+        mut_v.direction = dir * 2u8 + 1u8
+        mut_v.tile = tile
+        mut_v.x_pos = x
+        mut_v.y_pos = y
+        mut_v.z_pos = z
+        mut_v.owner = st.current_company
+        mut_v.track = 7u8 // Track::Depot
+        mut_v.vehstatus = VEHSTATE_HIDDEN | VEHSTATE_DEFAULT_PALETTE
+        mut_v.subtype = mut_v.subtype | GVSF_WAGON | GVSF_FREE_WAGON
+        mut_v.cargo_type = e.cargo_type
+        mut_v.cargo_cap = e.capacity
+        mut_v.refit_cap = 0u16
+        mut_v.railtypes = e.railtypes
+        mut_v.date_of_last_service = st.calendar_date
+        mut_v.date_of_last_service_newgrf = st.calendar_date
+        mut_v.build_year = st.year
+        mut_v.sprite_query = true
+        mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
+        mut_v.group_id = 0xFFFEu16
+        st.vehicles[new_id.to_u64()] = mut_v
+        return (CommandCost.new(), .Some(new_id))
+    }
+    return (CommandCost.new(), .None)
+}
+
 /// port of: src/train_cmd.cpp::CmdBuildRailVehicle (singlehead non-articulated base engine)
 /// returns (cost, created vehicle id)
 fn cmd_build_rail_vehicle(
@@ -32,7 +95,7 @@ fn cmd_build_rail_vehicle(
     let e = st.engines[eid.to_u64()]
     if e.vtype != VEHICLE_TYPE_TRAIN { return (cmd_error(), .None) }
     if e.railveh_type == RAILVEH_WAGON {
-        fail std.Malformed { at: eid.to_u64() }
+        return cmd_build_rail_wagon(mut st, flags, tile, eid, e)?
     }
     if e.railveh_type == RAILVEH_MULTIHEAD {
         fail std.Malformed { at: eid.to_u64() }
@@ -263,7 +326,14 @@ fn cmd_sell_rail_wagon(
     }
     if t.engine_type >= st.engines.len().to_u16() { return cmd_error() }
     let e = st.engines[t.engine_type.to_u64()]
-    if e.railveh_type == RAILVEH_MULTIHEAD || e.railveh_type == RAILVEH_WAGON {
+    if e.railveh_type == RAILVEH_MULTIHEAD {
+        fail std.Malformed { at: t.index.to_u64() }
+    }
+    if e.railveh_type == RAILVEH_WAGON {
+        if (t.subtype & (GVSF_WAGON | GVSF_FREE_WAGON)) != (GVSF_WAGON | GVSF_FREE_WAGON) {
+            fail std.Malformed { at: t.index.to_u64() }
+        }
+    } else if e.railveh_type != RAILVEH_SINGLEHEAD {
         fail std.Malformed { at: t.index.to_u64() }
     }
     // CmdSellRailWagon cost is the negative value of each sold chain part.

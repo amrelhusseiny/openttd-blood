@@ -285,7 +285,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
 
     if !compare_rng(st, "${root}/oracle/golden/${prefix}_before.c4settings", "${tag} before") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_before.mapchecksum", "${tag} before") { return false }
-    if prefix == "c7_train_build" || prefix == "c7_train_sell" {
+    if prefix == "c7_train_build" || prefix == "c7_train_sell" || prefix == "c7_wagon_build" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_before.state", "${tag} before") { return false }
     }
 
@@ -465,7 +465,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${after_money}\n") catch { _ => () }
         return false
     }
-    if prefix == "c7_train_build" || prefix == "c7_train_sell" {
+    if prefix == "c7_train_build" || prefix == "c7_train_sell" || prefix == "c7_wagon_build" {
         if !compare_vehicles(st, "${root}/oracle/golden/${prefix}_after.state", "${tag} after") { return false }
     }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
@@ -486,5 +486,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_rail_tunnel_bridge", "C7 RAIL TUNNEL BRIDGE", 12u64) { return 1u8 }
     if !verify_case(root, "c7_train_build", "C7 TRAIN BUILD", 12u64) { return 1u8 }
     if !verify_case(root, "c7_train_sell", "C7 TRAIN SELL", 12u64) { return 1u8 }
+    if !verify_case(root, "c7_wagon_build", "C7 WAGON BUILD", 11u64) { return 1u8 }
     return 0u8
 }

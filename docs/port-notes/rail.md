@@ -301,6 +301,19 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 TRAIN SELL OK record=12 map=ok money_ok`;
   `C7_TRAIN_SELL_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 base wagon build and free-wagon sale increment
+- `engine/train.blood` adds `CmdBuildRailWagon` base free-wagon path
+  (railtype compatibility, depot placement, `WAGON|FREE_WAGON` subtype,
+  cargo/capacity/railtype/date/build year/random/group state) and extends
+  single-vehicle sale to free wagons; identical free-wagon linking via
+  `CmdMoveRailVehicle` is gated explicitly.
+- Added deterministic 11-command flat `c7_wagon_build` golden covering
+  wagons 27/28 (PASS cap40 / MAIL cap30 costs), unavailable wagon, engine and
+  wagon sale refunds/errors, slot reuse and invalid cargo; extended
+  `tools/c7-verify` to compare before/after oracle vehicle lines.
+- Evidence: `C7 WAGON BUILD OK record=11 map=ok money_ok`;
+  `C7_WAGON_BUILD_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -332,6 +345,7 @@ on the corpus saves and rail command record goldens.
   `CmdConvertRail` station tiles, YAPF/pathfinding, NewGRF railtypes and rail
   UI remain unported. Train build/depot path now covers base single-head
   engine purchase with saved engine availability; wagons, multiheads,
-  articulated parts, full refit capacities, train chains/movement/orders,
-  general wagon/multihead/chained sales, train save loading fields, YAPF and
-  train/signal interaction remain unported (see `docs/port-notes/trains.md`).
+  articulated parts, full refit capacities, free-wagon linking/consists,
+  engine normalization of free wagons, train chains/movement/orders, general
+  chained/multihead sales, train save loading fields, YAPF and train/signal
+  interaction remain unported (see `docs/port-notes/trains.md`).

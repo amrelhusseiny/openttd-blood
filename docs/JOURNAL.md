@@ -822,3 +822,14 @@
   before/after oracle vehicle state. Evidence:
   `C7 TRAIN SELL OK record=12 map=ok money_ok`;
   `C7_TRAIN_SELL_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
+- **C7 base wagon build and free-wagon sale increment**: Added
+  `CmdBuildRailWagon` base free-wagon path (railtype compatibility, depot
+  placement, cargo/capacity/dates/RNG, `WAGON|FREE_WAGON` subtype) and
+  extended single-vehicle sale to free wagons; identical-free-wagon linking
+  is gated until `CmdMoveRailVehicle`. Added deterministic 11-command flat
+  `c7_wagon_build` golden (wagons 27/28 PASS/MAIL capacities, costs, sale
+  refunds/errors, slot reuse, invalid cargo) and extended `tools/c7-verify`.
+  Evidence: `C7 WAGON BUILD OK record=11 map=ok money_ok`;
+  `C7_WAGON_BUILD_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60
+  failed=0`.

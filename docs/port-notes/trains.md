@@ -78,6 +78,12 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   reliability/max_age, service interval/date/build year, `Random()` consumed
   once for `random_bits`, prototype flag, default group, front/engine subtype
   bits.
+- `CmdBuildRailWagon` base free-wagon path: railtype compatibility check,
+  depot placement, `WAGON|FREE_WAGON` subtype, cargo/capacity/railtypes,
+  service date/build year/query sprite, one `Random()` call for `random_bits`
+  and default group. Identical free-wagon linking via `CmdMoveRailVehicle`
+  is gated explicitly (adding a second free wagon of the same engine type on
+  one depot tile fails until the consist/move increment).
 - `CmdBuildVehicle` rail-depot path: depot and ownership checks, engine
   buildability/error ID, cargo validation, expense cost, default-cargo
   validity, refitting detection, vehicle pool capacity/unit-number checks,
@@ -91,11 +97,12 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   refits fail explicitly until the full refit/capacity increment.
 - Temporary single-engine `CmdSellVehicle` rollback deletes the temporary
   vehicle and releases its unit number.
-- `CmdSellVehicle` command 35 rail single-engine depot path: vehicle lookup and
-  buildable-type check, ownership, crashed and stopped-in-depot checks, pool
-  slot deletion, unit-number release, refund cost (`-value`, NewVehicles) and
-  `sell_chain`/`backup_order` flags for the single free-standing engine case.
-  Linked chains/wagons/multiheads fail explicitly until the consist increment.
+- `CmdSellVehicle` command 35 rail single-engine/free-wagon depot path:
+  vehicle lookup and buildable-type check, ownership, crashed and
+  stopped-in-depot checks, pool slot deletion, unit-number release, refund
+  cost (`-value`, NewVehicles) and `sell_chain`/`backup_order` flags for the
+  single free-standing engine or free-wagon case. Linked chains/wagons and
+  multiheads fail explicitly until the consist increment.
 
 ## Verification
 
@@ -127,13 +134,21 @@ sale of the freed ID (`CMD_ERROR`), out-of-range vehicle ID and effect-vehicle
 ID errors, pool-slot reuse on rebuild, unit-number release/reuse, and final
 money/vehicle state.
 
+`oracle/scripts/make_c7_wagon_build_golden.sh` generates a deterministic
+11-command flat.sav record for base wagons: engine 0 + wagon 27 (cost 1447,
+PASS capacity 40) + wagon 28 (cost 1335, MAIL capacity 30), unavailable wagon
+38, engine and wagon sale refunds/errors, rebuilding reused slots, rebuilt
+engine 0 + wagon 27, and invalid cargo 254 error. Final state verifies both
+free wagons' cargo types/capacities.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/35/114/115. For `c7_train_build` and
-`c7_train_sell` it compares the complete oracle `OTTD-STATE 1` vehicle list
-before and after replay (index/type/tile/dest/speed/dir/owner/cargo_type/
-cargo/cargo_cap/profit) in addition to command test/exec costs, errors,
-company, RNG, map checksum and money.
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/114/115. For `c7_train_build`,
+`c7_train_sell` and `c7_wagon_build` it compares the complete oracle
+`OTTD-STATE 1` vehicle list before and after replay
+(index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit)
+in addition to command test/exec costs, errors, company, RNG, map checksum
+and money.
 
 Evidence:
 
@@ -144,6 +159,7 @@ C7 RAIL BUILD OK record=5 map=ok money_ok
 C7 RAIL TUNNEL BRIDGE OK record=12 map=ok money_ok
 C7 TRAIN BUILD OK record=12 map=ok money_ok
 C7 TRAIN SELL OK record=12 map=ok money_ok
+C7 WAGON BUILD OK record=11 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -156,13 +172,16 @@ C7 TRAIN SELL OK record=12 map=ok money_ok
 - `RailVehicleInfo` NewGRF property callbacks, engine GRF cost/refit
   multipliers, `Company`/infrastructure wiring, and `Engine::DetermineCapacity`
   cargo multipliers are not yet ported.
-- Wagon (`RAILVEH_WAGON`), multihead (`RAILVEH_MULTIHEAD`), articulated parts
+- Multihead (`RAILVEH_MULTIHEAD`), articulated parts
   (`AddArticulatedParts`/`CountArticulatedParts` callback paths),
   `GetCapacityOfArticulatedParts`, `ConsistChanged`, `UpdateTrainGroupID`,
   `CheckConsistencyOfArticulatedVehicle`, `UpdatePosition` tile hash,
-  `NormalizeTrainVehInDepot`, `TestVehicleBuildProbability` NewGRF callback
-  paths and `OrderBackup`/group statistics hooks are not ported (unsupported
-  paths fail explicitly or are documented gaps).
+  `NormalizeTrainVehInDepot`, `CmdMoveRailVehicle`/free-wagon linking,
+  `TestVehicleBuildProbability` NewGRF callback paths and
+  `OrderBackup`/group statistics hooks are not ported (unsupported paths fail
+  explicitly or are documented gaps). Free-wagon builds support one wagon per
+  engine type/tile; `use_free_vehicles` does not yet attach existing free
+  wagons to a newly built engine.
 - Full `CmdRefitVehicle`/`RefitVehicle` capacity/refit-mask handling for
   engines with cargo capacity, aircraft mail capacity and refit costs beyond
   base `EngineInfo.refit_cost` are not ported.
