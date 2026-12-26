@@ -338,6 +338,23 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
 - Evidence: `C6 INDUSTRY CARGO OK ticks=10000 loops=7 snapshots=7`;
   `C6_CARGO_GOLDENS_DETERMINISTIC`.
 
+### C6 deity-prospect CmdBuildIndustry golden increment
+- The `deity_prospect` branch of `CmdBuildIndustry` (`current_company ==
+  OWNER_DEITY && !fund`) is exercised on `flat.sav`: global `Random()`
+  prospecting gate, `RandomTile()`/`RandomRange()` layout selection, owner
+  switch to `OWNER_TOWN` with founder preserved, up-to-5000 attempts across
+  layouts and construction cost return.
+- `oracle/scripts/make_c6_industry_prospect_golden.sh` generates a
+  deterministic 3-command record (two coal mines and one power station,
+  different seeds) with before/p1/p2/p3 C4-settings, map-checksum and INDSTATE
+  checkpoints; the record creates industries 11, 12 and 13 and consumes the
+  expected RNG.
+- `tools/c6-verify` replays command-48 `fund=false` records, checking costs,
+  errors, company, RNG, map checksums and full industry state after each
+  prospect.
+- Evidence: `C6 INDUSTRY PROSPECT OK record=3 states=4`;
+  `C6_PROSPECT_GOLDENS_DETERMINISTIC`.
+
 ## Remaining gaps
 - `TransportIndustryGoods` base movement with empty `stations_near` is ported
   and verified; station cargo packets/waiting/ratings, non-empty
@@ -363,9 +380,10 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   codes (gender/plural/case/currency/cargo/station names and automatic
   colour push/pop) and NewGRF/game-script string tables remain unported; those
   paths fail explicitly.
-- `CmdBuildIndustry` base-spec `fund=true` paths are verified on `flat.sav`;
-  the non-deity prospecting branch, map-generation (`_generating_world`)
-  construction paths, object clearing (`_cleared_object_areas`) and
-  `PopulateStationsNearby` (no stations in the build corpus) remain gaps.
-  Other industry construction/actions, cargo delivery/acceptance and NewGRF
+- `CmdBuildIndustry` base-spec `fund=true` and deity-prospect (`fund=false`)
+  paths are verified on `flat.sav`; the non-deity raw-industry prospecting
+  branch, map-generation (`_generating_world`) construction paths, object
+  clearing (`_cleared_object_areas`) and `PopulateStationsNearby` (no
+  stations in the build corpus) remain gaps. Other industry
+  construction/actions, cargo delivery/acceptance and NewGRF
   translation/callbacks remain.

@@ -644,3 +644,13 @@
   `C6 INDUSTRY CARGO OK ticks=10000 loops=7 snapshots=7`;
   `C6_CARGO_GOLDENS_DETERMINISTIC`; `blood test -> passed=50 failed=0`; full
   C4/C5/CMD/CONTENT/CALENDAR/C6 suite and `PATCH_SYNCED` re-verified.
+
+- **C6 deity-prospect CmdBuildIndustry golden increment**: Added deterministic
+  `make_c6_industry_prospect_golden.sh` on flat.sav with three `fund=false`
+  deity prospect commands (two coal mines, one power station) and before/p1/p2/p3
+  C4/map/INDSTATE checkpoints, exercising global Random prospecting, RandomTile,
+  RandomRange-layout attempts, OWNER_TOWN temporary company with preserved
+  founder and construction costs. Extended `tools/c6-verify` to replay
+  command-48 prospect records and check costs/errors/company/RNG/map/industry
+  state. Evidence: `C6 INDUSTRY PROSPECT OK record=3 states=4`;
+  `C6_PROSPECT_GOLDENS_DETERMINISTIC`; full C6 verifier replay passed.
