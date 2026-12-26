@@ -141,6 +141,17 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   mask is gated until `CalculateRefitMasks`/default refit-mask initialization
   and capacity re-fitting are ported.
 
+### Start/stop vehicle (`CmdStartStopVehicle` command 121)
+
+- `train_update_power_cache` ports the `GroundVehicle::PowerChanged` cached
+  power subset (`Train::GetPower`/`GetPoweredPartPower`, railtype power
+  check, multihead half power, zero-power Stopped flag); called at engine/
+  wagon creation and `NormaliseTrainHead`/move/sell chain updates.
+- `cmd_start_stop_vehicle` command 121 base train subset: buildable/primary/
+  ownership/crashed checks, `STR_ERROR_TRAIN_START_NO_POWER` when stopped
+  with zero cached power, and `Stopped` status bit toggle on execute. NewGRF
+  start/stop callbacks and mass start/stop remain gaps.
+
 ## Verification
 
 `oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
@@ -211,15 +222,20 @@ flat.sav refit-validation golden: wagon/engine refits to different/default
 cargo (zero cost, no state/cargo change), `only_this=0`, invalid cargo 64,
 invalid vehicle id and effect id errors, and `auto_refit=1` on a free wagon.
 
+`oracle/scripts/make_c7_start_stop_golden.sh` generates a deterministic
+12-command flat.sav start/stop golden over engine4 plus engine7+wagons5/6:
+start/stop engine7 twice, start/stop engine4, free-wagon/out-of-range/effect
+error cases, and `evaluate_cb=0` toggle, verifying final `vehstatus` bits.
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/114/115. For `c7_train_build`,
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/36/39/41/114/115/121. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
-for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse`, `c7_move` and
-`c7_refit` it compares the full `OTTD-VEHICLES 1` detail list (plus mid-run
-consist snapshots for sale).
+for `c7_wagon_consist`, `c7_consist_sell`, `c7_reverse`, `c7_move`,
+`c7_refit` and `c7_start_stop` it compares the full `OTTD-VEHICLES 1` detail
+list (plus mid-run consist snapshots for sale).
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -238,6 +254,7 @@ C7 CONSIST SELL OK record=10 map=ok money_ok
 C7 REVERSE OK record=12 map=ok money_ok
 C7 MOVE OK record=12 map=ok money_ok
 C7 REFIT OK record=12 map=ok money_ok
+C7 START STOP OK record=12 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -252,8 +269,11 @@ C7 REFIT OK record=12 map=ok money_ok
   cargo multipliers are not yet ported.
 - Multihead (`RAILVEH_MULTIHEAD`), articulated parts
   (`AddArticulatedParts`/`CountArticulatedParts` callback paths),
-  `GetCapacityOfArticulatedParts`, `ConsistChanged` cached values/capacity,
-  `UpdateTrainGroupID`, `CheckConsistencyOfArticulatedVehicle`,
+  `GetCapacityOfArticulatedParts`, full `ConsistChanged` cached weight/
+  length/speed/air-drag/acceleration values and capacity updates (only the
+  `PowerChanged` cached-power subset and `DetermineCapacity` inputs are being
+  added incrementally), `UpdateTrainGroupID`,
+  `CheckConsistencyOfArticulatedVehicle`,
   `UpdatePosition` tile hash, `TestVehicleBuildProbability` NewGRF callback
   paths and `OrderBackup`/group statistics hooks are not ported (unsupported
   paths fail explicitly or are documented gaps).

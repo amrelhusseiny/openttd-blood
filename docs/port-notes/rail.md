@@ -368,6 +368,16 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 REFIT OK record=12 map=ok money_ok`;
   `C7_REFIT_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 train start/stop increment
+- Added cached-power subset of `GroundVehicle::PowerChanged`
+  (`Train::GetPower`/`GetPoweredPartPower`) and command 121
+  `CmdStartStopVehicle` base train depot path with stopped/no-power error,
+  primary/owner/crashed checks and `VehState::Stopped` toggle; oracle
+  `start-stop-vehicle-post`, deterministic 12-command flat golden and
+  c7-verify detail comparison.
+- Evidence: `C7 START STOP OK record=12 map=ok money_ok`;
+  `C7_START_STOP_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -402,5 +412,6 @@ on the corpus saves and rail command record goldens.
   articulated parts, full refit capacities, `ConsistChanged` caches and
   capacity updates, train movement/orders/tick, moving-train reversal,
   multiheaded sales/chain validation, moving non-head/split chains, refit-mask
-  initialization/capacity refitting, train save loading fields, YAPF and
-  train/signal interaction remain unported (see `docs/port-notes/trains.md`).
+  initialization/capacity refitting, most `ConsistChanged` caches/mass/weights,
+  mass start/stop, train save loading fields, YAPF and train/signal
+  interaction remain unported (see `docs/port-notes/trains.md`).

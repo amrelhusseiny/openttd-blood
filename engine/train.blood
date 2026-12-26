@@ -12,6 +12,7 @@ pub const STR_ERROR_TRAIN_MUST_BE_STOPPED_INSIDE_DEPOT: u32 = 0x1025u32
 pub const STR_ERROR_VEHICLE_IS_DESTROYED: u32 = 0x10BFu32
 pub const STR_ERROR_TRAINS_CAN_ONLY_BE_ALTERED_INSIDE_A_DEPOT: u32 = 0x1029u32
 pub const STR_ERROR_CAN_T_REVERSE_DIRECTION_RAIL_VEHICLE_MULTIPLE_UNITS: u32 = 0x102Cu32
+pub const STR_ERROR_TRAIN_START_NO_POWER: u32 = 0x10CBu32
 
 /// port of: src/rail.h::HasPowerOnRail(RailTypes engine_types, RailType tile_type) (base subset)
 fn rail_types_has_power_on_rail(engine_types: u64, tile_type: u8) -> bool {
@@ -29,6 +30,52 @@ fn rail_types_has_power_on_rail(engine_types: u64, tile_type: u8) -> bool {
 fn rail_types_is_compatible(engine_types: u64, tile_type: u8) -> bool {
     if tile_type >= 64u8 { return false }
     return (get_all_compatible_rail_types(engine_types) & (1u64 << tile_type.to_u64())) != 0u64
+}
+
+/// port of: src/train.h::Train::GetPower (base subset)
+fn train_get_power(st: CommandState, v: Vehicle) -> u32 {
+    if (v.subtype & GVSF_ARTICULATED_PART) != 0u8 { return 0u32 }
+    if v.engine_type >= st.engines.len().to_u16() { return 0u32 }
+    let e = st.engines[v.engine_type.to_u64()]
+    if !rail_types_has_power_on_rail(e.railtypes, get_rail_type(st.map, v.tile)) { return 0u32 }
+    let p = e.power.to_u32()
+    if (v.subtype & GVSF_MULTIHEADED) != 0u8 { return p / 2u32 }
+    return p
+}
+
+/// port of: src/train.h::Train::GetPoweredPartPower (base subset)
+fn train_get_powered_part_power(st: CommandState, v: Vehicle) -> u32 {
+    if (v.rail_flags & (1u16 << 3u16)) == 0u16 { return 0u32 } // VehicleRailFlag::PoweredWagon
+    if v.gcache_first_engine >= st.engines.len().to_u16() { return 0u32 }
+    let e = st.engines[v.gcache_first_engine.to_u64()]
+    if !rail_types_has_power_on_rail(e.railtypes, get_rail_type(st.map, v.tile)) { return 0u32 }
+    return e.pow_wag_power.to_u32()
+}
+
+/// port of: src/ground_vehicle.cpp::GroundVehicle::PowerChanged (cached_power subset)
+fn train_update_power_cache(mut st: CommandState, head_id: u32) {
+    if head_id == INVALID_VEHICLE_ID || head_id.to_u64() >= st.vehicles.len() { return }
+    let head = st.vehicles[head_id.to_u64()]
+    if !head.active || head.vtype != VEHICLE_TYPE_TRAIN { return }
+    let total_power = 0u32
+    let cur = head_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let v = st.vehicles[cur.to_u64()]
+        total_power = total_power + train_get_power(st, v) + train_get_powered_part_power(st, v)
+        cur = v.next
+        guard += 1u64
+    }
+    if st.vehicles[head_id.to_u64()].cached_power != total_power {
+        if total_power == 0u32 {
+            let mut_h = st.vehicles[head_id.to_u64()]
+            mut_h.vehstatus = mut_h.vehstatus | VEHSTATE_STOPPED
+            st.vehicles[head_id.to_u64()] = mut_h
+        }
+        let mut_h2 = st.vehicles[head_id.to_u64()]
+        mut_h2.cached_power = total_power
+        st.vehicles[head_id.to_u64()] = mut_h2
+    }
 }
 
 /// port of: src/train_cmd.cpp::CmdBuildRailWagon (single free wagon base engine subset)
@@ -72,6 +119,7 @@ fn cmd_build_rail_wagon(
         mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
         mut_v.group_id = 0xFFFEu16
         st.vehicles[new_id.to_u64()] = mut_v
+        train_update_power_cache(mut st, new_id)
 
         // Try to connect the new wagon to an existing free chain of the same engine type.
         let free_list = get_free_wagons_in_depot(st, tile)
@@ -163,8 +211,9 @@ fn cmd_build_rail_vehicle(
         mut_v.group_id = 0xFFFEu16 // DEFAULT_GROUP
         mut_v.subtype = mut_v.subtype | GVSF_FRONT | GVSF_ENGINE
         // Base engines have no CBID_VEHICLE_BUILD_PROBABILITY, so Flipped stays clear.
-        // UpdatePosition tile hash and ConsistChanged/UpdateTrainGroupID belong to later increments.
+        // UpdatePosition tile hash and full ConsistChanged/UpdateTrainGroupID remain gaps.
         st.vehicles[new_id.to_u64()] = mut_v
+        train_update_power_cache(mut st, new_id)
     }
     return (CommandCost.new(), vid)
 }
@@ -485,6 +534,7 @@ fn normalise_train_subtypes(mut st: CommandState, chain_id: u32) {
 /// port of: src/train_cmd.cpp::NormaliseTrainHead (base unit assignment subset)
 fn normalise_train_head(mut st: CommandState, head_id: u32) {
     if head_id == INVALID_VEHICLE_ID { return }
+    train_update_power_cache(mut st, head_id)
     let head = st.vehicles[head_id.to_u64()]
     if (head.subtype & GVSF_FRONT) == 0u8 { return }
     if head.unitnumber != 0u16 { return }
@@ -721,6 +771,34 @@ pub fn cmd_reverse_train_direction(
                 fail std.Malformed { at: veh_id.to_u64() }
             }
         }
+    }
+    return CommandCost.new()
+}
+
+
+/// port of: src/vehicle_cmd.cpp::CmdStartStopVehicle (base train depot subset)
+pub fn cmd_start_stop_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, evaluate_startstop_cb: bool,
+) -> CommandCost fails { std.Malformed } {
+    let _ = evaluate_startstop_cb
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if (v.vehstatus & VEHSTATE_CRASHED) != 0u8 {
+        return CommandCost.error(STR_ERROR_VEHICLE_IS_DESTROYED)
+    }
+    if (v.vehstatus & VEHSTATE_STOPPED) != 0u8 && v.cached_power == 0u32 {
+        return CommandCost.error(STR_ERROR_TRAIN_START_NO_POWER)
+    }
+    // Base engines have no start/stop NewGRF callback; evaluate flag does not alter behavior.
+    if flags.test(DoCommandFlag.Execute) {
+        let mv = st.vehicles[veh_id.to_u64()]
+        mv.vehstatus = mv.vehstatus ^ VEHSTATE_STOPPED
+        st.vehicles[veh_id.to_u64()] = mv
+        // Trains keep cur_speed (stopping is gradual); current speed is zero in depot.
     }
     return CommandCost.new()
 }

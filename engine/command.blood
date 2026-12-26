@@ -919,6 +919,7 @@ pub enum CommandArgs {
     ReverseTrainDirection { veh_id: u32, reverse_single: bool },
     MoveRailVehicle { src_veh: u32, dest_veh: u32, move_chain: bool },
     RefitVehicle { veh_id: u32, cargo: u8, subtype: u8, auto_refit: bool, only_this: bool, num_vehicles: u8 },
+    StartStopVehicle { veh_id: u32, evaluate_startstop_cb: bool },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
     IndustrySetExclusivity { ind_id: u16, company_id: u8, consumer: bool },
@@ -1142,6 +1143,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 36u64 { // Commands::RefitVehicle
         if args is CommandArgs.RefitVehicle { veh_id, cargo, subtype, auto_refit, only_this, num_vehicles } {
             return cmd_refit_vehicle(mut st, flags, veh_id, cargo, subtype, auto_refit, only_this, num_vehicles)?
+        }
+    } else if cmd == 121u64 { // Commands::StartStopVehicle
+        if args is CommandArgs.StartStopVehicle { veh_id, evaluate_startstop_cb } {
+            return cmd_start_stop_vehicle(mut st, flags, veh_id, evaluate_startstop_cb)?
         }
     } else if cmd == 4u64 { // Commands::LandscapeClear
         if args is CommandArgs.None { return cmd_landscape_clear(mut st, flags, tile)? }

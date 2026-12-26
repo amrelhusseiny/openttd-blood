@@ -54,6 +54,8 @@ pub struct EngineState {
     max_speed: u16,
     power: u16,
     weight: u16,
+    pow_wag_power: u16,
+    pow_wag_weight: u16,
     running_cost: u8,
     running_cost_class: i32,
     engclass: u8,
@@ -130,7 +132,7 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             index: id, local_id: local, vtype: vtype,
             image_index: 0u8, railveh_type: RAILVEH_SINGLEHEAD, cost_factor: 0u16,
             capacity: 0u16, railtypes: 0u64, intended_railtypes: 0u64,
-            max_speed: 0u16, power: 0u16, weight: 0u16,
+            max_speed: 0u16, power: 0u16, weight: 0u16, pow_wag_power: 0u16, pow_wag_weight: 0u16,
             running_cost: 0u8, running_cost_class: 0i32, engclass: 0u8,
             callback_mask: info.callback_mask.to_u16(), misc_flags: info.misc_flags.to_u8(),
             refit_mask: info.refit_mask.to_u64(), refit_cost: info.refit_cost.to_u8(),
@@ -153,6 +155,8 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             mut_e.max_speed = r.max_speed.to_u16()
             mut_e.power = r.power.to_u16()
             mut_e.weight = r.weight.to_u16()
+            mut_e.pow_wag_power = r.pow_wag_power.to_u16()
+            mut_e.pow_wag_weight = r.pow_wag_weight.to_u16()
             mut_e.running_cost = r.running_cost.to_u8()
             mut_e.running_cost_class = r.running_cost_class.to_i32()
             mut_e.engclass = r.engclass.to_u8()
