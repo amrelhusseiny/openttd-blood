@@ -457,3 +457,8 @@ pub fn next_sprite(b: [u8], mut loader: GrfLoader, requested_type: u8, global_id
     }
     return (false, bad)
 }
+
+pub fn sprite_offsets(b: [u8]) -> Map<u64, u64> fails { std.Malformed } {
+    let l = open_grf(b)?
+    return l.offsets
+}

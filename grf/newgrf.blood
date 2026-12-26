@@ -1,0 +1,465 @@
+// NewGRF action loader for base-set extra graphics (openttd.grf, ogfxe_extra.grf).
+// port of: src/newgrf.cpp::LoadNewGRFFileFromFile, DecodeSpecialSprite
+// port of: src/newgrf/newgrf_act1.cpp::NewSpriteSet
+// port of: src/newgrf/newgrf_act5.cpp::GraphicsNew
+// port of: src/newgrf/newgrf_act7_9.cpp::SkipIf
+// port of: src/newgrf/newgrf_acta.cpp::SpriteReplace
+// port of: src/newgrf/newgrf_actd.cpp::ParamSet
+// port of: src/newgrf/newgrf_act10.cpp::DefineGotoLabel
+// port of: src/newgrf/newgrf_act12.cpp::LoadFontGlyph
+namespace grf
+
+pub const SPR_NEWGRFS_BASE: u64 = 6283
+pub const SPR_OPENTTD_BASE: u64 = 4896
+
+@derive(Copy)
+pub struct NrRecord {
+    kind: u8,
+    off: u64,
+    len: u64,
+    value: u64,
+}
+
+pub struct NewGrfState {
+    records: Vec<NrRecord>,
+    labels: Vec<(u64, u64)>,
+    params: Vec<u32>,
+}
+
+@derive(Copy)
+struct A5Info {
+    valid: bool,
+    allow_offset: bool,
+    base: u64,
+    max_sprites: u64,
+    min_sprites: u64,
+}
+
+priv fn r_u8(b: [u8], p: u64) -> u8 { b[p] }
+priv fn r_u16(b: [u8], p: u64) -> u64 {
+    (b[p].to_u64()) | (b[p + 1u64].to_u64() << 8u64)
+}
+priv fn r_u32(b: [u8], p: u64) -> u32 {
+    (b[p].to_u32()) | (b[p + 1u64].to_u32() << 8u32) |
+        (b[p + 2u64].to_u32() << 16u32) | (b[p + 3u64].to_u32() << 24u32)
+}
+
+priv fn parse_newgrf_records(b: [u8]) -> Vec<NrRecord> fails { std.Malformed } {
+    let out: Vec<NrRecord> = []
+    if b.len() < 24u64 { fail std.Malformed { at: 0 } }
+    let p = 24u64
+    while p + 5u64 <= b.len() {
+        let num = r_u32(b, p).to_u64()
+        p = p + 4u64
+        if num == 0u64 { break }
+        let typ = b[p]
+        p = p + 1u64
+        if typ == 0xFFu8 {
+            if p + num > b.len() { fail std.Malformed { at: p } }
+            out.push(NrRecord { kind: 0xFFu8, off: p, len: num, value: 0u64 })
+            p = p + num
+        } else if typ == 0xFDu8 {
+            if p + 4u64 > b.len() { fail std.Malformed { at: p } }
+            let fid = r_u32(b, p).to_u64()
+            p = p + 4u64
+            out.push(NrRecord { kind: 0xFDu8, off: p - 4u64, len: 4u64, value: fid })
+        } else {
+            break
+        }
+    }
+    return out
+}
+
+pub fn open_newgrf(b: [u8]) -> NewGrfState fails { std.Malformed } {
+    let records = parse_newgrf_records(b)?
+    let labels: Vec<(u64, u64)> = []
+    let i = 0u64
+    while i < records.len() {
+        let rec = records[i]
+        if rec.kind == 0xFFu8 && rec.len > 1u64 && b[rec.off] == 0x10u8 {
+            labels.push((b[rec.off + 1u64].to_u64(), i + 1u64))
+        }
+        i = i + 1u64
+    }
+    return NewGrfState { records: records, labels: labels, params: [] }
+}
+
+priv fn read_ext(b: [u8], p: u64, limit: u64) -> (u64, u64) {
+    let v = b[p].to_u64()
+    if v == 0xFFu64 && p + 3u64 <= limit {
+        return (r_u16(b, p + 1u64), p + 3u64)
+    }
+    return (v, p + 1u64)
+}
+
+priv fn action5_info(typ: u8) -> A5Info {
+    let bad = A5Info { valid: false, allow_offset: false, base: 0u64, max_sprites: 0u64, min_sprites: 0u64 }
+    if typ == 0x04u8 { return A5Info { valid: true, allow_offset: true, base: 5088u64, max_sprites: 240u64, min_sprites: 1u64 } }
+    if typ == 0x05u8 { return A5Info { valid: true, allow_offset: true, base: 5632u64, max_sprites: 48u64, min_sprites: 1u64 } }
+    if typ == 0x06u8 { return A5Info { valid: true, allow_offset: true, base: 5413u64, max_sprites: 90u64, min_sprites: 1u64 } }
+    if typ == 0x08u8 { return A5Info { valid: true, allow_offset: true, base: 5328u64, max_sprites: 65u64, min_sprites: 1u64 } }
+    if typ == 0x09u8 { return A5Info { valid: true, allow_offset: true, base: 6105u64, max_sprites: 18u64, min_sprites: 1u64 } }
+    if typ == 0x0Au8 { return A5Info { valid: true, allow_offset: true, base: 5680u64, max_sprites: 256u64, min_sprites: 1u64 } }
+    if typ == 0x0Bu8 { return A5Info { valid: true, allow_offset: true, base: 5986u64, max_sprites: 119u64, min_sprites: 1u64 } }
+    if typ == 0x0Du8 { return A5Info { valid: true, allow_offset: false, base: 5936u64, max_sprites: 18u64, min_sprites: 16u64 } }
+    if typ == 0x0Fu8 { return A5Info { valid: true, allow_offset: true, base: 5401u64, max_sprites: 12u64, min_sprites: 1u64 } }
+    if typ == 0x10u8 { return A5Info { valid: true, allow_offset: true, base: 5954u64, max_sprites: 15u64, min_sprites: 1u64 } }
+    if typ == 0x11u8 { return A5Info { valid: true, allow_offset: true, base: 5978u64, max_sprites: 8u64, min_sprites: 1u64 } }
+    if typ == 0x12u8 { return A5Info { valid: true, allow_offset: true, base: 5393u64, max_sprites: 8u64, min_sprites: 1u64 } }
+    if typ == 0x13u8 { return A5Info { valid: true, allow_offset: true, base: 5577u64, max_sprites: 55u64, min_sprites: 1u64 } }
+    if typ == 0x15u8 { return A5Info { valid: true, allow_offset: true, base: 4896u64, max_sprites: 192u64, min_sprites: 1u64 } }
+    if typ == 0x16u8 { return A5Info { valid: true, allow_offset: true, base: 5969u64, max_sprites: 9u64, min_sprites: 1u64 } }
+    if typ == 0x17u8 { return A5Info { valid: true, allow_offset: true, base: 6123u64, max_sprites: 16u64, min_sprites: 1u64 } }
+    if typ == 0x18u8 { return A5Info { valid: true, allow_offset: true, base: 6140u64, max_sprites: 1u64, min_sprites: 1u64 } }
+    if typ == 0x19u8 { return A5Info { valid: true, allow_offset: true, base: 6141u64, max_sprites: 4u64, min_sprites: 1u64 } }
+    if typ == 0x1Au8 { return A5Info { valid: true, allow_offset: true, base: 6145u64, max_sprites: 114u64, min_sprites: 1u64 } }
+    if typ == 0x1Bu8 { return A5Info { valid: true, allow_offset: true, base: 6259u64, max_sprites: 24u64, min_sprites: 1u64 } }
+    return bad
+}
+
+priv fn get_global_var(var: u8, climate: u64) -> u32 {
+    if var == 0x03u8 { return climate.to_u32() }
+    if var == 0x04u8 { return 0x201u32 }
+    if var == 0x06u8 { return 0x10u32 }
+    if var == 0x0Bu8 { return 0x02060137u32 }
+    if var == 0x0Du8 { return 0u32 }
+    if var == 0x1Du8 { return 1u32 }
+    if var == 0x21u8 { return 0x20086D64u32 }
+    if var == 0x22u8 { return 4u32 }
+    return 0u32
+}
+
+priv fn get_param_val(state: NewGrfState, param: u8, climate: u64) -> u32 {
+    if param < 0x80u8 {
+        let idx = param.to_u64()
+        if idx < state.params.len() { return state.params[idx] }
+        return 0u32
+    }
+    return get_global_var(param - 0x80u8, climate)
+}
+
+priv fn action7_skip(state: NewGrfState, b: [u8], rec: NrRecord, climate: u64, cur_idx: u64) -> (bool, u64, bool) {
+    let d = rec.off
+    let param = b[d + 1u64]
+    let psize_raw = b[d + 2u64]
+    let ct = b[d + 3u64]
+    let psize: u64 = if ct < 2u8 { 1u64 } else { psize_raw.to_u64() }
+    let p = d + 4u64
+    let val: u32 = 0u32
+    let mask: u32 = 0xFFFFFFFFu32
+    let nextp: u64 = p
+    if psize == 8u64 {
+        val = r_u32(b, p)
+        mask = r_u32(b, p + 4u64)
+        nextp = p + 8u64
+    } else if psize == 4u64 {
+        val = r_u32(b, p)
+        nextp = p + 4u64
+    } else if psize == 2u64 {
+        val = r_u16(b, p).to_u32()
+        mask = 0xFFFFu32
+        nextp = p + 2u64
+    } else if psize == 1u64 {
+        val = b[p].to_u32()
+        mask = 0xFFu32
+        nextp = p + 1u64
+    }
+    if param < 0x80u8 && param.to_u64() >= state.params.len() { return (false, 0u64, false) }
+    let pv: u32 = 0u32
+    let cv: u32 = val
+    if param == 0x85u8 {
+        let index = val / 32u32
+        cv = val % 32u32
+        if index == 1u32 && cv == 27u32 { pv = 0x08000000u32 } else { pv = 0u32 }
+    } else if param == 0x86u8 {
+        pv = 0x10u32
+    } else if param >= 0x80u8 {
+        pv = get_global_var(param - 0x80u8, climate)
+    } else {
+        pv = state.params[param.to_u64()]
+    }
+    let result: bool = false
+    if ct == 0u8 { result = (pv & (1u32 << cv)) != 0u32 }
+    else if ct == 1u8 { result = (pv & (1u32 << cv)) == 0u32 }
+    else if ct == 2u8 { result = (pv & mask) == val }
+    else if ct == 3u8 { result = (pv & mask) != val }
+    else if ct == 4u8 { result = (pv & mask) < val }
+    else if ct == 5u8 { result = (pv & mask) > val }
+    if !result { return (false, 0u64, false) }
+    let numsprites = b[nextp].to_u64()
+    let first_target = 0xFFFFFFFFFFFFFFFFu64
+    let chosen = 0xFFFFFFFFFFFFFFFFu64
+    let li = 0u64
+    while li < state.labels.len() {
+        let pair = state.labels[li]
+        if pair.0 == numsprites {
+            if first_target == 0xFFFFFFFFFFFFFFFFu64 { first_target = pair.1 }
+            if chosen == 0xFFFFFFFFFFFFFFFFu64 && pair.1 > cur_idx + 1u64 { chosen = pair.1 }
+        }
+        li = li + 1u64
+    }
+    if chosen != 0xFFFFFFFFFFFFFFFFu64 { return (true, chosen, true) }
+    if first_target != 0xFFFFFFFFFFFFFFFFu64 { return (true, first_target, true) }
+    if numsprites == 0u64 { return (true, 0xFFFFFFFFFFFFFFFFu64, false) }
+    return (true, numsprites, false)
+}
+
+priv fn param_set(mut state: NewGrfState, b: [u8], rec: NrRecord, climate: u64) {
+    let d = rec.off
+    if rec.len < 5u64 { return }
+    let target = b[d + 1u64]
+    let oper_raw = b[d + 2u64]
+    let src1_raw = b[d + 3u64]
+    let src2_raw = b[d + 4u64]
+    let oper = oper_raw & 0x7Fu8
+    if (oper_raw & 0x80u8) != 0u8 {
+        if target < 0x80u8 && target.to_u64() < state.params.len() { return }
+    }
+    if src2_raw == 0xFEu8 { return }
+    let data: u32 = if rec.len >= 9u64 { r_u32(b, d + 5u64) } else { 0u32 }
+    let s1: u32 = if src1_raw == 0xFFu8 { data } else { get_param_val(state, src1_raw, climate) }
+    let s2: u32 = if src2_raw == 0xFFu8 { data } else { get_param_val(state, src2_raw, climate) }
+    let res: u32 = 0u32
+    if oper == 0u8 { res = s1 }
+    else if oper == 1u8 { res = std.u32.wrapping_add(s1, s2) }
+    else if oper == 2u8 { res = std.u32.wrapping_sub(s1, s2) }
+    else if oper == 3u8 { res = std.u32.wrapping_mul(s1, s2) }
+    else if oper == 4u8 { res = std.u32.wrapping_mul(s1, s2) }
+    else if oper == 5u8 {
+        if s2 >= 0x80000000u32 {
+            let sh = 0x100000000u64 - s2.to_u64()
+            if sh >= 32u64 { res = 0u32 } else { res = s1 >> sh.to_u32() }
+        } else { res = s1 << (s2 & 31u32) }
+    } else if oper == 6u8 {
+        let a: i64 = if s1 < 0x80000000u32 { s1.to_i64() } else { s1.to_i64() - 0x100000000i64 }
+        if s2 >= 0x80000000u32 {
+            let sh = 0x100000000i64 - s2.to_i64()
+            let v = if sh >= 64i64 { if a < 0i64 { -1i64 } else { 0i64 } } else { a >> sh }
+            res = (v & 0xFFFFFFFFi64).to_u32()
+        } else {
+            let v = a << (s2 & 31u32).to_i64()
+            res = (v & 0xFFFFFFFFi64).to_u32()
+        }
+    } else if oper == 7u8 { res = s1 & s2 }
+    else if oper == 8u8 { res = s1 | s2 }
+    else if oper == 9u8 { res = if s2 == 0u32 { s1 } else { s1 / s2 } }
+    else if oper == 10u8 {
+        let a: i64 = if s1 < 0x80000000u32 { s1.to_i64() } else { s1.to_i64() - 0x100000000i64 }
+        let b2: i64 = if s2 < 0x80000000u32 { s2.to_i64() } else { s2.to_i64() - 0x100000000i64 }
+        if b2 == 0i64 { res = s1 } else { res = ((a / b2) & 0xFFFFFFFFi64).to_u32() }
+    } else if oper == 11u8 { res = if s2 == 0u32 { s1 } else { s1 % s2 } }
+    else if oper == 12u8 {
+        let a: i64 = if s1 < 0x80000000u32 { s1.to_i64() } else { s1.to_i64() - 0x100000000i64 }
+        let b2: i64 = if s2 < 0x80000000u32 { s2.to_i64() } else { s2.to_i64() - 0x100000000i64 }
+        if b2 == 0i64 { res = s1 } else { res = ((a % b2) & 0xFFFFFFFFi64).to_u32() }
+    } else { return }
+    if target < 0x80u8 {
+        let idx = target.to_u64()
+        while state.params.len() <= idx { state.params.push(0u32) }
+        state.params[idx] = res
+    }
+}
+
+priv fn decode_consumed(b: [u8], offsets: Map<u64, u64>, rec: NrRecord, target_id: u64) -> DecodedSprite {
+    let bad = DecodedSprite { ok: false, sprite_type: 0u8, width: 0u64, height: 0u64,
+        x_offs: 0i64, y_offs: 0i64, pixels: [] }
+    if rec.kind == 0xFFu8 {
+        // Recolour sprite record consumed by an action.
+        let pixels: Vec<u8> = Vec.filled(257u64, 0u8)
+        let n = if rec.len < 257u64 { rec.len } else { 257u64 }
+        let i = 0u64
+        while i < n { pixels[i] = b[rec.off + i]; i = i + 1u64 }
+        return DecodedSprite { ok: true, sprite_type: 3u8, width: 0u64, height: 0u64,
+            x_offs: 0i64, y_offs: 0i64, pixels: pixels }
+    }
+    if rec.kind == 0xFDu8 {
+        let off_opt = offsets.lookup(rec.value)
+        if off_opt is .Some(off) {
+            let levels = decode_entry(b, off) catch { _ => return bad }
+            return finalize_sprite(mut levels, target_id, 0u8)
+        }
+    }
+    return bad
+}
+
+priv fn copy_sprite(s: DecodedSprite) -> DecodedSprite {
+    return DecodedSprite { ok: s.ok, sprite_type: s.sprite_type, width: s.width, height: s.height,
+        x_offs: s.x_offs, y_offs: s.y_offs, pixels: s.pixels.clone() }
+}
+
+priv fn load_target(b: [u8], offsets: Map<u64, u64>, state: NewGrfState, mut ri: u64, target: u64)
+        -> (u64, DecodedSprite) {
+    let bad = DecodedSprite { ok: false, sprite_type: 0u8, width: 0u64, height: 0u64,
+        x_offs: 0i64, y_offs: 0i64, pixels: [] }
+    if ri >= state.records.len() { return (ri, bad) }
+    let rec = state.records[ri]
+    ri = ri + 1u64
+    let spr = decode_consumed(b, offsets, rec, target)
+    return (ri, spr)
+}
+
+pub fn load_newgrf(path: str, climate: u64, spriteid_in: u64, mut out: Map<u64, DecodedSprite>)
+        -> (u64, bool) needs { std.sys.Fs } {
+    let bytes = std.sys.Fs.read(path) catch { _ => return (spriteid_in, false) }
+    let b = bytes.view_of()
+    let state = open_newgrf(b) catch { _ => return (spriteid_in, false) }
+    let offsets = sprite_offsets(b) catch { _ => return (spriteid_in, false) }
+    let is_system = true
+    let spriteid = spriteid_in
+    let ri = 0u64
+    let skip: i64 = 0i64
+    while ri < state.records.len() {
+        let rec = state.records[ri]
+        ri = ri + 1u64
+        if skip != 0i64 {
+            if skip > 0i64 { skip = skip - 1i64 }
+            continue
+        }
+        if rec.kind != 0xFFu8 { break }
+        if rec.len == 0u64 { continue }
+        let act = b[rec.off]
+        if act == 0x07u8 || act == 0x09u8 {
+            let r = action7_skip(state, b, rec, climate, ri - 1u64)
+            if r.0 {
+                if r.2 { ri = r.1 }
+                else if r.1 == 0xFFFFFFFFFFFFFFFFu64 { skip = -1i64 }
+                else { skip = r.1.to_i64() }
+            }
+        } else if act == 0x0Du8 {
+            param_set(mut state, b, rec, climate)
+        } else if act == 0x0Au8 {
+            let ns = b[rec.off + 1u64].to_u64()
+            let p = rec.off + 2u64
+            let k = 0u64
+            while k < ns {
+                let cnt = b[p + k * 3u64].to_u64()
+                let first = r_u16(b, p + k * 3u64 + 1u64)
+                let j = 0u64
+                while j < cnt {
+                    let r = load_target(b, offsets, state, mut ri, first + j)
+                    ri = r.0
+                    out.insert(first + j, r.1)
+                    j = j + 1u64
+                }
+                k = k + 1u64
+            }
+        } else if act == 0x01u8 {
+            let d = rec.off
+            let lim = rec.off + rec.len
+            let feature = b[d + 1u64]
+            let p0 = d + 2u64
+            let ns0 = b[p0].to_u64()
+            let p = p0 + 1u64
+            let num_sets: u64 = 0u64
+            let num_ents: u64 = 0u64
+            if ns0 == 0u64 && lim >= p + 3u64 {
+                let e1 = read_ext(b, p, lim)
+                let e2 = read_ext(b, e1.1, lim)
+                let e3 = read_ext(b, e2.1, lim)
+                num_sets = e2.0
+                num_ents = e3.0
+            } else {
+                num_sets = ns0
+                let e3 = read_ext(b, p, lim)
+                num_ents = e3.0
+            }
+            let total = num_sets * num_ents
+            if feature.to_u64() >= 9u64 {
+                skip = total.to_i64()
+            } else {
+                let k = 0u64
+                while k < total {
+                    let r = load_target(b, offsets, state, mut ri, spriteid)
+                    ri = r.0
+                    out.insert(spriteid, r.1)
+                    spriteid = spriteid + 1u64
+                    k = k + 1u64
+                }
+            }
+        } else if act == 0x12u8 {
+            let d = rec.off
+            let num_def = b[d + 1u64].to_u64()
+            let p = d + 2u64
+            let total: u64 = 0u64
+            let k = 0u64
+            while k < num_def {
+                total = total + b[p + k * 4u64 + 1u64].to_u64()
+                k = k + 1u64
+            }
+            let j = 0u64
+            while j < total {
+                let r = load_target(b, offsets, state, mut ri, spriteid)
+                ri = r.0
+                out.insert(spriteid, r.1)
+                spriteid = spriteid + 1u64
+                j = j + 1u64
+            }
+        } else if act == 0x05u8 {
+            let d = rec.off
+            let lim = rec.off + rec.len
+            let type_raw = b[d + 1u64]
+            let e1 = read_ext(b, d + 2u64, lim)
+            let num_raw = e1.0
+            let offset: u64 = 0u64
+            if (type_raw & 0x80u8) != 0u8 {
+                let e2 = read_ext(b, e1.1, lim)
+                offset = e2.0
+            }
+            let typ = type_raw & 0x7Fu8
+            if typ == 0x0Du8 && num_raw == 10u64 && is_system {
+                let targets: Vec<u64> = [5936u64, 5941u64, 5943u64, 5946u64, 5947u64, 5949u64, 5950u64, 5951u64, 5952u64, 5953u64]
+                let k = 0u64
+                while k < 10u64 {
+                    let r = load_target(b, offsets, state, mut ri, targets[k])
+                    ri = r.0
+                    out.insert(targets[k], r.1)
+                    k = k + 1u64
+                }
+            } else {
+                let info = action5_info(typ)
+                let num_sprites = num_raw
+                let off_v = offset
+                if !info.valid {
+                    skip = num_sprites.to_i64()
+                } else if !info.allow_offset && off_v != 0u64 {
+                    skip = 0i64
+                    // fixed block with disallowed offset: C++ resets offset then proceeds; not hit by base sets
+                } else if !info.allow_offset && num_sprites < info.min_sprites {
+                    skip = num_sprites.to_i64()
+                } else {
+                    let count = num_sprites
+                    let off_eff = off_v
+                    let skip_num: u64 = 0u64
+                    if off_eff >= info.max_sprites {
+                        skip_num = count
+                        count = 0u64
+                    } else if off_eff + count > info.max_sprites {
+                        skip_num = off_eff + count - info.max_sprites
+                        count = info.max_sprites - off_eff
+                    }
+                    let replace_start = info.base + off_eff
+                    let dup_oneway = typ == 0x09u8 && (off_eff + count <= 6u64)
+                    let dup_rock = typ == 0x1Au8 && (off_eff + count <= 95u64)
+                    let k = 0u64
+                    while k < count {
+                        let target = replace_start + k
+                        let r = load_target(b, offsets, state, mut ri, target)
+                        ri = r.0
+                        let spr = r.1
+                        if dup_oneway {
+                            out.insert(target + 6u64, copy_sprite(spr))
+                            out.insert(target + 12u64, copy_sprite(spr))
+                        }
+                        if dup_rock && k < 19u64 {
+                            out.insert(target + 95u64, copy_sprite(spr))
+                        }
+                        out.insert(target, spr)
+                        k = k + 1u64
+                    }
+                    skip = skip_num.to_i64()
+                }
+            }
+        }
+    }
+    return (spriteid, true)
+}

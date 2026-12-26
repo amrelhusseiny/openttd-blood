@@ -236,10 +236,65 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     pchecks = pr2.0
     pdiffs = pr2.1
 
+    let echecks: u64 = 0u64
+    let ediffs: u64 = 0u64
+    let climates: Vec<str> = ["temperate", "arctic", "tropic", "toyland"]
+    let ci = 0u64
+    while ci < 4u64 {
+        let cname = climates[ci]
+        let full_d = load_digest("${root}/oracle/golden/sprites_full_${cname}.bin") catch { _ => return 2u8 }
+        let base_d = load_digest("${root}/oracle/golden/sprites_base_${cname}.bin") catch { _ => return 2u8 }
+        let out_map = Map.new<u64, DecodedSprite>()
+        let l1 = load_newgrf("${root}/vendor/openttd/media/baseset/openttd.grf", ci, 6283u64, mut out_map)
+        let l2 = load_newgrf("${assets}/ogfxe_extra.grf", ci, l1.0, mut out_map)
+        if !l1.1 || !l2.1 {
+            ediffs = ediffs + 1u64
+            std.sys.Stdio.write_out("EXTRAS LOAD FAIL climate=${cname}\n") catch { _ => () }
+        }
+        let id_ = 0u64
+        while id_ < 8347u64 {
+            let has_full = false
+            let full_line = full_d.lines.get_cloned(id_)
+            if full_line is .Some(_fv) { has_full = true }
+            if has_full {
+                let in_map = false
+                let got = out_map.get_cloned(id_)
+                if got is .Some(spr) {
+                    in_map = true
+                    echecks = echecks + 1u64
+                    if !sprite_matches(spr, full_d, id_) {
+                        ediffs = ediffs + 1u64
+                        if ediffs <= 12u64 {
+                            std.sys.Stdio.write_out("EXTRAS DIFF id=${id_} climate=${cname} got type=${spr.sprite_type.to_u64()} ${spr.width}x${spr.height} md5=${md5_hex(spr.pixels.view_of())}\n") catch { _ => () }
+                        }
+                    }
+                }
+                let need = id_ >= 4896u64
+                if !need {
+                    let base_line = base_d.lines.get_cloned(id_)
+                    if full_line is .Some(fv) {
+                        if base_line is .Some(bv) {
+                            if fv != bv { need = true }
+                        } else { need = true }
+                    }
+                }
+                if need && !in_map {
+                    ediffs = ediffs + 1u64
+                    if ediffs <= 12u64 {
+                        std.sys.Stdio.write_out("EXTRAS MISSING id=${id_} climate=${cname}\n") catch { _ => () }
+                    }
+                }
+            }
+            id_ = id_ + 1u64
+        }
+        ci = ci + 1u64
+    }
+
     std.sys.Stdio.write_out("sprites checked=${checked} diffs=${diffs}\n") catch { _ => return 2u8 }
     std.sys.Stdio.write_out("palette digests checked=${pchecks} diffs=${pdiffs}\n") catch { _ => return 2u8 }
-    if diffs == 0u64 && pdiffs == 0u64 && checked > 0u64 && pchecks > 0u64 {
-        std.sys.Stdio.write_out("GRF OK: verified ${checked} sprites + ${pchecks} palette/animation digests against oracle\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("extras checked=${echecks} diffs=${ediffs}\n") catch { _ => return 2u8 }
+    if diffs == 0u64 && pdiffs == 0u64 && ediffs == 0u64 && checked > 0u64 && pchecks > 0u64 {
+        std.sys.Stdio.write_out("GRF OK: verified ${checked} base/climate sprites + ${echecks} extra sprites + ${pchecks} palette/animation digests against oracle\n") catch { _ => return 2u8 }
         return 0u8
     }
     return 1u8
