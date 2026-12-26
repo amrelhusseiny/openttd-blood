@@ -411,3 +411,14 @@
   non-flat slope probes. Evidence:
   `C5 TOWNGROW_HOUSE OK ticks=30 map_tiles=16384 towns=8 rng=1233006010,1403095535`,
   `C4 OK record=38 ... towngrow_house=1`.
+
+- **C5 60-tick town growth increment**: Ported `GetRoadFoundation`,
+  `_invalid_tileh_slopes_road` tables and `CheckRoadSlope` into the
+  Clear/Trees/Normal-road `CmdBuildRoad` path (slope-compatible road bits,
+  foundation costs, bit extension, road type/owner/town updates), extended
+  `CleanUpRoadBits` for coast water and non-normal road/station/tunnel
+  connectivity, extended `GrowTownWithBridge` to the non-flat loop with
+  capped length, and guarded `GrowTownWithTunnel` on inclined slope direction.
+  Extended `c5_towngrow_house` golden to 60 ticks. Evidence:
+  `C5 TOWNGROW_HOUSE OK ticks=60 map_tiles=16384 towns=8 rng=2767079266,1677582334`,
+  `C4 OK record=38 ... towngrow_house=1`.

@@ -204,6 +204,31 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   town zone radius tests beyond the exercised town/period, non-flat slopes,
   bridge/tunnel growth, other layouts/road types and vehicle/station feedback.
 
+## C5 60-tick town growth increment
+
+- `engine/road.blood` ports `GetRoadFoundation`, the `_invalid_tileh_slopes_road`
+  tables and `CheckRoadSlope`, and reworks `CmdBuildRoad` to use them for
+  Clear/Trees/Normal-road tiles: slope-compatible straight/leveled roads,
+  foundation cost charging, road-bit autocompletion, existing-road bit
+  extension, and road type/owner/town updates on execute. `PRICE_BUILD_FOUNDATION`
+  (57) is added to `engine/economy.blood`.
+- `engine/town_growth.blood` completes the `CleanUpRoadBits` connectivity
+  subset (water coast tiles count as connective; non-normal road/station/tunnel
+  bit matching via mirrored road bits), extends `GrowTownWithBridge` with the
+  non-flat slope/water loop and population-capped length (5..11), and guards
+  `GrowTownWithTunnel` to the inclined-slope direction check.
+- `oracle/scripts/make_c5_towngrow_house_golden.sh` now records 60 town ticks;
+  the run builds roads on sloped ground and coastal stubs, places houses,
+  updates town counts and reaches road-bit extension on an existing coastal
+  junction. `tools/c4-verify::verify_town_grow_house` verifies the full map,
+  town state, RNG and injected command outcome.
+- Evidence: `C5 TOWNGROW_HOUSE OK ticks=60 map_tiles=16384 towns=8 rng=2767079266,1677582334`;
+  `C4 OK record=38 ... towngrow_house=1`.
+- Remaining: `LevelTownLand`/`TerraformTownTile`, actual bridge/tunnel command
+  construction and bridge type selection, rail-crossing cleanup
+  (`IsPossibleCrossing`), NewGRF house callbacks/HIDS, non-Original layouts,
+  road types other than road type 0, station/tunnel-road cleanup details.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
