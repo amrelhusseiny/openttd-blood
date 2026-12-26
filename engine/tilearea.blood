@@ -1,0 +1,162 @@
+// Spiral tile sequence iterator.
+// port of: src/tilearea_spiral.h::SpiralTileIterator,
+//          src/tilearea_spiral.cpp::SpiralTileIterator
+namespace engine
+
+pub struct SpiralTileIterator {
+    max_radius: u32,
+    ex_ne: u32,
+    ex_se: u32,
+    ex_sw: u32,
+    ex_nw: u32,
+    cur_radius: u32,
+    dir: u8,
+    position: u32,
+    x: i64,
+    y: i64,
+}
+
+fn spiral_extent_at(it: SpiralTileIterator, dir: u8) -> u32 {
+    if dir == DIAGDIR_NE { return it.ex_ne }
+    if dir == DIAGDIR_SE { return it.ex_se }
+    if dir == DIAGDIR_SW { return it.ex_sw }
+    return it.ex_nw
+}
+
+pub fn SpiralTileIterator.is_end(it: SpiralTileIterator) -> bool {
+    return it.cur_radius == it.max_radius && it.dir != DIAGDIR_INVALID
+}
+
+fn spiral_init_position(mut it: SpiralTileIterator) {
+    it.position = spiral_extent_at(it, it.dir) + it.cur_radius * 2u32 + 1u32
+}
+
+/// port of: src/tilearea_spiral.cpp::SpiralTileIterator::Increment
+fn spiral_increment(mut it: SpiralTileIterator) {
+    if it.dir == DIAGDIR_INVALID {
+        let west = tile_offs_by_dir(DIR_W)
+        it.x += west.0.to_i64()
+        it.y += west.1.to_i64()
+        it.dir = DIAGDIR_NE
+        spiral_init_position(mut it)
+        return
+    }
+    let off = tile_offs_by_diag_dir(it.dir)
+    it.x += off.0.to_i64()
+    it.y += off.1.to_i64()
+    it.position -= 1u32
+    if it.position > 0u32 { return }
+
+    it.dir += 1u8
+    if it.dir == 4u8 {
+        let west = tile_offs_by_dir(DIR_W)
+        it.x += west.0.to_i64()
+        it.y += west.1.to_i64()
+        it.cur_radius += 1u32
+        it.dir = DIAGDIR_NE
+    }
+    spiral_init_position(mut it)
+}
+
+/// port of: src/tilearea_spiral.cpp::SpiralTileIterator::SkipOutsideMap
+fn spiral_skip_outside_map(mut it: SpiralTileIterator, map: GameMap) {
+    let w = map_size_x(map).to_i64()
+    let h = map_size_y(map).to_i64()
+    while !it.is_end() && (it.x < 0i64 || it.y < 0i64 || it.x >= w || it.y >= h) {
+        spiral_increment(mut it)
+    }
+}
+
+/// port of: src/tilearea_spiral.cpp::SpiralTileIterator(TileIndex, uint)
+fn spiral_iterator_center(map: GameMap, center: u32, diameter: u32) -> SpiralTileIterator {
+    let odd = (diameter % 2u32) == 1u32
+    let it = SpiralTileIterator {
+        max_radius: diameter / 2u32,
+        ex_ne: if odd { 1u32 } else { 0u32 },
+        ex_se: if odd { 1u32 } else { 0u32 },
+        ex_sw: if odd { 1u32 } else { 0u32 },
+        ex_nw: if odd { 1u32 } else { 0u32 },
+        cur_radius: 0u32,
+        dir: if odd { DIAGDIR_INVALID } else { DIAGDIR_NE },
+        position: 0u32,
+        x: tile_x(map, center).to_i64(),
+        y: tile_y(map, center).to_i64(),
+    }
+    let out = it
+    if odd {
+        // center tile is yielded as-is; direction Invalid drives the first step west
+    } else {
+        spiral_init_position(mut out)
+        out.x = tile_x(map, center).to_i64() + 1i64
+        out.y = tile_y(map, center).to_i64()
+    }
+    spiral_skip_outside_map(mut out, map)
+    return out
+}
+
+/// port of: src/tilearea_spiral.cpp::SpiralTileIterator(TileIndex, uint, uint, uint)
+pub fn spiral_iterator_rect(map: GameMap, start_north: u32, radius: u32, w: u32, h: u32) -> SpiralTileIterator {
+    let it = SpiralTileIterator {
+        max_radius: radius,
+        ex_ne: w, ex_se: h, ex_sw: w, ex_nw: h,
+        cur_radius: 0u32,
+        dir: DIAGDIR_NE,
+        position: 0u32,
+        x: tile_x(map, start_north).to_i64() + w.to_i64() + 1i64,
+        y: tile_y(map, start_north).to_i64(),
+    }
+    let out = it
+    spiral_init_position(mut out)
+    spiral_skip_outside_map(mut out, map)
+    return out
+}
+
+/// port of: src/tilearea_spiral.h::SpiralTileSequence iteration (begin/++ until end)
+pub fn spiral_tile_sequence(map: GameMap, center: u32, diameter: u32) -> Vec<u32> {
+    let out: Vec<u32> = []
+    let it = spiral_iterator_center(map, center, diameter)
+    while !it.is_end() {
+        out.push(tile_xy(map, it.x.to_u32(), it.y.to_u32()))
+        spiral_increment(mut it)
+        spiral_skip_outside_map(mut it, map)
+    }
+    return out
+}
+
+test "SpiralTileSequence matches C++ odd/even/minimum cases" {
+    let map = GameMap.new(64u32, 64u32)
+    let center = tile_xy(map, 1u32, 1u32)
+    let odd = spiral_tile_sequence(map, center, 5u32)
+    let want_odd_xy: Vec<(u32, u32)> = [
+        (1u32, 1u32), (2u32, 0u32), (1u32, 0u32), (0u32, 0u32), (0u32, 1u32), (0u32, 2u32),
+        (1u32, 2u32), (2u32, 2u32), (2u32, 1u32), (0u32, 3u32), (1u32, 3u32), (2u32, 3u32),
+        (3u32, 3u32), (3u32, 2u32), (3u32, 1u32), (3u32, 0u32),
+    ]
+    assert odd.len() == want_odd_xy.len()
+    let i = 0u64
+    while i < odd.len() {
+        assert tile_x(map, odd[i]) == want_odd_xy[i].0 && tile_y(map, odd[i]) == want_odd_xy[i].1
+        i += 1u64
+    }
+
+    let even = spiral_tile_sequence(map, center, 6u32)
+    let want_even_xy: Vec<(u32, u32)> = [
+        (2u32, 1u32), (1u32, 1u32), (1u32, 2u32), (2u32, 2u32),
+        (3u32, 0u32), (2u32, 0u32), (1u32, 0u32), (0u32, 0u32), (0u32, 1u32), (0u32, 2u32),
+        (0u32, 3u32), (1u32, 3u32), (2u32, 3u32), (3u32, 3u32), (3u32, 2u32), (3u32, 1u32),
+        (0u32, 4u32), (1u32, 4u32), (2u32, 4u32), (3u32, 4u32), (4u32, 4u32), (4u32, 3u32),
+        (4u32, 2u32), (4u32, 1u32), (4u32, 0u32),
+    ]
+    assert even.len() == want_even_xy.len()
+    let j = 0u64
+    while j < even.len() {
+        assert tile_x(map, even[j]) == want_even_xy[j].0 && tile_y(map, even[j]) == want_even_xy[j].1
+        j += 1u64
+    }
+
+    let corner = tile_xy(map, 63u32, 63u32)
+    let one = spiral_tile_sequence(map, corner, 1u32)
+    assert one.len() == 1u64 && one[0] == corner
+    let two = spiral_tile_sequence(map, corner, 2u32)
+    assert two.len() == 1u64 && two[0] == corner
+}

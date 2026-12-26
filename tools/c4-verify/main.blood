@@ -407,6 +407,59 @@ priv fn verify_tree_ticks(root: str, name: str) -> bool needs { std.sys.Fs, std.
     return true
 }
 
+
+priv fn verify_editor_river_tropic(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_editor_river_tropic_before.c4settings") catch { _ => return false }
+    let after_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_editor_river_tropic.c4settings") catch { _ => return false }
+    let before = parse_settings(before_text) catch { _ => return false }
+    let after = parse_settings(after_text) catch { _ => return false }
+    let st = build_state(root, before, "tropic") catch { _ => return false }
+    st.set_game_mode(engine.GameMode.Editor)
+
+    let initial_map = map_dump(st)
+    let want_initial = std.sys.Fs.read("${root}/oracle/saves/tropic.map") catch { _ => return false }
+    if initial_map != want_initial {
+        std.sys.Stdio.write_out("C4 EDITOR RIVER FAIL initial map mismatch\n") catch { _ => () }
+        return false
+    }
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let info = if pack.by_id(89u64) is .Some(x) { x } else { return false }
+    let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+    let outcome = engine.post_command(mut st, pack, 89u64, 0u32, flags, 13778u32,
+        engine.CommandArgs.BuildCanal { start_tile: 13778u32, wc: 2u8, diagonal: false }) catch { _ => return false }
+    if outcome.failed() {
+        std.sys.Stdio.write_out("C4 EDITOR RIVER FAIL command failed err=${outcome.test_cost().get_error_message()}/${outcome.exec_cost().get_error_message()}\n") catch { _ => () }
+        return false
+    }
+    if st.random_state0() != after.rng0 || st.random_state1() != after.rng1 {
+        std.sys.Stdio.write_out("C4 EDITOR RIVER FAIL rng ${st.random_state0()},${st.random_state1()} != ${after.rng0},${after.rng1}\n") catch { _ => () }
+        return false
+    }
+    let cj = 0u64
+    while cj < after.companies.len() {
+        let c = after.companies[cj]
+        if st.company_money(c.id) != c.money || st.company_terraform_limit(c.id) != c.terraform_limit ||
+            st.company_clear_limit(c.id) != c.clear_limit || st.company_tree_limit(c.id) != c.tree_limit {
+            std.sys.Stdio.write_out("C4 EDITOR RIVER FAIL company ${c.id} mismatch money=${st.company_money(c.id)}/${c.money}\n") catch { _ => () }
+            return false
+        }
+        cj += 1u64
+    }
+    let map = map_dump(st)
+    let want = std.sys.Fs.read("${root}/oracle/golden/c4_editor_river_tropic.map") catch { _ => return false }
+    if map != want {
+        let di = 0u64
+        while di < map.len() && di < want.len() && map[di] == want[di] { di += 1u64 }
+        let gb: u8 = if di < map.len() { map[di] } else { 0u8 }
+        let wb: u8 = if di < want.len() { want[di] } else { 0u8 }
+        std.sys.Stdio.write_out("C4 EDITOR RIVER FAIL map mismatch at byte ${di} (bytes ${map.len()}/${want.len()}) got=${gb} want=${wb}\n") catch { _ => () }
+        return false
+    }
+    std.sys.Stdio.write_out("C4 EDITOR RIVER OK tropic tile=13778 rng=${after.rng0},${after.rng1} money=${st.company_money(0u8)}\n") catch { _ => () }
+    return true
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -576,8 +629,9 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_tree_ticks(root, "flat") { return 1u8 }
     if !verify_tree_ticks(root, "arctic") { return 1u8 }
     if !verify_tree_ticks(root, "tropic") { return 1u8 }
+    if !verify_editor_river_tropic(root) { return 1u8 }
 
-    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1\n") catch { _ => return 2u8 }
     return 0u8
 }
 

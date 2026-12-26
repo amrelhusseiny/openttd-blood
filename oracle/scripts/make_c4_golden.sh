@@ -126,3 +126,18 @@ EOF2
         > "$TMP/c4_tree_ticks_${name}.log" 2>&1
 done
 echo "generated C4 periodic tree-tick goldens in $GOLD"
+
+# Generate editor-mode river building / desert-zone clearing golden on tropic.
+SCRIPT="$TMP/c4_editor_river_tropic.txt"
+cat > "$SCRIPT" <<EOF2
+load-raw oracle/saves/tropic.sav
+dump-c4-settings $GOLD/c4_editor_river_tropic_before.c4settings
+set-game-mode 2
+cmd build-canal-post 13778 13778 2 0 0
+dump-map $GOLD/c4_editor_river_tropic.map
+dump-c4-settings $GOLD/c4_editor_river_tropic.c4settings
+EOF2
+env OTTD_ORACLE_SCRIPT="$SCRIPT" OTTD_ORACLE_RES=640x480 \
+    timeout 180 "$ROOT/oracle/run.sh" -g "$ROOT/oracle/saves/tropic.sav" \
+    > "$TMP/c4_editor_river_tropic.log" 2>&1
+echo "generated C4 editor river golden in $GOLD"

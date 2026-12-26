@@ -191,3 +191,25 @@ spreading tick (tile-loop growth itself is ported and verified).
 - Remaining gaps: depot name/town assignment and build date, company water
   infrastructure counters, `CheckForDockingTile` updates, vehicle-on-tile
   checks, and bridge-height error parameter encoding.
+
+
+## C4 spiral sequence and editor river increment
+
+- Ported `src/tilearea_spiral.h`/`src/tilearea_spiral.cpp`
+  `SpiralTileIterator` (center/diameter and rectangular constructors,
+  `SkipOutsideMap`, `InitPosition`, `Increment`, end condition) in
+  `engine/tilearea.blood`, including the C++ minimum/odd/even coordinate
+  tests. Unit evidence: `blood test -k Spiral` -> `passed=1 failed=0`.
+- Ported `src/water_cmd.cpp::MakeRiverAndModifyDesertZoneAround` and the
+  editor river branch of `CmdBuildCanal` (river `MakeRiver(Random())` followed
+  by `SpiralTileSequence(tile, RIVER_OFFSET_DESERT_DISTANCE=5)` clearing
+  desert tropic zones to normal).
+- Oracle instrumentation adds `set-game-mode N` (debug mode switch only).
+  `oracle/scripts/make_c4_golden.sh` adds a tropic Editor scenario that loads
+  `tropic.sav`, builds a river at tile 13778 and dumps
+  `c4_editor_river_tropic_before.c4settings`, `c4_editor_river_tropic.map` and
+  `c4_editor_river_tropic.c4settings`. `tools/c4-verify` replays command 89 in
+  Editor mode and checks the full final map, RNG and company money.
+- Evidence: `/tmp/c4_verify /workspace/openttd-blood` ->
+  `C4 EDITOR RIVER OK tropic tile=13778 rng=2676613847,2158152181 money=96220`,
+  `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3 editor_river=1`.

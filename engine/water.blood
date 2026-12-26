@@ -17,6 +17,7 @@ pub const STR_ERROR_OWNED_BY: u32 = 0xFACu32
 pub const STR_ERROR_MUST_BE_BUILT_ON_WATER: u32 = 0x105Cu32
 pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_LOCK: u32 = 0x1076u32
 pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_SHIP_DEPOT: u32 = 0x1079u32
+pub const RIVER_OFFSET_DESERT_DISTANCE: u32 = 5u32
 
 /// port of: src/water_map.h::IsLock
 pub fn is_lock(map: GameMap, tile: u32) -> bool {
@@ -341,6 +342,26 @@ pub fn cmd_build_ship_depot(mut st: CommandState, flags: DoCommandFlags, tile: u
     return cost
 }
 
+/// port of: src/water_cmd.cpp::MakeRiverAndModifyDesertZoneAround (desert cleanup helper)
+fn modify_desert_zone_around(mut st: CommandState, tile: u32) {
+    let tiles = spiral_tile_sequence(st.map, tile, RIVER_OFFSET_DESERT_DISTANCE)
+    let i = 0u64
+    while i < tiles.len() {
+        let t = tiles[i]
+        if get_tropic_zone(st.map, t) == TROPIC_ZONE_DESERT {
+            set_tropic_zone(mut st.map, t, TROPIC_ZONE_NORMAL)
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/water_cmd.cpp::MakeRiverAndModifyDesertZoneAround
+pub fn make_river_and_modify_desert_zone_around(mut st: CommandState, tile: u32) {
+    let r = st.random_next()
+    make_river(mut st.map, st.terrain, tile, (r & 0xFFu32).to_u8())
+    modify_desert_zone_around(mut st, tile)
+}
+
 /// port of: src/water_cmd.cpp::CmdBuildCanal
 pub fn cmd_build_canal(mut st: CommandState, flags: DoCommandFlags, tile: u32, start_tile: u32, wc: u8, diagonal: bool) -> CommandCost fails { std.Malformed } {
     if start_tile >= map_size(st.map) || !is_valid_water_class(wc) { return cmd_error() }
@@ -369,7 +390,9 @@ pub fn cmd_build_canal(mut st: CommandState, flags: DoCommandFlags, tile: u32, s
             if wc == WATER_CLASS_RIVER {
                 let r = st.random_next()
                 make_river(mut st.map, st.terrain, current_tile, (r & 0xFFu32).to_u8())
-                // editor desert-zone clearing belongs to C5/editor work.
+                if st.game_mode == GameMode.Editor {
+                    modify_desert_zone_around(mut st, current_tile)
+                }
             } else if wc == WATER_CLASS_SEA && tile_height(st.map, current_tile) == 0u8 {
                 make_sea(mut st.map, st.terrain, current_tile, false)
             } else {

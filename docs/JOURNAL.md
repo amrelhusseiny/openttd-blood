@@ -251,3 +251,16 @@
   goldens regenerated twice byte-identically. Remaining ship-depot gaps:
   depot name/town/build date, water infrastructure counters, docking updates,
   vehicle checks and bridge-height parameter encoding.
+
+- **C4 spiral sequence / editor river increment (in progress)**: Ported
+  `SpiralTileIterator` from `src/tilearea_spiral.h/.cpp` (center/diameter and
+  rectangular constructors, bounds skipping, increment and end condition) in
+  `engine/tilearea.blood` with C++ minimum/odd/even coordinate tests; ported
+  `src/water_cmd.cpp::MakeRiverAndModifyDesertZoneAround` and the editor river
+  branch of `CmdBuildCanal` (river plus 5x5 spiral desert-zone clearing).
+  Added oracle debug script op `set-game-mode N`; `make_c4_golden.sh` adds a
+  tropic Editor river build golden and `tools/c4-verify` replays command 89 in
+  Editor mode checking map, RNG and company money. Evidence:
+  `C4 EDITOR RIVER OK tropic tile=13778 rng=2676613847,2158152181 money=96220`,
+  `C4 OK record=38 prices=71 map_tiles=16384 rng=119064061,3946163036 loops=3 tree_ticks=3 editor_river=1`;
+  `blood test` -> `passed=40 failed=0`.
