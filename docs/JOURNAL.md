@@ -855,3 +855,11 @@
   mid and final detail state. Evidence: `C7 CONSIST SELL OK record=10
   map=ok money_ok`; `C7_CONSIST_SELL_GOLDENS_DETERMINISTIC`; `blood test`
   -> `passed=60 failed=0`.
+
+- **C7 train reverse-direction increment**: Added command 41
+  `CmdReverseTrainDirection` base subset (single-unit `Flipped` toggle with
+  multihead/callback/depot checks; whole-train depot no-op with front/crashed
+  checks), oracle `reverse-train-post`, deterministic 12-command flat golden
+  and c7-verify detail-state comparison. Evidence: `C7 REVERSE OK record=12
+  map=ok money_ok`; `C7_REVERSE_GOLDENS_DETERMINISTIC`; `blood test` ->
+  `passed=60 failed=0`.

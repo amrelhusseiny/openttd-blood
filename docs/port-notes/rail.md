@@ -341,6 +341,16 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 CONSIST SELL OK record=10 map=ok money_ok`;
   `C7_CONSIST_SELL_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
 
+### C7 train reverse-direction increment
+- Added `CmdReverseTrainDirection` command 41 base subset (single-unit
+  `Flipped` flag toggle with multihead/callback/depot checks; whole-train
+  front/crashed checks and all-in-depot no-op; unsupported moving reversal
+  paths fail explicitly), oracle `reverse-train-post` op (synced), and
+  deterministic 12-command flat golden over an engine+wagons consist verified
+  by detail `rail_flags`.
+- Evidence: `C7 REVERSE OK record=12 map=ok money_ok`;
+  `C7_REVERSE_GOLDENS_DETERMINISTIC`; `blood test` -> `passed=60 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
@@ -373,6 +383,7 @@ on the corpus saves and rail command record goldens.
   UI remain unported. Train build/depot path now covers base single-head
   engine purchase with saved engine availability; wagons, multiheads,
   articulated parts, full refit capacities, `ConsistChanged` caches and
-  capacity updates, train movement/orders/tick, multiheaded sales/chain
-  validation, moving non-head/split chains, train save loading fields, YAPF
-  and train/signal interaction remain unported (see `docs/port-notes/trains.md`).
+  capacity updates, train movement/orders/tick, moving-train reversal,
+  multiheaded sales/chain validation, moving non-head/split chains, train
+  save loading fields, YAPF and train/signal interaction remain unported (see
+  `docs/port-notes/trains.md`).

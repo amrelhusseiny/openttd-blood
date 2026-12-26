@@ -10,6 +10,8 @@ pub const STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE: u32 = 0x1095u32
 pub const STR_ERROR_TOO_MANY_VEHICLES_IN_GAME: u32 = 0x10BDu32
 pub const STR_ERROR_TRAIN_MUST_BE_STOPPED_INSIDE_DEPOT: u32 = 0x1025u32
 pub const STR_ERROR_VEHICLE_IS_DESTROYED: u32 = 0x10BFu32
+pub const STR_ERROR_TRAINS_CAN_ONLY_BE_ALTERED_INSIDE_A_DEPOT: u32 = 0x1029u32
+pub const STR_ERROR_CAN_T_REVERSE_DIRECTION_RAIL_VEHICLE_MULTIPLE_UNITS: u32 = 0x102Cu32
 
 /// port of: src/rail.h::HasPowerOnRail(RailTypes engine_types, RailType tile_type) (base subset)
 fn rail_types_has_power_on_rail(engine_types: u64, tile_type: u8) -> bool {
@@ -478,7 +480,7 @@ fn cmd_move_rail_vehicle(
     if src_head.index == dst_head.index { return CommandCost.new() }
     if src.index != src_head.index { fail std.Malformed { at: src_id.to_u64() } }
     if !vehicle_is_stopped_in_depot(st, src_head) || !vehicle_is_stopped_in_depot(st, dst_head) {
-        return CommandCost.error(0x1029u32)
+        return CommandCost.error(STR_ERROR_TRAINS_CAN_ONLY_BE_ALTERED_INSIDE_A_DEPOT)
     }
     if flags.test(DoCommandFlag.Execute) {
         remove_from_consist(mut st, src_id, true)
@@ -603,4 +605,64 @@ pub fn cmd_sell_vehicle(
         return cmd_sell_rail_wagon(mut st, flags, v, sell_chain, backup_order)?
     }
     fail std.Malformed { at: v.index.to_u64() }
+}
+
+
+/// port of: src/train_cmd.cpp::IsWholeTrainInsideDepot
+fn is_whole_train_inside_depot(st: CommandState, front: Vehicle) -> bool {
+    let cur = front
+    let guard = 0u64
+    while guard < 100000u64 {
+        if cur.track != 0x80u8 || cur.tile != front.tile { return false }
+        if cur.next == INVALID_VEHICLE_ID { return true }
+        if vehicle_by_id(st, cur.next) is .Some(nv) { cur = nv } else { return false }
+        guard += 1u64
+    }
+    return false
+}
+
+/// port of: src/train_cmd.cpp::CmdReverseTrainDirection (base depot single-unit and no-op whole-train subset)
+pub fn cmd_reverse_train_direction(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, reverse_single_veh: bool,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN { return cmd_error() }
+    if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if reverse_single_veh {
+        if v.engine_type >= st.engines.len().to_u16() { return cmd_error() }
+        let e = st.engines[v.engine_type.to_u64()]
+        if (v.subtype & GVSF_MULTIHEADED) != 0u8 ||
+            (e.callback_mask & (1u16 << 4u16)) != 0u16 {
+            return CommandCost.error(STR_ERROR_CAN_T_REVERSE_DIRECTION_RAIL_VEHICLE_MULTIPLE_UNITS)
+        }
+        let front = vehicle_first(st, v)
+        if !vehicle_is_stopped_in_depot(st, front) {
+            return CommandCost.error(STR_ERROR_TRAINS_CAN_ONLY_BE_ALTERED_INSIDE_A_DEPOT)
+        }
+        if flags.test(DoCommandFlag.Execute) {
+            let mv = st.vehicles[v.index.to_u64()]
+            mv.rail_flags = mv.rail_flags ^ (1u16 << 4u16) // VehicleRailFlag::Flipped
+            st.vehicles[v.index.to_u64()] = mv
+            // ConsistChanged(CCF_ARRANGE) cached values and window invalidation remain gaps.
+        }
+    } else {
+        if (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+        if (v.vehstatus & VEHSTATE_CRASHED) != 0u8 { return cmd_error() }
+        if flags.test(DoCommandFlag.Execute) {
+            if v.cur_speed != 0u16 {
+                // Realistic acceleration model flips the Reversing flag while moving; not modeled.
+                fail std.Malformed { at: veh_id.to_u64() }
+            }
+            let mv = st.vehicles[v.index.to_u64()]
+            mv.cur_speed = 0u16
+            st.vehicles[v.index.to_u64()] = mv
+            // ReverseTrainDirection returns without changes when the whole train is in a depot.
+            if !is_whole_train_inside_depot(st, mv) {
+                fail std.Malformed { at: veh_id.to_u64() }
+            }
+        }
+    }
+    return CommandCost.new()
 }

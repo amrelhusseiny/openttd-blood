@@ -927,10 +927,10 @@ index 0000000..0d98fb5
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..ab8a0e8
+index 0000000..aa109d3
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,526 @@
+@@ -0,0 +1,535 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -947,6 +947,7 @@ index 0000000..ab8a0e8
 +#include "tree_cmd.h"
 +#include "terraform_cmd.h"
 +#include "vehicle_cmd.h"
++#include "train_cmd.h"
 +#include "vehicle_base.h"
 +#include "water_cmd.h"
 +#include "town_cmd.h"
@@ -1444,6 +1445,14 @@ index 0000000..ab8a0e8
 +		bool use_free = ArgInt(args, 4) != 0;
 +		CargoType cargo = static_cast<CargoType>(ArgU32(args, 5));
 +		(void)Command<Commands::BuildVehicle>::Post(STR_ERROR_CAN_T_BUY_TRAIN, tile, eid, use_free, cargo, ClientID::Invalid);
++		return true;
++	}
++	if (name == "reverse-train-post") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		bool reverse_single = ArgInt(args, 3) != 0;
++		Vehicle *v = Vehicle::GetIfValid(veh_id);
++		TileIndex location = (v != nullptr && v->type == VehicleType::Train) ? v->tile : TileIndex(0);
++		(void)Command<Commands::ReverseTrainDirection>::Post(STR_ERROR_CAN_T_REVERSE_DIRECTION_RAIL_VEHICLE, location, veh_id, reverse_single);
 +		return true;
 +	}
 +	if (name == "sell-vehicle-post") {

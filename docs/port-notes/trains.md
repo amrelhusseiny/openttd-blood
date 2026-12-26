@@ -109,6 +109,17 @@ OpenTTD 16.0 sources verified in `vendor/openttd` (commit
   `sell_chain`/`backup_order` behavior. Multiheaded/articulated parts,
   implicit destination moves and order backup remain gated/gaps.
 
+### Reverse direction (`CmdReverseTrainDirection`)
+
+- `cmd_reverse_train_direction` command 41 base subset: train lookup
+  (`VehicleType::Train` check), ownership, single-unit path rejecting
+  multiheaded/callback-articulated engines and requiring the chain stopped in
+  a depot, toggling `VehicleRailFlag::Flipped` on the selected vehicle;
+  whole-train path checking primary/front engine, crashed state, clearing
+  speed and preserving state when the whole train is inside a depot
+  (`IsWholeTrainInsideDepot` early return), with unsupported moving/partial
+  reversal paths failing explicitly.
+
 ## Verification
 
 `oracle/scripts/make_c7_train_build_golden.sh` builds a deterministic
@@ -162,14 +173,20 @@ wagons), sell a middle wagon, then sell the remaining chain head with
 `sell_chain=1`. Mid-run `dump-vehicle-detail` snapshots verify both
 intermediate chains and final deletion/refunds.
 
+`oracle/scripts/make_c7_reverse_golden.sh` generates a deterministic
+12-command flat.sav reverse-direction golden over an engine+forked free-wagon
+consist: toggles `Flipped` on the engine and wagons (detail `rail_flags` 16),
+toggles the engine back, verifies whole-train depot reversal is a no-op, and
+checks invalid/effect IDs (`CMD_ERROR`).
+
 `tools/c7-verify` now loads `content/base/cargoes.txt`,
 `content/base/engines.txt`, save `ENGN` and `VEHS`, and replays commands
-0/1/2/3/4/5/7/8/9/13/15/26/34/35/114/115. For `c7_train_build`,
+0/1/2/3/4/5/7/8/9/13/15/26/34/35/41/114/115. For `c7_train_build`,
 `c7_train_sell` and `c7_wagon_build` it compares the complete oracle
 `OTTD-STATE 1` vehicle list before and after replay
 (index/type/tile/dest/speed/dir/owner/cargo_type/cargo/cargo_cap/profit);
-for `c7_wagon_consist` and `c7_consist_sell` it compares the full
-`OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale).
+for `c7_wagon_consist`, `c7_consist_sell` and `c7_reverse` it compares the
+full `OTTD-VEHICLES 1` detail list (plus mid-run consist snapshots for sale).
 Both also check command test/exec costs, errors, company, RNG, map checksum
 and money.
 
@@ -185,6 +202,7 @@ C7 TRAIN SELL OK record=12 map=ok money_ok
 C7 WAGON BUILD OK record=11 map=ok money_ok
 C7 WAGON CONSIST OK record=7 map=ok money_ok
 C7 CONSIST SELL OK record=10 map=ok money_ok
+C7 REVERSE OK record=12 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -209,6 +227,11 @@ C7 CONSIST SELL OK record=10 map=ok money_ok
   implicit destination search (`FindGoodVehiclePos`), splitting/moving single
   non-head wagons, moving into/out of a train for drag UI, max train length
   validation and command dispatch are not yet ported.
+- `CmdReverseTrainDirection` whole-train reversal outside an all-in-depot
+  train (moving reversal/backing up, `Reversing` flag, crossing updates,
+  reservations, pathfinding) and multiheaded/articulated single-unit reversal
+  are not ported; only the depot no-op whole-train branch and single-unit
+  `Flipped` flag toggle are covered.
 - Linked base engine/wagon sale supports whole-chain deletion and
   single-part detachment, but multiple front-engine order/shared transfer,
   order backup, chain validation (`CheckTrainAttachment` max length),
