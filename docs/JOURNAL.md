@@ -328,3 +328,14 @@
   `tools/c4-verify`. Evidence:
   `C5 TOWNRATING OK record=6 map_tiles=16384 towns=8 rating0=300`,
   `C4 OK record=38 ... town_cmds=9 town_rating=6`.
+
+- **C5 town tick decrement increment (GrowTown pending)**: Ported
+  `src/town_cmd.cpp::OnTick_Town` and `TownTickHandler` up to the
+  grow-counter decrement path (growth attempt delegates to explicitly
+  unported `grow_town`). Added oracle `town-ticks N` and
+  `make_c5_towntick_golden.sh`/`c5_towntick` goldens for one tick after
+  setting town 3 growth rate so grow_counter decrements 2->1 without invoking
+  GrowTown. Extended `tools/c4-verify::verify_town_tick` to verify costs,
+  tick, RNG, map and all town state. Evidence:
+  `C5 TOWNTICK OK ticks=1 map_tiles=16384 towns=8 ctr1=1 rng=109102511,3162215359`,
+  `C4 OK record=38 ... town_tick=1`. Full road/house growth remains open.

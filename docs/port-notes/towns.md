@@ -114,6 +114,22 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
 - Evidence: `C5 TOWNRATING OK record=6 map_tiles=16384 towns=8 rating0=300`;
   `C4 OK ... town_rating=6`.
 
+## C5 TownTickHandler decrement increment (GrowTown pending)
+
+- Ported `src/town_cmd.cpp::OnTick_Town` and the `TownTickHandler`
+  non-decrement/grow-counter decrement path in `engine/town.blood`. The
+  growth-attempt branch calls `grow_town`, which currently fails explicitly
+  as unported (`GrowTown`/`BuildRoad`/house placement remain the next C5 work).
+- Added oracle `town-ticks N` (increments `TimerGameTick::counter` and calls
+  `OnTick_Town()`) and `make_c5_towntick_golden.sh`: sets town 3 custom growth
+  rate 8000 (producing grow_counter 2 and IsGrowing flag), then runs one town
+  tick so grow_counter decrements to 1 without invoking GrowTown.
+- `tools/c4-verify::verify_town_tick` replays the growth-rate command and tick,
+  checking costs/errors, tick, RNG, full map and all town
+  flags/growth_rate/grow_counter/population/houses.
+- Evidence: `C5 TOWNTICK OK ticks=1 map_tiles=16384 towns=8 ctr1=1 rng=109102511,3162215359`;
+  `C4 OK ... town_tick=1`.
+
 ## Current gaps
 
 - Nested CITY supplied/accepted cargo histories, received stats, acceptance
@@ -121,8 +137,10 @@ against `oracle/golden/c5_towns_<save>.txt` for all 11 saves.
   `text` is stored as raw decoded bytes but not covered by the oracle snapshot.
 - `InitializeBuildingCounts`/`IncreaseBuildingCount`, town radius/kd-tree
   caches, `Town::UpdateVirtCoord` and station proximity lists are not modeled.
-- Town growth simulation itself (`TownTickHandler`/`GrowTown`, `GrowTownAtRoad`,
-  `GrowTownInTile` and road/house expansion), active-station counting
+- Town growth simulation itself (`GrowTown`, `GrowTownAtRoad`, `GrowTownInTile`,
+  `BuildRoad`, road map accessors, town house placement, bridge/tunnel growth
+  and road/house expansion; calling the tick growth-attempt branch currently
+  fails explicitly), active-station counting
   (`CountActiveStations`/`ForAllStationsNearTown`),
   received cargo history (`received[].old_act` currently treated as zero),
   town actions/other commands (`CmdTownSetText`, `CmdExpandTown`,

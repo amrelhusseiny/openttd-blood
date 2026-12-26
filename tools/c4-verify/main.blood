@@ -866,6 +866,70 @@ priv fn verify_town_rating(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio 
     return true
 }
 
+
+priv fn verify_town_tick(root: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let before_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towntick_before.c4settings") catch { _ => return false }
+    let after_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towntick_after.c4settings") catch { _ => return false }
+    let before = parse_settings(before_text) catch { _ => return false }
+    let after = parse_settings(after_text) catch { _ => return false }
+    let st = build_state(root, before, "flat") catch { _ => return false }
+    let cmd_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return false }
+    let pack = engine.parse_commands_text(cmd_text) catch { _ => return false }
+    let record_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towntick.record") catch { _ => return false }
+    let rec = parse_record(record_text) catch { _ => return false }
+    let records = rec.0
+    if rec.1 != 1i64 || records.len() != 1u64 { return false }
+    let r = records[0u64]
+    if r.cmd_id != 77u64 { return false }
+    let info = if pack.by_id(77u64) is .Some(x) { x } else { return false }
+    let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+    let bytes = decode_hex(r.args_hex)
+    if bytes.len() != 4u64 { return false }
+    let tid = bytes[0u64].to_u16() | (bytes[1u64].to_u16() << 8u16)
+    let gr = bytes[2u64].to_u16() | (bytes[3u64].to_u16() << 8u16)
+    st.set_current_company(engine.OWNER_DEITY)
+    let outcome = engine.post_command(mut st, pack, 77u64, 0u32, flags, 0u32,
+        engine.CommandArgs.TownGrowthRate { town_id: tid, growth_rate: gr }) catch { _ => return false }
+    st.set_current_company(0u8)
+    if outcome.rejected_before() || r.company != outcome.record_company() { return false }
+    let tc = outcome.test_cost()
+    let ec = outcome.exec_cost()
+    if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+        r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+        r.failed != outcome.failed() { return false }
+    if after.tick < before.tick { return false }
+    let n = after.tick - before.tick
+    let k = 0u64
+    while k < n {
+        st.set_tick(st.tick() + 1u64)
+        let _ = engine.on_tick_town(mut st) catch { _ => return false }
+        k += 1u64
+    }
+    if st.tick() != after.tick || st.random_state0() != after.rng0 || st.random_state1() != after.rng1 { return false }
+    let map = map_dump(st)
+    let want_map = std.sys.Fs.read("${root}/oracle/golden/c5_towntick_after.map") catch { _ => return false }
+    if map != want_map { return false }
+    let town_text = std.sys.Fs.read_text("${root}/oracle/golden/c5_towntick_after.townstate") catch { _ => return false }
+    let expects = parse_towncmd_townstate(town_text)
+    if expects.len() != st.town_count() { return false }
+    let j = 0u64
+    while j < expects.len() {
+        let e = expects[j]
+        if st.town_id(j).to_u64() != e.id || st.town_xy(j).to_u64() != e.xy ||
+            st.town_flags(j).to_u64() != e.flags ||
+            st.town_growth_rate(j).to_u64() != e.growth_rate ||
+            st.town_grow_counter(j).to_u64() != e.grow_counter ||
+            st.town_population(j).to_u64() != e.population ||
+            st.town_num_houses(j).to_u64() != e.houses {
+            std.sys.Stdio.write_out("C5 TOWNTICK FAIL town ${j}: counter=${st.town_grow_counter(j)}/${e.grow_counter} flags=${st.town_flags(j)}/${e.flags}\n") catch { _ => () }
+            return false
+        }
+        j += 1u64
+    }
+    std.sys.Stdio.write_out("C5 TOWNTICK OK ticks=${n} map_tiles=${st.tile_count()} towns=${st.town_count()} ctr1=${st.town_grow_counter(3u64)} rng=${after.rng0},${after.rng1}\n") catch { _ => () }
+    return true
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -1039,8 +1103,9 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_house_clear(root) { return 1u8 }
     if !verify_town_cmds(root) { return 1u8 }
     if !verify_town_rating(root) { return 1u8 }
+    if !verify_town_tick(root) { return 1u8 }
 
-    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1 house_clear=4 town_cmds=9 town_rating=6\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C4 OK record=${checks} prices=${before.prices.len()} map_tiles=${st.tile_count()} rng=${after.rng0},${after.rng1} loops=3 tree_ticks=3 editor_river=1 house_clear=4 town_cmds=9 town_rating=6 town_tick=1\n") catch { _ => return 2u8 }
     return 0u8
 }
 
