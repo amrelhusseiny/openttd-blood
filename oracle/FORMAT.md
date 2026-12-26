@@ -41,6 +41,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `town-ticks N` | Advance `TimerGameTick::counter` by one and call `OnTick_Town()` `N` times (used for the C5 town tick golden). |
 | `set-game-mode N` | Set `_game_mode` to the `GameMode` ordinal (0 Menu, 1 Normal, 2 Editor, 3 Bootstrap); used by the C4 editor river golden. |
 | `dump-town-state PATH` | Write an `OTTD-TOWNSTATE 1` snapshot of all town decoded fields (below). |
+| `dump-industry-state PATH` | Write an `OTTD-INDSTATE 1` snapshot of detailed industry state, cargo slots and histories (below). |
 | `render-viewport PATH W H TILEX TILEY ZOOM PALFRAME` | Render a standalone world viewport centred on tile (TILEX,TILEY), size W x H, zoom 0..5. |
 | `render-window PATH CLASS NUM W H PALFRAME` | Render a window region from the current screen (NUM=-1 picks the first window of CLASS). |
 | `render-screen PATH PALFRAME` | Render the full current screen. |
@@ -243,3 +244,30 @@ town <id> xy <TileIndex> grfid <uint32> nametype <uint16> nameparts <uint32>
 the raw two's-complement `int16_t` bit patterns; `unwanted` raw `int8_t` byte
 patterns. Each line is space-separated. Nested cargo histories and encoded
 text are not included in this version.
+
+
+## OTTD-INDSTATE 1 (text)
+
+One line per `Industry::Iterate()` entry, used by C6 industry-state
+verification:
+
+```
+OTTD-INDSTATE 1
+industries <count>
+industry <id> type <uint8> tile <TileIndex> w <uint8> h <uint8>
+    town <id|65535> neutral_station <id|65535> prod <uint8> counter <uint16>
+    owner <uint8> random_colour <uint8> last_prod_year <int32>
+    was_cargo_delivered <uint8> ctlflags <uint8> founder <uint8>
+    construction_date <int32> construction_type <uint8>
+    selected_layout <uint8> exclusive_supplier <uint8>
+    exclusive_consumer <uint8> psa <id|0> random <uint16>
+    texthex <hex bytes> valid_history <uint64>
+    accepted <count> [cargo waiting last_accepted accumulated_waiting hcount
+        (accepted waiting)*hcount]...
+    produced <count> [cargo waiting rate hcount
+        (production transported)*hcount]...
+```
+
+`accepted`/`produced` encode variable cargo slots. `hcount` is 0 for a null
+accepted history or 61 (`HISTORY_RECORDS`) when present; each history record
+is a pair of `uint16_t` fields. `texthex` hex-encodes the decoded encoded text.

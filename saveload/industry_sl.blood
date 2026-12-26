@@ -3,6 +3,31 @@
 // port of: src/saveload/saveload.cpp::SlTableHeader, SlIterateArray, SlReadSimpleGamma
 namespace saveload
 
+pub struct SaveAcceptedHistory {
+    accepted: u16,
+    waiting: u16,
+}
+
+pub struct SaveAcceptedCargo {
+    cargo: u8,
+    waiting: u16,
+    last_accepted: i32,
+    accumulated_waiting: u32,
+    history: Vec<SaveAcceptedHistory>,
+}
+
+pub struct SaveProducedHistory {
+    production: u16,
+    transported: u16,
+}
+
+pub struct SaveProducedCargo {
+    cargo: u8,
+    waiting: u16,
+    rate: u8,
+    history: Vec<SaveProducedHistory>,
+}
+
 pub struct SaveIndustry {
     location_tile: u32,
     location_w: u8,
@@ -27,6 +52,8 @@ pub struct SaveIndustry {
     random: u16,
     text: str,
     valid_history: u64,
+    accepted: Vec<SaveAcceptedCargo>,
+    produced: Vec<SaveProducedCargo>,
 }
 
 pub fn SaveIndustry.location_tile(i: SaveIndustry) -> u32 { return i.location_tile }
@@ -75,6 +102,76 @@ fn u32_to_i32(v: u64) -> i32 {
     return v.to_i32()
 }
 
+/// port of: src/saveload/industry_sl.cpp::SlIndustryAccepted::Load
+fn read_accepted_list(bytes: [u8], pos_in: u64, obj_end: u64) -> (Vec<SaveAcceptedCargo>, u64) fails { std.Malformed } {
+    let gl = read_simple_gamma(bytes, pos_in)?
+    let count = gl.0
+    let mut_pos = gl.1
+    let out: Vec<SaveAcceptedCargo> = []
+    let ci = 0u64
+    while ci < count {
+        if mut_pos + 11u64 > obj_end { fail std.Malformed { at: mut_pos } }
+        let cargo = bytes[mut_pos]
+        let waiting = read_be_var_ind(bytes, mut_pos + 1u64, 2u8).to_u16()
+        let last = read_be_var_ind(bytes, mut_pos + 3u64, 4u8)
+        let accum = read_be_var_ind(bytes, mut_pos + 7u64, 4u8).to_u32()
+        mut_pos = mut_pos + 11u64
+        let hl = read_simple_gamma(bytes, mut_pos)?
+        let hcount = hl.0
+        mut_pos = hl.1
+        if hcount > 61u64 { fail std.Malformed { at: mut_pos } }
+        let hist: Vec<SaveAcceptedHistory> = []
+        let hi = 0u64
+        while hi < hcount {
+            if mut_pos + 4u64 > obj_end { fail std.Malformed { at: mut_pos } }
+            let ha = read_be_var_ind(bytes, mut_pos, 2u8).to_u16()
+            let hw = read_be_var_ind(bytes, mut_pos + 2u64, 2u8).to_u16()
+            mut_pos = mut_pos + 4u64
+            hist.push(SaveAcceptedHistory { accepted: ha, waiting: hw })
+            hi += 1u64
+        }
+        out.push(SaveAcceptedCargo {
+            cargo: cargo, waiting: waiting, last_accepted: u32_to_i32(last),
+            accumulated_waiting: accum, history: hist,
+        })
+        ci += 1u64
+    }
+    return (out, mut_pos)
+}
+
+/// port of: src/saveload/industry_sl.cpp::SlIndustryProduced::Load
+fn read_produced_list(bytes: [u8], pos_in: u64, obj_end: u64) -> (Vec<SaveProducedCargo>, u64) fails { std.Malformed } {
+    let gl = read_simple_gamma(bytes, pos_in)?
+    let count = gl.0
+    let mut_pos = gl.1
+    let out: Vec<SaveProducedCargo> = []
+    let pi = 0u64
+    while pi < count {
+        if mut_pos + 4u64 > obj_end { fail std.Malformed { at: mut_pos } }
+        let cargo = bytes[mut_pos]
+        let waiting = read_be_var_ind(bytes, mut_pos + 1u64, 2u8).to_u16()
+        let rate = bytes[mut_pos + 3u64]
+        mut_pos = mut_pos + 4u64
+        let hl = read_simple_gamma(bytes, mut_pos)?
+        let hcount = hl.0
+        mut_pos = hl.1
+        if hcount > 61u64 { fail std.Malformed { at: mut_pos } }
+        let hist: Vec<SaveProducedHistory> = []
+        let hi = 0u64
+        while hi < hcount {
+            if mut_pos + 4u64 > obj_end { fail std.Malformed { at: mut_pos } }
+            let hp = read_be_var_ind(bytes, mut_pos, 2u8).to_u16()
+            let ht = read_be_var_ind(bytes, mut_pos + 2u64, 2u8).to_u16()
+            mut_pos = mut_pos + 4u64
+            hist.push(SaveProducedHistory { production: hp, transported: ht })
+            hi += 1u64
+        }
+        out.push(SaveProducedCargo { cargo: cargo, waiting: waiting, rate: rate, history: hist })
+        pi += 1u64
+    }
+    return (out, mut_pos)
+}
+
 /// port of: src/saveload/industry_sl.cpp::INDYChunkHandler::Load table header/object decode
 fn parse_indy_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveIndustry> fails { std.Malformed } {
     let industries: Vec<SaveIndustry> = []
@@ -118,6 +215,7 @@ fn parse_indy_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveIndustry> f
             construction_date: 0i32, construction_type: 0u8, selected_layout: 0u8,
             exclusive_supplier: 0u8, exclusive_consumer: 0u8, psa: 0u32,
             random: 0u16, text: "".clone(), valid_history: 0u64,
+            accepted: Vec.new<SaveAcceptedCargo>(), produced: Vec.new<SaveProducedCargo>(),
         }
         let p = obj_start
         let fi = 0u64
@@ -128,10 +226,18 @@ fn parse_indy_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveIndustry> f
             let low = storage & 0x0Fu8
             let has_len = (storage & 0x10u8) != 0u8
             if low == 11u8 {
-                // StructList accepted/produced: remaining body skipped by record length.
-                break
-            }
-            if low == 10u8 {
+                if key == "accepted" {
+                    let res = read_accepted_list(bytes, p, obj_end)?
+                    ind.accepted = res.0
+                    p = res.1
+                } else if key == "produced" {
+                    let res = read_produced_list(bytes, p, obj_end)?
+                    ind.produced = res.0
+                    p = res.1
+                } else {
+                    break
+                }
+            } else if low == 10u8 {
                 let sl = read_simple_gamma(bytes, p)?
                 let s_start = sl.1
                 let s_len = sl.0
@@ -156,8 +262,8 @@ fn parse_indy_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveIndustry> f
                 if key == "location.tile" { ind.location_tile = v.to_u32() }
                 else if key == "location.w" { ind.location_w = v.to_u8() }
                 else if key == "location.h" { ind.location_h = v.to_u8() }
-                else if key == "town" { ind.town = v.to_u32() }
-                else if key == "neutral_station" { ind.neutral_station = v.to_u32() }
+                else if key == "town" { ind.town = if v == 0u64 { 65535u32 } else { (v - 1u64).to_u32() } }
+                else if key == "neutral_station" { ind.neutral_station = if v == 0u64 { 65535u32 } else { (v - 1u64).to_u32() } }
                 else if key == "prod_level" { ind.prod_level = v.to_u8() }
                 else if key == "counter" { ind.counter = v.to_u16() }
                 else if key == "type" { ind.itype = v.to_u8() }
@@ -172,7 +278,7 @@ fn parse_indy_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveIndustry> f
                 else if key == "selected_layout" { ind.selected_layout = v.to_u8() }
                 else if key == "exclusive_supplier" { ind.exclusive_supplier = v.to_u8() }
                 else if key == "exclusive_consumer" { ind.exclusive_consumer = v.to_u8() }
-                else if key == "psa" { ind.psa = v.to_u32() }
+                else if key == "psa" { ind.psa = if v == 0u64 { 0u32 } else { (v - 1u64).to_u32() } }
                 else if key == "random" { ind.random = v.to_u16() }
                 else if key == "valid_history" { ind.valid_history = v }
             }

@@ -137,10 +137,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..9cf7d2a
+index 0000000..ad3b4a8
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,470 @@
+@@ -0,0 +1,530 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -536,6 +536,66 @@ index 0000000..9cf7d2a
 +		    << " population " << t->cache.population
 +		    << " houses " << t->cache.num_houses
 +		    << "\n";
++	}
++}
++
++void DumpIndustryState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-INDSTATE 1\n";
++	uint count = 0;
++	for (const Industry *i : Industry::Iterate()) count++;
++	out << "industries " << count << "\n";
++	for (const Industry *i : Industry::Iterate()) {
++		out << "industry " << i->index.base()
++		    << " type " << static_cast<unsigned>(i->type)
++		    << " tile " << i->location.tile.base()
++		    << " w " << static_cast<unsigned>(i->location.w)
++		    << " h " << static_cast<unsigned>(i->location.h)
++		    << " town " << (i->town != nullptr ? i->town->index.base() : 65535u)
++		    << " neutral_station " << (i->neutral_station != nullptr ? i->neutral_station->index.base() : 65535u)
++		    << " prod " << static_cast<unsigned>(i->prod_level)
++		    << " counter " << i->counter
++		    << " owner " << static_cast<unsigned>(i->owner.base())
++		    << " random_colour " << static_cast<unsigned>(i->random_colour)
++		    << " last_prod_year " << i->last_prod_year.base()
++		    << " was_cargo_delivered " << static_cast<unsigned>(i->was_cargo_delivered)
++		    << " ctlflags " << static_cast<unsigned>(i->ctlflags.base())
++		    << " founder " << static_cast<unsigned>(i->founder.base())
++		    << " construction_date " << i->construction_date.base()
++		    << " construction_type " << static_cast<unsigned>(i->construction_type)
++		    << " selected_layout " << static_cast<unsigned>(i->selected_layout)
++		    << " exclusive_supplier " << static_cast<unsigned>(i->exclusive_supplier.base())
++		    << " exclusive_consumer " << static_cast<unsigned>(i->exclusive_consumer.base())
++		    << " psa " << (i->psa != nullptr ? i->psa->index.base() : 0u)
++		    << " random " << i->random
++		    << " texthex " << HexString(i->text.GetDecodedString())
++		    << " valid_history " << i->valid_history
++		    << " accepted " << i->accepted.size();
++		for (const auto &a : i->accepted) {
++			out << " " << static_cast<unsigned>(a.cargo)
++			    << " " << a.waiting
++			    << " " << a.last_accepted.base()
++			    << " " << a.accumulated_waiting
++			    << " " << (a.history != nullptr ? HISTORY_RECORDS : 0);
++			if (a.history != nullptr) {
++				for (const auto &h : *a.history) {
++					out << " " << h.accepted << " " << h.waiting;
++				}
++			}
++		}
++		out << " produced " << i->produced.size();
++		for (const auto &p : i->produced) {
++			out << " " << static_cast<unsigned>(p.cargo)
++			    << " " << p.waiting
++			    << " " << static_cast<unsigned>(p.rate)
++			    << " " << static_cast<unsigned>(HISTORY_RECORDS);
++			for (const auto &h : p.history) {
++				out << " " << h.production << " " << h.transported;
++			}
++		}
++		out << "\n";
 +	}
 +}
 +
@@ -1069,10 +1129,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..77714d0
+index 0000000..3178e80
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,643 @@
+@@ -0,0 +1,649 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1119,6 +1179,10 @@ index 0000000..77714d0
 +
 +extern void OnTick_Trees();
 +extern void OnTick_Town();
++
++namespace Oracle {
++void DumpIndustryState(const std::string &path);
++}
 +
 +void DoPaletteAnimations();
 +void GfxLoadSprites();
@@ -1673,6 +1737,8 @@ index 0000000..77714d0
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
 +		} else if (op == "dump-town-state") {
 +			if (tok.size() > 1) Oracle::DumpTownState(tok[1]);
++		} else if (op == "dump-industry-state") {
++			if (tok.size() > 1) Oracle::DumpIndustryState(tok[1]);
 +		} else if (op == "dump-settings") {
 +			if (tok.size() > 1) Oracle::DumpSettings(tok[1]);
 +		} else if (op == "dump-state") {

@@ -465,3 +465,15 @@
   and documented as gaps. `tools/c6-verify` checks all 11 corpus saves against
   oracle `OTTD-STATE 1` industry lines. Evidence:
   `C6 INDUSTRIES OK saves=11 industries=121`.
+
+- **C6 INDY nested cargo/history increment**: Extended
+  `saveload/industry_sl.blood` to decode `accepted` and `produced` vectors
+  (all slot scalars and 61-entry monthly histories) and to translate save
+  references (`0` null, `id+1`). Added oracle instrumentation
+  `dump-industry-state` emitting `OTTD-INDSTATE 1` (documented in
+  `oracle/FORMAT.md`, synced into `vendor/openttd` and the oracle patch),
+  generated deterministic goldens via
+  `oracle/scripts/make_c6_industries_golden.sh`, and extended `tools/c6-verify`
+  to compare every detailed field and history entry. Evidence:
+  `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115`;
+  `C6_INDUSTRIES_GOLDENS_DETERMINISTIC`.

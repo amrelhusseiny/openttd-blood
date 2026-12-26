@@ -1,43 +1,255 @@
-// C6 industry load verifier against oracle OTTD-STATE 1 industry lines.
+// C6 industry detailed-state verifier against oracle OTTD-INDSTATE 1 goldens.
 namespace c6_verify
+
+struct OAcceptedHistory {
+    accepted: u64,
+    waiting: u64,
+}
+
+struct OAcceptedCargo {
+    cargo: u64,
+    waiting: u64,
+    last_accepted: i64,
+    accumulated_waiting: u64,
+    history: Vec<OAcceptedHistory>,
+}
+
+struct OProducedHistory {
+    production: u64,
+    transported: u64,
+}
+
+struct OProducedCargo {
+    cargo: u64,
+    waiting: u64,
+    rate: u64,
+    history: Vec<OProducedHistory>,
+}
 
 struct OracleIndustry {
     id: u64,
     itype: u64,
     tile: u64,
+    w: u64,
+    h: u64,
+    town: u64,
+    neutral_station: u64,
     prod: u64,
     counter: u64,
+    owner: u64,
+    random_colour: u64,
+    last_prod_year: i64,
+    was_cargo_delivered: u64,
+    ctlflags: u64,
+    founder: u64,
+    construction_date: i64,
+    construction_type: u64,
+    selected_layout: u64,
+    exclusive_supplier: u64,
+    exclusive_consumer: u64,
+    psa: u64,
+    random: u64,
+    texthex: str,
+    valid_history: u64,
+    accepted: Vec<OAcceptedCargo>,
+    produced: Vec<OProducedCargo>,
 }
 
 priv fn parse_u64_or0(s: str) -> u64 {
     return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
 }
 
-priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> {
+priv fn parse_i64_or0(s: str) -> i64 {
+    return std.num.parse_i64(s.trim()) catch { _ => 0i64 }
+}
+
+priv fn hex_of_str(s: str) -> str {
+    let digits = "0123456789abcdef"
+    let out = "".clone()
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        let hi = ((b >> 4u8) & 0x0Fu8).to_u64()
+        let lo = (b & 0x0Fu8).to_u64()
+        out = "${out}${digits[hi..hi + 1u64]}${digits[lo..lo + 1u64]}"
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> fails { std.Malformed } {
     let out: Vec<OracleIndustry> = []
     let lines = text.lines()
     let li = 0u64
     while li < lines.len() {
-        let line = lines[li]
+        let line = lines[li].clone()
         li += 1u64
         if !line.starts_with("industry ") { continue }
         let p = line.split(" ")
-        let it = OracleIndustry { id: 0u64, itype: 0u64, tile: 0u64, prod: 0u64, counter: 0u64 }
-        let i = 1u64
-        if i < p.len() { it.id = parse_u64_or0(p[i]); i += 1u64 }
-        while i + 1u64 < p.len() {
-            let key = p[i].clone()
-            i += 1u64
-            let v = parse_u64_or0(p[i])
-            i += 1u64
-            if key == "type" { it.itype = v }
-            else if key == "tile" { it.tile = v }
-            else if key == "prod" { it.prod = v }
-            else if key == "counter" { it.counter = v }
+        if p[0] != "industry" { fail std.Malformed { at: li } }
+        let ind = OracleIndustry {
+            id: parse_u64_or0(p[1]), itype: 0u64, tile: 0u64, w: 0u64, h: 0u64,
+            town: 0u64, neutral_station: 0u64, prod: 0u64, counter: 0u64,
+            owner: 0u64, random_colour: 0u64, last_prod_year: 0i64,
+            was_cargo_delivered: 0u64, ctlflags: 0u64, founder: 0u64,
+            construction_date: 0i64, construction_type: 0u64, selected_layout: 0u64,
+            exclusive_supplier: 0u64, exclusive_consumer: 0u64, psa: 0u64,
+            random: 0u64, texthex: "".clone(), valid_history: 0u64,
+            accepted: Vec.new<OAcceptedCargo>(), produced: Vec.new<OProducedCargo>(),
         }
-        out.push(it)
+        let pi = 2u64
+        while pi + 1u64 < p.len() {
+            let key = p[pi].clone()
+            pi += 1u64
+            if key == "accepted" {
+                let n = parse_u64_or0(p[pi])
+                pi += 1u64
+                let ai = 0u64
+                while ai < n {
+                    let a = OAcceptedCargo {
+                        cargo: parse_u64_or0(p[pi]),
+                        waiting: parse_u64_or0(p[pi + 1u64]),
+                        last_accepted: parse_i64_or0(p[pi + 2u64]),
+                        accumulated_waiting: parse_u64_or0(p[pi + 3u64]),
+                        history: Vec.new<OAcceptedHistory>(),
+                    }
+                    pi += 4u64
+                    let hc = parse_u64_or0(p[pi])
+                    pi += 1u64
+                    let hi = 0u64
+                    while hi < hc {
+                        a.history.push(OAcceptedHistory {
+                            accepted: parse_u64_or0(p[pi]),
+                            waiting: parse_u64_or0(p[pi + 1u64]),
+                        })
+                        pi += 2u64
+                        hi += 1u64
+                    }
+                    ind.accepted.push(a)
+                    ai += 1u64
+                }
+            } else if key == "produced" {
+                let n = parse_u64_or0(p[pi])
+                pi += 1u64
+                let ai = 0u64
+                while ai < n {
+                    let a = OProducedCargo {
+                        cargo: parse_u64_or0(p[pi]),
+                        waiting: parse_u64_or0(p[pi + 1u64]),
+                        rate: parse_u64_or0(p[pi + 2u64]),
+                        history: Vec.new<OProducedHistory>(),
+                    }
+                    pi += 3u64
+                    let hc = parse_u64_or0(p[pi])
+                    pi += 1u64
+                    let hi = 0u64
+                    while hi < hc {
+                        a.history.push(OProducedHistory {
+                            production: parse_u64_or0(p[pi]),
+                            transported: parse_u64_or0(p[pi + 1u64]),
+                        })
+                        pi += 2u64
+                        hi += 1u64
+                    }
+                    ind.produced.push(a)
+                    ai += 1u64
+                }
+            } else {
+                let val = "".clone()
+                if key == "texthex" && (pi >= p.len() || p[pi] == "valid_history" || p[pi] == "accepted") {
+                    val = "".clone()
+                } else {
+                    val = p[pi].clone()
+                    pi += 1u64
+                }
+                if key == "type" { ind.itype = parse_u64_or0(val) }
+                else if key == "tile" { ind.tile = parse_u64_or0(val) }
+                else if key == "w" { ind.w = parse_u64_or0(val) }
+                else if key == "h" { ind.h = parse_u64_or0(val) }
+                else if key == "town" { ind.town = parse_u64_or0(val) }
+                else if key == "neutral_station" { ind.neutral_station = parse_u64_or0(val) }
+                else if key == "prod" { ind.prod = parse_u64_or0(val) }
+                else if key == "counter" { ind.counter = parse_u64_or0(val) }
+                else if key == "owner" { ind.owner = parse_u64_or0(val) }
+                else if key == "random_colour" { ind.random_colour = parse_u64_or0(val) }
+                else if key == "last_prod_year" { ind.last_prod_year = parse_i64_or0(val) }
+                else if key == "was_cargo_delivered" { ind.was_cargo_delivered = parse_u64_or0(val) }
+                else if key == "ctlflags" { ind.ctlflags = parse_u64_or0(val) }
+                else if key == "founder" { ind.founder = parse_u64_or0(val) }
+                else if key == "construction_date" { ind.construction_date = parse_i64_or0(val) }
+                else if key == "construction_type" { ind.construction_type = parse_u64_or0(val) }
+                else if key == "selected_layout" { ind.selected_layout = parse_u64_or0(val) }
+                else if key == "exclusive_supplier" { ind.exclusive_supplier = parse_u64_or0(val) }
+                else if key == "exclusive_consumer" { ind.exclusive_consumer = parse_u64_or0(val) }
+                else if key == "psa" { ind.psa = parse_u64_or0(val) }
+                else if key == "random" { ind.random = parse_u64_or0(val) }
+                else if key == "texthex" { ind.texthex = val }
+                else if key == "valid_history" { ind.valid_history = parse_u64_or0(val) }
+            }
+        }
+        out.push(ind)
     }
     return out
+}
+
+priv fn compare_industry(s: saveload.SaveIndustry, w: OracleIndustry) -> bool {
+    if s.itype.to_u64() != w.itype || s.location_tile.to_u64() != w.tile ||
+        s.location_w.to_u64() != w.w || s.location_h.to_u64() != w.h ||
+        s.town.to_u64() != w.town || s.neutral_station.to_u64() != w.neutral_station ||
+        s.prod_level.to_u64() != w.prod || s.counter.to_u64() != w.counter ||
+        s.owner.to_u64() != w.owner || s.random_colour.to_u64() != w.random_colour ||
+        s.last_prod_year.to_i64() != w.last_prod_year ||
+        s.was_cargo_delivered.to_u64() != w.was_cargo_delivered ||
+        s.ctlflags.to_u64() != w.ctlflags || s.founder.to_u64() != w.founder ||
+        s.construction_date.to_i64() != w.construction_date ||
+        s.construction_type.to_u64() != w.construction_type ||
+        s.selected_layout.to_u64() != w.selected_layout ||
+        s.exclusive_supplier.to_u64() != w.exclusive_supplier ||
+        s.exclusive_consumer.to_u64() != w.exclusive_consumer ||
+        s.psa.to_u64() != w.psa || s.random.to_u64() != w.random ||
+        hex_of_str(s.text) != w.texthex || s.valid_history != w.valid_history ||
+        s.accepted.len() != w.accepted.len() || s.produced.len() != w.produced.len() {
+        return false
+    }
+    let ai = 0u64
+    while ai < w.accepted.len() {
+        let a = s.accepted[ai]
+        let oa = w.accepted[ai]
+        if a.cargo.to_u64() != oa.cargo || a.waiting.to_u64() != oa.waiting ||
+            a.last_accepted.to_i64() != oa.last_accepted ||
+            a.accumulated_waiting.to_u64() != oa.accumulated_waiting ||
+            a.history.len() != oa.history.len() {
+            return false
+        }
+        let hi = 0u64
+        while hi < oa.history.len() {
+            if a.history[hi].accepted.to_u64() != oa.history[hi].accepted ||
+                a.history[hi].waiting.to_u64() != oa.history[hi].waiting {
+                return false
+            }
+            hi += 1u64
+        }
+        ai += 1u64
+    }
+    let pi = 0u64
+    while pi < w.produced.len() {
+        let p = s.produced[pi]
+        let op = w.produced[pi]
+        if p.cargo.to_u64() != op.cargo || p.waiting.to_u64() != op.waiting ||
+            p.rate.to_u64() != op.rate || p.history.len() != op.history.len() {
+            return false
+        }
+        let hi = 0u64
+        while hi < op.history.len() {
+            if p.history[hi].production.to_u64() != op.history[hi].production ||
+                p.history[hi].transported.to_u64() != op.history[hi].transported {
+                return false
+            }
+            hi += 1u64
+        }
+        pi += 1u64
+    }
+    return true
 }
 
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
@@ -49,14 +261,16 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         "road".clone(), "ship".clone(), "aircraft".clone(),
     ]
     let total = 0u64
+    let total_acc = 0u64
+    let total_prod = 0u64
     let ni = 0u64
     while ni < names.len() {
         let name = names[ni].clone()
         ni += 1u64
         let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
         let inds = saveload.read_save_industries(save) catch { _ => return 2u8 }
-        let state = std.sys.Fs.read_text("${root}/oracle/saves/${name}.state") catch { _ => return 2u8 }
-        let wanted = parse_oracle_industries(state)
+        let state = std.sys.Fs.read_text("${root}/oracle/golden/c6_industries_${name}.txt") catch { _ => return 2u8 }
+        let wanted = parse_oracle_industries(state) catch { _ => return 2u8 }
         if inds.len() != wanted.len() {
             std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} count ${inds.len()} != ${wanted.len()}\n") catch { _ => () }
             return 1u8
@@ -65,17 +279,17 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         while j < inds.len() {
             let w = wanted[j]
             let s = inds[j]
-            if j != w.id || s.itype.to_u64() != w.itype ||
-                s.location_tile.to_u64() != w.tile || s.prod_level.to_u64() != w.prod ||
-                s.counter.to_u64() != w.counter {
-                std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} ind ${j}: type=${s.itype}/${w.itype} tile=${s.location_tile}/${w.tile} prod=${s.prod_level}/${w.prod} counter=${s.counter}/${w.counter}\n") catch { _ => () }
+            if j != w.id || !compare_industry(s, w) {
+                std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} ind ${j} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} ns=${s.neutral_station}/${w.neutral_station} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} type=${s.itype}/${w.itype} owner=${s.owner}/${w.owner} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} wcd=${s.was_cargo_delivered}/${w.was_cargo_delivered} ctl=${s.ctlflags}/${w.ctlflags} founder=${s.founder}/${w.founder} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} psa=${s.psa}/${w.psa} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${hex_of_str(s.text)}/${w.texthex}\n") catch { _ => () }
                 return 1u8
             }
+            total_acc += s.accepted.len()
+            total_prod += s.produced.len()
             j += 1u64
         }
         total += inds.len()
     }
-    std.sys.Stdio.write_out("C6 INDUSTRIES OK saves=11 industries=${total}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C6 INDUSTRIES OK saves=11 industries=${total} accepted=${total_acc} produced=${total_prod}\n") catch { _ => return 2u8 }
     return 0u8
 }
 
