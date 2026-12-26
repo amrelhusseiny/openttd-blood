@@ -13,6 +13,12 @@ pub const ROADTILE_NORMAL: u8 = 0u8
 pub const ROADTILE_CROSSING: u8 = 1u8
 pub const ROADTILE_DEPOT: u8 = 2u8
 
+pub const STR_ERROR_ROAD_WORKS_IN_PROGRESS: u32 = 0xFD3u32
+pub const STR_ERROR_MUST_REMOVE_ROAD_FIRST: u32 = 0x104Du32
+pub const STR_ERROR_CROSSING_ON_ONEWAY_ROAD: u32 = 0x1042u32
+pub const STR_ERROR_CROSSING_DISALLOWED_RAIL: u32 = 0x1043u32
+pub const STR_ERROR_CROSSING_DISALLOWED_ROAD: u32 = 0x1044u32
+
 pub const ROADBIT_NW: u8 = 1u8 << 0u8
 pub const ROADBIT_SW: u8 = 1u8 << 1u8
 pub const ROADBIT_SE: u8 = 1u8 << 2u8
@@ -61,6 +67,64 @@ pub fn is_road_depot(map: GameMap, tile: u32) -> bool {
 /// port of: src/road_map.h::IsRoadDepotTile
 pub fn is_road_depot_tile(map: GameMap, tile: u32) -> bool {
     return is_tile_type(map, tile, TILE_ROAD) && is_road_depot(map, tile)
+}
+
+/// port of: src/road_map.h::IsLevelCrossing
+pub fn is_level_crossing(map: GameMap, tile: u32) -> bool {
+    return get_road_tile_type(map, tile) == ROADTILE_CROSSING
+}
+
+/// port of: src/road_map.h::IsLevelCrossingTile
+pub fn is_level_crossing_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_ROAD) && is_level_crossing(map, tile)
+}
+
+/// port of: src/road_map.h::GetCrossingRoadAxis
+pub fn get_crossing_road_axis(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x01u8
+}
+
+/// port of: src/road_map.h::GetCrossingRailAxis
+pub fn get_crossing_rail_axis(map: GameMap, tile: u32) -> u8 {
+    return other_axis(get_crossing_road_axis(map, tile))
+}
+
+/// port of: src/road_map.h::GetCrossingRoadBits
+pub fn get_crossing_road_bits(map: GameMap, tile: u32) -> u8 {
+    return axis_to_road_bits(get_crossing_road_axis(map, tile))
+}
+
+/// port of: src/road_map.h::GetCrossingRailTrack
+pub fn get_crossing_rail_track(map: GameMap, tile: u32) -> u8 {
+    return if get_crossing_rail_axis(map, tile) == AXIS_X { TRACK_X } else { TRACK_Y }
+}
+
+/// port of: src/road_map.h::HasCrossingReservation / SetCrossingReservation
+pub fn has_crossing_reservation(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m5 & (1u8 << 4u8)) != 0u8
+}
+pub fn set_crossing_reservation(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    let m5 = if b { t.m5 | (1u8 << 4u8) } else { t.m5 & (~(1u8 << 4u8)) }
+    map.tiles[tile.to_u64()] = Tile { m5: m5, ..t }
+}
+
+/// port of: src/road_map.h::IsCrossingBarred / SetCrossingBarred
+pub fn is_crossing_barred(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m5 & (1u8 << 5u8)) != 0u8
+}
+pub fn set_crossing_barred(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    let m5 = if b { t.m5 | (1u8 << 5u8) } else { t.m5 & (~(1u8 << 5u8)) }
+    map.tiles[tile.to_u64()] = Tile { m5: m5, ..t }
+}
+
+/// port of: src/road_map.h::GetRoadside / HasRoadWorks
+pub fn get_roadside(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m6 >> 3u8) & 0x07u8
+}
+pub fn has_road_works(map: GameMap, tile: u32) -> bool {
+    return get_roadside(map, tile) >= 6u8
 }
 
 /// port of: src/road_map.h::GetRoadBits
@@ -191,6 +255,55 @@ pub fn make_road_normal(mut map: GameMap, settings: TerrainSettings, tile: u32, 
     set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, tram)
 }
 
+/// port of: src/road_map.h::MakeRoadCrossing
+pub fn make_road_crossing(
+    mut map: GameMap, settings: TerrainSettings, tile: u32,
+    road_owner: u8, tram_owner: u8, rail_owner: u8, road_axis: u8,
+    railtype: u8, road_rt: u8, tram_rt: u8, town: u16,
+) {
+    set_tile_type(mut map, settings, tile, TILE_ROAD)
+    set_tile_owner(mut map, tile, rail_owner)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: town,
+        m3: 0u8,
+        m4: INVALID_ROADTYPE,
+        m5: (ROADTILE_CROSSING << 6u8) | (road_axis & 0x01u8),
+        m6: t.m6 & 0x03u8,
+        m7: road_owner,
+        m8: (INVALID_ROADTYPE.to_u16() << 6u16) | railtype.to_u16(),
+        ..t
+    }
+    set_road_type_road(mut map, tile, road_rt)
+    set_road_type_tram(mut map, tile, tram_rt)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, tram_owner)
+}
+
+test "level crossing clear roundtrip" {
+    let st = CommandState.new(GameMode.Normal)
+    st.add_company(0u8, 1000000i64, 1950i32, false)
+    st.set_current_company(0u8)
+    let prices: Vec<i64> = []
+    let pi = 0u64
+    while pi < 71u64 {
+        if pi == 41u64 { prices.push(30i64) }
+        else if pi == 27u64 { prices.push(-53i64) }
+        else { prices.push(0i64) }
+        pi += 1u64
+    }
+    st.set_prices(move prices)
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_road_crossing(mut map, settings, tile, 0u8, 0u8, 0u8, AXIS_Y, RAILTYPE_RAIL, ROADTYPE_ROAD, INVALID_ROADTYPE, 0u16)
+    st.set_map(move map)
+    assert is_level_crossing_tile(st.map, tile)
+    let flags = DoCommandFlags.empty().set(DoCommandFlag.Execute)
+    let cost = cmd_landscape_clear(mut st, flags, tile)?
+    assert cost.get_cost() == 60i64
+    assert is_tile_type(st.map, tile, TILE_CLEAR)
+}
+
 test "road bits helpers match C++ road_func" {
     assert diag_dir_to_road_bits(DIAGDIR_NE) == ROADBIT_NE
     assert diag_dir_to_road_bits(DIAGDIR_SE) == ROADBIT_SE
@@ -233,7 +346,7 @@ pub const STR_ERROR_FLAT_LAND_REQUIRED_ROAD: u32 = 0xFA4u32
 pub const STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION_ROAD: u32 = 0xFA5u32
 pub const STR_ERROR_ALREADY_BUILT_ROAD: u32 = 0xFABu32
 
-fn road_bits_count(r: u8) -> i32 {
+pub fn road_bits_count(r: u8) -> i32 {
     let c = 0i32
     let i = 0u8
     while i < 4u8 {
@@ -242,6 +355,25 @@ fn road_bits_count(r: u8) -> i32 {
     }
     return c
 }
+
+/// port of: src/table/roadtypes.h/road.h::RoadBuildCost (base road/tram multipliers)
+pub fn road_build_cost(st: CommandState, rt: u8) -> i64 {
+    let mult = if rt == ROADTYPE_ROAD { 8i64 } else if rt == ROADTYPE_TRAM { 16i64 } else { 0i64 }
+    return overflow_safe_mul(st.price(PRICE_BUILD_ROAD), mult) >> 3i64
+}
+
+/// port of: src/road.h::RoadClearCost
+pub fn road_clear_cost(st: CommandState, rt: u8) -> i64 {
+    if rt == ROADTYPE_ROAD { return st.price(PRICE_CLEAR_ROAD) }
+    return overflow_safe_sub(st.price(PRICE_CLEAR_ROAD), overflow_safe_mul(road_build_cost(st, rt), 3i64) / 4i64)
+}
+
+/// port of: src/road.h::RoadNoLevelCrossing (base road types)
+pub fn road_no_level_crossing(rt: u8) -> bool {
+    let _ = rt
+    return false
+}
+
 
 fn calc_closest_town_engine(st: CommandState, tile: u32) -> Option<u16> {
     if st.towns.len() == 0u64 { return .None }
@@ -360,6 +492,53 @@ pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pi
 
     let ty = get_tile_type(st.map, tile)
     let tileh = get_tile_slope(st.map, tile)
+
+    if ty == TILE_RAILWAY {
+        if is_steep_slope(tileh) || !is_valid_level_crossing_slope(tileh) {
+            return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION_ROAD)
+        }
+        if get_rail_tile_type(st.map, tile) != RAILTILE_NORMAL {
+            let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+            return ret
+        }
+        if road_no_level_crossing(rt) { return CommandCost.error(STR_ERROR_CROSSING_DISALLOWED_ROAD) }
+        if rail_no_level_crossings(get_rail_type(st.map, tile)) { return CommandCost.error(STR_ERROR_CROSSING_DISALLOWED_RAIL) }
+        let bits = get_track_bits(st.map, tile)
+        let mut_roaddir = 0u8
+        let mut_can_build = false
+        if bits == TRACK_BIT_X {
+            if (pieces_in & ROAD_X) != 0u8 {
+                let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+                return ret
+            }
+            mut_roaddir = AXIS_Y
+            mut_can_build = true
+        } else if bits == TRACK_BIT_Y {
+            if (pieces_in & ROAD_Y) != 0u8 {
+                let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+                return ret
+            }
+            mut_roaddir = AXIS_X
+            mut_can_build = true
+        } else {
+            let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+            return ret
+        }
+        if !mut_can_build { return cmd_error() }
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.failed() { return ret }
+        if flags.test(DoCommandFlag.Execute) {
+            let railtrack = if other_axis(mut_roaddir) == AXIS_X { TRACK_X } else { TRACK_Y }
+            let reserved = (get_rail_reservation_track_bits(st.map, tile) & track_to_trackbit(railtrack)) != 0u8
+            make_road_crossing(mut st.map, st.terrain, tile, mut_company, mut_company,
+                get_tile_owner(st.map, tile), mut_roaddir, get_rail_type(st.map, tile),
+                rt, INVALID_ROADTYPE, mut_town_id)
+            set_crossing_reservation(mut st.map, tile, reserved)
+            // UpdateLevelCrossing/MarkDirty hooks omitted (no vehicles; bar bit stays clear).
+        }
+        return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, 2i64 * road_build_cost(st, rt))
+    }
+
     let mut_need_clear = false
     let mut_existing = 0u8
     let mut_other_bits = 0u8
@@ -372,6 +551,21 @@ pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pi
         } else {
             mut_other_bits = get_road_bits(st.map, tile, ROADTRAMTYPE_TRAM)
         }
+    } else if ty == TILE_ROAD && is_level_crossing(st.map, tile) {
+        if road_no_level_crossing(rt) {
+            return CommandCost.error(STR_ERROR_CROSSING_DISALLOWED_ROAD)
+        }
+        let crossing_bits = get_crossing_road_bits(st.map, tile)
+        if (pieces_in & (~crossing_bits)) != 0u8 {
+            let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+            return ret
+        }
+        if has_tile_road_type(st.map, tile, ROADTRAMTYPE_ROAD) ||
+            has_tile_road_type(st.map, tile, ROADTRAMTYPE_TRAM) {
+            return CommandCost.error(STR_ERROR_ALREADY_BUILT)
+        }
+        // Adding a missing road type to an existing crossing belongs to the road-type extension increment.
+        fail std.Malformed { at: tile.to_u64() }
     } else {
         return cmd_error()
     }
@@ -503,7 +697,6 @@ fn remove_road_normal(mut st: CommandState, tile: u32, flags: DoCommandFlags, pi
         return CommandCost.error(if rtt == ROADTRAMTYPE_TRAM { 0x1054u32 } else { 0x1053u32 })
     }
     if !is_tile_type(st.map, tile, TILE_ROAD) { fail std.Malformed { at: tile.to_u64() } }
-    if get_road_tile_type(st.map, tile) != ROADTILE_NORMAL { fail std.Malformed { at: tile.to_u64() } }
     let mut_pieces = pieces_in
     if st.game_mode != GameMode.Editor && mut_pieces != 0u8 {
         let cc = st.current_company
@@ -517,6 +710,26 @@ fn remove_road_normal(mut st: CommandState, tile: u32, flags: DoCommandFlags, pi
             }
         }
     }
+    if is_tile_type(st.map, tile, TILE_ROAD) && is_level_crossing(st.map, tile) {
+        let cbits = get_crossing_road_bits(st.map, tile)
+        if (mut_pieces & (~cbits)) != 0u8 { return cmd_error() }
+        if flags.test(DoCommandFlag.Execute) {
+            let track = get_crossing_rail_track(st.map, tile)
+            let other_rtt = if rtt == ROADTRAMTYPE_ROAD { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD }
+            if get_road_type(st.map, tile, other_rtt) == INVALID_ROADTYPE {
+                let reserved = has_crossing_reservation(st.map, tile)
+                make_rail_normal(mut st.map, st.terrain, tile, get_tile_owner(st.map, tile),
+                    track_to_trackbit(track), get_rail_type(st.map, tile))
+                if reserved {
+                    set_track_reservation(mut st.map, tile, track_to_trackbit(track))
+                }
+            } else {
+                set_road_type(mut st.map, tile, rtt, INVALID_ROADTYPE)
+            }
+        }
+        return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, 2i64 * road_clear_cost(st, existing_rt))
+    }
+    if get_road_tile_type(st.map, tile) != ROADTILE_NORMAL { fail std.Malformed { at: tile.to_u64() } }
     let tileh_in = get_tile_slope(st.map, tile)
     let tileh = if is_steep_slope(tileh_in) { slope_with_one_corner_raised(get_highest_slope_corner(tileh_in)) } else { tileh_in }
     let present0 = get_road_bits(st.map, tile, rtt)
@@ -560,6 +773,26 @@ fn remove_road_normal(mut st: CommandState, tile: u32, flags: DoCommandFlags, pi
 
 /// port of: src/road_cmd.cpp::ClearTile_Road (normal-road subset)
 pub fn clear_tile_road(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    if is_level_crossing_tile(st.map, tile) {
+        let ret = CommandCost.expense(EXPENSES_CONSTRUCTION)
+        if flags.test(DoCommandFlag.Auto) { return CommandCost.error(STR_ERROR_MUST_REMOVE_ROAD_FIRST) }
+        let order: Vec<u8> = [ROADTRAMTYPE_TRAM, ROADTRAMTYPE_ROAD]
+        let oi = 0u64
+        while oi < 2u64 {
+            let rtt = order[oi]
+            if may_have_road(st.map, tile) && get_road_type(st.map, tile, rtt) != INVALID_ROADTYPE {
+                let tmp = remove_road_normal(mut st, tile, flags, get_crossing_road_bits(st.map, tile), rtt, true)?
+                if tmp.failed() { return tmp }
+                ret.add_cost(tmp.get_cost())
+            }
+            oi += 1u64
+        }
+        if flags.test(DoCommandFlag.Execute) {
+            let nested = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+            let _ = nested
+        }
+        return ret
+    }
     if is_normal_road_tile(st.map, tile) {
         let b = get_all_road_bits(st.map, tile)
         let tram = get_road_bits(st.map, tile, ROADTRAMTYPE_TRAM)

@@ -762,3 +762,11 @@
   conversion golden and extended `tools/c7-verify`. Evidence:
   `C7 RAIL CONVERT OK record=21 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=56 failed=0`.
+
+- **C7 rail/road level crossing increment**: Added crossing map
+  accessors/MakeRoadCrossing and road build/clear costs; implemented rail
+  crossing build/remove/convert paths, road-side crossing build and
+  ClearTile_Road crossing handling. Added deterministic 23-command crossing
+  golden and extended `tools/c7-verify` (town loading + command 26). Evidence:
+  `C7 RAIL CROSSING OK record=23 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`.

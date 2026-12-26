@@ -107,6 +107,9 @@ pub fn is_valid_track(track: u8) -> bool { return track < TRACK_END }
 
 pub fn track_to_trackbit(track: u8) -> u8 { return 1u8 << track }
 
+/// port of: src/track_func.h::AxisToTrack
+pub fn axis_to_track(axis: u8) -> u8 { return if axis == AXIS_X { TRACK_X } else { TRACK_Y } }
+
 /// port of: src/track_func.h::TrackToTrackdir
 pub fn track_to_trackdir(track: u8) -> u8 { return track }
 
@@ -247,6 +250,20 @@ fn corner_to_track_bits(corner: u8) -> u8 {
     if corner == 1u8 { return TRACK_BIT_LOWER }
     if corner == 2u8 { return TRACK_BIT_RIGHT }
     return TRACK_BIT_UPPER
+}
+
+/// port of: src/rail.h::RailNoLevelCrossings (base rail types)
+pub fn rail_no_level_crossings(rt: u8) -> bool {
+    let _ = rt
+    return false
+}
+
+/// port of: src/slope_type.h::VALID_LEVEL_CROSSING_SLOPES bit test
+pub fn is_valid_level_crossing_slope(slope: u8) -> bool {
+    if slope >= 32u8 { return false }
+    let mask: u32 = (1u32 << 0u32) | (1u32 << 5u32) | (1u32 << 7u32) | (1u32 << 10u32) |
+        (1u32 << 11u32) | (1u32 << 13u32) | (1u32 << 14u32)
+    return ((mask >> slope.to_u32()) & 1u32) != 0u32
 }
 
 /// port of: src/rail.h::IsCompatibleRail (base rail types)
@@ -744,8 +761,23 @@ pub fn cmd_remove_single_rail(
     let ty = get_tile_type(st.map, tile)
 
     if ty == TILE_ROAD {
-        // Level crossing removal belongs to the C7 road-crossing increment.
-        fail std.Malformed { at: ty.to_u64() }
+        if !is_level_crossing(st.map, tile) || get_crossing_rail_track(st.map, tile) != track {
+            return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK)
+        }
+        if st.current_company != OWNER_WATER {
+            let ret = check_tile_ownership(st, st.map, tile)
+            if ret.failed() { return ret }
+        }
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.failed() { return ret }
+        cost.add_cost(rail_clear_cost(st, get_rail_type(st.map, tile)))
+        if flags.test(DoCommandFlag.Execute) {
+            // Level crossing adjacent update hooks are train/barrier hooks (no vehicles here).
+            make_road_normal(mut st.map, st.terrain, tile, get_crossing_road_bits(st.map, tile),
+                get_road_type_road(st.map, tile), get_road_type_tram(st.map, tile),
+                get_town_index(st.map, tile), get_road_owner(st.map, tile, ROADTRAMTYPE_ROAD),
+                get_road_owner(st.map, tile, ROADTRAMTYPE_TRAM))
+        }
     } else if ty == TILE_RAILWAY {
         if !is_plain_rail(st.map, tile) { return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK) }
         if st.current_company != OWNER_WATER {
@@ -1095,8 +1127,28 @@ pub fn cmd_convert_rail(
                     }
                 }
             }
-        } else if tt == TILE_ROAD || tt == TILE_STATION || tt == TILE_TUNNELBRIDGE {
-            // Crossing/station/tunnelbridge conversion belongs to later C7/C11 increments.
+        } else if tt == TILE_ROAD {
+            if is_level_crossing(st.map, cur) {
+                if rail_no_level_crossings(totype) {
+                    mut_error.make_error(STR_ERROR_CROSSING_DISALLOWED_RAIL)
+                } else {
+                    let from = get_rail_type(st.map, cur)
+                    if from != totype {
+                        let own = check_tile_ownership(st, st.map, cur)
+                        if own.failed() {
+                            mut_error = own
+                        } else {
+                            if flags.test(DoCommandFlag.Execute) {
+                                set_rail_type(mut st.map, cur, totype)
+                            }
+                            mut_found = true
+                            cost.add_cost(rail_convert_cost(st, from, totype))
+                        }
+                    }
+                }
+            }
+        } else if tt == TILE_STATION || tt == TILE_TUNNELBRIDGE {
+            // Station/tunnelbridge conversion belongs to later C7/C11 increments.
             fail std.Malformed { at: tt.to_u64() }
         }
         i += 1u64
@@ -1116,6 +1168,7 @@ pub fn cmd_build_single_rail(
     let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
 
     let ty = get_tile_type(st.map, tile)
+    let do_default = false
     if ty == TILE_RAILWAY {
         let ret = check_tile_ownership(st, st.map, tile)
         if ret.failed() { return ret }
@@ -1164,9 +1217,65 @@ pub fn cmd_build_single_rail(
             // Company infrastructure counts belong to the finance subsystem (C12).
         }
     } else if ty == TILE_ROAD {
-        // Rail/road level crossings belong to the road/rail crossing increment.
-        fail std.Malformed { at: ty.to_u64() }
+        if !is_valid_level_crossing_slope(tileh) {
+            return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION)
+        }
+        // crossing_with_competitor defaults true, so no ownership check here.
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.failed() { return ret }
+        let mut_crossing_built = false
+        if is_normal_road(st.map, tile) {
+            if has_road_works(st.map, tile) { return CommandCost.error(STR_ERROR_ROAD_WORKS_IN_PROGRESS) }
+            if get_disallowed_road_directions(st.map, tile) != 0u8 {
+                return CommandCost.error(STR_ERROR_CROSSING_ON_ONEWAY_ROAD)
+            }
+            if rail_no_level_crossings(railtype) { return CommandCost.error(STR_ERROR_CROSSING_DISALLOWED_RAIL) }
+            let roadtype_road = get_road_type_road(st.map, tile)
+            let roadtype_tram = get_road_type_tram(st.map, tile)
+            if roadtype_road != INVALID_ROADTYPE && road_no_level_crossing(roadtype_road) {
+                return CommandCost.error(STR_ERROR_CROSSING_DISALLOWED_ROAD)
+            }
+            if roadtype_tram != INVALID_ROADTYPE && road_no_level_crossing(roadtype_tram) {
+                return CommandCost.error(STR_ERROR_CROSSING_DISALLOWED_ROAD)
+            }
+            let road = get_road_bits(st.map, tile, ROADTRAMTYPE_ROAD)
+            let tram = get_road_bits(st.map, tile, ROADTRAMTYPE_TRAM)
+            if (track == TRACK_X && ((road | tram) & ROAD_X) == 0u8) ||
+                (track == TRACK_Y && ((road | tram) & ROAD_Y) == 0u8) {
+                let road_owner = get_road_owner(st.map, tile, ROADTRAMTYPE_ROAD)
+                let tram_owner = get_road_owner(st.map, tile, ROADTRAMTYPE_TRAM)
+                if st.company_valid_id(tram_owner) && road_bits_count(tram) == 1i32 {
+                    let own2 = check_ownership(st, tram_owner)
+                    if own2.failed() { return own2 }
+                }
+                let num_new_road_pieces = if road != 0u8 { 2i32 - road_bits_count(road) } else { 0i32 }
+                if num_new_road_pieces > 0i32 {
+                    cost.add_cost(num_new_road_pieces.to_i64() * road_build_cost(st, roadtype_road))
+                }
+                let num_new_tram_pieces = if tram != 0u8 { 2i32 - road_bits_count(tram) } else { 0i32 }
+                if num_new_tram_pieces > 0i32 {
+                    cost.add_cost(num_new_tram_pieces.to_i64() * road_build_cost(st, roadtype_tram))
+                }
+                if flags.test(DoCommandFlag.Execute) {
+                    let roaddir = if track == TRACK_X { AXIS_Y } else { AXIS_X }
+                    make_road_crossing(mut st.map, st.terrain, tile, road_owner, tram_owner,
+                        st.current_company, roaddir, railtype, roadtype_road, roadtype_tram,
+                        get_town_index(st.map, tile))
+                    // UpdateLevelCrossing adjacent hooks omitted (no vehicles).
+                }
+                mut_crossing_built = true
+            }
+        }
+        if !mut_crossing_built {
+            if is_level_crossing(st.map, tile) && get_crossing_rail_track(st.map, tile) == track {
+                return CommandCost.error(STR_ERROR_ALREADY_BUILT)
+            }
+            do_default = true
+        }
     } else {
+        do_default = true
+    }
+    if do_default {
         let water_ground = ty == TILE_WATER && is_slope_with_one_corner_raised(tileh)
         let slope_ret = check_rail_slope(mut st, tile, tileh, trackbit, 0u8)?
         if slope_ret.failed() { return slope_ret }

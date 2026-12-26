@@ -11,6 +11,9 @@ priv fn read_le_u32(bytes: Vec<u8>, off: u64) -> u32 {
     return bytes[off].to_u32() | (bytes[off + 1u64].to_u32() << 8u32) |
         (bytes[off + 2u64].to_u32() << 16u32) | (bytes[off + 3u64].to_u32() << 24u32)
 }
+priv fn read_le_u16(bytes: Vec<u8>, off: u64) -> u16 {
+    return bytes[off].to_u16() | (bytes[off + 1u64].to_u16() << 8u16)
+}
 priv fn hex_val(c: u8) -> u8 {
     if c >= 48u8 && c <= 57u8 { return c - 48u8 }
     if c >= 97u8 && c <= 102u8 { return c - 97u8 + 10u8 }
@@ -202,6 +205,15 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     st.set_terrain(ts)
     let prices = parse_c4_prices(before_text)
     st.set_prices(move prices)
+    let stowns = saveload.read_save_towns(save.view_of()) catch { _ => return false }
+    let towns: Vec<engine.Town> = []
+    let wi = 0u64
+    while wi < stowns.len() {
+        let sw = stowns[wi]
+        towns.push(engine.Town.new(wi.to_u16(), sw.xy))
+        wi += 1u64
+    }
+    st.set_towns(move towns)
     let sm = saveload.read_save_map(save) catch { _ => return false }
     let gm = build_map(sm)
     st.set_map(move gm)
@@ -212,7 +224,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     st.add_company(0u8, before_money, 1950i32, false)
     st.set_current_company(0u8)
     st.set_local_company(0u8)
-    if prefix == "c7_rail_convert" {
+    if prefix == "c7_rail_convert" || prefix == "c7_rail_crossing" {
         st.set_company_avail_railtypes(0u8, 15u64)
     }
 
@@ -282,6 +294,14 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         } else if r.cmd_id == 9u64 && bytes.len() == 5u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.RemoveSignal { track: bytes[4u64] }
+        } else if r.cmd_id == 26u64 && bytes.len() == 9u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildRoad {
+                pieces: bytes[4u64],
+                rt: bytes[5u64],
+                toggle: bytes[6u64],
+                town_id: read_le_u16(bytes, 7u64),
+            }
         } else if r.cmd_id == 15u64 && bytes.len() == 10u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.ConvertRail {
@@ -343,5 +363,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_rail_depot", "C7 RAIL DEPOT", 15u64) { return 1u8 }
     if !verify_case(root, "c7_rail_signal", "C7 RAIL SIGNAL", 34u64) { return 1u8 }
     if !verify_case(root, "c7_rail_convert", "C7 RAIL CONVERT", 21u64) { return 1u8 }
+    if !verify_case(root, "c7_rail_crossing", "C7 RAIL CROSSING", 23u64) { return 1u8 }
     return 0u8
 }

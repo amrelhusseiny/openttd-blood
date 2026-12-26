@@ -168,20 +168,53 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL CONVERT OK record=21 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=56 failed=0`.
 
+### C7 rail/road level crossing increment
+- `engine/road.blood` adds level-crossing map accessors (IsLevelCrossing,
+  crossing road/rail axis/bits/track, reservation/barred helpers,
+  GetRoadside/HasRoadWorks, MakeRoadCrossing), `RoadBuildCost`/`RoadClearCost`
+  base type helpers, `RoadNoLevelCrossing`, and `RoadBuildCost` crossing paths:
+  `CmdBuildRoad` builds a crossing over a single straight plain rail track
+  (parallel axis goes through Auto-clear error handling), rejects/handles
+  existing crossings and existing road types, and `ClearTile_Road` handles
+  crossing Auto rejection, non-Auto road removal and nested rail clear.
+  `RemoveRoad` gained crossing removal back to plain rail (or tram-only type
+  removal); `RemoveRoad` normal path is unchanged otherwise.
+- `engine/rail.blood` adds `AxisToTrack`, `RailNoLevelCrossings` (base),
+  `is_valid_level_crossing_slope`, `CmdBuildSingleRail` road-crossing path
+  (valid crossing slopes, Auto/ownership, road-works/one-way/restriction
+  checks, partial-road completion costs, `MakeRoadCrossing`, reservation),
+  `CmdRemoveSingleRail` road-crossing removal back to normal road, and
+  `CmdConvertRail` level-crossing railtype conversion.
+- `oracle/scripts/make_c7_rail_crossing_golden.sh` generates a deterministic
+  23-command flat.sav record over tiles 1492-1497: road X then rail Y crossing
+  (build, already-built, parallel clear rejection, removal back to road,
+  rebuild, conversion, clear crossing), rail X then road Y crossing (build,
+  duplicate, incompatible pieces rejection, removal, road clear), partial-road
+  crossing completion (NW piece + rail X), and parallel rail-over-road
+  rejection cases. `tools/c7-verify` loads save towns (matching m2 town IDs)
+  and replays `BuildRoad` command 26 plus all prior C7 commands.
+- Evidence: `C7 RAIL CROSSING OK record=23 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=57 failed=0`;
+  `engine.level crossing clear roundtrip` passes.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
   infrastructure rail counters (C12 company finance) remain unported. The
   conversion golden uses the oracle `set-company-avail-railtypes` test setup
   operation to expose all base rail types.
-- `CmdBuildSingleRail` rail/road level crossings, water/coast docking
-  (`CheckForDockingTile` and station ownership checks) and non-flat subset
-  coverage need dedicated oracle goldens. `CmdRemoveSingleRail` road level
-  crossings and train/map reservation-train hooks remain unported; train
-  reservation bits are preserved where tested.
+- `CmdBuildSingleRail` water/coast docking (`CheckForDockingTile` and station
+  ownership checks) and non-flat subset coverage need dedicated oracle
+  goldens. `CmdRemoveSingleRail` train/map reservation-train hooks and
+  level-crossing barrier/adjacent update hooks remain unported; reservation
+  bits are preserved where tested, and no-vehicle barrier updates are no-ops.
+- `CmdBuildRoad` crossing update when adding a missing road type to an existing
+  crossing (tram/second type) is gated as Malformed; road-side crossing branch
+  for `RoadType`/tram variations, `CmdRemoveRoad` crossing long variants,
+  bridge/tunnel conversion remain unported.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
   tiles; depots are covered by the 15-command golden; signals are covered by
   the 34-command golden but not by `CmdSignalTrackHelper` drag/autofill;
-  `CmdConvertRail` crossing/station/tunnelbridge tiles, train vehicles,
+  `CmdConvertRail` station/tunnelbridge tiles, train vehicles,
   YAPF/pathfinding, NewGRF railtypes and rail UI remain unported.
