@@ -77,3 +77,9 @@
   Pause=71, flags=1025); note proc-name ordering differs from enum-name only
   in display (the pack stores both). Other B3 tables (engines, industries,
   houses, full economy constants) remain to be extracted.
+- **A2 (complete)**: Clean build from pristine `16.0` + current patch
+  completed in `/tmp/oracle-build-verify` (`[100%] Built target openttd` and
+  `openttd_test`, `OpenTTD norev0000`). After syncing the latest
+  `oracle_v.cpp` delta into the clean tree, the clean binary's `cmd-table`
+  and 1,000,000-value `rng-seq` outputs match `oracle/golden/cmdtable.txt`
+  and `oracle/golden/rng_1m.txt` byte-for-byte.

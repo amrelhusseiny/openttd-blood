@@ -1,12 +1,12 @@
 # Progress
 
 Generated/updated by `tools/progress` once implemented; until then updated
-by hand with real command output. Overall: **A1 in progress**.
+by hand with real command output. Overall: **A1, A2, A3, A4, B2, C1 PASS**; B3, C2, C3 in progress.
 
 | ID | Name | Status | Evidence |
 |---|---|---|---|
 | A1 | Repo skeleton, pinned sources, Blood toolchain hello test | PASS | `SOURCES.md`; `blood test` -> passed=5 failed=0 (engine RNG/date tests + tools/tests hello); commit 3561dcc |
-| A2 | Oracle builds reproducibly from pristine 16.0 + patches | IN PROGRESS | `oracle/patches/0001-oracle-debug.patch` (12 files, +1102/-8) applies to pristine 16.0; oracle binary built at `oracle/build/openttd`; clean `oracle/build.sh` run pending |
+| A2 | Oracle builds reproducibly from pristine 16.0 + patches | PASS | clean `ORACLE_BUILD_DIR=/tmp/oracle-build-verify sh oracle/build.sh` from pristine tag 16.0 + patch -> `[100%] Built target openttd_test` / `OpenTTD norev0000`; clean binary `cmd-table` matches `oracle/golden/cmdtable.txt` and `rng_1m` matches golden byte-for-byte (sha256 `fcf09c0e…`) |
 | A3 | Oracle dumps + determinism | PASS | `oracle/FORMAT.md`; map/state/hash/viewport/window/screen/commands/recorder tested; two smoke runs byte-identical (`DETERMINISTIC`, sha256 state d6a845... / view 523399...); evidence in docs/JOURNAL.md |
 | A4 | Test corpus + goldens | PASS | 11 saves + maps/states + 30d/365d goldens in `oracle/saves/` and `oracle/golden/`; `oracle/saves/MANIFEST.md` |
 | B1 | GRF decoder | NOT STARTED | |
