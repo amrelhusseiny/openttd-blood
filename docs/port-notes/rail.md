@@ -114,18 +114,46 @@ on the corpus saves and rail command record goldens.
 - Evidence: `C7 RAIL DEPOT OK record=15 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=54 failed=0`.
 
+### C7 signal build/convert/copy/remove increment
+- `engine/rail.blood` adds `SignalType`/`SignalVariant` constants,
+  `_signal_along_trackdir`/`_signal_against_trackdir` tables, `IsPbsSignal`,
+  `Get/SetSignalType`, `Get/SetSignalVariant`, `CycleSignalSide`,
+  `KillFirstBit`, `CmdBuildSingleSignal` (validation, ownership, overlap
+  rejection, cost differences for new/convert/copy, signal side cycling,
+  PBS state update, signal copy and skip behavior), and
+  `CmdRemoveSingleSignal` (plain-rail/track/signal/ownership checks, present
+  bits removal, state clear, variant clear on last signal, ClearSignals cost).
+- `engine/rail.blood` also wires `CmdBuildSingleRail` to auto-remove existing
+  signals on overlapping track combinations via command 9, reorders
+  `CheckRailSlope` before signal auto-removal to match the source, and wires
+  `CmdRemoveSingleRail`/`ClearTile_Rail` to remove signals on removed tracks.
+- `engine/command.blood` adds `CommandArgs.BuildSignal`/`RemoveSignal` and
+  dispatches command IDs 8/9; `engine/economy.blood` adds
+  `PRICE_BUILD_SIGNALS` (3) and `PRICE_CLEAR_SIGNALS` (28).
+- Oracle instrumentation adds `remove-signal TILE TRACK` (synced into
+  `oracle/openttd/src` and patch; documented in `oracle/FORMAT.md`).
+- `oracle/scripts/make_c7_rail_signal_golden.sh` generates a deterministic
+  34-command flat.sav record: signal build/cycle/convert/skip/copy/error
+  cases on track X, PBS path/convert + remove-last-signal variant reset,
+  signal rejection on a crossing, auto-removal while adding crossing track
+  with auto_remove 0/1, signal removal via `RemoveRail` and via
+  `LandscapeClear`, missing-track/missing-tile/error parameter cases.
+  `tools/c7-verify` replays commands 8/9 and all prior C7 records.
+- Evidence: `C7 RAIL SIGNAL OK record=34 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=55 failed=0`.
+
 ## Remaining gaps
 - Company `avail_railtypes` is initialized to base rail only for the current
   corpus year; `GetCompanyRailTypes` engine availability/date introduction and
   infrastructure rail counters (C12 company finance) remain unported.
-- `CmdBuildSingleRail` rail-tile signal auto-removal and railtype conversion
-  branches, rail/road level crossings, water/coast docking (`CheckForDockingTile`
-  and station ownership checks) and non-flat subset coverage need dedicated
-  oracle goldens. `CmdRemoveSingleRail` road level crossings and signal
-  removal, and train/map reservation-train hooks remain unported; train
-  reservation bits are preserved where tested.
+- `CmdBuildSingleRail` railtype conversion branch, rail/road level crossings,
+  water/coast docking (`CheckForDockingTile` and station ownership checks) and
+  non-flat subset coverage need dedicated oracle goldens. `CmdRemoveSingleRail`
+  road level crossings and train/map reservation-train hooks remain unported;
+  train reservation bits are preserved where tested.
 - `CmdBuildRailroadTrack`/`CmdRailTrackHelper` are covered by the flat/coast
   16-command golden but not by obstacle fail-on-obstacle goldens or signaling
-  tiles; depots are covered by the 15-command golden; signals, conversion,
-  train vehicles, YAPF/pathfinding, NewGRF railtypes and rail UI remain
-  unported.
+  tiles; depots are covered by the 15-command golden; signals are covered by
+  the 34-command golden but not by `CmdSignalTrackHelper` drag/autofill;
+  conversion, train vehicles, YAPF/pathfinding, NewGRF railtypes and rail UI
+  remain unported.

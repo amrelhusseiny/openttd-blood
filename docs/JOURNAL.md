@@ -745,3 +745,12 @@
   depot golden and extended `tools/c7-verify`. Evidence:
   `C7 RAIL DEPOT OK record=15 map=ok money_ok`;
   `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=54 failed=0`.
+
+- **C7 signal build/convert/copy/remove increment**: Ported signal map
+  type/variant/side accessors and tables, `CmdBuildSingleSignal`,
+  `CmdRemoveSingleSignal`, signal auto-removal in `CmdBuildSingleRail` and
+  signal removal in `CmdRemoveSingleRail`/`ClearTile_Rail`; wired commands
+  8/9 and added oracle `remove-signal`. Added deterministic 34-command flat
+  signal golden and extended `tools/c7-verify`. Evidence:
+  `C7 RAIL SIGNAL OK record=34 map=ok money_ok`;
+  `C7_RAIL_GOLDENS_DETERMINISTIC`; `blood test passed=55 failed=0`.

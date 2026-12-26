@@ -865,10 +865,10 @@ index 0000000..f1b917b
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..cbc5f35
+index 0000000..e2a4e19
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,439 @@
+@@ -0,0 +1,445 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1159,6 +1159,12 @@ index 0000000..cbc5f35
 +		uint8_t ndc = static_cast<uint8_t>(ArgU32(args, 11));
 +		uint8_t sc = static_cast<uint8_t>(ArgU32(args, 12));
 +		Command<Commands::BuildSignal>::Post(STR_ERROR_CAN_T_BUILD_SIGNALS_HERE, tile, track, st, sv, convert, skip, ctrl, cs, ce, ndc, sc);
++		return true;
++	}
++	if (name == "remove-signal") {
++		TileIndex tile = TileIndex(ArgU32(args, 2));
++		Track track = static_cast<Track>(ArgU32(args, 3));
++		Command<Commands::RemoveSignal>::Post(STR_ERROR_CAN_T_REMOVE_SIGNALS_FROM, tile, track);
 +		return true;
 +	}
 +	if (name == "build-road") {

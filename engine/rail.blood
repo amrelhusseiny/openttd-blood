@@ -14,6 +14,22 @@ pub const STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT: u32 = 0x1020u32
 pub const STR_ERROR_MUST_REMOVE_RAILROAD_TRACK: u32 = 0x1041u32
 pub const STR_ERROR_BRIDGE_TOO_LOW_FOR_TRAIN_DEPOT: u32 = 0x1077u32
 pub const STR_ERROR_AREA_IS_OWNED_BY_ANOTHER: u32 = 0xFADu32
+pub const STR_ERROR_NO_SUITABLE_RAILROAD_TRACK: u32 = 0x1040u32
+pub const STR_ERROR_THERE_ARE_NO_SIGNALS: u32 = 0x104Bu32
+
+/// port of: src/signal_type.h::SignalType
+pub const SIGNAL_TYPE_BLOCK: u8 = 0u8
+pub const SIGNAL_TYPE_ENTRY: u8 = 1u8
+pub const SIGNAL_TYPE_EXIT: u8 = 2u8
+pub const SIGNAL_TYPE_COMBO: u8 = 3u8
+pub const SIGNAL_TYPE_PATH: u8 = 4u8
+pub const SIGNAL_TYPE_PATH_ONE_WAY: u8 = 5u8
+pub const SIGNAL_TYPE_END: u8 = 6u8
+
+/// port of: src/signal_type.h::SignalVariant
+pub const SIGNAL_VARIANT_ELECTRIC: u8 = 0u8
+pub const SIGNAL_VARIANT_SEMAPHORE: u8 = 1u8
+pub const SIGNAL_VARIANT_END: u8 = 2u8
 
 /// port of: src/rail_type.h::RailType
 pub const RAILTYPE_RAIL: u8 = 0u8
@@ -120,6 +136,78 @@ pub fn signal_on_track(track: u8) -> u8 {
 pub fn has_signal_on_track(map: GameMap, tile: u32, track: u8) -> bool {
     return get_rail_tile_type(map, tile) == RAILTILE_SIGNALS &&
         (get_present_signals(map, tile) & signal_on_track(track)) != 0u8
+}
+
+/// port of: src/table/signal_data.h::_signal_along_trackdir
+fn signal_along_trackdir(trackdir: u8) -> u8 {
+    let table: Vec<u8> = [
+        0x08u8, 0x08u8, 0x08u8, 0x02u8, 0x04u8, 0x01u8, 0u8, 0u8,
+        0x04u8, 0x04u8, 0x04u8, 0x01u8, 0x08u8, 0x02u8, 0u8, 0u8,
+    ]
+    if trackdir.to_u64() >= table.len() { return 0u8 }
+    return table[trackdir.to_u64()]
+}
+
+/// port of: src/table/signal_data.h::_signal_against_trackdir
+fn signal_against_trackdir(trackdir: u8) -> u8 {
+    let table: Vec<u8> = [
+        0x04u8, 0x04u8, 0x04u8, 0x01u8, 0x08u8, 0x02u8, 0u8, 0u8,
+        0x08u8, 0x08u8, 0x08u8, 0x02u8, 0x04u8, 0x01u8, 0u8, 0u8,
+    ]
+    if trackdir.to_u64() >= table.len() { return 0u8 }
+    return table[trackdir.to_u64()]
+}
+
+/// port of: src/rail_map.h::IsPbsSignal
+pub fn is_pbs_signal(s: u8) -> bool { return s == SIGNAL_TYPE_PATH || s == SIGNAL_TYPE_PATH_ONE_WAY }
+
+fn kill_first_bit(v: u8) -> u8 { return v & (v - 1u8) }
+
+/// port of: src/rail_map.h::GetSignalType
+pub fn get_signal_type(map: GameMap, tile: u32, track: u8) -> u8 {
+    let pos: u8 = if track == TRACK_LOWER || track == TRACK_RIGHT { 4u8 } else { 0u8 }
+    return ((map.tiles[tile.to_u64()].m2 >> pos.to_u16()) & 0x07u16).to_u8()
+}
+
+/// port of: src/rail_map.h::SetSignalType
+pub fn set_signal_type(mut map: GameMap, tile: u32, track: u8, s: u8) {
+    let pos: u8 = if track == TRACK_LOWER || track == TRACK_RIGHT { 4u8 } else { 0u8 }
+    let t = map.tiles[tile.to_u64()]
+    let m2 = (t.m2 & (~(0x07u16 << pos.to_u16()))) | ((s.to_u16() & 0x07u16) << pos.to_u16())
+    if !is_valid_track(track) {
+        m2 = (m2 & (~(0x07u16 << 4u16))) | ((s.to_u16() & 0x07u16) << 4u16)
+    }
+    map.tiles[tile.to_u64()] = Tile { m2: m2, ..t }
+}
+
+/// port of: src/rail_map.h::GetSignalVariant
+pub fn get_signal_variant(map: GameMap, tile: u32, track: u8) -> u8 {
+    let pos: u8 = if track == TRACK_LOWER || track == TRACK_RIGHT { 7u8 } else { 3u8 }
+    return ((map.tiles[tile.to_u64()].m2 >> pos.to_u16()) & 0x01u16).to_u8()
+}
+
+/// port of: src/rail_map.h::SetSignalVariant
+pub fn set_signal_variant(mut map: GameMap, tile: u32, track: u8, v: u8) {
+    let pos: u8 = if track == TRACK_LOWER || track == TRACK_RIGHT { 7u8 } else { 3u8 }
+    let t = map.tiles[tile.to_u64()]
+    let m2 = (t.m2 & (~(0x01u16 << pos.to_u16()))) | ((v.to_u16() & 0x01u16) << pos.to_u16())
+    if !is_valid_track(track) {
+        m2 = (m2 & (~(0x01u16 << 7u16))) | ((v.to_u16() & 0x01u16) << 7u16)
+    }
+    map.tiles[tile.to_u64()] = Tile { m2: m2, ..t }
+}
+
+/// port of: src/rail_map.h::CycleSignalSide
+pub fn cycle_signal_side(mut map: GameMap, tile: u32, track: u8) {
+    let pos: u8 = if track == TRACK_LOWER || track == TRACK_RIGHT { 4u8 } else { 6u8 }
+    let t = map.tiles[tile.to_u64()]
+    let sig = ((t.m3 >> pos) & 0x03u8)
+    sig = sig - 1u8
+    if sig == 0u8 {
+        sig = if is_pbs_signal(get_signal_type(map, tile, track)) { 2u8 } else { 3u8 }
+    }
+    let m3 = (t.m3 & (~(0x03u8 << pos))) | ((sig & 0x03u8) << pos)
+    map.tiles[tile.to_u64()] = Tile { m3: m3, ..t }
 }
 
 /// port of: src/track_func.h::DiagDirToDiagTrack
@@ -654,8 +742,8 @@ pub fn cmd_remove_single_rail(
         if (present & trackbit) == 0u8 { return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK) }
         cost.add_cost(rail_clear_cost(st, get_rail_type(st.map, tile)))
         if has_signal_on_track(st.map, tile, track) {
-            // RemoveSignal command belongs to the C7 signal subsystem increment.
-            fail std.Malformed { at: tile.to_u64() }
+            let rem = do_command_at(mut st, 9u64, flags, tile, CommandArgs.RemoveSignal { track: track })?
+            cost.add_cost(rem.get_cost())
         }
         if flags.test(DoCommandFlag.Execute) {
             // Train reservation and company infrastructure updates belong to C7 trains/C12 finance.
@@ -811,6 +899,152 @@ pub fn cmd_build_train_depot(
     return cost
 }
 
+/// port of: src/rail_cmd.cpp::CmdBuildSingleSignal (map/cost subset)
+pub fn cmd_build_single_signal(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, track: u8,
+    sigtype_in: u8, sigvar_in: u8, convert_signal: bool, skip_existing_signals: bool,
+    ctrl_pressed: bool, cycle_start: u8, cycle_stop: u8, num_dir_cycle_in: u8, signals_copy: u8,
+) -> CommandCost fails { std.Malformed } {
+    if sigtype_in >= SIGNAL_TYPE_END || sigvar_in >= SIGNAL_VARIANT_END { return cmd_error() }
+    if cycle_start > cycle_stop || cycle_stop >= SIGNAL_TYPE_END { return cmd_error() }
+    let mut_sigtype = sigtype_in
+    let mut_sigvar = sigvar_in
+    if ctrl_pressed {
+        mut_sigvar = if mut_sigvar == SIGNAL_VARIANT_ELECTRIC { SIGNAL_VARIANT_SEMAPHORE } else { SIGNAL_VARIANT_ELECTRIC }
+    }
+    if !is_valid_track(track) || !is_plain_rail_tile(st.map, tile) || !has_track(st.map, tile, track) {
+        return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK)
+    }
+    if signals_copy != 0u8 && (signals_copy & signal_on_track(track)) == 0u8 { return cmd_error() }
+    let own = check_tile_ownership(st, st.map, tile)
+    if own.failed() { return own }
+    if tracks_overlap(get_track_bits(st.map, tile)) {
+        return CommandCost.error(STR_ERROR_NO_SUITABLE_RAILROAD_TRACK)
+    }
+    if skip_existing_signals && has_signal_on_track(st.map, tile, track) { return CommandCost.new() }
+    if convert_signal && !has_signal_on_track(st.map, tile, track) {
+        return CommandCost.error(STR_ERROR_THERE_ARE_NO_SIGNALS)
+    }
+
+    let build_price = st.price(PRICE_BUILD_SIGNALS)
+    let clear_price = st.price(PRICE_CLEAR_SIGNALS)
+    let mut_cost = CommandCost.new()
+    if !has_signal_on_track(st.map, tile, track) {
+        mut_cost = CommandCost.expense_cost(EXPENSES_CONSTRUCTION, build_price)
+    } else {
+        if signals_copy != 0u8 && mut_sigvar != get_signal_variant(st.map, tile, track) {
+            mut_cost = CommandCost.expense_cost(EXPENSES_CONSTRUCTION, build_price + clear_price)
+        } else if convert_signal {
+            if ctrl_pressed || get_signal_variant(st.map, tile, track) != mut_sigvar {
+                mut_cost = CommandCost.expense_cost(EXPENSES_CONSTRUCTION, build_price + clear_price)
+            } else {
+                mut_cost = CommandCost.new()
+            }
+        } else {
+            mut_cost = CommandCost.new()
+        }
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        // Reservation/train path hooks belong to the C7 train increment.
+        if !has_signals(st.map, tile) {
+            set_has_signals(mut st.map, tile, true)
+            set_signal_states(mut st.map, tile, 0x0Fu8)
+            set_present_signals(mut st.map, tile, 0u8)
+            set_signal_type(mut st.map, tile, track, mut_sigtype)
+            set_signal_variant(mut st.map, tile, track, mut_sigvar)
+        }
+        // Signal infrastructure counters belong to C12 company finance.
+        let mask_on_track = signal_on_track(track)
+        if signals_copy == 0u8 {
+            if !has_signal_on_track(st.map, tile, track) {
+                let mask = if is_pbs_signal(mut_sigtype) { kill_first_bit(mask_on_track) } else { mask_on_track }
+                set_present_signals(mut st.map, tile, get_present_signals(st.map, tile) | mask)
+                set_signal_type(mut st.map, tile, track, mut_sigtype)
+                set_signal_variant(mut st.map, tile, track, mut_sigvar)
+                let ndc = num_dir_cycle_in
+                while ndc > 0u8 {
+                    cycle_signal_side(mut st.map, tile, track)
+                    ndc -= 1u8
+                }
+            } else {
+                if convert_signal {
+                    if ctrl_pressed {
+                        let cur_v = get_signal_variant(st.map, tile, track)
+                        set_signal_variant(mut st.map, tile, track,
+                            if cur_v == SIGNAL_VARIANT_ELECTRIC { SIGNAL_VARIANT_SEMAPHORE } else { SIGNAL_VARIANT_ELECTRIC })
+                        mut_sigtype = get_signal_type(st.map, tile, track)
+                    } else {
+                        set_signal_type(mut st.map, tile, track, mut_sigtype)
+                        set_signal_variant(mut st.map, tile, track, mut_sigvar)
+                        if is_pbs_signal(mut_sigtype) &&
+                            (get_present_signals(st.map, tile) & mask_on_track) == mask_on_track {
+                            set_present_signals(mut st.map, tile,
+                                (get_present_signals(st.map, tile) & (~mask_on_track)) | kill_first_bit(mask_on_track))
+                        }
+                    }
+                } else if ctrl_pressed {
+                    let next_type = get_signal_type(st.map, tile, track) + 1u8
+                    mut_sigtype = if next_type < cycle_start || next_type > cycle_stop { cycle_start } else { next_type }
+                    set_signal_type(mut st.map, tile, track, mut_sigtype)
+                    if is_pbs_signal(mut_sigtype) &&
+                        (get_present_signals(st.map, tile) & mask_on_track) == mask_on_track {
+                        set_present_signals(mut st.map, tile,
+                            (get_present_signals(st.map, tile) & (~mask_on_track)) | kill_first_bit(mask_on_track))
+                    }
+                } else {
+                    cycle_signal_side(mut st.map, tile, track)
+                    mut_sigtype = get_signal_type(st.map, tile, track)
+                }
+            }
+        } else {
+            set_present_signals(mut st.map, tile,
+                (get_present_signals(st.map, tile) & (~mask_on_track)) | (signals_copy & mask_on_track))
+            set_signal_variant(mut st.map, tile, track, mut_sigvar)
+            set_signal_type(mut st.map, tile, track, mut_sigtype)
+        }
+
+        if is_pbs_signal(mut_sigtype) {
+            let mask = get_present_signals(st.map, tile) & mask_on_track
+            let reserved_ok = (get_rail_reservation_track_bits(st.map, tile) & track_to_trackbit(track)) != 0u8 &&
+                ensure_no_vehicle_on_ground(mut st, tile).succeeded()
+            let states = get_signal_states(st.map, tile)
+            set_signal_states(mut st.map, tile,
+                if reserved_ok { states | mask } else { states & (~mask) })
+        }
+        // MarkTileDirty / signal buffer / YAPF hooks are UI/train hooks.
+    }
+    return mut_cost
+}
+
+/// port of: src/rail_cmd.cpp::CmdRemoveSingleSignal (map/cost subset)
+pub fn cmd_remove_single_signal(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, track: u8,
+) -> CommandCost fails { std.Malformed } {
+    if !is_valid_track(track) || !is_plain_rail_tile(st.map, tile) || !has_track(st.map, tile, track) {
+        return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK)
+    }
+    if !has_signal_on_track(st.map, tile, track) {
+        return CommandCost.error(STR_ERROR_THERE_ARE_NO_SIGNALS)
+    }
+    if st.current_company != OWNER_WATER {
+        let ret = check_tile_ownership(st, st.map, tile)
+        if ret.failed() { return ret }
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        // Reservation/train lookup hooks belong to the C7 train increment.
+        let mask = signal_on_track(track)
+        set_present_signals(mut st.map, tile, get_present_signals(st.map, tile) & (~mask))
+        if get_present_signals(st.map, tile) == 0u8 {
+            set_signal_states(mut st.map, tile, 0u8)
+            set_has_signals(mut st.map, tile, false)
+            set_signal_variant(mut st.map, tile, TRACK_INVALID, SIGNAL_VARIANT_ELECTRIC)
+        }
+        // MarkTileDirty / signal buffer / YAPF hooks are UI/train hooks.
+    }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(PRICE_CLEAR_SIGNALS))
+}
+
 /// port of: src/rail_cmd.cpp::CmdBuildSingleRail (base clear/plain-rail subset)
 pub fn cmd_build_single_rail(
     mut st: CommandState, flags: DoCommandFlags, tile: u32,
@@ -835,19 +1069,28 @@ pub fn cmd_build_single_rail(
         let current = get_track_bits(st.map, tile)
         let future = current | trackbit
         if current == future { return CommandCost.error(STR_ERROR_ALREADY_BUILT) }
+        let slope_ret = check_rail_slope(mut st, tile, tileh, trackbit, current)?
+        if slope_ret.failed() { return slope_ret }
+        cost.add_command_cost(slope_ret)
+
         if has_signals(st.map, tile) && tracks_overlap(future) {
             if !auto_remove_signals { return CommandCost.error(STR_ERROR_MUST_REMOVE_SIGNALS_FIRST) }
-            // Signal removal belongs to the C7 signal subsystem.
-            fail std.Malformed { at: tile.to_u64() }
+            let existing = get_track_bits(st.map, tile)
+            let et = 0u8
+            while et < TRACK_END {
+                if (existing & track_to_trackbit(et)) != 0u8 && has_signal_on_track(st.map, tile, et) {
+                    let rem = do_command_at(mut st, 9u64, flags, tile, CommandArgs.RemoveSignal { track: et })?
+                    if rem.failed() { return rem }
+                    cost.add_cost(rem.get_cost())
+                }
+                et += 1u8
+            }
         }
         if get_rail_type(st.map, tile) != railtype &&
             !has_power_on_rail(railtype, get_rail_type(st.map, tile)) {
             // ConvertRail belongs to the C7 rail conversion subsystem.
             fail std.Malformed { at: railtype.to_u64() }
         }
-        let slope_ret = check_rail_slope(mut st, tile, tileh, trackbit, current)?
-        if slope_ret.failed() { return slope_ret }
-        cost.add_command_cost(slope_ret)
         if flags.test(DoCommandFlag.Execute) {
             set_rail_ground_type(mut st.map, tile, RAIL_GROUND_BARREN)
             set_track_bits(mut st.map, tile, future)
@@ -924,6 +1167,39 @@ test "rail clear/remove roundtrip updates tile to clear ground" {
     set_track_reservation(mut map, tile, TRACK_BIT_Y)
     assert get_rail_reservation_track_bits(map, tile) == TRACK_BIT_Y
     assert has_signal_on_track(map, tile, TRACK_X) == false
+}
+
+test "rail signal map accessors and tables" {
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_rail_normal(mut map, settings, tile, 0u8, TRACK_BIT_X | TRACK_BIT_Y, RAILTYPE_RAIL)
+    set_has_signals(mut map, tile, true)
+    set_present_signals(mut map, tile, 0x0Cu8)
+    set_signal_states(mut map, tile, 0x0Fu8)
+    set_signal_type(mut map, tile, TRACK_LOWER, SIGNAL_TYPE_PATH)
+    assert get_signal_type(map, tile, TRACK_LOWER) == SIGNAL_TYPE_PATH
+    assert is_pbs_signal(SIGNAL_TYPE_PATH)
+    assert !is_pbs_signal(SIGNAL_TYPE_BLOCK)
+    set_signal_variant(mut map, tile, TRACK_LOWER, SIGNAL_VARIANT_SEMAPHORE)
+    assert get_signal_variant(map, tile, TRACK_LOWER) == SIGNAL_VARIANT_SEMAPHORE
+    set_signal_type(mut map, tile, TRACK_LOWER, SIGNAL_TYPE_COMBO)
+    set_signal_variant(mut map, tile, TRACK_LOWER, SIGNAL_VARIANT_ELECTRIC)
+    assert get_signal_type(map, tile, TRACK_LOWER) == SIGNAL_TYPE_COMBO
+    assert get_signal_variant(map, tile, TRACK_LOWER) == SIGNAL_VARIANT_ELECTRIC
+    set_present_signals(mut map, tile, 0x0Cu8)
+    cycle_signal_side(mut map, tile, TRACK_X)
+    assert get_present_signals(map, tile) == 0x08u8
+    cycle_signal_side(mut map, tile, TRACK_X)
+    assert get_present_signals(map, tile) == 0x04u8
+    cycle_signal_side(mut map, tile, TRACK_X)
+    assert get_present_signals(map, tile) == 0x0Cu8
+    assert signal_along_trackdir(TRACKDIR_X_SW) == 0x04u8
+    assert signal_against_trackdir(TRACKDIR_X_SW) == 0x08u8
+    set_signal_type(mut map, tile, TRACK_INVALID, SIGNAL_TYPE_ENTRY)
+    set_signal_variant(mut map, tile, TRACK_INVALID, SIGNAL_VARIANT_SEMAPHORE)
+    assert get_signal_type(map, tile, TRACK_LOWER) == SIGNAL_TYPE_ENTRY
+    assert get_signal_variant(map, tile, TRACK_LOWER) == SIGNAL_VARIANT_SEMAPHORE
 }
 
 test "rail depot slope direction check" {
