@@ -192,7 +192,71 @@ priv fn parse_oracle_industries(text: str) -> Vec<OracleIndustry> fails { std.Ma
     return out
 }
 
-priv fn compare_industry(s: saveload.SaveIndustry, w: OracleIndustry) -> bool {
+priv fn convert_accepted(src: saveload.SaveAcceptedCargo) -> engine.IndustryAcceptedCargo {
+    let hist: Vec<engine.IndustryAcceptedHistory> = []
+    let hi = 0u64
+    while hi < src.history.len() {
+        let h = src.history[hi]
+        hist.push(engine.IndustryAcceptedHistory { accepted: h.accepted, waiting: h.waiting })
+        hi += 1u64
+    }
+    return engine.IndustryAcceptedCargo {
+        cargo: src.cargo, waiting: src.waiting, last_accepted: src.last_accepted,
+        accumulated_waiting: src.accumulated_waiting, history: hist,
+    }
+}
+
+priv fn convert_produced(src: saveload.SaveProducedCargo) -> engine.IndustryProducedCargo {
+    let hist: Vec<engine.IndustryProducedHistory> = []
+    let hi = 0u64
+    while hi < src.history.len() {
+        let h = src.history[hi]
+        hist.push(engine.IndustryProducedHistory { production: h.production, transported: h.transported })
+        hi += 1u64
+    }
+    return engine.IndustryProducedCargo {
+        cargo: src.cargo, waiting: src.waiting, rate: src.rate, history: hist,
+    }
+}
+
+priv fn to_engine_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry {
+    let ind = engine.Industry.new(id, s.location_tile)
+    ind.location_w = s.location_w
+    ind.location_h = s.location_h
+    ind.town = s.town.to_u16()
+    ind.neutral_station = s.neutral_station.to_u16()
+    ind.valid_history = s.valid_history
+    ind.prod_level = s.prod_level
+    ind.counter = s.counter
+    ind.itype = s.itype
+    ind.owner = s.owner
+    ind.random_colour = s.random_colour
+    ind.last_prod_year = s.last_prod_year
+    ind.was_cargo_delivered = s.was_cargo_delivered
+    ind.ctlflags = s.ctlflags
+    ind.founder = s.founder
+    ind.construction_date = s.construction_date
+    ind.construction_type = s.construction_type
+    ind.selected_layout = s.selected_layout
+    ind.exclusive_supplier = s.exclusive_supplier
+    ind.exclusive_consumer = s.exclusive_consumer
+    ind.text = s.text.clone()
+    ind.random = s.random
+    ind.psa = s.psa
+    let ai = 0u64
+    while ai < s.accepted.len() {
+        ind.accepted.push(convert_accepted(s.accepted[ai]))
+        ai += 1u64
+    }
+    let pi = 0u64
+    while pi < s.produced.len() {
+        ind.produced.push(convert_produced(s.produced[pi]))
+        pi += 1u64
+    }
+    return ind
+}
+
+priv fn compare_industry(s: engine.Industry, w: OracleIndustry) -> bool {
     if s.itype.to_u64() != w.itype || s.location_tile.to_u64() != w.tile ||
         s.location_w.to_u64() != w.w || s.location_h.to_u64() != w.h ||
         s.town.to_u64() != w.town || s.neutral_station.to_u64() != w.neutral_station ||
@@ -252,6 +316,17 @@ priv fn compare_industry(s: saveload.SaveIndustry, w: OracleIndustry) -> bool {
     return true
 }
 
+priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
+    let tiles: Vec<engine.Tile> = []
+    let i = 0u64
+    while i < sm.tiles.len() {
+        let t = sm.tiles[i]
+        tiles.push(engine.Tile.new(t.tile_type, t.height, t.m1, t.m2, t.m3, t.m4, t.m5, t.m6, t.m7, t.m8))
+        i += 1u64
+    }
+    return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
+}
+
 priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     let root = if args.len() >= 1u64 { args[0].clone() } else { ".".clone() }
@@ -263,12 +338,15 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let total = 0u64
     let total_acc = 0u64
     let total_prod = 0u64
+    let total_tiles = 0u64
     let ni = 0u64
     while ni < names.len() {
         let name = names[ni].clone()
         ni += 1u64
         let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
         let inds = saveload.read_save_industries(save) catch { _ => return 2u8 }
+        let sm = saveload.read_save_map(save) catch { _ => return 2u8 }
+        let map = build_map(sm)
         let state = std.sys.Fs.read_text("${root}/oracle/golden/c6_industries_${name}.txt") catch { _ => return 2u8 }
         let wanted = parse_oracle_industries(state) catch { _ => return 2u8 }
         if inds.len() != wanted.len() {
@@ -278,7 +356,7 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         let j = 0u64
         while j < inds.len() {
             let w = wanted[j]
-            let s = inds[j]
+            let s = to_engine_industry(j.to_u16(), inds[j])
             if j != w.id || !compare_industry(s, w) {
                 std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} ind ${j} tile=${s.location_tile}/${w.tile} w=${s.location_w}/${w.w} h=${s.location_h}/${w.h} town=${s.town}/${w.town} ns=${s.neutral_station}/${w.neutral_station} prod=${s.prod_level}/${w.prod} ctr=${s.counter}/${w.counter} type=${s.itype}/${w.itype} owner=${s.owner}/${w.owner} rc=${s.random_colour}/${w.random_colour} lpy=${s.last_prod_year}/${w.last_prod_year} wcd=${s.was_cargo_delivered}/${w.was_cargo_delivered} ctl=${s.ctlflags}/${w.ctlflags} founder=${s.founder}/${w.founder} cdate=${s.construction_date}/${w.construction_date} ctype=${s.construction_type}/${w.construction_type} sl=${s.selected_layout}/${w.selected_layout} es=${s.exclusive_supplier}/${w.exclusive_supplier} ec=${s.exclusive_consumer}/${w.exclusive_consumer} psa=${s.psa}/${w.psa} rnd=${s.random}/${w.random} vh=${s.valid_history}/${w.valid_history} acc=${s.accepted.len()}/${w.accepted.len()} prodn=${s.produced.len()}/${w.produced.len()} text=${hex_of_str(s.text)}/${w.texthex}\n") catch { _ => () }
                 return 1u8
@@ -288,8 +366,23 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
             j += 1u64
         }
         total += inds.len()
+        let ti = 0u64
+        while ti < sm.tiles.len() {
+            if engine.get_tile_type(map, ti.to_u32()) == engine.TILE_INDUSTRY {
+                let idx = engine.get_industry_index(map, ti.to_u32())
+                if idx.to_u64() >= inds.len() ||
+                    !engine.industry_tile_belongs_to_industry(map, ti.to_u32(), idx) ||
+                    engine.get_clean_industry_gfx(map, ti.to_u32()) >= engine.INDUSTRY_NEW_TILE_OFFSET ||
+                    engine.get_industry_construction_stage(map, ti.to_u32()) > engine.INDUSTRY_COMPLETED {
+                    std.sys.Stdio.write_out("C6 INDUSTRIES FAIL ${name} tile ${ti} index=${idx}\n") catch { _ => () }
+                    return 1u8
+                }
+                total_tiles += 1u64
+            }
+            ti += 1u64
+        }
     }
-    std.sys.Stdio.write_out("C6 INDUSTRIES OK saves=11 industries=${total} accepted=${total_acc} produced=${total_prod}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("C6 INDUSTRIES OK saves=11 industries=${total} accepted=${total_acc} produced=${total_prod} tiles=${total_tiles}\n") catch { _ => return 2u8 }
     return 0u8
 }
 

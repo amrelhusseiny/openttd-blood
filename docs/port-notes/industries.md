@@ -53,7 +53,28 @@ commands/actions, then verify 30-day/1-year parity on the corpus saves.
   all 61 history entries against the goldens.
 - Evidence: `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115`.
 
+### C6 runtime Industry state and map accessors increment
+- `engine/industry.blood` adds runtime `Industry` state (id, location tile/w/h,
+  town/station refs, valid_history, accepted/produced cargo slots with history,
+  prod_level, counter, type, owner, random_colour, last_prod_year,
+  was_cargo_delivered, ctlflags, founder, construction date/type,
+  selected_layout, exclusions, text, random, psa) and
+  `industry_tile_belongs_to_industry`.
+- `engine/industry_map.blood` ports `industry_map.h` accessors and mutators:
+  `GetIndustryIndex`, `IsIndustryCompleted`/`SetIndustryCompleted`,
+  `Get/SetIndustryConstructionStage`, `GetCleanIndustryGfx`/`GetIndustryGfx`/
+  `SetIndustryGfx`, `Get/SetIndustryConstructionCounter`,
+  `ResetIndustryConstructionStage`, `Get/SetIndustryAnimationLoop`,
+  `Get/SetIndustryRandomBits`, `Get/SetIndustryRandomTriggers`, and
+  `MakeIndustry`. Base NewGRF tile translation is identity (tracked gap).
+- `tools/c6-verify` now builds runtime `engine.Industry` records from the save
+  loader, compares all fields/cargo slots/histories against the detailed
+  oracle `OTTD-INDSTATE 1` goldens, and checks all industry tiles on the 11
+  corpus maps through the map accessors.
+- Evidence: `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115 tiles=1421`;
+  `blood test` -> `passed=45 failed=0`.
+
 ## Remaining gaps
-- Runtime `Industry` engine state, industry tile loop/map accessors, monthly
-  production/closure, cargo delivery/acceptance, industry construction and all
-  industry commands/actions, NewGRF industry callbacks/layouts.
+- Industry tile loop/monthly production/closure, cargo delivery/acceptance,
+  industry construction and all industry commands/actions, industry tile specs
+  extraction (acceptance/animation), NewGRF industry callbacks/layouts.

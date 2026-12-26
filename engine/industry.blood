@@ -1,0 +1,124 @@
+// Runtime industry state.
+// port of: src/industry.h::Industry fields and cargo/history records
+namespace engine
+
+pub const INDUSTRY_COMPLETED: u8 = 3u8;
+pub const INDUSTRY_NEW_TILE_OFFSET: u16 = 175u16;
+pub const INVALID_INDUSTRY_REF: u16 = 0xFFFFu16;
+
+@derive(Copy)
+pub struct IndustryAcceptedHistory {
+    accepted: u16,
+    waiting: u16,
+}
+
+pub struct IndustryAcceptedCargo {
+    cargo: u8,
+    waiting: u16,
+    last_accepted: i32,
+    accumulated_waiting: u32,
+    history: Vec<IndustryAcceptedHistory>,
+}
+
+@derive(Copy)
+pub struct IndustryProducedHistory {
+    production: u16,
+    transported: u16,
+}
+
+pub struct IndustryProducedCargo {
+    cargo: u8,
+    waiting: u16,
+    rate: u8,
+    history: Vec<IndustryProducedHistory>,
+}
+
+pub struct Industry {
+    id: u16,
+    location_tile: u32,
+    location_w: u8,
+    location_h: u8,
+    town: u16,
+    neutral_station: u16,
+    valid_history: u64,
+    produced: Vec<IndustryProducedCargo>,
+    accepted: Vec<IndustryAcceptedCargo>,
+    prod_level: u8,
+    counter: u16,
+    itype: u8,
+    owner: u8,
+    random_colour: u8,
+    last_prod_year: i32,
+    was_cargo_delivered: u8,
+    ctlflags: u8,
+    founder: u8,
+    construction_date: i32,
+    construction_type: u8,
+    selected_layout: u8,
+    exclusive_supplier: u8,
+    exclusive_consumer: u8,
+    text: str,
+    random: u16,
+    psa: u32,
+}
+
+/// port of: src/industry.h::Industry constructed from save-loaded fields
+pub fn Industry.new(id: u16, tile: u32) -> Industry {
+    return Industry {
+        id: id,
+        location_tile: tile,
+        location_w: 0u8,
+        location_h: 0u8,
+        town: INVALID_INDUSTRY_REF,
+        neutral_station: INVALID_INDUSTRY_REF,
+        valid_history: 0u64,
+        produced: Vec.new<IndustryProducedCargo>(),
+        accepted: Vec.new<IndustryAcceptedCargo>(),
+        prod_level: 0u8,
+        counter: 0u16,
+        itype: 0u8,
+        owner: 0u8,
+        random_colour: 0u8,
+        last_prod_year: 0i32,
+        was_cargo_delivered: 0u8,
+        ctlflags: 0u8,
+        founder: 0u8,
+        construction_date: 0i32,
+        construction_type: 0u8,
+        selected_layout: 0u8,
+        exclusive_supplier: 0u8,
+        exclusive_consumer: 0u8,
+        text: "".clone(),
+        random: 0u16,
+        psa: 0u32,
+    }
+}
+
+pub fn Industry.id(i: Industry) -> u16 { return i.id }
+pub fn Industry.location_tile(i: Industry) -> u32 { return i.location_tile }
+pub fn Industry.itype(i: Industry) -> u8 { return i.itype }
+pub fn Industry.prod_level(i: Industry) -> u8 { return i.prod_level }
+pub fn Industry.counter(i: Industry) -> u16 { return i.counter }
+
+/// port of: src/industry.h::Industry::TileBelongsToIndustry
+pub fn industry_tile_belongs_to_industry(map: GameMap, tile: u32, index: u16) -> bool {
+    if !is_tile_type(map, tile, TILE_INDUSTRY) { return false }
+    return get_industry_index(map, tile) == index
+}
+
+test "industry runtime state defaults and tile ownership" {
+    let ind = Industry.new(7u16, 2016u32)
+    assert ind.id() == 7u16
+    assert ind.location_tile() == 2016u32
+    assert ind.itype() == 0u8
+    assert ind.prod_level() == 0u8
+    assert ind.counter() == 0u16
+    assert ind.accepted.len() == 0u64
+    assert ind.produced.len() == 0u64
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let t = tile_xy(map, 2u32, 2u32)
+    make_industry(mut map, settings, t, 7u16, 12u16, 3u8, 3u8)
+    assert industry_tile_belongs_to_industry(map, t, 7u16)
+    assert !industry_tile_belongs_to_industry(map, t, 8u16)
+}

@@ -477,3 +477,14 @@
   to compare every detailed field and history entry. Evidence:
   `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115`;
   `C6_INDUSTRIES_GOLDENS_DETERMINISTIC`.
+
+- **C6 runtime Industry state/map accessor increment**: Added
+  `engine/industry.blood` runtime `Industry`/cargo-history state and
+  `industry_tile_belongs_to_industry`, plus `engine/industry_map.blood`
+  accessors/mutators matching `industry_map.h` (index, completion/stage/counter,
+  gfx, animation loop, random bits/triggers, `MakeIndustry`). Extended
+  `tools/c6-verify` to construct runtime industries from save data, compare all
+  fields/slots/histories to oracle goldens, and validate all industry tiles on
+  the 11 corpus maps. Evidence:
+  `C6 INDUSTRIES OK saves=11 industries=121 accepted=81 produced=115 tiles=1421`;
+  `blood test` -> `passed=45 failed=0`.

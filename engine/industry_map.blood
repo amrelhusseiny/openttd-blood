@@ -1,0 +1,165 @@
+// Industry map accessors.
+// port of: src/industry_map.h
+namespace engine
+
+/// port of: src/industry_map.h::GetIndustryIndex
+pub fn get_industry_index(map: GameMap, tile: u32) -> u16 {
+    return map.tiles[tile.to_u64()].m2
+}
+
+/// port of: src/industry_map.h::IsIndustryCompleted
+pub fn is_industry_completed(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m1 & 0x80u8) != 0u8
+}
+
+/// port of: src/industry_map.h::SetIndustryCompleted
+pub fn set_industry_completed(mut map: GameMap, tile: u32) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m1: t.m1 | 0x80u8, ..t }
+}
+
+/// port of: src/industry_map.h::GetIndustryConstructionStage
+pub fn get_industry_construction_stage(map: GameMap, tile: u32) -> u8 {
+    if is_industry_completed(map, tile) { return INDUSTRY_COMPLETED }
+    return map.tiles[tile.to_u64()].m1 & 0x03u8
+}
+
+/// port of: src/industry_map.h::SetIndustryConstructionStage
+pub fn set_industry_construction_stage(mut map: GameMap, tile: u32, value: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m1: (t.m1 & 0xFCu8) | (value & 0x03u8), ..t }
+}
+
+/// port of: src/industry_map.h::GetCleanIndustryGfx
+pub fn get_clean_industry_gfx(map: GameMap, tile: u32) -> u16 {
+    let t = map.tiles[tile.to_u64()]
+    return t.m5.to_u16() | (((t.m6 >> 2u8) & 0x01u8).to_u16() << 8u16)
+}
+
+/// port of: src/industry_map.h::GetIndustryGfx (base NewGRF translation identity)
+pub fn get_industry_gfx(map: GameMap, tile: u32) -> u16 {
+    return get_clean_industry_gfx(map, tile)
+}
+
+/// port of: src/industry_map.h::SetIndustryGfx
+pub fn set_industry_gfx(mut map: GameMap, tile: u32, gfx: u16) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m5: (gfx & 0xFFu16).to_u8(),
+        m6: (t.m6 & 0xFBu8) | ((((gfx >> 8u16) & 0x01u16).to_u8()) << 2u8),
+        ..t
+    }
+}
+
+/// port of: src/industry_map.h::GetIndustryConstructionCounter
+pub fn get_industry_construction_counter(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m1 >> 2u8) & 0x03u8
+}
+
+/// port of: src/industry_map.h::SetIndustryConstructionCounter
+pub fn set_industry_construction_counter(mut map: GameMap, tile: u32, value: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m1: (t.m1 & 0xF3u8) | ((value & 0x03u8) << 2u8), ..t }
+}
+
+/// port of: src/industry_map.h::ResetIndustryConstructionStage
+pub fn reset_industry_construction_stage(mut map: GameMap, tile: u32) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m1: t.m1 & 0x70u8, ..t }
+}
+
+/// port of: src/industry_map.h::GetIndustryAnimationLoop
+pub fn get_industry_animation_loop(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m4
+}
+
+/// port of: src/industry_map.h::SetIndustryAnimationLoop
+pub fn set_industry_animation_loop(mut map: GameMap, tile: u32, count: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m4: count, ..t }
+}
+
+/// port of: src/industry_map.h::GetIndustryRandomBits
+pub fn get_industry_random_bits(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m3
+}
+
+/// port of: src/industry_map.h::SetIndustryRandomBits
+pub fn set_industry_random_bits(mut map: GameMap, tile: u32, bits: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m3: bits, ..t }
+}
+
+/// port of: src/industry_map.h::GetIndustryRandomTriggers
+pub fn get_industry_random_triggers(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m6 >> 3u8) & 0x07u8
+}
+
+/// port of: src/industry_map.h::SetIndustryRandomTriggers
+pub fn set_industry_random_triggers(mut map: GameMap, tile: u32, triggers: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m6: (t.m6 & 0xC7u8) | ((triggers & 0x07u8) << 3u8),
+        ..t
+    }
+}
+
+/// port of: src/industry_map.h::MakeIndustry
+pub fn make_industry(
+    mut map: GameMap, settings: TerrainSettings, tile: u32, index: u16,
+    gfx: u16, random: u8, wc: u8,
+) {
+    set_tile_type(mut map, settings, tile, TILE_INDUSTRY)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m1: 0u8,
+        m2: index,
+        m3: random,
+        m4: 0u8,
+        m5: (gfx & 0xFFu16).to_u8(),
+        m6: (((gfx >> 8u16) & 0x01u16).to_u8()) << 2u8,
+        m7: 0u8,
+        m8: 0u16,
+        ..t
+    }
+    set_water_class(mut map, tile, wc)
+}
+
+test "industry map accessors match C++ bit layout" {
+    let settings = TerrainSettings.defaults()
+    let map = GameMap.new(4u32, 4u32)
+    let tile = tile_xy(map, 1u32, 1u32)
+    make_industry(mut map, settings, tile, 7u16, 0x013Au16, 0x5Au8, 2u8)
+    assert is_tile_type(map, tile, TILE_INDUSTRY)
+    assert get_industry_index(map, tile) == 7u16
+    assert !is_industry_completed(map, tile)
+    assert get_industry_construction_stage(map, tile) == 0u8
+    assert get_industry_construction_counter(map, tile) == 0u8
+    assert get_clean_industry_gfx(map, tile) == 0x013Au16
+    assert get_industry_gfx(map, tile) == 0x013Au16
+    assert get_industry_random_bits(map, tile) == 0x5Au8
+    assert get_industry_animation_loop(map, tile) == 0u8
+    assert get_industry_random_triggers(map, tile) == 0u8
+    assert get_water_class(map, tile) == 2u8
+    set_industry_construction_counter(mut map, tile, 3u8)
+    set_industry_construction_stage(mut map, tile, 2u8)
+    assert get_industry_construction_counter(map, tile) == 3u8
+    assert get_industry_construction_stage(map, tile) == 2u8
+    set_industry_completed(mut map, tile)
+    assert is_industry_completed(map, tile)
+    assert get_industry_construction_stage(map, tile) == INDUSTRY_COMPLETED
+    set_industry_gfx(mut map, tile, 0x01C5u16)
+    assert get_industry_gfx(map, tile) == 0x01C5u16
+    assert get_industry_construction_counter(map, tile) == 3u8
+    assert get_industry_construction_stage(map, tile) == INDUSTRY_COMPLETED
+    set_industry_animation_loop(mut map, tile, 99u8)
+    assert get_industry_animation_loop(map, tile) == 99u8
+    set_industry_random_triggers(mut map, tile, 5u8)
+    assert get_industry_random_triggers(map, tile) == 5u8
+    assert get_industry_gfx(map, tile) == 0x01C5u16
+    reset_industry_construction_stage(mut map, tile)
+    assert !is_industry_completed(map, tile)
+    assert get_industry_construction_stage(map, tile) == 0u8
+    assert get_industry_construction_counter(map, tile) == 0u8
+    assert get_water_class(map, tile) == 2u8
+}
