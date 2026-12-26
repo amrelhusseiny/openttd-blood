@@ -768,7 +768,8 @@ pub fn get_rail_foundation(slope: u8, bits_in: u8) -> u8 {
     return special_rail_foundation(mut_corner)
 }
 
-/// port of: src/rail_cmd.cpp::GetSlopePixelZ_Rail (plain rail/depot subset)
+/// port of: src/rail_cmd.cpp::GetSlopePixelZ_Rail / src/road_cmd.cpp::GetSlopePixelZ_Road
+/// (plain rail/depot/tunnel-bridge/road tile-type dispatch subset)
 pub fn get_slope_pixel_z_rail(st: CommandState, x: i32, y: i32) -> i32 fails { std.Malformed } {
     let tile = tile_virt_xy(st.map, x, y)
     if is_tile_type(st.map, tile, TILE_RAILWAY) {
@@ -778,6 +779,19 @@ pub fn get_slope_pixel_z_rail(st: CommandState, x: i32, y: i32) -> i32 fails { s
             let z = sz.z * TILE_HEIGHT
             if tileh == SLOPE_FLAT { return z }
             let f = get_rail_foundation(tileh, get_track_bits(st.map, tile))
+            let res = apply_foundation_to_slope_full(f, tileh)?
+            let zz = z + res.0.to_i32() * TILE_HEIGHT
+            return zz + get_partial_pixel_z(x & 0x0F, y & 0x0F, res.1)?
+        }
+        return get_tile_max_z(st.map, tile) * TILE_HEIGHT
+    }
+    if is_tile_type(st.map, tile, TILE_ROAD) {
+        if is_normal_road(st.map, tile) {
+            let sz = get_tile_slope_z(st.map, tile)
+            let tileh = sz.slope
+            let z = sz.z * TILE_HEIGHT
+            if tileh == SLOPE_FLAT { return z }
+            let f = get_road_foundation(tileh, get_all_road_bits(st.map, tile))
             let res = apply_foundation_to_slope_full(f, tileh)?
             let zz = z + res.0.to_i32() * TILE_HEIGHT
             return zz + get_partial_pixel_z(x & 0x0F, y & 0x0F, res.1)?
@@ -967,7 +981,7 @@ pub fn cmd_remove_single_rail(
         if ret.failed() { return ret }
         cost.add_cost(rail_clear_cost(st, get_rail_type(st.map, tile)))
         if flags.test(DoCommandFlag.Execute) {
-            // Level crossing adjacent update hooks are train/barrier hooks (no vehicles here).
+            update_adjacent_level_crossing_tiles_on_removal(mut st, tile, get_crossing_road_axis(st.map, tile))?
             make_road_normal(mut st.map, st.terrain, tile, get_crossing_road_bits(st.map, tile),
                 get_road_type_road(st.map, tile), get_road_type_tram(st.map, tile),
                 get_town_index(st.map, tile), get_road_owner(st.map, tile, ROADTRAMTYPE_ROAD),
@@ -1216,31 +1230,32 @@ pub fn has_reserved_tracks(map: GameMap, tile: u32, tracks: u8) -> bool {
 }
 
 /// port of: src/pbs.cpp::TryReserveRailTrack (rail/depot/crossing subset)
-pub fn try_reserve_rail_track(mut map: GameMap, tile: u32, track: u8) -> bool {
-    let ty = get_tile_type(map, tile)
+pub fn try_reserve_rail_track(mut st: CommandState, tile: u32, track: u8) -> bool fails { std.Malformed } {
+    let ty = get_tile_type(st.map, tile)
     if ty == TILE_RAILWAY {
-        if is_plain_rail(map, tile) {
-            if !has_track(map, tile, track) { return false }
-            return try_reserve_track(mut map, tile, track)
+        if is_plain_rail(st.map, tile) {
+            if !has_track(st.map, tile, track) { return false }
+            return try_reserve_track(mut st.map, tile, track)
         }
-        if is_rail_depot(map, tile) {
-            if !has_depot_reservation(map, tile) {
-                set_depot_reservation(mut map, tile, true)
+        if is_rail_depot(st.map, tile) {
+            if !has_depot_reservation(st.map, tile) {
+                set_depot_reservation(mut st.map, tile, true)
                 return true
             }
         }
         return false
     }
     if ty == TILE_ROAD {
-        if is_level_crossing(map, tile) && !has_crossing_reservation(map, tile) {
-            set_crossing_reservation(mut map, tile, true)
+        if is_level_crossing(st.map, tile) && !has_crossing_reservation(st.map, tile) {
+            set_crossing_reservation(mut st.map, tile, true)
+            update_level_crossing(mut st, tile, false, false)?
             return true
         }
     }
     if ty == TILE_TUNNELBRIDGE {
-        if get_tunnel_bridge_transport_type(map, tile) == 0u8 &&
-            get_tunnel_bridge_reservation_track_bits(map, tile) == 0u8 {
-            set_tunnel_bridge_reservation(mut map, tile, true)
+        if get_tunnel_bridge_transport_type(st.map, tile) == 0u8 &&
+            get_tunnel_bridge_reservation_track_bits(st.map, tile) == 0u8 {
+            set_tunnel_bridge_reservation(mut st.map, tile, true)
             return true
         }
     }
@@ -1248,24 +1263,25 @@ pub fn try_reserve_rail_track(mut map: GameMap, tile: u32, track: u8) -> bool {
 }
 
 /// port of: src/pbs.cpp::UnreserveRailTrack (rail/depot/crossing subset)
-pub fn unreserve_rail_track(mut map: GameMap, tile: u32, track: u8) {
-    let ty = get_tile_type(map, tile)
+pub fn unreserve_rail_track(mut st: CommandState, tile: u32, track: u8) fails { std.Malformed } {
+    let ty = get_tile_type(st.map, tile)
     if ty == TILE_RAILWAY {
-        if is_rail_depot(map, tile) {
-            set_depot_reservation(mut map, tile, false)
+        if is_rail_depot(st.map, tile) {
+            set_depot_reservation(mut st.map, tile, false)
             return
         }
-        if is_plain_rail(map, tile) { unreserve_track(mut map, tile, track) }
+        if is_plain_rail(st.map, tile) { unreserve_track(mut st.map, tile, track) }
         return
     }
     if ty == TILE_ROAD {
-        if is_level_crossing(map, tile) {
-            set_crossing_reservation(mut map, tile, false)
+        if is_level_crossing(st.map, tile) {
+            set_crossing_reservation(mut st.map, tile, false)
+            update_level_crossing(mut st, tile, false, false)?
         }
     }
     if ty == TILE_TUNNELBRIDGE {
-        if get_tunnel_bridge_transport_type(map, tile) == 0u8 {
-            set_tunnel_bridge_reservation(mut map, tile, false)
+        if get_tunnel_bridge_transport_type(st.map, tile) == 0u8 {
+            set_tunnel_bridge_reservation(mut st.map, tile, false)
         }
     }
 }
@@ -2030,7 +2046,8 @@ pub fn cmd_build_single_rail(
                     make_road_crossing(mut st.map, st.terrain, tile, road_owner, tram_owner,
                         st.current_company, roaddir, railtype, roadtype_road, roadtype_tram,
                         get_town_index(st.map, tile))
-                    // UpdateLevelCrossing adjacent hooks omitted (no vehicles).
+                    update_level_crossing(mut st, tile, false, false)?
+                    // MarkDirtyAdjacentLevelCrossingTiles is a UI hook.
                 }
                 mut_crossing_built = true
             }

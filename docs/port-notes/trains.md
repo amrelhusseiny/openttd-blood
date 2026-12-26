@@ -376,6 +376,7 @@ C7 TRAIN MOVE SIGNAL RED OK record=7 ticks=300 map=ok money_ok
 C7 TRAIN MOVE CURVE OK record=15 ticks=600 map=ok money_ok
 C7 TRAIN MOVE BRIDGE OK record=11 ticks=1200 map=ok money_ok
 C7 TRAIN MOVE TUNNEL OK record=9 ticks=1200 map=ok money_ok
+C7 TRAIN MOVE CROSSING OK record=5 ticks=1000 map=ok money_ok
 ```
 
 ## Remaining gaps
@@ -435,12 +436,15 @@ C7 TRAIN MOVE TUNNEL OK record=9 ticks=1200 map=ok money_ok
   rail (sloped pixel Z/foundation and reservations), linked-freight-wagon
   consists, line-end slowdown/flip reversal and depot re-entry, conventional
   block-signal segment updates and red-signal stopping with a second train
-  (via frame-timed command replay). Still missing: `TrainController`
+  (via frame-timed command replay), rail bridge and inclined-tunnel traversal,
+  and level-crossing entry/pass/barrier-release on a single-tile crossing
+  with reservation/barred update hooks. Still missing: `TrainController`
   invalid-rail handling, red-signal reverse-at-signal/wait-oneway/twoway
   force-proceed branches, signal exit/combo/PBS semantics beyond the
   convention block subset, junctions/YAPF path selection (`ChooseTrainTrack`
-  multi-track/force-reservation and `ExtendTrainReservation`), level-crossing
-  bar/update hooks, station/waypoint entry and orders/loading,
-  collision/crash effects, train visual effects (`ShowVisualEffect` creates
-  oracle effect vehicles) and breakdowns, train stats/finance, NewGRF
-  vehicle callbacks, UI/rendering and audio for trains are future increments.
+  multi-track/force-reservation and `ExtendTrainReservation`), multi-track
+  adjacent level-crossing update goldens and crossing sound/UI hooks,
+  station/waypoint entry and orders/loading, collision/crash effects, train
+  visual effects (`ShowVisualEffect` creates oracle effect vehicles) and
+  breakdowns, train stats/finance, NewGRF vehicle callbacks, UI/rendering and
+  audio for trains are future increments.

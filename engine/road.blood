@@ -534,7 +534,8 @@ pub fn cmd_build_road(mut st: CommandState, flags: DoCommandFlags, tile: u32, pi
                 get_tile_owner(st.map, tile), mut_roaddir, get_rail_type(st.map, tile),
                 rt, INVALID_ROADTYPE, mut_town_id)
             set_crossing_reservation(mut st.map, tile, reserved)
-            // UpdateLevelCrossing/MarkDirty hooks omitted (no vehicles; bar bit stays clear).
+            update_level_crossing(mut st, tile, false, false)?
+            // MarkDirtyAdjacentLevelCrossingTiles is a UI hook.
         }
         return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, 2i64 * road_build_cost(st, rt))
     }
@@ -714,6 +715,7 @@ fn remove_road_normal(mut st: CommandState, tile: u32, flags: DoCommandFlags, pi
         let cbits = get_crossing_road_bits(st.map, tile)
         if (mut_pieces & (~cbits)) != 0u8 { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {
+            update_adjacent_level_crossing_tiles_on_removal(mut st, tile, get_crossing_road_axis(st.map, tile))?
             let track = get_crossing_rail_track(st.map, tile)
             let other_rtt = if rtt == ROADTRAMTYPE_ROAD { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD }
             if get_road_type(st.map, tile, other_rtt) == INVALID_ROADTYPE {

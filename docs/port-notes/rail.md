@@ -434,3 +434,12 @@ on the corpus saves and rail command record goldens.
   moving-train reversal, chain validation/order transfer, mass start/stop,
   train save loading fields, YAPF and train/signal interaction remain
   unported (see `docs/port-notes/trains.md`).
+- Level-crossing reservation/barrier updates are wired into
+  `TryReserveRailTrack`/`UnreserveRailTrack`, rail/road crossing build and
+  removal, `TrainCheckIfLineEnds`, `TrainController` leaving a crossing tile
+  and `ReverseTrainDirection`; `GetSlopePixelZ_Rail` now includes the road
+  tile-type dispatch (`GetSlopePixelZ_Road`) needed for train Z updates on
+  crossing tiles. The single-tile crossing movement/barrier golden passes
+  (`C7 TRAIN MOVE CROSSING OK record=5 ticks=1000 map=ok money_ok`).
+  Multi-track adjacent crossing updates, crossing removal update goldens,
+  level-crossing sound playback and dirty-marking UI hooks remain gaps.

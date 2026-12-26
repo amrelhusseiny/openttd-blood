@@ -949,3 +949,19 @@
   exit, line-end reversal, return crossing and depot return. Evidence:
   `C7 TRAIN MOVE BRIDGE OK record=11 ticks=1200 map=ok money_ok`;
   `DETERMINISTIC_BRIDGE`; `blood test` -> `passed=60 failed=0`.
+
+- **C7 rail level-crossing movement and barrier increment**: Ported
+  `IsTrain`/`TrainOnCrossing` (via active vehicle tile scan matching
+  `HasVehicleOnTile`), `TrainApproachingCrossingEnum`/`TrainApproachingCrossing`,
+  `CheckLevelCrossing`, `UpdateLevelCrossingTile`, `UpdateLevelCrossing`,
+  `UpdateAdjacentLevelCrossingTilesOnLevelCrossingRemoval` and
+  `MaybeBarCrossingWithSound`, plus `GetSlopePixelZ_Road` tile-type dispatch
+  for train Z updates on crossing tiles. Wired crossing reservation/barrier
+  updates into `TryReserveRailTrack`/`UnreserveRailTrack`, rail/road crossing
+  build/removal, `TrainCheckIfLineEnds`, `TrainController` leaving a crossing
+  tile and `ReverseTrainDirection`. Added deterministic 5-command 1000-tick
+  `c7_train_move_crossing` golden checking map checksum, train detail/motion,
+  and barrier reservation bits every 10 ticks through crossing entry, pass and
+  release. Evidence: `C7 TRAIN MOVE CROSSING OK record=5 ticks=1000
+  map=ok money_ok`; `DETERMINISTIC_CROSSING`; `blood test` ->
+  `passed=60 failed=0`.

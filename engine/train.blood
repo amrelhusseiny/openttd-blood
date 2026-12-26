@@ -1571,7 +1571,7 @@ fn train_clear_path_reservation(mut st: CommandState, tile: u32, track_dir: u8, 
         fail std.Malformed { at: tile.to_u64() }
     } else {
         // Any other tile
-        unreserve_rail_track(mut st.map, tile, trackdir_to_track(track_dir))
+        unreserve_rail_track(mut st, tile, trackdir_to_track(track_dir))?
     }
 }
 
@@ -1590,17 +1590,160 @@ fn train_can_leave_tile(st: CommandState, v: Vehicle) -> bool {
     return true
 }
 
+/// port of: src/train_cmd.cpp::IsTrain
+fn is_train_vehicle(v: Vehicle) -> bool {
+    return v.vtype == VEHICLE_TYPE_TRAIN
+}
+
+/// port of: src/train_cmd.cpp::TrainOnCrossing
+fn train_on_crossing(st: CommandState, tile: u32) -> bool {
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.tile == tile && is_train_vehicle(v) { return true }
+        i += 1u64
+    }
+    return false
+}
+
 /// port of: src/train_cmd.cpp::TrainApproachingCrossingTile
 fn train_approaching_crossing_tile(st: CommandState, moving_front: Vehicle) -> u32 fails { std.Malformed } {
     if !train_can_leave_tile(st, moving_front) { return INVALID_TILE }
     let dir = vehicle_exit_dir(vehicle_moving_direction(st, moving_front), moving_front.track)
     let tile = tile_add(moving_front.tile, tile_offs_by_diag_dir_linear(st.map, dir))
-    if !is_level_crossing_tile(st.map, tile) ||
+    if tile >= map_size(st.map) || !is_level_crossing_tile(st.map, tile) ||
         diag_dir_to_axis(dir) == get_crossing_road_axis(st.map, tile) ||
         !check_compatible_rail(st, st.vehicles[moving_front.first.to_u64()], tile, true) {
         return INVALID_TILE
     }
     return tile
+}
+
+/// port of: src/train_cmd.cpp::TrainApproachingCrossingEnum
+fn train_approaching_crossing_enum(st: CommandState, v: Vehicle, tile: u32) -> bool fails { std.Malformed } {
+    if v.vtype != VEHICLE_TYPE_TRAIN || (v.vehstatus & VEHSTATE_CRASHED) != 0u8 { return false }
+    if !vehicle_is_moving_front(st, v) { return false }
+    return train_approaching_crossing_tile(st, v)? == tile
+}
+
+/// port of: src/train_cmd.cpp::TrainApproachingCrossing
+fn train_approaching_crossing(st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    let dir = axis_to_diag_dir(get_crossing_rail_axis(st.map, tile))
+    let tile_from = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, dir))
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.tile == tile_from && train_approaching_crossing_enum(st, v, tile)? { return true }
+        i += 1u64
+    }
+    let dir2 = reverse_diag_dir(dir)
+    let tile_from2 = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, dir2))
+    let j = 0u64
+    while j < st.vehicles.len() {
+        let v = st.vehicles[j]
+        if v.active && v.tile == tile_from2 && train_approaching_crossing_enum(st, v, tile)? { return true }
+        j += 1u64
+    }
+    return false
+}
+
+/// port of: src/train_cmd.cpp::CheckLevelCrossing
+fn check_level_crossing(st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    return has_crossing_reservation(st.map, tile) || train_on_crossing(st, tile) ||
+        train_approaching_crossing(st, tile)?
+}
+
+/// port of: src/train_cmd.cpp::UpdateLevelCrossingTile
+fn update_level_crossing_tile(mut st: CommandState, tile: u32, sound: bool, force_barred: bool) fails { std.Malformed } {
+    let _ = sound
+    let set_barred = force_barred || check_level_crossing(st, tile)?
+    if set_barred != is_crossing_barred(st.map, tile) {
+        set_crossing_barred(mut st.map, tile, set_barred)
+        // MarkTileDirtyByTile is a UI hook.
+    }
+}
+
+/// port of: src/train_cmd.cpp::UpdateLevelCrossing
+fn update_level_crossing(mut st: CommandState, tile: u32, sound: bool, force_bar: bool) fails { std.Malformed } {
+    if !is_level_crossing_tile(st.map, tile) { return }
+    let forced_state = force_bar
+    let axis = get_crossing_road_axis(st.map, tile)
+    let dirs: Vec<u8> = if axis == AXIS_X { [DIAGDIR_NE, DIAGDIR_SW] } else { [DIAGDIR_SE, DIAGDIR_NW] }
+    let di = 0u64
+    while di < 2u64 {
+        let dir = dirs[di]
+        let diff = tile_offs_by_diag_dir_linear(st.map, dir)
+        let t = tile
+        let guard = 0u64
+        while !forced_state && t < map_size(st.map) &&
+            is_level_crossing_tile(st.map, t) && get_crossing_road_axis(st.map, t) == axis &&
+            guard < 100000u64 {
+            if check_level_crossing(st, t)? { forced_state = true }
+            t = tile_add(t, diff)
+            guard += 1u64
+        }
+        di += 1u64
+    }
+    update_level_crossing_tile(mut st, tile, sound, forced_state)?
+    let dj = 0u64
+    while dj < 2u64 {
+        let dir2 = dirs[dj]
+        let diff2 = tile_offs_by_diag_dir_linear(st.map, dir2)
+        let t2 = tile_add(tile, diff2)
+        let guard2 = 0u64
+        while t2 < map_size(st.map) &&
+            is_level_crossing_tile(st.map, t2) && get_crossing_road_axis(st.map, t2) == axis &&
+            guard2 < 100000u64 {
+            update_level_crossing_tile(mut st, t2, sound, forced_state)?
+            t2 = tile_add(t2, diff2)
+            guard2 += 1u64
+        }
+        dj += 1u64
+    }
+}
+
+/// port of: src/train_cmd.cpp::UpdateAdjacentLevelCrossingTilesOnLevelCrossingRemoval
+fn update_adjacent_level_crossing_tiles_on_removal(mut st: CommandState, tile: u32, road_axis: u8) fails { std.Malformed } {
+    let dirs: Vec<u8> = if road_axis == AXIS_X { [DIAGDIR_NE, DIAGDIR_SW] } else { [DIAGDIR_SE, DIAGDIR_NW] }
+    let di = 0u64
+    while di < 2u64 {
+        let dir = dirs[di]
+        let diff = tile_offs_by_diag_dir_linear(st.map, dir)
+        let occupied = false
+        let t = tile_add(tile, diff)
+        let guard = 0u64
+        while t < map_size(st.map) &&
+            is_level_crossing_tile(st.map, t) && get_crossing_road_axis(st.map, t) == road_axis &&
+            guard < 100000u64 {
+            if check_level_crossing(st, t)? { occupied = true }
+            t = tile_add(t, diff)
+            guard += 1u64
+        }
+        if !occupied {
+            let t2 = tile_add(tile, diff)
+            let guard2 = 0u64
+            while t2 < map_size(st.map) &&
+                is_level_crossing_tile(st.map, t2) && get_crossing_road_axis(st.map, t2) == road_axis &&
+                guard2 < 100000u64 {
+                if is_crossing_barred(st.map, t2) {
+                    set_crossing_barred(mut st.map, t2, false)
+                } else {
+                    break
+                }
+                t2 = tile_add(t2, diff)
+                guard2 += 1u64
+            }
+        }
+        di += 1u64
+    }
+}
+
+/// port of: src/train_cmd.cpp::MaybeBarCrossingWithSound
+fn maybe_bar_crossing_with_sound(mut st: CommandState, tile: u32) fails { std.Malformed } {
+    if !is_crossing_barred(st.map, tile) {
+        set_crossing_reservation(mut st.map, tile, true)
+        update_level_crossing(mut st, tile, true, false)?
+    }
 }
 
 /// port of: src/video/oracle? C++ Train::GetVehicleTrackdir used by CheckNextTrainTile.
@@ -1994,7 +2137,7 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
         if is_tile_type(st.map, tile, TILE_RAILWAY) {
             if has_signal_on_trackdir(st.map, tile, td) &&
                 !is_pbs_signal(get_signal_type(st.map, tile, trackdir_to_track(td))) {
-                unreserve_rail_track(mut st.map, tile, trackdir_to_track(td))
+                unreserve_rail_track(mut st, tile, trackdir_to_track(td))?
                 break
             }
             if has_pbs_signal_on_trackdir(st.map, tile, td) {
@@ -2241,7 +2384,6 @@ fn reverse_train_direction(mut st: CommandState, consist_id: u32) fails { std.Ma
         free_train_track_reservation(mut st, consist_id)?
     }
     let crossing = train_approaching_crossing_tile(st, st.vehicles[vehicle_moving_front_id(st, c0).to_u64()])?
-    if crossing != INVALID_TILE { fail std.Malformed { at: crossing.to_u64() } }
     let mf1 = st.vehicles[mf_id0.to_u64()]
     let last_id = c0.last
     let last = st.vehicles[last_id.to_u64()]
@@ -2279,7 +2421,10 @@ fn reverse_train_direction(mut st: CommandState, consist_id: u32) fails { std.Ma
     st.vehicles[consist_id.to_u64()] = c3
     train_consist_changed(mut st, consist_id, false, false)?
     // viewport update no-op
+    if crossing != INVALID_TILE { update_level_crossing(mut st, crossing, true, false)? }
     let mf3 = st.vehicles[mf_id2.to_u64()]
+    let crossing2 = train_approaching_crossing_tile(st, mf3)?
+    if crossing2 != INVALID_TILE { maybe_bar_crossing_with_sound(mut st, crossing2)? }
     if mf3.track == TRACKBITS_DEPOT {
         let c4 = st.vehicles[consist_id.to_u64()]
         if (c4.rail_flags & RAIL_FLAG_STUCK) != 0u16 {
@@ -2387,7 +2532,7 @@ fn train_check_if_line_ends(mut st: CommandState, mf_id: u32, reverse: bool) -> 
         return train_approaching_line_end(mut st, mf_id, true, reverse)?
     }
     if is_level_crossing_tile(st.map, tile) {
-        fail std.Malformed { at: tile.to_u64() }
+        maybe_bar_crossing_with_sound(mut st, tile)?
     }
     return true
 }
@@ -2488,7 +2633,7 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                         // reverse_at_signals=true path (wait/reverse) is not used in corpus.
                         fail std.Malformed { at: gp.new_tile.to_u64() }
                     } else {
-                        let _ok = try_reserve_rail_track(mut st.map, gp.new_tile, find_first_track(chosen_track))
+                        let _ok = try_reserve_rail_track(mut st, gp.new_tile, find_first_track(chosen_track))?
                     }
                 } else {
                     let prev = st.vehicles[prev_id.to_u64()]
@@ -2577,7 +2722,7 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                 // Perform look-ahead on tunnel/bridge exit.
                 if vehicle_is_moving_front(st, st.vehicles[v_id.to_u64()]) {
                     let bridge_dir = get_tunnel_bridge_direction(st.map, gp.new_tile)
-                    let _ok = try_reserve_rail_track(mut st.map, gp.new_tile, diag_dir_to_diag_track(bridge_dir))
+                    let _ok = try_reserve_rail_track(mut st, gp.new_tile, diag_dir_to_diag_track(bridge_dir))?
                     train_check_next_train_tile(mut st, first_id)?
                 }
                 // Prevent UpdateInclination() being called with wrong parameters
@@ -2640,7 +2785,7 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
             if vehicle_moving_next_id(st, v_now2) == INVALID_VEHICLE_ID {
                 let _ = train_moved_change_signals(mut st, gp.old_tile, reverse_diag_dir(enterdir))?
                 if is_level_crossing_tile(st.map, gp.old_tile) {
-                    fail std.Malformed { at: gp.old_tile.to_u64() }
+                    update_level_crossing(mut st, gp.old_tile, true, false)?
                 }
             }
         }
