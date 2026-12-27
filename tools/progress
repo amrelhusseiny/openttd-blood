@@ -31,14 +31,12 @@ def main():
         "- Status counts: " + ", ".join(f"{k}={v}" for k, v in sorted(statuses.items())) + "\n\n"
     )
     old = PROGRESS.read_text() if PROGRESS.exists() else ""
-    marker = "## v2 port map summary"
+    marker = "<!-- checkpoint table -->"
     if marker in old:
-        rest = old.split(marker, 1)[1]
-        idx = rest.find("\n## ")
-        tail = rest[idx+1:] if idx >= 0 else ""
-        new = old.split(marker, 1)[0].rstrip() + "\n\n" + summary + tail
+        tail = old.split(marker, 1)[1]
+        new = summary + "\n" + marker + tail
     else:
-        new = summary + "\n" + old
+        new = summary + "\n" + marker + "\n" + old
     PROGRESS.write_text(new)
     print(f"PORT_MAP files={total} STATE-VERIFIED={verified} ({pct:.1f}%) " +
           " ".join(f"{k}={v}" for k, v in sorted(statuses.items())))
