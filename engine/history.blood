@@ -247,3 +247,38 @@ test "history valid mask and rotation match C++ history ranges" {
     assert get_and_reset_accumulated_average_u16(50u32, 5u32) == 10u16
     assert get_and_reset_accumulated_average_u16(50u32, 0u32) == 50u16
 }
+
+/// port of: src/misc/history_func.hpp::RotateHistory<Town::SuppliedHistory>
+pub fn rotate_town_supplied_history(mut history: Vec<TownSuppliedHistory>, valid_history: u64, hr: HistoryRange, cur_month: u32) {
+    if hr.level > 0u8 {
+        let parent = if hr.level == 2u8 { history_quarter_range() } else { history_month_range() }
+        rotate_town_supplied_history(mut history, valid_history, parent, cur_month)
+    }
+    if (cur_month % hr.total_division.to_u32()) != 0u32 { return }
+    let first = hr.first.to_u64()
+    let last = hr.last.to_u64()
+    let mut_j = last - 1u64
+    while mut_j > first {
+        history[mut_j] = history[mut_j - 1u64]
+        mut_j -= 1u64
+    }
+    if hr.total_division == 1u8 {
+        history[first] = history[first - 1u64]
+        history[0] = TownSuppliedHistory { production: 0u32, transported: 0u32 }
+    } else if history_has_bit(valid_history, hr.first - hr.division) {
+        let start = (hr.first - hr.division).to_u64()
+        let count = hr.division.to_u64()
+        let prod = 0u64
+        let trans = 0u64
+        let i = 0u64
+        while i < count {
+            prod += history[start + i].production.to_u64()
+            trans += history[start + i].transported.to_u64()
+            i += 1u64
+        }
+        history[first] = TownSuppliedHistory {
+            production: (prod / count).to_u32(),
+            transported: (trans / count).to_u32(),
+        }
+    }
+}

@@ -366,3 +366,75 @@ pub fn read_save_ibld_wanted_inds(file_bytes: [u8]) -> u32 fails { std.Malformed
     }
     return 0u32
 }
+
+pub struct SaveItblData {
+    probability: u32,
+    min_number: u8,
+    target_count: u16,
+    max_wait: u16,
+    wait_count: u16,
+}
+
+/// port of: src/saveload/industry_sl.cpp::ITBLChunkHandler::Load
+pub fn read_save_itbl(file_bytes: [u8]) -> Vec<SaveItblData> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "ITBL")?
+    let out: Vec<SaveItblData> = []
+    if !span.2 { return out }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let fields = groups[0].fields.clone()
+    let mut_pos = header_end
+    while mut_pos < span.1 {
+        let ol = read_simple_gamma(r, mut_pos)?
+        let obj_len = ol.0
+        let obj_start = ol.1
+        if obj_len == 0u64 { break }
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+        let p = obj_start
+        let rec = SaveItblData { probability: 0u32, min_number: 0u8, target_count: 0u16, max_wait: 1u16, wait_count: 0u16 }
+        let fi = 0u64
+        while fi < fields.len() && p < obj_end {
+            let storage = fields[fi].storage
+            let key = fields[fi].key.clone()
+            fi += 1u64
+            let low = storage & 0x0Fu8
+            let has_len = (storage & 0x10u8) != 0u8
+            if low == 10u8 {
+                let sl = read_simple_gamma(r, p)?
+                p = sl.1 + sl.0
+            } else if low == 11u8 {
+                let ml = read_simple_gamma(r, p)?
+                p = ml.1
+            } else if has_len {
+                let cl = read_simple_gamma(r, p)?
+                p = cl.1
+                let sz = table_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                p = p + cl.0 * sz.to_u64()
+            } else {
+                let sz = table_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                if p + sz.to_u64() > obj_end { fail std.Malformed { at: p } }
+                let v = 0u64
+                let bi = 0u8
+                while bi < sz {
+                    v = (v << 8u64) | r[p + bi.to_u64()].to_u64()
+                    bi += 1u8
+                }
+                p = p + sz.to_u64()
+                if key == "probability" { rec.probability = v.to_u32() }
+                else if key == "min_number" { rec.min_number = v.to_u8() }
+                else if key == "target_count" { rec.target_count = v.to_u16() }
+                else if key == "max_wait" { rec.max_wait = v.to_u16() }
+                else if key == "wait_count" { rec.wait_count = v.to_u16() }
+            }
+        }
+        out.push(rec)
+        mut_pos = obj_end
+    }
+    return out
+}

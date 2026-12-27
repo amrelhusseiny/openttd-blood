@@ -388,6 +388,15 @@ pub fn cmd_error() -> CommandCost {
     return CommandCost.error(INVALID_STRING_ID)
 }
 
+/// port of: src/company_base.h::CompanyEconomyEntry (scalar fields; delivered cargo tracked separately when needed)
+@derive(Copy)
+pub struct CompanyEconomyEntry {
+    income: i64,
+    expenses: i64,
+    company_value: i64,
+    performance_history: i32,
+}
+
 /// port of: src/company_base.h / src/company_type.h::Company state used by command procs
 @derive(Copy)
 pub struct Company {
@@ -410,6 +419,13 @@ pub struct Company {
     clear_limit: u32,
     tree_limit: u32,
     avail_railtypes: u64,
+    yearly_expenses: [i64; 39],
+    cur_income: i64,
+    cur_expenses: i64,
+    cur_company_value: i64,
+    cur_performance_history: i32,
+    old_economy: [CompanyEconomyEntry; 24],
+    num_valid_stat_ent: u8,
 }
 
 /// port of: src/openttd.h::PauseMode bitset
@@ -481,6 +497,7 @@ pub struct CommandState {
     houses: HousesPack,
     cargoes: CargoesPack,
     industries_pack: IndustriesPack,
+    subsidies: Vec<Subsidy>,
     industries: Vec<Industry>,
     command_depth: u32,
     additional_money: i64,
@@ -559,6 +576,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         houses: HousesPack.empty(),
         cargoes: CargoesPack.empty(),
         industries_pack: IndustriesPack.empty(),
+        subsidies: Vec.new<Subsidy>(),
         industries: Vec.new<Industry>(),
         command_depth: 0u32,
         additional_money: 0i64,
@@ -717,6 +735,13 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
         tree_limit: 4096u32 << 16u32,
         // Base rail availability for the default corpus year; engine/date introduction is a C7 gap.
         avail_railtypes: 0x01u64,
+        yearly_expenses: [0i64; 39],
+        cur_income: 0i64,
+        cur_expenses: 0i64,
+        cur_company_value: 0i64,
+        cur_performance_history: 0i32,
+        old_economy: [CompanyEconomyEntry { income: 0i64, expenses: 0i64, company_value: 0i64, performance_history: 0i32 }; 24],
+        num_valid_stat_ent: 0u8,
     })
 }
 
@@ -741,6 +766,13 @@ pub fn CommandState.add_loaded_company(mut st: CommandState, id: u8, money: i64,
         clear_limit: clear_limit,
         tree_limit: tree_limit,
         avail_railtypes: 0x01u64,
+        yearly_expenses: [0i64; 39],
+        cur_income: 0i64,
+        cur_expenses: 0i64,
+        cur_company_value: 0i64,
+        cur_performance_history: 0i32,
+        old_economy: [CompanyEconomyEntry { income: 0i64, expenses: 0i64, company_value: 0i64, performance_history: 0i32 }; 24],
+        num_valid_stat_ent: 0u8,
     })
 }
 
@@ -861,6 +893,40 @@ pub fn CommandState.town_goal(st: CommandState, index: u64, effect: u8) -> u32 {
 }
 pub fn CommandState.set_industries_pack(mut st: CommandState, move pack: IndustriesPack) { st.industries_pack = pack }
 pub fn CommandState.set_industries(mut st: CommandState, move list: Vec<Industry>) { st.industries = list }
+pub fn CommandState.set_loaded_company_finance(mut st: CommandState, ci: u64, yearly_expenses: [i64; 39], cur_income: i64, cur_expenses: i64, cur_company_value: i64, cur_performance_history: i32, old_economy: Vec<CompanyEconomyEntry>, num_valid_stat_ent: u8) {
+    if ci < st.companies.len() {
+        let c = st.companies[ci]
+        c.yearly_expenses = yearly_expenses
+        c.cur_income = cur_income
+        c.cur_expenses = cur_expenses
+        c.cur_company_value = cur_company_value
+        c.cur_performance_history = cur_performance_history
+        let oi = 0u64
+        while oi < old_economy.len() && oi < 24u64 {
+            c.old_economy[oi] = old_economy[oi]
+            oi += 1u64
+        }
+        c.num_valid_stat_ent = num_valid_stat_ent
+        st.companies[ci] = c
+    }
+}
+pub fn CommandState.set_industry_builddata_entry(mut st: CommandState, idx: u64, probability: u32, min_number: u8, target_count: u16, max_wait: u16, wait_count: u16) {
+    if idx < st.industry_builddata.len() {
+        let b = st.industry_builddata[idx]
+        b.probability = probability
+        b.min_number = min_number
+        b.target_count = target_count
+        b.max_wait = max_wait
+        b.wait_count = wait_count
+        st.industry_builddata[idx] = b
+    }
+}
+pub fn CommandState.industry_builddata_at(st: CommandState, idx: u64) -> Option<IndustryBuildTypeData> {
+    if idx < st.industry_builddata.len() { return .Some(st.industry_builddata[idx]) }
+    return .None
+}
+pub fn CommandState.subsidies(st: CommandState) -> Vec<Subsidy> { return st.subsidies.clone() }
+pub fn CommandState.set_subsidies(mut st: CommandState, move list: Vec<Subsidy>) { st.subsidies = list }
 pub fn CommandState.industry_count(st: CommandState) -> u64 { return st.industries.len() }
 pub fn CommandState.town_rating_raw(st: CommandState, index: u64, company: u8) -> u16 {
     if company.to_u64() < st.towns[index].ratings.len() { return st.towns[index].ratings[company.to_u64()] }
@@ -1081,8 +1147,17 @@ pub fn subtract_money_from_company_company(mut st: CommandState, company: u8, co
     if cost.get_cost() == 0i64 { return }
     if find_company_index(st, company) is .Some(i) {
         let c = st.companies[i]
-        c.money = overflow_safe_sub(c.money, cost.get_cost())
-        // yearly_expenses / cur_economy / window invalidation belong to the finance subsystem.
+        let amount = cost.get_cost()
+        let et = cost.get_expenses_type()
+        c.money = overflow_safe_sub(c.money, amount)
+        if et != EXPENSES_INVALID && et < EXPENSES_END {
+            c.yearly_expenses[et.to_u64()] = c.yearly_expenses[et.to_u64()] + amount
+            if et == EXPENSES_TRAIN_REVENUE || et == EXPENSES_ROADVEH_REVENUE || et == EXPENSES_AIRCRAFT_REVENUE || et == EXPENSES_SHIP_REVENUE {
+                c.cur_income = c.cur_income - amount
+            } else if et == EXPENSES_TRAIN_RUN || et == EXPENSES_ROADVEH_RUN || et == EXPENSES_AIRCRAFT_RUN || et == EXPENSES_SHIP_RUN || et == EXPENSES_PROPERTY || et == EXPENSES_LOAN_INTEREST {
+                c.cur_expenses = c.cur_expenses - amount
+            }
+        }
         st.companies[i] = c
     }
 }
@@ -1972,8 +2047,180 @@ pub fn CommandState.pf_wait_twoway(st: CommandState) -> u8 { return st.pf_wait_t
 pub fn CommandState.pf_wait_for_pbs(st: CommandState) -> u8 { return st.pf_wait_for_pbs }
 pub fn CommandState.pf_path_backoff(st: CommandState) -> u8 { return st.pf_path_backoff }
 
-/// port of: src/economy.cpp::CompaniesPayInterest / HandleEconomyFluctuations (base steady-economy subset)
+fn clamp_i64(v: i64, lo: i64, hi: i64) -> i64 {
+    if v < lo { return lo }
+    if v > hi { return hi }
+    return v
+}
+
+/// port of: src/economy.cpp::CalculateCompanyAssetValue
+fn calculate_company_asset_value(st: CommandState, ci: u64) -> i64 {
+    let c = st.companies[ci]
+    let owner = c.id
+    let mut_value = 0i64
+    let mut_num = 0u64
+    let si = 0u64
+    while si < st.stations.len() {
+        let s = st.stations[si]
+        if s.active && s.owner == owner {
+            let fac = s.facilities
+            let mut_b = fac
+            while mut_b != 0u8 {
+                mut_num += (mut_b & 1u8).to_u64()
+                mut_b = mut_b >> 1u8
+            }
+        }
+        si += 1u64
+    }
+    let station_price = st.price(PRICE_STATION_VALUE)
+    mut_value = (mut_num.to_i64()) * station_price * 25i64
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active && v.owner == owner {
+            let counts = v.vtype == 0u8 || v.vtype == 1u8 || v.vtype == 2u8 ||
+                (v.vtype == 3u8 && v.subtype <= 2u8)
+            if counts {
+                mut_value = overflow_safe_add(mut_value, (v.value * 3i64) >> 1i64)
+            }
+        }
+        vi += 1u64
+    }
+    return mut_value
+}
+
+/// port of: src/economy.cpp::CalculateCompanyValue
+fn calculate_company_value(st: CommandState, ci: u64) -> i64 {
+    let c = st.companies[ci]
+    let mut_value = calculate_company_asset_value(st, ci)
+    mut_value = overflow_safe_sub(mut_value, c.current_loan)
+    mut_value = overflow_safe_add(mut_value, c.money)
+    if mut_value < 1i64 { return 1i64 }
+    return mut_value
+}
+
+/// port of: src/economy.cpp::UpdateCompanyRatingAndValue
+fn update_company_rating_and_value(mut st: CommandState, ci: u64, update: bool) -> i32 {
+    let c = st.companies[ci]
+    let owner = c.id
+    let mut_parts: [i64; 10] = [0i64, 0i64, 0i64, 0i64, 0i64, 0i64, 0i64, 0i64, 0i64, 0i64]
+    // Vehicles
+    let mut_min_profit = 0i64
+    let mut_min_profit_first = true
+    let mut_num_v = 0u64
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active && v.owner == owner && v.vtype < 4u8 {
+            let primary = if v.vtype == 2u8 { true }
+                else if v.vtype == 3u8 { v.subtype <= 2u8 }
+                else { (v.subtype & GVSF_FRONT) != 0u8 }
+            if primary {
+                if v.profit_last_year > 0i64 { mut_num_v += 1u64 }
+                if v.economy_age > 730i32 {
+                    if mut_min_profit_first || mut_min_profit > v.profit_last_year {
+                        mut_min_profit = v.profit_last_year
+                        mut_min_profit_first = false
+                    }
+                }
+            }
+        }
+        vi += 1u64
+    }
+    mut_min_profit = mut_min_profit >> 8i64
+    mut_parts[0] = mut_num_v.to_i64()
+    if mut_min_profit > 0i64 { mut_parts[2] = mut_min_profit }
+    // Stations
+    let mut_num_s = 0u64
+    let si = 0u64
+    while si < st.stations.len() {
+        let s = st.stations[si]
+        if s.active && s.owner == owner && (s.time_since_load <= 20u8 || s.time_since_unload <= 20u8) {
+            let mut_b = s.facilities
+            while mut_b != 0u8 {
+                mut_num_s += (mut_b & 1u8).to_u64()
+                mut_b = mut_b >> 1u8
+            }
+        }
+        si += 1u64
+    }
+    mut_parts[1] = mut_num_s.to_i64()
+    // Income stats
+    let numec12 = if c.num_valid_stat_ent < 12u8 { c.num_valid_stat_ent.to_u64() } else { 12u64 }
+    if numec12 != 0u64 {
+        let mut_min = c.old_economy[0u64].income + c.old_economy[0u64].expenses
+        let mut_max = mut_min
+        let mut_i = 1u64
+        while mut_i < numec12 {
+            let v = c.old_economy[mut_i].income + c.old_economy[mut_i].expenses
+            if v < mut_min { mut_min = v }
+            if v > mut_max { mut_max = v }
+            mut_i += 1u64
+        }
+        if mut_min > 0i64 { mut_parts[3] = mut_min }
+        mut_parts[4] = mut_max
+    }
+    // Delivered cargo (base corpus has zero delivered cargo histories)
+    let numec4 = if c.num_valid_stat_ent < 4u8 { c.num_valid_stat_ent.to_u64() } else { 4u64 }
+    if numec4 != 0u64 {
+        mut_parts[5] = 0i64
+    }
+    mut_parts[6] = 0i64
+    if c.money > 0i64 { mut_parts[7] = c.money }
+    mut_parts[8] = 250000i64 - c.current_loan
+    let needed: [i64; 9] = [120i64, 80i64, 10000i64, 50000i64, 100000i64, 40000i64, 8i64, 10000000i64, 250000i64]
+    let scores: [i64; 9] = [100i64, 100i64, 100i64, 50i64, 100i64, 400i64, 50i64, 50i64, 50i64]
+    let mut_score = 0i64
+    let mut_total = 0i64
+    let i = 0u64
+    while i < 9u64 {
+        let cl = clamp_i64(mut_parts[i], 0i64, needed[i])
+        mut_score += cl * scores[i] / needed[i]
+        mut_total += scores[i]
+        i += 1u64
+    }
+    if mut_total != 1000i64 { mut_score = mut_score * 1000i64 / mut_total }
+    let score = mut_score.to_i32()
+    if update {
+        let mut_e = c.old_economy[0u64]
+        mut_e.performance_history = score
+        mut_e.company_value = calculate_company_value(st, ci)
+        let mut_c = st.companies[ci]
+        mut_c.old_economy[0u64] = mut_e
+        st.companies[ci] = mut_c
+    }
+    return score
+}
+
+/// port of: src/economy.cpp::_economy_companies_monthly (CompaniesGenStatistics + CompaniesPayInterest)
 pub fn company_monthly(mut st: CommandState) {
+    let month = st.month
+    if month == 0u8 || month == 3u8 || month == 6u8 || month == 9u8 {
+        let ci = 0u64
+        while ci < st.companies.len() {
+            let c = st.companies[ci]
+            let old = c.old_economy
+            let mut_i = 23u64
+            while mut_i > 0u64 {
+                c.old_economy[mut_i] = old[mut_i - 1u64]
+                mut_i -= 1u64
+            }
+            c.old_economy[0u64] = CompanyEconomyEntry {
+                income: c.cur_income,
+                expenses: c.cur_expenses,
+                company_value: 0i64,
+                performance_history: 0i32,
+            }
+            c.cur_income = 0i64
+            c.cur_expenses = 0i64
+            c.cur_company_value = 0i64
+            c.cur_performance_history = 0i32
+            if c.num_valid_stat_ent != 24u8 { c.num_valid_stat_ent += 1u8 }
+            st.companies[ci] = c
+            update_company_rating_and_value(mut st, ci, true)
+            ci += 1u64
+        }
+    }
     let ci = 0u64
     while ci < st.companies.len() {
         let c = st.companies[ci]
@@ -1983,17 +2230,29 @@ pub fn company_monthly(mut st: CommandState) {
         if avail < 0i64 { mut_yearly = mut_yearly + (-avail) * rate / 100i64 }
         let prev = mut_yearly * st.month.to_i64() / 12i64
         let this = mut_yearly * (st.month.to_i64() + 1i64) / 12i64
-        subtract_money_from_company(mut st, c.id, CommandCost.expense_cost(0u8, this - prev))
-        subtract_money_from_company(mut st, c.id, CommandCost.expense_cost(0u8, st.price(PRICE_STATION_VALUE) >> 2i64))
+        subtract_money_from_company(mut st, c.id, CommandCost.expense_cost(EXPENSES_LOAN_INTEREST, this - prev))
+        subtract_money_from_company(mut st, c.id, CommandCost.expense_cost(EXPENSES_OTHER, st.price(PRICE_STATION_VALUE) >> 2i64))
         ci += 1u64
     }
     // HandleEconomyFluctuations: default recessions disabled (difficulty.economy=false), fluct > 0 -> no-op.
 }
 
-/// port of: src/subsidy.cpp::_economy_subsidies_monthly (base random draw; route search pending)
-pub fn subsidy_monthly(mut st: CommandState) {
-    let chance = st.random_next_range(16u32)
-    let _ = chance
+/// port of: src/company_cmd.cpp::_economy_companies_yearly (yearly_expenses rotate)
+pub fn company_yearly(mut st: CommandState) {
+    let ci = 0u64
+    while ci < st.companies.len() {
+        let c = st.companies[ci]
+        let old = c.yearly_expenses
+        let k = 0u64
+        while k < 13u64 {
+            c.yearly_expenses[26u64 + k] = old[13u64 + k]
+            c.yearly_expenses[13u64 + k] = old[k]
+            c.yearly_expenses[k] = 0i64
+            k += 1u64
+        }
+        st.companies[ci] = c
+        ci += 1u64
+    }
 }
 
 /// port of: src/company_cmd.cpp::OnTick_Companies competitor timeout handling

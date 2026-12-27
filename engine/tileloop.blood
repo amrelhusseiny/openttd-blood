@@ -166,7 +166,7 @@ fn tile_loop_house(mut st: CommandState, tile: u32) fails { std.Malformed } {
                     clear_town_house(mut st, tidx.to_u16(), tile)
                     if ((mut_r >> 24u32) & 0xFFu32) >= 12u32 {
                         let mut_tile = tile
-                        if (flags & 24i64) != 0i64 {
+                        if (flags & 28i64) != 0i64 {
                             let tx = tile_x(st.map, st.towns[tidx].xy).to_i32() - tile_x(st.map, tile).to_i32()
                             let ty = tile_y(st.map, st.towns[tidx].xy).to_i32() - tile_y(st.map, tile).to_i32()
                             let mut_x = if tx < 0i32 { 0i32 } else if tx > 1i32 { 1i32 } else { tx }

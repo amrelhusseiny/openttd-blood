@@ -126,6 +126,10 @@ pub fn resolve_engine_cargo_type(st: CommandState, info: EngineInfoData) -> u8 {
 
 pub fn CommandState.set_engines(mut st: CommandState, move engines: Vec<EngineState>) { st.engines = engines }
 pub fn CommandState.engine_count(st: CommandState) -> u64 { return st.engines.len() }
+pub fn CommandState.engine_at(st: CommandState, index: u64) -> Option<EngineState> {
+    if index < st.engines.len() { return .Some(st.engines[index]) }
+    return .None
+}
 pub fn engine_cargo_age_period(st: CommandState, engine_id: u16) -> u16 {
     if engine_id.to_u64() < st.engines.len() { return st.engines[engine_id.to_u64()].cargo_age_period }
     return 0u16
@@ -333,4 +337,56 @@ test "engine cost and availability helpers" {
     // Synthetic pack with zero EngineInfo entries cannot cover engine 0; cost formula separately checked via direct state.
     let _ = pack
     assert 75i64 == (75i64 * 8i64 >> 3i64)
+}
+
+fn calc_engine_reliability(mut e: EngineState, new_month: bool) {
+    let _ = new_month
+    let mut_age = e.age
+    if e.company_avail != 0u16 && e.base_life != 0xFFi32 {
+        let retire_early = 0i32
+        let retire_early_max_age = e.duration_phase_1.to_i32() + e.duration_phase_2.to_i32() - retire_early * 12i32
+        if retire_early != 0i32 && mut_age >= retire_early_max_age {
+            e.company_avail = 0u16
+        }
+    }
+    if mut_age < e.duration_phase_1.to_i32() {
+        let start = e.reliability_start.to_i32()
+        let d = e.duration_phase_1.to_i32()
+        if d > 0i32 {
+            e.reliability = (mut_age * (e.reliability_max.to_i32() - start) / d + start).to_u16()
+        }
+    } else {
+        let age2 = mut_age - e.duration_phase_1.to_i32()
+        if age2 < e.duration_phase_2.to_i32() || e.base_life == 0xFFi32 {
+            e.reliability = e.reliability_max
+        } else {
+            let age3 = age2 - e.duration_phase_2.to_i32()
+            if age3 < e.duration_phase_3.to_i32() {
+                let max = e.reliability_max.to_i32()
+                let d = e.duration_phase_3.to_i32()
+                if d > 0i32 {
+                    e.reliability = (age3 * (e.reliability_final.to_i32() - max) / d + max).to_u16()
+                }
+            } else {
+                e.company_avail = 0u16
+                e.reliability = e.reliability_final
+            }
+        }
+    }
+}
+
+/// port of: src/engine.cpp::CalendarEnginesMonthlyLoop (base aging subset)
+pub fn calendar_engines_monthly(mut st: CommandState) {
+    if st.year() >= 2050i32 { return }
+    let i = 0u64
+    while i < st.engines.len() {
+        let e = st.engines[i]
+        if (e.flags & ENGINE_FLAG_AVAILABLE) != 0u8 && e.age != 0x7FFFFFFFi32 {
+            let mut_e = e
+            mut_e.age = e.age + 1i32
+            calc_engine_reliability(mut mut_e, true)
+            st.engines[i] = mut_e
+        }
+        i += 1u64
+    }
 }

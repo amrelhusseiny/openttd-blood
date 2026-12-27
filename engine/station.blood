@@ -612,7 +612,7 @@ fn active_cargo_id_for_label(st: CommandState, label: str) -> i64 {
     return -1i64
 }
 
-fn cargo_label_to_active_id(st: CommandState, label: str) -> i64 {
+pub fn cargo_label_to_active_id(st: CommandState, label: str) -> i64 {
     if label == "MCT_LIVESTOCK_FRUIT" {
         let c = active_cargo_id_for_label(st, "LVST")
         if c >= 0i64 { return c }

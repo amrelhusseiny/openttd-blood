@@ -1,0 +1,393 @@
+// Subsidy state and economy monthly offer/expiry logic.
+// port of: src/subsidy_base.h::Subsidy, src/subsidy.cpp::_economy_subsidies_monthly
+namespace engine
+
+pub const SUBSIDY_OFFER_MONTHS: u16 = 12u16
+pub const SUBSIDY_PAX_MIN_POPULATION: u32 = 400u32
+pub const SUBSIDY_CARGO_MIN_POPULATION: u32 = 900u32
+pub const SUBSIDY_MAX_PCT_TRANSPORTED: u32 = 42u32
+pub const SUBSIDY_MAX_DISTANCE: u32 = 70u32
+pub const SUBSIDY_TOWN_CARGO_RADIUS: i32 = 6i32
+
+@derive(Copy)
+pub struct Subsidy {
+    index: u16,
+    cargo_type: u8,
+    remaining: u16,
+    awarded: u8,
+    src_type: u8,
+    dst_type: u8,
+    src: u16,
+    dst: u16,
+    active: bool,
+}
+
+pub fn Subsidy.new(index: u16, cargo_type: u8, src_type: u8, src: u16, dst_type: u8, dst: u16) -> Subsidy {
+    return Subsidy {
+        index: index, cargo_type: cargo_type, remaining: SUBSIDY_OFFER_MONTHS,
+        awarded: 0xFFu8, src_type: src_type, dst_type: dst_type,
+        src: src, dst: dst, active: true,
+    }
+}
+
+fn subsidy_allocate_index(st: CommandState) -> u16 {
+    let i = 0u64
+    while i < st.subsidies.len() {
+        if !st.subsidies[i].active { return i.to_u16() }
+        i += 1u64
+    }
+    return st.subsidies.len().to_u16()
+}
+
+fn subsidy_create(mut st: CommandState, cargo_type: u8, src_type: u8, src: u16, dst_type: u8, dst: u16) {
+    let idx = subsidy_allocate_index(st)
+    let s = Subsidy.new(idx, cargo_type, src_type, src, dst_type, dst)
+    if idx.to_u64() < st.subsidies.len() {
+        st.subsidies[idx.to_u64()] = s
+    } else {
+        st.subsidies.push(s)
+    }
+}
+
+fn subsidy_cargo_valid(st: CommandState, cargo: u8) -> bool {
+    if cargo == 255u8 { return false }
+    if cargo.to_u64() >= st.cargoes.specs.len() { return false }
+    return st.cargoes.specs[cargo.to_u64()].bitnum != 255i64
+}
+
+fn town_production_cargo_ids(st: CommandState, passengers: bool) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i < st.cargoes.specs.len() {
+        let cs = st.cargoes.specs[i]
+        let matches = if passengers { (cs.classes & 1i64) != 0i64 } else { (cs.classes & 2i64) != 0i64 }
+        if cs.bitnum != 255i64 && matches { out.push(cs.id.to_u8()) }
+        i += 1u64
+    }
+    return out
+}
+
+fn add_produced_cargo_house(st: CommandState, tile: u32, mut produced: Vec<u32>) {
+    let hid = get_clean_house_type(st.map, tile)
+    if hid.to_u64() >= st.houses.houses.len() { return }
+    let hs = st.houses.houses[hid.to_u64()]
+    if (hs.callback_mask & (1i64 << 9i64)) != 0i64 { return }
+    if hs.population > 0i64 {
+        let ids = town_production_cargo_ids(st, true)
+        let i = 0u64
+        while i < ids.len() {
+            let c = ids[i].to_u64()
+            if c < produced.len() { produced[c] = produced[c] + 1u32 }
+            i += 1u64
+        }
+    }
+    if hs.mail_generation > 0i64 {
+        let ids = town_production_cargo_ids(st, false)
+        let i = 0u64
+        while i < ids.len() {
+            let c = ids[i].to_u64()
+            if c < produced.len() { produced[c] = produced[c] + 1u32 }
+            i += 1u64
+        }
+    }
+}
+
+fn add_accepted_cargo_house_subsidy(st: CommandState, tile: u32, mut acceptance: Vec<u32>) {
+    let hid = get_clean_house_type(st.map, tile)
+    if hid.to_u64() >= st.houses.houses.len() { return }
+    let hs = st.houses.houses[hid.to_u64()]
+    if (hs.callback_mask & ((1i64 << 5i64) | (1i64 << 8i64))) != 0i64 { return }
+    let i = 0u64
+    while i < hs.cargo_labels.len() && i < 3u64 && i < hs.cargo_acceptance.len() {
+        let amount = hs.cargo_acceptance[i]
+        if amount > 0i64 {
+            let ci = cargo_label_to_active_id(st, hs.cargo_labels[i])
+            if ci >= 0i64 && ci.to_u64() < acceptance.len() {
+                acceptance[ci.to_u64()] = acceptance[ci.to_u64()] + amount.to_u32()
+            }
+        }
+        i += 1u64
+    }
+}
+
+fn town_get_random(mut st: CommandState) -> Option<u64> {
+    if st.towns.len() == 0u64 { return .None }
+    let num = st.random_next_range(st.towns.len().to_u32()).to_u64()
+    if num < st.towns.len() { return .Some(num) }
+    return .None
+}
+
+fn town_percent_transported(st: CommandState, tid: u64, cargo: u8) -> u32 {
+    let t = st.towns[tid]
+    let i = 0u64
+    while i < t.supplied.len() {
+        if t.supplied[i].cargo == cargo {
+            if t.supplied[i].history.len() > 1u64 {
+                let h = t.supplied[i].history[1u64]
+                if h.production == 0u32 { return 0u32 }
+                let v = h.transported.to_u64() * 256u64 / h.production.to_u64()
+                if v > 255u64 { return 255u32 }
+                return v.to_u32()
+            }
+            return 0u32
+        }
+        i += 1u64
+    }
+    return 0u32
+}
+
+fn industry_pct_transported(st: CommandState, iid: u64, pi: u64) -> u32 {
+    let hist = st.industries[iid].produced[pi].history
+    if hist.len() <= 1u64 { return 0u32 }
+    let h = hist[1u64]
+    if h.production == 0u16 { return 0u32 }
+    let v = h.transported.to_u32() * 256u32 / h.production.to_u32()
+    if v > 255u32 { return 255u32 }
+    return v
+}
+
+fn subsidy_duplicate(st: CommandState, cargo: u8, src_type: u8, src: u16, dst_type: u8, dst: u16) -> bool {
+    let i = 0u64
+    while i < st.subsidies.len() {
+        let s = st.subsidies[i]
+        if s.active && s.cargo_type == cargo && s.src_type == src_type && s.src == src &&
+            s.dst_type == dst_type && s.dst == dst {
+            return true
+        }
+        i += 1u64
+    }
+    return false
+}
+
+fn source_tile(st: CommandState, stype: u8, sid: u16) -> u32 {
+    if stype == SOURCE_TYPE_TOWN {
+        if sid.to_u64() < st.towns.len() { return st.towns[sid.to_u64()].xy }
+        return 0u32
+    }
+    if sid.to_u64() < st.industries.len() { return st.industries[sid.to_u64()].location_tile }
+    return 0u32
+}
+
+fn subsidy_distance_ok(st: CommandState, src_type: u8, src: u16, dst_type: u8, dst: u16) -> bool {
+    let a = source_tile(st, src_type, src)
+    let b = source_tile(st, dst_type, dst)
+    return distance_manhattan(st.map, a, b) <= SUBSIDY_MAX_DISTANCE
+}
+
+fn find_subsidy_cargo_destination(mut st: CommandState, cargo: u8, src_type: u8, src: u16) -> bool {
+    let r = st.random_next()
+    let dst_type: u8 = if ((((r & 0xFFFFu32).to_u64() * 2u64 + 1u64) >> 16u64) < 1u64) { SOURCE_TYPE_TOWN } else { SOURCE_TYPE_INDUSTRY }
+    let mut_dst: u16 = 0u16
+    if dst_type == SOURCE_TYPE_TOWN {
+        if town_get_random(mut st) is .Some(dtid) {
+            let town = st.towns[dtid]
+            let tx = tile_x(st.map, town.xy).to_i32()
+            let ty = tile_y(st.map, town.xy).to_i32()
+            let sx = if tx - SUBSIDY_TOWN_CARGO_RADIUS < 0i32 { 0i32 } else { tx - SUBSIDY_TOWN_CARGO_RADIUS }
+            let sy = if ty - SUBSIDY_TOWN_CARGO_RADIUS < 0i32 { 0i32 } else { ty - SUBSIDY_TOWN_CARGO_RADIUS }
+            let ex0 = tx + 1i32 + SUBSIDY_TOWN_CARGO_RADIUS
+            let ey0 = ty + 1i32 + SUBSIDY_TOWN_CARGO_RADIUS
+            let mw = st.map.width.to_i32()
+            let mh = st.map.height.to_i32()
+            let ex = if ex0 > mw { mw } else { ex0 }
+            let ey = if ey0 > mh { mh } else { ey0 }
+            let acceptance: Vec<u32> = []
+            let ci = 0u64
+            while ci < 64u64 { acceptance.push(0u32); ci += 1u64 }
+            let y = sy
+            while y < ey {
+                let x = sx
+                while x < ex {
+                    let tile = tile_xy(st.map, x.to_u32(), y.to_u32())
+                    if is_tile_type(st.map, tile, TILE_HOUSE) {
+                        add_accepted_cargo_house_subsidy(st, tile, mut acceptance)
+                    }
+                    x += 1i32
+                }
+                y += 1i32
+            }
+            let acc = if cargo.to_u64() < acceptance.len() { acceptance[cargo.to_u64()] } else { 0u32 }
+            if acc < 8u32 { return false }
+            mut_dst = dtid.to_u16()
+        } else {
+            return false
+        }
+    } else {
+        if industry_get_random(mut st) is .Some(diid) {
+            let ind = st.industries[diid]
+            let accepts = false
+            let ai = 0u64
+            while ai < ind.accepted.len() {
+                if ind.accepted[ai].cargo == cargo { accepts = true; break }
+                ai += 1u64
+            }
+            if !accepts { return false }
+            mut_dst = diid.to_u16()
+        } else {
+            return false
+        }
+    }
+    if src_type == dst_type && src == mut_dst { return false }
+    if !subsidy_distance_ok(st, src_type, src, dst_type, mut_dst) { return false }
+    if subsidy_duplicate(st, cargo, src_type, src, dst_type, mut_dst) { return false }
+    subsidy_create(mut st, cargo, src_type, src, dst_type, mut_dst)
+    return true
+}
+
+fn find_subsidy_passenger_route(mut st: CommandState) -> bool {
+    let pax_ids = town_production_cargo_ids(st, true)
+    if pax_ids.len() == 0u64 { return false }
+    let r = st.random_next_range(pax_ids.len().to_u32()).to_u64()
+    let cargo = pax_ids[r]
+    if town_get_random(mut st) is .Some(sid) {
+        let src = st.towns[sid]
+        if src.population < SUBSIDY_PAX_MIN_POPULATION { return false }
+        if town_percent_transported(st, sid, cargo) > SUBSIDY_MAX_PCT_TRANSPORTED { return false }
+        if town_get_random(mut st) is .Some(did) {
+            let dst = st.towns[did]
+            if dst.population < SUBSIDY_PAX_MIN_POPULATION || sid == did { return false }
+            if distance_manhattan(st.map, src.xy, dst.xy) > SUBSIDY_MAX_DISTANCE { return false }
+            if subsidy_duplicate(st, cargo, SOURCE_TYPE_TOWN, sid.to_u16(), SOURCE_TYPE_TOWN, did.to_u16()) { return false }
+            subsidy_create(mut st, cargo, SOURCE_TYPE_TOWN, sid.to_u16(), SOURCE_TYPE_TOWN, did.to_u16())
+            return true
+        }
+    }
+    return false
+}
+
+fn find_subsidy_town_cargo_route(mut st: CommandState) -> bool {
+    if town_get_random(mut st) is .Some(sid) {
+        let src = st.towns[sid]
+        if src.population < SUBSIDY_CARGO_MIN_POPULATION { return false }
+        let produced: Vec<u32> = []
+        let z = 0u64
+        while z < 64u64 { produced.push(0u32); z += 1u64 }
+        let tx = tile_x(st.map, src.xy).to_i32()
+        let ty = tile_y(st.map, src.xy).to_i32()
+        let sx = if tx - SUBSIDY_TOWN_CARGO_RADIUS < 0i32 { 0i32 } else { tx - SUBSIDY_TOWN_CARGO_RADIUS }
+        let sy = if ty - SUBSIDY_TOWN_CARGO_RADIUS < 0i32 { 0i32 } else { ty - SUBSIDY_TOWN_CARGO_RADIUS }
+        let ex0 = tx + 1i32 + SUBSIDY_TOWN_CARGO_RADIUS
+        let ey0 = ty + 1i32 + SUBSIDY_TOWN_CARGO_RADIUS
+        let mw = st.map.width.to_i32()
+        let mh = st.map.height.to_i32()
+        let ex = if ex0 > mw { mw } else { ex0 }
+        let ey = if ey0 > mh { mh } else { ey0 }
+        let y = sy
+        while y < ey {
+            let x = sx
+            while x < ex {
+                let tile = tile_xy(st.map, x.to_u32(), y.to_u32())
+                if is_tile_type(st.map, tile, TILE_HOUSE) {
+                    add_produced_cargo_house(st, tile, mut produced)
+                }
+                x += 1i32
+            }
+            y += 1i32
+        }
+        let pax_ids = town_production_cargo_ids(st, true)
+        let pi = 0u64
+        while pi < pax_ids.len() {
+            produced[pax_ids[pi].to_u64()] = 0u32
+            pi += 1u64
+        }
+        let cargo_count = 0u32
+        let ci = 0u64
+        while ci < produced.len() {
+            if produced[ci] > 0u32 { cargo_count += 1u32 }
+            ci += 1u64
+        }
+        if cargo_count == 0u32 { return false }
+        let mut_cargo_num = st.random_next_range(cargo_count)
+        let mut_cargo: u8 = 0u8
+        let cj = 0u8
+        while cj < 64u8 {
+            if produced[cj.to_u64()] > 0u32 {
+                if mut_cargo_num == 0u32 { mut_cargo = cj; break }
+                mut_cargo_num -= 1u32
+            }
+            cj += 1u8
+        }
+        if !subsidy_cargo_valid(st, mut_cargo) { return false }
+        if town_percent_transported(st, sid, mut_cargo) > SUBSIDY_MAX_PCT_TRANSPORTED { return false }
+        return find_subsidy_cargo_destination(mut st, mut_cargo, SOURCE_TYPE_TOWN, sid.to_u16())
+    }
+    return false
+}
+
+fn find_subsidy_industry_cargo_route(mut st: CommandState) -> bool {
+    if industry_get_random(mut st) is .Some(iid) {
+        let ind = st.industries[iid]
+        let num_cargos = 0u32
+        let i = 0u64
+        while i < ind.produced.len() {
+            if ind.produced[i].cargo != 255u8 { num_cargos += 1u32 }
+            i += 1u64
+        }
+        if num_cargos == 0u32 { return false }
+        let mut_cargo_num = st.random_next_range(num_cargos) + 1u32
+        let mut_cargo: u8 = 255u8
+        let mut_pi = 0u64
+        let pi = 0u64
+        while pi < ind.produced.len() {
+            if ind.produced[pi].cargo != 255u8 { mut_cargo_num -= 1u32 }
+            if mut_cargo_num == 0u32 { mut_cargo = ind.produced[pi].cargo; mut_pi = pi; break }
+            pi += 1u64
+        }
+        if mut_cargo == 255u8 { return false }
+        let hist = ind.produced[mut_pi].history
+        let total = if hist.len() > 1u64 { hist[1u64].production } else { 0u16 }
+        let trans = industry_pct_transported(st, iid, mut_pi)
+        if total == 0u16 || trans > SUBSIDY_MAX_PCT_TRANSPORTED || !subsidy_cargo_valid(st, mut_cargo) { return false }
+        return find_subsidy_cargo_destination(mut st, mut_cargo, SOURCE_TYPE_INDUSTRY, iid.to_u16())
+    }
+    return false
+}
+
+/// port of: src/subsidy.cpp::_economy_subsidies_monthly
+pub fn subsidy_monthly(mut st: CommandState) {
+    let modified = false
+    let i = 0u64
+    while i < st.subsidies.len() {
+        if st.subsidies[i].active {
+            let s = st.subsidies[i]
+            if s.remaining > 0u16 {
+                let rem = s.remaining - 1u16
+                st.subsidies[i].remaining = rem
+                if rem == 0u16 {
+                    st.subsidies[i].active = false
+                    modified = true
+                }
+            }
+        }
+        i += 1u64
+    }
+    if modified {
+        // RebuildSubsidisedSourceAndDestinationCache is UI/cargo-rating state only.
+    } else if false {
+        // difficulty.subsidy_duration == 0 is disabled; corpus config uses 1.
+    }
+    let random_chance = st.random_next_range(16u32)
+    if random_chance < 2u32 {
+        let n = 1000i32
+        let mut_left = n
+        loop {
+            if find_subsidy_passenger_route(mut st) { break }
+            mut_left -= 1i32
+            if mut_left < 0i32 { break }
+        }
+    } else if random_chance == 2u32 {
+        let mut_left = 1000i32
+        loop {
+            if find_subsidy_town_cargo_route(mut st) { break }
+            mut_left -= 1i32
+            if mut_left < 0i32 { break }
+        }
+    } else if random_chance == 3u32 {
+        let mut_left = 1000i32
+        loop {
+            if find_subsidy_industry_cargo_route(mut st) { break }
+            mut_left -= 1i32
+            if mut_left < 0i32 { break }
+        }
+    }
+}

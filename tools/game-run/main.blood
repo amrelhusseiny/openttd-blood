@@ -130,6 +130,15 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
                 sc.inaugurated_year(), sc.is_ai(), sc.colour(), sc.face(), fs_idx,
                 sc.president_name_2(), sc.name_1(), sc.name_2(), sc.president_name_1(),
                 sc.last_build_coordinate(), sc.terraform_limit(), sc.clear_limit(), sc.tree_limit())
+            let soe = sc.old_economy()
+            let oe_vec: Vec<engine.CompanyEconomyEntry> = []
+            let soei = 0u64
+            while soei < soe.len() {
+                let e = soe[soei]
+                oe_vec.push(engine.CompanyEconomyEntry { income: e.income, expenses: e.expenses, company_value: e.company_value, performance_history: e.performance_history })
+                soei += 1u64
+            }
+            st.set_loaded_company_finance(sci, sc.yearly_expenses(), sc.cur_income(), sc.cur_expenses(), sc.cur_company_value(), sc.cur_performance_history(), oe_vec, sc.num_valid_stat_ent())
             sci += 1u64
         }
     }
@@ -337,18 +346,44 @@ priv fn write_blood_save(
     let ibpatch = saveload.patch_table_chunk(ibch, 3u8, ibp)?
     repls.push(saveload.ChunkReplacement { tag: "IBLD".clone(), data: ibpatch.0 })
 
+    // ITBL industry type build data patches
+    let itch = chunk_bytes(rv, spans.clone(), "ITBL")?
+    let itp: Vec<saveload.FieldPatch> = []
+    let iti2 = 0u64
+    while iti2 < 240u64 {
+        if st.industry_builddata_at(iti2) is .Some(b) {
+            let rec = iti2.to_u32()
+            itp.push(saveload.FieldPatch { record: rec, path: "probability".clone(), value: b.probability.to_u64() })
+            itp.push(saveload.FieldPatch { record: rec, path: "min_number".clone(), value: b.min_number.to_u64() })
+            itp.push(saveload.FieldPatch { record: rec, path: "target_count".clone(), value: b.target_count.to_u64() })
+            itp.push(saveload.FieldPatch { record: rec, path: "max_wait".clone(), value: b.max_wait.to_u64() })
+            itp.push(saveload.FieldPatch { record: rec, path: "wait_count".clone(), value: b.wait_count.to_u64() })
+        }
+        iti2 += 1u64
+    }
+    let itpatch = saveload.patch_table_chunk(itch, 3u8, itp)?
+    repls.push(saveload.ChunkReplacement { tag: "ITBL".clone(), data: itpatch.0 })
+
     // INDY counter patches
     let ip: Vec<saveload.FieldPatch> = []
     let ii = 0u64
     while ii < st.industries.len() {
-        ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "counter".clone(), value: perturb_u64("INDY", st.industries[ii].counter.to_u64()) })
+        let ind = st.industries[ii]
+        let rec = ii.to_u32()
+        ip.push(saveload.FieldPatch { record: rec, path: "counter".clone(), value: perturb_u64("INDY", ind.counter.to_u64()) })
+        ip.push(saveload.FieldPatch { record: rec, path: "last_prod_year".clone(), value: ind.last_prod_year.to_u64() })
+        ip.push(saveload.FieldPatch { record: rec, path: "valid_history".clone(), value: ind.valid_history })
+        ip.push(saveload.FieldPatch { record: rec, path: "prod_level".clone(), value: ind.prod_level.to_u64() })
         let pi = 0u64
-        while pi < st.industries[ii].produced.len() {
-            let pp = st.industries[ii].produced[pi]
-            ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "produced[${pi}].waiting".clone(), value: pp.waiting.to_u64() })
-            if pp.history.len() > 0u64 {
-                ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "produced[${pi}].history[0].production".clone(), value: pp.history[0u64].production.to_u64() })
-                ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "produced[${pi}].history[0].transported".clone(), value: pp.history[0u64].transported.to_u64() })
+        while pi < ind.produced.len() {
+            let pp = ind.produced[pi]
+            ip.push(saveload.FieldPatch { record: rec, path: "produced[${pi}].waiting".clone(), value: pp.waiting.to_u64() })
+            ip.push(saveload.FieldPatch { record: rec, path: "produced[${pi}].rate".clone(), value: pp.rate.to_u64() })
+            let hi = 0u64
+            while hi < pp.history.len() {
+                ip.push(saveload.FieldPatch { record: rec, path: "produced[${pi}].history[${hi}].production".clone(), value: pp.history[hi].production.to_u64() })
+                ip.push(saveload.FieldPatch { record: rec, path: "produced[${pi}].history[${hi}].transported".clone(), value: pp.history[hi].transported.to_u64() })
+                hi += 1u64
             }
             pi += 1u64
         }
@@ -379,9 +414,14 @@ priv fn write_blood_save(
         cp.push(saveload.FieldPatch { record: rec, path: "valid_history".clone(), value: t.valid_history })
         let si = 0u64
         while si < st.towns[ti].supplied.len() {
-            if st.towns[ti].supplied[si].history.len() > 0u64 {
-                let path = "supplied[${si}].history[0].production"
-                cp.push(saveload.FieldPatch { record: rec, path: path, value: perturb_u64("CITY", st.towns[ti].supplied[si].history[0u64].production.to_u64()) })
+            let hi = 0u64
+            while hi < st.towns[ti].supplied[si].history.len() {
+                let h = st.towns[ti].supplied[si].history[hi]
+                let p1 = "supplied[${si}].history[${hi}].production"
+                let p2 = "supplied[${si}].history[${hi}].transported"
+                cp.push(saveload.FieldPatch { record: rec, path: p1, value: perturb_u64("CITY", h.production.to_u64()) })
+                cp.push(saveload.FieldPatch { record: rec, path: p2, value: h.transported.to_u64() })
+                hi += 1u64
             }
             si += 1u64
         }
@@ -390,6 +430,20 @@ priv fn write_blood_save(
     let cch = chunk_bytes(rv, spans.clone(), "CITY")?
     let cpatch = saveload.patch_table_chunk(cch, 3u8, cp)?
     repls.push(saveload.ChunkReplacement { tag: "CITY".clone(), data: cpatch.0 })
+
+    // ENGN engine age/reliability runtime patches
+    let engch = chunk_bytes(rv, spans.clone(), "ENGN")?
+    let engp: Vec<saveload.FieldPatch> = []
+    let ei2 = 0u64
+    while ei2 < st.engine_count() {
+        if st.engine_at(ei2) is .Some(e) {
+            engp.push(saveload.FieldPatch { record: ei2.to_u32(), path: "age".clone(), value: e.age.to_u64() })
+            engp.push(saveload.FieldPatch { record: ei2.to_u32(), path: "reliability".clone(), value: e.reliability.to_u64() })
+        }
+        ei2 += 1u64
+    }
+    let engpatch = saveload.patch_table_chunk(engch, 3u8, engp)?
+    repls.push(saveload.ChunkReplacement { tag: "ENGN".clone(), data: engpatch.0 })
 
     // SRND script randomizer owner-none state patch
     let srch = chunk_bytes(rv, spans.clone(), "SRND")?
@@ -575,31 +629,37 @@ priv fn write_blood_save(
         mj += 1u64
     }
 
-    // PLYR company record: patch loaded records from runtime company state, else write startup record
+    // SUBS active subsidy records
+    let subch = chunk_bytes(rv, spans.clone(), "SUBS")?
+    let subrecs: Vec<saveload.SubsidyRecord> = []
+    let subi = 0u64
+    let subs = st.subsidies()
+    while subi < subs.len() {
+        let sub = subs[subi]
+        if sub.active {
+            subrecs.push(saveload.SubsidyRecord {
+                index: sub.index, cargo_type: sub.cargo_type, remaining: sub.remaining,
+                awarded: sub.awarded, src_type: sub.src_type, dst_type: sub.dst_type,
+                src: sub.src, dst: sub.dst,
+            })
+        }
+        subi += 1u64
+    }
+    let subnew = saveload.write_subsidy_chunk(subch, subrecs)?
+    repls.push(saveload.ChunkReplacement { tag: "SUBS".clone(), data: subnew })
+
+    // PLYR company record rebuilt from runtime company state (finance included)
     if st.companies.len() > 0u64 {
         let c = st.companies[0u64]
         let pch = chunk_bytes(rv, spans.clone(), "PLYR")?
-        let pp: Vec<saveload.FieldPatch> = []
-        pp.push(saveload.FieldPatch { record: 0u32, path: "money".clone(), value: c.money.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "current_loan".clone(), value: c.current_loan.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "max_loan".clone(), value: c.max_loan.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "colour".clone(), value: c.colour.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "face".clone(), value: perturb_u64("PLYR", c.face.to_u64()).to_u32().to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "president_name_2".clone(), value: c.president_name_2.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "name_1".clone(), value: c.name_1.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "name_2".clone(), value: c.name_2.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "president_name_1".clone(), value: c.president_name_1.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "last_build_coordinate".clone(), value: c.last_build_coordinate.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "inaugurated_year".clone(), value: c.inaugurated.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "terraform_limit".clone(), value: c.terraform_limit.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "clear_limit".clone(), value: c.clear_limit.to_u64() })
-        pp.push(saveload.FieldPatch { record: 0u32, path: "tree_limit".clone(), value: c.tree_limit.to_u64() })
-        let ppatch = saveload.patch_table_chunk(pch.clone(), 3u8, pp)?
-        let pnew = if ppatch.1 > 0u64 {
-            ppatch.0
-        } else {
-            saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, perturb_u64("PLYR", c.face.to_u64()).to_u32(), c.face_style, c.president_name_2, c.name_1, c.name_2, c.president_name_1, c.last_build_coordinate, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit)?
+        let old_entries: [saveload.PlyrEconomyEntry; 24] = [saveload.PlyrEconomyEntry { income: 0i64, expenses: 0i64, company_value: 0i64, performance_history: 0i32 }; 24]
+        let oi = 0u64
+        while oi < 24u64 {
+            let e = c.old_economy[oi]
+            old_entries[oi] = saveload.PlyrEconomyEntry { income: e.income, expenses: e.expenses, company_value: e.company_value, performance_history: e.performance_history }
+            oi += 1u64
         }
+        let pnew = saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, perturb_u64("PLYR", c.face.to_u64()).to_u32(), c.face_style, c.president_name_2, c.name_1, c.name_2, c.president_name_1, c.last_build_coordinate, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit, c.yearly_expenses, c.cur_income, c.cur_expenses, c.cur_company_value, c.cur_performance_history, old_entries, c.num_valid_stat_ent)?
         repls.push(saveload.ChunkReplacement { tag: "PLYR".clone(), data: pnew })
     }
     // GLOG Load action record
@@ -635,6 +695,13 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
     let map_bits = log2u(st.map_width()) + log2u(st.map_height())
     let ibld_wanted = saveload.read_save_ibld_wanted_inds(save.view_of()) catch { _ => 0u32 }
     st.set_industry_economy_state(ec0.industry_daily_change_counter, (1u32 << map_bits) / 31u32, ibld_wanted, 4u8)
+    let sitbl = saveload.read_save_itbl(save.view_of()) catch { _ => Vec.new<saveload.SaveItblData>() }
+    let iti = 0u64
+    while iti < sitbl.len() {
+        let b = sitbl[iti]
+        st.set_industry_builddata_entry(iti, b.probability, b.min_number, b.target_count, b.max_wait, b.wait_count)
+        iti += 1u64
+    }
     let target = et.date + days
     let guard = 0u64
     while ((ticks_limit != 0u64 && guard < ticks_limit) || (ticks_limit == 0u64 && et.date < target)) && guard < 1000000u64 {
@@ -647,6 +714,7 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         let prev_edate = et.date
         let prev_emonth = et.month
         let prev_eyear = et.year
+        let prev_cmonth = ct.month
         let _ = ct.calendar_timer_elapsed(12u16, mut cm, ignore_timer)
         let _ = et.economy_timer_elapsed(mut em, ignore_timer)
         if et.date != prev_edate {
@@ -663,6 +731,9 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         st.set_economy_date(et.year, et.month, et.days_since_last_month)
         st.set_economy_date_fract(et.date_fract)
         st.set_calendar_date_fract(ct.date_fract)
+        if ct.month != prev_cmonth {
+            engine.calendar_engines_monthly(mut st)
+        }
         engine.run_vehicle_calendar_day_proc(mut st, ct.date_fract)
         if et.month != prev_emonth {
             engine.company_monthly(mut st)
@@ -678,6 +749,7 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         }
         if et.year != prev_eyear {
             engine.town_yearly(mut st)
+            engine.company_yearly(mut st)
         }
         st.set_tick(st.tick() + 1u64)
         let cr = engine.competitor_timeout_tick(mut st, mut_comp_period, mut_comp_elapsed, mut_comp_fired, mut_script_rnd)

@@ -274,6 +274,7 @@ pub fn clear_town_house(mut st: CommandState, tid: u16, tile: u32) {
         mut_house = mut_house + 1u16
         do_clear_town_house_helper(mut st, tid, tile_add(north_tile, tile_diff_xy(st.map, 1i32, 1i32)), mut_house)
     }
+    update_town_radius(mut st, tid)
 }
 
 /// port of: src/town_cmd.cpp::ClearTile_Town
@@ -554,6 +555,19 @@ pub fn town_monthly(mut st: CommandState) {
                 st.towns[ti].unwanted[id] -= 1u8
             }
             ci += 1u64
+        }
+        let month = st.month.to_u32()
+        let hr = history_year_range()
+        let vh = update_valid_history(st.towns[ti].valid_history, hr, month)
+        st.towns[ti].valid_history = vh
+        let si = 0u64
+        while si < st.towns[ti].supplied.len() {
+            let mut_h = st.towns[ti].supplied[si].history.clone()
+            if mut_h.len() > 0u64 {
+                rotate_town_supplied_history(mut mut_h, vh, hr, month)
+                st.towns[ti].supplied[si].history = mut_h
+            }
+            si += 1u64
         }
         update_town_growth(mut st, ti.to_u16())
         ti += 1u64

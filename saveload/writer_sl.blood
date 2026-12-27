@@ -8,6 +8,14 @@ pub struct FieldPatch {
     value: u64,
 }
 
+@derive(Copy)
+pub struct PlyrEconomyEntry {
+    income: i64,
+    expenses: i64,
+    company_value: i64,
+    performance_history: i32,
+}
+
 pub struct EffectRecord {
     index: u32,
     subtype: u8,
@@ -37,6 +45,17 @@ pub struct VehRecord {
     animation_state: u32,
     animation_substate: u8,
     spritenum: u8,
+}
+
+pub struct SubsidyRecord {
+    index: u16,
+    cargo_type: u8,
+    remaining: u16,
+    awarded: u8,
+    src_type: u8,
+    dst_type: u8,
+    src: u16,
+    dst: u16,
 }
 
 pub struct ChunkReplacement {
@@ -334,7 +353,7 @@ fn push_str(mut out: Vec<u8>, s: str) {
 }
 
 /// Build a PLYR chunk with one startup company record from runtime company state.
-pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_loan: i64, colour: u8, face: u32, face_style_idx: u8, president_name_2: u32, name_1: u16, name_2: u32, president_name_1: u16, last_build_coordinate: u32, inaugurated_year: i32, terraform_limit: u32, clear_limit: u32, tree_limit: u32) -> Vec<u8> fails { std.Malformed } {
+pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_loan: i64, colour: u8, face: u32, face_style_idx: u8, president_name_2: u32, name_1: u16, name_2: u32, president_name_1: u16, last_build_coordinate: u32, inaugurated_year: i32, terraform_limit: u32, clear_limit: u32, tree_limit: u32, yearly_expenses: [i64; 39], cur_income: i64, cur_expenses: i64, cur_company_value: i64, cur_performance_history: i32, old_economy: [PlyrEconomyEntry; 24], num_valid_stat_ent: u8) -> Vec<u8> fails { std.Malformed } {
     let r = chunk_in.view_of()
     let hdr = parse_table_groups(r, 5u64, chunk_in.len())?
     let header_end = hdr.0
@@ -366,7 +385,7 @@ pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_lo
     push_be(mut body, 8u8, 0u64) // bankrupt_value
     write_simple_gamma(mut body, 39u64) // yearly_expenses
     let ei = 0u64
-    while ei < 39u64 { push_be(mut body, 8u8, 0u64); ei += 1u64 }
+    while ei < 39u64 { push_be(mut body, 8u8, yearly_expenses[ei].to_u64()); ei += 1u64 }
     push_be(mut body, 1u8, 0u64) // is_ai
     push_be(mut body, 4u8, terraform_limit.to_u64())
     push_be(mut body, 4u8, clear_limit.to_u64())
@@ -383,14 +402,26 @@ pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_lo
     push_be(mut body, 2u8, 100u64) // servint_aircraft
     push_be(mut body, 2u8, 360u64) // servint_ships
     write_simple_gamma(mut body, 1u64) // cur_economy
-    push_be(mut body, 8u8, 0u64) // income
-    push_be(mut body, 8u8, 0u64) // expenses
-    push_be(mut body, 8u8, 0u64) // company_value
+    push_be(mut body, 8u8, cur_income.to_u64())
+    push_be(mut body, 8u8, cur_expenses.to_u64())
+    push_be(mut body, 8u8, cur_company_value.to_u64())
     write_simple_gamma(mut body, 64u64) // delivered_cargo
     let di = 0u64
     while di < 64u64 { push_be(mut body, 4u8, 0u64); di += 1u64 }
-    push_be(mut body, 4u8, 0u64) // performance_history
-    write_simple_gamma(mut body, 0u64) // old_economy
+    push_be(mut body, 4u8, cur_performance_history.to_u64())
+    write_simple_gamma(mut body, num_valid_stat_ent.to_u64()) // old_economy
+    let oi = 0u64
+    while oi < num_valid_stat_ent.to_u64() {
+        let oe = old_economy[oi]
+        push_be(mut body, 8u8, oe.income.to_u64())
+        push_be(mut body, 8u8, oe.expenses.to_u64())
+        push_be(mut body, 8u8, oe.company_value.to_u64())
+        write_simple_gamma(mut body, 64u64)
+        let oci = 0u64
+        while oci < 64u64 { push_be(mut body, 4u8, 0u64); oci += 1u64 }
+        push_be(mut body, 4u8, oe.performance_history.to_u64())
+        oi += 1u64
+    }
     write_simple_gamma(mut body, 23u64) // liveries
     let li = 0u64
     while li < 23u64 {
@@ -560,6 +591,42 @@ pub fn write_vehs_chunk(chunk_in: Vec<u8>, active: Vec<VehRecord>, patches: Vec<
         while ii < idxb.len() { out.push(idxb[ii]); ii += 1u64 }
         let bi = 0u64
         while bi < body.len() { out.push(body[bi]); bi += 1u64 }
+    }
+    out.push(0u8)
+    return out
+}
+
+
+/// Rewrite the SUBS table chunk from active runtime subsidies.
+pub fn write_subsidy_chunk(chunk_in: Vec<u8>, subsidies: Vec<SubsidyRecord>) -> Vec<u8> fails { std.Malformed } {
+    let r = chunk_in.view_of()
+    let hdr = parse_table_groups(r, 5u64, chunk_in.len())?
+    let header_end = hdr.0
+    let out: Vec<u8> = []
+    let hi = 0u64
+    while hi < header_end { out.push(chunk_in[hi]); hi += 1u64 }
+    let mut_last = -1i64
+    let si = 0u64
+    while si < subsidies.len() {
+        let s = subsidies[si]
+        while mut_last + 1i64 < s.index.to_i64() {
+            // Table chunk gap: empty array record (length 1).
+            write_simple_gamma(mut out, 1u64)
+            mut_last += 1i64
+        }
+        let body: Vec<u8> = []
+        push_be(mut body, 1u8, s.cargo_type.to_u64())
+        push_be(mut body, 2u8, s.remaining.to_u64())
+        push_be(mut body, 1u8, s.awarded.to_u64())
+        push_be(mut body, 1u8, s.src_type.to_u64())
+        push_be(mut body, 1u8, s.dst_type.to_u64())
+        push_be(mut body, 2u8, s.src.to_u64())
+        push_be(mut body, 2u8, s.dst.to_u64())
+        write_simple_gamma(mut out, body.len() + 1u64)
+        let bi = 0u64
+        while bi < body.len() { out.push(body[bi]); bi += 1u64 }
+        mut_last = s.index.to_i64()
+        si += 1u64
     }
     out.push(0u8)
     return out

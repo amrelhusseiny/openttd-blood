@@ -677,7 +677,7 @@ pub fn current_industry_count(st: CommandState) -> u32 {
 }
 
 /// port of: src/industry_cmd.cpp::Industry::GetRandom
-fn industry_get_random(mut st: CommandState) -> Option<u64> {
+pub fn industry_get_random(mut st: CommandState) -> Option<u64> {
     let count = current_industry_count(st)
     if count == 0u32 { return .None }
     let num = st.random_next_range(count)
