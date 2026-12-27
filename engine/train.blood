@@ -564,7 +564,7 @@ pub fn cmd_refit_vehicle(
         return CommandCost.error(STR_ERROR_VEHICLE_IS_DESTROYED)
     }
     if new_cargo >= 64u8 { return cmd_error() }
-    if v.vtype != VEHICLE_TYPE_TRAIN { fail std.Malformed { at: veh_id.to_u64() } }
+    if v.vtype != VEHICLE_TYPE_TRAIN && v.vtype != VEHICLE_TYPE_ROAD { fail std.Malformed { at: veh_id.to_u64() } }
     // RefitVehicle base loop: all base engine info.refit_mask values are zero, so no
     // vehicle is refittable and state/cost remain unchanged.
     let cur = front.index
@@ -580,6 +580,7 @@ pub fn cmd_refit_vehicle(
     if flags.test(DoCommandFlag.Execute) {
         train_consist_changed(mut st, front.index, true, true)?
     }
+    if v.vtype == VEHICLE_TYPE_ROAD { return CommandCost.expense_cost(EXPENSES_ROADVEH_RUN, 0i64) }
     return CommandCost.expense_cost(EXPENSES_TRAIN_RUN, 0i64)
 }
 
