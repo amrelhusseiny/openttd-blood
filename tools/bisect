@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""V2 first-divergence bisector: compare oracle and Blood runtime state tick-by-tick."""
+import os, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def parse_state(text):
+    out = {}
+    for line in text.splitlines():
+        if not line or line.startswith(("OTTD-STATE", "frame ", "irng ", "hash ")):
+            continue
+        p = line.split()
+        if not p:
+            continue
+        if p[0] in ("town", "industry", "vehicle"):
+            out[p[0] + " " + p[1]] = line
+        elif p[0] == "company":
+            out["company"] = " ".join(x for x in p[2:] if x != "money") + " money " + (p[3] if len(p) > 3 else "")
+        else:
+            out[p[0]] = " ".join(p[1:])
+    return out
+
+def main():
+    if len(sys.argv) < 4:
+        print("usage: tools/bisect ROOT SAVE MAX_TICKS [START_TICK]")
+        return 2
+    root, save, max_ticks = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    start = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+    env = os.environ.copy()
+    env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
+    b = subprocess.run(["blood", "build", "game_run.main", "-o", "/tmp/game_run"], cwd=ROOT, env=env, capture_output=True, text=True)
+    if b.returncode != 0:
+        print(b.stdout + b.stderr)
+        return 2
+    oracle = ROOT / "oracle/build/openttd"
+    oenv = os.environ.copy()
+    oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
+    for n in range(start, max_ticks + 1):
+        ostate = f"/tmp/bisect_oracle_{n}.state"
+        script = f"/tmp/bisect_oracle_{n}.txt"
+        Path(script).write_text(f"ticks {n}\ndump-state {ostate}\nquit\n")
+        oenv["OTTD_ORACLE_SCRIPT"] = script
+        o = subprocess.run([str(oracle), "-v", "oracle", "-s", "null", "-m", "null", "-b", "8bpp-simple",
+                            "-I", "OpenGFX", "-g", str(ROOT / "oracle/saves" / f"{save}.sav")],
+                           cwd=ROOT, env=oenv, capture_output=True, text=True)
+        if o.returncode != 0:
+            print(f"BISECT oracle failure at tick {n}")
+            return 2
+        # Oracle startup executes one tick before script; Blood raw ticks N+1 reaches same tick.
+        br = subprocess.run(["/tmp/game_run", str(ROOT), save, "0", str(n + 1)], capture_output=True, text=True)
+        if br.returncode != 0:
+            print(f"BISECT blood failure at tick {n}: {br.stdout} {br.stderr}")
+            return 2
+        a = parse_state(Path(ostate).read_text(errors="ignore"))
+        c = parse_state(br.stdout)
+        keys = sorted(set(a) | set(c))
+        diffs = [(k, a.get(k), c.get(k)) for k in keys if a.get(k) != c.get(k)]
+        if diffs:
+            k, av, cv = diffs[0]
+            tick = a.get("tick", c.get("tick", "?"))
+            print(f"BISECT DIFF tick={tick} script_ticks={n} key={k} oracle={av!r} blood={cv!r}")
+            return 1
+    print(f"BISECT OK save={save} ticks={max_ticks}")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
