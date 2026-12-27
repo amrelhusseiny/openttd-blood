@@ -1,0 +1,51 @@
+// OpenTTD 16.0 SRND script randomizer reader.
+// port of: src/saveload/randomizer_sl.cpp::SRNDChunkHandler::Load
+namespace saveload
+
+/// Read one script randomizer record (state[0], state[1]) from SRND.
+pub fn read_save_script_random(file_bytes: [u8], want_index: u64) -> (u32, u32) fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "SRND")?
+    if !span.2 { return (0u32, 0u32) }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let fields = groups[0].fields.clone()
+    let pos = header_end
+    let seq = 0u64
+    while pos < span.1 {
+        let ol = read_simple_gamma(r, pos)?
+        let obj_len = ol.0
+        if obj_len == 0u64 { break }
+        let obj_start = ol.1
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+        if seq == want_index {
+            let s0 = 0u32
+            let s1 = 0u32
+            let p = obj_start
+            let fi = 0u64
+            while fi < fields.len() && p < obj_end {
+                let storage = fields[fi].storage
+                let key = fields[fi].key.clone()
+                fi += 1u64
+                let low = storage & 0x0Fu8
+                let sz: u8 = if low == 1u8 || low == 2u8 { 1u8 } else if low == 3u8 || low == 4u8 || low == 9u8 { 2u8 } else if low == 5u8 || low == 6u8 { 4u8 } else if low == 7u8 || low == 8u8 { 8u8 } else { fail std.Malformed { at: p } }
+                let v = 0u64
+                let i = 0u8
+                while i < sz {
+                    v = (v << 8u64) | r[p + i.to_u64()].to_u64()
+                    i += 1u8
+                }
+                p = p + sz.to_u64()
+                if key == "state[0]" { s0 = v.to_u32() }
+                else if key == "state[1]" { s1 = v.to_u32() }
+            }
+            return (s0, s1)
+        }
+        pos = obj_end
+        seq += 1u64
+    }
+    return (0u32, 0u32)
+}

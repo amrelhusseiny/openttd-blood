@@ -2,7 +2,7 @@
 
 milestone: M4
 save: temperate days: 365
-first_divergence: tick 8029 chunk MAPO object 0 field byte[2033] oracle=0xf2 blood=0xdd
-suspect: src/map.cpp::Map::Map (from docs/ast call graph)
+first_divergence: tick 28290 chunk INDY object 0 field last_prod_year oracle=0000079f blood=0000079e
+suspect: src/industry_cmd.cpp::IndustryTick (from docs/ast call graph)
 command: python3 tools/bisect temperate 365
-generated: 2026-12-27T22:02:38Z at ad5259a
+generated: 2026-12-27T22:33:59Z at 872b38c

@@ -30,7 +30,7 @@ pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malform
         return tile_loop_industry(mut st, tile)?
     }
     if ty == TILE_HOUSE {
-        tile_loop_house(mut st, tile)
+        tile_loop_house(mut st, tile)?
         return true
     }
     if ty == TILE_ROAD {
@@ -57,7 +57,7 @@ pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malform
 }
 
 /// port of: src/town_cmd.cpp::TileLoop_Town (base house construction/random/cargo subset)
-fn tile_loop_house(mut st: CommandState, tile: u32) {
+fn tile_loop_house(mut st: CommandState, tile: u32) fails { std.Malformed } {
     let house_id = get_clean_house_type(st.map, tile)
     if !is_house_completed(st.map, tile) {
         let flags = if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].building_flags } else { 0i64 }
@@ -148,6 +148,39 @@ fn tile_loop_house(mut st: CommandState, tile: u32) {
             }
             ci += 1u64
         }
+    }
+    if (flags & 29i64) != 0i64 {
+        let saved_company = st.current_company
+        st.set_current_company(OWNER_TOWN)
+        let tidx = get_town_index(st.map, tile).to_u64()
+        if tidx < st.towns.len() && (st.towns[tidx].flags & TOWN_FLAG_IS_GROWING) != 0u8 &&
+            can_delete_house(st, tile) {
+            let min_life = if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].minimum_life } else { 0i64 }
+            let age = st.map.tiles[tile.to_u64()].m5.to_i64()
+            if age >= min_life {
+                let mut_tur = st.towns[tidx].time_until_rebuild
+                if mut_tur > 0u16 { mut_tur = mut_tur - 1u16 }
+                st.towns[tidx].time_until_rebuild = mut_tur
+                if mut_tur == 0u16 {
+                    st.towns[tidx].time_until_rebuild = (((mut_r >> 16u32) & 0xFFu32).to_u16() + 192u16)
+                    clear_town_house(mut st, tidx.to_u16(), tile)
+                    if ((mut_r >> 24u32) & 0xFFu32) >= 12u32 {
+                        let mut_tile = tile
+                        if (flags & 24i64) != 0i64 {
+                            let tx = tile_x(st.map, st.towns[tidx].xy).to_i32() - tile_x(st.map, tile).to_i32()
+                            let ty = tile_y(st.map, st.towns[tidx].xy).to_i32() - tile_y(st.map, tile).to_i32()
+                            let mut_x = if tx < 0i32 { 0i32 } else if tx > 1i32 { 1i32 } else { tx }
+                            let mut_y = if ty < 0i32 { 0i32 } else if ty > 1i32 { 1i32 } else { ty }
+                            if (flags & 16i64) != 0i64 { mut_tile = tile_add_xy(st.map, mut_tile, mut_x, mut_y) }
+                            else if (flags & 8i64) != 0i64 { mut_tile = tile_add_xy(st.map, mut_tile, 0i32, mut_y) }
+                            else if (flags & 4i64) != 0i64 { mut_tile = tile_add_xy(st.map, mut_tile, mut_x, 0i32) }
+                        }
+                        let _ = try_build_town_house(mut st, tidx.to_u16(), mut_tile, st.terrain.allow_town_roads) catch { _ => false }
+                    }
+                }
+            }
+        }
+        st.set_current_company(saved_company)
     }
 }
 

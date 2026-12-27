@@ -362,7 +362,7 @@ Total files: **482**
 | 350 | `src/saveload/gamelog_sl.cpp` | SKELETON | skeleton generated |
 | 351 | `src/saveload/goal_sl.cpp` | SKELETON | skeleton generated |
 | 352 | `src/saveload/group_sl.cpp` | SKELETON | skeleton generated |
-| 353 | `src/saveload/industry_sl.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 12 passing runs; see docs/COVERAGE.md |
+| 353 | `src/saveload/industry_sl.cpp` | STATE-VERIFIED | V2 coverage 4/4 ported functions in 12 passing runs; see docs/COVERAGE.md |
 | 354 | `src/saveload/labelmaps_sl.cpp` | SKELETON | skeleton generated |
 | 355 | `src/saveload/league_sl.cpp` | SKELETON | skeleton generated |
 | 356 | `src/saveload/linkgraph_sl.cpp` | SKELETON | skeleton generated |

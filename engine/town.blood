@@ -217,7 +217,7 @@ pub fn change_town_rating(mut st: CommandState, tid: u16, add: i32, max: i32, fl
 }
 
 /// port of: src/newgrf_house.cpp::CanDeleteHouse (base/player-protected behavior; Generic callbacks await NewGRF houses)
-fn can_delete_house(st: CommandState, tile: u32) -> bool {
+pub fn can_delete_house(st: CommandState, tile: u32) -> bool {
     let valid_human = st.company_valid_id(st.current_company) && st.get_company(st.current_company) is .Some(c) && !c.is_ai
     if valid_human || st.current_company == OWNER_WATER || st.current_company == OWNER_NONE ||
         st.game_mode == GameMode.Editor || st.generating_world {
@@ -242,7 +242,7 @@ fn do_clear_town_house_helper(mut st: CommandState, tid: u16, tile: u32, house: 
 }
 
 /// port of: src/town_cmd.cpp::ClearTownHouse (stations near/radius updates omitted)
-fn clear_town_house(mut st: CommandState, tid: u16, tile: u32) {
+pub fn clear_town_house(mut st: CommandState, tid: u16, tile: u32) {
     let orig_house = get_clean_house_type(st.map, tile)
     let np = get_house_north_part(st.houses, orig_house)
     let house = np.house
@@ -557,5 +557,20 @@ pub fn town_monthly(mut st: CommandState) {
         }
         update_town_growth(mut st, ti.to_u16())
         ti += 1u64
+    }
+}
+
+/// port of: src/town_cmd.cpp::_economy_towns_yearly (house age increment)
+pub fn town_yearly(mut st: CommandState) {
+    let i = 0u64
+    while i < st.tile_count() {
+        let tile = i.to_u32()
+        if is_tile_type(st.map, tile, TILE_HOUSE) {
+            let t = st.map.tiles[i]
+            if is_house_completed(st.map, tile) && t.m5 < 0xFFu8 {
+                st.map.tiles[i] = Tile { m5: t.m5 + 1u8, ..t }
+            }
+        }
+        i += 1u64
     }
 }

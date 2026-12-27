@@ -143,14 +143,21 @@ fn level_town_land(mut st: CommandState, tile: u32) fails { std.Malformed } {
 fn road_types_allow_house_here(st: CommandState, tile: u32) -> bool {
     let offs: Vec<(i32, i32)> = [(-1i32,-1i32).clone(),(-1i32,0i32).clone(),(-1i32,1i32).clone(),(0i32,-1i32).clone(),(0i32,1i32).clone(),(1i32,-1i32).clone(),(1i32,0i32).clone(),(1i32,1i32).clone()]
     let i = 0u64
+    let found = false
     while i < offs.len() {
         let t = tile_add(tile, tile_diff_xy(st.map, offs[i].0, offs[i].1))
-        if is_valid_tile(st.map, t) && is_tile_type(st.map, t, TILE_ROAD) {
-            if get_road_type_road(st.map, t) == ROADTYPE_ROAD { return true }
+        if is_valid_tile(st.map, t) {
+            let is_road = is_tile_type(st.map, t, TILE_ROAD)
+            let is_stop = is_tile_type(st.map, t, TILE_STATION) && is_station_road_stop(st.map, t)
+            if is_road || is_stop {
+                found = true
+                if is_road && get_road_type_road(st.map, t) == ROADTYPE_ROAD { return true }
+                if is_stop { return true }
+            }
         }
         i += 1u64
     }
-    return false
+    return !found
 }
 
 fn grow_town_with_road(mut st: CommandState, tid: u16, tile: u32, rcmd: u8) -> bool fails { std.Malformed } {
@@ -477,7 +484,7 @@ pub fn get_town_radius_group(st: CommandState, tid: u16, tile: u32) -> u8 {
     return mut_smallest
 }
 
-fn try_build_town_house(mut st: CommandState, tid: u16, tile_in: u32, allow_roads: bool) -> bool fails { std.Malformed } {
+pub fn try_build_town_house(mut st: CommandState, tid: u16, tile_in: u32, allow_roads: bool) -> bool fails { std.Malformed } {
     let modes: u8 = if allow_roads { 3u8 } else { 1u8 }
     if !town_layout_allows_house_here(st, tid, tile_in, modes) { return false }
     if !can_build_house_here(mut st, tile_in, false)? { return false }

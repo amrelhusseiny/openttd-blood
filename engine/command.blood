@@ -1995,3 +1995,27 @@ pub fn subsidy_monthly(mut st: CommandState) {
     let chance = st.random_next_range(16u32)
     let _ = chance
 }
+
+/// port of: src/company_cmd.cpp::OnTick_Companies competitor timeout handling
+pub fn competitor_timeout_tick(mut st: CommandState, period_in: u32, elapsed_in: u32, fired_in: bool, rnd_in: Randomizer) -> (u32, u32, bool, Randomizer) {
+    let mut_rnd = rnd_in
+    let mut_period = period_in
+    let mut_elapsed = elapsed_in
+    let mut_fired = fired_in
+    if !mut_fired && mut_period > 0u32 {
+        mut_elapsed = mut_elapsed + 1u32
+        if mut_elapsed >= mut_period { mut_fired = true }
+    }
+    if mut_fired && st.game_mode != GameMode.Menu {
+        // AI::CanStartNew() is true (not networking); max_no_competitors default 0 means callback no-op.
+        let mut_timeout: i32 = 10i32 * 60i32 * 37i32
+        let quarter = (mut_timeout / 4i32).to_u32()
+        let r = mut_rnd.next_limit(quarter).to_i32()
+        mut_timeout = mut_timeout + r - mut_timeout / 8i32
+        if mut_timeout < 1i32 { mut_timeout = 1i32 }
+        mut_period = mut_timeout.to_u32()
+        mut_elapsed = 0u32
+        mut_fired = false
+    }
+    return (mut_period, mut_elapsed, mut_fired, mut_rnd)
+}

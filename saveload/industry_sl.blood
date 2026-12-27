@@ -332,3 +332,37 @@ pub fn read_save_industries(file_bytes: [u8]) -> Vec<SaveIndustry> fails { std.M
     if !indy_present { return Vec.new<SaveIndustry>() }
     return parse_indy_chunk(r, indy_start, indy_finish)?
 }
+
+/// port of: src/saveload/industry_sl.cpp::IBLDChunkHandler::Load (wanted_inds glob)
+pub fn read_save_ibld_wanted_inds(file_bytes: [u8]) -> u32 fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "IBLD")?
+    if !span.2 { return 0u32 }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let pos = header_end
+    let ol = read_simple_gamma(r, pos)?
+    let obj_start = ol.1
+    let obj_end = obj_start + ol.0 - 1u64
+    let fields = groups[0].fields.clone()
+    let p = obj_start
+    let fi = 0u64
+    while fi < fields.len() && p < obj_end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let sz: u8 = if low == 1u8 || low == 2u8 { 1u8 } else if low == 3u8 || low == 4u8 || low == 9u8 { 2u8 } else if low == 5u8 || low == 6u8 { 4u8 } else if low == 7u8 || low == 8u8 { 8u8 } else { fail std.Malformed { at: p } }
+        let v = 0u64
+        let i = 0u8
+        while i < sz {
+            v = (v << 8u64) | r[p + i.to_u64()].to_u64()
+            i += 1u8
+        }
+        p = p + sz.to_u64()
+        if key == "wanted_inds" { return v.to_u32() }
+    }
+    return 0u32
+}
