@@ -1,0 +1,84 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_cargomonitor.cpp",
+  "functions": [
+    {
+      "calls": [
+        "EncodeCargoTownMonitor",
+        "FromScriptCompanyID",
+        "GetDeliveryAmount",
+        "IsValidCargo",
+        "IsValidID",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "GetTownDeliveryAmount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, CargoType, TownID, _Bool)"
+    },
+    {
+      "calls": [
+        "EncodeCargoIndustryMonitor",
+        "FromScriptCompanyID",
+        "GetDeliveryAmount",
+        "IsValidCargo",
+        "IsValidID",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetIndustryDeliveryAmount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, CargoType, IndustryID, _Bool)"
+    },
+    {
+      "calls": [
+        "EncodeCargoTownMonitor",
+        "FromScriptCompanyID",
+        "GetPickupAmount",
+        "IsValidCargo",
+        "IsValidID",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "GetTownPickupAmount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, CargoType, TownID, _Bool)"
+    },
+    {
+      "calls": [
+        "EncodeCargoIndustryMonitor",
+        "FromScriptCompanyID",
+        "GetPickupAmount",
+        "IsValidCargo",
+        "IsValidID",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetIndustryPickupAmount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, CargoType, IndustryID, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearCargoDeliveryMonitoring",
+        "ClearCargoPickupMonitoring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "StopAllMonitoring",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,418 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_industry.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetNumItems"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "GetIndustryCount",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "IsValidIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryID)"
+    },
+    {
+      "calls": [
+        "GetIndustryIndex",
+        "Invalid",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "GetIndustryID",
+      "storage": null,
+      "type": "IndustryID (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidIndustry",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (IndustryID)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GetConstructionDate",
+      "storage": null,
+      "type": "ScriptDate::Date (IndustryID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidIndustry",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "SetText",
+      "storage": null,
+      "type": "_Bool (IndustryID, Text *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IndustryTemporarilyRefusesCargo",
+        "IsValidCargo",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "IsCargoAccepted",
+      "storage": null,
+      "type": "ScriptIndustry::CargoAcceptState (IndustryID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidIndustry",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "GetStockpiledCargo",
+      "storage": null,
+      "type": "SQInteger (IndustryID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidIndustry",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "GetLastMonthProduction",
+      "storage": null,
+      "type": "SQInteger (IndustryID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidIndustry",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "GetLastMonthTransported",
+      "storage": null,
+      "type": "SQInteger (IndustryID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidIndustry",
+        "ToPercent8",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "GetLastMonthTransportedPercentage",
+      "storage": null,
+      "type": "SQInteger (IndustryID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 133,
+      "name": "GetLocation",
+      "storage": null,
+      "type": "TileIndex (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "GetAmountOfStationsAround",
+      "storage": null,
+      "type": "SQInteger (IndustryID)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetLocation",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "GetDistanceManhattanToTile",
+      "storage": null,
+      "type": "SQInteger (IndustryID, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceSquare",
+        "GetLocation",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "GetDistanceSquareToTile",
+      "storage": null,
+      "type": "SQInteger (IndustryID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetIndustrySpec",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 162,
+      "name": "IsBuiltOnWater",
+      "storage": null,
+      "type": "_Bool (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetIndustrySpec",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 169,
+      "name": "HasHeliport",
+      "storage": null,
+      "type": "_Bool (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasHeliport",
+        "IsOilRig",
+        "IsTileType",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "GetHeliportLocation",
+      "storage": null,
+      "type": "TileIndex (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetIndustrySpec",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "HasDock",
+      "storage": null,
+      "type": "_Bool (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasDock",
+        "IsOilRig",
+        "IsTileType",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "GetDockLocation",
+      "storage": null,
+      "type": "TileIndex (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "GetIndustryType",
+      "storage": null,
+      "type": "IndustryType (IndustryID)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "GetLastProductionYear",
+      "storage": null,
+      "type": "SQInteger (IndustryID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IsValidCargoType",
+        "begin",
+        "end",
+        "max_element"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 227,
+      "name": "GetCargoLastAcceptedDate",
+      "storage": null,
+      "type": "ScriptDate::Date (IndustryID, CargoType)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "GetControlFlags",
+      "storage": null,
+      "type": "SQInteger (IndustryID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidIndustry",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 249,
+      "name": "SetControlFlags",
+      "storage": null,
+      "type": "_Bool (IndustryID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "IsValidIndustry",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "GetExclusiveSupplier",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (IndustryID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidIndustry",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "SetExclusiveSupplier",
+      "storage": null,
+      "type": "_Bool (IndustryID, ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "IsValidIndustry",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "GetExclusiveConsumer",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (IndustryID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidIndustry",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "SetExclusiveConsumer",
+      "storage": null,
+      "type": "_Bool (IndustryID, ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 297,
+      "name": "GetProductionLevel",
+      "storage": null,
+      "type": "SQInteger (IndustryID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidIndustry",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 304,
+      "name": "SetProductionLevel",
+      "storage": null,
+      "type": "_Bool (IndustryID, SQInteger, _Bool, Text *)"
+    }
+  ],
+  "types": []
+}

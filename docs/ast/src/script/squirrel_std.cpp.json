@@ -1,0 +1,87 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/squirrel_std.cpp",
+  "functions": [
+    {
+      "calls": [
+        "min",
+        "sq_getinteger",
+        "sq_pushinteger"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 20,
+      "name": "min",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "max",
+        "sq_getinteger",
+        "sq_pushinteger"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "max",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "sq_getforeignptr",
+        "sq_getstring",
+        "sq_gettop",
+        "sq_settop",
+        "sq_stackinfos"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "require",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "sq_getbool",
+        "sq_gettop",
+        "sq_notifyallexceptions"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "notifyallexceptions",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "notifyallexceptions",
+        "require"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "squirrel_register_global_std",
+      "storage": null,
+      "type": "void (Squirrel &)"
+    },
+    {
+      "calls": [
+        "max",
+        "min",
+        "sqstd_register_mathlib"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "squirrel_register_std",
+      "storage": null,
+      "type": "void (Squirrel &)"
+    }
+  ],
+  "types": []
+}

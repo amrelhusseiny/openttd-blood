@@ -1,0 +1,220 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_industrytype.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetIndustrySpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "IsValidIndustryType",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "IsRawIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "IsProcessingIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "ProductionCanIncrease",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GetConstructionCost",
+      "storage": null,
+      "type": "Money (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "GetString",
+        "IsValidIndustryType",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidCargoType",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetProducedCargo",
+      "storage": null,
+      "type": "ScriptList *(IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidCargoType",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "GetAcceptedCargo",
+      "storage": null,
+      "type": "ScriptList *(IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustryProbabilityCallback",
+        "GetIndustrySpec",
+        "IsDeity",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "CanBuildIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustryProbabilityCallback",
+        "GetIndustrySpec",
+        "IsDeity",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "CanProspectIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "CanBuildIndustry",
+        "Do",
+        "GetIndustrySpec",
+        "IsDeity",
+        "IsValid",
+        "IsValidTile",
+        "Rand",
+        "RandRange",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "BuildIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryType, TileIndex)"
+    },
+    {
+      "calls": [
+        "CanProspectIndustry",
+        "Do",
+        "IsDeity",
+        "IsValid",
+        "Rand",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "ProspectIndustry",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "IsBuiltOnWater",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "HasHeliport",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidIndustryType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "HasDock",
+      "storage": null,
+      "type": "_Bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "IsInsideBS",
+        "SetLastError",
+        "UnflattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 159,
+      "name": "ResolveNewGRFID",
+      "storage": null,
+      "type": "IndustryType (SQInteger, SQInteger)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,134 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_subsidy.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "IsValidSubsidy",
+      "storage": null,
+      "type": "_Bool (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsAwarded",
+      "storage": null,
+      "type": "_Bool (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidCargo",
+        "IsValidIndustry",
+        "IsValidTown",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "Create",
+      "storage": null,
+      "type": "_Bool (CargoType, SubsidyParticipantType, SQInteger, SubsidyParticipantType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsAwarded",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "GetAwardedTo",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (SubsidyID)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "ConvertYMDToDate",
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "GetExpireDate",
+      "storage": null,
+      "type": "ScriptDate::Date (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GetCargoType",
+      "storage": null,
+      "type": "CargoType (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "GetSourceType",
+      "storage": null,
+      "type": "ScriptSubsidy::SubsidyParticipantType (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetSourceIndex",
+      "storage": null,
+      "type": "SQInteger (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "GetDestinationType",
+      "storage": null,
+      "type": "ScriptSubsidy::SubsidyParticipantType (SubsidyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSubsidy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "GetDestinationIndex",
+      "storage": null,
+      "type": "SQInteger (SubsidyID)"
+    }
+  ],
+  "types": []
+}

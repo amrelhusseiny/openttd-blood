@@ -1,0 +1,87 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "iFVideoDriver_Null",
+      "storage": "static",
+      "type": "FVideoDriver_Null",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/video/null_v.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "GetDriverParamInt",
+        "IsVisibleSeverity",
+        "ScreenSizeChanged",
+        "SelectBlitter",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "Start",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const StringList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "Stop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "MakeDirty",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "DoExitSave",
+        "GameLoop",
+        "InputLoop",
+        "UpdateWindows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "MainLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "ChangeResolution",
+      "storage": null,
+      "type": "_Bool (int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "ToggleFullscreen",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    }
+  ],
+  "types": []
+}

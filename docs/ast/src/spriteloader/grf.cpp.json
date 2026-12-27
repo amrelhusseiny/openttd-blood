@@ -1,0 +1,95 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "_palmap_w2d",
+      "storage": "extern",
+      "type": "const uint8_t[]"
+    }
+  ],
+  "enums": [],
+  "file": "src/spriteloader/grf.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "WarnCorruptSprite",
+      "storage": "static",
+      "type": "_Bool (const SpriteFile &, size_t, int)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "WarnCorruptSprite",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "DecodeSingleSprite",
+      "storage": null,
+      "type": "_Bool (SpriteLoader::Sprite *, SpriteFile &, size_t, SpriteType, int64_t, uint8_t, ZoomLevel, SpriteComponents, uint8_t)"
+    },
+    {
+      "calls": [
+        "DecodeSingleSprite",
+        "WarnCorruptSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 215,
+      "name": "LoadSpriteV1",
+      "storage": "static",
+      "type": "ZoomLevels (SpriteLoader::SpriteCollection &, SpriteFile &, size_t, SpriteType, _Bool, ZoomLevels &)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "DebugPrint",
+        "DecodeSingleSprite",
+        "IsVisibleSeverity",
+        "WarnCorruptSprite",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 256,
+      "name": "LoadSpriteV2",
+      "storage": "static",
+      "type": "ZoomLevels (SpriteLoader::SpriteCollection &, SpriteFile &, size_t, SpriteType, _Bool, SpriteCacheCtrlFlags, ZoomLevels &, ZoomLevels &)"
+    },
+    {
+      "calls": [
+        "LoadSpriteV1",
+        "LoadSpriteV2"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 359,
+      "name": "LoadSprite",
+      "storage": null,
+      "type": "ZoomLevels (SpriteLoader::SpriteCollection &, SpriteFile &, size_t, SpriteType, _Bool, SpriteCacheCtrlFlags, ZoomLevels &, ZoomLevels &)"
+    }
+  ],
+  "types": []
+}

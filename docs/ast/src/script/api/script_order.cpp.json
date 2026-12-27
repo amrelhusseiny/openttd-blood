@@ -1,0 +1,661 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_order.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetRoadTileType",
+        "GetTileType",
+        "IsBuoy",
+        "IsHangar",
+        "IsRailDepot",
+        "IsRailWaypoint",
+        "IsRoadWaypoint",
+        "IsShipDepot",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GetOrderTypeByTile",
+      "storage": "static",
+      "type": "OrderType (TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "IsValidVehicleOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Get",
+        "ResolveOrderPosition",
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "ResolveOrder",
+      "storage": "static",
+      "type": "const Order *(VehicleID, ScriptOrder::OrderPosition)"
+    },
+    {
+      "calls": [
+        "Get",
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "ScriptOrderPositionToRealOrderPosition",
+      "storage": "static",
+      "type": "int (VehicleID, ScriptOrder::OrderPosition)"
+    },
+    {
+      "calls": [
+        "Get",
+        "begin",
+        "count_if",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "RealOrderPositionToScriptOrderPosition",
+      "storage": "static",
+      "type": "ScriptOrder::OrderPosition (VehicleID, int)"
+    },
+    {
+      "calls": [
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "IsGotoStationOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "IsGotoDepotOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "IsGotoWaypointOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicleOrder",
+        "ScriptOrderPositionToRealOrderPosition"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "IsConditionalOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "IsVoidOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 158,
+      "name": "IsRefitOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetOrderCount",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "IsCurrentOrderPartOfOrderList",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle",
+        "RealOrderPositionToScriptOrderPosition"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "ResolveOrderPosition",
+      "storage": null,
+      "type": "ScriptOrder::OrderPosition (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "GetOrderTypeByTile",
+        "HasAtMostOneBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "AreOrderFlagsValid",
+      "storage": null,
+      "type": "_Bool (TileIndex, ScriptOrderFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 215,
+      "name": "IsValidConditionalOrder",
+      "storage": null,
+      "type": "_Bool (OrderCondition, CompareFunction)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "GetOrderCount",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetStationIndex",
+        "IsDock",
+        "IsHangar",
+        "IsOilRig",
+        "IsRoadWaypointTile",
+        "IsTileType",
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 243,
+      "name": "GetOrderDestination",
+      "storage": null,
+      "type": "TileIndex (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsValidVehicleOrder",
+        "ResolveOrder",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 303,
+      "name": "GetOrderFlags",
+      "storage": null,
+      "type": "ScriptOrder::ScriptOrderFlags (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsConditionalOrder",
+        "IsValidVehicleOrder",
+        "RealOrderPositionToScriptOrderPosition",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "GetOrderJumpTo",
+      "storage": null,
+      "type": "ScriptOrder::OrderPosition (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsConditionalOrder",
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 339,
+      "name": "GetOrderCondition",
+      "storage": null,
+      "type": "ScriptOrder::OrderCondition (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsConditionalOrder",
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 348,
+      "name": "GetOrderCompareFunction",
+      "storage": null,
+      "type": "ScriptOrder::CompareFunction (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsConditionalOrder",
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 357,
+      "name": "GetOrderCompareValue",
+      "storage": null,
+      "type": "SQInteger (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsGotoStationOrder",
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 368,
+      "name": "GetStopLocation",
+      "storage": null,
+      "type": "ScriptOrder::StopLocation (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "IsGotoDepotOrder",
+        "IsGotoStationOrder",
+        "IsValidVehicleOrder",
+        "ResolveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "GetOrderRefit",
+      "storage": null,
+      "type": "CargoType (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsConditionalOrder",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 387,
+      "name": "SetOrderJumpTo",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsConditionalOrder",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 399,
+      "name": "SetOrderCondition",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, OrderCondition)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsConditionalOrder",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 410,
+      "name": "SetOrderCompareFunction",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, CompareFunction)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetOrderCondition",
+        "IsConditionalOrder",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 421,
+      "name": "SetOrderCompareValue",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetVehicleType",
+        "IsGotoStationOrder",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 433,
+      "name": "SetStopLocation",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, StopLocation)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsGotoDepotOrder",
+        "IsGotoStationOrder",
+        "IsValid",
+        "IsValidCargo",
+        "IsValidVehicleOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 447,
+      "name": "SetOrderRefit",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, CargoType)"
+    },
+    {
+      "calls": [
+        "AreOrderFlagsValid",
+        "Get",
+        "InsertOrder",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 457,
+      "name": "AppendOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, TileIndex, ScriptOrderFlags)"
+    },
+    {
+      "calls": [
+        "Get",
+        "InsertConditionalOrder",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 466,
+      "name": "AppendConditionalOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "AreOrderFlagsValid",
+        "Do",
+        "GB",
+        "Get",
+        "GetDepotIndex",
+        "GetOrderTypeByTile",
+        "GetStationIndex",
+        "Invalid",
+        "IsPrimaryVehicle",
+        "IsTileType",
+        "IsValid",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 475,
+      "name": "InsertOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, TileIndex, ScriptOrder::ScriptOrderFlags)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 535,
+      "name": "InsertConditionalOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 553,
+      "name": "RemoveOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 564,
+      "name": "SkipToOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition)"
+    },
+    {
+      "calls": [
+        "DoCommandReturn",
+        "SetLastCommandRes",
+        "_SetOrderFlags"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 583,
+      "name": "_DoCommandReturnSetOrderFlags",
+      "storage": "static",
+      "type": "void (class ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "AreOrderFlagsValid",
+        "DebugPrint",
+        "Do",
+        "GetCallbackVariable",
+        "GetOrderDestination",
+        "GetOrderFlags",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "IsVisibleSeverity",
+        "ResolveOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetCallbackVariable",
+        "SetLastError",
+        "_DoCommandReturnSetOrderFlags",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 589,
+      "name": "_SetOrderFlags",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "SetCallbackVariable",
+        "_SetOrderFlags"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 647,
+      "name": "SetOrderFlags",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, ScriptOrder::ScriptOrderFlags)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidVehicleOrder",
+        "ResolveOrderPosition",
+        "ScriptOrderPositionToRealOrderPosition",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 658,
+      "name": "MoveOrder",
+      "storage": null,
+      "type": "_Bool (VehicleID, OrderPosition, OrderPosition)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "CopyOrders",
+      "storage": null,
+      "type": "_Bool (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 682,
+      "name": "ShareOrders",
+      "storage": null,
+      "type": "_Bool (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 691,
+      "name": "UnshareOrders",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "DistanceSquare",
+        "GetByTile",
+        "IsStationTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 699,
+      "name": "GetOrderDistance",
+      "storage": null,
+      "type": "SQInteger (ScriptVehicle::VehicleType, TileIndex, TileIndex)"
+    }
+  ],
+  "types": []
+}

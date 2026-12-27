@@ -1,0 +1,92 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 16,
+      "name": "error_map",
+      "storage": null,
+      "type": "ScriptError::ScriptErrorMap",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 17,
+      "name": "error_map_string",
+      "storage": null,
+      "type": "ScriptError::ScriptErrorMapString",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/script/api/script_error.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "GetLastError",
+      "storage": null,
+      "type": "ScriptErrorType (void)"
+    },
+    {
+      "calls": [
+        "GetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "GetLastErrorString",
+      "storage": null,
+      "type": "std::optional<std::string> (void)"
+    },
+    {
+      "calls": [
+        "GetStringIndex",
+        "GetStringTab"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "StringToError",
+      "storage": null,
+      "type": "ScriptErrorType (StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "RegisterErrorMap",
+      "storage": null,
+      "type": "void (StringID, ScriptErrorType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "RegisterErrorMapString",
+      "storage": null,
+      "type": "void (ScriptErrorType, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GetErrorCategory",
+      "storage": null,
+      "type": "ScriptError::ErrorCategories (void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,671 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_vehicle.cpp",
+  "functions": [
+    {
+      "calls": [
+        "From",
+        "GetCompany",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "IsValidVehicle",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "IsPrimaryVehicle",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "GetOwner",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (VehicleID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "GetNumWagons",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GetLength",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnVehicleID",
+        "Get",
+        "IsBuildable",
+        "IsDisabledVehicleType",
+        "IsValid",
+        "IsValidCargo",
+        "IsValidCargoType",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "_BuildVehicleInternal",
+      "storage": null,
+      "type": "VehicleID (TileIndex, EngineID, CargoType)"
+    },
+    {
+      "calls": [
+        "_BuildVehicleInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "BuildVehicle",
+      "storage": null,
+      "type": "VehicleID (TileIndex, EngineID)"
+    },
+    {
+      "calls": [
+        "IsValidCargo",
+        "SetLastError",
+        "_BuildVehicleInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "BuildVehicleWithRefit",
+      "storage": null,
+      "type": "VehicleID (TileIndex, EngineID, CargoType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsBuildable",
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "GetBuildWithRefitCapacity",
+      "storage": null,
+      "type": "SQInteger (TileIndex, EngineID, CargoType)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnVehicleID",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "CloneVehicle",
+      "storage": null,
+      "type": "VehicleID (TileIndex, VehicleID, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "GetNumWagons",
+        "Invalid",
+        "IsValid",
+        "IsValidVehicle",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "_MoveWagonInternal",
+      "storage": null,
+      "type": "_Bool (VehicleID, SQInteger, _Bool, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "_MoveWagonInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "MoveWagon",
+      "storage": null,
+      "type": "_Bool (VehicleID, SQInteger, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "_MoveWagonInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "MoveWagonChain",
+      "storage": null,
+      "type": "_Bool (VehicleID, SQInteger, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValidCargo",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "GetRefitCapacity",
+      "storage": null,
+      "type": "SQInteger (VehicleID, CargoType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidCargo",
+        "IsValidVehicle",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "RefitVehicle",
+      "storage": null,
+      "type": "_Bool (VehicleID, CargoType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "IsValid",
+        "IsValidVehicle",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "SellVehicle",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "GetNumWagons",
+        "IsValid",
+        "IsValidVehicle",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "_SellWagonInternal",
+      "storage": null,
+      "type": "_Bool (VehicleID, SQInteger, _Bool)"
+    },
+    {
+      "calls": [
+        "_SellWagonInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 196,
+      "name": "SellWagon",
+      "storage": null,
+      "type": "_Bool (VehicleID, SQInteger)"
+    },
+    {
+      "calls": [
+        "_SellWagonInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "SellWagonChain",
+      "storage": null,
+      "type": "_Bool (VehicleID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "SendVehicleToDepot",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "SendVehicleToDepotForServicing",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "IsInDepot",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "IsStoppedInDepot",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "StartStopVehicle",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "NOT_REACHED",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "ReverseVehicle",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (VehicleID, Text *)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Get",
+        "GetMapSizeX",
+        "GetMapSizeY",
+        "IsValidVehicle",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 269,
+      "name": "GetLocation",
+      "storage": null,
+      "type": "TileIndex (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 283,
+      "name": "GetEngineType",
+      "storage": null,
+      "type": "EngineID (VehicleID)"
+    },
+    {
+      "calls": [
+        "From",
+        "Get",
+        "GetNumWagons",
+        "Invalid",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 290,
+      "name": "GetWagonEngineType",
+      "storage": null,
+      "type": "EngineID (VehicleID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 302,
+      "name": "GetUnitNumber",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsPrimaryVehicle",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 309,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 316,
+      "name": "GetAge",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "From",
+        "Get",
+        "GetNumWagons",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "GetWagonAge",
+      "storage": null,
+      "type": "SQInteger (VehicleID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "GetMaxAge",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 342,
+      "name": "GetAgeLeft",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 349,
+      "name": "GetCurrentSpeed",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 357,
+      "name": "GetState",
+      "storage": null,
+      "type": "ScriptVehicle::VehicleState (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 372,
+      "name": "GetRunningCost",
+      "storage": null,
+      "type": "Money (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 379,
+      "name": "GetProfitThisYear",
+      "storage": null,
+      "type": "Money (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 386,
+      "name": "GetProfitLastYear",
+      "storage": null,
+      "type": "Money (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 393,
+      "name": "GetCurrentValue",
+      "storage": null,
+      "type": "Money (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 400,
+      "name": "GetVehicleType",
+      "storage": null,
+      "type": "ScriptVehicle::VehicleType (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 413,
+      "name": "GetRoadType",
+      "storage": null,
+      "type": "ScriptRoad::RoadType (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 421,
+      "name": "GetCapacity",
+      "storage": null,
+      "type": "SQInteger (VehicleID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 434,
+      "name": "GetCargoLoad",
+      "storage": null,
+      "type": "SQInteger (VehicleID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 447,
+      "name": "GetGroupID",
+      "storage": null,
+      "type": "GroupID (VehicleID)"
+    },
+    {
+      "calls": [
+        "From",
+        "Get",
+        "GetVehicleType",
+        "IsValidVehicle",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 454,
+      "name": "IsArticulated",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "HasSharedOrders",
+      "storage": null,
+      "type": "_Bool (VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsPrimaryVehicle",
+        "ToPercent16"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 475,
+      "name": "GetReliability",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    },
+    {
+      "calls": [
+        "From",
+        "Get",
+        "IsPrimaryVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 483,
+      "name": "GetMaximumOrderDistance",
+      "storage": null,
+      "type": "SQInteger (VehicleID)"
+    }
+  ],
+  "types": []
+}

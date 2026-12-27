@@ -1,0 +1,654 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 406,
+      "name": "NUM_TRACK_DIRECTIONS",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "3"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 414,
+      "name": "_possible_trackdirs",
+      "storage": "static",
+      "type": "const ScriptRailSignalData[5][3]",
+      "values": [
+        "2",
+        "2",
+        "0",
+        "1",
+        "1",
+        "0",
+        "4",
+        "4",
+        "1",
+        "5",
+        "5",
+        "1",
+        "0",
+        "8",
+        "1",
+        "2",
+        "10",
+        "1",
+        "-1",
+        "-1",
+        "0",
+        "-1",
+        "-1",
+        "0",
+        "-1",
+        "-1",
+        "0",
+        "3",
+        "3",
+        "0",
+        "0",
+        "0",
+        "0",
+        "4",
+        "12",
+        "0",
+        "5",
+        "13",
+        "0",
+        "1",
+        "9",
+        "1",
+        "3",
+        "11",
+        "1"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/script/api/script_rail.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetRailTypeInfo",
+        "GetString",
+        "IsRailTypeAvailable",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (RailType)"
+    },
+    {
+      "calls": [
+        "HasStationTileRail",
+        "IsLevelCrossingTile",
+        "IsRailDepot",
+        "IsStationTileBlocked",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "IsRailTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsLevelCrossingTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "IsLevelCrossingTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsRailDepotTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "IsRailDepotTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsRailStationTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "IsRailStationTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsRailWaypointTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "IsRailWaypointTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCompany",
+        "HasRailTypeAvail",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "IsRailTypeAvailable",
+      "storage": null,
+      "type": "_Bool (RailType)"
+    },
+    {
+      "calls": [
+        "GetRailType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "GetCurrentRailType",
+      "storage": null,
+      "type": "ScriptRail::RailType (void)"
+    },
+    {
+      "calls": [
+        "IsRailTypeAvailable",
+        "SetRailType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "SetCurrentRailType",
+      "storage": null,
+      "type": "void (RailType)"
+    },
+    {
+      "calls": [
+        "IsCompatibleRail",
+        "IsRailTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "TrainCanRunOnRail",
+      "storage": null,
+      "type": "_Bool (ScriptRail::RailType, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "HasPowerOnRail",
+        "IsRailTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "TrainHasPowerOnRail",
+      "storage": null,
+      "type": "_Bool (ScriptRail::RailType, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "GetRailType",
+        "HasTransportType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "GetRailType",
+      "storage": null,
+      "type": "ScriptRail::RailType (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "ConvertRailType",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "GetRailDepotDirection",
+        "IsRailDepotTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "GetRailDepotFrontTile",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetRailStationTrack",
+        "IsRailStationTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "GetRailStationDirection",
+      "storage": null,
+      "type": "ScriptRail::RailTrack (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRailType",
+        "GetRailType",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "BuildRailDepot",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetRailTileType",
+        "IsTileType",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "RemoveRailDepot",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRailType",
+        "Invalid",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidStation",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "BuildRailStation",
+      "storage": null,
+      "type": "_Bool (TileIndex, RailTrack, SQInteger, SQInteger, StationID)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "DebugPrint",
+        "Do",
+        "GetAiPurchaseCallbackResult",
+        "GetByGrf",
+        "GetCurrentRailType",
+        "Invalid",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidCargo",
+        "IsValidIndustryType",
+        "IsValidStation",
+        "IsValidTile",
+        "IsVisibleSeverity",
+        "SetLastError",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "BuildNewGRFRailStation",
+      "storage": null,
+      "type": "_Bool (TileIndex, RailTrack, SQInteger, SQInteger, StationID, CargoType, IndustryType, IndustryType, SQInteger, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRailType",
+        "GetRailTracks",
+        "Invalid",
+        "IsRailTile",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "BuildRailWaypoint",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 227,
+      "name": "RemoveRailWaypointTileRectangle",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "RemoveRailStationTileRectangle",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "GetCrossingRailTrack",
+        "GetRailStationTrack",
+        "GetTrackBits",
+        "IsLevelCrossingTile",
+        "IsRailDepotTile",
+        "IsRailStationTile",
+        "IsRailTile",
+        "IsRailWaypointTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "GetRailTracks",
+      "storage": null,
+      "type": "uint (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FindFirstTrack",
+        "GetCurrentRailType",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "KillFirstBit",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "BuildRailTrack",
+      "storage": null,
+      "type": "_Bool (TileIndex, RailTrack)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FindFirstTrack",
+        "GetRailTracks",
+        "IsLevelCrossingTile",
+        "IsPlainRailTile",
+        "IsValid",
+        "IsValidTile",
+        "KillFirstBit",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "RemoveRailTrack",
+      "storage": null,
+      "type": "_Bool (TileIndex, RailTrack)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetMapSizeX",
+        "GetRailTracks",
+        "IsRailTile",
+        "NOT_REACHED",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 278,
+      "name": "AreTilesConnected",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetMapSizeX",
+        "TileX",
+        "TileY",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 303,
+      "name": "SimulateDrag",
+      "storage": "static",
+      "type": "Track (TileIndex, TileIndex, TileIndex *)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Do",
+        "GetCurrentRailType",
+        "IsRailTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "SimulateDrag",
+        "TileX",
+        "TileY",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "BuildRail",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "SimulateDrag",
+        "TileX",
+        "TileY",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 379,
+      "name": "RemoveRail",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetRailTracks",
+        "GetSignalType",
+        "HasSignalOnTrack",
+        "HasSignalOnTrackdir",
+        "HasSignals",
+        "IsTileType",
+        "ReverseTrackdir",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "GetSignalType",
+      "storage": null,
+      "type": "ScriptRail::SignalType (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "IsValidSignalType",
+      "storage": "static",
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Do",
+        "GetRailTracks",
+        "IsPlainRailTile",
+        "IsValid",
+        "IsValidSignalType",
+        "IsValidTrack",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "BuildSignal",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, SignalType)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Do",
+        "GetRailTracks",
+        "GetSignalType",
+        "IsValid",
+        "IsValidTrack",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 482,
+      "name": "RemoveSignal",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetPrice",
+        "IsRailTypeAvailable",
+        "RailBuildCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 501,
+      "name": "GetBuildCost",
+      "storage": null,
+      "type": "Money (RailType, BuildType)"
+    },
+    {
+      "calls": [
+        "GetRailTypeInfo",
+        "IsRailTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 515,
+      "name": "GetMaxSpeed",
+      "storage": null,
+      "type": "SQInteger (RailType)"
+    },
+    {
+      "calls": [
+        "GetRailTypeInfo",
+        "IsRailTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 522,
+      "name": "GetMaintenanceCostFactor",
+      "storage": null,
+      "type": "SQInteger (RailType)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "track",
+          "type": "Track"
+        },
+        {
+          "bits": false,
+          "name": "trackdir",
+          "type": "Trackdir"
+        },
+        {
+          "bits": false,
+          "name": "signal_cycles",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 400,
+      "name": "ScriptRailSignalData",
+      "tag": "struct"
+    }
+  ]
+}

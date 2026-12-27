@@ -1,0 +1,34 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/spriteloader/makeindexed.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AdjustBrightness",
+        "GetNearestColourIndex",
+        "GetNearestColourReshadeIndex",
+        "IsInsideMM",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "Convert32bppTo8bpp",
+      "storage": "static",
+      "type": "void (SpriteLoader::Sprite &)"
+    },
+    {
+      "calls": [
+        "Convert32bppTo8bpp"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "LoadSprite",
+      "storage": null,
+      "type": "ZoomLevels (SpriteLoader::SpriteCollection &, SpriteFile &, size_t, SpriteType, _Bool, SpriteCacheCtrlFlags, ZoomLevels &, ZoomLevels &)"
+    }
+  ],
+  "types": []
+}

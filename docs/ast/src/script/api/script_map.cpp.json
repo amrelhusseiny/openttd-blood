@@ -1,0 +1,135 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_map.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 16,
+      "name": "IsValidTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "GetMapSize",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "SizeX"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "GetMapSizeX",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GetMapSizeY",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "IsValidTile",
+        "TileX"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "GetTileX",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsValidTile",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "GetTileY",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    },
+    {
+      "calls": [
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "GetTileIndex",
+      "storage": null,
+      "type": "TileIndex (SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "DistanceManhattan",
+      "storage": null,
+      "type": "SQInteger (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceMax",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "DistanceMax",
+      "storage": null,
+      "type": "SQInteger (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceSquare",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "DistanceSquare",
+      "storage": null,
+      "type": "SQInteger (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceFromEdge",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "DistanceFromEdge",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    }
+  ],
+  "types": []
+}

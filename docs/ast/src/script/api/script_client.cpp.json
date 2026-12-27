@@ -1,0 +1,64 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_client.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetByClientID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "FindClientInfo",
+      "storage": "static",
+      "type": "NetworkClientInfo *(ScriptClient::ClientID)"
+    },
+    {
+      "calls": [
+        "FindClientInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "ResolveClientID",
+      "storage": null,
+      "type": "ScriptClient::ClientID (ScriptClient::ClientID)"
+    },
+    {
+      "calls": [
+        "FindClientInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (ScriptClient::ClientID)"
+    },
+    {
+      "calls": [
+        "FindClientInfo",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "GetCompany",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (ScriptClient::ClientID)"
+    },
+    {
+      "calls": [
+        "FindClientInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "GetJoinDate",
+      "storage": null,
+      "type": "ScriptDate::Date (ScriptClient::ClientID)"
+    }
+  ],
+  "types": []
+}

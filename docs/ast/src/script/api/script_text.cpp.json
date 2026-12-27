@@ -1,0 +1,161 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_text.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetEncodedString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "GetEncodedText",
+      "storage": null,
+      "type": "EncodedString (void) const"
+    },
+    {
+      "calls": [
+        "StrMakeValid",
+        "size",
+        "sq_get",
+        "sq_getinstanceup",
+        "sq_getinteger",
+        "sq_getstackobj",
+        "sq_getstring",
+        "sq_gettype",
+        "sq_instanceof",
+        "sq_pop",
+        "sq_pushobject",
+        "sq_pushroottable",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "_SetParam",
+      "storage": null,
+      "type": "SQInteger (int, HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "sq_getinteger",
+        "sq_gettype"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "SetParam",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "size",
+        "sq_push"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "AddParam",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "ParseInteger",
+        "StrMakeValid",
+        "sq_getinteger",
+        "sq_getstring",
+        "sq_gettype"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 136,
+      "name": "_set",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "sq_get",
+        "sq_getinteger",
+        "sq_gettop",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_settop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "SetPadParameterCount",
+      "storage": null,
+      "type": "void (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "GetEncodedText",
+      "storage": null,
+      "type": "EncodedString (void) const"
+    },
+    {
+      "calls": [
+        "GetGameStringName",
+        "format",
+        "get",
+        "holds_alternative",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "_FillParamList",
+      "storage": null,
+      "type": "void (ParamList &, ScriptTextList &) const"
+    },
+    {
+      "calls": [
+        "StrMakeValidInPlace",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "Encode",
+      "storage": null,
+      "type": "void (StringBuilder &, std::string_view)"
+    },
+    {
+      "calls": [
+        "Error",
+        "GetGameStringName",
+        "GetGameStringParams",
+        "Warning",
+        "format",
+        "get",
+        "holds_alternative"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "_GetEncodedText",
+      "storage": null,
+      "type": "void (StringBuilder &, int &, ParamSpan, _Bool) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "GetDecodedText",
+      "storage": null,
+      "type": "std::string (void) const"
+    }
+  ],
+  "types": []
+}

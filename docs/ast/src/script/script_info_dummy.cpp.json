@@ -1,0 +1,55 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/script_info_dummy.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NOT_REACHED",
+        "format",
+        "sq_call",
+        "sq_compilebuffer",
+        "sq_pop",
+        "sq_push",
+        "sq_pushroottable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "Script_CreateDummyInfo",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "EscapeQuotesAndSlashesAndSplitOnNewLines",
+      "storage": "static",
+      "type": "std::vector<std::string> (const std::string &)"
+    },
+    {
+      "calls": [
+        "EscapeQuotesAndSlashesAndSplitOnNewLines",
+        "GetString",
+        "NOT_REACHED",
+        "format_append",
+        "sq_call",
+        "sq_compilebuffer",
+        "sq_pop",
+        "sq_push",
+        "sq_pushroottable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Script_CreateDummy",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, StringID, std::string_view)"
+    }
+  ],
+  "types": []
+}

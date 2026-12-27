@@ -1,0 +1,163 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_dedicated_exit_requested",
+      "storage": null,
+      "type": "std::atomic<_Bool>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 97,
+      "name": "_dedicated_video_mem",
+      "storage": "static",
+      "type": "std::unique_ptr<uint8_t[]>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 100,
+      "name": "_dedicated_forks",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 104,
+      "name": "iFVideoDriver_Dedicated",
+      "storage": "static",
+      "type": "FVideoDriver_Dedicated",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/video/dedicated_v.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DedicatedSignalHandler",
+        "signal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "DedicatedSignalHandler",
+      "storage": "static",
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "SafeLoad",
+      "storage": "extern",
+      "type": "_Bool (const std::string &, SaveLoadOperation, DetailedFileType, GameMode, Subdirectory, struct LoadFilter *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetCurrentBlitter",
+        "IsVisibleSeverity",
+        "ScreenSizeChanged",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "Start",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const StringList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "Stop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 146,
+      "name": "MakeDirty",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 147,
+      "name": "ChangeResolution",
+      "storage": null,
+      "type": "_Bool (int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "ToggleFullscreen",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "select"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "InputWaiting",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "IConsoleCmdExec",
+        "InputWaiting",
+        "StrMakeValid",
+        "getline"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "DedicatedHandleKeyInput",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DedicatedHandleKeyInput",
+        "DedicatedSignalHandler",
+        "DoExitSave",
+        "StartNewGameWithoutGUI",
+        "signal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 196,
+      "name": "MainLoop",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

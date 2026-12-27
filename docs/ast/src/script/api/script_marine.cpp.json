@@ -1,0 +1,250 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_marine.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetWaterTileType",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "IsWaterDepotTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsDock",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "IsDockTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsBuoy",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "IsBuoyTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetWaterTileType",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "IsLockTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsCanal",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "IsCanalTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagdirBetweenTiles",
+        "DiagdirReachesTracks",
+        "DistanceManhattan",
+        "GetTileTrackStatus",
+        "IsValidTile",
+        "ReverseDiagDir",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "AreWaterTilesConnected",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "BuildWaterDepot",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid",
+        "IsValid",
+        "IsValidStation",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "BuildDock",
+      "storage": null,
+      "type": "_Bool (TileIndex, StationID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "BuildBuoy",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "BuildLock",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "BuildCanal",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "IsWaterDepotTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "RemoveWaterDepot",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDockTile",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "RemoveDock",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsBuoyTile",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "RemoveBuoy",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsLockTile",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "RemoveLock",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsCanalTile",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "RemoveCanal",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetPrice"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "GetBuildCost",
+      "storage": null,
+      "type": "Money (BuildType)"
+    }
+  ],
+  "types": []
+}

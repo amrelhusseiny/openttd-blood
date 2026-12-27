@@ -1,0 +1,501 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_company.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "FromScriptCompanyID",
+      "storage": null,
+      "type": "::CompanyID (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "ToScriptCompanyID",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (::CompanyID)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "IsValidID",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "ResolveCompanyID",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "IsValid",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "IsMine",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (Text *)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "GetString",
+        "ResolveCompanyID",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "SetPresidentName",
+      "storage": null,
+      "type": "_Bool (Text *)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "GetString",
+        "ResolveCompanyID",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "GetPresidentName",
+      "storage": null,
+      "type": "std::optional<std::string> (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCompanyManagerFaceVars",
+        "GetNumCompanyManagerFaceStyles",
+        "GetPresidentGender",
+        "GetRandomizer",
+        "HasBit",
+        "IsValid",
+        "RandomiseCompanyManagerFaceBits",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "SetPresidentGender",
+      "storage": null,
+      "type": "_Bool (Gender)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "HasBit",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "GetPresidentGender",
+      "storage": null,
+      "type": "ScriptCompany::Gender (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "GetQuarterlyIncome",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID, SQInteger)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "GetQuarterlyExpenses",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID, SQInteger)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "GetQuarterlyCargoDelivered",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, SQInteger)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "GetQuarterlyPerformanceRating",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, SQInteger)"
+    },
+    {
+      "calls": [
+        "CalculateCompanyValue",
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "GetQuarterlyCompanyValue",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID, SQInteger)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "GetAvailableMoney",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "GetBankBalance",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 210,
+      "name": "GetLoanAmount",
+      "storage": null,
+      "type": "Money (void)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "IsDeity",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "GetMaxLoanAmount",
+      "storage": null,
+      "type": "Money (void)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "SetMaxLoanAmountForCompany",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID, Money)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "ResetMaxLoanAmountForCompany",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "GetLoanInterval",
+      "storage": null,
+      "type": "Money (void)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetBankBalance",
+        "GetLoanAmount",
+        "GetLoanInterval",
+        "GetMaxLoanAmount",
+        "IsValid",
+        "SetLastError",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 253,
+      "name": "SetLoanAmount",
+      "storage": null,
+      "type": "_Bool (Money)"
+    },
+    {
+      "calls": [
+        "GetLoanAmount",
+        "GetLoanInterval",
+        "GetMaxLoanAmount",
+        "IsValid",
+        "SetLastError",
+        "SetLoanAmount"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 272,
+      "name": "SetMinimumLoanAmount",
+      "storage": null,
+      "type": "_Bool (Money)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidTile",
+        "ResolveCompanyID",
+        "SetLastError",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "ChangeBankBalance",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID, Money, ExpensesType, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 300,
+      "name": "BuildCompanyHQ",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 308,
+      "name": "GetCompanyHQ",
+      "storage": null,
+      "type": "TileIndex (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 317,
+      "name": "SetAutoRenewStatus",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "GetAutoRenewStatus",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Do",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 331,
+      "name": "SetAutoRenewMonths",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 339,
+      "name": "GetAutoRenewMonths",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 347,
+      "name": "SetAutoRenewMoney",
+      "storage": null,
+      "type": "_Bool (Money)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 355,
+      "name": "GetAutoRenewMoney",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "SetPrimaryLiveryColour",
+      "storage": null,
+      "type": "_Bool (LiveryScheme, Colours)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 369,
+      "name": "SetSecondaryLiveryColour",
+      "storage": null,
+      "type": "_Bool (LiveryScheme, Colours)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 375,
+      "name": "GetPrimaryLiveryColour",
+      "storage": null,
+      "type": "ScriptCompany::Colours (ScriptCompany::LiveryScheme)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 385,
+      "name": "GetSecondaryLiveryColour",
+      "storage": null,
+      "type": "ScriptCompany::Colours (ScriptCompany::LiveryScheme)"
+    }
+  ],
+  "types": []
+}

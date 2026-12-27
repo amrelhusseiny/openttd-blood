@@ -1,0 +1,82 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_date.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 18,
+      "name": "IsValidDate",
+      "storage": null,
+      "type": "_Bool (Date)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "GetCurrentDate",
+      "storage": null,
+      "type": "ScriptDate::Date (void)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "GetYear",
+      "storage": null,
+      "type": "SQInteger (ScriptDate::Date)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "GetMonth",
+      "storage": null,
+      "type": "SQInteger (ScriptDate::Date)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "GetDayOfMonth",
+      "storage": null,
+      "type": "SQInteger (ScriptDate::Date)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "ConvertYMDToDate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetDate",
+      "storage": null,
+      "type": "ScriptDate::Date (SQInteger, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "time"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "GetSystemTime",
+      "storage": null,
+      "type": "SQInteger (void)"
+    }
+  ],
+  "types": []
+}

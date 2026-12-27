@@ -1,0 +1,50 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_window.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Clamp",
+        "CloseWindowByClass",
+        "CloseWindowById",
+        "IsMultiplayer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 18,
+      "name": "Close",
+      "storage": null,
+      "type": "void (WindowClass, SQInteger)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "FindWindowByClass",
+        "FindWindowById",
+        "IsMultiplayer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "IsOpen",
+      "storage": null,
+      "type": "_Bool (WindowClass, SQInteger)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "FindWindowById",
+        "IsMultiplayer",
+        "IsOpen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "Highlight",
+      "storage": null,
+      "type": "void (WindowClass, SQInteger, SQInteger, TextColour)"
+    }
+  ],
+  "types": []
+}

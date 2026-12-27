@@ -1,0 +1,46 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_newgrf.cpp",
+  "functions": [
+    {
+      "calls": [
+        "UnflattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsLoaded",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [
+        "UnflattenNewGRFLabel",
+        "byteswap",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "GetVersion",
+      "storage": null,
+      "type": "SQInteger (SQInteger)"
+    },
+    {
+      "calls": [
+        "UnflattenNewGRFLabel",
+        "byteswap",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (SQInteger)"
+    }
+  ],
+  "types": []
+}

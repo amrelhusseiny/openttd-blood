@@ -1,0 +1,67 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_viewport.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsMultiplayer",
+        "IsValidTile",
+        "ScrollMainWindowToTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 20,
+      "name": "ScrollTo",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "ScrollEveryoneTo",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidTile",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "ScrollCompanyClientsTo",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsMultiplayer",
+        "IsValidTile",
+        "ResolveClientID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "ScrollClientTo",
+      "storage": null,
+      "type": "_Bool (ScriptClient::ClientID, TileIndex)"
+    }
+  ],
+  "types": []
+}

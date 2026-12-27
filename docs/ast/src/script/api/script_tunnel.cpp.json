@@ -1,0 +1,143 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_tunnel.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsTunnelTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "IsTunnelTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetInclinedSlopeDirection",
+        "GetOtherTunnelEnd",
+        "GetTileSlopeZ",
+        "IsTunnelTile",
+        "IsValidTile",
+        "TileOffsByDiagDir",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "GetOtherTunnelEnd",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "DoCommandReturn",
+        "NOT_REACHED",
+        "_BuildTunnelRoad2"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "_DoCommandReturnBuildTunnel2",
+      "storage": "static",
+      "type": "void (class ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "DoCommandReturn",
+        "NOT_REACHED",
+        "_BuildTunnelRoad1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "_DoCommandReturnBuildTunnel1",
+      "storage": "static",
+      "type": "void (class ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRailType",
+        "GetCurrentRoadType",
+        "IsDeity",
+        "IsRailTypeAvailable",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetCallbackVariable",
+        "SetLastError",
+        "_DoCommandReturnBuildTunnel1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "BuildTunnel",
+      "storage": null,
+      "type": "_Bool (ScriptVehicle::VehicleType, TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "DiagdirBetweenTiles",
+        "Do",
+        "GetCallbackVariable",
+        "GetOtherTunnelEnd",
+        "GetRoadType",
+        "Invalid",
+        "IsDeity",
+        "IsValid",
+        "ReverseDiagDir",
+        "SetLastError",
+        "TileOffsByDiagDir",
+        "_DoCommandReturnBuildTunnel2"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "_BuildTunnelRoad1",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "DiagdirBetweenTiles",
+        "Do",
+        "GetCallbackVariable",
+        "GetOtherTunnelEnd",
+        "GetRoadType",
+        "Invalid",
+        "IsDeity",
+        "IsValid",
+        "ReverseDiagDir",
+        "SetLastError",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "_BuildTunnelRoad2",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsTunnelTile",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "RemoveTunnel",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,59 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_log.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Log"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 18,
+      "name": "Info",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "Log"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "Warning",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "Log"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "Error",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLogData",
+        "GetRootCompany",
+        "InvalidateWindowClassesData",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "Log",
+      "storage": null,
+      "type": "void (ScriptLogTypes::ScriptLogType, const std::string &)"
+    }
+  ],
+  "types": []
+}

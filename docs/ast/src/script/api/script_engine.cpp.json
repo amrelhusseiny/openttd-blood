@@ -1,0 +1,422 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_engine.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsEngineBuildable",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsValidEngine",
+      "storage": null,
+      "type": "_Bool (EngineID)"
+    },
+    {
+      "calls": [
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsEngineBuildable",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "IsBuildable",
+      "storage": null,
+      "type": "_Bool (EngineID)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidEngine",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (EngineID)"
+    },
+    {
+      "calls": [
+        "GetCapacityOfArticulatedParts",
+        "IsValidEngine",
+        "cbegin",
+        "cend",
+        "distance",
+        "max_element"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetCargoType",
+      "storage": null,
+      "type": "CargoType (EngineID)"
+    },
+    {
+      "calls": [
+        "GetUnionOfArticulatedRefitMasks",
+        "IsValidCargo",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "CanRefitCargo",
+      "storage": null,
+      "type": "_Bool (EngineID, CargoType)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "HasCargoClass",
+        "IsValidCargo",
+        "IsValidEngine",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "CanPullCargo",
+      "storage": null,
+      "type": "_Bool (EngineID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCapacityOfArticulatedParts",
+        "IsValidEngine",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetCapacity",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidEngine",
+        "IsWagon",
+        "ToPercent16"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "GetReliability",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "GetMaxSpeed",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "GetPrice",
+      "storage": null,
+      "type": "Money (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidEngine",
+        "IsWagon"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "GetMaxAge",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "GetRunningCost",
+      "storage": null,
+      "type": "Money (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidEngine",
+        "IsWagon"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "GetPower",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 154,
+      "name": "GetWeight",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidEngine",
+        "IsWagon"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 162,
+      "name": "GetMaxTractiveEffort",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "GetDesignDate",
+      "storage": null,
+      "type": "ScriptDate::Date (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidEngine",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "GetVehicleType",
+      "storage": null,
+      "type": "ScriptVehicle::VehicleType (EngineID)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsValidEngine",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "IsWagon",
+      "storage": null,
+      "type": "_Bool (EngineID)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsCompatibleRail",
+        "IsRailTypeAvailable",
+        "IsValidEngine",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "CanRunOnRail",
+      "storage": null,
+      "type": "_Bool (EngineID, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "HasPowerOnRail",
+        "IsRailTypeAvailable",
+        "IsValidEngine",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 208,
+      "name": "HasPowerOnRail",
+      "storage": null,
+      "type": "_Bool (EngineID, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "HasPowerOnRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "CanRunOnRoad",
+      "storage": null,
+      "type": "_Bool (EngineID, ScriptRoad::RoadType)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "HasPowerOnRoad",
+        "IsRoadTypeAvailable",
+        "IsValidEngine",
+        "RoadVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "HasPowerOnRoad",
+      "storage": null,
+      "type": "_Bool (EngineID, ScriptRoad::RoadType)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsValidEngine",
+        "RoadVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "GetRoadType",
+      "storage": null,
+      "type": "ScriptRoad::RoadType (EngineID)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsValidEngine",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "GetRailType",
+      "storage": null,
+      "type": "ScriptRail::RailType (EngineID)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsValidEngine",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "GetAllRailTypes",
+      "storage": null,
+      "type": "ScriptList *(EngineID)"
+    },
+    {
+      "calls": [
+        "GetVehicleType",
+        "IsArticulatedEngine",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 263,
+      "name": "IsArticulated",
+      "storage": null,
+      "type": "_Bool (EngineID)"
+    },
+    {
+      "calls": [
+        "AircraftVehInfo",
+        "GetVehicleType",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "GetPlaneType",
+      "storage": null,
+      "type": "ScriptAirport::PlaneType (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleType",
+        "IsValidEngine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 279,
+      "name": "GetMaximumOrderDistance",
+      "storage": null,
+      "type": "SQInteger (EngineID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidEngine",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "EnableForCompany",
+      "storage": null,
+      "type": "_Bool (EngineID, ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidEngine",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "DisableForCompany",
+      "storage": null,
+      "type": "_Bool (EngineID, ScriptCompany::CompanyID)"
+    }
+  ],
+  "types": []
+}

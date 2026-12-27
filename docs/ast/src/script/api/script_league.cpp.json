@@ -1,0 +1,109 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_league.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "IsValidLeagueTable",
+      "storage": null,
+      "type": "_Bool (LeagueTableID)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnLeagueTableID",
+        "IsDeity",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "New",
+      "storage": null,
+      "type": "LeagueTableID (Text *, Text *, Text *)"
+    },
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "IsValidLeagueTableElement",
+      "storage": null,
+      "type": "_Bool (LeagueTableElementID)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnLeagueTableElementID",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidLeagueTable",
+        "IsValidLink",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "NewElement",
+      "storage": null,
+      "type": "LeagueTableElementID (LeagueTableID, SQInteger, ScriptCompany::CompanyID, Text *, Text *, LinkType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidLeagueTableElement",
+        "IsValidLink",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "UpdateElementData",
+      "storage": null,
+      "type": "_Bool (LeagueTableElementID, ScriptCompany::CompanyID, Text *, LinkType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidLeagueTableElement",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "UpdateElementScore",
+      "storage": null,
+      "type": "_Bool (LeagueTableElementID, SQInteger, Text *)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidLeagueTableElement",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "RemoveElement",
+      "storage": null,
+      "type": "_Bool (LeagueTableElementID)"
+    }
+  ],
+  "types": []
+}

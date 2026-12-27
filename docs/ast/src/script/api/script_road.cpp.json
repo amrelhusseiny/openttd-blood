@@ -1,0 +1,672 @@
+{
+  "constants": [],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "NW",
+          "value": "0"
+        },
+        {
+          "name": "NE",
+          "value": "1"
+        },
+        {
+          "name": "SW",
+          "value": "2"
+        },
+        {
+          "name": "SE",
+          "value": "3"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 144,
+      "name": "RoadPartOrientation",
+      "underlying": "int"
+    }
+  ],
+  "file": "src/script/api/script_road.cpp",
+  "functions": [
+    {
+      "calls": [
+        "HasCargoClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "GetRoadVehicleTypeForCargo",
+      "storage": null,
+      "type": "ScriptRoad::RoadVehicleType (CargoType)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeInfo",
+        "GetString",
+        "IsRoadTypeAvailable",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (RoadType)"
+    },
+    {
+      "calls": [
+        "GetRoadTileType",
+        "IsDriveThroughRoadStationTile",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "IsRoadTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCurrentRoadType",
+        "GetPresentRoadTypes",
+        "GetRoadTileType",
+        "IsRoadTypeAvailable",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "IsRoadDepotTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCurrentRoadType",
+        "GetPresentRoadTypes",
+        "IsRoadTypeAvailable",
+        "IsStationRoadStopTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "IsRoadStationTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCurrentRoadType",
+        "GetPresentRoadTypes",
+        "IsDriveThroughStopTile",
+        "IsRoadTypeAvailable",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "IsDriveThroughRoadStationTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCompany",
+        "HasRoadTypeAvail",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "IsRoadTypeAvailable",
+      "storage": null,
+      "type": "_Bool (RoadType)"
+    },
+    {
+      "calls": [
+        "GetRoadType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "GetCurrentRoadType",
+      "storage": null,
+      "type": "ScriptRoad::RoadType (void)"
+    },
+    {
+      "calls": [
+        "IsRoadTypeAvailable",
+        "SetRoadType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "SetCurrentRoadType",
+      "storage": null,
+      "type": "void (RoadType)"
+    },
+    {
+      "calls": [
+        "RoadVehHasPowerOnRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "RoadVehCanRunOnRoad",
+      "storage": null,
+      "type": "_Bool (RoadType, RoadType)"
+    },
+    {
+      "calls": [
+        "HasPowerOnRoad",
+        "IsRoadTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "RoadVehHasPowerOnRoad",
+      "storage": null,
+      "type": "_Bool (RoadType, RoadType)"
+    },
+    {
+      "calls": [
+        "GetPresentRoadTypes",
+        "IsRoadTypeAvailable",
+        "IsValidTile",
+        "MayHaveRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "HasRoadType",
+      "storage": null,
+      "type": "_Bool (TileIndex, RoadType)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetAnyRoadBits",
+        "GetCurrentRoadType",
+        "GetDisallowedRoadDirections",
+        "GetRoadTramType",
+        "GetRoadType",
+        "IsNormalRoadTile",
+        "IsRoadTypeAvailable",
+        "IsValidTile",
+        "TileX",
+        "TileY",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "AreRoadTilesConnected",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "ConvertRoadType",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, RoadType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "IsStraight",
+      "storage": "static",
+      "type": "_Bool (RoadPartOrientation, RoadPartOrientation)"
+    },
+    {
+      "calls": [
+        "IsStraight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "CheckAutoExpandedRoadBits",
+      "storage": "static",
+      "type": "_Bool (const Array<RoadPartOrientation> &, RoadPartOrientation, RoadPartOrientation)"
+    },
+    {
+      "calls": [
+        "CheckAutoExpandedRoadBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 197,
+      "name": "LookupWithoutBuildOnSlopes",
+      "storage": "static",
+      "type": "int32_t (::Slope, const Array<RoadPartOrientation> &, RoadPartOrientation, RoadPartOrientation)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "RotateNeighbour",
+      "storage": "static",
+      "type": "RoadPartOrientation (RoadPartOrientation)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 240,
+      "name": "NeighbourToRoadBits",
+      "storage": "static",
+      "type": "RoadBits (RoadPartOrientation)"
+    },
+    {
+      "calls": [
+        "GetHighestSlopeCorner",
+        "IsSlopeWithOneCornerRaised",
+        "IsSteepSlope",
+        "NeighbourToRoadBits",
+        "RotateNeighbour",
+        "SlopeWithOneCornerRaised"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 261,
+      "name": "LookupWithBuildOnSlopes",
+      "storage": "static",
+      "type": "int32_t (::Slope, const Array<RoadPartOrientation> &, RoadPartOrientation, RoadPartOrientation)"
+    },
+    {
+      "calls": [
+        "GetTileIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 381,
+      "name": "ToRoadPartOrientation",
+      "storage": "static",
+      "type": "std::optional<RoadPartOrientation> (const TileIndex &)"
+    },
+    {
+      "calls": [
+        "LookupWithBuildOnSlopes",
+        "LookupWithoutBuildOnSlopes",
+        "ToRoadPartOrientation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 390,
+      "name": "CanBuildConnectedRoadParts",
+      "storage": null,
+      "type": "SQInteger (ScriptTile::Slope, Array<TileIndex> &&, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "CanBuildConnectedRoadParts",
+        "DistanceManhattan",
+        "GetAllRoadBits",
+        "GetAnyRoadBits",
+        "GetSlope",
+        "GetTileIndex",
+        "IsNormalRoadTile",
+        "IsValidTile",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "CanBuildConnectedRoadPartsHere",
+      "storage": null,
+      "type": "SQInteger (TileIndex, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "GetDriveThroughStopAxis",
+        "GetPresentRoadTypes",
+        "GetRoadTileType",
+        "GetTileType",
+        "IsDriveThroughStopTile",
+        "TileAddByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 451,
+      "name": "NeighbourHasReachableRoad",
+      "storage": "static",
+      "type": "_Bool (::RoadType, TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "GetCurrentRoadType",
+        "IsRoadTypeAvailable",
+        "IsValidTile",
+        "NeighbourHasReachableRoad",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 471,
+      "name": "GetNeighbourRoadCount",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetRoadDepotDirection",
+        "IsRoadDepotTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "GetRoadDepotFrontTile",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetBayRoadStopDir",
+        "GetDriveThroughStopAxis",
+        "IsBayRoadStopTile",
+        "IsRoadStationTile",
+        "TileOffsByAxis",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 494,
+      "name": "GetRoadStationFrontTile",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetDriveThroughStopAxis",
+        "IsDriveThroughRoadStationTile",
+        "TileOffsByAxis"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 503,
+      "name": "GetDriveThroughBackTile",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRoadType",
+        "GetRoadType",
+        "IsDeity",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "RoadTypeIsRoad",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 510,
+      "name": "_BuildRoadInternal",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "_BuildRoadInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 524,
+      "name": "BuildRoad",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "IsValid",
+        "SetLastError",
+        "_BuildRoadInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 529,
+      "name": "BuildOneWayRoad",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "_BuildRoadInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 535,
+      "name": "BuildRoadFull",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "IsValid",
+        "SetLastError",
+        "_BuildRoadInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 540,
+      "name": "BuildOneWayRoadFull",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRoadType",
+        "GetRoadType",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 546,
+      "name": "BuildRoadDepot",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagdirBetweenTiles",
+        "Do",
+        "GetCurrentRoadType",
+        "GetRoadType",
+        "Invalid",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidStation",
+        "IsValidTile",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 560,
+      "name": "_BuildRoadStationInternal",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, RoadVehicleType, _Bool, StationID)"
+    },
+    {
+      "calls": [
+        "_BuildRoadStationInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 577,
+      "name": "BuildRoadStation",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, RoadVehicleType, StationID)"
+    },
+    {
+      "calls": [
+        "_BuildRoadStationInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 582,
+      "name": "BuildDriveThroughRoadStation",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex, RoadVehicleType, StationID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRoadType",
+        "GetRoadType",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 587,
+      "name": "RemoveRoad",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRoadType",
+        "GetRoadType",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 599,
+      "name": "RemoveRoadFull",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetRoadTileType",
+        "IsTileType",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 611,
+      "name": "RemoveRoadDepot",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetRoadStopType",
+        "IsStationRoadStop",
+        "IsTileType",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 621,
+      "name": "RemoveRoadStation",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetPrice",
+        "IsRoadTypeAvailable",
+        "RoadBuildCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 631,
+      "name": "GetBuildCost",
+      "storage": null,
+      "type": "Money (RoadType, BuildType)"
+    },
+    {
+      "calls": [
+        "GetRoadTramType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 644,
+      "name": "GetRoadTramType",
+      "storage": null,
+      "type": "ScriptRoad::RoadTramTypes (RoadType)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeInfo",
+        "IsRoadTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 649,
+      "name": "GetMaxSpeed",
+      "storage": null,
+      "type": "SQInteger (RoadType)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeInfo",
+        "IsRoadTypeAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 656,
+      "name": "GetMaintenanceCostFactor",
+      "storage": null,
+      "type": "SQInteger (RoadType)"
+    }
+  ],
+  "types": []
+}

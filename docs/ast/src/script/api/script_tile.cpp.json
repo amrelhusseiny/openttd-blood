@@ -1,0 +1,499 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_tile.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCompany",
+        "GetRoadBits",
+        "GetRoadTileType",
+        "GetRoadTypeTram",
+        "GetTileType",
+        "IsCoast",
+        "IsDeity",
+        "IsRoadOwner",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsBuildable",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsBuildable",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "IsBuildableRectangle",
+      "storage": null,
+      "type": "_Bool (TileIndex, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "IsSea",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "IsSeaTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsRiver",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "IsRiverTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsCoast",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "IsWaterTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTreeGround",
+        "IsCoast",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "IsCoastTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "IsStationTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsSteepSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "IsSteepSlope",
+      "storage": null,
+      "type": "_Bool (Slope)"
+    },
+    {
+      "calls": [
+        "IsHalftileSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "IsHalftileSlope",
+      "storage": null,
+      "type": "_Bool (Slope)"
+    },
+    {
+      "calls": [
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "HasTreeOnTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsClearGround",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "IsFarmTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetClearGround",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "IsRockTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetClearGround",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "IsRoughTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsSnowTile",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "IsSnowTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsClearGround",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "IsDesertTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "IsHouseTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTerrainType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 159,
+      "name": "GetTerrainType",
+      "storage": null,
+      "type": "ScriptTile::TerrainType (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileSlope",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "GetSlope",
+      "storage": null,
+      "type": "ScriptTile::Slope (TileIndex)"
+    },
+    {
+      "calls": [
+        "ComplementSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "GetComplementSlope",
+      "storage": null,
+      "type": "ScriptTile::Slope (Slope)"
+    },
+    {
+      "calls": [
+        "GetTileZ",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "GetMinHeight",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileMaxZ",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "GetMaxHeight",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetSlopeZInCorner",
+        "GetTileSlopeZ",
+        "IsValidCorner",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "GetCornerHeight",
+      "storage": null,
+      "type": "SQInteger (TileIndex, Corner)"
+    },
+    {
+      "calls": [
+        "GetTileOwner",
+        "IsTileType",
+        "IsValidTile",
+        "ResolveCompanyID",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 208,
+      "name": "GetOwner",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileTrackStatus",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "HasTransportType",
+      "storage": null,
+      "type": "_Bool (TileIndex, TransportType)"
+    },
+    {
+      "calls": [
+        "GetAcceptanceAroundTiles",
+        "IsValidCargo",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 229,
+      "name": "GetCargoAcceptance",
+      "storage": null,
+      "type": "SQInteger (TileIndex, CargoType, SQInteger, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "GetProductionAroundTiles",
+        "IsValidCargo",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 237,
+      "name": "GetCargoProduction",
+      "storage": null,
+      "type": "SQInteger (TileIndex, CargoType, SQInteger, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "GetDistanceManhattanToTile",
+      "storage": null,
+      "type": "SQInteger (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceSquare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "GetDistanceSquareToTile",
+      "storage": null,
+      "type": "SQInteger (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetMapSize",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "RaiseTile",
+      "storage": null,
+      "type": "_Bool (TileIndex, Slope)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetMapSize",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 263,
+      "name": "LowerTile",
+      "storage": null,
+      "type": "_Bool (TileIndex, Slope)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetMapSize",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "LevelTiles",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 280,
+      "name": "DemolishTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 288,
+      "name": "PlantTree",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "TileAddWrap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 296,
+      "name": "PlantTreeRectangle",
+      "storage": null,
+      "type": "_Bool (TileIndex, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "IsWithinTownInfluence"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 308,
+      "name": "IsWithinTownInfluence",
+      "storage": null,
+      "type": "_Bool (TileIndex, TownID)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "Invalid",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 313,
+      "name": "GetTownAuthority",
+      "storage": null,
+      "type": "TownID (TileIndex)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "Invalid",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "GetClosestTown",
+      "storage": null,
+      "type": "TownID (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetPrice"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 333,
+      "name": "GetBuildCost",
+      "storage": null,
+      "type": "Money (BuildType)"
+    }
+  ],
+  "types": []
+}

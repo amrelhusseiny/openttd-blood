@@ -1,0 +1,282 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 310,
+      "name": "_opts",
+      "storage": "static",
+      "type": "const OptionData[9]",
+      "values": [
+        "0",
+        "67",
+        "0",
+        "76",
+        "0",
+        "80",
+        "0",
+        "116",
+        "116",
+        "0",
+        "119",
+        "119",
+        "0",
+        "104",
+        "104",
+        "0",
+        "104",
+        "63",
+        "1",
+        "115",
+        "115",
+        "1",
+        "100",
+        "100"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/strgen/strgen.cpp",
+  "functions": [
+    {
+      "calls": [
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "StrgenWarningI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "StrgenErrorI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "StrgenFatalI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "exit",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "FatalErrorI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "FatalErrorI",
+        "ParseWord",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "strecpy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "HandlePragma",
+      "storage": null,
+      "type": "void (std::string_view, LanguagePackHeader &)"
+    },
+    {
+      "calls": [
+        "equal",
+        "file_size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "CompareFiles",
+      "storage": "static",
+      "type": "_Bool (const std::filesystem::path &, const std::filesystem::path &)"
+    },
+    {
+      "calls": [
+        "EmitGender",
+        "EmitPlural",
+        "create_directories",
+        "move",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 322,
+      "name": "main",
+      "storage": null,
+      "type": "int (int, char **)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "StringReader"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "input_stream",
+          "type": "std::ifstream"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 70,
+      "methods": [
+        {
+          "calls": [
+            "getline"
+          ],
+          "name": "ReadLine",
+          "type": "std::optional<std::string> (void)"
+        },
+        {
+          "calls": [],
+          "name": "HandlePragma",
+          "type": "void (std::string_view, LanguagePackHeader &)"
+        },
+        {
+          "calls": [
+            "FatalErrorI",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "ParseFile",
+          "type": "void (void)"
+        }
+      ],
+      "name": "FileStringReader",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "output_stream",
+          "type": "std::ofstream"
+        },
+        {
+          "bits": false,
+          "name": "path",
+          "type": "const std::filesystem::path"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 187,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Finalise",
+          "type": "void (void)"
+        }
+      ],
+      "name": "FileWriter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "HeaderWriter",
+        "FileWriter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "real_path",
+          "type": "const std::filesystem::path"
+        },
+        {
+          "bits": false,
+          "name": "prev",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "total_strings",
+          "type": "size_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 218,
+      "methods": [
+        {
+          "calls": [
+            "print"
+          ],
+          "name": "WriteStringID",
+          "type": "void (const std::string &, size_t)"
+        },
+        {
+          "calls": [
+            "CompareFiles",
+            "FatalErrorI",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "max",
+            "print",
+            "remove",
+            "rename",
+            "size"
+          ],
+          "name": "Finalise",
+          "type": "void (const StringData &)"
+        }
+      ],
+      "name": "HeaderFileWriter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "LanguageWriter",
+        "FileWriter"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 283,
+      "methods": [
+        {
+          "calls": [],
+          "name": "WriteHeader",
+          "type": "void (const LanguagePackHeader *)"
+        },
+        {
+          "calls": [],
+          "name": "Finalise",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Write",
+          "type": "void (std::string_view)"
+        }
+      ],
+      "name": "LanguageFileWriter",
+      "tag": "struct"
+    }
+  ]
+}

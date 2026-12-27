@@ -1,0 +1,64 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_stationlist.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "SetValue",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "list",
+          "type": "ScriptStationList_Cargo *"
+        },
+        {
+          "bits": false,
+          "name": "ge",
+          "type": "const GoodsEntry *"
+        },
+        {
+          "bits": false,
+          "name": "other_station",
+          "type": "StationID"
+        },
+        {
+          "bits": false,
+          "name": "last_key",
+          "type": "StationID"
+        },
+        {
+          "bits": false,
+          "name": "amount",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 102,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GE",
+          "type": "const GoodsEntry *(void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetValue",
+          "type": "void (void)"
+        }
+      ],
+      "name": "CargoCollector",
+      "tag": "class"
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_strgen",
+      "storage": null,
+      "type": "StrgenState",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_translated",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_cur_ident",
+      "storage": "static",
+      "type": "std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_cur_pcs",
+      "storage": "static",
+      "type": "ParsedCommandStruct",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_cur_argidx",
+      "storage": "static",
+      "type": "size_t"
+    }
+  ],
+  "enums": [],
+  "file": "src/strgen/strgen_base.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "ParseCommandString",
+      "storage": "static",
+      "type": "ParsedCommandString (StringConsumer &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "TranslateArgumentIdx",
+      "storage": "static",
+      "type": "size_t (size_t, size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "FreeTranslation",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "FreeTranslation",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Add",
+      "storage": null,
+      "type": "void (std::shared_ptr<LangString>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "Find",
+      "storage": null,
+      "type": "LangString *(std::string_view)"
+    },
+    {
+      "calls": [
+        "rotl"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "VersionHashStr",
+      "storage": "static",
+      "type": "uint32_t (uint32_t, std::string_view)"
+    },
+    {
+      "calls": [
+        "ParseCommandString",
+        "VersionHashStr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "Version",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "CountInUse",
+      "storage": null,
+      "type": "size_t (size_t) const"
+    },
+    {
+      "calls": [
+        "StrgenWarningI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "EmitSingleChar",
+      "storage": null,
+      "type": "void (StringBuilder &, std::string_view, char32_t)"
+    },
+    {
+      "calls": [
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "ParseRelNum",
+      "storage": "static",
+      "type": "std::pair<std::optional<size_t>, std::optional<size_t> > (StringConsumer &)"
+    },
+    {
+      "calls": [
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "ParseWord",
+      "storage": null,
+      "type": "std::optional<std::string_view> (StringConsumer &)"
+    },
+    {
+      "calls": [
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "EmitWordList",
+      "storage": "static",
+      "type": "void (StringBuilder &, const std::vector<std::string> &)"
+    },
+    {
+      "calls": [
+        "EmitWordList",
+        "ParseRelNum",
+        "ParseWord",
+        "StrgenFatalI",
+        "StrgenWarningI",
+        "TranslateArgumentIdx",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "EmitPlural",
+      "storage": null,
+      "type": "void (StringBuilder &, std::string_view, char32_t)"
+    },
+    {
+      "calls": [
+        "EmitWordList",
+        "ParseRelNum",
+        "ParseWord",
+        "StrgenFatalI",
+        "TranslateArgumentIdx",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 275,
+      "name": "EmitGender",
+      "storage": null,
+      "type": "void (StringBuilder &, std::string_view, char32_t)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 314,
+      "name": "FindCmd",
+      "storage": "static",
+      "type": "const CmdStruct *(std::string_view)"
+    },
+    {
+      "calls": [
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "ResolveCaseName",
+      "storage": "static",
+      "type": "uint8_t (std::string_view)"
+    },
+    {
+      "calls": [
+        "FindCmd",
+        "ResolveCaseName",
+        "StrgenErrorI",
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "ParseCommandString",
+      "storage": "static",
+      "type": "ParsedCommandString (StringConsumer &)"
+    },
+    {
+      "calls": [
+        "ParseCommandString",
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 383,
+      "name": "ExtractCommandString",
+      "storage": null,
+      "type": "ParsedCommandStruct (std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "FindCmd"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 412,
+      "name": "TranslateCmdForCompare",
+      "storage": null,
+      "type": "const CmdStruct *(const CmdStruct *)"
+    },
+    {
+      "calls": [
+        "ExtractCommandString",
+        "StrgenWarningI",
+        "TranslateCmdForCompare",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 430,
+      "name": "CheckCommandsMatch",
+      "storage": "static",
+      "type": "_Bool (std::string_view, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "CheckCommandsMatch",
+        "ResolveCaseName",
+        "StrTrimView",
+        "StrgenErrorI",
+        "StrgenFatalI",
+        "StrgenWarningI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 475,
+      "name": "HandleString",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 562,
+      "name": "HandlePragma",
+      "storage": null,
+      "type": "void (std::string_view, LanguagePackHeader &)"
+    },
+    {
+      "calls": [
+        "StrTrimView",
+        "StrgenErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 576,
+      "name": "ParseFile",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 604,
+      "name": "WriteHeader",
+      "storage": null,
+      "type": "void (const StringData &)"
+    },
+    {
+      "calls": [
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 617,
+      "name": "TranslateArgumentIdx",
+      "storage": "static",
+      "type": "size_t (size_t, size_t)"
+    },
+    {
+      "calls": [
+        "TranslateArgumentIdx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 643,
+      "name": "PutArgidxCommand",
+      "storage": "static",
+      "type": "void (StringBuilder &)"
+    },
+    {
+      "calls": [
+        "ParseCommandString",
+        "PutArgidxCommand",
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 649,
+      "name": "PutCommandString",
+      "storage": "static",
+      "type": "std::string (std::string_view)"
+    },
+    {
+      "calls": [
+        "StrgenFatalI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 694,
+      "name": "WriteLength",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [
+        "ExtractCommandString",
+        "PutCommandString",
+        "StrgenWarningI",
+        "TO_LE16",
+        "TO_LE32",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 713,
+      "name": "WriteLang",
+      "storage": null,
+      "type": "void (const StringData &)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "cmd",
+          "type": "const CmdStruct *"
+        },
+        {
+          "bits": false,
+          "name": "param",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "argno",
+          "type": "std::optional<size_t>"
+        },
+        {
+          "bits": false,
+          "name": "casei",
+          "type": "std::optional<uint8_t>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 30,
+      "name": "ParsedCommandString",
+      "tag": "struct"
+    }
+  ]
+}

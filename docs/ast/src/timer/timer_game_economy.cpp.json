@@ -1,0 +1,135 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "year",
+      "storage": null,
+      "type": "TimerGameEconomy::Year",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "month",
+      "storage": null,
+      "type": "TimerGameEconomy::Month",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "date",
+      "storage": null,
+      "type": "TimerGameEconomy::Date",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "date_fract",
+      "storage": null,
+      "type": "TimerGameEconomy::DateFract",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "days_since_last_month",
+      "storage": null,
+      "type": "uint",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/timer/timer_game_economy.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CalendarConvertDateToYMD",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "ConvertDateToYMD",
+      "storage": null,
+      "type": "TimerGameEconomy::YearMonthDay (TimerGameEconomy::Date)"
+    },
+    {
+      "calls": [
+        "CalendarConvertYMDToDate",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "ConvertYMDToDate",
+      "storage": null,
+      "type": "TimerGameEconomy::Date (TimerGameEconomy::Year, TimerGameEconomy::Month, TimerGameEconomy::Day)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "SetDate",
+      "storage": null,
+      "type": "void (TimerGameEconomy::Date, TimerGameEconomy::DateFract)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "UsingWallclockUnits",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "Elapsed",
+      "storage": null,
+      "type": "void (TimerGameEconomy::TElapsed)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 111,
+      "name": "Elapsed",
+      "storage": null,
+      "type": "void (TimerGameEconomy::TElapsed)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "GetTimers",
+        "IsLeapYear",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "Elapsed",
+      "storage": null,
+      "type": "_Bool (TimerGameEconomy::TElapsed)"
+    }
+  ],
+  "types": []
+}

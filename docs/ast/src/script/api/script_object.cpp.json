@@ -1,0 +1,527 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "active",
+      "storage": null,
+      "type": "ScriptInstance *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 337,
+      "name": "random_states",
+      "storage": null,
+      "type": "ScriptObject::RandomizerArray",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/script/api/script_object.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "Release",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "GetStorage",
+      "storage": "static",
+      "type": "ScriptStorage &(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GetActiveInstance",
+      "storage": null,
+      "type": "ScriptInstance &(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "SetDoCommandDelay",
+      "storage": null,
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "GetDoCommandDelay",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "SetDoCommandMode",
+      "storage": null,
+      "type": "void (ScriptModeProc *, ScriptObject *)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "GetDoCommandMode",
+      "storage": null,
+      "type": "ScriptModeProc *(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "GetDoCommandModeInstance",
+      "storage": null,
+      "type": "ScriptObject *(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "SetDoCommandAsyncMode",
+      "storage": null,
+      "type": "void (ScriptAsyncModeProc *, ScriptObject *)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "GetDoCommandAsyncMode",
+      "storage": null,
+      "type": "ScriptAsyncModeProc *(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "GetDoCommandAsyncModeInstance",
+      "storage": null,
+      "type": "ScriptObject *(void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FormatArrayAsHex",
+        "GetStorage",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "SetLastCommand",
+      "storage": null,
+      "type": "void (const CommandDataBuffer &, Commands)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FormatArrayAsHex",
+        "GetStorage",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "CheckLastCommand",
+      "storage": null,
+      "type": "_Bool (const CommandDataBuffer &, Commands)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "SetDoCommandCosts",
+      "storage": null,
+      "type": "void (Money)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "IncreaseDoCommandCosts",
+      "storage": null,
+      "type": "void (Money)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "GetDoCommandCosts",
+      "storage": null,
+      "type": "Money (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "SetLastError",
+      "storage": null,
+      "type": "void (ScriptErrorType)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "GetLastError",
+      "storage": null,
+      "type": "ScriptErrorType (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "SetLastCost",
+      "storage": null,
+      "type": "void (Money)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "GetLastCost",
+      "storage": null,
+      "type": "Money (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "SetRoadType",
+      "storage": null,
+      "type": "void (RoadType)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "GetRoadType",
+      "storage": null,
+      "type": "RoadType (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 180,
+      "name": "SetRailType",
+      "storage": null,
+      "type": "void (RailType)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "GetRailType",
+      "storage": null,
+      "type": "RailType (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 190,
+      "name": "SetLastCommandRes",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "GetLastCommandRes",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "GetStorage",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "SetLastCommandResData",
+      "storage": null,
+      "type": "void (CommandDataBuffer)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "GetLastCommandResData",
+      "storage": null,
+      "type": "const CommandDataBuffer &(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 210,
+      "name": "SetCompany",
+      "storage": null,
+      "type": "void (::CompanyID)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "GetCompany",
+      "storage": null,
+      "type": "::CompanyID (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 223,
+      "name": "GetRootCompany",
+      "storage": null,
+      "type": "::CompanyID (void)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance",
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "CanSuspend",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "GetEventQueue",
+      "storage": null,
+      "type": "ScriptEventQueue &(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "GetLogData",
+      "storage": null,
+      "type": "ScriptLogTypes::LogData &(void)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 244,
+      "name": "SetCallbackVariable",
+      "storage": null,
+      "type": "void (int, int)"
+    },
+    {
+      "calls": [
+        "GetStorage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "GetCallbackVariable",
+      "storage": null,
+      "type": "int (int)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "GetDoCommandCallback",
+      "storage": null,
+      "type": "CommandCallbackData *(void)"
+    },
+    {
+      "calls": [
+        "CanSuspend",
+        "GetDoCommandAsyncMode",
+        "GetDoCommandMode",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "DoCommandPrep",
+      "storage": null,
+      "type": "std::tuple<_Bool, _Bool, _Bool, _Bool> (void)"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "DoCommandReturn",
+        "GetActiveInstance",
+        "GetDoCommandDelay",
+        "IncreaseDoCommandCosts",
+        "NOT_REACHED",
+        "SetLastCommandRes",
+        "SetLastCost",
+        "SetLastError",
+        "StringToError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 282,
+      "name": "DoCommandProcessResult",
+      "storage": null,
+      "type": "_Bool (const CommandCost &, Script_SuspendCallbackProc *, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "GetRootCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 339,
+      "name": "GetRandomizer",
+      "storage": null,
+      "type": "Randomizer &(Owner)"
+    },
+    {
+      "calls": [
+        "GetRandomizer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 344,
+      "name": "InitializeRandomizers",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "Constructor",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "DefSQDestructorCallback",
+        "GetRealInstance",
+        "sq_setinstanceup",
+        "sq_setreleasehook"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 357,
+      "name": "_cloned",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    }
+  ],
+  "types": []
+}

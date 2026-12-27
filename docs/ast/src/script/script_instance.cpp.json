@@ -1,0 +1,526 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 364,
+      "name": "_script_sl_byte",
+      "storage": "static",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 367,
+      "name": "_script_byte",
+      "storage": "static",
+      "type": "const SaveLoad[1]",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/script/script_instance.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "PrintFunc",
+      "storage": "static",
+      "type": "void (_Bool, std::string_view)"
+    },
+    {
+      "calls": [
+        "Error",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (const std::string &, const std::string &, CompanyID)"
+    },
+    {
+      "calls": [
+        "squirrel_register_std"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "Error",
+        "FileExists",
+        "FioGetDirectory",
+        "IsVisibleSeverity",
+        "Warning",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "LoadCompatibilityScript",
+      "storage": null,
+      "type": "_Bool (std::string_view, Subdirectory)"
+    },
+    {
+      "calls": [
+        "Info",
+        "format",
+        "rbegin",
+        "rend",
+        "sq_deleteslot",
+        "sq_newslot",
+        "sq_pop",
+        "sq_pushroottable",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "LoadCompatibilityScripts",
+      "storage": null,
+      "type": "_Bool (Subdirectory, std::span<const std::string_view>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "Continue",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 173,
+      "name": "Died",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Error",
+        "GetCompany",
+        "sq_poptop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "GameLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "CollectGarbage",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetLastCommandRes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "DoCommandReturn",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 289,
+      "name": "DoCommandReturnVehicleID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "DoCommandReturnSignID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 299,
+      "name": "DoCommandReturnGroupID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 304,
+      "name": "DoCommandReturnGoalID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 309,
+      "name": "DoCommandReturnStoryPageID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 314,
+      "name": "DoCommandReturnStoryPageElementID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 319,
+      "name": "DoCommandReturnLeagueTableElementID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "GetLastCommandResData",
+        "ToValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "DoCommandReturnLeagueTableID",
+      "storage": null,
+      "type": "void (ScriptInstance &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "GetStorage",
+      "storage": null,
+      "type": "ScriptStorage &(void)"
+    },
+    {
+      "calls": [
+        "GetLogData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 336,
+      "name": "GetLogData",
+      "storage": null,
+      "type": "ScriptLogTypes::LogData &(void)"
+    },
+    {
+      "calls": [
+        "Error",
+        "GetRealInstance",
+        "SaveObject",
+        "SlCopy",
+        "SlObject",
+        "sq_getbool",
+        "sq_getinteger",
+        "sq_getstring",
+        "sq_gettop",
+        "sq_gettype",
+        "sq_next",
+        "sq_pop",
+        "sq_pushnull",
+        "sq_settop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 371,
+      "name": "SaveObject",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM, SQInteger, int, _Bool)"
+    },
+    {
+      "calls": [
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 507,
+      "name": "SaveEmpty",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Error",
+        "SaveEmpty",
+        "SaveObject",
+        "SlObject",
+        "Warning",
+        "sq_pushobject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 513,
+      "name": "Save",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DecreaseOps"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "Pause",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 590,
+      "name": "Unpause",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 595,
+      "name": "IsPaused",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "IsSavegameVersionBefore",
+        "LoadObjects",
+        "SlCopy",
+        "SlErrorCorrupt",
+        "SlObject",
+        "StrMakeValid",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 600,
+      "name": "LoadObjects",
+      "storage": null,
+      "type": "_Bool (ScriptData *)"
+    },
+    {
+      "calls": [
+        "GetRealInstance",
+        "LoadObjects",
+        "NOT_REACHED",
+        "format",
+        "sq_addref",
+        "sq_arrayappend",
+        "sq_call",
+        "sq_get",
+        "sq_getforeignptr",
+        "sq_getstackobj",
+        "sq_getstring",
+        "sq_gettop",
+        "sq_newarray",
+        "sq_newtable",
+        "sq_pop",
+        "sq_pushbool",
+        "sq_pushinteger",
+        "sq_pushnull",
+        "sq_pushobject",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_rawset",
+        "sq_release",
+        "sq_settop",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 651,
+      "name": "LoadObjects",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM, ScriptData *)"
+    },
+    {
+      "calls": [
+        "LoadObjects",
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "LoadEmpty",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "LoadEmpty",
+        "LoadObjects",
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 732,
+      "name": "Load",
+      "storage": null,
+      "type": "ScriptInstance::ScriptData *(int)"
+    },
+    {
+      "calls": [
+        "LoadObjects",
+        "Warning",
+        "format",
+        "get",
+        "sq_gettop",
+        "sq_pushinteger",
+        "sq_settop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 749,
+      "name": "LoadOnStack",
+      "storage": null,
+      "type": "void (ScriptData *)"
+    },
+    {
+      "calls": [
+        "Warning",
+        "sq_call",
+        "sq_get",
+        "sq_pop",
+        "sq_push",
+        "sq_pushobject",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 771,
+      "name": "CallLoad",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 808,
+      "name": "GetOpsTillSuspend",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "CheckLastCommand",
+        "DebugPrint",
+        "IncreaseDoCommandCosts",
+        "IsVisibleSeverity",
+        "SetLastCommand",
+        "SetLastCommandRes",
+        "SetLastCommandResData",
+        "SetLastCost",
+        "SetLastError",
+        "StringToError",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 813,
+      "name": "DoCommandCallback",
+      "storage": null,
+      "type": "_Bool (const CommandCost &, const CommandDataBuffer &, CommandDataBuffer, Commands)"
+    },
+    {
+      "calls": [
+        "InsertEvent"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 837,
+      "name": "InsertEvent",
+      "storage": null,
+      "type": "void (class ScriptEvent *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 844,
+      "name": "GetAllocatedMemory",
+      "storage": null,
+      "type": "size_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 850,
+      "name": "ReleaseSQObject",
+      "storage": null,
+      "type": "void (HSQOBJECT *)"
+    }
+  ],
+  "types": []
+}

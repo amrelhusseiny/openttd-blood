@@ -1,0 +1,133 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_controller.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SetDoCommandDelay"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "SetCommandDelay",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "CanSuspend",
+        "Warning"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "Sleep",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetActiveInstance",
+        "GetRootCompany",
+        "Log",
+        "ShowScriptDebugWindow",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "Break",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "Log"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "Print",
+      "storage": null,
+      "type": "void (_Bool, const std::string &)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "GetTick",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "GetOpsTillSuspend",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "GetActiveInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "DecreaseOps",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "GetSetting",
+      "storage": null,
+      "type": "int (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "GetVersion",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "GetActiveInstance",
+        "format",
+        "sq_get",
+        "sq_getstackobj",
+        "sq_newclass",
+        "sq_newslot",
+        "sq_pop",
+        "sq_pushobject",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "Import",
+      "storage": null,
+      "type": "HSQOBJECT (const std::string &, const std::string &, int)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,475 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_town.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetNumItems"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "GetTownCount",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "IsValidTown",
+      "storage": null,
+      "type": "_Bool (TownID)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidTown",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (TownID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidTown",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (TownID, Text *)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidTown",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "SetText",
+      "storage": null,
+      "type": "_Bool (TownID, Text *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GetPopulation",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "GetHouseCount",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetLocation",
+      "storage": null,
+      "type": "TileIndex (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidTown",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "GetLastMonthProduction",
+      "storage": null,
+      "type": "SQInteger (TownID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidTown",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "GetLastMonthSupplied",
+      "storage": null,
+      "type": "SQInteger (TownID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidTown",
+        "ToPercent8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "GetLastMonthTransportedPercentage",
+      "storage": null,
+      "type": "SQInteger (TownID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown",
+        "IsValidTownEffect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "GetLastMonthReceived",
+      "storage": null,
+      "type": "SQInteger (TownID, ScriptCargo::TownEffect)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Do",
+        "IsDeity",
+        "IsValidTown",
+        "IsValidTownEffect",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "SetCargoGoal",
+      "storage": null,
+      "type": "_Bool (TownID, ScriptCargo::TownEffect, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetSnowLine",
+        "GetTropicZone",
+        "IsValidTown",
+        "IsValidTownEffect",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "GetCargoGoal",
+      "storage": null,
+      "type": "SQInteger (TownID, ScriptCargo::TownEffect)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidTown",
+        "SetLastError",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "SetGrowthRate",
+      "storage": null,
+      "type": "_Bool (TownID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown",
+        "RoundDivSU"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "GetGrowthRate",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetLocation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "GetDistanceManhattanToTile",
+      "storage": null,
+      "type": "SQInteger (TownID, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceSquare",
+        "GetLocation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "GetDistanceSquareToTile",
+      "storage": null,
+      "type": "SQInteger (TownID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetDistanceSquareToTile",
+        "IsValidTown",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 210,
+      "name": "IsWithinTownInfluence",
+      "storage": null,
+      "type": "_Bool (TownID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "IsValid",
+        "IsValidTown",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "HasStatue",
+      "storage": null,
+      "type": "_Bool (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 226,
+      "name": "IsCity",
+      "storage": null,
+      "type": "_Bool (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "GetRoadReworkDuration",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 240,
+      "name": "GetFundBuildingsDuration",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValid",
+        "IsValidTown",
+        "SetLastError",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 247,
+      "name": "GetExclusiveRightsCompany",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "GetExclusiveRightsDuration",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "GetMaskOfTownActions",
+        "IsValid",
+        "IsValidTown",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 262,
+      "name": "IsActionAvailable",
+      "storage": null,
+      "type": "_Bool (TownID, TownAction)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsActionAvailable",
+        "IsValid",
+        "IsValidTown",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "PerformTownAction",
+      "storage": null,
+      "type": "_Bool (TownID, TownAction)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidTown",
+        "SetLastError",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 279,
+      "name": "ExpandTown",
+      "storage": null,
+      "type": "_Bool (TownID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GenerateTownName",
+        "GetRandomizer",
+        "IsDeity",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "FoundTown",
+      "storage": null,
+      "type": "_Bool (TileIndex, TownSize, _Bool, RoadLayout, Text *)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "IsValidTown",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "GetRating",
+      "storage": null,
+      "type": "ScriptTown::TownRating (TownID, ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "IsValidTown",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 353,
+      "name": "GetDetailedRating",
+      "storage": null,
+      "type": "SQInteger (TownID, ScriptCompany::CompanyID)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Do",
+        "FromScriptCompanyID",
+        "Get",
+        "IsDeity",
+        "IsValidTown",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "ChangeRating",
+      "storage": null,
+      "type": "_Bool (TownID, ScriptCompany::CompanyID, SQInteger)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown",
+        "Iterate",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "GetAllowedNoise",
+      "storage": null,
+      "type": "SQInteger (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 394,
+      "name": "GetRoadLayout",
+      "storage": null,
+      "type": "ScriptTown::RoadLayout (TownID)"
+    }
+  ],
+  "types": []
+}

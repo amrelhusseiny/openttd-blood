@@ -1,0 +1,43 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_depot.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetByTile",
+        "GetDepotVehicleType",
+        "GetString",
+        "IsRailDepotTile",
+        "IsRoadDepotTile",
+        "IsShipDepotTile",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetByTile",
+        "IsRailDepotTile",
+        "IsRoadDepotTile",
+        "IsShipDepotTile",
+        "IsValid",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (TileIndex, Text *)"
+    }
+  ],
+  "types": []
+}

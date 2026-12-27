@@ -1,0 +1,282 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_station.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "IsValidStation",
+      "storage": null,
+      "type": "_Bool (StationID)"
+    },
+    {
+      "calls": [
+        "GetStationIndex",
+        "Invalid",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "GetStationID",
+      "storage": null,
+      "type": "StationID (TileIndex)"
+    },
+    {
+      "calls": [
+        "CountCargoWaiting"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "GetCargoWaiting",
+      "storage": null,
+      "type": "SQInteger (StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoWaiting"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "GetCargoWaitingFrom",
+      "storage": null,
+      "type": "SQInteger (StationID, StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoWaiting"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "GetCargoWaitingVia",
+      "storage": null,
+      "type": "SQInteger (StationID, StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoWaiting"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "GetCargoWaitingFromVia",
+      "storage": null,
+      "type": "SQInteger (StationID, StationID, StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoPlanned"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "GetCargoPlanned",
+      "storage": null,
+      "type": "SQInteger (StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoPlanned"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "GetCargoPlannedFrom",
+      "storage": null,
+      "type": "SQInteger (StationID, StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoPlanned"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "GetCargoPlannedVia",
+      "storage": null,
+      "type": "SQInteger (StationID, StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "CountCargoPlanned"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "GetCargoPlannedFromVia",
+      "storage": null,
+      "type": "SQInteger (StationID, StationID, StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 141,
+      "name": "HasCargoRating",
+      "storage": null,
+      "type": "_Bool (StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasCargoRating",
+        "ToPercent8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "GetCargoRating",
+      "storage": null,
+      "type": "SQInteger (StationID, CargoType)"
+    },
+    {
+      "calls": [
+        "HasExactlyOneBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "GetCoverageRadius",
+      "storage": null,
+      "type": "SQInteger (ScriptStation::StationType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "GetStationCoverageRadius",
+      "storage": null,
+      "type": "SQInteger (StationID)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetLocation",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "GetDistanceManhattanToTile",
+      "storage": null,
+      "type": "SQInteger (StationID, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceSquare",
+        "GetLocation",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "GetDistanceSquareToTile",
+      "storage": null,
+      "type": "SQInteger (StationID, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetLocation",
+        "IsValidStation",
+        "IsWithinTownInfluence"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "IsWithinTownInfluence",
+      "storage": null,
+      "type": "_Bool (StationID, TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasExactlyOneBit",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "HasStationType",
+      "storage": null,
+      "type": "_Bool (StationID, StationType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetPresentRoadTypes",
+        "IsRoadTypeAvailable",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 208,
+      "name": "HasRoadType",
+      "storage": null,
+      "type": "_Bool (StationID, ScriptRoad::RoadType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 223,
+      "name": "GetNearestTown",
+      "storage": null,
+      "type": "TownID (StationID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasStationType",
+        "IsValidStation",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "IsAirportClosed",
+      "storage": null,
+      "type": "_Bool (StationID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "HasStationType",
+        "IsValid",
+        "IsValidStation",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "OpenCloseAirport",
+      "storage": null,
+      "type": "_Bool (StationID)"
+    }
+  ],
+  "types": []
+}

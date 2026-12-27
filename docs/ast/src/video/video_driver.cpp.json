@@ -1,0 +1,138 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_video_hw_accel",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_video_vsync",
+      "storage": null,
+      "type": "_Bool"
+    }
+  ],
+  "enums": [],
+  "file": "src/video/video_driver.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GameLoop",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GameLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "now",
+        "sleep_for"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "GameThread",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "get_id"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GameLoopPause",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "GameThreadThunk",
+      "storage": null,
+      "type": "void (VideoDriver *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GameThreadThunk",
+        "IsVisibleSeverity",
+        "StartNewThread",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "StartGameThread",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "StopGameThread",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ChangeGameSpeed",
+        "HasModalProgress",
+        "InputLoop",
+        "InteractiveRandom",
+        "MarkVideoDriverOperational",
+        "UpdateWindows",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "Tick",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "min",
+        "now",
+        "sleep_for"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 173,
+      "name": "SleepTillNextTick",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "GetCaption",
+      "storage": null,
+      "type": "std::string (void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,198 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_goal.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "IsValidGoal",
+      "storage": null,
+      "type": "_Bool (GoalID)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "Invalid",
+        "IsValidIndustry",
+        "IsValidStoryPage",
+        "IsValidTile",
+        "IsValidTown",
+        "ResolveCompanyID",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "IsValidGoalDestination",
+      "storage": null,
+      "type": "_Bool (ScriptCompany::CompanyID, GoalType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnGoalID",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidGoalDestination",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "New",
+      "storage": null,
+      "type": "GoalID (ScriptCompany::CompanyID, Text *, GoalType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidGoal",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "Remove",
+      "storage": null,
+      "type": "_Bool (GoalID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "IsDeity",
+        "IsValidGoal",
+        "IsValidGoalDestination",
+        "SetLastError",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "SetDestination",
+      "storage": null,
+      "type": "_Bool (GoalID, GoalType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidGoal",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "SetText",
+      "storage": null,
+      "type": "_Bool (GoalID, Text *)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidGoal",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "SetProgress",
+      "storage": null,
+      "type": "_Bool (GoalID, Text *)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidGoal",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "SetCompleted",
+      "storage": null,
+      "type": "_Bool (GoalID, _Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsDeity",
+        "IsValidGoal",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "IsCompleted",
+      "storage": null,
+      "type": "_Bool (GoalID)"
+    },
+    {
+      "calls": [
+        "CountBits",
+        "Do",
+        "IsDeity",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "DoQuestion",
+      "storage": null,
+      "type": "_Bool (SQInteger, uint32_t, _Bool, Text *, QuestionType, SQInteger)"
+    },
+    {
+      "calls": [
+        "DoQuestion",
+        "FromScriptCompanyID",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "Question",
+      "storage": null,
+      "type": "_Bool (SQInteger, ScriptCompany::CompanyID, Text *, QuestionType, SQInteger)"
+    },
+    {
+      "calls": [
+        "DoQuestion",
+        "IsMultiplayer",
+        "ResolveClientID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "QuestionClient",
+      "storage": null,
+      "type": "_Bool (SQInteger, ScriptClient::ClientID, Text *, QuestionType, SQInteger)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "CloseQuestion",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    }
+  ],
+  "types": []
+}

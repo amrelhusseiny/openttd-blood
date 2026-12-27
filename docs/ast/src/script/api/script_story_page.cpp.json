@@ -1,0 +1,304 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_story_page.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "StoryPageElementTypeRequiresText",
+      "storage": "static",
+      "type": "_Bool (StoryPageElementType)"
+    },
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "IsValidStoryPage",
+      "storage": null,
+      "type": "_Bool (StoryPageID)"
+    },
+    {
+      "calls": [
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "IsValidStoryPageElement",
+      "storage": null,
+      "type": "_Bool (StoryPageElementID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "IsValidStoryPageElementType",
+      "storage": null,
+      "type": "_Bool (StoryPageElementType)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnStoryPageID",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "New",
+      "storage": null,
+      "type": "StoryPageID (ScriptCompany::CompanyID, Text *)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnStoryPageElementID",
+        "Get",
+        "Invalid",
+        "IsDeity",
+        "IsValidGoal",
+        "IsValidStoryPage",
+        "IsValidStoryPageElementType",
+        "IsValidTile",
+        "NOT_REACHED",
+        "SetLastError",
+        "StoryPageElementTypeRequiresText"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "NewElement",
+      "storage": null,
+      "type": "StoryPageElementID (StoryPageID, StoryPageElementType, SQInteger, Text *)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "Invalid",
+        "IsDeity",
+        "IsValidGoal",
+        "IsValidStoryPageElement",
+        "IsValidTile",
+        "NOT_REACHED",
+        "SetLastError",
+        "StoryPageElementTypeRequiresText"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "UpdateElement",
+      "storage": null,
+      "type": "_Bool (StoryPageElementID, SQInteger, Text *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidStoryPage",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 147,
+      "name": "GetPageSortValue",
+      "storage": null,
+      "type": "SQInteger (StoryPageID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidStoryPageElement",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 154,
+      "name": "GetPageElementSortValue",
+      "storage": null,
+      "type": "SQInteger (StoryPageElementID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidStoryPage",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "SetTitle",
+      "storage": null,
+      "type": "_Bool (StoryPageID, Text *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidStoryPage",
+        "SetLastError",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "GetCompany",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (StoryPageID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsDeity",
+        "IsValidStoryPage",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "GetDate",
+      "storage": null,
+      "type": "ScriptDate::Date (StoryPageID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidStoryPage",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "SetDate",
+      "storage": null,
+      "type": "_Bool (StoryPageID, ScriptDate::Date)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidStoryPage",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "Show",
+      "storage": null,
+      "type": "_Bool (StoryPageID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidStoryPage",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "Remove",
+      "storage": null,
+      "type": "_Bool (StoryPageID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValidStoryPageElement",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 211,
+      "name": "RemoveElement",
+      "storage": null,
+      "type": "_Bool (StoryPageElementID)"
+    },
+    {
+      "calls": [
+        "IsValidColours"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 219,
+      "name": "IsValidStoryPageButtonColour",
+      "storage": null,
+      "type": "_Bool (StoryPageButtonColour)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "IsValidStoryPageButtonFlags",
+      "storage": null,
+      "type": "_Bool (StoryPageButtonFlags)"
+    },
+    {
+      "calls": [
+        "IsValidStoryPageButtonCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "IsValidStoryPageButtonCursor",
+      "storage": null,
+      "type": "_Bool (StoryPageButtonCursor)"
+    },
+    {
+      "calls": [
+        "IsValidStoryPageButtonColour",
+        "IsValidStoryPageButtonFlags",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "MakePushButtonReference",
+      "storage": null,
+      "type": "ScriptStoryPage::StoryPageButtonFormatting (StoryPageButtonColour, StoryPageButtonFlags)"
+    },
+    {
+      "calls": [
+        "IsValidStoryPageButtonColour",
+        "IsValidStoryPageButtonCursor",
+        "IsValidStoryPageButtonFlags",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 251,
+      "name": "MakeTileButtonReference",
+      "storage": null,
+      "type": "ScriptStoryPage::StoryPageButtonFormatting (StoryPageButtonColour, StoryPageButtonFlags, StoryPageButtonCursor)"
+    },
+    {
+      "calls": [
+        "IsValidStoryPageButtonColour",
+        "IsValidStoryPageButtonCursor",
+        "IsValidStoryPageButtonFlags",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "MakeVehicleButtonReference",
+      "storage": null,
+      "type": "ScriptStoryPage::StoryPageButtonFormatting (StoryPageButtonColour, StoryPageButtonFlags, StoryPageButtonCursor, ScriptVehicle::VehicleType)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,764 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 172,
+      "name": "_squirrel_allocator",
+      "storage": null,
+      "type": "ScriptAllocator *",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/script/squirrel.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 174,
+      "name": "sq_vm_malloc",
+      "storage": null,
+      "type": "void *(SQUnsignedInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "sq_vm_realloc",
+      "storage": null,
+      "type": "void *(void *, SQUnsignedInteger, SQUnsignedInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "sq_vm_free",
+      "storage": null,
+      "type": "void (void *, SQUnsignedInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "GetAllocatedMemory",
+      "storage": null,
+      "type": "size_t (void) const noexcept"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "sq_getforeignptr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "CompileError",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, std::string_view, std::string_view, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "print",
+        "sq_getforeignptr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "ErrorPrintFunc",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, std::string_view)"
+    },
+    {
+      "calls": [
+        "ErrorPrintFunc",
+        "format",
+        "print",
+        "sq_getforeignptr",
+        "sq_getprintfunc",
+        "sq_setprintfunc",
+        "sqstd_printcallstack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 211,
+      "name": "RunError",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, std::string_view)"
+    },
+    {
+      "calls": [
+        "RunError",
+        "sq_getstring",
+        "sq_gettop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "_RunError",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "print",
+        "sq_getforeignptr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "PrintFunc",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, std::string_view)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "copy_n",
+        "format",
+        "sq_call",
+        "sq_compilebuffer",
+        "sq_newclosure",
+        "sq_newslot",
+        "sq_newuserdata",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_remove",
+        "sq_setnativeclosurename",
+        "sq_setparamscheck"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 259,
+      "name": "AddMethod",
+      "storage": null,
+      "type": "void (std::string_view, SQFUNCTION, std::string_view, void *, int, _Bool)"
+    },
+    {
+      "calls": [
+        "sq_newslot",
+        "sq_pushinteger",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "AddConst",
+      "storage": null,
+      "type": "void (std::string_view, SQInteger)"
+    },
+    {
+      "calls": [
+        "sq_newslot",
+        "sq_pushbool",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 303,
+      "name": "AddConst",
+      "storage": null,
+      "type": "void (std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "sq_newclass",
+        "sq_pushroottable",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 312,
+      "name": "AddClassBegin",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "sq_get",
+        "sq_newclass",
+        "sq_pushroottable",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "AddClassBegin",
+      "storage": null,
+      "type": "void (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "sq_newslot",
+        "sq_pop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 336,
+      "name": "AddClassEnd",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "sq_newclass",
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 344,
+      "name": "AddScopedEnumBegin",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "sq_newslot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "AddScopedEnumEnd",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "sq_get",
+        "sq_gettop",
+        "sq_pushobject",
+        "sq_pushstring",
+        "sq_settop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 359,
+      "name": "MethodExists",
+      "storage": null,
+      "type": "_Bool (HSQOBJECT, std::string_view)"
+    },
+    {
+      "calls": [
+        "sq_resumecatch"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 377,
+      "name": "Resume",
+      "storage": null,
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "sq_resumeerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 399,
+      "name": "ResumeError",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "sq_collectgarbage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 406,
+      "name": "CollectGarbage",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "sq_call",
+        "sq_get",
+        "sq_getstackobj",
+        "sq_gettop",
+        "sq_pushobject",
+        "sq_pushstring",
+        "sq_settop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 412,
+      "name": "CallMethod",
+      "storage": null,
+      "type": "_Bool (HSQOBJECT, std::string_view, HSQOBJECT *, int)"
+    },
+    {
+      "calls": [
+        "ObjectToString",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "CallStringMethod",
+      "storage": null,
+      "type": "_Bool (HSQOBJECT, std::string_view, std::string *, int)"
+    },
+    {
+      "calls": [
+        "ObjectToInteger"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 458,
+      "name": "CallIntegerMethod",
+      "storage": null,
+      "type": "_Bool (HSQOBJECT, std::string_view, int *, int)"
+    },
+    {
+      "calls": [
+        "ObjectToBool"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "CallBoolMethod",
+      "storage": null,
+      "type": "_Bool (HSQOBJECT, std::string_view, _Bool *, int)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "sq_addref",
+        "sq_createinstance",
+        "sq_get",
+        "sq_getforeignptr",
+        "sq_getstackobj",
+        "sq_gettop",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_remove",
+        "sq_setinstanceup",
+        "sq_setreleasehook",
+        "sq_settop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 476,
+      "name": "CreateClassInstanceVM",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM, const std::string &, void *, HSQOBJECT *, SQRELEASEHOOK, _Bool)"
+    },
+    {
+      "calls": [
+        "CreateClassInstanceVM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 523,
+      "name": "CreateClassInstance",
+      "storage": null,
+      "type": "_Bool (const std::string &, void *, HSQOBJECT *)"
+    },
+    {
+      "calls": [
+        "format",
+        "sq_get",
+        "sq_getforeignptr",
+        "sq_getinstanceup",
+        "sq_gettop",
+        "sq_instanceof",
+        "sq_pop",
+        "sq_push",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 529,
+      "name": "GetRealInstance",
+      "storage": null,
+      "type": "SQUserPointer (HSQUIRRELVM, int, std::string_view)"
+    },
+    {
+      "calls": [
+        "CompileError",
+        "IsVisibleSeverity",
+        "PrintFunc",
+        "_RunError",
+        "sq_newclosure",
+        "sq_notifyallexceptions",
+        "sq_open",
+        "sq_pushconsttable",
+        "sq_pushroottable",
+        "sq_setcompilererrorhandler",
+        "sq_setdelegate",
+        "sq_seterrorhandler",
+        "sq_setforeignptr",
+        "sq_setprintfunc",
+        "squirrel_register_global_std"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 552,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 639,
+      "name": "_io_file_lexfeed_ASCII",
+      "storage": "static",
+      "type": "char32_t (SQUserPointer)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 645,
+      "name": "_io_file_lexfeed_UTF8",
+      "storage": "static",
+      "type": "char32_t (SQUserPointer)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 651,
+      "name": "_io_file_read",
+      "storage": "static",
+      "type": "SQInteger (SQUserPointer, SQUserPointer, SQInteger)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "NOT_REACHED",
+        "_io_file_lexfeed_ASCII",
+        "_io_file_lexfeed_UTF8",
+        "_io_file_read",
+        "fread",
+        "fseek",
+        "move",
+        "sq_compile",
+        "sq_readclosure",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 658,
+      "name": "LoadFile",
+      "storage": null,
+      "type": "SQRESULT (HSQUIRRELVM, const std::string &, SQBool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "sq_call",
+        "sq_pop",
+        "sq_push",
+        "sq_pushroottable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 725,
+      "name": "LoadScript",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM, const std::string &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 749,
+      "name": "LoadScript",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "sq_close",
+        "sq_pop",
+        "sq_pushnull",
+        "sq_pushroottable",
+        "sq_setdelegate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 760,
+      "name": "Uninitialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 778,
+      "name": "Reset",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "sq_pushbool"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 784,
+      "name": "InsertResult",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "sq_pushinteger"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 795,
+      "name": "InsertResult",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 806,
+      "name": "DecreaseOps",
+      "storage": null,
+      "type": "void (HSQUIRRELVM, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 811,
+      "name": "IsSuspended",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 816,
+      "name": "HasScriptCrashed",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 821,
+      "name": "CrashOccurred",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "sq_can_suspend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 826,
+      "name": "CanSuspend",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 832,
+      "name": "GetOpsTillSuspend",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 837,
+      "name": "IncreaseAllocatedSize",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 843,
+      "name": "DecreaseAllocatedSize",
+      "storage": null,
+      "type": "void (size_t)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "allocator",
+          "type": "std::allocator<uint8_t>"
+        },
+        {
+          "bits": false,
+          "name": "allocated_size",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "allocation_limit",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "error_thrown",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 32,
+      "methods": [
+        {
+          "calls": [
+            "format"
+          ],
+          "name": "CheckAllocationAllowed",
+          "type": "void (size_t)"
+        },
+        {
+          "calls": [
+            "FatalErrorI",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "DoAlloc",
+          "type": "void *(SQUnsignedInteger)"
+        },
+        {
+          "calls": [],
+          "name": "GetAllocatedSize",
+          "type": "size_t (void) const"
+        },
+        {
+          "calls": [],
+          "name": "CheckLimit",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [],
+          "name": "Reset",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Malloc",
+          "type": "void *(SQUnsignedInteger)"
+        },
+        {
+          "calls": [
+            "copy_n",
+            "min"
+          ],
+          "name": "Realloc",
+          "type": "void *(void *, SQUnsignedInteger, SQUnsignedInteger)"
+        },
+        {
+          "calls": [],
+          "name": "Free",
+          "type": "void (void *, SQUnsignedInteger)"
+        }
+      ],
+      "name": "ScriptAllocator",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "file",
+          "type": "FileHandle"
+        },
+        {
+          "bits": false,
+          "name": "size",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "pos",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "buffer",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "consumer",
+          "type": "StringConsumer"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 582,
+      "methods": [
+        {
+          "calls": [
+            "fread"
+          ],
+          "name": "ReadInternal",
+          "type": "size_t (std::span<char>)"
+        },
+        {
+          "calls": [
+            "Align"
+          ],
+          "name": "GetConsumer",
+          "type": "StringConsumer &(size_t)"
+        },
+        {
+          "calls": [
+            "copy"
+          ],
+          "name": "Read",
+          "type": "size_t (void *, size_t)"
+        }
+      ],
+      "name": "SQFile",
+      "tag": "class"
+    }
+  ]
+}

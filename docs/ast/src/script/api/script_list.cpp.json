@@ -1,0 +1,604 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_list.cpp",
+  "functions": [
+    {
+      "calls": [
+        "sq_arrayappend",
+        "sq_newarray",
+        "sq_newtable",
+        "sq_pushbool",
+        "sq_pushinteger",
+        "sq_pushstring",
+        "sq_rawset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 331,
+      "name": "SaveObject",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM) const"
+    },
+    {
+      "calls": [
+        "sq_getbool",
+        "sq_getinteger",
+        "sq_gettype",
+        "sq_next",
+        "sq_pop",
+        "sq_pushnull"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 349,
+      "name": "LoadObject",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 381,
+      "name": "CloneObject",
+      "storage": null,
+      "type": "ScriptObject *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 388,
+      "name": "CopyList",
+      "storage": null,
+      "type": "void (const ScriptList *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 408,
+      "name": "HasItem",
+      "storage": null,
+      "type": "_Bool (SQInteger) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 413,
+      "name": "Clear",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "AddItem",
+      "storage": null,
+      "type": "void (SQInteger, SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 432,
+      "name": "RemoveItem",
+      "storage": null,
+      "type": "void (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 448,
+      "name": "Begin",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 454,
+      "name": "Next",
+      "storage": null,
+      "type": "SQInteger (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 463,
+      "name": "IsEmpty",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 468,
+      "name": "IsEnd",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 477,
+      "name": "Count",
+      "storage": null,
+      "type": "SQInteger (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 482,
+      "name": "GetValue",
+      "storage": null,
+      "type": "SQInteger (SQInteger) const"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 488,
+      "name": "SetValue",
+      "storage": null,
+      "type": "_Bool (SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 509,
+      "name": "Sort",
+      "storage": null,
+      "type": "void (SorterType, _Bool)"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "GetOpsTillSuspend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 540,
+      "name": "AddList",
+      "storage": null,
+      "type": "_Bool (ScriptList *)"
+    },
+    {
+      "calls": [
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 573,
+      "name": "SwapList",
+      "storage": null,
+      "type": "void (ScriptList *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 588,
+      "name": "RemoveAboveValue",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 593,
+      "name": "RemoveBelowValue",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 598,
+      "name": "RemoveBetweenValue",
+      "storage": null,
+      "type": "_Bool (SQInteger, SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 603,
+      "name": "RemoveValue",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "GetOpsTillSuspend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 608,
+      "name": "RemoveTop",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 631,
+      "name": "RemoveBottom",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 639,
+      "name": "RemoveList",
+      "storage": null,
+      "type": "_Bool (ScriptList *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 648,
+      "name": "KeepAboveValue",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 653,
+      "name": "KeepBelowValue",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 658,
+      "name": "KeepBetweenValue",
+      "storage": null,
+      "type": "_Bool (SQInteger, SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 663,
+      "name": "KeepValue",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 668,
+      "name": "KeepTop",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "KeepBottom",
+      "storage": null,
+      "type": "_Bool (SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 678,
+      "name": "KeepList",
+      "storage": null,
+      "type": "_Bool (ScriptList *)"
+    },
+    {
+      "calls": [
+        "sq_getinteger",
+        "sq_gettype",
+        "sq_pushinteger"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 684,
+      "name": "_get",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM) const"
+    },
+    {
+      "calls": [
+        "sq_getbool",
+        "sq_getinteger",
+        "sq_gettype",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 698,
+      "name": "_set",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "sq_getinteger",
+        "sq_gettype",
+        "sq_pushinteger",
+        "sq_pushnull"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 736,
+      "name": "_nexti",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "GetOpsTillSuspend",
+        "sq_call",
+        "sq_getbool",
+        "sq_getinteger",
+        "sq_gettop",
+        "sq_gettype",
+        "sq_pop",
+        "sq_poptop",
+        "sq_push",
+        "sq_pushbool",
+        "sq_pushinteger",
+        "sq_pushroottable",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 760,
+      "name": "Valuate",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "list",
+          "type": "const ScriptList *"
+        },
+        {
+          "bits": false,
+          "name": "has_no_more_items",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "item_next",
+          "type": "std::optional<SQInteger>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 20,
+      "methods": [
+        {
+          "calls": [],
+          "name": "FindNext",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "RetargetIterator",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Begin",
+          "type": "std::optional<SQInteger> (void)"
+        },
+        {
+          "calls": [],
+          "name": "End",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Next",
+          "type": "std::optional<SQInteger> (void)"
+        },
+        {
+          "calls": [],
+          "name": "IsEnd",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [],
+          "name": "Remove",
+          "type": "void (SQInteger)"
+        },
+        {
+          "calls": [],
+          "name": "Retarget",
+          "type": "void (const ScriptList *)"
+        }
+      ],
+      "name": "ScriptListSorter",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ScriptListSorter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "value_iter",
+          "type": "ScriptList::ScriptListSet::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 108,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Begin",
+          "type": "std::optional<SQInteger> (void)"
+        },
+        {
+          "calls": [],
+          "name": "FindNext",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "RetargetIterator",
+          "type": "void (void)"
+        }
+      ],
+      "name": "ScriptListSorterValueAscending",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ScriptListSorter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "value_iter",
+          "type": "ScriptList::ScriptListSet::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 160,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Begin",
+          "type": "std::optional<SQInteger> (void)"
+        },
+        {
+          "calls": [],
+          "name": "FindNext",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "RetargetIterator",
+          "type": "void (void)"
+        }
+      ],
+      "name": "ScriptListSorterValueDescending",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ScriptListSorter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "item_iter",
+          "type": "ScriptList::ScriptListMap::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 221,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Begin",
+          "type": "std::optional<SQInteger> (void)"
+        },
+        {
+          "calls": [],
+          "name": "FindNext",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "RetargetIterator",
+          "type": "void (void)"
+        }
+      ],
+      "name": "ScriptListSorterItemAscending",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ScriptListSorter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "item_iter",
+          "type": "ScriptList::ScriptListMap::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 272,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Begin",
+          "type": "std::optional<SQInteger> (void)"
+        },
+        {
+          "calls": [],
+          "name": "FindNext",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "RetargetIterator",
+          "type": "void (void)"
+        }
+      ],
+      "name": "ScriptListSorterItemDescending",
+      "tag": "class"
+    }
+  ]
+}

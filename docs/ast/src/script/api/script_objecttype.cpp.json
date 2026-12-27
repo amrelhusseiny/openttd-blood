@@ -1,0 +1,79 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_objecttype.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Count",
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "IsValidObjectType",
+      "storage": null,
+      "type": "_Bool (ObjectType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetString",
+        "IsValidObjectType",
+        "SetLastError",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (ObjectType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidObjectType",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "GetViews",
+      "storage": null,
+      "type": "SQInteger (ObjectType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetViews",
+        "IsDeity",
+        "IsValid",
+        "IsValidObjectType",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "BuildObject",
+      "storage": null,
+      "type": "_Bool (ObjectType, SQInteger, TileIndex)"
+    },
+    {
+      "calls": [
+        "IsInsideBS",
+        "SetLastError",
+        "UnflattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "ResolveNewGRFID",
+      "storage": null,
+      "type": "ObjectType (SQInteger, SQInteger)"
+    }
+  ],
+  "types": []
+}

@@ -1146,3 +1146,5 @@
 - **2026-12-27 M3 misc/history.cpp V1**: Added fndiff history case comparing `UpdateValidHistory`/`IsValidHistory` for 10,000 masks/month/age/range combinations against oracle `history.cpp.o`; `FNDIFF OK case=history lines=10000`.
 
 - **2026-12-27 V1 OverflowSafeInt fndiff case**: Compared Blood overflow_safe_add/sub/mul/neg against C++ `OverflowSafeInt<int64_t>` for 10,000 edge/random cases (`FNDIFF OK case=overflowsafe lines=10000`).
+
+- **2026-12-27 M0 complete (all runtime sources)**: Extracted all 482 runtime OpenTTD 16.0 `.cpp` files into `docs/ast` (excluding `3rdparty/` and `tests/`), generated 483 compiling Blood skeletons in `port/`, regenerated `docs/PORT_MAP.md` (482 files: 8 FUNCTION-VERIFIED, 47 PORTED, 427 SKELETON) and `PROGRESS.md`. Final `tools/check-all` -> `CHECK-ALL OK` (blood test, all verifiers, 7 fndiff cases, skeleton check).

@@ -1,0 +1,56 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_gamesettings.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetSettingFromName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "IsValid",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "GetSettingFromName",
+        "IsValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "GetValue",
+      "storage": null,
+      "type": "SQInteger (const std::string &)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Do",
+        "GetSettingFromName",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "SetValue",
+      "storage": null,
+      "type": "_Bool (const std::string &, SQInteger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "IsDisabledVehicleType",
+      "storage": null,
+      "type": "_Bool (ScriptVehicle::VehicleType)"
+    }
+  ],
+  "types": []
+}

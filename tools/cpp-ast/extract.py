@@ -144,6 +144,7 @@ def ensure_tool():
 def extract_file(entry, target_abs, rel):
     ensure_tool()
     flags, src = clang_flags(entry)
+    flags = flags + ["-Wno-c++11-narrowing"]
     out_path = Path("/tmp") / ("ast_" + str(os.getpid()) + "_" + re.sub(r"[^A-Za-z0-9_.]", "_", rel) + ".json")
     cmd = [str(TOOL_BIN), src, str(out_path), rel]
     if PCH.exists():

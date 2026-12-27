@@ -49,7 +49,10 @@ def ident(name, fallback="anon"):
 def snake(name):
     s = ident(name)
     s = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", s)
-    return s.lower()
+    s = s.lower()
+    if s in KEYWORDS:
+        s = "kw_" + s
+    return s
 
 def split_params(s):
     out, cur, depth = [], [], 0

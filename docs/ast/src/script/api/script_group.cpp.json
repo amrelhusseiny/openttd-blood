@@ -1,0 +1,360 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_group.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsValidGroup",
+      "storage": null,
+      "type": "_Bool (GroupID)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnGroupID",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "CreateGroup",
+      "storage": null,
+      "type": "GroupID (ScriptVehicle::VehicleType, GroupID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "DeleteGroup",
+      "storage": null,
+      "type": "_Bool (GroupID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GetVehicleType",
+      "storage": null,
+      "type": "ScriptVehicle::VehicleType (GroupID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (GroupID, Text *)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidGroup",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (GroupID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "SetParent",
+      "storage": null,
+      "type": "_Bool (GroupID, GroupID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "GetParent",
+      "storage": null,
+      "type": "GroupID (GroupID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "EnableAutoReplaceProtection",
+      "storage": null,
+      "type": "_Bool (GroupID, _Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "GetAutoReplaceProtection",
+      "storage": null,
+      "type": "_Bool (GroupID)"
+    },
+    {
+      "calls": [
+        "GetCompany",
+        "GetGroupNumEngines",
+        "GetVehicleType",
+        "IsValid",
+        "IsValidEngine",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "GetNumEngines",
+      "storage": null,
+      "type": "SQInteger (GroupID, EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "GetGroupNumVehicle",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "GetNumVehicles",
+      "storage": null,
+      "type": "SQInteger (GroupID, ScriptVehicle::VehicleType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsPrimaryVehicle",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "MoveVehicle",
+      "storage": null,
+      "type": "_Bool (GroupID, VehicleID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "HasWagonRemoval",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "EnableWagonRemoval",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompany",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "HasWagonRemoval",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsBuildable",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 154,
+      "name": "SetAutoReplace",
+      "storage": null,
+      "type": "_Bool (GroupID, EngineID, EngineID)"
+    },
+    {
+      "calls": [
+        "EngineReplacementForCompany",
+        "Get",
+        "GetCompany",
+        "Invalid",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "GetEngineReplacement",
+      "storage": null,
+      "type": "EngineID (GroupID, EngineID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "StopAutoReplace",
+      "storage": null,
+      "type": "_Bool (GroupID, EngineID)"
+    },
+    {
+      "calls": [
+        "IsValidGroup",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "GetProfitThisYear",
+      "storage": null,
+      "type": "Money (GroupID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "GetProfitLastYear",
+      "storage": null,
+      "type": "Money (GroupID)"
+    },
+    {
+      "calls": [
+        "IsValidGroup",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "GetCurrentUsage",
+      "storage": null,
+      "type": "SQInteger (GroupID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "SetPrimaryColour",
+      "storage": null,
+      "type": "_Bool (GroupID, ScriptCompany::Colours)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "SetSecondaryColour",
+      "storage": null,
+      "type": "_Bool (GroupID, ScriptCompany::Colours)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "GetPrimaryColour",
+      "storage": null,
+      "type": "ScriptCompany::Colours (GroupID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidGroup",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 247,
+      "name": "GetSecondaryColour",
+      "storage": null,
+      "type": "ScriptCompany::Colours (GroupID)"
+    }
+  ],
+  "types": []
+}

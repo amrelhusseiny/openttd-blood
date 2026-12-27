@@ -1,0 +1,112 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_sign.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "IsValidSign",
+      "storage": null,
+      "type": "_Bool (SignID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSign",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetOwner",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (SignID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValid",
+        "IsValidSign",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (SignID, Text *)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidSign",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (SignID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidSign",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "GetLocation",
+      "storage": null,
+      "type": "TileIndex (SignID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsDeity",
+        "IsValid",
+        "IsValidSign",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "RemoveSign",
+      "storage": null,
+      "type": "_Bool (SignID)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Do",
+        "DoCommandReturnSignID",
+        "Invalid",
+        "IsDeity",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 73,
+      "name": "BuildSign",
+      "storage": null,
+      "type": "SignID (TileIndex, Text *)"
+    }
+  ],
+  "types": []
+}

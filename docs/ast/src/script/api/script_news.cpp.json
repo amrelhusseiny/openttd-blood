@@ -1,0 +1,39 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_news.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "CreateReference",
+      "storage": "static",
+      "type": "NewsReference (ScriptNews::NewsReferenceType, SQInteger)"
+    },
+    {
+      "calls": [
+        "CreateReference",
+        "Do",
+        "FromScriptCompanyID",
+        "IsDeity",
+        "IsValidIndustry",
+        "IsValidStation",
+        "IsValidTile",
+        "IsValidTown",
+        "ResolveCompanyID",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "Create",
+      "storage": null,
+      "type": "_Bool (NewsType, Text *, ScriptCompany::CompanyID, NewsReferenceType, SQInteger)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,95 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_priorityqueue.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Set",
+        "push_heap",
+        "sq_addref",
+        "sq_getinteger",
+        "sq_getstackobj",
+        "sq_resetobject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "Insert",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "Set",
+        "SetLastError",
+        "pop_heap",
+        "sq_pushnull",
+        "sq_release"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "Pop",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "Set",
+        "SetLastError",
+        "sq_pushnull"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "Peek",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM) const"
+    },
+    {
+      "calls": [
+        "Set",
+        "find",
+        "sq_getstackobj",
+        "sq_resetobject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "Exists",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM) const"
+    },
+    {
+      "calls": [
+        "sq_release"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "Clear",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "IsEmpty",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "Count",
+      "storage": null,
+      "type": "SQInteger (void) const"
+    }
+  ],
+  "types": []
+}

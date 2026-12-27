@@ -1,0 +1,96 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_infrastructure.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "GetRailPieceCount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "GetRoadPieceCount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, ScriptRoad::RoadType)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "GetInfrastructurePieceCount",
+      "storage": null,
+      "type": "SQInteger (ScriptCompany::CompanyID, Infrastructure)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "RailMaintenanceCost",
+        "ResolveCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GetMonthlyRailCosts",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID, ScriptRail::RailType)"
+    },
+    {
+      "calls": [
+        "FromScriptCompanyID",
+        "Get",
+        "ResolveCompanyID",
+        "RoadMaintenanceCost",
+        "RoadTypeIsRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "GetMonthlyRoadCosts",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID, ScriptRoad::RoadType)"
+    },
+    {
+      "calls": [
+        "AirportMaintenanceCost",
+        "CanalMaintenanceCost",
+        "FromScriptCompanyID",
+        "Get",
+        "RailMaintenanceCost",
+        "ResolveCompanyID",
+        "RoadMaintenanceCost",
+        "RoadTypeIsRoad",
+        "SignalMaintenanceCost",
+        "StationMaintenanceCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "GetMonthlyInfrastructureCosts",
+      "storage": null,
+      "type": "Money (ScriptCompany::CompanyID, Infrastructure)"
+    }
+  ],
+  "types": []
+}

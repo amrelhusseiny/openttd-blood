@@ -1,0 +1,51 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_waypoint.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 16,
+      "name": "IsValidWaypoint",
+      "storage": null,
+      "type": "_Bool (StationID)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetStationIndex",
+        "Invalid",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "GetWaypointID",
+      "storage": null,
+      "type": "StationID (TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasExactlyOneBit",
+        "IsValidWaypoint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "HasWaypointType",
+      "storage": null,
+      "type": "_Bool (StationID, WaypointType)"
+    }
+  ],
+  "types": []
+}

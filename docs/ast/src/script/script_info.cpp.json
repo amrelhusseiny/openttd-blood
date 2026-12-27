@@ -1,0 +1,142 @@
+{
+  "constants": [],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Name",
+          "value": "0"
+        },
+        {
+          "name": "Description",
+          "value": "1"
+        },
+        {
+          "name": "MinValue",
+          "value": "2"
+        },
+        {
+          "name": "MaxValue",
+          "value": "3"
+        },
+        {
+          "name": "MediumValue",
+          "value": "4"
+        },
+        {
+          "name": "DefaultValue",
+          "value": "5"
+        },
+        {
+          "name": "Flags",
+          "value": "6"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 88,
+      "name": "ScriptConfigItemKey",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/script/script_info.cpp",
+  "functions": [
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "CheckMethod",
+      "storage": null,
+      "type": "_Bool (std::string_view) const"
+    },
+    {
+      "calls": [
+        "GetGlobalPointer",
+        "GetInstance",
+        "sq_addref"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "Constructor",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM, ScriptInfo &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetSettings",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "StrMakeValid",
+        "format",
+        "replace_if",
+        "sq_getinteger",
+        "sq_getstring",
+        "sq_next",
+        "sq_pop",
+        "sq_pushnull"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "AddSetting",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "ParseInteger",
+        "StrMakeValid",
+        "format",
+        "sq_getstring",
+        "sq_next",
+        "sq_pop",
+        "sq_pushnull"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "AddLabels",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 254,
+      "name": "GetConfigList",
+      "storage": null,
+      "type": "const ScriptConfigItemList *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 259,
+      "name": "GetConfigItem",
+      "storage": null,
+      "type": "const ScriptConfigItem *(std::string_view) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "GetSettingDefaultValue",
+      "storage": null,
+      "type": "int (const std::string &) const"
+    }
+  ],
+  "types": []
+}

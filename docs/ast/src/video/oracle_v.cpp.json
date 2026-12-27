@@ -1,0 +1,420 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 100,
+      "name": "iFVideoDriver_Oracle",
+      "storage": "static",
+      "type": "FVideoDriver_Oracle",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/video/oracle_v.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "OnTick_Trees",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "OnTick_Town",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "OnTick_Industry",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "OracleRunIndustryMonthly",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "OracleRunIndustryDaily",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "OracleSetIndustrySettings",
+      "storage": "extern",
+      "type": "void (uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "GenerateIndustries",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "CallVehicleTicks",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "OnTick_Station",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "DoPaletteAnimations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 73,
+      "name": "GfxLoadSprites",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "OracleSetPaletteAnimationCounter",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "SafeLoad",
+      "storage": "extern",
+      "type": "_Bool (const std::string &, SaveLoadOperation, DetailedFileType, GameMode, Subdirectory, std::shared_ptr<struct LoadFilter>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "ParseInt",
+      "storage": "static",
+      "type": "int (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "ParseU64",
+      "storage": "static",
+      "type": "uint64_t (const std::string &)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "ParseInt",
+        "ScreenSizeChanged",
+        "SelectBlitter",
+        "getenv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "Start",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const StringList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "Stop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "MakeDirty",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "ScreenSizeChanged"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "ChangeResolution",
+      "storage": null,
+      "type": "_Bool (int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "ToggleFullscreen",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "getline"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 159,
+      "name": "LoadScript",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 173,
+      "name": "SplitTokens",
+      "storage": "static",
+      "type": "std::vector<std::string> (const std::string &)"
+    },
+    {
+      "calls": [
+        "GameLoop",
+        "InputLoop",
+        "UpdateWindows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 194,
+      "name": "RunTick",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FiosGetSavegameListCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "DoLoad",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "SaveOrLoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "DoSave",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "ParseInt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "OpenWindow",
+      "storage": null,
+      "type": "void (const std::string &, const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "WriteIdxFile",
+      "storage": "static",
+      "type": "void (const std::string &, const std::vector<uint8_t> &, int, int, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "DoPaletteAnimations",
+        "GetSlopePixelZ",
+        "ParseInt",
+        "RemapCoords",
+        "ScaleByZoom",
+        "ViewportDoDraw",
+        "WriteIdxFile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "RenderViewport",
+      "storage": null,
+      "type": "void (const std::vector<std::string> &)"
+    },
+    {
+      "calls": [
+        "DoPaletteAnimations",
+        "DrawDirtyBlocks",
+        "MarkWholeScreenDirty",
+        "ParseInt",
+        "WriteIdxFile",
+        "copy_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 303,
+      "name": "RenderScreen",
+      "storage": null,
+      "type": "void (const std::vector<std::string> &)"
+    },
+    {
+      "calls": [
+        "DoPaletteAnimations",
+        "DrawDirtyBlocks",
+        "FindWindowById",
+        "MarkWholeScreenDirty",
+        "ParseInt",
+        "WriteIdxFile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "RenderWindow",
+      "storage": null,
+      "type": "void (const std::vector<std::string> &)"
+    },
+    {
+      "calls": [
+        "OracleInjectCommand"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "InjectCommand",
+      "storage": null,
+      "type": "_Bool (const std::vector<std::string> &)"
+    },
+    {
+      "calls": [
+        "AdvanceFrame",
+        "CallVehicleTicks",
+        "CountLandTiles",
+        "DoPaletteAnimations",
+        "DumpBuilderState",
+        "DumpC4Settings",
+        "DumpCommandState",
+        "DumpEconomyState",
+        "DumpIndustryCargo",
+        "DumpIndustryState",
+        "DumpMap",
+        "DumpMapChecksum",
+        "DumpOrderState",
+        "DumpRngSequence",
+        "DumpRoadStopState",
+        "DumpSettings",
+        "DumpState",
+        "DumpStationAcceptance",
+        "DumpStationCargoState",
+        "DumpStationRatings",
+        "DumpTownState",
+        "DumpTrainMotion",
+        "DumpVehicleCache",
+        "DumpVehicleDetail",
+        "Frame",
+        "GenerateIndustries",
+        "GetCommandFlags",
+        "GetCommandName",
+        "GetMaxSpriteID",
+        "GetRawSprite",
+        "GetSpriteType",
+        "GetTileType",
+        "GfxInitSpriteMem",
+        "GfxLoadSprites",
+        "LoadNextSprite",
+        "OnTick_Industry",
+        "OnTick_Station",
+        "OnTick_Town",
+        "OnTick_Trees",
+        "OpenCachedSpriteFile",
+        "OracleRunIndustryDaily",
+        "OracleRunIndustryMonthly",
+        "OracleSetIndustrySettings",
+        "OracleSetPaletteAnimationCounter",
+        "ParseInt",
+        "ParseU64",
+        "ReadGRFSpriteOffsets",
+        "RecordBegin",
+        "RecordEnd",
+        "SafeLoad",
+        "SetDate",
+        "SetEconomyFluct",
+        "Size",
+        "SplitTokens",
+        "SpriteExists",
+        "StateHashHex",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 373,
+      "name": "RunScript",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 739,
+      "name": "MainLoop",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

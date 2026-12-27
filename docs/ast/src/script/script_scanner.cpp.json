@@ -1,0 +1,155 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/script_scanner.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "FioCheckFileExists",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "AddFile",
+      "storage": null,
+      "type": "_Bool (const std::string &, size_t, const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "ResetEngine",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "RescanDir",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "Reset",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "RegisterScript",
+      "storage": null,
+      "type": "void (std::unique_ptr<ScriptInfo> &&)"
+    },
+    {
+      "calls": [
+        "format_to"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "GetConsoleList",
+      "storage": null,
+      "type": "void (std::back_insert_iterator<std::string> &, _Bool) const"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "IsSameScript",
+      "storage": "static",
+      "type": "_Bool (const ContentInfo &, _Bool, const ScriptInfo &, Subdirectory)"
+    },
+    {
+      "calls": [
+        "IsSameScript"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "HasScript",
+      "storage": null,
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [
+        "IsSameScript"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "FindMainScript",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const ContentInfo &, _Bool)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "FileScanner"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "md5sum",
+          "type": "MD5Hash"
+        },
+        {
+          "bits": false,
+          "name": "dir",
+          "type": "Subdirectory"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 138,
+      "methods": [
+        {
+          "calls": [
+            "FioFOpenFile",
+            "fread"
+          ],
+          "name": "AddFile",
+          "type": "_Bool (const std::string &, size_t, const std::string &)"
+        }
+      ],
+      "name": "ScriptFileChecksumCreator",
+      "tag": "struct"
+    }
+  ]
+}

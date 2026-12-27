@@ -1,0 +1,124 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "year",
+      "storage": null,
+      "type": "TimerGameCalendar::Year",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "month",
+      "storage": null,
+      "type": "TimerGameCalendar::Month",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "date",
+      "storage": null,
+      "type": "TimerGameCalendar::Date",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "date_fract",
+      "storage": null,
+      "type": "TimerGameCalendar::DateFract",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "sub_date_fract",
+      "storage": null,
+      "type": "uint16_t",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/timer/timer_game_calendar.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CalendarConvertDateToYMD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "ConvertDateToYMD",
+      "storage": null,
+      "type": "TimerGameCalendar::YearMonthDay (TimerGameCalendar::Date)"
+    },
+    {
+      "calls": [
+        "CalendarConvertYMDToDate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "ConvertYMDToDate",
+      "storage": null,
+      "type": "TimerGameCalendar::Date (TimerGameCalendar::Year, TimerGameCalendar::Month, TimerGameCalendar::Day)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "SetDate",
+      "storage": null,
+      "type": "void (TimerGameCalendar::Date, TimerGameCalendar::DateFract)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "Elapsed",
+      "storage": null,
+      "type": "void (TimerGameCalendar::TElapsed)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "Elapsed",
+      "storage": null,
+      "type": "void (TimerGameCalendar::TElapsed)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "GetTimers",
+        "IsLeapYear",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "Elapsed",
+      "storage": null,
+      "type": "_Bool (TimerGameCalendar::TElapsed)"
+    }
+  ],
+  "types": []
+}

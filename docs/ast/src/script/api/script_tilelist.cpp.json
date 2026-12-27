@@ -1,0 +1,95 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_tilelist.cpp",
+  "functions": [
+    {
+      "calls": [
+        "sq_pushstring",
+        "sq_remove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "SaveObject",
+      "storage": null,
+      "type": "_Bool (HSQUIRRELVM) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "CloneObject",
+      "storage": null,
+      "type": "ScriptObject *(void) const"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "GetOpsTillSuspend",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "AddRectangle",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "AddTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DecreaseOps",
+        "GetOpsTillSuspend",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "RemoveRectangle",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "RemoveTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetIndustryIndex",
+        "IsTileType",
+        "IsValidTile",
+        "MaxX",
+        "MaxY",
+        "TileX",
+        "TileXY",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "FillIndustryCatchment",
+      "storage": "static",
+      "type": "void (const Industry *, SQInteger, BitmapTileArea &)"
+    }
+  ],
+  "types": []
+}

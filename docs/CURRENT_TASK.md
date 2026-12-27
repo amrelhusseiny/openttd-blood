@@ -1,7 +1,7 @@
 # Current task
 
 ## Active milestone
-- M0 tooling committed (initial 244-file root AST/skeleton corpus); subdirectory AST extraction is still running to complete `docs/ast` and `port/` for all runtime C++ files.
+- M0 COMPLETE: all 482 runtime C++ files extracted (`docs/ast`), 483 compiling skeletons in `port/`, `docs/PORT_MAP.md` and `PROGRESS.md` generated, `tools/check-all` -> `CHECK-ALL OK`.
 - M1 real-structure migration substantially done: `Order`/`OrderList`, `GoodsEntry`, `StationCargoList`, `VehicleCargoList`, `CargoPacket`/`Source`, `RoadStop::Entry/Entries`, station acceptance status bits, `CargoPayment`; see `docs/AUDIT.md`.
 - M2 foundation: uncompressed OTTN savegame writer + raw chunk walker; all 11 corpus saves rewrite and oracle load with identical maps (`save-rewrite verified: 11/11`). Full chunk state decode/dump still pending.
 - M3 start: `src/core/math_func.cpp` ported (`engine/math.blood`) and FUNCTION-VERIFIED via `tools/fndiff`; RNG/date fndiff cases also green.
@@ -19,8 +19,8 @@
 - Latest commits: `a7f8ff7` M0 tooling, `c953cdf` CargoPayment, `e103575` math_func fndiff; `tools/check-all` -> `CHECK-ALL OK`; `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0; `save-rewrite verified: 11/11`; `FNDIFF OK case=rng/date/math`.
 
 ## IN PROGRESS
-- Subdirectory AST extraction (`/tmp/all_missing.txt`, xargs -P 2) -> regenerate `port/`, `docs/PORT_MAP.md`, `PROGRESS.md`, rerun `tools/check-all`.
+- M0 complete; proceed to M2 full non-map chunk decode/canonical savedump and M3 core file V1/V2 verification; C9-C14/D-G next.
 - Next: finish M0 all-file AST/skeleton corpus; continue M2 full chunk reader/dump; M3 core files; C9-C14 and D-G per `/workspace/TARGET.md`.
 
 ## Exact next command
-`export PATH="$PWD/vendor/blood:$PATH" && python3 tools/skelgen/skelgen.py && (cd port && blood check) && python3 tools/port-map && python3 tools/progress && tools/check-all`
+`export PATH="$PWD/vendor/blood:$PATH" && tools/check-all`

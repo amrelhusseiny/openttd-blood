@@ -1,8 +1,8 @@
 ## v2 port map summary
 
-- C++ source files in PORT_MAP: **393**
+- C++ source files in PORT_MAP: **482**
 - STATE-VERIFIED: **0** (0.0%)
-- Status counts: FUNCTION-VERIFIED=5, PORTED=47, SKELETON=341
+- Status counts: FUNCTION-VERIFIED=8, PORTED=47, SKELETON=427
 
 
 <!-- checkpoint table -->
@@ -13,7 +13,7 @@ by hand with real command output. Overall: **A1, A2, A3, A4, B1, B2, B3, C1, C2 
 
 | ID | Name | Status | Evidence |
 |---|---|---|---|
-| M0 | S0 spike + T1-T3 tools + PORT_MAP + check-all | IN PROGRESS | S0 hybrid YES (native+WASM FFI); Clang AST extractor, skeleton generator, port map, progress, fndiff, check-all; `tools/check-all` -> `CHECK-ALL OK`; AST extraction for all runtime sources in progress (root corpus done, subdirectories running). |
+| M0 | S0 spike + T1-T3 tools + PORT_MAP + check-all | PASS | S0 hybrid YES (native+WASM FFI, `tools/s0-spike`); Clang AST extractor, skeleton generator, port map, progress, fndiff, check-all; all 482 runtime C++ source files extracted to `docs/ast`, 483 generated skeletons compile (`blood check` in `port/`), `tools/check-all` -> `CHECK-ALL OK`; `docs/PORT_MAP.md` and `PROGRESS.md` generated. |
 | M1 | Audit C3-C11 and replace invented structures | IN PROGRESS | Real `Order`/`OrderList`, `GoodsEntry`, `StationCargoList`, `VehicleCargoList`, `CargoPacket`/`Source`, `RoadStop::Entry/Entries`, `CargoPayment`; existing C7/C8/C11 verifiers green (`docs/AUDIT.md`). Remaining flow/linkgraph and flattened vehicle fields. |
 | M2 | Full savegame read + write + savedump | IN PROGRESS | OTTN writer + raw chunk walker; all 11 corpus saves rewrite and oracle-load with identical maps (`save-rewrite verified: 11/11`). Full non-map chunk decode/canonical state dump pending. |
 | M3 | Core files PORTED + FUNCTION-VERIFIED | IN PROGRESS | `core/random_func.cpp`, `core/math_func.cpp`, `core/geometry_func.cpp`, `core/utf8.cpp`, `misc/history.cpp` verified by 10k+ fndiff cases; full map/command/economy/company/town/industry/clear/tree/water/terraform V2 runs pending. |

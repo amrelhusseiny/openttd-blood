@@ -1,0 +1,364 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "OUTPUT_BLOCK_SIZE",
+      "storage": "static",
+      "type": "const size_t",
+      "values": [
+        "16000"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 168,
+      "name": "_stored_output",
+      "storage": null,
+      "type": "OutputStore",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 169,
+      "name": "_post_amble_output",
+      "storage": null,
+      "type": "OutputStore",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 171,
+      "name": "PREAMBLE_GROUP_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 172,
+      "name": "POSTAMBLE_GROUP_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 173,
+      "name": "TEMPLATES_GROUP_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 174,
+      "name": "VALIDATION_GROUP_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 175,
+      "name": "DEFAULTS_GROUP_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 339,
+      "name": "_opts",
+      "storage": "static",
+      "type": "const OptionData[5]",
+      "values": [
+        "0",
+        "104",
+        "104",
+        "0",
+        "104",
+        "63",
+        "1",
+        "111",
+        "111",
+        "1",
+        "98",
+        "98",
+        "1",
+        "97",
+        "97"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/settingsgen/settingsgen.cpp",
+  "functions": [
+    {
+      "calls": [
+        "exit",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "FatalErrorI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "DumpGroup",
+      "storage": "static",
+      "type": "void (const IniLoadFile &, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "FindItemValue",
+      "storage": "static",
+      "type": "std::optional<std::string_view> (std::string_view, const IniGroup *, const IniGroup *)"
+    },
+    {
+      "calls": [
+        "FindItemValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "DumpLine",
+      "storage": "static",
+      "type": "void (const IniItem *, const IniGroup *, const IniGroup *, OutputStore &)"
+    },
+    {
+      "calls": [
+        "DumpLine",
+        "FatalErrorI",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "DumpSections",
+      "storage": "static",
+      "type": "void (const IniLoadFile &)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "FatalErrorI",
+        "Open",
+        "compile_string_to_view",
+        "format",
+        "fread",
+        "fwrite",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 299,
+      "name": "AppendFile",
+      "storage": "static",
+      "type": "void (std::optional<std::string_view>, FILE *)"
+    },
+    {
+      "calls": [
+        "equal",
+        "file_size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "CompareFiles",
+      "storage": "static",
+      "type": "_Bool (std::filesystem::path, std::filesystem::path)"
+    },
+    {
+      "calls": [
+        "DumpGroup",
+        "DumpSections"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 367,
+      "name": "ProcessIniFile",
+      "storage": "static",
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "AppendFile",
+        "CompareFiles",
+        "FatalErrorI",
+        "Open",
+        "ProcessIniFile",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "print",
+        "remove",
+        "rename"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 385,
+      "name": "main",
+      "storage": null,
+      "type": "int (int, char **)"
+    },
+    {
+      "calls": [
+        "fopen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 464,
+      "name": "Open",
+      "storage": null,
+      "type": "std::optional<FileHandle> (const std::string &, std::string_view)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "size",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "data",
+          "type": "char[16000]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 33,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Clear",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Add",
+          "type": "size_t (std::string_view)"
+        },
+        {
+          "calls": [
+            "FatalErrorI",
+            "compile_string_to_view",
+            "format",
+            "fwrite",
+            "ignore_unused"
+          ],
+          "name": "Write",
+          "type": "void (FILE *) const"
+        },
+        {
+          "calls": [],
+          "name": "HasRoom",
+          "type": "_Bool (void) const"
+        }
+      ],
+      "name": "OutputBuffer",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "output_buffer",
+          "type": "OutputBufferVector"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 78,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Clear",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Add",
+          "type": "void (std::string_view)"
+        },
+        {
+          "calls": [],
+          "name": "Write",
+          "type": "void (FILE *) const"
+        },
+        {
+          "calls": [],
+          "name": "BufferHasRoom",
+          "type": "_Bool (void) const"
+        }
+      ],
+      "name": "OutputStore",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "IniLoadFile"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 137,
+      "methods": [
+        {
+          "calls": [
+            "Open",
+            "fseek",
+            "ftell"
+          ],
+          "name": "OpenFile",
+          "type": "std::optional<FileHandle> (std::string_view, Subdirectory, size_t *)"
+        },
+        {
+          "calls": [
+            "FatalErrorI",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "ReportFileError",
+          "type": "void (std::string_view)"
+        }
+      ],
+      "name": "SettingsIniFile",
+      "tag": "struct"
+    }
+  ]
+}

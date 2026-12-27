@@ -1,0 +1,205 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/script_config.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 20,
+      "name": "Change",
+      "storage": null,
+      "type": "void (std::optional<std::string_view>, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "GetInfo",
+      "storage": null,
+      "type": "ScriptInfo *(void) const"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetConfigList",
+      "storage": null,
+      "type": "const ScriptConfigItemList *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "ClearConfigList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "AnchorUnchangeableSettings",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "GetSetting",
+      "storage": null,
+      "type": "int (const std::string &) const"
+    },
+    {
+      "calls": [
+        "Clamp"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "SetSetting",
+      "storage": null,
+      "type": "void (std::string_view, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "ResetSettings",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "ResetEditableSettings",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "HasScript",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "GetName",
+      "storage": null,
+      "type": "const std::string &(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "GetVersion",
+      "storage": null,
+      "type": "int (void) const"
+    },
+    {
+      "calls": [
+        "from_chars",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "StringToSettings",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "format_append"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "SettingsToString",
+      "storage": null,
+      "type": "std::string (void) const"
+    },
+    {
+      "calls": [
+        "GetTextfile",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "GetTextfile",
+      "storage": null,
+      "type": "std::optional<std::string> (TextfileType, CompanyID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "SetToLoadData",
+      "storage": null,
+      "type": "void (ScriptInstance::ScriptData *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "GetToLoadData",
+      "storage": null,
+      "type": "ScriptInstance::ScriptData *(void)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "GetValueParams",
+      "storage": "static",
+      "type": "std::pair<StringParameter, StringParameter> (const ScriptConfigItem &, int)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "GetValueParams"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "GetString",
+      "storage": null,
+      "type": "std::string (int) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "GetColour",
+      "storage": null,
+      "type": "TextColour (void) const"
+    }
+  ],
+  "types": []
+}
