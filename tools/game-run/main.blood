@@ -116,6 +116,7 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
     st.set_trees_tick_ctr(d.trees_tick_counter)
     let ec = saveload.read_save_economy(save.view_of())?
     st.set_economy_fluct(ec.fluct)
+    st.set_economy_interest_rate(ec.interest_rate())
     let scomps = saveload.read_save_companies(save.view_of())?
     if scomps.len() == 0u64 {
         st.add_company(0u8, 100000i64, 1950i32, false)
@@ -606,6 +607,7 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
             }
         }
         let prev_edate = et.date
+        let prev_emonth = et.month
         let _ = ct.calendar_timer_elapsed(12u16, mut cm, ignore_timer)
         let _ = et.economy_timer_elapsed(mut em, ignore_timer)
         if et.date != prev_edate {
@@ -624,6 +626,18 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         st.set_economy_date_fract(et.date_fract)
         st.set_calendar_date_fract(ct.date_fract)
         engine.run_vehicle_calendar_day_proc(mut st, ct.date_fract)
+        if et.month != prev_emonth {
+            engine.company_monthly(mut st)
+            engine.industry_monthly(mut st) catch {
+                _ => {
+                    std.sys.Stdio.write_out("GAME-RUN FAIL industry monthly tick=${st.tick()}\n") catch { _ => () }
+                    return 3u8
+                }
+            }
+            engine.station_monthly(mut st)
+            engine.subsidy_monthly(mut st)
+            engine.town_monthly(mut st)
+        }
         st.set_tick(st.tick() + 1u64)
         mut_cur_tile = engine.run_tile_loop_once(mut st, mut_cur_tile) catch {
             _ => {

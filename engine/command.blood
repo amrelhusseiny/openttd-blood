@@ -465,6 +465,7 @@ pub struct CommandState {
     industry_wanted_inds: u32,
     industry_density: u8,
     economy_fluct: i16,
+    economy_interest_rate: u8,
     industry_builddata: Vec<IndustryBuildTypeData>,
     custom_industry_number: u16,
     industry_cargo_scale: u16,
@@ -542,6 +543,7 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         industry_wanted_inds: 0u32,
         industry_density: 4u8, // IndustryDensity::Normal
         economy_fluct: 0i16,
+        economy_interest_rate: 0u8,
         industry_builddata: builddata,
         custom_industry_number: 1u16,
         industry_cargo_scale: 100u16,
@@ -828,6 +830,7 @@ pub fn CommandState.set_custom_industry_number(mut st: CommandState, n: u16) { s
 pub fn CommandState.industry_density(st: CommandState) -> u8 { return st.industry_density }
 pub fn CommandState.economy_fluct(st: CommandState) -> i16 { return st.economy_fluct }
 pub fn CommandState.set_economy_fluct(mut st: CommandState, fluct: i16) { st.economy_fluct = fluct }
+pub fn CommandState.set_economy_interest_rate(mut st: CommandState, rate: u8) { st.economy_interest_rate = rate }
 pub fn CommandState.set_industry_economy_state(mut st: CommandState, counter: u32, increment: u32, wanted_inds: u32, density: u8) {
     st.industry_daily_change_counter = counter
     st.industry_daily_increment = increment
@@ -1968,3 +1971,27 @@ pub fn CommandState.pf_wait_oneway(st: CommandState) -> u8 { return st.pf_wait_o
 pub fn CommandState.pf_wait_twoway(st: CommandState) -> u8 { return st.pf_wait_twoway }
 pub fn CommandState.pf_wait_for_pbs(st: CommandState) -> u8 { return st.pf_wait_for_pbs }
 pub fn CommandState.pf_path_backoff(st: CommandState) -> u8 { return st.pf_path_backoff }
+
+/// port of: src/economy.cpp::CompaniesPayInterest / HandleEconomyFluctuations (base steady-economy subset)
+pub fn company_monthly(mut st: CommandState) {
+    let ci = 0u64
+    while ci < st.companies.len() {
+        let c = st.companies[ci]
+        let rate = st.economy_interest_rate.to_i64()
+        let mut_yearly = c.current_loan * rate / 100i64
+        let avail = get_available_money(st, c.id)
+        if avail < 0i64 { mut_yearly = mut_yearly + (-avail) * rate / 100i64 }
+        let prev = mut_yearly * st.month.to_i64() / 12i64
+        let this = mut_yearly * (st.month.to_i64() + 1i64) / 12i64
+        subtract_money_from_company(mut st, c.id, CommandCost.expense_cost(0u8, this - prev))
+        subtract_money_from_company(mut st, c.id, CommandCost.expense_cost(0u8, st.price(PRICE_STATION_VALUE) >> 2i64))
+        ci += 1u64
+    }
+    // HandleEconomyFluctuations: default recessions disabled (difficulty.economy=false), fluct > 0 -> no-op.
+}
+
+/// port of: src/subsidy.cpp::_economy_subsidies_monthly (base random draw; route search pending)
+pub fn subsidy_monthly(mut st: CommandState) {
+    let chance = st.random_next_range(16u32)
+    let _ = chance
+}

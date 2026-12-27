@@ -6,7 +6,7 @@ Blood emits LLVM IR shards; this script injects a call to the C function
 outline carries a `port of:` doc comment. The C destructor writes
 `<count> <blood_file>::<function>` lines to `$BLOOD_COVERAGE_PATH`.
 """
-import json, os, re, shutil, subprocess, sys
+import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,9 +60,7 @@ def _insert_after_allocas(lines, idx, call_line):
 def build(out_path, root=ROOT):
     root = Path(root)
     out_path = Path(out_path)
-    ir_dir = Path("/tmp/openttd-blood-coverage-ir")
-    if ir_dir.exists():
-        shutil.rmtree(ir_dir)
+    ir_dir = Path(tempfile.mkdtemp(prefix="openttd-blood-coverage-ir-"))
     r = subprocess.run([BLOOD, "build", "game_run.main", "-o", str(ir_dir), "--emit", "ir"],
                        cwd=root, env=blood_env(), capture_output=True, text=True)
     if r.returncode != 0:
@@ -142,6 +140,7 @@ __attribute__((destructor)) static void blood_cov_dump(void) {{
     out_path.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ir_dir / "blood0", out_path)
     out_path.chmod(0o755)
+    shutil.rmtree(ir_dir, ignore_errors=True)
     print(f"COVERAGE BUILD functions={len(funcs)} matched={len(matched)} shards={len(insertions)} out={out_path}")
     return 0
 

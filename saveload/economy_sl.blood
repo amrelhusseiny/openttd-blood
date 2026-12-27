@@ -20,6 +20,8 @@ fn econ_signed(v: u64, size: u8) -> i64 {
     return v.to_i64()
 }
 
+pub fn SaveEconomy.interest_rate(e: SaveEconomy) -> u8 { return e.interest_rate }
+
 pub fn read_save_economy(file_bytes: [u8]) -> SaveEconomy fails { std.Malformed } {
     let raw = decompress_savegame(file_bytes)?
     let r = raw.view_of()

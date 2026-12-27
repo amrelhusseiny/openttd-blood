@@ -1837,3 +1837,23 @@ pub fn station_take_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amo
     }
     return 0u32
 }
+
+/// port of: src/station_cmd.cpp::_economy_stations_monthly (base goods month flags)
+pub fn station_monthly(mut st: CommandState) {
+    let si = 0u64
+    while si < st.stations.len() {
+        let gi = 0u64
+        while gi < st.stations[si].goods.len() {
+            let ge = st.stations[si].goods[gi].clone()
+            if (ge.status & GOODS_STATE_CURRENT_MONTH) != 0u8 {
+                ge.status = ge.status | GOODS_STATE_LAST_MONTH
+            } else {
+                ge.status = ge.status & (~GOODS_STATE_LAST_MONTH)
+            }
+            ge.status = ge.status & (~GOODS_STATE_CURRENT_MONTH)
+            st.stations[si].goods[gi] = ge
+            gi += 1u64
+        }
+        si += 1u64
+    }
+}

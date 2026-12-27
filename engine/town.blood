@@ -371,7 +371,7 @@ pub fn update_town_growth_rate(mut st: CommandState, tid: u16) {
 }
 
 /// port of: src/town_cmd.cpp::UpdateTownGrowth (stations/received old_act treated as zero until C11)
-fn update_town_growth(mut st: CommandState, tid: u16) {
+pub fn update_town_growth(mut st: CommandState, tid: u16) {
     let idx = tid.to_u64()
     update_town_growth_rate(mut st, tid)
     st.towns[idx].flags = st.towns[idx].flags & (~TOWN_FLAG_IS_GROWING)
@@ -535,4 +535,27 @@ pub fn on_tick_town(mut st: CommandState) -> bool fails { std.Malformed } {
         i += 1u64
     }
     return true
+}
+
+/// port of: src/town_cmd.cpp::_economy_towns_monthly (base counters + growth RNG subset)
+pub fn town_monthly(mut st: CommandState) {
+    let ti = 0u64
+    while ti < st.towns.len() {
+        if st.towns[ti].road_build_months != 0u8 { st.towns[ti].road_build_months -= 1u8 }
+        if st.towns[ti].fund_buildings_months != 0u8 { st.towns[ti].fund_buildings_months -= 1u8 }
+        if st.towns[ti].exclusive_counter != 0u8 {
+            st.towns[ti].exclusive_counter -= 1u8
+            if st.towns[ti].exclusive_counter == 0u8 { st.towns[ti].exclusivity = 0xFFu8 }
+        }
+        let ci = 0u64
+        while ci < st.companies.len() {
+            let id = st.companies[ci].id.to_u64()
+            if id < st.towns[ti].unwanted.len() && st.towns[ti].unwanted[id] > 0u8 {
+                st.towns[ti].unwanted[id] -= 1u8
+            }
+            ci += 1u64
+        }
+        update_town_growth(mut st, ti.to_u16())
+        ti += 1u64
+    }
 }
