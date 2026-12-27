@@ -267,6 +267,26 @@ pub fn get_tile_track_status_road(map: GameMap, tile: u32, rtt: u8, side: u8) ->
         return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(diag_dir_to_diag_track(dir))), signals: red_signals }
     }
     if !has_tile_road_type(map, tile, rtt) { return TrackStatus { trackdirs: trackdirs, signals: red_signals } }
+    if is_tile_type(map, tile, TILE_STATION) {
+        if is_any_road_stop(map, tile) {
+            let mut_tb = 0u8
+            if is_bay_road_stop_tile(map, tile) {
+                let dir = get_bay_road_stop_dir(map, tile)
+                if side == 0xFFu8 || side == dir {
+                    mut_tb = track_to_trackbit(diag_dir_to_diag_track(dir))
+                }
+            } else {
+                let axis = get_drive_through_stop_axis(map, tile)
+                if side == 0xFFu8 || axis == diag_dir_to_axis(side) {
+                    mut_tb = track_to_trackbit(axis_to_track(axis))
+                }
+            }
+            if mut_tb != 0u8 {
+                trackdirs = track_bits_to_trackdir_bits(mut_tb)
+            }
+        }
+        return TrackStatus { trackdirs: trackdirs, signals: red_signals }
+    }
     let rtt_type = get_road_tile_type(map, tile)
     if rtt_type == ROADTILE_NORMAL {
         let bits = get_road_bits(map, tile, rtt)

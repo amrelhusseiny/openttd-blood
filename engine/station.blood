@@ -159,8 +159,12 @@ pub fn cmd_build_road_stop(
             let cur = tile_add_wrap(st, tile, dx.to_i32(), dy.to_i32())
             if cur == INVALID_TILE { return cmd_error() }
             if is_bridge_above(st.map, cur) { return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED) }
+            let slope = get_tile_slope(st.map, cur)
             if !is_tile_flat(st.map, cur) && !st.terrain.build_on_slopes {
                 return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED)
+            }
+            if slope != SLOPE_FLAT {
+                mut_cost.add_cost(st.price(PRICE_BUILD_FOUNDATION))
             }
             let retveh = ensure_no_vehicle_on_ground(mut st, cur)
             if retveh.failed() { return retveh }

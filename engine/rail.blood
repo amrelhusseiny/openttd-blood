@@ -798,6 +798,9 @@ pub fn get_slope_pixel_z_rail(st: CommandState, x: i32, y: i32) -> i32 fails { s
         }
         return get_tile_max_z(st.map, tile) * TILE_HEIGHT
     }
+    if is_tile_type(st.map, tile, TILE_STATION) {
+        return get_tile_max_z(st.map, tile) * TILE_HEIGHT
+    }
     if is_tile_type(st.map, tile, TILE_TUNNELBRIDGE) {
         let sz = get_tile_slope_z(st.map, tile)
         let mut_tileh = sz.slope
