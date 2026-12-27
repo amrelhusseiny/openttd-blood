@@ -53,6 +53,9 @@ pub struct EngineState {
     intended_railtypes: u64,
     roadtype: u8,
     max_speed: u16,
+    acceleration: u8,
+    ocean_speed_frac: u8,
+    canal_speed_frac: u8,
     power: u16,
     weight: u16,
     pow_wag_power: u16,
@@ -139,7 +142,8 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             index: id, local_id: local, vtype: vtype,
             image_index: 0u8, railveh_type: RAILVEH_SINGLEHEAD, cost_factor: 0u16,
             capacity: 0u16, railtypes: 0u64, intended_railtypes: 0u64, roadtype: 0u8,
-            max_speed: 0u16, power: 0u16, weight: 0u16, pow_wag_power: 0u16, pow_wag_weight: 0u16,
+            max_speed: 0u16, acceleration: 0u8, ocean_speed_frac: 0u8, canal_speed_frac: 0u8,
+            power: 0u16, weight: 0u16, pow_wag_power: 0u16, pow_wag_weight: 0u16,
             shorten_factor: 0u8, tractive_effort: 0u8, air_drag: 0u8,
             running_cost: 0u8, running_cost_class: 0i32, engclass: 0u8,
             curve_speed_mod: 0i16, cargo_age_period: info.cargo_age_period.to_u16(),
@@ -192,6 +196,9 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             mut_e.cost_factor = r.cost_factor.to_u16()
             mut_e.capacity = r.capacity.to_u16()
             mut_e.max_speed = r.max_speed.to_u16()
+            mut_e.acceleration = r.acceleration.to_u8()
+            mut_e.ocean_speed_frac = r.ocean_speed_frac.to_u8()
+            mut_e.canal_speed_frac = r.canal_speed_frac.to_u8()
             mut_e.running_cost = r.running_cost.to_u8()
         } else if vtype == VEHICLE_TYPE_AIRCRAFT && local.to_u64() < pack.aircraft.len() {
             let r = pack.aircraft[local.to_u64()]

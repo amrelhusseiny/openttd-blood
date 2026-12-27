@@ -71,3 +71,191 @@ pub fn cmd_build_ship(
     }
     return (CommandCost.new(), vid)
 }
+
+/// port of: src/ship_cmd.cpp::GetEffectiveWaterClass (water/tunnelbridge/halftile subset)
+pub fn get_effective_water_class(map: GameMap, tile: u32) -> u8 fails { std.Malformed } {
+    if has_tile_water_class(map, tile) { return get_water_class(map, tile) }
+    if is_tile_type(map, tile, TILE_TUNNELBRIDGE) { return WATER_CLASS_CANAL }
+    if is_tile_type(map, tile, TILE_RAILWAY) { return WATER_CLASS_SEA }
+    fail std.Malformed { at: tile.to_u64() }
+}
+
+/// port of: src/engine_type.h::ShipVehicleInfo::ApplyWaterClassSpeedFrac
+pub fn apply_water_class_speed_frac(e: EngineState, raw_speed: u32, is_ocean: bool) -> u32 {
+    let frac = if is_ocean { e.ocean_speed_frac.to_u32() } else { e.canal_speed_frac.to_u32() }
+    return raw_speed * (256u32 - frac) / 256u32
+}
+
+/// port of: src/ship_cmd.cpp::Ship::UpdateCache
+pub fn ship_update_cache(mut st: CommandState, vid: u32) fails { std.Malformed } {
+    let v = st.vehicles[vid.to_u64()]
+    if v.engine_type >= st.engines.len().to_u16() { return }
+    let e = st.engines[v.engine_type.to_u64()]
+    let is_ocean = get_effective_water_class(st.map, v.tile)? == WATER_CLASS_SEA
+    let raw_speed = e.max_speed.to_u32()
+    let mut_v = st.vehicles[vid.to_u64()]
+    mut_v.cached_max_speed = apply_water_class_speed_frac(e, raw_speed, is_ocean).to_u16()
+    mut_v.cached_cargo_age_period = e.cargo_age_period
+    st.vehicles[vid.to_u64()] = mut_v
+}
+
+/// port of: src/water_cmd.cpp::GetTileTrackStatus_Water (base clear/coast/depot subset)
+pub fn get_tile_track_status_water(map: GameMap, tile: u32, side: u8) -> TrackStatus {
+    let _ = side
+    let mut_ts = 0u8
+    let wtt = get_water_tile_type(map, tile)
+    if wtt == WATER_TILE_CLEAR {
+        if is_tile_flat(map, tile) { mut_ts = TRACK_BIT_ALL } else { mut_ts = 0u8 }
+    } else if wtt == WATER_TILE_DEPOT {
+        mut_ts = track_to_trackbit(axis_to_track(get_ship_depot_axis(map, tile)))
+    } else {
+        mut_ts = 0u8
+    }
+    if tile_x(map, tile) == 0u32 {
+        mut_ts = mut_ts & (~(TRACK_BIT_X | TRACK_BIT_UPPER | TRACK_BIT_RIGHT))
+    }
+    if tile_y(map, tile) == 0u32 {
+        mut_ts = mut_ts & (~(TRACK_BIT_Y | TRACK_BIT_LEFT | TRACK_BIT_UPPER))
+    }
+    return TrackStatus { trackdirs: track_bits_to_trackdir_bits(mut_ts), signals: 0u16 }
+}
+
+/// port of: src/ship_cmd.cpp::Ship::GetVehicleTrackdir
+pub fn ship_get_vehicle_trackdir(st: CommandState, v: Vehicle) -> u8 {
+    if (v.vehstatus & VEHSTATE_CRASHED) != 0u8 { return TRACKDIR_INVALID }
+    if v.track == TRACKBITS_DEPOT {
+        return diag_dir_to_diag_trackdir(get_ship_depot_direction(st.map, v.tile))
+    }
+    if v.track == TRACKBITS_WORMHOLE {
+        return diag_dir_to_diag_trackdir(dir_to_diag_dir(vehicle_moving_direction(st, v)))
+    }
+    return track_direction_to_trackdir(find_first_track(v.track), vehicle_moving_direction(st, v))
+}
+
+fn ship_get_avail_tracks(map: GameMap, tile: u32, dir: u8) -> u8 {
+    return trackdir_bits_to_track_bits(get_tile_track_status_water(map, tile, 0xFFu8).trackdirs) & diagdir_reaches_tracks(dir)
+}
+
+fn ship_choose_track_no_dest(st: CommandState, v: Vehicle, tracks: u8) -> u8 {
+    // ChooseShipTrack calls HandlePathfindingResult(false) when no destination is set.
+    let track0 = find_first_track(v.track)
+    let mut_track = track0
+    if !is_diagonal_track(mut_track) { mut_track = track_to_opposite_track(mut_track) }
+    if (tracks & track_to_trackbit(mut_track)) == 0u8 { mut_track = find_first_track(tracks) }
+    let _ = st
+    return mut_track
+}
+
+fn ship_accelerate(mut st: CommandState, vid: u32) -> u32 {
+    let v = st.vehicles[vid.to_u64()]
+    let e = if v.engine_type < st.engines.len().to_u16() { st.engines[v.engine_type.to_u64()] } else { return 0u32 }
+    let mut_speed = v.cur_speed.to_u32() + e.acceleration.to_u32()
+    let mut_speed2 = if mut_speed < v.cached_max_speed.to_u32() { mut_speed } else { v.cached_max_speed.to_u32() }
+    let order_max = vehicle_order_get(st, vid, v.cur_real_order_index.to_u64()).max_speed.to_u32() * 2u32
+    let speed = if mut_speed2 < order_max { mut_speed2 } else { order_max }
+    if speed != v.cur_speed.to_u32() {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.cur_speed = speed.to_u16()
+        st.vehicles[vid.to_u64()] = mv
+    }
+    let advance_speed = speed * 3u32 / 4u32
+    let dist = if is_diagonal_direction(vehicle_moving_direction(st, st.vehicles[vid.to_u64()])) { 192u32 } else { 256u32 }
+    let total = advance_speed + st.vehicles[vid.to_u64()].progress.to_u32()
+    let steps = total / dist
+    let rem = total % dist
+    let mv2 = st.vehicles[vid.to_u64()]
+    mv2.progress = rem.to_u8()
+    st.vehicles[vid.to_u64()] = mv2
+    return steps
+}
+
+fn ship_reverse(mut st: CommandState, vid: u32) {
+    let mv = st.vehicles[vid.to_u64()]
+    mv.direction = reverse_dir(mv.direction)
+    mv.cur_speed = 0u16
+    st.vehicles[vid.to_u64()] = mv
+}
+
+/// port of: src/ship_cmd.cpp::ShipController (open-water no-destination subset)
+pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[vid.to_u64()]
+    let mv0 = st.vehicles[vid.to_u64()]
+    mv0.tick_counter = mv0.tick_counter + 1u8
+    mv0.current_order_time = mv0.current_order_time + 1i32
+    st.vehicles[vid.to_u64()] = mv0
+    if v0.vehstatus & VEHSTATE_STOPPED != 0u8 { return true }
+    // ProcessOrders with no order list: clears current order and dest_tile.
+    let v1 = st.vehicles[vid.to_u64()]
+    if vehicle_order_count(st, vid) == 0u64 {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.current_order = Order.empty()
+        mv.dest_tile = INVALID_TILE
+        st.vehicles[vid.to_u64()] = mv
+    }
+    let v2 = st.vehicles[vid.to_u64()]
+    // CheckShipStayInDepot: only relevant when state == Depot; open water ships stay out.
+    if v2.track == TRACKBITS_DEPOT { return true }
+    if v2.direction != v2.direction { return true }
+    let steps = ship_accelerate(mut st, vid)
+    let i = 0u32
+    while i < steps {
+        let v = st.vehicles[vid.to_u64()]
+        let gp = get_new_vehicle_pos(st, v)
+        if gp.old_tile == gp.new_tile {
+            let mv = st.vehicles[vid.to_u64()]
+            mv.x_pos = gp.x
+            mv.y_pos = gp.y
+            st.vehicles[vid.to_u64()] = mv
+        } else {
+            if !is_valid_tile(st.map, gp.new_tile) { ship_reverse(mut st, vid); return true }
+            let diagdir = diagdir_between_tiles(st.map, gp.old_tile, gp.new_tile)
+            let tracks = ship_get_avail_tracks(st.map, gp.new_tile, diagdir)
+            if tracks == 0u8 { ship_reverse(mut st, vid); return true }
+            let track = ship_choose_track_no_dest(st, v, tracks)
+            if track == TRACK_INVALID { ship_reverse(mut st, vid); return true }
+            let mvpf = st.vehicles[vid.to_u64()]
+            mvpf.vehicle_flags = mvpf.vehicle_flags | (1u16 << 7u16)
+            st.vehicles[vid.to_u64()] = mvpf
+            let sub = train_vehicle_subcoord(diagdir, track)?
+            let gp2 = GpPos { x: (gp.x & (~TILE_UNIT_MASK.to_i32())) | sub.x, y: (gp.y & (~TILE_UNIT_MASK.to_i32())) | sub.y, old_tile: gp.old_tile, new_tile: gp.new_tile }
+            let old_wc = get_effective_water_class(st.map, gp.old_tile)?
+            let new_wc = get_effective_water_class(st.map, gp.new_tile)?
+            let mv = st.vehicles[vid.to_u64()]
+            mv.tile = gp.new_tile
+            mv.track = track_to_trackbit(track)
+            if old_wc != new_wc { ship_update_cache(mut st, vid)? }
+            let new_dir = sub.dir
+            let diff = dir_difference(new_dir, mv.direction)
+            if diff == 0u8 || diff == 1u8 || diff == 7u8 {
+                mv.direction = new_dir
+            } else {
+                mv.cur_speed = 0u16
+                mv.direction = new_dir
+            }
+            mv.x_pos = gp2.x
+            mv.y_pos = gp2.y
+            st.vehicles[vid.to_u64()] = mv
+        }
+        i += 1u32
+    }
+    return true
+}
+
+/// Test setup helper matching oracle `place-ship` instrumentation.
+pub fn ship_place_test(mut st: CommandState, vid: u32, tile: u32, dir: u8, state: u8) fails { std.Malformed } {
+    let mv = st.vehicles[vid.to_u64()]
+    mv.tile = tile
+    mv.x_pos = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + 8i32
+    mv.y_pos = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + 8i32
+    mv.z_pos = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+    mv.direction = dir
+    mv.track = state
+    mv.vehstatus = 0u8
+    mv.cur_speed = 0u16
+    mv.subspeed = 0u8
+    mv.progress = 0u8
+    mv.dest_tile = INVALID_TILE
+    mv.current_order = Order.empty()
+    st.vehicles[vid.to_u64()] = mv
+    ship_update_cache(mut st, vid)?
+}

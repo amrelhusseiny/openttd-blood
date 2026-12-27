@@ -1173,10 +1173,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..9f7681b
+index 0000000..57574cd
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,661 @@
+@@ -0,0 +1,686 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1198,10 +1198,12 @@ index 0000000..9f7681b
 +#include "vehicle_cmd.h"
 +#include "train_cmd.h"
 +#include "vehicle_base.h"
++#include "ship.h"
 +#include "water_cmd.h"
 +#include "town_cmd.h"
 +#include "misc_cmd.h"
 +#include "landscape_cmd.h"
++#include "landscape.h"
 +#include "industry_cmd.h"
 +#include "newgrf_station.h"
 +#include "newgrf_roadstop.h"
@@ -1713,6 +1715,29 @@ index 0000000..9f7681b
 +		bool is_custom = ArgInt(args, 4) != 0;
 +		bool is_percent = ArgInt(args, 5) != 0;
 +		(void)Command<Commands::ChangeServiceInterval>::Post(STR_ERROR_CAN_T_CHANGE_SERVICING, veh_id, serv_int, is_custom, is_percent);
++		return true;
++	}
++	if (name == "place-ship") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		TileIndex tile = TileIndex(ArgU32(args, 3));
++		uint dir = ArgU32(args, 4);
++		uint state = ArgU32(args, 5);
++		Ship *s = Ship::GetIfValid(veh_id);
++		if (s == nullptr) return false;
++		s->tile = tile;
++		s->x_pos = TileX(tile) * TILE_SIZE + TILE_SIZE / 2;
++		s->y_pos = TileY(tile) * TILE_SIZE + TILE_SIZE / 2;
++		s->z_pos = GetSlopePixelZ(s->x_pos, s->y_pos);
++		s->direction = static_cast<Direction>(dir);
++		s->rotation = static_cast<Direction>(dir);
++		s->state = static_cast<TrackBits>(state);
++		s->vehstatus = {};
++		s->cur_speed = 0;
++		s->subspeed = 0;
++		s->progress = 0;
++		s->dest_tile = INVALID_TILE;
++		s->current_order.Free();
++		s->UpdateCache();
 +		return true;
 +	}
 +	if (name == "set-vehicle-dest") {

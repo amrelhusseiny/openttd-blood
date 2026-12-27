@@ -4797,6 +4797,13 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
             let v0 = st.vehicles[idx]
             if v0.vtype == VEHICLE_TYPE_ROAD {
                 let _alive = road_vehicle_tick(mut st, idx.to_u32())?
+            } else if v0.vtype == VEHICLE_TYPE_SHIP {
+                if (v0.vehstatus & VEHSTATE_STOPPED) == 0u8 {
+                    let mv = st.vehicles[idx]
+                    mv.running_ticks = mv.running_ticks + 1u8
+                    st.vehicles[idx] = mv
+                }
+                let _alive = ship_controller(mut st, idx.to_u32())?
             } else if v0.vtype == VEHICLE_TYPE_TRAIN {
                 let alive = train_tick(mut st, idx.to_u32())?
                 if alive {
