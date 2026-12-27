@@ -485,6 +485,8 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
             st.vehicles[i].orders = olid
             let clid = vehicle_cargo_list_new(mut st)
             st.vehicles[i].cargo_list = clid
+            while st.ship_paths.len() <= i { st.ship_paths.push(Vec.new<u8>()) }
+            st.ship_paths[i] = Vec.new<u8>()
             return .Some(i.to_u32())
         }
         i += 1u64
@@ -496,6 +498,8 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
         st.vehicles[idx.to_u64()].orders = olid2
         let clid2 = vehicle_cargo_list_new(mut st)
         st.vehicles[idx.to_u64()].cargo_list = clid2
+        while st.ship_paths.len() < st.vehicles.len() { st.ship_paths.push(Vec.new<u8>()) }
+        st.ship_paths[idx.to_u64()] = Vec.new<u8>()
         return .Some(idx)
     }
     return .None

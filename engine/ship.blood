@@ -236,9 +236,30 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
             let mut_track = TRACK_INVALID
             let mut_path_found = false
             if v.dest_tile != INVALID_TILE {
-                let res = ship_choose_track_dest(mut st, v, tracks, v.dest_tile)?
-                mut_track = res.0
-                mut_path_found = res.1
+                let cached = ship_path_get(st, vid)
+                if cached.len() != 0u64 {
+                    let td = cached[cached.len() - 1u64]
+                    let tr = trackdir_to_track(td)
+                    if (tracks & track_to_trackbit(tr)) != 0u8 {
+                        let mut_new = cached
+                        let _ = mut_new.pop() catch { _ => 0u8 }
+                        ship_path_set(mut st, vid, mut_new)
+                        mut_track = tr
+                        mut_path_found = true
+                    } else {
+                        ship_path_set(mut st, vid, Vec.new<u8>())
+                    }
+                }
+                if mut_track == TRACK_INVALID {
+                    let res = ship_choose_track_dest(mut st, v, tracks, v.dest_tile)?
+                    mut_track = res.0
+                    mut_path_found = res.1
+                    let mut_path = res.2
+                    if ship_water_patch_id(st.map, v.tile) == ship_water_patch_id(st.map, v.dest_tile) {
+                        mut_path = Vec.new<u8>()
+                    }
+                    ship_path_set(mut st, vid, mut_path)
+                }
             } else {
                 mut_track = ship_choose_track_no_dest(st, v, tracks)
                 mut_path_found = false
@@ -347,6 +368,20 @@ pub struct ShipPfNode {
     closed: bool,
 }
 
+pub fn ship_path_get(st: CommandState, vid: u32) -> Vec<u8> {
+    if vid.to_u64() < st.ship_paths.len() { return st.ship_paths[vid.to_u64()].clone() }
+    return Vec.new<u8>()
+}
+pub fn ship_path_set(mut st: CommandState, vid: u32, path: Vec<u8>) {
+    while st.ship_paths.len() <= vid.to_u64() { st.ship_paths.push(Vec.new<u8>()) }
+    st.ship_paths[vid.to_u64()] = path.clone()
+}
+fn ship_water_patch_id(map: GameMap, tile: u32) -> u64 {
+    let rx = tile_x(map, tile) / 16u32
+    let ry = tile_y(map, tile) / 16u32
+    return (ry.to_u64() << 32u64) | rx.to_u64()
+}
+
 fn ship_pf_find_key(nodes: Vec<ShipPfNode>, tile: u32, exitdir: u8) -> Option<u64> {
     let i = 0u64
     while i < nodes.len() {
@@ -357,7 +392,7 @@ fn ship_pf_find_key(nodes: Vec<ShipPfNode>, tile: u32, exitdir: u8) -> Option<u6
 }
 
 /// port of: src/pathfinder/yapf/yapf_ship.cpp::YapfShipChooseTrack (open-water low-level YAPF subset)
-fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool) fails { std.Malformed } {
+fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
     let dest_status = get_tile_track_status_water(st.map, dest_tile, 0xFFu8)
     let dest_td_bits = dest_status.trackdirs
     let origin_td = ship_get_vehicle_trackdir(st, v)
@@ -365,7 +400,7 @@ fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_til
     nodes.push(ShipPfNode { tile: v.tile, td: origin_td, parent: -1i64, cost: 0i32, estimate: 0i32, closed: false })
     let max_nodes = 10000u64
     loop {
-        if nodes.len() > max_nodes { return (TRACK_INVALID, false) }
+        if nodes.len() > max_nodes { return (TRACK_INVALID, false, Vec.new<u8>()) }
         let mut_best: i64 = -1i64
         let mut_best_est = 2147483647i32
         let oi = 0u64
@@ -376,20 +411,22 @@ fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_til
             }
             oi += 1u64
         }
-        if mut_best < 0i64 { return (TRACK_INVALID, false) }
+        if mut_best < 0i64 { return (TRACK_INVALID, false, Vec.new<u8>()) }
         let bi = mut_best.to_u64()
         let bn = nodes[bi]
         if bn.tile == dest_tile && (dest_td_bits & (1u16 << bn.td.to_u16())) != 0u16 {
-            let path_td = 0u8
+            let path: Vec<u8> = []
             let mut_cur = mut_best
-            let mut_result = bn.td
             while mut_cur >= 0i64 {
                 let cn = nodes[mut_cur.to_u64()]
-                mut_result = cn.td
+                if cn.parent < 0i64 { break }
+                path.push(cn.td)
                 mut_cur = cn.parent
             }
-            let _ = path_td
-            return (trackdir_to_track(mut_result), true)
+            if path.len() == 0u64 { return (TRACK_INVALID, true, path) }
+            let mut_result = path[path.len() - 1u64]
+            let _ = path.pop() catch { _ => 0u8 }
+            return (trackdir_to_track(mut_result), true, path)
         }
         let mb = st.vehicles[v.index.to_u64()]
         let mbn = nodes[bi]
@@ -440,7 +477,7 @@ fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_til
         }
         let _ = mb
     }
-    return (TRACK_INVALID, false)
+    return (TRACK_INVALID, false, Vec.new<u8>())
 }
 
 /// Test setup helper matching oracle `ship-dest` instrumentation.
