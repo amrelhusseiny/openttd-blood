@@ -14,6 +14,10 @@ pub fn main() -> u8 {
         let comps = saveload.read_save_companies(data.view_of()) catch { _ => return 1u8 }
         let stations = saveload.read_save_stations(data.view_of()) catch { _ => return 1u8 }
         let order_lists = saveload.read_save_order_lists(data.view_of()) catch { _ => return 1u8 }
+        let vehicles = saveload.read_save_vehicles(data.view_of()) catch { _ => return 1u8 }
+        let towns = saveload.read_save_towns(data.view_of()) catch { _ => return 1u8 }
+        let inds = saveload.read_save_industries(data.view_of()) catch { _ => return 1u8 }
+        let sm = saveload.read_save_map(data.view_of()) catch { _ => return 1u8 }
         let ymd = engine.calendar_convert_date_to_ymd(d.date)
         let eymd = engine.calendar_convert_date_to_ymd(d.economy_date)
         std.sys.Stdio.write_out("OTTD-STATE 1\n") catch { _ => return 1u8 }
@@ -57,6 +61,42 @@ pub fn main() -> u8 {
             }
             oi += 1u64
         }
+        std.sys.Stdio.write_out("cargo_packets 0\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("vehicles ${vehicles.len()}\n") catch { _ => return 1u8 }
+        let vi = 0u64
+        while vi < vehicles.len() {
+            let v = vehicles[vi]
+            std.sys.Stdio.write_out("vehicle ${v.index} type ${v.vtype} tile ${v.tile} dest ${v.dest_tile} speed ${v.cur_speed} dir ${v.direction} owner ${v.owner} cargo_type ${v.cargo_type} cargo ${v.cargo_count} cargo_cap ${v.cargo_cap} profit ${v.profit_this_year}\n") catch { _ => return 1u8 }
+            vi += 1u64
+        }
+        std.sys.Stdio.write_out("towns ${towns.len()}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("industries ${inds.len()}\n") catch { _ => return 1u8 }
+        let ii = 0u64
+        while ii < inds.len() {
+            let ind = inds[ii]
+            std.sys.Stdio.write_out("industry ${ii} type ${ind.itype} tile ${ind.location_tile} prod ${ind.prod_level} counter ${ind.counter}\n") catch { _ => return 1u8 }
+            ii += 1u64
+        }
+        let mb: Vec<u8> = []
+        let ti = 0u64
+        while ti < sm.tiles.len() {
+            let t = sm.tiles[ti]
+            mb.push(t.tile_type)
+            mb.push(t.height)
+            mb.push(t.m1)
+            mb.push((t.m2 & 0xFFu16).to_u8())
+            mb.push((t.m2 >> 8u16).to_u8())
+            mb.push(t.m3)
+            mb.push(t.m4)
+            mb.push(t.m5)
+            mb.push(t.m6)
+            mb.push(t.m7)
+            mb.push((t.m8 & 0xFFu16).to_u8())
+            mb.push((t.m8 >> 8u16).to_u8())
+            ti += 1u64
+        }
+        let mh = engine.content_fnv1a64(mb.view_of())
+        std.sys.Stdio.write_out("map_checksum ${engine.content_fnv_hex(mh)}\n") catch { _ => return 1u8 }
         return 0u8
     }
 }

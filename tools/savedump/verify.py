@@ -6,13 +6,16 @@ ROOT = Path(__file__).resolve().parents[2]
 SAVES = ["temperate", "arctic", "tropic", "toyland", "steep", "town_industry",
          "flat", "rail", "road", "ship", "aircraft"]
 KEYS = ["tick", "date", "date_fract", "year", "month", "calendar_date",
-        "calendar_date_fract", "calendar_year", "calendar_month", "rng", "companies", "stations"]
+        "calendar_date_fract", "calendar_year", "calendar_month", "rng", "companies",
+        "stations", "cargo_packets", "vehicles", "towns", "industries", "map_checksum"]
 CO_RE = re.compile(r"^company .* money (-?\d+) inaugurated (-?\d+) ai (\d+)$")
 
 def parse_state(text):
     out = {}
     comps = []
     stations = []
+    vehicles = []
+    industries = []
     for line in text.splitlines():
         if not line or line.startswith("OTTD-STATE"): continue
         m = CO_RE.match(line)
@@ -22,11 +25,19 @@ def parse_state(text):
         if line.startswith("station "):
             stations.append(line)
             continue
+        if line.startswith("vehicle "):
+            vehicles.append(line)
+            continue
+        if line.startswith("industry "):
+            industries.append(line)
+            continue
         parts = line.split()
         if parts and parts[0] in KEYS:
             out[parts[0]] = " ".join(parts[1:])
     out["company_fields"] = ";".join(comps)
     out["station_fields"] = ";".join(stations)
+    out["vehicle_fields"] = ";".join(vehicles)
+    out["industry_fields"] = ";".join(industries)
     return out
 
 def main():
@@ -42,7 +53,7 @@ def main():
             print(f"SAVEDUMP FAIL {name}: rc={r.returncode} {r.stderr}"); continue
         got = parse_state(r.stdout)
         want = parse_state((ROOT / "oracle/saves" / f"{name}.state").read_text())
-        check_keys = KEYS + ["company_fields", "station_fields"]
+        check_keys = KEYS + ["company_fields", "station_fields", "vehicle_fields", "industry_fields"]
         bad = [k for k in check_keys if got.get(k) != want.get(k)]
         if bad:
             print(f"SAVEDUMP FAIL {name}: " + ", ".join(f"{k} got={got.get(k)} want={want.get(k)}" for k in bad))
