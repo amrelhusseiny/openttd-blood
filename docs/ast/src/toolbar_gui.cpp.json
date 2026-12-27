@@ -1,0 +1,2289 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 82,
+      "name": "_toolbar_width",
+      "storage": null,
+      "type": "uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 84,
+      "name": "_last_built_railtype",
+      "storage": null,
+      "type": "RailType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 85,
+      "name": "_last_built_roadtype",
+      "storage": null,
+      "type": "RoadType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 86,
+      "name": "_last_built_tramtype",
+      "storage": null,
+      "type": "RoadType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 102,
+      "name": "_last_started_action",
+      "storage": "static",
+      "type": "CallBackFunction",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 160,
+      "name": "CTMN_CLIENT_LIST",
+      "storage": "static",
+      "type": "const int",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 161,
+      "name": "CTMN_SPECTATE",
+      "storage": "static",
+      "type": "const int",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 162,
+      "name": "CTMN_SPECTATOR",
+      "storage": "static",
+      "type": "const int",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 202,
+      "name": "_toolbar_mode",
+      "storage": "static",
+      "type": "ToolbarMode"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 664,
+      "name": "GRMN_OPERATING_PROFIT_GRAPH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 665,
+      "name": "GRMN_INCOME_GRAPH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 666,
+      "name": "GRMN_DELIVERED_CARGO_GRAPH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-3"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 667,
+      "name": "GRMN_PERFORMANCE_HISTORY_GRAPH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 668,
+      "name": "GRMN_COMPANY_VALUE_GRAPH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 669,
+      "name": "GRMN_CARGO_PAYMENT_RATES",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 670,
+      "name": "LTMN_PERFORMANCE_LEAGUE",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-7"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 671,
+      "name": "LTMN_PERFORMANCE_RATING",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-8"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 672,
+      "name": "LTMN_HIGHSCORE",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "-9"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 888,
+      "name": "_railtype_filter",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 889,
+      "name": "_roadtype_filter",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 890,
+      "name": "_tramtype_filter",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1342,
+      "name": "_menu_clicked_procs",
+      "storage": "static",
+      "type": "MenuClickedProc *const[30]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1971,
+      "name": "_toolbar_button_procs",
+      "storage": "static",
+      "type": "ToolbarButtonProc *const[31]",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2189,
+      "name": "_toolbar_button_sprites",
+      "storage": "static",
+      "type": "const std::tuple<WidgetID, WidgetType, SpriteID>[31]",
+      "values": [
+        "0",
+        "3",
+        "1",
+        "3",
+        "2",
+        "3",
+        "3",
+        "4",
+        "4",
+        "3",
+        "5",
+        "3",
+        "6",
+        "3",
+        "7",
+        "3",
+        "8",
+        "3",
+        "9",
+        "3",
+        "10",
+        "3",
+        "11",
+        "3",
+        "12",
+        "3",
+        "13",
+        "3",
+        "14",
+        "3",
+        "15",
+        "3",
+        "16",
+        "3",
+        "17",
+        "3",
+        "18",
+        "3",
+        "19",
+        "-125",
+        "20",
+        "-125",
+        "21",
+        "3",
+        "22",
+        "3",
+        "23",
+        "3",
+        "24",
+        "3",
+        "25",
+        "3",
+        "26",
+        "3",
+        "27",
+        "3",
+        "28",
+        "3",
+        "29",
+        "3",
+        "30",
+        "3"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2263,
+      "name": "_nested_toolbar_normal_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2268,
+      "name": "_toolb_normal_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2279,
+      "name": "_scen_toolbar_dropdown_procs",
+      "storage": "static",
+      "type": "MenuClickedProc *const[23]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2305,
+      "name": "_scen_toolbar_button_procs",
+      "storage": "static",
+      "type": "ToolbarButtonProc *const[23]",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2567,
+      "name": "_nested_toolb_scen_inner_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "3",
+        "14",
+        "0",
+        "3",
+        "14",
+        "1",
+        "3",
+        "14",
+        "2",
+        "4",
+        "14",
+        "3",
+        "28",
+        "1",
+        "14",
+        "4",
+        "28",
+        "1",
+        "14",
+        "19",
+        "24",
+        "2",
+        "2",
+        "2",
+        "1",
+        "3",
+        "14",
+        "6",
+        "0",
+        "1",
+        "11",
+        "-1",
+        "5",
+        "12",
+        "1",
+        "1",
+        "0",
+        "1",
+        "3",
+        "14",
+        "7",
+        "0",
+        "1",
+        "28",
+        "3",
+        "14",
+        "8",
+        "28",
+        "-125",
+        "14",
+        "9",
+        "-125",
+        "14",
+        "10",
+        "28",
+        "-125",
+        "14",
+        "11",
+        "3",
+        "14",
+        "12",
+        "-125",
+        "14",
+        "13",
+        "3",
+        "14",
+        "14",
+        "3",
+        "14",
+        "15",
+        "-125",
+        "14",
+        "16",
+        "-125",
+        "14",
+        "17",
+        "-125",
+        "14",
+        "18",
+        "28",
+        "3",
+        "14",
+        "20",
+        "3",
+        "14",
+        "21",
+        "3",
+        "14",
+        "22"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2607,
+      "name": "_nested_toolb_scen_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2612,
+      "name": "_toolb_scen_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Normal",
+          "value": "0"
+        },
+        {
+          "name": "Upper",
+          "value": "1"
+        },
+        {
+          "name": "Lower",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 89,
+      "name": "ToolbarMode",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "0"
+        },
+        {
+          "name": "PlaceSign",
+          "value": "1"
+        },
+        {
+          "name": "PlaceLandInfo",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 96,
+      "name": "CallBackFunction",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "GameOptions",
+          "value": "0"
+        },
+        {
+          "name": "AISettings",
+          "value": "1"
+        },
+        {
+          "name": "GameScriptSettings",
+          "value": "2"
+        },
+        {
+          "name": "NewGRFSettings",
+          "value": "3"
+        },
+        {
+          "name": "SandboxOptions",
+          "value": "4"
+        },
+        {
+          "name": "Transparencies",
+          "value": "5"
+        },
+        {
+          "name": "ShowTownNames",
+          "value": "6"
+        },
+        {
+          "name": "ShowStationNames",
+          "value": "7"
+        },
+        {
+          "name": "ShowTrainStationNames",
+          "value": "8"
+        },
+        {
+          "name": "ShowLorryStationNames",
+          "value": "9"
+        },
+        {
+          "name": "ShowBusStationNames",
+          "value": "10"
+        },
+        {
+          "name": "ShowDockNames",
+          "value": "11"
+        },
+        {
+          "name": "ShowAirportNames",
+          "value": "12"
+        },
+        {
+          "name": "ShowGhostStationNames",
+          "value": "13"
+        },
+        {
+          "name": "ShowWaypointNames",
+          "value": "14"
+        },
+        {
+          "name": "ShowSigns",
+          "value": "15"
+        },
+        {
+          "name": "ShowCompetitorSigns",
+          "value": "16"
+        },
+        {
+          "name": "FullAnimation",
+          "value": "17"
+        },
+        {
+          "name": "FullDetails",
+          "value": "18"
+        },
+        {
+          "name": "TransparentBuildings",
+          "value": "19"
+        },
+        {
+          "name": "TransparentStationSigns",
+          "value": "20"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 245,
+      "name": "OptionMenuEntries",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "SaveScenario",
+          "value": "0"
+        },
+        {
+          "name": "LoadScenario",
+          "value": "1"
+        },
+        {
+          "name": "SaveHeightmap",
+          "value": "2"
+        },
+        {
+          "name": "LoadHeightmap",
+          "value": "3"
+        },
+        {
+          "name": "ExitToMainMenu",
+          "value": "4"
+        },
+        {
+          "name": "ExitGame",
+          "value": "5"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 354,
+      "name": "SaveLoadEditorMenuEntries",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "SaveGame",
+          "value": "0"
+        },
+        {
+          "name": "LoadGame",
+          "value": "1"
+        },
+        {
+          "name": "ExitToMainMenu",
+          "value": "2"
+        },
+        {
+          "name": "ExitGame",
+          "value": "3"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 366,
+      "name": "SaveLoadNormalMenuEntries",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "ShowSmallMap",
+          "value": "0"
+        },
+        {
+          "name": "ShowExtraViewport",
+          "value": "1"
+        },
+        {
+          "name": "ShowLinkGraph",
+          "value": "2"
+        },
+        {
+          "name": "ShowSignList",
+          "value": "3"
+        },
+        {
+          "name": "ShowTownDirectory",
+          "value": "4"
+        },
+        {
+          "name": "ShowIndustryDirectory",
+          "value": "5"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 431,
+      "name": "MapMenuEntries",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "ShowDirectory",
+          "value": "0"
+        },
+        {
+          "name": "ShowFoundTown",
+          "value": "1"
+        },
+        {
+          "name": "ShowPlaceHouses",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 485,
+      "name": "TownMenuEntries",
+      "underlying": "int"
+    },
+    {
+      "constants": [
+        {
+          "name": "Pause",
+          "value": "0"
+        },
+        {
+          "name": "FastForward",
+          "value": "1"
+        },
+        {
+          "name": "ZoomIn",
+          "value": "9"
+        },
+        {
+          "name": "ZoomOut",
+          "value": "10"
+        },
+        {
+          "name": "GenerateLand",
+          "value": "11"
+        },
+        {
+          "name": "GenerateIndustry",
+          "value": "13"
+        },
+        {
+          "name": "BuildWater",
+          "value": "16"
+        },
+        {
+          "name": "BuildTrees",
+          "value": "17"
+        },
+        {
+          "name": "Sign",
+          "value": "18"
+        },
+        {
+          "name": "Settings",
+          "value": "1073741824"
+        },
+        {
+          "name": "SaveGame",
+          "value": "1073741825"
+        },
+        {
+          "name": "Music",
+          "value": "1073741826"
+        },
+        {
+          "name": "LandInfo",
+          "value": "1073741827"
+        },
+        {
+          "name": "SmallScreenshot",
+          "value": "1073741828"
+        },
+        {
+          "name": "ZoomedInScreenshot",
+          "value": "1073741829"
+        },
+        {
+          "name": "DefaultZoomScreenshot",
+          "value": "1073741830"
+        },
+        {
+          "name": "GiantScreenshot",
+          "value": "1073741831"
+        },
+        {
+          "name": "Terraform",
+          "value": "1073741832"
+        },
+        {
+          "name": "SmallMap",
+          "value": "1073741833"
+        },
+        {
+          "name": "ExtraViewport",
+          "value": "1073741834"
+        },
+        {
+          "name": "GenerateTown",
+          "value": "1073741835"
+        },
+        {
+          "name": "BuildRoad",
+          "value": "1073741836"
+        },
+        {
+          "name": "BuildTram",
+          "value": "1073741837"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 2336,
+      "name": "MainToolbarEditorHotkeys",
+      "underlying": "int32_t"
+    }
+  ],
+  "file": "src/toolbar_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "GetToolbarDropDownOptions",
+      "storage": "static",
+      "type": "DropDownOptions (DropDownOptions)"
+    },
+    {
+      "calls": [
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 132,
+      "name": "PopupMainToolbarMenu",
+      "storage": "static",
+      "type": "void (Window *, WidgetID, DropDownList &&, int)"
+    },
+    {
+      "calls": [
+        "MakeDropDownListDividerItem",
+        "MakeDropDownListStringItem",
+        "PopupMainToolbarMenu",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "PopupMainToolbarMenu",
+      "storage": "static",
+      "type": "void (Window *, WidgetID, const std::initializer_list<StringID> &)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "IsValidID",
+        "MakeDropDownListStringItem",
+        "PopupMainToolbarMenu",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "PopupMainCompanyToolbMenu",
+      "storage": "static",
+      "type": "void (Window *, WidgetID, CompanyMask)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 204,
+      "name": "SelectSignTool",
+      "storage": "static",
+      "type": "CallBackFunction (void)"
+    },
+    {
+      "calls": [
+        "Post",
+        "SndConfirmBeep"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "ToolbarPauseClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ChangeGameSpeed",
+        "SndClickBeep"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 232,
+      "name": "ToolbarFastForwardClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "GetToolbarDropDownOptions",
+        "IsTransparencySet",
+        "MakeDropDownListCheckedItem",
+        "MakeDropDownListDividerItem",
+        "MakeDropDownListStringItem",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 275,
+      "name": "ToolbarOptionsClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "CheckBlitter",
+        "InvalidateWindowClassesData",
+        "MarkWholeScreenDirty",
+        "ShowAIConfigWindow",
+        "ShowCheatWindow",
+        "ShowGSConfigWindow",
+        "ShowGameOptions",
+        "ShowNewGRFSettings",
+        "ShowTransparencyToolbar",
+        "ToggleTransparency"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 318,
+      "name": "MenuClickSettings",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 379,
+      "name": "ToolbarSaveClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 392,
+      "name": "ToolbarScenSaveOrLoad",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "AskExitToGameMenu",
+        "HandleExitGameRequest",
+        "ShowSaveLoadDialog"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 406,
+      "name": "MenuClickSaveLoad",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "MakeDropDownListStringItem",
+        "PopupMainToolbarMenu",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 440,
+      "name": "ToolbarMapClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "MakeDropDownListStringItem",
+        "PopupMainToolbarMenu",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 451,
+      "name": "ToolbarScenMapTownDir",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowExtraViewportWindow",
+        "ShowIndustryDirectory",
+        "ShowLinkGraphLegend",
+        "ShowSignList",
+        "ShowSmallMap",
+        "ShowTownDirectory"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 469,
+      "name": "MenuClickMap",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "MakeDropDownListStringItem",
+        "PopupMainToolbarMenu",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 491,
+      "name": "ToolbarTownClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildHousePicker",
+        "ShowFoundTownWindow",
+        "ShowTownDirectory"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 509,
+      "name": "MenuClickTown",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 525,
+      "name": "ToolbarSubsidiesClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowSubsidiesList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 536,
+      "name": "MenuClickSubsidies",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainCompanyToolbMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 544,
+      "name": "ToolbarStationsClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowCompanyStations"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 556,
+      "name": "MenuClickStations",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainCompanyToolbMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 564,
+      "name": "ToolbarFinancesClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowCompanyFinances"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 576,
+      "name": "MenuClickFinances",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainCompanyToolbMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 584,
+      "name": "ToolbarCompaniesClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty",
+        "NetworkClientRequestMove",
+        "NetworkServerDoMove",
+        "ShowClientList",
+        "ShowCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 596,
+      "name": "MenuClickCompany",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainCompanyToolbMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 620,
+      "name": "ToolbarStoryClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowStoryBook"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 632,
+      "name": "MenuClickStory",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainCompanyToolbMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 640,
+      "name": "ToolbarGoalClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowGoalsList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 652,
+      "name": "MenuClickGoal",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetNumItems",
+        "Iterate",
+        "MakeDropDownListStringItem"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 674,
+      "name": "AddDropDownLeagueTableOptions",
+      "storage": "static",
+      "type": "void (DropDownList &)"
+    },
+    {
+      "calls": [
+        "AddDropDownLeagueTableOptions",
+        "GetToolbarDropDownOptions",
+        "MakeDropDownListStringItem",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 689,
+      "name": "ToolbarGraphsClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "AddDropDownLeagueTableOptions",
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 706,
+      "name": "ToolbarLeagueClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "IsValidID",
+        "ShowCargoPaymentRates",
+        "ShowCompanyValueGraph",
+        "ShowDeliveredCargoGraph",
+        "ShowHighscoreTable",
+        "ShowIncomeGraph",
+        "ShowOperatingProfitGraph",
+        "ShowPerformanceHistoryGraph",
+        "ShowPerformanceLeagueTable",
+        "ShowPerformanceRatingDetail",
+        "ShowScriptLeagueTable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "MenuClickGraphsOrLeague",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 748,
+      "name": "ToolbarIndustryClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildIndustryWindow",
+        "ShowIndustryCargoesWindow",
+        "ShowIndustryDirectory"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 765,
+      "name": "MenuClickIndustry",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "PopupMainCompanyToolbMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 777,
+      "name": "ToolbarVehicleClick",
+      "storage": "static",
+      "type": "void (Window *, VehicleType)"
+    },
+    {
+      "calls": [
+        "ToolbarVehicleClick"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 788,
+      "name": "ToolbarTrainClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowVehicleListWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 800,
+      "name": "MenuClickShowTrains",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "ToolbarVehicleClick"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 808,
+      "name": "ToolbarRoadClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowVehicleListWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 820,
+      "name": "MenuClickShowRoad",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "ToolbarVehicleClick"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 828,
+      "name": "ToolbarShipClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowVehicleListWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 840,
+      "name": "MenuClickShowShips",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "ToolbarVehicleClick"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 848,
+      "name": "ToolbarAirClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowVehicleListWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 860,
+      "name": "MenuClickShowAir",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "DoZoomInOutWindow",
+        "GetMainWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 868,
+      "name": "ToolbarZoomInClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "DoZoomInOutWindow",
+        "GetMainWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 878,
+      "name": "ToolbarZoomOutClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "GetRailTypeDropDownList",
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 892,
+      "name": "ToolbarBuildRailClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildRailToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 904,
+      "name": "MenuClickBuildRail",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeDropDownList",
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 913,
+      "name": "ToolbarBuildRoadClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildRoadToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 925,
+      "name": "MenuClickBuildRoad",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeDropDownList",
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 934,
+      "name": "ToolbarBuildTramClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildRoadToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 946,
+      "name": "MenuClickBuildTram",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetToolbarDropDownOptions",
+        "MakeDropDownListIconItem",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 955,
+      "name": "ToolbarBuildWaterClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildDocksToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 968,
+      "name": "MenuClickBuildWater",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetToolbarDropDownOptions",
+        "MakeDropDownListIconItem",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 976,
+      "name": "ToolbarBuildAirClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildAirToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 989,
+      "name": "MenuClickBuildAir",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetToolbarDropDownOptions",
+        "GetUIClassCount",
+        "MakeDropDownListIconItem",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 997,
+      "name": "ToolbarForestClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "SelectSignTool",
+        "ShowBuildObjectPicker",
+        "ShowBuildTreesToolbar",
+        "ShowTerraformToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1016,
+      "name": "MenuClickForest",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1029,
+      "name": "ToolbarMusicClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowMusicWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1040,
+      "name": "MenuClickMusicWindow",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1048,
+      "name": "ToolbarNewspaperClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "DeleteAllMessages",
+        "ShowLastNewsMessage",
+        "ShowMessageHistory"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1060,
+      "name": "MenuClickNewspaper",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1072,
+      "name": "PlaceLandBlockInfo",
+      "storage": "static",
+      "type": "CallBackFunction (void)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1083,
+      "name": "ToolbarHelpClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1107,
+      "name": "ToggleBoundingBoxes",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1124,
+      "name": "ToggleDirtyBlocks",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1138,
+      "name": "ToggleWidgetOutlines",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ConvertYMDToDate",
+        "Iterate",
+        "SetDate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1152,
+      "name": "SetStartingYear",
+      "storage": null,
+      "type": "void (TimerGameCalendar::Year)"
+    },
+    {
+      "calls": [
+        "IConsoleSwitch",
+        "Invalid",
+        "PlaceLandBlockInfo",
+        "ShowAboutWindow",
+        "ShowFramerateWindow",
+        "ShowHelpWindow",
+        "ShowScreenshotWindow",
+        "ShowScriptDebugWindow",
+        "ShowSpriteAlignerWindow",
+        "ToggleBoundingBoxes",
+        "ToggleDirtyBlocks",
+        "ToggleScreensaverMode",
+        "ToggleWidgetOutlines"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1174,
+      "name": "MenuClickHelp",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "SndClickBeep"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1195,
+      "name": "ToolbarSwitchClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "ShowQueryString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1215,
+      "name": "ToolbarScenDatePanel",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "SetStartingYear"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1221,
+      "name": "ToolbarScenDateBackward",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "SetStartingYear"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1234,
+      "name": "ToolbarScenDateForward",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowEditorTerraformToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1247,
+      "name": "ToolbarScenGenLand",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "PopupMainToolbarMenu"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1255,
+      "name": "ToolbarScenGenTownClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildHousePicker",
+        "ShowFoundTownWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1261,
+      "name": "ToolbarScenGenTown",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "ShowBuildIndustryWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1270,
+      "name": "ToolbarScenGenIndustry",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "GetScenRoadTypeDropDownList",
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1277,
+      "name": "ToolbarScenBuildRoadClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildRoadScenToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1289,
+      "name": "ToolbarScenBuildRoad",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "GetScenRoadTypeDropDownList",
+        "GetToolbarDropDownOptions",
+        "ShowDropDownList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1296,
+      "name": "ToolbarScenBuildTramClick",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildRoadScenToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1308,
+      "name": "ToolbarScenBuildTram",
+      "storage": "static",
+      "type": "CallBackFunction (int)"
+    },
+    {
+      "calls": [
+        "ShowBuildDocksScenToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1315,
+      "name": "ToolbarScenBuildDocks",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "ShowBuildTreesToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1322,
+      "name": "ToolbarScenPlantTrees",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "SelectSignTool"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1329,
+      "name": "ToolbarScenPlaceSign",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1335,
+      "name": "ToolbarBtn_NULL",
+      "storage": "static",
+      "type": "CallBackFunction (Window *)"
+    },
+    {
+      "calls": [
+        "GetSquareScaledSpriteSize",
+        "SpriteExists",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2227,
+      "name": "GetToolbarMaximalImageSize",
+      "storage": null,
+      "type": "Dimension (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2241,
+      "name": "MakeMainToolbar",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "MakeNWidgets",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2602,
+      "name": "MakeScenarioToolbar",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2621,
+      "name": "AllocateToolbar",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "DropDownIcon<DropDownIcon<DropDownString<DropDownListItem>, true> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 107,
+      "name": "DropDownListCompanyItem",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NWidgetContainer"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "spacers",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1376,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsButton",
+          "type": "_Bool (WidgetType) const"
+        },
+        {
+          "calls": [
+            "max"
+          ],
+          "name": "SetupSmallestSize",
+          "type": "void (Window *)"
+        },
+        {
+          "calls": [
+            "begin",
+            "distance",
+            "end",
+            "max"
+          ],
+          "name": "AssignSizePosition",
+          "type": "void (SizingType, int, int, uint, uint, _Bool)"
+        },
+        {
+          "calls": [
+            "GfxFillRect"
+          ],
+          "name": "Draw",
+          "type": "void (const Window *)"
+        },
+        {
+          "calls": [],
+          "name": "GetButtonArrangement",
+          "type": "const WidgetID *(uint &, uint &, uint &, uint &) const"
+        }
+      ],
+      "name": "NWidgetToolbarContainer",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NWidgetToolbarContainer"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1522,
+      "methods": [
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "CeilDiv",
+            "max"
+          ],
+          "name": "GetButtonArrangement",
+          "type": "const WidgetID *(uint &, uint &, uint &, uint &) const"
+        }
+      ],
+      "name": "NWidgetMainToolbarContainer",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NWidgetToolbarContainer"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "panel_widths",
+          "type": "std::array<uint, 2>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1845,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetupSmallestSize",
+          "type": "void (Window *)"
+        },
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "size"
+          ],
+          "name": "GetButtonArrangement",
+          "type": "const WidgetID *(uint &, uint &, uint &, uint &) const"
+        }
+      ],
+      "name": "NWidgetScenarioToolbarContainer",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "refresh_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2006,
+      "methods": [
+        {
+          "calls": [],
+          "name": "FindWindowPlacementAndResize",
+          "type": "void (int, int, _Bool)"
+        },
+        {
+          "calls": [
+            "GetNumItems"
+          ],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [
+            "MakeScreenshotWithConfirm",
+            "MenuClickSaveLoad",
+            "PlaceLandBlockInfo",
+            "ShowBuildAirToolbar",
+            "ShowBuildDocksToolbar",
+            "ShowBuildIndustryWindow",
+            "ShowBuildRailToolbar",
+            "ShowBuildRoadToolbar",
+            "ShowBuildTreesToolbar",
+            "ShowCheatWindow",
+            "ShowClientList",
+            "ShowCompany",
+            "ShowCompanyFinances",
+            "ShowCompanyStations",
+            "ShowExtraViewportWindowForTileUnderCursor",
+            "ShowFirstLeagueTable",
+            "ShowGameOptions",
+            "ShowGoalsList",
+            "ShowMusicWindow",
+            "ShowOperatingProfitGraph",
+            "ShowSaveLoadDialog",
+            "ShowScriptDebugWindow",
+            "ShowSignList",
+            "ShowSmallMap",
+            "ShowStoryBook",
+            "ShowSubsidiesList",
+            "ShowTerraformToolbar",
+            "ShowTownDirectory",
+            "ShowVehicleListWindow",
+            "ToolbarFastForwardClick",
+            "ToolbarPauseClick",
+            "ToolbarZoomInClick",
+            "ToolbarZoomOutClick"
+          ],
+          "name": "OnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED",
+            "PlaceProc_Sign",
+            "ShowLandInfo"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetMainWindow",
+            "HandleZoomMessage"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        }
+      ],
+      "name": "MainToolbarWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "refresh_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2362,
+      "methods": [
+        {
+          "calls": [],
+          "name": "FindWindowPlacementAndResize",
+          "type": "void (int, int, _Bool)"
+        },
+        {
+          "calls": [
+            "GetMaskForRoadTramType",
+            "GetRoadTypes"
+          ],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ConvertYMDToDate",
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "ConvertYMDToDate",
+            "GetString",
+            "GetStringBoundingBox",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "SndClickBeep"
+          ],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [
+            "IsSpecialHotkey",
+            "MakeScreenshotWithConfirm",
+            "MenuClickSaveLoad",
+            "PlaceLandBlockInfo",
+            "ShowBuildRoadScenToolbar",
+            "ShowEditorTerraformToolbar",
+            "ShowExtraViewportWindowForTileUnderCursor",
+            "ShowFoundTownWindow",
+            "ShowGameOptions",
+            "ShowMusicWindow",
+            "ShowSmallMap"
+          ],
+          "name": "OnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED",
+            "PlaceProc_Sign",
+            "ShowLandInfo"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnTimeout",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetMainWindow",
+            "HandleZoomMessage"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "ParseInteger",
+            "SetStartingYear"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        }
+      ],
+      "name": "ScenarioEditorToolbarWindow",
+      "tag": "struct"
+    }
+  ]
+}

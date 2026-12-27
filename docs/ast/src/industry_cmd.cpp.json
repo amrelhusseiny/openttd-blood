@@ -1,0 +1,1807 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_industry_pool",
+      "storage": null,
+      "type": "IndustryPool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 69,
+      "name": "_industry_sound_ctr",
+      "storage": "static",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 70,
+      "name": "_industry_sound_tile",
+      "storage": "static",
+      "type": "TileIndex"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 72,
+      "name": "industries",
+      "storage": null,
+      "type": "std::array<FlatSet<IndustryID>, NUM_INDUSTRYTYPES>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "_industry_specs",
+      "storage": null,
+      "type": "IndustrySpec[240]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 75,
+      "name": "_industry_tile_specs",
+      "storage": null,
+      "type": "IndustryTileSpec[512]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 76,
+      "name": "_industry_builder",
+      "storage": null,
+      "type": "IndustryBuildData"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 325,
+      "name": "_industry_draw_tile_procs",
+      "storage": "static",
+      "type": "IndustryDrawTileProc *const[5]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 997,
+      "name": "_plantfarmfield_type",
+      "storage": "static",
+      "type": "const uint8_t[16]",
+      "values": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "3",
+        "3",
+        "4",
+        "4",
+        "4",
+        "5",
+        "5",
+        "5",
+        "6",
+        "6",
+        "6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1323,
+      "name": "_ignore_industry_restrictions",
+      "storage": "extern",
+      "type": "bool"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1415,
+      "name": "_check_new_industry_procs",
+      "storage": "static",
+      "type": "const EnumIndexArray<CheckNewIndustryProc *const, IndustryCheck, IndustryCheck::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2868,
+      "name": "PERCENT_TRANSPORTED_60",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "153"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2869,
+      "name": "PERCENT_TRANSPORTED_80",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "204"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3126,
+      "name": "_economy_industries_daily",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3163,
+      "name": "_economy_industries_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3290,
+      "name": "_tile_type_industry_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    }
+  ],
+  "enums": [],
+  "file": "src/industry_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "ShowIndustryViewWindow",
+      "storage": null,
+      "type": "void (IndustryID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "BuildOilRig",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "WhoCanServiceIndustry",
+      "storage": "static",
+      "type": "int (Industry *)"
+    },
+    {
+      "calls": [
+        "begin",
+        "copy",
+        "end",
+        "fill"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "ResetIndustries",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetByTile"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "GetIndustryType",
+      "storage": null,
+      "type": "IndustryType (Tile)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "GetIndustrySpec",
+      "storage": null,
+      "type": "const IndustrySpec *(IndustryType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "GetIndustryTileSpec",
+      "storage": null,
+      "type": "const IndustryTileSpec *(IndustryGfx)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetAnimationFrame",
+        "IsIndustryCompleted"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 252,
+      "name": "IndustryDrawSugarMine",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetAnimationFrame",
+        "IsIndustryCompleted"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "IndustryDrawToffeeQuarry",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetAnimationFrame",
+        "IsIndustryCompleted"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 285,
+      "name": "IndustryDrawBubbleGenerator",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetAnimationFrame"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 293,
+      "name": "IndustryDrawToyFactory",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetAnimationFrame",
+        "IsIndustryCompleted"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 309,
+      "name": "IndustryDrawCoalPlantSparks",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "DrawFoundation",
+        "DrawGroundSprite",
+        "DrawNewIndustryTile",
+        "DrawWaterClassGround",
+        "GetAnimationFrame",
+        "GetByTile",
+        "GetColourPalette",
+        "GetIndustryConstructionStage",
+        "GetIndustryGfx",
+        "GetIndustryTileSpec",
+        "GroundSpritePaletteTransform",
+        "IsInsideMM",
+        "IsInvisibilitySet",
+        "IsTileOnWater",
+        "IsTransparencySet",
+        "SpriteLayoutPaletteTransform",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 334,
+      "name": "DrawTile_Industry",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "ConvertBooleanCallback",
+        "FlatteningFoundation",
+        "GetByTile",
+        "GetIndustryGfx",
+        "GetIndustryTileCallback",
+        "GetIndustryTileSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 397,
+      "name": "GetFoundation_Industry",
+      "storage": "static",
+      "type": "Foundation (TileIndex, Slope)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetByTile",
+        "GetCargoTranslation",
+        "GetIndustryGfx",
+        "GetIndustryTileCallback",
+        "GetIndustryTileSpec",
+        "IsValidCargoType",
+        "begin",
+        "distance",
+        "end",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "AddAcceptedCargo_Industry",
+      "storage": "static",
+      "type": "void (TileIndex, CargoArray &, CargoTypes &)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetGRFConfig",
+        "GetIndustrySpec",
+        "IsIndustryCompleted",
+        "operator=",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 477,
+      "name": "GetTileDesc_Industry",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "BroadcastNewEvent",
+        "CommandCostWithParam",
+        "GetByTile",
+        "GetIndustryGfx",
+        "GetIndustrySpec",
+        "GetIndustryTileSpec",
+        "HasBit",
+        "Invalid",
+        "NewEvent",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 495,
+      "name": "ClearTile_Industry",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "EconomyIsInRecession",
+        "GetByTile",
+        "GetIndustrySpec",
+        "IsValidCargoType",
+        "MoveGoodsToStation",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 531,
+      "name": "TransportIndustryGoods",
+      "storage": "static",
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "DeleteAnimatedTile",
+        "GetAnimationFrame",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 557,
+      "name": "AnimateSugarSieve",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DeleteAnimatedTile",
+        "GetAnimationFrame",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame",
+        "SndPlayTileFx"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 577,
+      "name": "AnimateToffeeQuarry",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DeleteAnimatedTile",
+        "GetAnimationFrame",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 594,
+      "name": "AnimateBubbleCatcher",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DeleteAnimatedTile",
+        "GetAnimationFrame",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 607,
+      "name": "AnimatePowerPlantSparks",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DeleteAnimatedTile",
+        "GetAnimationFrame",
+        "GetIndustryAnimationLoop",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame",
+        "SetIndustryAnimationLoop",
+        "SndPlayTileFx"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 619,
+      "name": "AnimateToyFactory",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyByTile",
+        "SetIndustryGfx"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 643,
+      "name": "AnimatePlasticFountain",
+      "storage": "static",
+      "type": "void (TileIndex, IndustryGfx)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "DeleteAnimatedTile",
+        "GetAnimationFrame",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame",
+        "SetIndustryConstructionStage",
+        "SetIndustryGfx",
+        "current"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 650,
+      "name": "AnimateOilWell",
+      "storage": "static",
+      "type": "void (TileIndex, IndustryGfx)"
+    },
+    {
+      "calls": [
+        "GetAnimationFrame",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame",
+        "SndPlayTileFx"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 665,
+      "name": "AnimateMineTower",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AnimateBubbleCatcher",
+        "AnimateMineTower",
+        "AnimateNewIndustryTile",
+        "AnimateOilWell",
+        "AnimatePlasticFountain",
+        "AnimatePowerPlantSparks",
+        "AnimateSugarSieve",
+        "AnimateToffeeQuarry",
+        "AnimateToyFactory",
+        "GetIndustryGfx",
+        "GetIndustryTileSpec"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 698,
+      "name": "AnimateTile_Industry",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicle",
+        "GetTileMaxPixelZ",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 749,
+      "name": "CreateChimneySmoke",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddAnimatedTile",
+        "BuildOilRig",
+        "CreateChimneySmoke",
+        "GetIndustryConstructionCounter",
+        "GetIndustryConstructionStage",
+        "GetIndustryGfx",
+        "GetIndustryIndex",
+        "IsIndustryCompleted",
+        "IsTileType",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame",
+        "SetIndustryAnimationLoop",
+        "SetIndustryCompleted",
+        "SetIndustryConstructionCounter",
+        "SetIndustryConstructionStage",
+        "TileDiffXY",
+        "TriggerIndustryTileAnimation_ConstructionStageChanged",
+        "operator+",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 758,
+      "name": "MakeIndustryTileBigger",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicleAbove",
+        "Random",
+        "SndPlayTileFx",
+        "TileX",
+        "TileY",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 818,
+      "name": "TileLoopIndustry_BubbleGenerator",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddAnimatedTile",
+        "Chance16",
+        "CreateEffectVehicleAbove",
+        "DeleteAnimatedTile",
+        "GetByTile",
+        "GetIndustryGfx",
+        "GetIndustryTileSpec",
+        "IsIndustryCompleted",
+        "IsTileOnWater",
+        "IsTileType",
+        "MakeIndustryTileBigger",
+        "MarkTileDirtyByTile",
+        "ResetIndustryConstructionStage",
+        "SetAnimationFrame",
+        "SetIndustryAnimationLoop",
+        "SetIndustryCompleted",
+        "SetIndustryConstructionStage",
+        "SetIndustryGfx",
+        "SndPlayTileFx",
+        "TileLoopIndustry_BubbleGenerator",
+        "TileLoop_Water",
+        "TileX",
+        "TileY",
+        "TransportIndustryGoods",
+        "TriggerIndustryAnimation",
+        "TriggerIndustryTileAnimation",
+        "TriggerIndustryTileRandomisation",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 841,
+      "name": "TileLoop_Industry",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetIndustryIndex",
+        "ShowIndustryViewWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 961,
+      "name": "ClickTile_Industry",
+      "storage": "static",
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 968,
+      "name": "ChangeTileOwner_Industry",
+      "storage": "static",
+      "type": "void (TileIndex, Owner, Owner)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetByTile",
+        "GetIndustrySpec",
+        "IsTileType",
+        "IsValidCargoType",
+        "any_of",
+        "begin",
+        "end",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 983,
+      "name": "IsTileForestIndustry",
+      "storage": null,
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetClearGround",
+        "GetTileType",
+        "GetTreeGround",
+        "IsSnowTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1006,
+      "name": "IsSuitableForFarmField",
+      "storage": "static",
+      "type": "bool (TileIndex, bool, bool)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "DiagDirToAxis",
+        "GetFence",
+        "IsClearGround",
+        "IsTileType",
+        "OtherAxis",
+        "ReverseDiagDir",
+        "SetFence",
+        "TileOffsByAxis",
+        "TileOffsByDiagDir",
+        "WrapToMap",
+        "current",
+        "operator+",
+        "operator+=",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1029,
+      "name": "SetupFarmFieldFence",
+      "storage": "static",
+      "type": "void (TileIndex, int, uint8_t, DiagDirection)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetSnowLine",
+        "GetTileZ",
+        "IsSuitableForFarmField",
+        "MakeField",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetClearCounter",
+        "SetupFarmFieldFence",
+        "TileDiffXY",
+        "TileX",
+        "TileY",
+        "current",
+        "min",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator-",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1053,
+      "name": "PlantFarmField",
+      "storage": "static",
+      "type": "void (TileIndex, IndustryID)"
+    },
+    {
+      "calls": [
+        "PlantFarmField",
+        "Random",
+        "TileAddWrap",
+        "current",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1104,
+      "name": "PlantRandomFarmField",
+      "storage": null,
+      "type": "void (const Industry *)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "Do",
+        "GetTreeGrowth",
+        "IsIndustryCompleted",
+        "IsTileType",
+        "IsValidCargoType",
+        "ScaleByCargoScale",
+        "SndPlayTileFx",
+        "begin",
+        "end",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1118,
+      "name": "ChopLumberMillTrees",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "IsValidCargoType",
+        "ScaleByCargoScale",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1153,
+      "name": "ProduceIndustryGoodsHelper",
+      "storage": "static",
+      "type": "void (Industry *, bool)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "Chance16R",
+        "ChopLumberMillTrees",
+        "ConvertBooleanCallback",
+        "GetIndustryCallback",
+        "GetIndustrySpec",
+        "IndustryProductionCallback",
+        "PlantRandomFarmField",
+        "ProduceIndustryGoodsHelper",
+        "Random",
+        "ScaleByInverseCargoScale",
+        "SndPlayTileFx",
+        "TriggerIndustryAnimation",
+        "TriggerIndustryRandomisation",
+        "any_of",
+        "begin",
+        "current",
+        "end",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1165,
+      "name": "ProduceIndustryGoods",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "ProduceIndustryGoods",
+        "SndPlayTileFx",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1238,
+      "name": "OnTick_Industry",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1266,
+      "name": "CheckNewIndustry_None",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileZ",
+        "HighestSnowLine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1276,
+      "name": "CheckNewIndustry_Forest",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceFromEdgeDir",
+        "SizeX",
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1293,
+      "name": "CheckScaledDistanceFromEdge",
+      "storage": "static",
+      "type": "bool (TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "CheckScaledDistanceFromEdge",
+        "TileAddXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1314,
+      "name": "CheckNewIndustry_OilRefinery",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckScaledDistanceFromEdge",
+        "TileAddXY",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1330,
+      "name": "CheckNewIndustry_OilRig",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileZ",
+        "HighestSnowLine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1345,
+      "name": "CheckNewIndustry_Farm",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1360,
+      "name": "CheckNewIndustry_Plantation",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1373,
+      "name": "CheckNewIndustry_Water",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1386,
+      "name": "CheckNewIndustry_Lumbermill",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileZ"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1399,
+      "name": "CheckNewIndustry_BubbleGen",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "Get",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1437,
+      "name": "FindTownForIndustry",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, IndustryType, Town **)"
+    },
+    {
+      "calls": [
+        "ComplementSlope",
+        "IsSteepSlope",
+        "operator&"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1453,
+      "name": "IsSlopeRefused",
+      "storage": null,
+      "type": "bool (Slope, Slope)"
+    },
+    {
+      "calls": [
+        "Do",
+        "EnsureNoVehicleOnGround",
+        "GetIndustrySpec",
+        "GetIndustryTileSpec",
+        "GetTranslatedIndustryTileID",
+        "HasBit",
+        "HasTileWaterClass",
+        "IsBridgeAbove",
+        "IsTileFlat",
+        "IsTileOnWater",
+        "IsTileType",
+        "IsValidTile",
+        "IsWaterTile",
+        "TileAddWrap",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1477,
+      "name": "CheckIfIndustryTilesAreFree",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, const IndustryTileLayout &, IndustryType)"
+    },
+    {
+      "calls": [
+        "GetIndustryTileSpec",
+        "GetTileSlope",
+        "GetTranslatedIndustryTileID",
+        "IsSlopeRefused",
+        "PerformIndustryTileSlopeCheck",
+        "TileAddWrap",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1538,
+      "name": "CheckIfIndustryTileSlopes",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, const IndustryTileLayout &, size_t, IndustryType, uint16_t, Owner, IndustryAvailabilityCallType, bool *)"
+    },
+    {
+      "calls": [
+        "DistanceMax",
+        "GetIndustrySpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1580,
+      "name": "CheckIfIndustryIsAllowed",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, IndustryType, const Town *)"
+    },
+    {
+      "calls": [
+        "CheckCanTerraformSurroundingTiles",
+        "Delta",
+        "GetTileType",
+        "TileDiffXY",
+        "TileHeight",
+        "TileX",
+        "TileY",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator-",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1593,
+      "name": "CheckCanTerraformSurroundingTiles",
+      "storage": "static",
+      "type": "bool (TileIndex, uint, int)"
+    },
+    {
+      "calls": [
+        "CheckCanTerraformSurroundingTiles",
+        "Do",
+        "ExtractCommandCost",
+        "MaxX",
+        "MaxY",
+        "TileDiffXY",
+        "TileHeight",
+        "TileX",
+        "TileY",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1628,
+      "name": "CheckIfCanLevelIndustryPlatform",
+      "storage": "static",
+      "type": "bool (TileIndex, DoCommandFlags, const IndustryTileLayout &)"
+    },
+    {
+      "calls": [
+        "DistanceMax",
+        "Get",
+        "GetIndustrySpec",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1698,
+      "name": "CheckIfFarEnoughFromConflictingIndustry",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, IndustryType)"
+    },
+    {
+      "calls": [
+        "AddIndustryNewsItem",
+        "BroadcastNewEvent",
+        "GetEncodedString",
+        "GetIndustrySpec",
+        "Invalid",
+        "NewEvent",
+        "move",
+        "operator<=>",
+        "operator=",
+        "operator>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1719,
+      "name": "AdvertiseIndustryOpening",
+      "storage": "static",
+      "type": "void (const Industry *)"
+    },
+    {
+      "calls": [
+        "ForAllStationsAroundTiles",
+        "GetIndustryIndex",
+        "IsTileType",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1738,
+      "name": "PopulateStationsNearby",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "AddAnimatedTile",
+        "ClampTo",
+        "Do",
+        "ErrorUnknownCallbackResult",
+        "GB",
+        "GetCargoTranslation",
+        "GetIndustryCallback",
+        "GetIndustrySpec",
+        "GetIndustryTileSpec",
+        "GetTranslatedIndustryTileID",
+        "GetWaterClass",
+        "IndustryProductionCallback",
+        "InvalidateWindowData",
+        "IsValidCargoType",
+        "IsWaterTile",
+        "MakeIndustry",
+        "PlantRandomFarmField",
+        "PopulateStationsNearby",
+        "Random",
+        "RandomRange",
+        "ScaleByCargoScale",
+        "SetIndustryConstructionCounter",
+        "SetIndustryConstructionStage",
+        "SetWindowDirty",
+        "ToTileIndexDiff",
+        "TriggerIndustryTileAnimation_ConstructionStageChanged",
+        "UpdateValidHistory",
+        "any_of",
+        "begin",
+        "current",
+        "end",
+        "operator()",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1767,
+      "name": "DoCreateNewIndustry",
+      "storage": "static",
+      "type": "void (Industry *, TileIndex, IndustryType, const IndustryTileLayout &, size_t, Town *, Owner, uint16_t)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CheckIfCallBackAllowsCreation",
+        "CheckIfCanLevelIndustryPlatform",
+        "CheckIfFarEnoughFromConflictingIndustry",
+        "CheckIfIndustryIsAllowed",
+        "CheckIfIndustryTileSlopes",
+        "CheckIfIndustryTilesAreFree",
+        "Create",
+        "DoCreateNewIndustry",
+        "FindTownForIndustry",
+        "GetIndustrySpec",
+        "move",
+        "operator=",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 2005,
+      "name": "CreateNewIndustryHelper",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, IndustryType, DoCommandFlags, const IndustrySpec *, size_t, uint32_t, uint16_t, Owner, IndustryAvailabilityCallType, Industry **)"
+    },
+    {
+      "calls": [
+        "AdvertiseIndustryOpening",
+        "CreateNewIndustryHelper",
+        "GB",
+        "GetEncodedString",
+        "GetIndustryProbabilityCallback",
+        "GetIndustrySpec",
+        "Invalid",
+        "IsLocalCompany",
+        "Random",
+        "RandomRange",
+        "RandomTileSeed",
+        "ShowErrorMessage",
+        "current",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2069,
+      "name": "CmdBuildIndustry",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, IndustryType, uint32_t, bool, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2160,
+      "name": "CmdIndustrySetFlags",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, IndustryID, IndustryControlFlags)"
+    },
+    {
+      "calls": [
+        "AddIndustryNewsItem",
+        "GetEncodedString",
+        "GetIfValid",
+        "GetIndustrySpec",
+        "NOT_REACHED",
+        "WhoCanServiceIndustry",
+        "current",
+        "move",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2182,
+      "name": "CmdIndustrySetProduction",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, IndustryID, uint8_t, bool, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IsValidID",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2237,
+      "name": "CmdIndustrySetExclusivity",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, IndustryID, Owner, bool)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateWindowData",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2266,
+      "name": "CmdIndustrySetText",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, IndustryID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "CreateNewIndustryHelper",
+        "GB",
+        "GetIndustrySpec",
+        "Random",
+        "RandomRange",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2289,
+      "name": "CreateNewIndustry",
+      "storage": "static",
+      "type": "Industry *(TileIndex, IndustryType, IndustryAvailabilityCallType)"
+    },
+    {
+      "calls": [
+        "GetIndustryProbabilityCallback",
+        "GetIndustrySpec",
+        "ScaleBySize",
+        "ScaleBySize1D",
+        "operator*",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2309,
+      "name": "GetScaledIndustryGenerationProbability",
+      "storage": "static",
+      "type": "uint32_t (IndustryType, std::optional<bool>, bool *)"
+    },
+    {
+      "calls": [
+        "GetIndustryProbabilityCallback",
+        "GetIndustrySpec",
+        "operator<",
+        "operator<=>",
+        "operator>",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2337,
+      "name": "GetIndustryGamePlayProbability",
+      "storage": "static",
+      "type": "uint16_t (IndustryType, uint8_t *)"
+    },
+    {
+      "calls": [
+        "ScaleBySize",
+        "min",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2361,
+      "name": "GetNumberOfIndustries",
+      "storage": "static",
+      "type": "uint ()"
+    },
+    {
+      "calls": [
+        "CreateNewIndustry",
+        "Random",
+        "RandomTileSeed",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2391,
+      "name": "PlaceIndustry",
+      "storage": "static",
+      "type": "Industry *(IndustryType, IndustryAvailabilityCallType, bool)"
+    },
+    {
+      "calls": [
+        "IncreaseGeneratingWorldProgress",
+        "PlaceIndustry"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2407,
+      "name": "PlaceInitialIndustry",
+      "storage": "static",
+      "type": "void (IndustryType, bool, bool)"
+    },
+    {
+      "calls": [
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2419,
+      "name": "GetCurrentTotalNumberOfIndustries",
+      "storage": "static",
+      "type": "uint ()"
+    },
+    {
+      "calls": [
+        "GetScaledIndustryGenerationProbability",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2475,
+      "name": "GetScaledProbabilities",
+      "storage": "static",
+      "type": "IndustryGenerationProbabilities (bool)"
+    },
+    {
+      "calls": [
+        "GetNumberOfIndustries",
+        "GetScaledProbabilities",
+        "PlaceInitialIndustry",
+        "RandomRange",
+        "ScaleByLandProportion",
+        "SetGeneratingWorldProgress",
+        "current",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2492,
+      "name": "GenerateIndustries",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "accumulate",
+        "begin",
+        "end",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2549,
+      "name": "SumHistory",
+      "storage": null,
+      "type": "Industry::ProducedHistory (std::span<const Industry::ProducedHistory>)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "accumulate",
+        "begin",
+        "end",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2558,
+      "name": "SumHistory",
+      "storage": null,
+      "type": "Industry::AcceptedHistory (std::span<const Industry::AcceptedHistory>)"
+    },
+    {
+      "calls": [
+        "GetAndResetAccumulatedAverage",
+        "IsValidCargoType",
+        "RotateHistory",
+        "UpdateValidHistory",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2570,
+      "name": "UpdateIndustryStatistics",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2613,
+      "name": "ClearAllIndustryCachedNames",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "GetIndustryTypeCount"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2754,
+      "name": "CheckIndustryCloseDownProtection",
+      "storage": "static",
+      "type": "bool (IndustryType)"
+    },
+    {
+      "calls": [
+        "IndustryTemporarilyRefusesCargo",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2772,
+      "name": "CanCargoServiceIndustry",
+      "storage": "static",
+      "type": "void (CargoType, Industry *, bool *, bool *)"
+    },
+    {
+      "calls": [
+        "CanCargoServiceIndustry",
+        "Get",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2796,
+      "name": "WhoCanServiceIndustry",
+      "storage": null,
+      "type": "int (Industry *)"
+    },
+    {
+      "calls": [
+        "AddIndustryNewsItem",
+        "Get",
+        "GetEncodedString",
+        "NOT_REACHED",
+        "WhoCanServiceIndustry",
+        "abs",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2849,
+      "name": "ReportNewsProductionChangeIndustry",
+      "storage": "static",
+      "type": "void (Industry *, CargoType, int)"
+    },
+    {
+      "calls": [
+        "AddIndustryNewsItem",
+        "AddTileNewsItem",
+        "BroadcastNewEvent",
+        "Chance16",
+        "Chance16I",
+        "CheckIndustryCloseDownProtection",
+        "Clamp",
+        "ClampU",
+        "GB",
+        "GetCargoTypeByLabel",
+        "GetEncodedString",
+        "GetIndustryCallback",
+        "GetIndustrySpec",
+        "HasBit",
+        "Invalid",
+        "IsValidCargoType",
+        "MapGRFStringID",
+        "NOT_REACHED",
+        "NewEvent",
+        "Random",
+        "RandomRange",
+        "ReportNewsProductionChangeIndustry",
+        "SetWindowDirty",
+        "TileDiffXY",
+        "WhoCanServiceIndustry",
+        "abs",
+        "current",
+        "max",
+        "min",
+        "move",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator-",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>",
+        "operator>=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2876,
+      "name": "ChangeIndustryProduction",
+      "storage": "static",
+      "type": "void (Industry *, bool)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ChangeIndustryProduction",
+        "GetCurrentTotalNumberOfIndustries",
+        "GetRandom",
+        "InvalidateWindowData",
+        "SetWindowDirty",
+        "current",
+        "min"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 3086,
+      "name": "RunEconomyIndustriesDaily",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "RunEconomyIndustriesDaily"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3131,
+      "name": "OracleRunIndustryDaily",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3136,
+      "name": "OracleSetIndustrySettings",
+      "storage": null,
+      "type": "void (uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "ChangeIndustryProduction",
+        "InvalidateWindowData",
+        "Iterate",
+        "SetWindowDirty",
+        "UpdateIndustryStatistics",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3143,
+      "name": "RunEconomyIndustriesMonthly",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "RunEconomyIndustriesMonthly"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3168,
+      "name": "OracleRunIndustryMonthly",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3174,
+      "name": "InitializeIndustries",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GetIndustrySpec",
+        "GetIndustryTypeCount",
+        "GetScaledIndustryGenerationProbability",
+        "Invalid",
+        "ShowErrorMessage"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 3183,
+      "name": "CheckIndustries",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AutoslopeEnabled",
+        "ConvertBooleanCallback",
+        "Do",
+        "GetByTile",
+        "GetIndustryGfx",
+        "GetIndustryTileCallback",
+        "GetIndustryTileSpec",
+        "GetSlopeMaxZ",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "IsSteepSlope",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3260,
+      "name": "TerraformTile_Industry",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int, Slope)"
+    },
+    {
+      "calls": [
+        "IsValidCargoType",
+        "end",
+        "find_if",
+        "rbegin",
+        "rend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3314,
+      "name": "TrimIndustryAcceptedProduced",
+      "storage": null,
+      "type": "void (Industry *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "probs",
+          "type": "std::array<uint32_t, NUM_INDUSTRYTYPES>"
+        },
+        {
+          "bits": null,
+          "name": "force_one",
+          "type": "std::array<bool, NUM_INDUSTRYTYPES>"
+        },
+        {
+          "bits": null,
+          "name": "total",
+          "type": "uint64_t"
+        },
+        {
+          "bits": null,
+          "name": "num_forced",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2463,
+      "name": "IndustryGenerationProbabilities",
+      "tag": "struct"
+    }
+  ]
+}

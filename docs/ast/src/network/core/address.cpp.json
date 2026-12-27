@@ -1,0 +1,248 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/address.cpp",
+  "functions": [
+    {
+      "calls": [
+        "getnameinfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "GetHostname",
+      "storage": null,
+      "type": "const std::string &(void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "ntohs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "GetPort",
+      "storage": null,
+      "type": "uint16_t (void) const"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "htons"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "SetPort",
+      "storage": null,
+      "type": "void (uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetAddressFormatString",
+      "storage": "static",
+      "type": "std::string_view (uint16_t, _Bool)"
+    },
+    {
+      "calls": [
+        "GetAddressFormatString",
+        "format",
+        "runtime"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "GetAddressAsString",
+      "storage": null,
+      "type": "std::string (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "ResolveLoopProc",
+      "storage": "static",
+      "type": "int (addrinfo *)"
+    },
+    {
+      "calls": [
+        "ResolveLoopProc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "GetAddress",
+      "storage": null,
+      "type": "const sockaddr_storage *(void)"
+    },
+    {
+      "calls": [
+        "ResolveLoopProc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "IsFamily",
+      "storage": null,
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "htonl"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "IsInNetmask",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "AddressFamilyAsString",
+        "DebugPrint",
+        "FS2OTTD",
+        "IsVisibleSeverity",
+        "ResolveLoopProc",
+        "SocketTypeAsString",
+        "any_of",
+        "compile_string_to_view",
+        "copy_n",
+        "duration_cast",
+        "format",
+        "freeaddrinfo",
+        "gai_strerror",
+        "getaddrinfo",
+        "ignore_unused",
+        "move",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "Resolve",
+      "storage": null,
+      "type": "int (int, int, int, SocketList *, LoopProc)"
+    },
+    {
+      "calls": [
+        "AddressFamilyAsString",
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "SetNoDelay",
+        "SetNonBlocking",
+        "SetReusePort",
+        "SocketTypeAsString",
+        "bind",
+        "close",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "listen",
+        "setsockopt",
+        "socket"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 293,
+      "name": "ListenLoopProc",
+      "storage": "static",
+      "type": "int (addrinfo *)"
+    },
+    {
+      "calls": [
+        "ListenLoopProc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 346,
+      "name": "Listen",
+      "storage": null,
+      "type": "void (int, SocketList *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 368,
+      "name": "SocketTypeAsString",
+      "storage": null,
+      "type": "std::string_view (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 383,
+      "name": "AddressFamilyAsString",
+      "storage": null,
+      "type": "std::string_view (int)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "getpeername",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 398,
+      "name": "GetPeerAddress",
+      "storage": null,
+      "type": "NetworkAddress (int)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "getsockname",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 414,
+      "name": "GetSockAddress",
+      "storage": null,
+      "type": "NetworkAddress (int)"
+    },
+    {
+      "calls": [
+        "GetPeerAddress"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 430,
+      "name": "GetPeerName",
+      "storage": null,
+      "type": "const std::string (int)"
+    },
+    {
+      "calls": [
+        "ParseCompanyFromConnectionString",
+        "ParseFullConnectionString",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "Parse",
+      "storage": null,
+      "type": "ServerAddress (std::string_view, uint16_t, CompanyID *)"
+    }
+  ],
+  "types": []
+}

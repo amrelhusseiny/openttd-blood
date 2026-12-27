@@ -1,0 +1,53 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/tunnel_map.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetTileZ",
+        "GetTunnelBridgeDirection",
+        "IsTunnelTile",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "GetOtherTunnelEnd",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileZ",
+        "GetTunnelBridgeDirection",
+        "IsTunnelTile",
+        "IsValidTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "IsTunnelInWayDir",
+      "storage": null,
+      "type": "_Bool (TileIndex, int, DiagDirection)"
+    },
+    {
+      "calls": [
+        "IsTunnelInWayDir",
+        "MaxX",
+        "MaxY",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "IsTunnelInWay",
+      "storage": null,
+      "type": "_Bool (TileIndex, int)"
+    }
+  ],
+  "types": []
+}

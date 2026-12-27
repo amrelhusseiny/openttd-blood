@@ -1,0 +1,734 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 65,
+      "name": "_company_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_currency_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 67,
+      "name": "_difficulty_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "_multimedia_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 69,
+      "name": "_economy_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 70,
+      "name": "_game_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 71,
+      "name": "_gui_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 72,
+      "name": "_linkgraph_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 73,
+      "name": "_locale_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "_misc_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 75,
+      "name": "_network_private_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 76,
+      "name": "_network_secrets_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 77,
+      "name": "_network_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "_news_display_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "_old_gameopt_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 80,
+      "name": "_pathfinding_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 81,
+      "name": "_script_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 82,
+      "name": "_window_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 83,
+      "name": "_world_settings",
+      "storage": null,
+      "type": "SettingTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/settings_table.cpp",
+  "functions": [
+    {
+      "calls": [
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "SettingTitleWallclock",
+      "storage": "static",
+      "type": "StringID (const IntSettingDesc &)"
+    },
+    {
+      "calls": [
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "SettingHelpWallclock",
+      "storage": "static",
+      "type": "StringID (const IntSettingDesc &)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "SettingsValueVelocityUnit",
+      "storage": "static",
+      "type": "std::pair<StringParameter, StringParameter> (const IntSettingDesc &, int32_t)"
+    },
+    {
+      "calls": [
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "SettingsValueAbsolute",
+      "storage": "static",
+      "type": "std::pair<StringParameter, StringParameter> (const IntSettingDesc &, int32_t)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "ServiceIntervalSettingsValueText",
+      "storage": "static",
+      "type": "std::pair<StringParameter, StringParameter> (const IntSettingDesc &, int32_t)"
+    },
+    {
+      "calls": [
+        "PositionMainToolbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "v_PositionMainToolbar",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "PositionNetworkChatWindow",
+        "PositionNewsMessage",
+        "PositionStatusbar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 154,
+      "name": "v_PositionStatusbar",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "BuildLandLegend",
+        "BuildOwnerLegend",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "RedrawSmallmap",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "BuildLinkStatsLegend",
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 174,
+      "name": "UpdateLinkgraphColours",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 180,
+      "name": "StationSpreadChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "UpdateConsists",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "CompanyServiceInterval",
+        "Get",
+        "IsValidID",
+        "Iterate",
+        "SetWindowClassesDirty",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "UpdateAllServiceInterval",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetServiceIntervalClamped",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 244,
+      "name": "CanUpdateServiceInterval",
+      "storage": "static",
+      "type": "_Bool (VehicleType, int32_t &)"
+    },
+    {
+      "calls": [
+        "IsValidID",
+        "Iterate",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "UpdateServiceInterval",
+      "storage": "static",
+      "type": "void (VehicleType, int32_t)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "NOT_REACHED",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "GetDefaultServiceInterval",
+      "storage": "static",
+      "type": "int32_t (const IntSettingDesc &, VehicleType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 301,
+      "name": "GetServiceIntervalRange",
+      "storage": "static",
+      "type": "std::tuple<int32_t, uint32_t> (const IntSettingDesc &)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData",
+        "Iterate",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 319,
+      "name": "TrainAccelerationModelChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "TrainSlopeSteepnessChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData",
+        "Iterate",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 347,
+      "name": "RoadVehAccelerationModelChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "RoadVehSlopeSteepnessChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "DeleteVehicleNews",
+        "Get",
+        "Iterate",
+        "SetWindowWidgetDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 376,
+      "name": "AircraftRangeChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 391,
+      "name": "TownFoundingChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "AdjustGUIZoom",
+        "ConstrainAllViewportsZoom",
+        "GfxClearSpriteCache",
+        "InvalidateWindowClassesData",
+        "ReInitAllWindows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 400,
+      "name": "ZoomMinMaxChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "GfxClearSpriteCache",
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 410,
+      "name": "SpriteZoomMinChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "InvalidateWindowClassesData",
+        "ReInitAllWindows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "InvalidateNewGRFChangeWindows",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData",
+        "ResetVehicleColourMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 429,
+      "name": "InvalidateCompanyLiveryWindow",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData",
+        "UpdateAirportsNoise"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 435,
+      "name": "DifficultyNoiseChange",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GetGameSettings",
+        "GetInfoList",
+        "InvalidateWindowClassesData",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "MaxNoAIsChange",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "RoadVehiclesAreBuilt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 460,
+      "name": "CheckRoadSide",
+      "storage": "static",
+      "type": "_Bool (int32_t &)"
+    },
+    {
+      "calls": [
+        "ParseSingleValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 472,
+      "name": "ConvertLandscape",
+      "storage": "static",
+      "type": "std::optional<uint32_t> (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "IsTileType",
+        "Iterate",
+        "MaxX",
+        "MaxY",
+        "ShowErrorMessage",
+        "TileHeight",
+        "TileX",
+        "TileXY",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 479,
+      "name": "CheckFreeformEdges",
+      "storage": "static",
+      "type": "_Bool (int32_t &)"
+    },
+    {
+      "calls": [
+        "MakeVoid",
+        "MarkWholeScreenDirty",
+        "MaxX",
+        "MaxY",
+        "SetTileHeight",
+        "SetTileType",
+        "SizeX",
+        "SizeY",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 526,
+      "name": "UpdateFreeformEdges",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ResetToCurrentNewGRFConfig",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 552,
+      "name": "CheckDynamicEngines",
+      "storage": "static",
+      "type": "_Bool (int32_t &)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "Iterate",
+        "ShowErrorMessage",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 564,
+      "name": "CheckMaxHeightLevel",
+      "storage": "static",
+      "type": "_Bool (int32_t &)"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty",
+        "RecomputeCatchmentForAll"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 582,
+      "name": "StationCatchmentChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData",
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 588,
+      "name": "MaxVehiclesChanged",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 599,
+      "name": "ReplaceAsteriskWithEmptyPassword",
+      "storage": "static",
+      "type": "_Bool (std::string &)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "NetworkServerSendConfigUpdate",
+        "NetworkServerUpdateGameInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 606,
+      "name": "UpdateClientConfigValues",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ConvertYMDToDate",
+        "InvalidateWindowClassesData",
+        "Iterate",
+        "SetDate",
+        "UpdateAllServiceInterval",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 620,
+      "name": "ChangeTimekeepingUnits",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ChangeTimekeepingUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 662,
+      "name": "ChangeMinutesPerYear",
+      "storage": "static",
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 695,
+      "name": "GetMinutesPerYearRange",
+      "storage": "static",
+      "type": "std::tuple<int32_t, uint32_t> (const IntSettingDesc &)"
+    },
+    {
+      "calls": [
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 707,
+      "name": "CanChangeTimetableMode",
+      "storage": "static",
+      "type": "_Bool (int32_t &)"
+    }
+  ],
+  "types": []
+}

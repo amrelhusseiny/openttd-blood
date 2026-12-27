@@ -1,0 +1,188 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 214,
+      "name": "_nested_main_status_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "1",
+        "14",
+        "0",
+        "140",
+        "12",
+        "-127",
+        "14",
+        "1",
+        "40",
+        "12",
+        "1",
+        "0",
+        "-127",
+        "14",
+        "2",
+        "140",
+        "12"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 223,
+      "name": "_main_status_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "2",
+        "0",
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/statusbar_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DrawString",
+        "FillDrawPixelInfo",
+        "GetStringBoundingBox",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "DrawScrollingStatusText",
+      "storage": "static",
+      "type": "_Bool (const NewsItem &, int, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "IsNewsTickerShown",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 243,
+      "name": "ShowStatusBar",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "saving",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "ticker_scroll",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "ticker_scroll_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        },
+        {
+          "bits": false,
+          "name": "reminder_timeout",
+          "type": "TimeoutTimer<TimerWindow>"
+        },
+        {
+          "bits": false,
+          "name": "daily_interval",
+          "type": "const IntervalTimer<TimerGameCalendar>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 56,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [],
+          "name": "FindWindowPlacementAndResize",
+          "type": "void (int, int, _Bool)"
+        },
+        {
+          "calls": [
+            "DateAtStartOfYear",
+            "GetParamMaxValue",
+            "GetString",
+            "GetStringBoundingBox",
+            "Iterate",
+            "abs",
+            "max",
+            "maxdim"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawScrollingStatusText",
+            "DrawSprite",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetIfValid",
+            "GetSpriteSize",
+            "GetStatusbarNews",
+            "GetString",
+            "InvalidateWindowData",
+            "IsValidID",
+            "ScaleGUITrad"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "ResetObjectToPlace",
+            "ShowCompanyFinances",
+            "ShowLastNewsMessage"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        }
+      ],
+      "name": "StatusBarWindow",
+      "tag": "struct"
+    }
+  ]
+}

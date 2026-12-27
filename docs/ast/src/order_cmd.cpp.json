@@ -1,0 +1,662 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_orderlist_pool",
+      "storage": null,
+      "type": "OrderListPool",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/order_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "Free",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "MakeGoToStation",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "MakeGoToDepot",
+      "storage": null,
+      "type": "void (DestinationID, OrderDepotTypeFlags, OrderNonStopFlags, OrderDepotActionFlags, CargoType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "MakeGoToWaypoint",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "MakeLoading",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "MakeLeaveStation",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "MakeDummy",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "MakeConditional",
+      "storage": null,
+      "type": "void (VehicleOrderID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "MakeImplicit",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "SetRefit",
+      "storage": null,
+      "type": "void (CargoType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 159,
+      "name": "Equals",
+      "storage": null,
+      "type": "_Bool (const Order &) const"
+    },
+    {
+      "calls": [
+        "GB",
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 181,
+      "name": "MapOldOrder",
+      "storage": null,
+      "type": "uint16_t (void) const"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "InvalidateVehicleOrder",
+      "storage": null,
+      "type": "void (const Vehicle *, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "AssignOrder",
+      "storage": null,
+      "type": "void (const Order &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 253,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 280,
+      "name": "RecalculateTimetableDuration",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateWindowClassesData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 293,
+      "name": "FreeChain",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 327,
+      "name": "GetNextDecisionNode",
+      "storage": null,
+      "type": "VehicleOrderID (VehicleOrderID, uint) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "GetNextStoppingStation",
+      "storage": null,
+      "type": "void (std::vector<StationID> &, const Vehicle *, VehicleOrderID, uint) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "InvalidateWindowClassesData",
+        "begin",
+        "end",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 417,
+      "name": "InsertOrderAt",
+      "storage": null,
+      "type": "void (Order &&, VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 439,
+      "name": "DeleteOrderAt",
+      "storage": null,
+      "type": "void (VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "begin",
+        "rotate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 457,
+      "name": "MoveOrder",
+      "storage": null,
+      "type": "void (VehicleOrderID, VehicleOrderID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 476,
+      "name": "RemoveVehicle",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 486,
+      "name": "IsCompleteTimetable",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 539,
+      "name": "OrderGoesToStation",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *, const Order &)"
+    },
+    {
+      "calls": [
+        "DeleteVehicleNews"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 552,
+      "name": "DeleteOrderWarnings",
+      "storage": "static",
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 563,
+      "name": "GetLocation",
+      "storage": null,
+      "type": "TileIndex (const Vehicle *, _Bool) const"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "DistanceSquare",
+        "GetOrderDistance",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 590,
+      "name": "GetOrderDistance",
+      "storage": null,
+      "type": "uint (VehicleOrderID, VehicleOrderID, const Vehicle *, int)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CanVehicleUseStation",
+        "CheckOwnership",
+        "GetIfValid",
+        "GetTileOwner",
+        "GetVehicleCannotUseStationReason",
+        "InsertOrder",
+        "IsCompanyBuildableVehicleType",
+        "IsRailDepotTile",
+        "IsRoadDepotTile",
+        "IsShipDepotTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 622,
+      "name": "CmdInsertOrder",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID, const Order &)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DeleteOrderWarnings",
+        "GetWindowClassForVehicleType",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowClassesData",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 852,
+      "name": "InsertOrder",
+      "storage": null,
+      "type": "void (Vehicle *, Order &&, VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "DeleteVehicleOrders",
+        "GetWindowClassForVehicleType",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowClassesData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 922,
+      "name": "DecloneOrder",
+      "storage": "static",
+      "type": "CommandCost (Vehicle *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DecloneOrder",
+        "DeleteOrder",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 939,
+      "name": "CmdDeleteOrder",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 961,
+      "name": "CancelLoadingDueToDeletedOrder",
+      "storage": "static",
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "CancelLoadingDueToDeletedOrder",
+        "DeleteOrderWarnings",
+        "GetWindowClassForVehicleType",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowClassesData",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 977,
+      "name": "DeleteOrder",
+      "storage": null,
+      "type": "void (Vehicle *, VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "InvalidateVehicleOrder",
+        "IsCompanyBuildableVehicleType",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1041,
+      "name": "CmdSkipToOrder",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DeleteOrderWarnings",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowClassesData",
+        "IsCompanyBuildableVehicleType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1079,
+      "name": "CmdMoveOrder",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID, VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DeleteOrderWarnings",
+        "GetIfValid",
+        "InvalidateVehicleOrder",
+        "IsCompanyBuildableVehicleType",
+        "NOT_REACHED",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1177,
+      "name": "CmdModifyOrder",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID, ModifyOrderFlags, uint16_t)"
+    },
+    {
+      "calls": [
+        "GetOrderDistance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1471,
+      "name": "CheckAircraftOrderDistance",
+      "storage": "static",
+      "type": "_Bool (const Aircraft *, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CanVehicleUseStation",
+        "CheckAircraftOrderDistance",
+        "CheckOwnership",
+        "Create",
+        "DecloneOrder",
+        "DeleteVehicleOrders",
+        "From",
+        "Get",
+        "GetIfValid",
+        "GetVehicleCannotUseStationReason",
+        "GetWindowClassForVehicleType",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowClassesData",
+        "IsCompanyBuildableVehicleType",
+        "OrderGoesToStation",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1505,
+      "name": "CmdCloneOrder",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, CloneOptions, VehicleID, VehicleID)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "InvalidateVehicleOrder",
+        "IsCompanyBuildableVehicleType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1642,
+      "name": "CmdOrderRefit",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID, CargoType)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "AircraftVehInfo",
+        "CanVehicleUseStation",
+        "Get",
+        "GetEncodedString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1690,
+      "name": "CheckOrders",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "DeleteOrder",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowData",
+        "Iterate",
+        "RemoveOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1765,
+      "name": "RemoveOrderFromAllVehicles",
+      "storage": null,
+      "type": "void (OrderType, DestinationID, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1828,
+      "name": "HasDepotOrder",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "CancelLoadingDueToDeletedOrder",
+        "DeleteOrderWarnings"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1842,
+      "name": "DeleteVehicleOrders",
+      "storage": null,
+      "type": "void (Vehicle *, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1874,
+      "name": "GetServiceIntervalClamped",
+      "storage": null,
+      "type": "uint16_t (int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1893,
+      "name": "CheckForValidOrders",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1909,
+      "name": "OrderConditionCompare",
+      "storage": "static",
+      "type": "_Bool (OrderConditionComparator, int, int)"
+    },
+    {
+      "calls": [
+        "CalcPercentVehicleFilled",
+        "DateToYear",
+        "From",
+        "NOT_REACHED",
+        "OrderConditionCompare",
+        "ToPercent16",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1935,
+      "name": "ProcessConditionalOrder",
+      "storage": null,
+      "type": "VehicleOrderID (const Order *, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "AircraftNextAirportPos_and_Order",
+        "Do",
+        "From",
+        "Get",
+        "ProcessConditionalOrder",
+        "UpdateOrderDest",
+        "UpdateVehicleTimetable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1967,
+      "name": "UpdateOrderDest",
+      "storage": null,
+      "type": "_Bool (Vehicle *, const Order *, int, _Bool)"
+    },
+    {
+      "calls": [
+        "CheckForValidOrders",
+        "From",
+        "Get",
+        "GetStationIndex",
+        "GetWindowClassForVehicleType",
+        "HandleMissingAircraftOrders",
+        "InvalidateVehicleOrder",
+        "IsTileType",
+        "NOT_REACHED",
+        "SetWindowClassesDirty",
+        "UpdateOrderDest",
+        "UpdateVehicleTimetable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2095,
+      "name": "ProcessOrders",
+      "storage": null,
+      "type": "_Bool (Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2194,
+      "name": "ShouldStopAtStation",
+      "storage": null,
+      "type": "_Bool (const Vehicle *, StationID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2204,
+      "name": "CanLoadOrUnload",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2220,
+      "name": "CanLeaveWithCargo",
+      "storage": null,
+      "type": "_Bool (_Bool) const"
+    }
+  ],
+  "types": []
+}

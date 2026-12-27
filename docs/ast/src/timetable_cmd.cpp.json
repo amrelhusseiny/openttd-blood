@@ -1,0 +1,136 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/timetable_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetStartTickFromDate",
+      "storage": null,
+      "type": "TimerGameTick::TickCounter (TimerGameEconomy::Date)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "GetDateFromStartTick",
+      "storage": null,
+      "type": "TimerGameEconomy::Date (TimerGameTick::TickCounter)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "ChangeTimetable",
+      "storage": "static",
+      "type": "void (Vehicle *, VehicleOrderID, uint16_t, ModifyTimetableFlags, _Bool)"
+    },
+    {
+      "calls": [
+        "ChangeTimetable",
+        "CheckOwnership",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "CmdChangeTimetable",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleOrderID, ModifyTimetableFlags, uint16_t)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "Do",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 229,
+      "name": "CmdBulkChangeTimetable",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, ModifyTimetableFlags, uint16_t)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "CmdSetVehicleOnTime",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 311,
+      "name": "VehicleTimetableSorter",
+      "storage": "static",
+      "type": "_Bool (Vehicle *const &, Vehicle *const &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DateAtStartOfYear",
+        "GetDateFromStartTick",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "SetWindowDirty",
+        "VehicleTimetableSorter",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 349,
+      "name": "CmdSetTimetableStart",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, _Bool, TimerGameTick::TickCounter)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "CmdAutofillTimetable",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "ChangeTimetable",
+        "SetWindowDirty",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "UpdateVehicleTimetable",
+      "storage": null,
+      "type": "void (Vehicle *, _Bool)"
+    }
+  ],
+  "types": []
+}

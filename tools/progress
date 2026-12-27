@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Update PROGRESS.md's v2 port-map summary and print it."""
+import re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PORT_MAP = ROOT / "docs/PORT_MAP.md"
+PROGRESS = ROOT / "PROGRESS.md"
+
+def counts():
+    statuses = {}
+    total = 0
+    if PORT_MAP.exists():
+        for line in PORT_MAP.read_text().splitlines():
+            m = re.match(r"\|\s*\d+\s*\|\s*`([^`]+)`\s*\|\s*([A-Z-]+)\s*\|", line)
+            if not m:
+                continue
+            f, st = m.group(1).strip(), m.group(2).strip()
+            total += 1
+            statuses[st] = statuses.get(st, 0) + 1
+    return total, statuses
+
+def main():
+    total, statuses = counts()
+    verified = statuses.get("STATE-VERIFIED", 0)
+    pct = (100.0 * verified / total) if total else 0.0
+    summary = (
+        "## v2 port map summary\n\n"
+        f"- C++ source files in PORT_MAP: **{total}**\n"
+        f"- STATE-VERIFIED: **{verified}** ({pct:.1f}%)\n"
+        "- Status counts: " + ", ".join(f"{k}={v}" for k, v in sorted(statuses.items())) + "\n\n"
+    )
+    old = PROGRESS.read_text() if PROGRESS.exists() else ""
+    marker = "## v2 port map summary"
+    if marker in old:
+        rest = old.split(marker, 1)[1]
+        idx = rest.find("\n## ")
+        tail = rest[idx+1:] if idx >= 0 else ""
+        new = old.split(marker, 1)[0].rstrip() + "\n\n" + summary + tail
+    else:
+        new = summary + "\n" + old
+    PROGRESS.write_text(new)
+    print(f"PORT_MAP files={total} STATE-VERIFIED={verified} ({pct:.1f}%) " +
+          " ".join(f"{k}={v}" for k, v in sorted(statuses.items())))
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

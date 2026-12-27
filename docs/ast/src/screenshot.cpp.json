@@ -1,0 +1,311 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "SCREENSHOT_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "HEIGHTMAP_NAME",
+      "storage": "static",
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "_screenshot_format_name",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_screenshot_name",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_full_screenshot_path",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_heightmap_highest_peak",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 348,
+      "name": "_confirmed_screenshot_type",
+      "storage": "static",
+      "type": "ScreenshotType"
+    }
+  ],
+  "enums": [],
+  "file": "src/screenshot.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetName",
+        "GetProviders",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "GetScreenshotProvider",
+      "storage": "static",
+      "type": "const ScreenshotProvider *(void)"
+    },
+    {
+      "calls": [
+        "GetScreenshotProvider"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "GetCurrentScreenshotExtension",
+      "storage": null,
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "CurrentScreenCallback",
+      "storage": "static",
+      "type": "void (void *, uint, uint, uint)"
+    },
+    {
+      "calls": [
+        "ScaleByZoom",
+        "ViewportDoDraw",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "LargeWorldCallback",
+      "storage": "static",
+      "type": "void (Viewport &, void *, uint, uint, uint)"
+    },
+    {
+      "calls": [
+        "FileExists",
+        "FiosGetScreenshotDir",
+        "GenerateDefaultSaveName",
+        "format",
+        "format_append"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "MakeScreenshotName",
+      "storage": "static",
+      "type": "std::string_view (std::string_view, std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "CurrentScreenCallback",
+        "GetCurrentBlitter",
+        "GetScreenshotProvider",
+        "MakeScreenshotName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "MakeSmallScreenshot",
+      "storage": "static",
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "GetMainWindow",
+        "RemapCoords",
+        "Size",
+        "TilePixelHeight",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "UnScaleByZoom",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "SetupScreenshotViewport",
+      "storage": "static",
+      "type": "Viewport (ScreenshotType, uint32_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "GetScreenshotProvider",
+        "LargeWorldCallback",
+        "MakeScreenshotName",
+        "SetupScreenshotViewport"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 285,
+      "name": "MakeLargeWorldScreenshot",
+      "storage": "static",
+      "type": "_Bool (ScreenshotType, uint32_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "TileAddXY",
+        "TileHeight",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 305,
+      "name": "HeightmapCallback",
+      "storage": "static",
+      "type": "void (void *, uint, uint, uint)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "GetScreenshotProvider",
+        "HeightmapCallback",
+        "Iterate",
+        "SizeX",
+        "SizeY",
+        "TileHeight",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 326,
+      "name": "MakeHeightmapScreenshot",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "MakeScreenshot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 354,
+      "name": "ScreenshotConfirmationCallback",
+      "storage": "static",
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "MakeScreenshot",
+        "ScreenshotConfirmationCallback",
+        "SetupScreenshotViewport",
+        "ShowQuery",
+        "SizeX",
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 365,
+      "name": "MakeScreenshotWithConfirm",
+      "storage": null,
+      "type": "void (ScreenshotType)"
+    },
+    {
+      "calls": [
+        "DrawDirtyBlocks",
+        "GetEncodedString",
+        "GetScreenshotProvider",
+        "MakeHeightmapScreenshot",
+        "MakeLargeWorldScreenshot",
+        "MakeMinimapWorldScreenshot",
+        "MakeScreenshotName",
+        "MakeSmallScreenshot",
+        "NOT_REACHED",
+        "SetScreenshotWindowVisibility",
+        "ShowErrorMessage",
+        "UndrawMouseCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 393,
+      "name": "RealMakeScreenshot",
+      "storage": "static",
+      "type": "_Bool (ScreenshotType, const std::string &, uint32_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetInstance",
+        "RealMakeScreenshot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 468,
+      "name": "MakeScreenshot",
+      "storage": null,
+      "type": "_Bool (ScreenshotType, const std::string &, uint32_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetSmallMapOwnerPixels",
+        "GetTileType",
+        "SizeX",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 485,
+      "name": "MinimapScreenCallback",
+      "storage": "static",
+      "type": "void (void *, uint, uint, uint)"
+    },
+    {
+      "calls": [
+        "GetScreenshotProvider",
+        "MakeScreenshotName",
+        "MinimapScreenCallback",
+        "SizeX",
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 510,
+      "name": "MakeMinimapWorldScreenshot",
+      "storage": null,
+      "type": "_Bool (void)"
+    }
+  ],
+  "types": []
+}

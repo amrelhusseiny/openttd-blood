@@ -1,0 +1,73 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_airport.cpp",
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "_airport_mngr",
+      "storage": null,
+      "type": "AirportOverrideManager"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "specs",
+      "storage": null,
+      "type": "AirportSpec[128]"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_airport.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Assign",
+        "GetWithoutOverride"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_airport.cpp",
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "BindAirportSpecs",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 261,
+      "name": "GetCustomAirportSprite",
+      "storage": null,
+      "type": "SpriteID (const AirportSpec *, uint8_t)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "GetAirportCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, Station *, TileIndex, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GetGRFStringID",
+        "operator+",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 283,
+      "name": "GetAirportTextCallback",
+      "storage": null,
+      "type": "StringID (const AirportSpec *, uint8_t, uint16_t)"
+    }
+  ],
+  "types": []
+}

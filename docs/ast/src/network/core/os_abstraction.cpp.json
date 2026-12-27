@@ -1,0 +1,110 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/os_abstraction.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "WouldBlock",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "IsConnectionReset",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "IsConnectInProgress",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "strerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "AsString",
+      "storage": null,
+      "type": "std::string_view (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "HasError",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "__errno_location"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "GetLast",
+      "storage": null,
+      "type": "NetworkError (void)"
+    },
+    {
+      "calls": [
+        "ioctl"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 133,
+      "name": "SetNonBlocking",
+      "storage": null,
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "setsockopt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "SetNoDelay",
+      "storage": null,
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "setsockopt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "SetReusePort",
+      "storage": null,
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "getsockopt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "GetSocketError",
+      "storage": null,
+      "type": "NetworkError (int)"
+    }
+  ],
+  "types": []
+}

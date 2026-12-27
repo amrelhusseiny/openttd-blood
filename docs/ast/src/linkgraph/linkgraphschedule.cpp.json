@@ -1,0 +1,122 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "instance",
+      "storage": null,
+      "type": "LinkGraphSchedule",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/linkgraph/linkgraphschedule.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "SpawnNext",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "IsJoinWithUnfinishedJobDue",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "JoinNext",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "Run",
+      "storage": null,
+      "type": "void (LinkGraphJob *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 111,
+      "name": "SpawnAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "Clear",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "ShiftDates",
+      "storage": null,
+      "type": "void (TimerGameEconomy::Date)"
+    },
+    {
+      "calls": [
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 169,
+      "name": "StateGameLoop_LinkGraphPauseControl",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "AfterLoad_LinkGraphPauseControl",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SetInactive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "OnTick_LinkGraph",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

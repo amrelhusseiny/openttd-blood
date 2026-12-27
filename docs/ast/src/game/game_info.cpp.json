@@ -1,0 +1,92 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/game/game_info.cpp",
+  "functions": [
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "CheckAPIVersion",
+      "storage": "static",
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "sq_pushstring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "PushClassName",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [
+        "AddLabels",
+        "AddSetting",
+        "Constructor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (Squirrel &)"
+    },
+    {
+      "calls": [
+        "CheckAPIVersion",
+        "Constructor",
+        "format",
+        "sq_getinstanceup",
+        "sq_setinstanceup",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "Constructor",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "CanLoadFromVersion",
+      "storage": null,
+      "type": "_Bool (int) const"
+    },
+    {
+      "calls": [
+        "Constructor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (Squirrel &)"
+    },
+    {
+      "calls": [
+        "Constructor",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "Constructor",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    }
+  ],
+  "types": []
+}

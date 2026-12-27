@@ -1,0 +1,2386 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 91,
+      "name": "empty_sharesmap",
+      "storage": null,
+      "type": "const FlowStat::SharesMap",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2875,
+      "name": "_dock_tileoffs_chkaround",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<TileIndexDiffC>",
+      "values": [
+        "-1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2882,
+      "name": "_dock_w_chk",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<uint8_t>",
+      "values": [
+        "2",
+        "1",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2884,
+      "name": "_dock_h_chk",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<uint8_t>",
+      "values": [
+        "1",
+        "2",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 4366,
+      "name": "_economy_stations_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "2",
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 5383,
+      "name": "_tile_type_station_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Rail",
+          "value": "0"
+        },
+        {
+          "name": "Road",
+          "value": "1"
+        },
+        {
+          "name": "Airport",
+          "value": "2"
+        },
+        {
+          "name": "Oilrig",
+          "value": "3"
+        },
+        {
+          "name": "Dock",
+          "value": "4"
+        },
+        {
+          "name": "Heliport",
+          "value": "5"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 221,
+      "name": "StationNaming",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/station_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetByTile",
+        "IsAirport"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "IsHangar",
+      "storage": null,
+      "type": "_Bool (Tile)"
+    },
+    {
+      "calls": [
+        "TileAddWrap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 159,
+      "name": "CountMapSquareAround",
+      "storage": "static",
+      "type": "int (TileIndex, CMSAMatcher)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetByTile",
+        "GetIndustrySpec",
+        "IsTileType",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "CMSAMine",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsTileType",
+        "IsWater"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "CMSAWater",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 215,
+      "name": "CMSATree",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "CMSAMine",
+        "CMSATree",
+        "CMSAWater",
+        "CountMapSquareAround",
+        "DistanceFromEdge",
+        "DistanceMax",
+        "GetIndustrySpec",
+        "GetIndustryType",
+        "GetTileZ",
+        "IsInsideMM",
+        "IsTileForestIndustry",
+        "IsTileType",
+        "Iterate",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "GenerateStationName",
+      "storage": "static",
+      "type": "StringID (Station *, TileIndex, StationNaming)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "ForAllStationsRadius"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 413,
+      "name": "GetClosestDeletedStation",
+      "storage": "static",
+      "type": "Station *(TileIndex)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 436,
+      "name": "GetTileArea",
+      "storage": null,
+      "type": "TileArea (StationType) const"
+    },
+    {
+      "calls": [
+        "GetString",
+        "MakeStation",
+        "RemapCoords2",
+        "SetWindowDirty",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "UpdateVirtCoord",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 472,
+      "name": "MoveSign",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 484,
+      "name": "UpdateAllStationVirtCoords",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs",
+        "IsExpected",
+        "MakeParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 491,
+      "name": "FillCachedName",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 497,
+      "name": "ClearAllStationCachedNames",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 509,
+      "name": "GetAcceptanceMask",
+      "storage": null,
+      "type": "CargoTypes (const Station *)"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 524,
+      "name": "GetCargoWaitingMask",
+      "storage": null,
+      "type": "CargoTypes (const Station *)"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "GetEncodedString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 540,
+      "name": "ShowRejectOrAcceptNews",
+      "storage": "static",
+      "type": "void (const Station *, CargoTypes, _Bool)"
+    },
+    {
+      "calls": [
+        "AddProducedCargo",
+        "Get",
+        "GetIndustryIndex",
+        "IsTileType",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 554,
+      "name": "GetProductionAroundTiles",
+      "storage": null,
+      "type": "CargoArray (TileIndex, int, int, int)"
+    },
+    {
+      "calls": [
+        "AddAcceptedCargo",
+        "GetByTile",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 591,
+      "name": "GetAcceptanceAroundTiles",
+      "storage": null,
+      "type": "std::pair<CargoArray, CargoTypes> (TileIndex, int, int, int)"
+    },
+    {
+      "calls": [
+        "AddAcceptedCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 613,
+      "name": "GetAcceptanceAroundStation",
+      "storage": "static",
+      "type": "std::pair<CargoArray, CargoTypes> (const Station *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetAcceptanceAroundStation",
+        "GetAcceptanceMask",
+        "IsCargoInClass",
+        "IsValidID",
+        "SetWindowWidgetDirty",
+        "ShowRejectOrAcceptNews",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 630,
+      "name": "UpdateStationAcceptance",
+      "storage": null,
+      "type": "void (Station *, _Bool)"
+    },
+    {
+      "calls": [
+        "ClampU",
+        "From",
+        "Get",
+        "IsExpected",
+        "IsValidID",
+        "TileX",
+        "TileXY",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 678,
+      "name": "UpdateStationSignCoord",
+      "storage": "static",
+      "type": "void (BaseStation *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CheckStationSpread",
+        "ClosestTownFromTile",
+        "Create",
+        "GenerateStationName",
+        "GetClosestDeletedStation",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 711,
+      "name": "BuildStationPart",
+      "storage": "static",
+      "type": "CommandCost (Station **, DoCommandFlags, _Bool, TileArea, StationNaming)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "UpdateStationSignCoord"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 748,
+      "name": "DeleteStationIfEmpty",
+      "storage": "static",
+      "type": "void (BaseStation *)"
+    },
+    {
+      "calls": [
+        "DeleteStationIfEmpty",
+        "DirtyCompanyInfrastructureWindows",
+        "InvalidateWindowData",
+        "MarkCatchmentTilesDirty",
+        "NOT_REACHED",
+        "SetWindowWidgetDirty",
+        "UpdateStationAcceptance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 763,
+      "name": "AfterStationTileSetChange",
+      "storage": null,
+      "type": "void (_Bool, StationType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 802,
+      "name": "ClearTile_Station",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CanBuildDepotByTileh",
+        "EnsureNoVehicleOnGround",
+        "GetSlopeMaxZ",
+        "GetTileSlopeZ",
+        "IsBridgeAbove",
+        "IsSteepSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 813,
+      "name": "CheckBuildableTile",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DiagDirections, int &, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "CheckBuildableTile",
+        "Do",
+        "IsTileFlat",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 862,
+      "name": "CheckFlatLandAirport",
+      "storage": "static",
+      "type": "CommandCost (AirportTileTableIterator, DoCommandFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 891,
+      "name": "GetBridgeTooLowMessageForStationType",
+      "storage": "static",
+      "type": "StringID (StationType)"
+    },
+    {
+      "calls": [
+        "CommandCostWithParam",
+        "Do",
+        "GetBridgeTooLowMessageForStationType",
+        "GetTileMaxZ",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 917,
+      "name": "IsStationBridgeAboveOk",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, std::span<const BridgeableTileInfo>, StationType, StationGfx, int, StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 937,
+      "name": "GetStationBridgeableTileInfo",
+      "storage": "static",
+      "type": "std::span<const BridgeableTileInfo> (StationType)"
+    },
+    {
+      "calls": [
+        "GetBridgeHeight",
+        "GetSouthernBridgeEnd",
+        "GetStationBridgeableTileInfo",
+        "IsBridgeAbove",
+        "IsStationBridgeAboveOk"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 950,
+      "name": "IsRailStationBridgeAboveOk",
+      "storage": null,
+      "type": "CommandCost (TileIndex, const StationSpec *, StationType, StationGfx)"
+    },
+    {
+      "calls": [
+        "GetBridgeHeight",
+        "GetSouthernBridgeEnd",
+        "GetStationBridgeableTileInfo",
+        "IsBridgeAbove",
+        "IsStationBridgeAboveOk"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 967,
+      "name": "IsRoadStationBridgeAboveOk",
+      "storage": null,
+      "type": "CommandCost (TileIndex, const RoadStopSpec *, StationType, StationGfx)"
+    },
+    {
+      "calls": [
+        "GetBridgeHeight",
+        "GetSouthernBridgeEnd",
+        "GetStationBridgeableTileInfo",
+        "IsBridgeAbove",
+        "IsStationBridgeAboveOk"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 982,
+      "name": "IsDockBridgeAboveOk",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, StationGfx)"
+    },
+    {
+      "calls": [
+        "GetBridgeHeight",
+        "GetSouthernBridgeEnd",
+        "GetStationBridgeableTileInfo",
+        "IsBridgeAbove",
+        "IsStationBridgeAboveOk"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 996,
+      "name": "IsBuoyBridgeAboveOk",
+      "storage": null,
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDirs",
+        "AxisToTrack",
+        "CheckBuildableTile",
+        "ClearTile_Station",
+        "Do",
+        "Get",
+        "GetRailReservationTrackBits",
+        "GetRailType",
+        "GetStationIndex",
+        "GetTrackBits",
+        "GetTrainForReservation",
+        "HasPowerOnRail",
+        "HasSignals",
+        "Invalid",
+        "IsPlainRailTile",
+        "IsRailStation",
+        "IsTileType",
+        "PerformStationTileSlopeCheck"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1021,
+      "name": "CheckFlatLandRailStation",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, TileIndex, int &, DoCommandFlags, Axis, StationID *, RailType, std::vector<Train *> &, StationClassID, uint16_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "AxisToRoadBits",
+        "CheckBuildableTile",
+        "CheckOwnership",
+        "ClearTile_Station",
+        "Do",
+        "FindFirstBit",
+        "GetAllRoadBits",
+        "GetDisallowedRoadDirections",
+        "GetDriveThroughStopAxis",
+        "GetRoadBits",
+        "GetRoadOwner",
+        "GetRoadType",
+        "GetStationIndex",
+        "GetStationType",
+        "HasPowerOnRoad",
+        "Invalid",
+        "IsAnyRoadStop",
+        "IsDriveThroughStopTile",
+        "IsNormalRoadTile",
+        "IsRoadStationBridgeAboveOk",
+        "IsTileType",
+        "IsValidID",
+        "OtherAxis",
+        "RoadBuildCost",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1101,
+      "name": "CheckFlatLandRoadStop",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, int &, const RoadStopSpec *, DoCommandFlags, DiagDirections, _Bool, StationType, Axis, StationID *, RoadType)"
+    },
+    {
+      "calls": [
+        "FindJoiningBaseStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1295,
+      "name": "FindJoiningStation",
+      "storage": "static",
+      "type": "CommandCost (StationID, StationID, _Bool, TileArea, Station **)"
+    },
+    {
+      "calls": [
+        "FindJoiningBaseStation",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1310,
+      "name": "FindJoiningWaypoint",
+      "storage": null,
+      "type": "CommandCost (StationID, StationID, _Bool, TileArea, Waypoint **, _Bool)"
+    },
+    {
+      "calls": [
+        "FreeTrainTrackReservation",
+        "IsRailStationTile",
+        "ReverseTrackdir",
+        "SetRailStationPlatformReservation",
+        "TrackdirToExitdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1323,
+      "name": "FreeTrainReservation",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "IsRailStationTile",
+        "ReverseTrackdir",
+        "SetRailStationPlatformReservation",
+        "TrackdirToExitdir",
+        "TryPathReserve"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1335,
+      "name": "RestoreTrainReservation",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "CheckFlatLandRailStation",
+        "GetRailStationAxis",
+        "IsRailStationTile",
+        "RailBuildCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1357,
+      "name": "CalculateRailStationCost",
+      "storage": "static",
+      "type": "CommandCost (TileArea, DoCommandFlags, Axis, StationID *, RailType, std::vector<Train *> &, StationClassID, uint16_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1398,
+      "name": "GetStationTileFlags",
+      "storage": "static",
+      "type": "StationSpec::TileFlags (StationGfx, const StationSpec *)"
+    },
+    {
+      "calls": [
+        "GetStationGfx",
+        "GetStationTileFlags",
+        "IsRailStation",
+        "SetStationTileBlocked",
+        "SetStationTileHavePylons",
+        "SetStationTileHaveWires"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1410,
+      "name": "SetRailStationTileFlags",
+      "storage": null,
+      "type": "void (TileIndex, const StationSpec *)"
+    },
+    {
+      "calls": [
+        "AddTrackToSignalBuffer",
+        "AllocateSpecToStation",
+        "AssignSpecToStation",
+        "AxisToDiagDir",
+        "AxisToTrack",
+        "BuildStationPart",
+        "CalculateRailStationCost",
+        "CheckIfAuthorityAllowsNewStation",
+        "CheckStationSpread",
+        "Convert8bitBooleanCallback",
+        "DeallocateSpecFromStation",
+        "DeleteAnimatedTile",
+        "DeleteNewGRFInspectWindow",
+        "ErrorUnknownCallbackResult",
+        "FindJoiningStation",
+        "FreeTrainReservation",
+        "GB",
+        "Get",
+        "GetClassCount",
+        "GetCustomStationSpecIndex",
+        "GetPlatformInfo",
+        "GetRailStationAxis",
+        "GetRailType",
+        "GetStationCallback",
+        "GetTrainForReservation",
+        "HasBit",
+        "HasStationReservation",
+        "HasStationTileRail",
+        "Invalid",
+        "IsBridgeAbove",
+        "IsCompatibleTrainStationTile",
+        "IsRailStationBridgeAboveOk",
+        "IsRailStationTile",
+        "IsStationTileBlocked",
+        "IsValidAxis",
+        "IsValidID",
+        "IsValidTile",
+        "IsWaypointClass",
+        "MakeRailStation",
+        "OtherAxis",
+        "Random",
+        "RestoreTrainReservation",
+        "SetAnimationFrame",
+        "SetCustomStationSpecIndex",
+        "SetRailStationPlatformReservation",
+        "SetRailStationTileFlags",
+        "SetStationGfx",
+        "SetStationTileRandomBits",
+        "TileAddWrap",
+        "TileOffsByAxis",
+        "TileOffsByDiagDir",
+        "TriggerStationAnimation",
+        "ValParamRailType",
+        "YapfNotifyTrackLayoutChange",
+        "make_tuple",
+        "min",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1432,
+      "name": "CmdBuildRailStation",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, RailType, Axis, uint8_t, uint8_t, StationClassID, uint16_t, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "TileDiffXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1646,
+      "name": "MakeStationAreaSmaller",
+      "storage": "static",
+      "type": "TileArea (BaseStation *, TileArea, _Bool (*)(BaseStation *, TileIndex))"
+    },
+    {
+      "calls": [
+        "GetStationIndex",
+        "IsTileType",
+        "MakeStationAreaSmaller"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1700,
+      "name": "MakeStationSpreadAreaSmaller",
+      "storage": "static",
+      "type": "void (BaseStation *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1706,
+      "name": "TileBelongsToRailStation",
+      "storage": "static",
+      "type": "_Bool (BaseStation *, TileIndex)"
+    },
+    {
+      "calls": [
+        "MakeStationAreaSmaller",
+        "TileBelongsToRailStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1711,
+      "name": "MakeRailStationAreaSmaller",
+      "storage": "static",
+      "type": "void (BaseStation *)"
+    },
+    {
+      "calls": [
+        "GetStationIndex",
+        "IsDockTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1716,
+      "name": "TileBelongsToShipStation",
+      "storage": "static",
+      "type": "_Bool (BaseStation *, TileIndex)"
+    },
+    {
+      "calls": [
+        "MakeStationAreaSmaller",
+        "TileBelongsToShipStation",
+        "UpdateStationDockingTiles"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1721,
+      "name": "MakeShipStationAreaSmaller",
+      "storage": "static",
+      "type": "void (Station *)"
+    },
+    {
+      "calls": [
+        "GetStationIndex",
+        "IsRoadWaypointTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1727,
+      "name": "TileBelongsToRoadWaypointStation",
+      "storage": "static",
+      "type": "_Bool (BaseStation *, TileIndex)"
+    },
+    {
+      "calls": [
+        "MakeStationAreaSmaller",
+        "TileBelongsToRoadWaypointStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1732,
+      "name": "MakeRoadWaypointStationAreaSmaller",
+      "storage": null,
+      "type": "void (BaseStation *, TileArea &)"
+    },
+    {
+      "calls": [
+        "MarkCatchmentTilesDirty",
+        "RemoveFromRailBaseStation",
+        "SetWindowWidgetDirty",
+        "Size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1856,
+      "name": "CmdRemoveFromRailStation",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "RemoveFromRailBaseStation",
+        "Size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1889,
+      "name": "CmdRemoveFromRailWaypoint",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetByTile",
+        "RemoveRailStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1944,
+      "name": "RemoveRailStation",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetByTile",
+        "RemoveRailStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1965,
+      "name": "RemoveRailWaypoint",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1981,
+      "name": "FindRoadStopSpot",
+      "storage": "static",
+      "type": "RoadStop **(_Bool, Station *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1996,
+      "name": "RemoveRoadStop",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1997,
+      "name": "RemoveRoadWaypointStop",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DoCommandFlags, int)"
+    },
+    {
+      "calls": [
+        "FindJoiningBaseStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2008,
+      "name": "FindJoiningRoadStop",
+      "storage": "static",
+      "type": "CommandCost (StationID, StationID, _Bool, TileArea, Station **)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDirs",
+        "CheckFlatLandRoadStop",
+        "IsAnyRoadStop",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2027,
+      "name": "CalculateRoadStopCost",
+      "storage": null,
+      "type": "CommandCost (TileArea, DoCommandFlags, _Bool, StationType, const RoadStopSpec *, Axis, DiagDirection, StationID *, RoadType, Money)"
+    },
+    {
+      "calls": [
+        "AllocateSpecToRoadStop",
+        "AssignSpecToRoadStop",
+        "BuildStationPart",
+        "CalculateRoadStopCost",
+        "CanAllocateItem",
+        "CheckIfAuthorityAllowsNewStation",
+        "CheckStationSpread",
+        "Convert8bitBooleanCallback",
+        "Create",
+        "DiagDirToAxis",
+        "FindJoiningRoadStop",
+        "FindRoadStopSpot",
+        "GB",
+        "Get",
+        "GetClassCount",
+        "GetRoadBits",
+        "GetRoadOwner",
+        "GetRoadStopCallback",
+        "GetRoadType",
+        "Invalid",
+        "IsNormalRoadTile",
+        "IsStationRoadStop",
+        "IsTileType",
+        "IsValidDiagDirection",
+        "IsValidID",
+        "IsValidTile",
+        "IsWaypointClass",
+        "MakeDriveThroughRoadStop",
+        "MakeRoadStop",
+        "MarkTileDirtyByTile",
+        "MayHaveRoad",
+        "Random",
+        "RemoveRoadStop",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram",
+        "SetCustomRoadStopSpecIndex",
+        "TileAddWrap",
+        "TriggerRoadStopAnimation",
+        "UpdateCompanyRoadInfrastructure",
+        "ValParamRoadType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2066,
+      "name": "CmdBuildRoadStop",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, uint8_t, uint8_t, RoadStopType, _Bool, DiagDirection, RoadType, RoadStopClassID, uint16_t, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DeallocateSpecFromRoadStop",
+        "DeleteAnimatedTile",
+        "DeleteNewGRFInspectWindow",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "FindVehiclesWithOrder",
+        "From",
+        "Get",
+        "GetByTile",
+        "GetCustomRoadStopSpecIndex",
+        "GetRoadOwner",
+        "GetRoadStopSpec",
+        "GetRoadType",
+        "HasBit",
+        "IsDriveThroughStopTile",
+        "IsTruckStop",
+        "MakeStationSpreadAreaSmaller",
+        "SetWindowClassesDirty",
+        "UpdateCompanyRoadInfrastructure"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2226,
+      "name": "RemoveRoadStop",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DeallocateSpecFromRoadStop",
+        "DeleteNewGRFInspectWindow",
+        "DeleteStationIfEmpty",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "Get",
+        "GetByTile",
+        "GetCustomRoadStopSpecIndex",
+        "GetRoadOwner",
+        "GetRoadStopSpec",
+        "GetRoadType",
+        "MakeRoadWaypointStationAreaSmaller",
+        "MakeStationSpreadAreaSmaller",
+        "SetWindowWidgetDirty",
+        "UpdateCompanyRoadInfrastructure",
+        "UpdateStationSignCoord"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2353,
+      "name": "RemoveRoadWaypointStop",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DoCommandFlags, int)"
+    },
+    {
+      "calls": [
+        "AxisToRoadBits",
+        "ClosestTownFromTile",
+        "GetDriveThroughStopAxis",
+        "GetRoadOwner",
+        "GetRoadType",
+        "IsAnyRoadStop",
+        "IsDriveThroughStopTile",
+        "IsRoadWaypoint",
+        "IsTileType",
+        "MakeRoadNormal",
+        "RemoveRoadStop",
+        "RemoveRoadWaypointStop",
+        "UpdateCompanyRoadInfrastructure",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2418,
+      "name": "RemoveGenericRoadStop",
+      "storage": "static",
+      "type": "CommandCost (DoCommandFlags, const TileArea &, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "IsValidTile",
+        "RemoveGenericRoadStop",
+        "TileAddWrap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2481,
+      "name": "CmdRemoveRoadStop",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, uint8_t, uint8_t, RoadStopType, _Bool)"
+    },
+    {
+      "calls": [
+        "RemoveGenericRoadStop",
+        "Size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2503,
+      "name": "CmdRemoveFromRoadWaypoint",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2521,
+      "name": "GetAirportNoiseLevelForDistance",
+      "storage": null,
+      "type": "uint8_t (const AirportSpec *, uint)"
+    },
+    {
+      "calls": [
+        "CalcClosestTownFromTile",
+        "DistanceManhattan",
+        "TileX",
+        "TileY",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2552,
+      "name": "AirportGetNearestTown",
+      "storage": null,
+      "type": "Town *(const AirportSpec *, Direction, TileIndex, TileIteratorWrapper<AirportTileIterator, AirportTileTableIterator> &&, uint &)"
+    },
+    {
+      "calls": [
+        "AirportGetNearestTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2596,
+      "name": "AirportGetNearestTown",
+      "storage": "static",
+      "type": "Town *(const Station *, uint &)"
+    },
+    {
+      "calls": [
+        "AirportGetNearestTown",
+        "GetAirportNoiseLevelForDistance",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2603,
+      "name": "UpdateAirportsNoise",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddAnimatedTile",
+        "AirportGetNearestTown",
+        "BuildStationPart",
+        "CheckFlatLandAirport",
+        "CheckIfAuthorityAllowsNewStation",
+        "CheckStationSpread",
+        "ClosestTownFromTile",
+        "CommandCostWithParam",
+        "FindJoiningStation",
+        "GB",
+        "Get",
+        "GetAirport",
+        "GetAirportNoiseLevelForDistance",
+        "GetIfValid",
+        "GetTranslatedAirportTileID",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsValidID",
+        "Iterate",
+        "MakeAirport",
+        "Random",
+        "SetStationTileRandomBits",
+        "SetWindowDirty",
+        "TriggerAirportTileAnimation",
+        "UpdateAirplanesOnNewStation",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2626,
+      "name": "CmdBuildAirport",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, uint8_t, uint8_t, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "AirportGetNearestTown",
+        "CheckOwnership",
+        "CloseWindowById",
+        "DeleteNewGRFInspectWindow",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "Get",
+        "GetAirportNoiseLevelForDistance",
+        "GetByTile",
+        "InvalidateWindowData",
+        "Iterate",
+        "MakeStationSpreadAreaSmaller",
+        "Reset",
+        "SetWindowClassesDirty",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2753,
+      "name": "RemoveAirport",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "Get",
+        "IsValidID",
+        "SetWindowWidgetDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2834,
+      "name": "CmdOpenCloseAirport",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StationID)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2858,
+      "name": "HasStationInUse",
+      "storage": null,
+      "type": "_Bool (StationID, _Bool, CompanyID)"
+    },
+    {
+      "calls": [
+        "BuildStationPart",
+        "CheckIfAuthorityAllowsNewStation",
+        "DiagDirToAxis",
+        "Do",
+        "FindJoiningStation",
+        "Get",
+        "GetIfValid",
+        "GetInclinedSlopeDirection",
+        "GetTileSlope",
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "HasTileWaterGround",
+        "Invalid",
+        "IsDockBridgeAboveOk",
+        "IsTileFlat",
+        "IsTileOwner",
+        "IsTileType",
+        "IsValidID",
+        "IsWaterTile",
+        "MakeDock",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "ToTileIndexDiff",
+        "UpdateStationDockingTiles",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2894,
+      "name": "CmdBuildDock",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "IsTileType",
+        "IsValidTile",
+        "TileOffsByDiagDir",
+        "UpdateStationDockingTiles"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2982,
+      "name": "RemoveDockingTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckForDockingTile",
+        "IsPossibleDockingTile",
+        "IsValidTile",
+        "SetDockingTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3003,
+      "name": "ClearDockingTilesCheckingNeighbours",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetDockDirection",
+        "GetStationGfx",
+        "IsDockTile",
+        "IsValidTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3024,
+      "name": "FindDockLandPart",
+      "storage": "static",
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "ClearDockingTilesCheckingNeighbours",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "FindDockLandPart",
+        "Get",
+        "GetByTile",
+        "GetDockDirection",
+        "IsDockTile",
+        "IsDockingTile",
+        "IsShipDestinationTile",
+        "Iterate",
+        "MakeShipStationAreaSmaller",
+        "MakeStationSpreadAreaSmaller",
+        "MakeWaterKeepingClass",
+        "MarkTileDirtyByTile",
+        "SetWindowClassesDirty",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3047,
+      "name": "RemoveDock",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3115,
+      "name": "GetStationTileLayout",
+      "storage": null,
+      "type": "const DrawTileSprites *(StationType, uint8_t)"
+    },
+    {
+      "calls": [
+        "GetSnowLine",
+        "GetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3131,
+      "name": "SplitGroundSpriteForOverlay",
+      "storage": null,
+      "type": "_Bool (const TileInfo *, SpriteID *, RailTrackOffset *)"
+    },
+    {
+      "calls": [
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3193,
+      "name": "GetStationBlockedPillars",
+      "storage": "static",
+      "type": "BridgePillarFlags (std::span<const BridgeableTileInfo>, uint8_t)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "ApplyPixelFoundationToSlope",
+        "ClrBit",
+        "EndSpriteCombine",
+        "GetCustomStationFoundationRelocation",
+        "GetFoundationSpriteBlock",
+        "HasBit",
+        "OffsetGroundSprite",
+        "StartSpriteCombine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3207,
+      "name": "DrawCustomStationFoundations",
+      "storage": "static",
+      "type": "_Bool (const StationSpec *, BaseStation *, TileInfo *, StationGfx)"
+    },
+    {
+      "calls": [
+        "AxisToRoadBits",
+        "DrawBridgeMiddle",
+        "DrawClearLandTile",
+        "DrawCustomStationFoundations",
+        "DrawFoundation",
+        "DrawGroundSprite",
+        "DrawNewAirportTile",
+        "DrawRailCatenary",
+        "DrawRailTileSeq",
+        "DrawRoadCatenary",
+        "DrawRoadGroundSprites",
+        "DrawRoadOverlays",
+        "DrawShoreTile",
+        "DrawWaterClassGround",
+        "GB",
+        "Get",
+        "GetAirportGfx",
+        "GetAnimationFrame",
+        "GetByTile",
+        "GetCanalSprite",
+        "GetCompanyPalette",
+        "GetCustomRailSprite",
+        "GetCustomRoadSprite",
+        "GetCustomStationRelocation",
+        "GetCustomStationSpecIndex",
+        "GetDockDirection",
+        "GetDriveThroughStopAxis",
+        "GetRailStationAxis",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetRoadStopLayout",
+        "GetRoadStopSpec",
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetRoadWaypointRoadside",
+        "GetStationBlockedPillars",
+        "GetStationBridgeableTileInfo",
+        "GetStationCallback",
+        "GetStationGfx",
+        "GetStationTileLayout",
+        "GetStationType",
+        "GetTileOwner",
+        "GetWaterClass",
+        "GroundSpritePaletteTransform",
+        "HasBit",
+        "HasRailCatenaryDrawn",
+        "HasStationRail",
+        "HasStationReservation",
+        "HasTileWaterClass",
+        "IsAirport",
+        "IsAnyRoadStop",
+        "IsBuoy",
+        "IsCustomStationSpecIndex",
+        "IsDock",
+        "IsDriveThroughStopTile",
+        "IsOilRig",
+        "IsRailWaypoint",
+        "IsRoadWaypointOnSnowOrDesert",
+        "IsRoadWaypointTile",
+        "IsTileOnWater",
+        "IsValidID",
+        "SplitGroundSpriteForOverlay",
+        "TileOffsByDiagDir",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3264,
+      "name": "DrawTile_Station",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "DrawRailTileSeqInGUI",
+        "DrawSprite",
+        "GetCompanyPalette",
+        "GetCustomRailSprite",
+        "GetCustomRoadSprite",
+        "GetRailTypeInfo",
+        "GetRoadTypeInfo",
+        "GetStationTileLayout",
+        "HasBit",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram",
+        "SplitGroundSpriteForOverlay"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3514,
+      "name": "StationPickerDrawSprite",
+      "storage": null,
+      "type": "void (int, int, StationType, RailType, RoadType, int)"
+    },
+    {
+      "calls": [
+        "GetRoadOwner",
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "IsDriveThroughStopTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3566,
+      "name": "FillTileDescRoadStop",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetGRFConfig",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetStationSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3604,
+      "name": "FillTileDescRailStation",
+      "storage": null,
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetByTile",
+        "GetGRFConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3623,
+      "name": "FillTileDescAirport",
+      "storage": null,
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "FillTileDescAirport",
+        "FillTileDescRailStation",
+        "FillTileDescRoadStop",
+        "GetByTile",
+        "GetGRFConfig",
+        "GetIndustrySpec",
+        "GetStationType",
+        "GetTileOwner",
+        "HasStationRail",
+        "IsAirport",
+        "IsAnyRoadStop",
+        "IsHangar",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3642,
+      "name": "GetTileDesc_Station",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "AxisToTrack",
+        "DiagDirToAxis",
+        "DiagDirToDiagTrack",
+        "GetBayRoadStopDir",
+        "GetDriveThroughStopAxis",
+        "GetRailStationTrack",
+        "HasStationRail",
+        "HasTileRoadType",
+        "IsAnyRoadStop",
+        "IsBayRoadStopTile",
+        "IsBuoy",
+        "IsStationTileBlocked",
+        "TileX",
+        "TileY",
+        "TrackBitsToTrackdirBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3678,
+      "name": "GetTileTrackStatus_Station",
+      "storage": "static",
+      "type": "TrackStatus (TileIndex, TransportType, RoadTramType, DiagDirection)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "From",
+        "GetByTile",
+        "GetRoadWaypointRoadside",
+        "GetSnowLine",
+        "GetStationType",
+        "GetTileZ",
+        "GetTownRadiusGroup",
+        "GetTropicZone",
+        "IsRoadWaypointOnSnowOrDesert",
+        "IsTileFlat",
+        "MarkTileDirtyByTile",
+        "SetRoadWaypointRoadside",
+        "TileLoop_Water",
+        "ToggleRoadWaypointOnSnowOrDesert",
+        "TriggerAirportTileAnimation",
+        "TriggerRoadStopAnimation",
+        "TriggerStationAnimation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3726,
+      "name": "TileLoop_Station",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AnimateAirportTile",
+        "AnimateRoadStopTile",
+        "AnimateStationTile",
+        "HasStationRail",
+        "IsAirport",
+        "IsAnyRoadStopTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3797,
+      "name": "AnimateTile_Station",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetByTile",
+        "IsHangar",
+        "ShowDepotWindow",
+        "ShowStationViewWindow",
+        "ShowWaypointWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3817,
+      "name": "ClickTile_Station",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "DirToDiagDir",
+        "From",
+        "GetByTile",
+        "GetRoadStopType",
+        "GetStationIndex",
+        "GetTrainStopLocation",
+        "IsRailStation",
+        "IsReversingRoadTrackdir",
+        "IsStationRoadStop",
+        "max",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3833,
+      "name": "VehicleEnterTile_Station",
+      "storage": "static",
+      "type": "VehicleEnterTileStates (Vehicle *, TileIndex, int, int)"
+    },
+    {
+      "calls": [
+        "IsTileType",
+        "TriggerHouseAnimation_WatchedCargoAccepted"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3887,
+      "name": "TriggerWatchedCargoCallbacks",
+      "storage": null,
+      "type": "void (Station *)"
+    },
+    {
+      "calls": [
+        "From",
+        "IsExpected",
+        "TriggerWatchedCargoCallbacks",
+        "UpdateStationAcceptance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3912,
+      "name": "StationHandleBigTick",
+      "storage": "static",
+      "type": "_Bool (BaseStation *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3933,
+      "name": "byte_inc_sat",
+      "storage": "static",
+      "type": "void (uint8_t *)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3945,
+      "name": "TruncateCargo",
+      "storage": "static",
+      "type": "void (const CargoSpec *, GoodsEntry *, uint)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ClampTo",
+        "GB",
+        "GetCargoCallback",
+        "HasBit",
+        "IsValidID",
+        "Iterate",
+        "Random",
+        "SetWindowDirty",
+        "SetWindowWidgetDirty",
+        "TruncateCargo",
+        "byte_inc_sat",
+        "max",
+        "min",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3967,
+      "name": "UpdateStationRating",
+      "storage": "static",
+      "type": "void (Station *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4138,
+      "name": "RerouteCargo",
+      "storage": null,
+      "type": "void (Station *, CargoType, StationID, StationID)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Get",
+        "GetIfValid",
+        "Iterate",
+        "RerouteCargo",
+        "Run"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4162,
+      "name": "DeleteStaleLinks",
+      "storage": null,
+      "type": "void (Station *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "DebugPrint",
+        "Get",
+        "Invalid",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4257,
+      "name": "IncreaseStats",
+      "storage": null,
+      "type": "void (Station *, CargoType, StationID, uint, uint, uint32_t, EdgeUpdateModes)"
+    },
+    {
+      "calls": [
+        "IncreaseStats",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4310,
+      "name": "IncreaseStats",
+      "storage": null,
+      "type": "void (Station *, const Vehicle *, StationID, uint32_t)"
+    },
+    {
+      "calls": [
+        "From",
+        "UpdateStationRating"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4327,
+      "name": "StationHandleSmallTick",
+      "storage": "static",
+      "type": "void (BaseStation *)"
+    },
+    {
+      "calls": [
+        "DeleteStaleLinks",
+        "From",
+        "IsExpected",
+        "Iterate",
+        "StationHandleBigTick",
+        "StationHandleSmallTick",
+        "TriggerAirportAnimation",
+        "TriggerRoadStopAnimation",
+        "TriggerStationAnimation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4338,
+      "name": "OnTick_Station",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "DistanceManhattan",
+        "ForAllStationsRadius"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4384,
+      "name": "ModifyStationRatingAround",
+      "storage": null,
+      "type": "void (TileIndex, Owner, int, uint)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "DebugPrint",
+        "GB",
+        "Get",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "TriggerAirportAnimation",
+        "TriggerRoadStopAnimation",
+        "TriggerRoadStopRandomisation",
+        "TriggerStationAnimation",
+        "TriggerStationRandomisation",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4397,
+      "name": "UpdateStationWaiting",
+      "storage": "static",
+      "type": "uint (Station *, CargoType, uint, Source)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4445,
+      "name": "IsUniqueStationName",
+      "storage": "static",
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "InvalidateWindowData",
+        "IsUniqueStationName",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4461,
+      "name": "CmdRenameStation",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StationID, const std::string &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "ForAllStationsRadius",
+        "GetIfValid",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4498,
+      "name": "CmdMoveStationName",
+      "storage": null,
+      "type": "std::tuple<CommandCost, StationID> (DoCommandFlags, StationID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "ResetObjectToPlace",
+        "SetViewportStationRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4535,
+      "name": "CcMoveStationName",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4544,
+      "name": "AddNearbyStationsByCatchment",
+      "storage": "static",
+      "type": "void (TileIndex, StationList &, StationList &)"
+    },
+    {
+      "calls": [
+        "AddNearbyStationsByCatchment",
+        "ForAllStationsAroundTiles",
+        "GetByTile",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4555,
+      "name": "GetStations",
+      "storage": null,
+      "type": "const StationList &(void)"
+    },
+    {
+      "calls": [
+        "IsCargoInClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4574,
+      "name": "CanMoveGoodsToStation",
+      "storage": "static",
+      "type": "_Bool (const Station *, CargoType)"
+    },
+    {
+      "calls": [
+        "CanMoveGoodsToStation",
+        "UpdateStationWaiting",
+        "stable_sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4595,
+      "name": "MoveGoodsToStation",
+      "storage": null,
+      "type": "uint (CargoType, uint, Source, const StationList &, Owner)"
+    },
+    {
+      "calls": [
+        "CheckForDockingTile",
+        "IsPossibleDockingTile",
+        "IsValidTile",
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4680,
+      "name": "UpdateStationDockingTiles",
+      "storage": null,
+      "type": "void (Station *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "ClosestTownFromTile",
+        "Create",
+        "DebugPrint",
+        "DeleteAnimatedTile",
+        "GenerateStationName",
+        "GetByTile",
+        "GetWaterClass",
+        "IsVisibleSeverity",
+        "MakeOilrig",
+        "UpdateStationAcceptance",
+        "UpdateStationDockingTiles",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4706,
+      "name": "BuildOilRig",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "MakeWaterKeepingClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4755,
+      "name": "DeleteOilRig",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeTileOwner",
+        "Do",
+        "Get",
+        "GetRailType",
+        "GetRoadOwner",
+        "GetRoadType",
+        "GetStationType",
+        "GetWaterClass",
+        "InvalidateWindowClassesData",
+        "IsAirport",
+        "IsAnyRoadStopTile",
+        "IsBuoy",
+        "IsBuoyTile",
+        "IsDriveThroughStopTile",
+        "IsRoadWaypoint",
+        "IsStationTileBlocked",
+        "IsTileOwner",
+        "IsTileType",
+        "SetRoadOwner",
+        "SetTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4772,
+      "name": "ChangeTileOwner_Station",
+      "storage": "static",
+      "type": "void (TileIndex, Owner, Owner)"
+    },
+    {
+      "calls": [
+        "CheckAllowRemoveRoad",
+        "CheckOwnership",
+        "GetAnyRoadBits",
+        "GetRoadOwner",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4865,
+      "name": "CanRemoveRoadWithStop",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CanRemoveRoadWithStop",
+        "CommandCostWithParam",
+        "GetStationType",
+        "HasTileRoadType",
+        "IsDriveThroughStopTile",
+        "RemoveAirport",
+        "RemoveBuoy",
+        "RemoveDock",
+        "RemoveRailStation",
+        "RemoveRailWaypoint",
+        "RemoveRoadStop",
+        "RemoveRoadWaypointStop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4895,
+      "name": "ClearTile_Station",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "AutoslopeCheckForAxis",
+        "AutoslopeCheckForEntranceEdge",
+        "AutoslopeEnabled",
+        "Do",
+        "GetBayRoadStopDir",
+        "GetDriveThroughStopAxis",
+        "GetRailStationAxis",
+        "GetSlopeMaxZ",
+        "GetStationType",
+        "GetTileMaxZ",
+        "IsDriveThroughStopTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4938,
+      "name": "TerraformTile_Station",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int, Slope)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4978,
+      "name": "GetShare",
+      "storage": null,
+      "type": "uint (StationID) const"
+    },
+    {
+      "calls": [
+        "Invalid",
+        "RandomRange",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4997,
+      "name": "GetVia",
+      "storage": null,
+      "type": "StationID (StationID, StationID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5050,
+      "name": "Invalidate",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5069,
+      "name": "ChangeShare",
+      "storage": null,
+      "type": "void (StationID, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5119,
+      "name": "RestrictShare",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5150,
+      "name": "ReleaseShare",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5187,
+      "name": "ScaleToMonthly",
+      "storage": null,
+      "type": "void (uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5206,
+      "name": "AddFlow",
+      "storage": null,
+      "type": "void (StationID, StationID, uint)"
+    },
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5225,
+      "name": "PassOnFlow",
+      "storage": null,
+      "type": "void (StationID, StationID, uint)"
+    },
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5243,
+      "name": "FinalizeLocalConsumption",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5268,
+      "name": "DeleteFlows",
+      "storage": null,
+      "type": "std::vector<StationID> (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5288,
+      "name": "RestrictFlows",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5299,
+      "name": "ReleaseFlows",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5310,
+      "name": "GetFlow",
+      "storage": null,
+      "type": "uint (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5324,
+      "name": "GetFlowVia",
+      "storage": null,
+      "type": "uint (StationID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5338,
+      "name": "GetFlowFrom",
+      "storage": null,
+      "type": "uint (StationID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5351,
+      "name": "GetFlowFromVia",
+      "storage": null,
+      "type": "uint (StationID, StationID) const"
+    },
+    {
+      "calls": [
+        "GetRoadStopSpec",
+        "GetStationBridgeableTileInfo",
+        "GetStationGfx",
+        "GetStationSpec",
+        "GetStationType",
+        "IsStationBridgeAboveOk"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 5359,
+      "name": "CheckBuildAbove_Station",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, Axis, int)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "used_names",
+          "type": "std::bitset<(STR_SV_STNAME_FALLBACK - STR_SV_STNAME).base()>"
+        },
+        {
+          "bits": false,
+          "name": "indtypes",
+          "type": "std::bitset<NUM_INDUSTRYTYPES>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 231,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsAvailable",
+          "type": "_Bool (StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "SetUsed",
+          "type": "void (StringID)"
+        }
+      ],
+      "name": "StationNameInformation",
+      "tag": "struct"
+    }
+  ]
+}

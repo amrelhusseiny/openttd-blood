@@ -1,0 +1,1140 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "MIN_NEWS_AMOUNT",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "30"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "MAX_NEWS_AMOUNT",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1",
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 50,
+      "name": "_news",
+      "storage": "static",
+      "type": "NewsContainer",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_forced_news",
+      "storage": "static",
+      "type": "NewsIterator",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_current_news",
+      "storage": "static",
+      "type": "NewsIterator",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_statusbar_news",
+      "storage": "static",
+      "type": "NewsIterator",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 105,
+      "name": "_nested_normal_news_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "15",
+        "0",
+        "26",
+        "30",
+        "-1",
+        "26",
+        "0",
+        "0",
+        "1",
+        "24",
+        "0",
+        "1",
+        "0",
+        "20",
+        "15",
+        "3",
+        "10",
+        "-1",
+        "4",
+        "16",
+        "1",
+        "2",
+        "0",
+        "0",
+        "-1",
+        "9",
+        "8",
+        "0",
+        "2",
+        "400",
+        "0",
+        "16",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 130,
+      "name": "_normal_news_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "31",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 138,
+      "name": "_nested_vehicle_news_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "15",
+        "0",
+        "26",
+        "30",
+        "-1",
+        "26",
+        "0",
+        "0",
+        "1",
+        "24",
+        "0",
+        "1",
+        "0",
+        "20",
+        "15",
+        "3",
+        "10",
+        "-1",
+        "12",
+        "1",
+        "1",
+        "2",
+        "0",
+        "2",
+        "400",
+        "0",
+        "16",
+        "2",
+        "1",
+        "15",
+        "13",
+        "26",
+        "0",
+        "-1",
+        "14",
+        "1",
+        "0",
+        "2",
+        "350",
+        "0",
+        "1",
+        "0",
+        "0",
+        "-1",
+        "15",
+        "350",
+        "32",
+        "1",
+        "0",
+        "0",
+        "-1",
+        "16",
+        "3",
+        "0",
+        "0",
+        "350",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 179,
+      "name": "_vehicle_news_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "31",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 187,
+      "name": "_nested_company_news_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "15",
+        "0",
+        "26",
+        "30",
+        "-1",
+        "26",
+        "0",
+        "0",
+        "1",
+        "24",
+        "0",
+        "1",
+        "0",
+        "20",
+        "15",
+        "3",
+        "10",
+        "-1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "2",
+        "400",
+        "0",
+        "16",
+        "2",
+        "24",
+        "26",
+        "0",
+        "0",
+        "2",
+        "0",
+        "-1",
+        "10",
+        "0",
+        "0",
+        "93",
+        "119",
+        "0",
+        "-1",
+        "11",
+        "0",
+        "1",
+        "2",
+        "0",
+        "0",
+        "-1",
+        "8",
+        "1",
+        "1",
+        "300",
+        "0",
+        "16",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 225,
+      "name": "_company_news_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "31",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 233,
+      "name": "_nested_thin_news_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "15",
+        "0",
+        "26",
+        "30",
+        "-1",
+        "26",
+        "0",
+        "0",
+        "1",
+        "24",
+        "0",
+        "1",
+        "0",
+        "20",
+        "15",
+        "3",
+        "10",
+        "-1",
+        "4",
+        "16",
+        "1",
+        "2",
+        "0",
+        "0",
+        "-1",
+        "9",
+        "3",
+        "0",
+        "2",
+        "400",
+        "0",
+        "16",
+        "2",
+        "31",
+        "-1",
+        "7",
+        "426",
+        "70"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 260,
+      "name": "_thin_news_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "31",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 268,
+      "name": "_nested_small_news_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "5",
+        "3",
+        "0",
+        "-1",
+        "5",
+        "29",
+        "-1",
+        "18",
+        "6",
+        "5",
+        "17",
+        "1",
+        "0",
+        "1",
+        "5",
+        "2",
+        "26",
+        "0",
+        "0",
+        "2",
+        "2",
+        "5",
+        "6",
+        "31",
+        "-1",
+        "7",
+        "274",
+        "47",
+        "0",
+        "-1",
+        "9",
+        "2",
+        "0",
+        "275",
+        "0",
+        "12",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 299,
+      "name": "_small_news_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "31",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 309,
+      "name": "_news_window_layout",
+      "storage": "static",
+      "type": "WindowDesc *[5]",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 327,
+      "name": "_news_type_data",
+      "storage": "static",
+      "type": "const EnumIndexArray<NewsTypeData, NewsType, NewsType::End>",
+      "values": [
+        "60",
+        "27",
+        "60",
+        "27",
+        "90",
+        "0",
+        "90",
+        "0",
+        "60",
+        "0",
+        "90",
+        "0",
+        "90",
+        "0",
+        "30",
+        "0",
+        "30",
+        "0",
+        "30",
+        "0",
+        "30",
+        "0",
+        "150",
+        "0",
+        "30",
+        "28",
+        "90",
+        "0",
+        "180",
+        "0",
+        "60",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 696,
+      "name": "duration",
+      "storage": null,
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1296,
+      "name": "_nested_message_history",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "13",
+        "14",
+        "13",
+        "16",
+        "13",
+        "17",
+        "13",
+        "18",
+        "13",
+        "24",
+        "1",
+        "13",
+        "1",
+        "200",
+        "125",
+        "1",
+        "12",
+        "2",
+        "26",
+        "34",
+        "13",
+        "2",
+        "19",
+        "13"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1316,
+      "name": "_message_history_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "400",
+        "140",
+        "35",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/news_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "GetStatusbarNews",
+      "storage": null,
+      "type": "const NewsItem *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "GetNews",
+      "storage": null,
+      "type": "const NewsContainer &(void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "TileDiffXY",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "GetReferenceTile",
+      "storage": "static",
+      "type": "TileIndex (const NewsReference &)"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 317,
+      "name": "GetNewsWindowLayout",
+      "storage": "static",
+      "type": "WindowDesc &(NewsStyle)"
+    },
+    {
+      "calls": [
+        "GetSettingFromName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 351,
+      "name": "GetDisplay",
+      "storage": null,
+      "type": "NewsDisplay (void) const"
+    },
+    {
+      "calls": [
+        "GetNewsWindowLayout",
+        "SndPlayFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 702,
+      "name": "ShowNewspaper",
+      "storage": "static",
+      "type": "void (const NewsItem *)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "SndPlayFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 714,
+      "name": "ShowTicker",
+      "storage": "static",
+      "type": "void (NewsIterator)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "InitNewsItemStructs",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetStatusbarNews",
+        "IsNewsTickerShown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 737,
+      "name": "ReadyForNextTickerItem",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 752,
+      "name": "ReadyForNextNewsItem",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "InvalidateWindowData",
+        "NOT_REACHED",
+        "ShowTicker",
+        "begin",
+        "empty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 761,
+      "name": "MoveToNextTickerItem",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "FindWindowById",
+        "NOT_REACHED",
+        "ShowNewspaper",
+        "begin",
+        "empty",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 796,
+      "name": "MoveToNextNewsItem",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "MoveToNextNewsItem",
+        "MoveToNextTickerItem",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 837,
+      "name": "DeleteNewsItem",
+      "storage": "static",
+      "type": "std::list<NewsItem>::iterator (std::list<NewsItem>::iterator)"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 893,
+      "name": "GetStatusText",
+      "storage": null,
+      "type": "std::string (void) const"
+    },
+    {
+      "calls": [
+        "DeleteNewsItem",
+        "InvalidateWindowData",
+        "end",
+        "move",
+        "prev",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 917,
+      "name": "AddNewsItem",
+      "storage": null,
+      "type": "void (EncodedString &&, NewsType, NewsStyle, NewsFlags, NewsReference, NewsReference, std::unique_ptr<NewsAllocatedData> &&, AdviceType)"
+    },
+    {
+      "calls": [
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 937,
+      "name": "SerialiseNewsReference",
+      "storage": null,
+      "type": "uint32_t (const NewsReference &)"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "IsValidID",
+        "IsValidTile",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 961,
+      "name": "CmdCustomNewsItem",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, NewsType, CompanyID, NewsReference, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "DeleteNews"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1032,
+      "name": "DeleteVehicleNews",
+      "storage": null,
+      "type": "void (VehicleID, AdviceType)"
+    },
+    {
+      "calls": [
+        "DeleteNews"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1044,
+      "name": "DeleteStationNews",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [
+        "DeleteNews"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1055,
+      "name": "DeleteIndustryNews",
+      "storage": null,
+      "type": "void (IndustryID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "get",
+        "holds_alternative"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1062,
+      "name": "IsInvalidEngineNews",
+      "storage": null,
+      "type": "_Bool (const NewsReference &)"
+    },
+    {
+      "calls": [
+        "DeleteNews"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1073,
+      "name": "DeleteInvalidEngineNews",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DeleteNews"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1080,
+      "name": "RemoveOldNewsItems",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ChangeObject",
+        "IsReferenceObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1100,
+      "name": "ChangeVehicleNews",
+      "storage": null,
+      "type": "void (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [
+        "MoveToNextNewsItem",
+        "MoveToNextTickerItem",
+        "ReadyForNextNewsItem",
+        "ReadyForNextTickerItem",
+        "RemoveOldNewsItems",
+        "empty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1109,
+      "name": "NewsLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "ShowNewspaper",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1129,
+      "name": "ShowNewsMessage",
+      "storage": "static",
+      "type": "void (NewsIterator)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1149,
+      "name": "HideActiveNewsMessage",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "ShowNewsMessage",
+        "begin",
+        "empty",
+        "end",
+        "next"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1158,
+      "name": "ShowLastNewsMessage",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1208,
+      "name": "DrawNewsString",
+      "storage": "static",
+      "type": "void (uint, uint, int, TextColour, const NewsItem &)"
+    },
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1324,
+      "name": "ShowMessageHistory",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "chat_height",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "status_height",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "ni",
+          "type": "const NewsItem *"
+        },
+        {
+          "bits": false,
+          "name": "scroll_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 359,
+      "methods": [
+        {
+          "calls": [
+            "GfxFillRect"
+          ],
+          "name": "DrawNewsBorder",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "GetEngineInfoString",
+            "GetScaledSpriteSize",
+            "GetStringBoundingBox",
+            "GetStringMultiLineBoundingBox",
+            "get",
+            "holds_alternative",
+            "maxdim"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawCaption",
+            "DrawCompanyManagerFace",
+            "DrawStringMultiLine",
+            "DrawVehicleEngine",
+            "GetEngineInfoString",
+            "GetEnginePalette",
+            "GetString",
+            "GfxFillRect",
+            "get"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetReferenceTile",
+            "ScrollMainWindowTo",
+            "ScrollMainWindowToTile",
+            "ShowCompanyGroupForVehicle",
+            "ShowExtraViewportWindow",
+            "ShowVehicleViewWindow",
+            "end",
+            "get",
+            "holds_alternative"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetReferenceTile",
+            "GetString",
+            "GetStringHeight",
+            "ScrollWindowToTile",
+            "holds_alternative"
+          ],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "AddDirtyBlock",
+            "max",
+            "min"
+          ],
+          "name": "SetWindowTop",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "GetEngineCategoryName",
+            "GetString",
+            "NOT_REACHED",
+            "PackEngineNameDParam",
+            "get"
+          ],
+          "name": "GetNewVehicleMessageString",
+          "type": "std::string (WidgetID) const"
+        }
+      ],
+      "name": "NewsWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "date_width",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1217,
+      "methods": [
+        {
+          "calls": [
+            "ConvertYMDToDate",
+            "GetCharacterHeight",
+            "GetString",
+            "GetStringBoundingBox",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawNewsString",
+            "DrawString",
+            "GetString",
+            "empty"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "size"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "ShowNewsMessage",
+            "end",
+            "size"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        }
+      ],
+      "name": "MessageHistoryWindow",
+      "tag": "struct"
+    }
+  ]
+}

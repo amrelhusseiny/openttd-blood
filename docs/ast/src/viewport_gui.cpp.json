@@ -1,0 +1,178 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_nested_extra_viewport_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "0",
+        "16",
+        "14",
+        "17",
+        "14",
+        "18",
+        "14",
+        "1",
+        "14",
+        "31",
+        "-1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "1",
+        "1",
+        "1",
+        "24",
+        "-125",
+        "14",
+        "2",
+        "-125",
+        "14",
+        "3",
+        "24",
+        "0",
+        "-122",
+        "14",
+        "4",
+        "1",
+        "1",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "5",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "1",
+        "14",
+        "1",
+        "1",
+        "1",
+        "0",
+        "19",
+        "14"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 149,
+      "name": "_extra_viewport_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "300",
+        "268",
+        "94",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/viewport_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "ShowExtraViewportWindow",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileBelowCursor",
+        "ShowExtraViewportWindow",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "ShowExtraViewportWindowForTileUnderCursor",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 53,
+      "methods": [
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "DoZoomInOutWindow",
+            "GetMainWindow",
+            "Invalid"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ScaleByZoom"
+          ],
+          "name": "OnScroll",
+          "type": "void (Point)"
+        },
+        {
+          "calls": [],
+          "name": "OnRightClick",
+          "type": "_Bool (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "ZoomInOrOutToCursorWindow"
+          ],
+          "name": "OnMouseWheel",
+          "type": "void (int, WidgetID)"
+        },
+        {
+          "calls": [
+            "HandleZoomMessage"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        }
+      ],
+      "name": "ExtraViewportWindow",
+      "tag": "class"
+    }
+  ]
+}

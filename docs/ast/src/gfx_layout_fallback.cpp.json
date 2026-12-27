@@ -1,0 +1,57 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/gfx_layout_fallback.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ParagraphLayouter"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "buffer_begin",
+          "type": "const char32_t *"
+        },
+        {
+          "bits": null,
+          "name": "buffer",
+          "type": "const char32_t *"
+        },
+        {
+          "bits": null,
+          "name": "runs",
+          "type": "FontMap &"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx_layout_fallback.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 39,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Reflow",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "NextLine",
+          "type": "std::unique_ptr<const Line> (int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FallbackParagraphLayout &(const FallbackParagraphLayout &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FallbackParagraphLayout &(FallbackParagraphLayout &&)"
+        }
+      ],
+      "name": "FallbackParagraphLayout",
+      "tag": "class"
+    }
+  ]
+}

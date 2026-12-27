@@ -1,0 +1,171 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 263,
+      "name": "_nested_subsidies_list_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "13",
+        "14",
+        "13",
+        "16",
+        "13",
+        "17",
+        "13",
+        "18",
+        "13",
+        "24",
+        "1",
+        "13",
+        "0",
+        "1",
+        "1",
+        "1",
+        "26",
+        "34",
+        "13",
+        "1",
+        "19",
+        "13"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 281,
+      "name": "_subsidies_list_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "500",
+        "127",
+        "33",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/subsidy_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 289,
+      "name": "ShowSubsidiesList",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": false,
+          "name": "cargo_icon_size",
+          "type": "Dimension"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 26,
+      "methods": [
+        {
+          "calls": [
+            "GetLargestCargoIconSize"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Iterate"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "NOT_REACHED",
+            "ScrollMainWindowToTile",
+            "ShowExtraViewportWindow"
+          ],
+          "name": "HandleClick",
+          "type": "void (const Subsidy *)"
+        },
+        {
+          "calls": [
+            "Iterate"
+          ],
+          "name": "CountLines",
+          "type": "uint (void)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetStringBoundingBox",
+            "maxdim"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawSprite",
+            "Get",
+            "GetCharacterHeight",
+            "GetSpriteSize"
+          ],
+          "name": "DrawCargoIcon",
+          "type": "void (const Rect &, int, CargoType) const"
+        },
+        {
+          "calls": [
+            "ConvertDateToYMD",
+            "DrawString",
+            "Get",
+            "GetCharacterHeight",
+            "GetString",
+            "IsInsideMM",
+            "Iterate",
+            "UsingWallclockUnits"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        }
+      ],
+      "name": "SubsidyListWindow",
+      "tag": "struct"
+    }
+  ]
+}

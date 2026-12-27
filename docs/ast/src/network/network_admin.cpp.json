@@ -1,0 +1,835 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_redirect_console_to_admin",
+      "storage": null,
+      "type": "AdminID",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_networkadminsocket_pool",
+      "storage": null,
+      "type": "NetworkAdminSocketPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_admin_password_provider",
+      "storage": "static",
+      "type": "NetworkAuthenticationDefaultPasswordProvider",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_admin_authorized_key_handler",
+      "storage": "static",
+      "type": "NetworkAuthenticationDefaultAuthorizedKeyHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "ADMIN_AUTHORISATION_TIMEOUT",
+      "storage": "static",
+      "type": "const std::chrono::seconds",
+      "values": [
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "_admin_update_type_frequencies",
+      "storage": "static",
+      "type": "const EnumIndexArray<AdminUpdateFrequencies, AdminUpdateType, AdminUpdateType::End>",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "0",
+        "6",
+        "0",
+        "6",
+        "0",
+        "2",
+        "3",
+        "4",
+        "5",
+        "0",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "6",
+        "0",
+        "6",
+        "6"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_admin.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CanAllocateItem"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "AllowConnection",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "Iterate",
+        "compile_string_to_view",
+        "duration_cast",
+        "format",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "Send",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Create"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "AcceptConnection",
+      "storage": null,
+      "type": "void (int, const NetworkAddress &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetNetworkErrorMsg",
+        "GetString",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 132,
+      "name": "SendError",
+      "storage": null,
+      "type": "NetworkRecvStatus (NetworkErrorCode)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 153,
+      "name": "SendProtocol",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "ConvertYMDToDate",
+        "GetNetworkRevisionString",
+        "SizeX",
+        "SizeY",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "SendWelcome",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "SendNewGame",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "SendShutdown",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "SendDate",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "SendClientJoin",
+      "storage": null,
+      "type": "NetworkRecvStatus (ClientID)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "SendClientInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (const NetworkClientSocket *, const NetworkClientInfo *)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 280,
+      "name": "SendClientUpdate",
+      "storage": null,
+      "type": "NetworkRecvStatus (const NetworkClientInfo *)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "SendClientQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (ClientID)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 314,
+      "name": "SendClientError",
+      "storage": null,
+      "type": "NetworkRecvStatus (ClientID, NetworkErrorCode)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "SendCompanyNew",
+      "storage": null,
+      "type": "NetworkRecvStatus (CompanyID)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "GetString",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 345,
+      "name": "SendCompanyInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (const Company *)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "GetString",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 369,
+      "name": "SendCompanyUpdate",
+      "storage": null,
+      "type": "NetworkRecvStatus (const Company *)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 391,
+      "name": "SendCompanyRemove",
+      "storage": null,
+      "type": "NetworkRecvStatus (CompanyID, AdminCompanyRemoveReason)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "begin",
+        "end",
+        "make_unique",
+        "min",
+        "move",
+        "reduce"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 407,
+      "name": "SendCompanyEconomy",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "NetworkGetCompanyStats",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 441,
+      "name": "SendCompanyStats",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 470,
+      "name": "SendChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (NetworkAction, NetworkChatDestinationType, ClientID, std::string_view, int64_t)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 489,
+      "name": "SendRconEnd",
+      "storage": null,
+      "type": "NetworkRecvStatus (std::string_view)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 505,
+      "name": "SendRcon",
+      "storage": null,
+      "type": "NetworkRecvStatus (uint16_t, std::string_view)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IConsoleCmdExec",
+        "Invalid",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 516,
+      "name": "ReceiveAdminRemoteConsoleCommand",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NewEvent",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 530,
+      "name": "ReceiveAdminGameScript",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 542,
+      "name": "ReceiveAdminPing",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 559,
+      "name": "SendConsole",
+      "storage": null,
+      "type": "NetworkRecvStatus (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "SendGameScript",
+      "storage": null,
+      "type": "NetworkRecvStatus (std::string_view)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 596,
+      "name": "SendPong",
+      "storage": null,
+      "type": "NetworkRecvStatus (uint32_t)"
+    },
+    {
+      "calls": [
+        "GetCommandName",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 610,
+      "name": "SendCmdNames",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 645,
+      "name": "SendCmdLogging",
+      "storage": null,
+      "type": "NetworkRecvStatus (ClientID, const CommandPacket &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 664,
+      "name": "ReceiveAdminJoin",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 693,
+      "name": "ReceiveAdminQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DebugReconsiderSendRemoteMessages",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 699,
+      "name": "ReceiveAdminUpdateFrequency",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetByClientID",
+        "GetIfValid",
+        "IsVisibleSeverity",
+        "Iterate",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 719,
+      "name": "ReceiveAdminPoll",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkServerSendChat",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 786,
+      "name": "ReceiveAdminChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FromNetwork",
+        "IsValidConsoleColour",
+        "IsVisibleSeverity",
+        "NetworkServerSendExternalChat",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 812,
+      "name": "ReceiveAdminExternalChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 835,
+      "name": "ReceiveAdminJoinSecure",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 864,
+      "name": "SendAuthRequest",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 882,
+      "name": "SendEnableEncryption",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 893,
+      "name": "ReceiveAdminAuthenticationResponse",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 928,
+      "name": "NetworkAdminClientInfo",
+      "storage": null,
+      "type": "void (const NetworkClientSocket *, _Bool)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 944,
+      "name": "NetworkAdminClientUpdate",
+      "storage": null,
+      "type": "void (const NetworkClientInfo *)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 957,
+      "name": "NetworkAdminClientQuit",
+      "storage": null,
+      "type": "void (ClientID)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 971,
+      "name": "NetworkAdminClientError",
+      "storage": null,
+      "type": "void (ClientID, NetworkErrorCode)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "IterateActive",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 984,
+      "name": "NetworkAdminCompanyNew",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1003,
+      "name": "NetworkAdminCompanyUpdate",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1019,
+      "name": "NetworkAdminCompanyRemove",
+      "storage": null,
+      "type": "void (CompanyID, AdminCompanyRemoveReason)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1036,
+      "name": "NetworkAdminChat",
+      "storage": null,
+      "type": "void (NetworkAction, NetworkChatDestinationType, ClientID, std::string_view, int64_t, _Bool)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1053,
+      "name": "NetworkServerSendAdminRcon",
+      "storage": null,
+      "type": "void (AdminID, ExtendedTextColour, std::string_view)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1063,
+      "name": "NetworkAdminConsole",
+      "storage": null,
+      "type": "void (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1076,
+      "name": "NetworkAdminGameScript",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1090,
+      "name": "NetworkAdminCmdLogging",
+      "storage": null,
+      "type": "void (const NetworkClientSocket *, const CommandPacket &)"
+    },
+    {
+      "calls": [
+        "IterateActive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1104,
+      "name": "WelcomeAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "IterateActive",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1115,
+      "name": "NetworkAdminUpdate",
+      "storage": null,
+      "type": "void (AdminUpdateFrequency)"
+    }
+  ],
+  "types": []
+}

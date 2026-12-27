@@ -1,0 +1,41 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/core/utf8.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "EncodeUtf8",
+      "storage": null,
+      "type": "std::pair<char[4], size_t> (char32_t)"
+    },
+    {
+      "calls": [
+        "GB",
+        "HasBit",
+        "IsUtf8Part"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "DecodeUtf8",
+      "storage": null,
+      "type": "std::pair<size_t, char32_t> (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "GetIterAtByte",
+      "storage": null,
+      "type": "Utf8View::iterator (size_t) const"
+    }
+  ],
+  "types": []
+}

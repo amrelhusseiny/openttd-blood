@@ -1,0 +1,91 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "STATE_WHITESPACE",
+      "storage": "static",
+      "type": "const char32_t",
+      "values": [
+        "32"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "STATE_WORD",
+      "storage": "static",
+      "type": "const char32_t",
+      "values": [
+        "119"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "STATE_QUOTE1",
+      "storage": "static",
+      "type": "const char32_t",
+      "values": [
+        "39"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "STATE_QUOTE2",
+      "storage": "static",
+      "type": "const char32_t",
+      "values": [
+        "34"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/stringfilter.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsWhitespace",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "SetFilterTerm",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "ResetState",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "StrContainsIgnoreCase",
+        "StrNaturalContains",
+        "StrNaturalContainsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "AddLine",
+      "storage": null,
+      "type": "void (std::string_view)"
+    }
+  ],
+  "types": []
+}

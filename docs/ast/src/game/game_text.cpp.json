@@ -1,0 +1,322 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 315,
+      "name": "_current_gamestrings_data",
+      "storage": null,
+      "type": "std::shared_ptr<GameStrings>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/game/game_text.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "StrgenWarningI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "StrgenErrorI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "StrgenFatalI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "StrTrimView",
+        "fgets"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "ReadRawLanguageStrings",
+      "storage": null,
+      "type": "LanguageStrings (const std::string &)"
+    },
+    {
+      "calls": [
+        "FioCheckFileExists",
+        "GetInfo",
+        "ReadRawLanguageStrings",
+        "StrEndsWithIgnoreCase",
+        "make_shared",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "LoadTranslations",
+      "storage": "static",
+      "type": "std::shared_ptr<GameStrings> (void)"
+    },
+    {
+      "calls": [
+        "TranslateCmdForCompare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "GetParamType",
+      "storage": "static",
+      "type": "StringParam::ParamType (const CmdStruct *)"
+    },
+    {
+      "calls": [
+        "ExtractCommandString",
+        "GetParamType",
+        "all_of"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "ExtractStringParams",
+      "storage": "static",
+      "type": "void (const StringData &, StringParamsList &)"
+    },
+    {
+      "calls": [
+        "ExtractStringParams"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 288,
+      "name": "Compile",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetStringPtr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 322,
+      "name": "GetGameStringPtr",
+      "storage": null,
+      "type": "std::string_view (StringIndexInTab)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 333,
+      "name": "GetGameStringParams",
+      "storage": null,
+      "type": "const StringParams &(StringIndexInTab)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 347,
+      "name": "GetGameStringName",
+      "storage": null,
+      "type": "const std::string &(StringIndexInTab)"
+    },
+    {
+      "calls": [
+        "LoadTranslations",
+        "ReconsiderGameScriptLanguage",
+        "SetPadParameterCount",
+        "sq_get",
+        "sq_pop",
+        "sq_pushinteger",
+        "sq_pushroottable",
+        "sq_pushstring",
+        "sq_rawset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 360,
+      "name": "RegisterGameTranslation",
+      "storage": null,
+      "type": "void (Squirrel &)"
+    },
+    {
+      "calls": [
+        "FS2OTTD"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 388,
+      "name": "ReconsiderGameScriptLanguage",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "StringReader"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "p",
+          "type": "StringList::const_iterator"
+        },
+        {
+          "bits": false,
+          "name": "end",
+          "type": "StringList::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 83,
+      "methods": [
+        {
+          "calls": [],
+          "name": "ReadLine",
+          "type": "std::optional<std::string> (void)"
+        }
+      ],
+      "name": "StringListReader",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "LanguageWriter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "strings",
+          "type": "StringList &"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 107,
+      "methods": [
+        {
+          "calls": [],
+          "name": "WriteHeader",
+          "type": "void (const LanguagePackHeader *)"
+        },
+        {
+          "calls": [],
+          "name": "Finalise",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "WriteLength",
+          "type": "void (size_t)"
+        },
+        {
+          "calls": [],
+          "name": "Write",
+          "type": "void (std::string_view)"
+        }
+      ],
+      "name": "TranslationWriter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "HeaderWriter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "strings",
+          "type": "StringList &"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 140,
+      "methods": [
+        {
+          "calls": [],
+          "name": "WriteStringID",
+          "type": "void (const std::string &, size_t)"
+        },
+        {
+          "calls": [],
+          "name": "Finalise",
+          "type": "void (const StringData &)"
+        }
+      ],
+      "name": "StringNameWriter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "FileScanner"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "gs",
+          "type": "std::weak_ptr<GameStrings>"
+        },
+        {
+          "bits": false,
+          "name": "exclude",
+          "type": "std::string"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 165,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Scan",
+          "type": "void (const std::string &)"
+        },
+        {
+          "calls": [
+            "ReadRawLanguageStrings",
+            "move"
+          ],
+          "name": "AddFile",
+          "type": "_Bool (const std::string &, size_t, const std::string &)"
+        }
+      ],
+      "name": "LanguageScanner",
+      "tag": "class"
+    }
+  ]
+}

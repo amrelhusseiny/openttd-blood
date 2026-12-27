@@ -1,0 +1,491 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 934,
+      "name": "page_sorter_funcs",
+      "storage": null,
+      "type": "const std::initializer_list<GUIStoryPageList::SortFunction *const>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 938,
+      "name": "page_element_sorter_funcs",
+      "storage": null,
+      "type": "const std::initializer_list<GUIStoryPageElementList::SortFunction *const>",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 942,
+      "name": "_nested_story_book_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "13",
+        "14",
+        "13",
+        "0",
+        "16",
+        "13",
+        "17",
+        "13",
+        "18",
+        "13",
+        "24",
+        "1",
+        "13",
+        "2",
+        "1",
+        "1",
+        "3",
+        "34",
+        "13",
+        "3",
+        "24",
+        "6",
+        "13",
+        "4",
+        "100",
+        "0",
+        "0",
+        "0",
+        "32",
+        "13",
+        "1",
+        "93",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "6",
+        "13",
+        "5",
+        "100",
+        "0",
+        "0",
+        "0",
+        "19",
+        "13"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 964,
+      "name": "_story_book_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "400",
+        "300",
+        "39",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 972,
+      "name": "_story_book_gs_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "2",
+        "400",
+        "300",
+        "39",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/story_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "TranslateStoryPageButtonCursor",
+      "storage": "static",
+      "type": "CursorID (StoryPageButtonCursor)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 979,
+      "name": "TranslateStoryPageButtonCursor",
+      "storage": "static",
+      "type": "CursorID (StoryPageButtonCursor)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "Invalid",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1047,
+      "name": "ShowStoryBook",
+      "storage": null,
+      "type": "void (CompanyID, StoryPageID, _Bool)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": false,
+          "name": "layout_cache",
+          "type": "LayoutCache"
+        },
+        {
+          "bits": false,
+          "name": "story_pages",
+          "type": "GUIStoryPageList"
+        },
+        {
+          "bits": false,
+          "name": "story_page_elements",
+          "type": "GUIStoryPageElementList"
+        },
+        {
+          "bits": false,
+          "name": "selected_page_id",
+          "type": "StoryPageID"
+        },
+        {
+          "bits": false,
+          "name": "selected_generic_title",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "active_button_id",
+          "type": "StoryPageElementID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 40,
+      "methods": [
+        {
+          "calls": [
+            "Iterate"
+          ],
+          "name": "BuildStoryPageList",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "PageOrderSorter",
+          "type": "_Bool (const StoryPage *const &, const StoryPage *const &)"
+        },
+        {
+          "calls": [
+            "Iterate"
+          ],
+          "name": "BuildStoryPageElementList",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "PageElementOrderSorter",
+          "type": "_Bool (const StoryPageElement *const &, const StoryPageElement *const &)"
+        },
+        {
+          "calls": [
+            "Invalid"
+          ],
+          "name": "IsPageAvailable",
+          "type": "_Bool (const StoryPage *) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "IsValidID"
+          ],
+          "name": "GetSelPage",
+          "type": "StoryPage *(void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelPageNum",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "IsFirstPageSelected",
+          "type": "_Bool (void)"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "IsLastPageSelected",
+          "type": "_Bool (void)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "Invalid",
+            "ResetObjectToPlace"
+          ],
+          "name": "RefreshSelectedPage",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "SelectPrevPage",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "SelectNextPage",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "MakeDropDownListStringItem"
+          ],
+          "name": "BuildDropDownList",
+          "type": "DropDownList (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetAvailablePageContentWidth",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetString",
+            "GetStringHeight"
+          ],
+          "name": "GetHeadHeight",
+          "type": "uint (int) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "NOT_REACHED"
+          ],
+          "name": "GetPageElementSprite",
+          "type": "SpriteID (const StoryPageElement &) const"
+        },
+        {
+          "calls": [
+            "GetSpriteSize",
+            "GetStringBoundingBox",
+            "GetStringHeight",
+            "NOT_REACHED"
+          ],
+          "name": "GetPageElementHeight",
+          "type": "uint (const StoryPageElement &, int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetPageElementFloat",
+          "type": "ElementFloat (const StoryPageElement &) const"
+        },
+        {
+          "calls": [
+            "GetStringBoundingBox",
+            "NOT_REACHED"
+          ],
+          "name": "GetPageElementFloatWidth",
+          "type": "int (const StoryPageElement &) const"
+        },
+        {
+          "calls": [],
+          "name": "InvalidateStoryPageElementLayout",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "max"
+          ],
+          "name": "EnsureStoryPageElementLayout",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "accumulate",
+            "max"
+          ],
+          "name": "GetContentHeight",
+          "type": "int32_t (void)"
+        },
+        {
+          "calls": [
+            "DrawSprite",
+            "DrawString",
+            "GetSpriteSize",
+            "max"
+          ],
+          "name": "DrawActionElement",
+          "type": "void (int &, int, int, SpriteID, const std::string &) const"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "NOT_REACHED",
+            "Post",
+            "ResetObjectToPlace",
+            "ScrollMainWindowToTile",
+            "SetObjectToPlaceWnd",
+            "ShowExtraViewportWindow",
+            "ShowGoalsList",
+            "TranslateStoryPageButtonCursor"
+          ],
+          "name": "OnPageElementClick",
+          "type": "void (const StoryPageElement &)"
+        },
+        {
+          "calls": [],
+          "name": "UpdatePrevNextDisabledState",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "ResetObjectToPlace"
+          ],
+          "name": "SetSelectedPage",
+          "type": "void (StoryPageID)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "Invalid"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DrawFrameRect",
+            "DrawString",
+            "DrawStringMultiLine",
+            "DrawStringMultiLineWithClipping",
+            "FillDrawPixelInfo",
+            "Get",
+            "GetCharacterHeight",
+            "GetString",
+            "NOT_REACHED"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetStringBoundingBox",
+            "maxdim"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ShowDropDownList",
+            "move"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "IsValidID"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "Invalid"
+          ],
+          "name": "OnTimeout",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetIfValid",
+            "Invalid",
+            "Post",
+            "ResetObjectToPlace"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "GetIfValid",
+            "Invalid",
+            "Post",
+            "ResetObjectToPlace"
+          ],
+          "name": "OnVehicleSelect",
+          "type": "_Bool (const Vehicle *)"
+        },
+        {
+          "calls": [
+            "Invalid"
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        }
+      ],
+      "name": "StoryBookWindow",
+      "tag": "struct"
+    }
+  ]
+}

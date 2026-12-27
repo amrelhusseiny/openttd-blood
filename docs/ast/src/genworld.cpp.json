@@ -1,0 +1,355 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 70,
+      "name": "_generating_world",
+      "storage": null,
+      "type": "bool"
+    }
+  ],
+  "enums": [],
+  "file": "src/genworld.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/genworld.cpp",
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "GenerateClearTile",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "GenerateIndustries",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "GenerateObjects",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GenerateTrees",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "StartupEconomy",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "StartupCompanies",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "StartupDisasters",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "InitializeGame",
+      "storage": null,
+      "type": "void (uint, uint, bool, bool)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "MarkWholeScreenDirty",
+        "SetModalProgress",
+        "SetMouseCursorBusy",
+        "ShowFirstError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "CleanupGeneration",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CheckTownRoadTypes",
+        "CleanupGeneration",
+        "ConvertGroundTilesIntoWaterTiles",
+        "CountLandTiles",
+        "DebugPrint",
+        "FlatEmptyWorld",
+        "GameLoop",
+        "GenerateClearTile",
+        "GenerateIndustries",
+        "GenerateLandscape",
+        "GenerateObjects",
+        "GenerateTowns",
+        "GenerateTrees",
+        "GetInstance",
+        "HandleGeneratingWorldAbortion",
+        "IncreaseGeneratingWorldProgress",
+        "InitializeRandomizers",
+        "IsVisibleSeverity",
+        "MakeVoid",
+        "ResetObjectToPlace",
+        "RunTileLoop",
+        "SaveOrLoad",
+        "SetGeneratingWorldProgress",
+        "SetObjectToPlace",
+        "ShowNewGRFError",
+        "ShowVitalWindows",
+        "SizeX",
+        "SizeY",
+        "StartNew",
+        "StartupCompanies",
+        "StartupDisasters",
+        "StartupEconomy",
+        "StartupEngines",
+        "SwitchMode",
+        "SwitchToMode",
+        "TileXY",
+        "compile_string_to_view",
+        "current",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "_GenerateWorld",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "GenerateWorldSetCallback",
+      "storage": null,
+      "type": "void (GWDoneProc *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 249,
+      "name": "GenerateWorldSetAbortCallback",
+      "storage": null,
+      "type": "void (GWAbortProc *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "AbortGeneratingWorld",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 266,
+      "name": "IsGeneratingWorldAborted",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 274,
+      "name": "HandleGeneratingWorldAbortion",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CloseAllNonVitalWindows",
+        "GetEstimationTGPMapHeight",
+        "GfxLoadSprites",
+        "HasModalProgress",
+        "HideVitalWindows",
+        "InitializeBuildingCounts",
+        "InitializeGame",
+        "InteractiveRandom",
+        "LoadStringWidthTable",
+        "PrepareGenerateWorldProgress",
+        "ResetWindowSystem",
+        "ScrollMainWindowToTile",
+        "SetCurrentRailTypeLabelList",
+        "SetCurrentRoadTypeLabelList",
+        "SetLocalCompany",
+        "SetModalProgress",
+        "SetObjectToPlace",
+        "SetupColoursAndInitialWindow",
+        "ShowGenerateWorldProgress",
+        "SizeX",
+        "SizeY",
+        "TileXY",
+        "UnshowCriticalError",
+        "_GenerateWorld",
+        "max",
+        "min",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 291,
+      "name": "GenerateWorld",
+      "storage": null,
+      "type": "void (GenWorldMode, uint, uint, bool)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "MaxY",
+        "NOT_REACHED",
+        "TileXY",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "TranslateCoordinates",
+      "storage": "static",
+      "type": "TileIndex (float, float)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "Invalid",
+        "ShowErrorMessage",
+        "TranslateCoordinates",
+        "operator!=",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "parse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 390,
+      "name": "ParseTownData",
+      "storage": "static",
+      "type": "std::vector<ParsedTown> (std::string_view)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "GetEncodedString",
+        "Invalid",
+        "ParseTownData",
+        "Post",
+        "ShowErrorMessage",
+        "TryGenerateNamedTownAroundTile",
+        "UpdateNearestTownForRoadTiles",
+        "fread",
+        "get",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/genworld.cpp",
+      "kind": "FunctionDecl",
+      "line": 455,
+      "name": "LoadTownData",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 59,
+      "name": "GenWorldInfo",
+      "tag": "struct"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 72,
+      "name": "AbortGenerateWorldSignal",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "name",
+          "type": "std::string"
+        },
+        {
+          "bits": null,
+          "name": "population",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "is_city",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "target_tile",
+          "type": "TileIndex"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 353,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ParsedTown &(const ParsedTown &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ParsedTown &(ParsedTown &&)"
+        }
+      ],
+      "name": "ParsedTown",
+      "tag": "struct"
+    }
+  ]
+}

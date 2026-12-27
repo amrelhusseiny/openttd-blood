@@ -1,0 +1,387 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/string.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "begin",
+        "compile_string_to_view",
+        "copy",
+        "empty",
+        "end",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "strecpy",
+      "storage": null,
+      "type": "void (std::span<char>, std::string_view)"
+    },
+    {
+      "calls": [
+        "format_append"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "FormatArrayAsHex",
+      "storage": null,
+      "type": "std::string (std::span<const uint8_t>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "IsSccEncodedCode",
+      "storage": "static",
+      "type": "_Bool (char32_t)"
+    },
+    {
+      "calls": [
+        "StrMakeValid",
+        "strlen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "StrMakeValidInPlace",
+      "storage": null,
+      "type": "void (char *, StringValidationSettings)"
+    },
+    {
+      "calls": [
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "StrMakeValidInPlace",
+      "storage": null,
+      "type": "void (std::string &, StringValidationSettings)"
+    },
+    {
+      "calls": [
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 188,
+      "name": "StrMakeValid",
+      "storage": null,
+      "type": "std::string (std::string_view, StringValidationSettings)"
+    },
+    {
+      "calls": [
+        "IsPrintable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "StrValid",
+      "storage": null,
+      "type": "_Bool (std::span<const char>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 229,
+      "name": "StrTrimInPlace",
+      "storage": null,
+      "type": "void (std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "StrTrimView",
+      "storage": null,
+      "type": "std::string_view (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "StrStartsWithIgnoreCase",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "StrEndsWithIgnoreCase",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 311,
+      "name": "StrCompareIgnoreCase",
+      "storage": null,
+      "type": "int (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "StrCompareIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "StrEqualsIgnoreCase",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "StrContainsIgnoreCase",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "distance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 350,
+      "name": "Utf8StringLength",
+      "storage": null,
+      "type": "size_t (std::string_view)"
+    },
+    {
+      "calls": [
+        "tolower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 356,
+      "name": "strtolower",
+      "storage": null,
+      "type": "_Bool (std::string &, std::string::size_type)"
+    },
+    {
+      "calls": [
+        "IsPrintable",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 374,
+      "name": "IsValidChar",
+      "storage": null,
+      "type": "_Bool (char32_t, CharSetFilter)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 392,
+      "name": "IsGarbageCharacter",
+      "storage": "static",
+      "type": "_Bool (char32_t)"
+    },
+    {
+      "calls": [
+        "IsGarbageCharacter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 411,
+      "name": "SkipGarbage",
+      "storage": "static",
+      "type": "std::string_view (std::string_view)"
+    },
+    {
+      "calls": [
+        "SkipGarbage",
+        "StrCompareIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 428,
+      "name": "StrNaturalCompare",
+      "storage": null,
+      "type": "int (std::string_view, std::string_view, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 497,
+      "name": "StrNaturalContains",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 524,
+      "name": "StrNaturalContainsIgnoreCase",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 552,
+      "name": "ConvertHexNibbleToByte",
+      "storage": "static",
+      "type": "int (char)"
+    },
+    {
+      "calls": [
+        "ConvertHexNibbleToByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 571,
+      "name": "ConvertHexToBytes",
+      "storage": null,
+      "type": "_Bool (std::string_view, std::span<uint8_t>)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 842,
+      "name": "Create",
+      "storage": null,
+      "type": "std::unique_ptr<StringIterator> (void)"
+    },
+    {
+      "calls": [
+        "getenv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 855,
+      "name": "GetEnv",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const char *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "std::char_traits<char>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 265,
+      "methods": [
+        {
+          "calls": [
+            "toupper"
+          ],
+          "name": "eq",
+          "type": "_Bool (char, char)"
+        },
+        {
+          "calls": [
+            "toupper"
+          ],
+          "name": "ne",
+          "type": "_Bool (char, char)"
+        },
+        {
+          "calls": [
+            "toupper"
+          ],
+          "name": "lt",
+          "type": "_Bool (char, char)"
+        },
+        {
+          "calls": [
+            "toupper"
+          ],
+          "name": "compare",
+          "type": "int (const char *, const char *, size_t)"
+        },
+        {
+          "calls": [
+            "toupper"
+          ],
+          "name": "find",
+          "type": "const char *(const char *, size_t, char)"
+        }
+      ],
+      "name": "CaseInsensitiveCharTraits",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "StringIterator"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "string",
+          "type": "Utf8View"
+        },
+        {
+          "bits": false,
+          "name": "cur_pos",
+          "type": "Utf8View::iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 754,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetString",
+          "type": "void (std::string_view)"
+        },
+        {
+          "calls": [],
+          "name": "SetCurPosition",
+          "type": "size_t (size_t)"
+        },
+        {
+          "calls": [
+            "IsWhitespace",
+            "NOT_REACHED"
+          ],
+          "name": "Next",
+          "type": "size_t (IterType)"
+        },
+        {
+          "calls": [
+            "IsWhitespace",
+            "NOT_REACHED"
+          ],
+          "name": "Prev",
+          "type": "size_t (IterType)"
+        }
+      ],
+      "name": "DefaultStringIterator",
+      "tag": "class"
+    }
+  ]
+}

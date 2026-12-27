@@ -1,0 +1,219 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/articulated_vehicles.cpp",
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "MAX_ARTICULATED_PARTS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "100"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/articulated_vehicles.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB",
+        "Get",
+        "GetNewEngineID",
+        "GetVehicleCallback",
+        "HasBit",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "GetNextArticulatedPart",
+      "storage": "static",
+      "type": "EngineID (uint, EngineID, Vehicle *, bool *)"
+    },
+    {
+      "calls": [
+        "EngInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "IsArticulatedEngine",
+      "storage": null,
+      "type": "bool (EngineID)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "GetNextArticulatedPart",
+        "Invalid",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "CountArticulatedParts",
+      "storage": null,
+      "type": "uint (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "GetVehicleDefaultCapacity",
+      "storage": "static",
+      "type": "std::pair<CargoType, uint16_t> (EngineID)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "GetAvailableVehicleCargoTypes",
+      "storage": "static",
+      "type": "CargoTypes (EngineID, bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetNextArticulatedPart",
+        "GetVehicleDefaultCapacity",
+        "Invalid",
+        "IsValidCargoType",
+        "get",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "GetCapacityOfArticulatedParts",
+      "storage": null,
+      "type": "CargoArray (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetNextArticulatedPart",
+        "GetVehicleDefaultCapacity",
+        "Invalid",
+        "IsValidCargoType",
+        "get",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 158,
+      "name": "GetCargoTypesOfArticulatedParts",
+      "storage": null,
+      "type": "CargoTypes (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetNextArticulatedPart",
+        "Invalid",
+        "IsEngineRefittable",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 188,
+      "name": "IsArticulatedVehicleRefittable",
+      "storage": null,
+      "type": "bool (EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetAvailableVehicleCargoTypes",
+        "GetNextArticulatedPart",
+        "Invalid",
+        "operator&",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "GetArticulatedRefitMasks",
+      "storage": null,
+      "type": "void (EngineID, bool, CargoTypes *, CargoTypes *)"
+    },
+    {
+      "calls": [
+        "GetArticulatedRefitMasks"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 240,
+      "name": "GetUnionOfArticulatedRefitMasks",
+      "storage": null,
+      "type": "CargoTypes (EngineID, bool)"
+    },
+    {
+      "calls": [
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 254,
+      "name": "GetCargoTypesOfArticulatedVehicle",
+      "storage": null,
+      "type": "CargoTypes (const Vehicle *, CargoType *)"
+    },
+    {
+      "calls": [
+        "GetArticulatedRefitMasks",
+        "GetAvailableVehicleCargoTypes",
+        "GetCapacityOfArticulatedParts",
+        "ShowNewGrfVehicleError",
+        "operator&",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "CheckConsistencyOfArticulatedVehicle",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "EngInfo",
+        "From",
+        "Get",
+        "GetNextArticulatedPart",
+        "Invalid",
+        "NOT_REACHED",
+        "RailVehInfo",
+        "Random",
+        "TestVehicleBuildProbability",
+        "current",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "AddArticulatedParts",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    }
+  ],
+  "types": []
+}

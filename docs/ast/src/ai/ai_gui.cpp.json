@@ -1,0 +1,312 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_nested_ai_config_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "10",
+        "14",
+        "10",
+        "1",
+        "10",
+        "0",
+        "26",
+        "0",
+        "0",
+        "26",
+        "0",
+        "0",
+        "24",
+        "0",
+        "0",
+        "24",
+        "0",
+        "-123",
+        "3",
+        "1",
+        "0",
+        "-123",
+        "3",
+        "2",
+        "1",
+        "11",
+        "-1",
+        "3",
+        "1",
+        "0",
+        "24",
+        "0",
+        "0",
+        "24",
+        "0",
+        "-123",
+        "3",
+        "4",
+        "0",
+        "-123",
+        "3",
+        "5",
+        "1",
+        "11",
+        "-1",
+        "6",
+        "1",
+        "0",
+        "24",
+        "0",
+        "-122",
+        "3",
+        "9",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "3",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0",
+        "13",
+        "10",
+        "0",
+        "0",
+        "24",
+        "12",
+        "10",
+        "7",
+        "288",
+        "112",
+        "1",
+        "0",
+        "1",
+        "8",
+        "8",
+        "34",
+        "10",
+        "8",
+        "-122",
+        "3",
+        "12",
+        "1",
+        "0",
+        "24",
+        "0",
+        "0",
+        "26",
+        "0",
+        "-122",
+        "3",
+        "11",
+        "1",
+        "1",
+        "-122",
+        "3",
+        "17",
+        "1",
+        "1",
+        "26",
+        "0",
+        "24",
+        "0",
+        "-122",
+        "3",
+        "13",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "3",
+        "14",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "0",
+        "-122",
+        "3",
+        "14",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "-122",
+        "3",
+        "14",
+        "2",
+        "1",
+        "1",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 88,
+      "name": "_ai_config_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "2",
+        "0",
+        "0",
+        "91",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/ai/ai_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 338,
+      "name": "ShowAIConfigWindow",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "selected_slot",
+          "type": "CompanyID"
+        },
+        {
+          "bits": false,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 98,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowByClass"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "GetGameSettings",
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetHorizontalDimension",
+            "maxdim"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "IsEditable",
+          "type": "_Bool (CompanyID)"
+        },
+        {
+          "calls": [
+            "GetConfig",
+            "GetString",
+            "IsValidHumanID"
+          ],
+          "name": "GetSlotText",
+          "type": "std::string (CompanyID) const"
+        },
+        {
+          "calls": [
+            "IsEditable",
+            "IsValidAiID"
+          ],
+          "name": "GetSlotColour",
+          "type": "TextColour (CompanyID, CompanyID) const"
+        },
+        {
+          "calls": [
+            "Begin",
+            "DrawString",
+            "GetGameSettings",
+            "IsValidID",
+            "Iterate"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetConfig",
+            "GetEncodedString",
+            "GetGameSettings",
+            "IConsoleSetSetting",
+            "Invalid",
+            "IsEditable",
+            "OpenBrowser",
+            "ShowErrorMessage",
+            "ShowNetworkContentListWindow",
+            "ShowScriptListWindow",
+            "ShowScriptSettingsWindow",
+            "ShowScriptTextfileWindow",
+            "begin",
+            "max",
+            "min",
+            "next",
+            "prev",
+            "swap"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetConfig",
+            "GetGameSettings",
+            "Invalid",
+            "IsEditable",
+            "IsValidAiID"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        }
+      ],
+      "name": "AIConfigWindow",
+      "tag": "struct"
+    }
+  ]
+}

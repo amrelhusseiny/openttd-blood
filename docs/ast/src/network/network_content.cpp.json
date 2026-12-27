@@ -1,0 +1,526 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_network_content_client",
+      "storage": null,
+      "type": "ClientNetworkContentSocketHandler",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 796,
+      "name": "CONTENT_QUEUE_TIMEOUT",
+      "storage": "static",
+      "type": "const std::chrono::milliseconds",
+      "values": [
+        "100"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 799,
+      "name": "_request_queue_timeout",
+      "storage": "static",
+      "type": "TimeoutTimer<TimerWindow>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_content.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "HasScenario",
+      "storage": "extern",
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [
+        "FindGRFConfig",
+        "UnflattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "HasGRFConfig",
+      "storage": "static",
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [
+        "HasAI",
+        "HasAILibrary",
+        "HasGRFConfig",
+        "HasGame",
+        "HasGameLibrary",
+        "HasScenario",
+        "HasSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "GetHasContentProcforContentType",
+      "storage": "static",
+      "type": "HasContentProc *(ContentType)"
+    },
+    {
+      "calls": [
+        "GetHasContentProcforContentType",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "ReceiveServerInfo",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "RequestContentList",
+      "storage": null,
+      "type": "void (ContentType)"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "RequestContentList",
+      "storage": null,
+      "type": "void (std::span<const ContentID>)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "RequestContentList",
+      "storage": null,
+      "type": "void (ContentVector *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 291,
+      "name": "DownloadSelectedContent",
+      "storage": null,
+      "type": "void (uint &, uint64_t &, _Bool)"
+    },
+    {
+      "calls": [
+        "Connect",
+        "NetworkContentMirrorUriString",
+        "format_append",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "DownloadSelectedContentHTTP",
+      "storage": null,
+      "type": "void (const ContentIDList &)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "min",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "DownloadSelectedContentFallback",
+      "storage": null,
+      "type": "void (const ContentIDList &)"
+    },
+    {
+      "calls": [
+        "FioGetDirectory",
+        "GetContentInfoSubDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 370,
+      "name": "GetFullFilename",
+      "storage": "static",
+      "type": "std::string (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [
+        "GetFullFilename",
+        "Open",
+        "close",
+        "dup",
+        "fileno",
+        "fwrite",
+        "gzclose",
+        "gzdopen",
+        "gzerror",
+        "gzread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 387,
+      "name": "GunzipFile",
+      "storage": "static",
+      "type": "_Bool (const ContentInfo &)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "fwrite",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 449,
+      "name": "ReceiveServerContent",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "GetEncodedString",
+        "GetFullFilename",
+        "Open",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 502,
+      "name": "BeforeDownload",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "ExtractTar",
+        "FioRemove",
+        "GetContentInfoSubDir",
+        "GetEncodedString",
+        "GetFullFilename",
+        "GunzipFile",
+        "NOT_REACHED",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 529,
+      "name": "AfterDownload",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 561,
+      "name": "IsCancelled",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 567,
+      "name": "OnFailure",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Connect",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "fwrite",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 588,
+      "name": "OnReceiveData",
+      "storage": null,
+      "type": "void (std::unique_ptr<char[]>, size_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "NetworkContentServerConnectionString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 739,
+      "name": "Connect",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 750,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 765,
+      "name": "Cancel",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 775,
+      "name": "SendReceive",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 807,
+      "name": "DownloadContentInfo",
+      "storage": null,
+      "type": "void (ContentID)"
+    },
+    {
+      "calls": [
+        "begin",
+        "end",
+        "now",
+        "remove_if"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 820,
+      "name": "RequestQueuedContentInfo",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 847,
+      "name": "GetContent",
+      "storage": null,
+      "type": "ContentInfo *(ContentID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 860,
+      "name": "Select",
+      "storage": null,
+      "type": "void (ContentID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 873,
+      "name": "Unselect",
+      "storage": null,
+      "type": "void (ContentID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 883,
+      "name": "SelectAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 894,
+      "name": "SelectUpgrade",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 905,
+      "name": "UnselectAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 916,
+      "name": "ToggleSelectedState",
+      "storage": null,
+      "type": "void (const ContentInfo &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 938,
+      "name": "ReverseLookupDependency",
+      "storage": null,
+      "type": "void (ConstContentVector &, const ContentInfo &) const"
+    },
+    {
+      "calls": [
+        "include"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 952,
+      "name": "ReverseLookupTreeDependency",
+      "storage": null,
+      "type": "void (ConstContentVector &, const ContentInfo *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 974,
+      "name": "CheckDependencyState",
+      "storage": null,
+      "type": "void (const ContentInfo &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1062,
+      "name": "Clear",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1072,
+      "name": "OnConnect",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1082,
+      "name": "OnDisconnect",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1091,
+      "name": "OnReceiveContentInfo",
+      "storage": null,
+      "type": "void (const ContentInfo &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1101,
+      "name": "OnDownloadProgress",
+      "storage": null,
+      "type": "void (const ContentInfo &, int64_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1110,
+      "name": "OnDownloadComplete",
+      "storage": null,
+      "type": "void (ContentID)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "TCPConnecter"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 711,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "now"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "NetworkContentConnecter",
+      "tag": "class"
+    }
+  ]
+}

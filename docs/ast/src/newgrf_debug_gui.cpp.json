@@ -1,0 +1,973 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_debug_gui.cpp",
+      "kind": "VarDecl",
+      "line": 52,
+      "name": "_newgrf_debug_sprite_picker",
+      "storage": null,
+      "type": "NewGrfDebugSpritePicker"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 638,
+      "name": "_nested_newgrf_inspect_chain_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "300",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 662,
+      "name": "_nested_newgrf_inspect_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "300",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 681,
+      "name": "_newgrf_inspect_chain_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "400",
+        "300",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 689,
+      "name": "_newgrf_inspect_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "400",
+        "300",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_debug_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1114,
+      "name": "centre",
+      "storage": null,
+      "type": "bool",
+      "values": [
+        true
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1115,
+      "name": "crosshair",
+      "storage": null,
+      "type": "bool",
+      "values": [
+        true
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1117,
+      "name": "_nested_sprite_aligner_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "11",
+        "11",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "11",
+        "11",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "11",
+        "11",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "11",
+        "11",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1188,
+      "name": "_sprite_aligner_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "400",
+        "300",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Integer",
+          "value": null
+        },
+        {
+          "name": "Cargo",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 83,
+      "name": "NIType",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/newgrf_debug_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "GetFeatureIndex",
+      "storage": "static",
+      "type": "uint (uint)"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "GetInspectWindowNumber",
+      "storage": "static",
+      "type": "uint (GrfSpecFeature, uint)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_debug_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "GetFeatureNum",
+      "storage": "static",
+      "type": "GrfSpecFeature (uint)"
+    },
+    {
+      "calls": [
+        "GetFeatureNum",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 240,
+      "name": "GetFeature",
+      "storage": "static",
+      "type": "const NIFeature *(uint)"
+    },
+    {
+      "calls": [
+        "GetFeature",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 252,
+      "name": "GetFeatureHelper",
+      "storage": "static",
+      "type": "const NIHelper &(uint)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "GetInspectWindowNumber",
+        "IsNewGRFInspectable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 705,
+      "name": "ShowNewGRFInspectWindow",
+      "storage": null,
+      "type": "void (GrfSpecFeature, uint, const GrfID)"
+    },
+    {
+      "calls": [
+        "GetInspectWindowNumber",
+        "InvalidateWindowData"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_debug_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "InvalidateNewGRFInspectWindow",
+      "storage": null,
+      "type": "void (GrfSpecFeature, uint)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "GetInspectWindowNumber",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 739,
+      "name": "DeleteNewGRFInspectWindow",
+      "storage": null,
+      "type": "void (GrfSpecFeature, uint)"
+    },
+    {
+      "calls": [
+        "GetFeature",
+        "GetInspectWindowNumber",
+        "operator->"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 761,
+      "name": "IsNewGRFInspectable",
+      "storage": null,
+      "type": "bool (GrfSpecFeature, uint)"
+    },
+    {
+      "calls": [
+        "GetStationType",
+        "GetTileType",
+        "IsLevelCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 773,
+      "name": "GetGrfSpecFeature",
+      "storage": null,
+      "type": "GrfSpecFeature (TileIndex)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1198,
+      "name": "ShowSpriteAlignerWindow",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "name",
+          "type": "std::string_view"
+        },
+        {
+          "bits": null,
+          "name": "read_proc",
+          "type": "NIReadProc *"
+        },
+        {
+          "bits": null,
+          "name": "prop",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "type",
+          "type": "NIType"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 91,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIProperty &(const NIProperty &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIProperty &(NIProperty &&)"
+        }
+      ],
+      "name": "NIProperty",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "name",
+          "type": "std::string_view"
+        },
+        {
+          "bits": null,
+          "name": "read_proc",
+          "type": "NIReadProc *"
+        },
+        {
+          "bits": null,
+          "name": "cb_bit",
+          "type": "std::variant<std::monostate, VehicleCallbackMask, StationCallbackMask, RoadStopCallbackMask, HouseCallbackMask, CanalCallbackMask, CargoCallbackMask, IndustryCallbackMask, IndustryTileCallbackMask, ObjectCallbackMask, AirportTileCallbackMask>"
+        },
+        {
+          "bits": null,
+          "name": "cb_id",
+          "type": "uint16_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 103,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NICallback &(const NICallback &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NICallback &(NICallback &&)"
+        }
+      ],
+      "name": "NICallback",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "name",
+          "type": "std::string_view"
+        },
+        {
+          "bits": null,
+          "name": "var",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 122,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIVariable &(const NIVariable &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIVariable &(NIVariable &&)"
+        }
+      ],
+      "name": "NIVariable",
+      "tag": "struct"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 128,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsInspectable",
+          "type": "bool (uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetParent",
+          "type": "uint (uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetInstance",
+          "type": "const void *(uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSpec",
+          "type": "const void *(uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetName",
+          "type": "std::string (uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetGRFID",
+          "type": "GrfID (uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetBadges",
+          "type": "std::span<const BadgeID> (uint) const"
+        },
+        {
+          "calls": [],
+          "name": "Resolve",
+          "type": "uint (uint, uint, uint, bool &) const"
+        },
+        {
+          "calls": [],
+          "name": "PSAWithParameter",
+          "type": "bool () const"
+        },
+        {
+          "calls": [],
+          "name": "GetPSA",
+          "type": "const std::span<int32_t> (uint, GrfID) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIHelper &(const NIHelper &)"
+        }
+      ],
+      "name": "NIHelper",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "properties",
+          "type": "std::span<const NIProperty>"
+        },
+        {
+          "bits": null,
+          "name": "callbacks",
+          "type": "std::span<const NICallback>"
+        },
+        {
+          "bits": null,
+          "name": "variables",
+          "type": "std::span<const NIVariable>"
+        },
+        {
+          "bits": null,
+          "name": "helper",
+          "type": "std::unique_ptr<const NIHelper>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 215,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIFeature &(const NIFeature &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NIFeature &(NIFeature &&)"
+        }
+      ],
+      "name": "NIFeature",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "caller_grfid",
+          "type": "GrfID"
+        },
+        {
+          "bits": null,
+          "name": "chain_index",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "current_edit_param",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 258,
+      "methods": [
+        {
+          "calls": [
+            "IsInsideBS"
+          ],
+          "name": "HasVariableParameter",
+          "type": "bool (uint)"
+        },
+        {
+          "calls": [
+            "operator="
+          ],
+          "name": "SetCallerGRFID",
+          "type": "void (GrfID)"
+        },
+        {
+          "calls": [
+            "GetFeatureNum"
+          ],
+          "name": "HasChainIndex",
+          "type": "bool () const"
+        },
+        {
+          "calls": [
+            "GetFeatureNum",
+            "NOT_REACHED",
+            "current"
+          ],
+          "name": "GetVehicleTypeForWindow",
+          "type": "VehicleType () const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetFeatureIndex"
+          ],
+          "name": "GetFeatureIndex",
+          "type": "uint () const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetFeatureIndex"
+          ],
+          "name": "ValidateChainIndex",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetFeatureHelper"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetVehicleImageCellSize",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawString"
+          ],
+          "name": "DrawString",
+          "type": "void (const Rect &, int, const std::string &) const"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawFrameRect",
+            "DrawVehicleImage",
+            "From",
+            "Get",
+            "GetVehicleImageCellSize",
+            "Invalid",
+            "NOT_REACHED",
+            "current",
+            "min"
+          ],
+          "name": "DrawVehicleChainWidget",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetString",
+            "IsValidCargoType",
+            "NOT_REACHED",
+            "current"
+          ],
+          "name": "GetPropertyString",
+          "type": "std::string (const NIProperty &, uint) const"
+        },
+        {
+          "calls": [
+            "FormatArrayAsHex",
+            "GetBadge",
+            "GetFeature",
+            "GetFeatureNum",
+            "GetString",
+            "HasVariableParameter",
+            "StrMakeValid",
+            "format",
+            "holds_alternative",
+            "operator*",
+            "operator++",
+            "operator==",
+            "operator[]",
+            "visit"
+          ],
+          "name": "DrawMainPanelWidget",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetFeature",
+            "GetFeatureHelper",
+            "GetFeatureIndex",
+            "GetFeatureNum",
+            "HasVariableParameter",
+            "ShowNewGRFInspectWindow",
+            "ShowQueryString",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetFeatureNum",
+            "ParseInteger",
+            "operator*",
+            "operator[]"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NewGRFInspectWindow &(const NewGRFInspectWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "NewGRFInspectWindow &(NewGRFInspectWindow &&)"
+        }
+      ],
+      "name": "NewGRFInspectWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "current_sprite",
+          "type": "SpriteID"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "offs_start_map",
+          "type": "std::map<SpriteID, Coord2D<int16_t>>"
+        },
+        {
+          "bits": null,
+          "name": "act5_type",
+          "type": "const Action5Type *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 798,
+      "methods": [
+        {
+          "calls": [
+            "GetAction5Types",
+            "GetOriginFile",
+            "GetSprite",
+            "GetSpriteLocalID",
+            "GetString",
+            "UnScaleByZoom",
+            "operator->",
+            "operator=="
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetCachedSpriteFiles",
+            "GetCharacterHeight",
+            "GetParamMaxDigits",
+            "GetString",
+            "GetStringBoundingBox",
+            "ScaleGUITrad",
+            "maxdim",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawRectOutline",
+            "DrawSprite",
+            "DrawString",
+            "FillDrawPixelInfo",
+            "GetOriginFile",
+            "GetSprite",
+            "GetSpriteLocalID",
+            "GetString",
+            "GfxDrawLine",
+            "UnScaleByZoom",
+            "get",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetMaxSpriteID",
+            "GetSprite",
+            "GetSpriteType",
+            "IsInsideBS",
+            "MarkWholeScreenDirty",
+            "ScaleByZoom",
+            "ShowQueryString",
+            "operator*",
+            "operator=",
+            "operator==",
+            "operator[]",
+            "to_underlying"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetMaxSpriteID",
+            "GetSpriteType",
+            "ParseInteger",
+            "operator*"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [
+            "Clamp",
+            "operator*",
+            "operator++",
+            "operator==",
+            "to_underlying"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetAction5Types",
+            "begin",
+            "end",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator=="
+          ],
+          "name": "SelectAction5Type",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SpriteAlignerWindow &(const SpriteAlignerWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SpriteAlignerWindow &(SpriteAlignerWindow &&)"
+        }
+      ],
+      "name": "SpriteAlignerWindow",
+      "tag": "struct"
+    }
+  ]
+}

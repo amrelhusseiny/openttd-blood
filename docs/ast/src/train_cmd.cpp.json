@@ -1,0 +1,1877 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_vehicle_initial_x_fract",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<uint8_t>",
+      "values": [
+        "10",
+        "8",
+        "4",
+        "8"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 65,
+      "name": "_vehicle_initial_y_fract",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<uint8_t>",
+      "values": [
+        "8",
+        "4",
+        "8",
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3146,
+      "name": "_accel_slowdown",
+      "storage": "static",
+      "type": "const AccelerationSlowdownParams[3]",
+      "values": [
+        "256",
+        "4",
+        "256",
+        "2",
+        "256",
+        "4",
+        "2",
+        "256",
+        "4",
+        "256",
+        "2",
+        "256",
+        "4",
+        "2",
+        "0",
+        "256",
+        "2",
+        "256",
+        "4",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3852,
+      "name": "_breakdown_speeds",
+      "storage": "static",
+      "type": "const uint16_t[16]",
+      "values": [
+        "225",
+        "210",
+        "195",
+        "180",
+        "165",
+        "150",
+        "135",
+        "120",
+        "105",
+        "90",
+        "75",
+        "60",
+        "45",
+        "30",
+        "15",
+        "15"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/train_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "ChooseTrainTrack",
+      "storage": "static",
+      "type": "Track (Train *, TileIndex, DiagDirection, TrackBits, _Bool, _Bool *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "TrainCheckIfLineEnds",
+      "storage": "static",
+      "type": "_Bool (Train *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "TrainController",
+      "storage": null,
+      "type": "_Bool (Train *, Vehicle *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "TrainApproachingCrossingTile",
+      "storage": "static",
+      "type": "TileIndex (const Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "CheckIfTrainNeedsService",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "CheckNextTrainTile",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "IsValidImageIndex",
+      "storage": null,
+      "type": "_Bool (uint8_t)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "FreightWagonMult",
+      "storage": null,
+      "type": "uint8_t (CargoType)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "Iterate",
+        "Post",
+        "ShowErrorMessage",
+        "TicksToLeaveDepot",
+        "abs",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "CheckTrainsLengths",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ErrorUnknownCallbackResult",
+        "GetAllPoweredRailTypes",
+        "GetVehicleCallback",
+        "GetVehicleProperty",
+        "GetWagonOverrideSpriteSet",
+        "HasBit",
+        "Invalid",
+        "InvalidateNewGRFInspectWindow",
+        "InvalidateWindowData",
+        "RailVehInfo",
+        "SetWindowDirty",
+        "ShowNewGrfVehicleError",
+        "UsesWagonOverride",
+        "VehicleLengthChanged",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "ConsistChanged",
+      "storage": null,
+      "type": "void (ConsistChangeFlags)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "Get",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 275,
+      "name": "GetTrainStopLocation",
+      "storage": null,
+      "type": "int (StationID, TileIndex, const Train *, int *, int *)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "Clamp",
+        "DirDifference",
+        "GetRailType",
+        "GetRailTypeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "GetCurveSpeedLimit",
+      "storage": null,
+      "type": "uint16_t (void) const"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "GetBridgeType",
+        "GetStationIndex",
+        "GetTrainStopLocation",
+        "IsRailStationTile",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 396,
+      "name": "GetCurrentMaxSpeed",
+      "storage": null,
+      "type": "int (void) const"
+    },
+    {
+      "calls": [
+        "Clamp"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 453,
+      "name": "UpdateAcceleration",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "IsCustomVehicleSpriteNum",
+        "ScaleSpriteTrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "GetCursorImageOffset",
+      "storage": null,
+      "type": "int (void) const"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "IsCustomVehicleSpriteNum",
+        "ScaleSpriteTrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "GetDisplayImageWidth",
+      "storage": null,
+      "type": "int (Point *) const"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 509,
+      "name": "GetDefaultTrainSprite",
+      "storage": "static",
+      "type": "SpriteID (uint8_t, Direction)"
+    },
+    {
+      "calls": [
+        "GetCustomVehicleSprite",
+        "GetDefaultTrainSprite",
+        "IsCustomVehicleSpriteNum",
+        "ReverseDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 521,
+      "name": "GetImage",
+      "storage": null,
+      "type": "void (Direction, EngineImageType, VehicleSpriteSeq *) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCustomVehicleIcon",
+        "GetDefaultTrainSprite",
+        "IsCustomVehicleSpriteNum",
+        "ScaleSpriteTrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 543,
+      "name": "GetRailIcon",
+      "storage": "static",
+      "type": "void (EngineID, _Bool, int &, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Get",
+        "GetRailIcon",
+        "RailVehInfo",
+        "ScaleSpriteTrad",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 566,
+      "name": "DrawTrainEngine",
+      "storage": null,
+      "type": "void (int, int, int, int, EngineID, PaletteID, EngineImageType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetRailIcon",
+        "RailVehInfo",
+        "ScaleSpriteTrad",
+        "UnScaleGUI",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 612,
+      "name": "GetTrainSpriteSize",
+      "storage": null,
+      "type": "void (EngineID, uint &, uint &, int &, int &, EngineImageType)"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 647,
+      "name": "GetFreeWagonsInDepot",
+      "storage": "static",
+      "type": "std::vector<VehicleID> (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddArticulatedParts",
+        "CheckConsistencyOfArticulatedVehicle",
+        "Create",
+        "DiagDirToDir",
+        "Do",
+        "Get",
+        "GetFreeWagonsInDepot",
+        "GetRailDepotDirection",
+        "GetRailType",
+        "GetSlopePixelZ",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsCompatibleRail",
+        "Random",
+        "TestVehicleBuildProbability",
+        "TileX",
+        "TileY",
+        "UpdateTrainGroupID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 672,
+      "name": "CmdBuildRailWagon",
+      "storage": "static",
+      "type": "CommandCost (DoCommandFlags, TileIndex, const Engine *, Vehicle **)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetFreeWagonsInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 754,
+      "name": "NormalizeTrainVehInDepot",
+      "storage": null,
+      "type": "void (const Train *)"
+    },
+    {
+      "calls": [
+        "Create",
+        "RailVehInfo",
+        "Random",
+        "TestVehicleBuildProbability"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 764,
+      "name": "AddRearEngineToMultiheadedTrain",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "AddArticulatedParts",
+        "AddRearEngineToMultiheadedTrain",
+        "CheckConsistencyOfArticulatedVehicle",
+        "CmdBuildRailWagon",
+        "Create",
+        "DiagDirToDir",
+        "Get",
+        "GetRailDepotDirection",
+        "GetRailType",
+        "GetSlopePixelZ",
+        "HasPowerOnRail",
+        "Invalid",
+        "Random",
+        "TestVehicleBuildProbability",
+        "TileX",
+        "TileY",
+        "UpdateTrainGroupID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 811,
+      "name": "CmdBuildRailVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, const Engine *, Vehicle **)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetFreeWagonsInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 888,
+      "name": "FindGoodVehiclePos",
+      "storage": "static",
+      "type": "Train *(const Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 914,
+      "name": "MakeTrainBackup",
+      "storage": "static",
+      "type": "void (TrainList &, Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 923,
+      "name": "RestoreTrainBackup",
+      "storage": "static",
+      "type": "void (TrainList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 946,
+      "name": "RemoveFromConsist",
+      "storage": "static",
+      "type": "void (Train *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 972,
+      "name": "InsertInConsist",
+      "storage": "static",
+      "type": "void (Train *, Train *)"
+    },
+    {
+      "calls": [
+        "InsertInConsist",
+        "RemoveFromConsist"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 986,
+      "name": "NormaliseDualHeads",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1008,
+      "name": "NormaliseSubtypes",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "GetFreeUnitNumber"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1040,
+      "name": "CheckNewTrain",
+      "storage": "static",
+      "type": "CommandCost (Train *, Train *, Train *, Train *)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GetGRFStringID",
+        "GetVehicleCallbackParent",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1064,
+      "name": "CheckTrainAttachment",
+      "storage": "static",
+      "type": "CommandCost (Train *)"
+    },
+    {
+      "calls": [
+        "CheckNewTrain",
+        "CheckTrainAttachment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1178,
+      "name": "ValidateTrains",
+      "storage": "static",
+      "type": "CommandCost (Train *, Train *, Train *, Train *, _Bool)"
+    },
+    {
+      "calls": [
+        "InsertInConsist",
+        "NormaliseDualHeads",
+        "RemoveFromConsist"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1198,
+      "name": "ArrangeTrains",
+      "storage": "static",
+      "type": "void (Train **, Train *, Train **, Train *, _Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetFreeUnitNumber",
+        "InvalidateWindowData",
+        "SetWindowWidgetDirty",
+        "UpdateTrainGroupID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1239,
+      "name": "NormaliseTrainHead",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "ArrangeTrains",
+        "CheckCargoCapacity",
+        "CheckOwnership",
+        "CloseWindowById",
+        "CountVehicle",
+        "DeleteNewGRFInspectWindow",
+        "DeleteVehicleOrders",
+        "FindGoodVehiclePos",
+        "GetIfValid",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "MakeTrainBackup",
+        "NormaliseSubtypes",
+        "NormaliseTrainHead",
+        "RestoreTrainBackup",
+        "SetTrainGroupID",
+        "SetWindowDirty",
+        "ValidateTrains"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1269,
+      "name": "CmdMoveRailVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, VehicleID, _Bool)"
+    },
+    {
+      "calls": [
+        "ArrangeTrains",
+        "Backup",
+        "CanAllocateItem",
+        "CountVehicle",
+        "DeleteVehicleOrders",
+        "From",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "MakeTrainBackup",
+        "NormaliseSubtypes",
+        "NormaliseTrainHead",
+        "RestoreTrainBackup",
+        "ValidateTrains"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1467,
+      "name": "CmdSellRailWagon",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, Vehicle *, _Bool, _Bool, ClientID)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "EngInfo",
+        "IsDiagonalDirection",
+        "NOT_REACHED",
+        "ReverseDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1541,
+      "name": "UpdateDeltaXY",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SetWindowWidgetDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1608,
+      "name": "MarkTrainAsStuck",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1632,
+      "name": "SwapTrainFlags",
+      "storage": "static",
+      "type": "void (GroundVehicleFlags *, GroundVehicleFlags *)"
+    },
+    {
+      "calls": [
+        "IsBridgeTile",
+        "IsTileType",
+        "ReverseDir",
+        "TileVirtXY",
+        "VehicleEnterTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1649,
+      "name": "UpdateStatusAfterSwap",
+      "storage": "static",
+      "type": "void (Train *, _Bool)"
+    },
+    {
+      "calls": [
+        "SwapTrainFlags",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1687,
+      "name": "ReverseTrainSwapVeh",
+      "storage": "static",
+      "type": "void (Train *, int, int)"
+    },
+    {
+      "calls": [
+        "CountVehiclesInChain",
+        "ReverseTrainSwapVeh",
+        "UpdateStatusAfterSwap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1724,
+      "name": "ReverseTrainSwapVehicles",
+      "storage": null,
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1744,
+      "name": "IsTrain",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "HasVehicleOnTile",
+        "IsTrain"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1755,
+      "name": "TrainOnCrossing",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "From",
+        "TrainApproachingCrossingTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1768,
+      "name": "TrainApproachingCrossingEnum",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *, TileIndex)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDir",
+        "GetCrossingRailAxis",
+        "HasVehicleOnTile",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "TrainApproachingCrossingEnum"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1785,
+      "name": "TrainApproachingCrossing",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "HasCrossingReservation",
+        "TrainApproachingCrossing",
+        "TrainOnCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1809,
+      "name": "CheckLevelCrossing",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckLevelCrossing",
+        "IsCrossingBarred",
+        "MarkTileDirtyByTile",
+        "SetCrossingBarred",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1822,
+      "name": "UpdateLevelCrossingTile",
+      "storage": "static",
+      "type": "void (TileIndex, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDirs",
+        "CheckLevelCrossing",
+        "GetCrossingRoadAxis",
+        "IsLevelCrossingTile",
+        "Size",
+        "TileAddByDiagDir",
+        "UpdateLevelCrossingTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1844,
+      "name": "UpdateLevelCrossing",
+      "storage": null,
+      "type": "void (TileIndex, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDirs",
+        "GetCrossingRoadAxis",
+        "IsLevelCrossingTile",
+        "MarkTileDirtyByTile",
+        "Size",
+        "TileAddByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1875,
+      "name": "MarkDirtyAdjacentLevelCrossingTiles",
+      "storage": null,
+      "type": "void (TileIndex, Axis)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDirs",
+        "CheckLevelCrossing",
+        "GetCrossingRoadAxis",
+        "IsCrossingBarred",
+        "IsLevelCrossingTile",
+        "MarkTileDirtyByTile",
+        "SetCrossingBarred",
+        "Size",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1890,
+      "name": "UpdateAdjacentLevelCrossingTilesOnLevelCrossingRemoval",
+      "storage": null,
+      "type": "void (TileIndex, Axis)"
+    },
+    {
+      "calls": [
+        "IsCrossingBarred",
+        "SetCrossingReservation",
+        "UpdateLevelCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1926,
+      "name": "MaybeBarCrossingWithSound",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CountVehiclesInChain",
+        "TrainController"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1940,
+      "name": "AdvanceWagonsBeforeSwap",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "CountVehiclesInChain",
+        "GetRailDepotTrack",
+        "TicksToLeaveDepot",
+        "TrainController"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1968,
+      "name": "AdvanceWagonsAfterSwap",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2021,
+      "name": "IsWholeTrainInsideDepot",
+      "storage": "static",
+      "type": "_Bool (const Train *)"
+    },
+    {
+      "calls": [
+        "AdvanceWagonsAfterSwap",
+        "AdvanceWagonsBeforeSwap",
+        "CheckNextTrainTile",
+        "FreeTrainTrackReservation",
+        "GetRailDepotDirection",
+        "HasBlockSignalOnTrackdir",
+        "InvalidateWindowData",
+        "IsRailDepotTile",
+        "IsRailStationTile",
+        "IsTileType",
+        "IsWholeTrainInsideDepot",
+        "MarkTrainAsStuck",
+        "MaybeBarCrossingWithSound",
+        "ReverseTrainSwapVehicles",
+        "SetRailStationPlatformReservation",
+        "SetWindowWidgetDirty",
+        "TrackdirToExitdir",
+        "TrainApproachingCrossingTile",
+        "TryPathReserve",
+        "UpdateLevelCrossing",
+        "UpdateSignalsOnSegment",
+        "UpdateStatusAfterSwap",
+        "VehicleExitDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2033,
+      "name": "ReverseTrainDirection",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "EngInfo",
+        "GetIfValid",
+        "GetStationIndex",
+        "HideFillingPercent",
+        "InvalidateWindowData",
+        "IsTileType",
+        "ReverseTrainDirection",
+        "SetWindowClassesDirty",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2134,
+      "name": "CmdReverseTrainDirection",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, _Bool)"
+    },
+    {
+      "calls": [
+        "DiagdirReachesTracks",
+        "FindFirstTrack",
+        "GetTrackBits",
+        "HasSignalOnTrack",
+        "HasSignals",
+        "IsTileType",
+        "TileAddByDiagDir",
+        "TrackdirToExitdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2210,
+      "name": "DetermineNextTrainForceProceeding",
+      "storage": "static",
+      "type": "TrainForceProceeding (const Train *)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DetermineNextTrainForceProceeding",
+        "GetIfValid",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2228,
+      "name": "CmdForceTrainProceed",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID)"
+    },
+    {
+      "calls": [
+        "YapfTrainFindNearestDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2257,
+      "name": "FindClosestTrainDepot",
+      "storage": "static",
+      "type": "FindDepotData (Train *, int)"
+    },
+    {
+      "calls": [
+        "FindClosestTrainDepot",
+        "GetDepotIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2264,
+      "name": "FindClosestDepot",
+      "storage": null,
+      "type": "ClosestDepot (void)"
+    },
+    {
+      "calls": [
+        "PlayVehicleSound",
+        "RailVehInfo",
+        "SndPlayVehicleFx",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2272,
+      "name": "PlayLeaveStationSound",
+      "storage": null,
+      "type": "void (_Bool) const"
+    },
+    {
+      "calls": [
+        "ChooseTrainTrack",
+        "FindFirstTrackdir",
+        "GetSignalStateByTrackdir",
+        "GetStationIndex",
+        "GetTileRailType",
+        "HasBlockSignalOnTrackdir",
+        "HasPbsSignalOnTrackdir",
+        "HasReservedTracks",
+        "IsRailStationTile",
+        "IsRailWaypointTile",
+        "ProcessOrders",
+        "Rail90DegTurnDisallowed",
+        "TrackCrossesTracks",
+        "TrackdirBitsToTrackBits",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2291,
+      "name": "CheckNextTrainTile",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "AxisToTrack",
+        "DiagDirToAxis",
+        "DirToDiagDir",
+        "HasDepotReservation",
+        "InvalidateWindowData",
+        "MarkTileDirtyByTile",
+        "MarkTrainAsStuck",
+        "SetDepotReservation",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "TryPathReserve",
+        "UpdateSignalsOnSegment",
+        "VehicleEnterDepot",
+        "VehicleServiceInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2353,
+      "name": "CheckTrainStayInDepot",
+      "storage": "static",
+      "type": "_Bool (Train *)"
+    },
+    {
+      "calls": [
+        "GetOtherTunnelBridgeEnd",
+        "GetTunnelBridgeDirection",
+        "IsBridge",
+        "IsCompatibleTrainStationTile",
+        "IsRailStationTile",
+        "IsTileType",
+        "MarkBridgeDirty",
+        "MarkTileDirtyByTile",
+        "ReverseDiagDir",
+        "SetRailStationPlatformReservation",
+        "SetTunnelBridgeReservation",
+        "TileAddByDiagDir",
+        "TrackdirToExitdir",
+        "TrackdirToTrack",
+        "TunnelBridgeIsFree",
+        "UnreserveRailTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2434,
+      "name": "ClearPathReservation",
+      "storage": "static",
+      "type": "void (const Train *, TileIndex, Trackdir)"
+    },
+    {
+      "calls": [
+        "AddSideToSignalBuffer",
+        "ClearPathReservation",
+        "GetAllCompatibleRailTypes",
+        "GetRailDepotDirection",
+        "GetReservedTrackbits",
+        "GetSignalStateByTrackdir",
+        "GetSignalType",
+        "GetStationIndex",
+        "HasPbsSignalOnTrackdir",
+        "HasSignalOnTrackdir",
+        "Invalid",
+        "IsOnewaySignal",
+        "IsPbsSignal",
+        "IsRailDepotTile",
+        "IsRailStationTile",
+        "IsTileType",
+        "IsValidTrackdir",
+        "MarkTileDirtyByTile",
+        "RemoveFirstTrackdir",
+        "ReverseTrackdir",
+        "SetSignalStateByTrackdir",
+        "TrackBitsToTrackdirBits",
+        "TrackdirToExitdir",
+        "TrackdirToTrack",
+        "TracksOverlap",
+        "UnreserveRailTrack",
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2475,
+      "name": "FreeTrainTrackReservation",
+      "storage": null,
+      "type": "void (const Train *)"
+    },
+    {
+      "calls": [
+        "YapfTrainChooseTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2550,
+      "name": "DoTrainPathfind",
+      "storage": "static",
+      "type": "Track (const Train *, TileIndex, DiagDirection, TrackBits, _Bool &, _Bool, PBSTileInfo *, TileIndex *)"
+    },
+    {
+      "calls": [
+        "FindFirstTrackdir",
+        "FollowTrainReservation",
+        "GetSignalStateByTrackdir",
+        "GetTileRailType",
+        "HasOnewaySignalBlockingTrackdir",
+        "HasPbsSignalOnTrackdir",
+        "HasReservedTracks",
+        "IsPlainRail",
+        "IsSafeWaitingPosition",
+        "IsTileType",
+        "IsWaitingPositionFree",
+        "MarkTileDirtyByTile",
+        "Rail90DegTurnDisallowed",
+        "ReverseTrackdir",
+        "SetSignalStateByTrackdir",
+        "TileOffsByDiagDir",
+        "TrackdirBitsToTrackBits",
+        "TrackdirCrossesTrackdirs",
+        "TrackdirReachesTrackdirs",
+        "TrackdirToTrack",
+        "TryReserveRailTrack",
+        "UnreserveRailTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2564,
+      "name": "ExtendTrainReservation",
+      "storage": "static",
+      "type": "PBSTileInfo (const Train *, TrackBits *, DiagDirection *)"
+    },
+    {
+      "calls": [
+        "YapfTrainFindNearestSafeTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2677,
+      "name": "TryReserveSafeTrack",
+      "storage": "static",
+      "type": "_Bool (const Train *, TileIndex, Trackdir, _Bool)"
+    },
+    {
+      "calls": [
+        "CheckIfTrainNeedsService",
+        "DiagdirReachesTracks",
+        "DoTrainPathfind",
+        "ExtendTrainReservation",
+        "FindFirstTrack",
+        "FollowTrainReservation",
+        "FreeTrainTrackReservation",
+        "GetDepotIndex",
+        "GetReservedTrackbits",
+        "GetStationIndex",
+        "GetTileRailType",
+        "GetTileTrackStatus",
+        "HasPbsSignalOnTrackdir",
+        "IsRailDepotTile",
+        "IsRailStationTile",
+        "IsSafeWaitingPosition",
+        "IsValidTrack",
+        "MarkTileDirtyByTile",
+        "MarkTrainAsStuck",
+        "ProcessOrders",
+        "Rail90DegTurnDisallowed",
+        "SetSignalStateByTrackdir",
+        "SetWindowWidgetDirty",
+        "TileAddByDiagDir",
+        "TrackCrossesTracks",
+        "TrackEnterdirToTrackdir",
+        "TrackdirBitsToTrackBits",
+        "TrackdirToExitdir",
+        "TrackdirToTrack",
+        "TryReserveRailTrack",
+        "TryReserveSafeTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2778,
+      "name": "ChooseTrainTrack",
+      "storage": "static",
+      "type": "Track (Train *, TileIndex, DiagDirection, TrackBits, _Bool, _Bool *, _Bool)"
+    },
+    {
+      "calls": [
+        "ChooseTrainTrack",
+        "DiagdirReachesTrackdirs",
+        "DiagdirReachesTracks",
+        "FollowTrainReservation",
+        "GetRailDepotDirection",
+        "GetTileRailType",
+        "GetTileTrackStatus",
+        "HasDepotReservation",
+        "HasReservedTracks",
+        "MarkTileDirtyByTile",
+        "MarkTrainAsStuck",
+        "Rail90DegTurnDisallowed",
+        "SetDepotReservation",
+        "SetWindowWidgetDirty",
+        "TileAddByDiagDir",
+        "TrackCrossesTracks",
+        "TrackdirBitsToTrackBits",
+        "TrackdirToExitdir",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2952,
+      "name": "TryPathReserve",
+      "storage": null,
+      "type": "_Bool (Train *, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "IsDiagonalDirection",
+        "YapfTrainCheckReverse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3025,
+      "name": "CheckReverseTrain",
+      "storage": "static",
+      "type": "_Bool (const Train *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3044,
+      "name": "GetOrderStationLocation",
+      "storage": null,
+      "type": "TileIndex (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3059,
+      "name": "MarkDirty",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3079,
+      "name": "UpdateSpeed",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "AddVehicleNewsItem",
+        "Get",
+        "GetEncodedString",
+        "InvalidateWindowData",
+        "NewEvent",
+        "TriggerStationAnimation",
+        "TriggerStationRandomisation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3096,
+      "name": "TrainEnterStation",
+      "storage": "static",
+      "type": "void (Train *, StationID)"
+    },
+    {
+      "calls": [
+        "GetRailType",
+        "IsTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3131,
+      "name": "CheckCompatibleRail",
+      "storage": "static",
+      "type": "_Bool (const Train *, TileIndex, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3158,
+      "name": "AffectSpeedByZChange",
+      "storage": "static",
+      "type": "void (Train *, int)"
+    },
+    {
+      "calls": [
+        "DiagdirReachesTrackdirs",
+        "FindFirstTrackdir",
+        "GetRailTileType",
+        "GetSignalType",
+        "GetTileOwner",
+        "GetTrackBits",
+        "HasSignalOnTrackdir",
+        "IsPbsSignal",
+        "IsTileType",
+        "TrackBitsToTrackdirBits",
+        "TrackdirToExitdir",
+        "TrackdirToTrack",
+        "UpdateSignalsOnSegment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3172,
+      "name": "TrainMovedChangeSignals",
+      "storage": "static",
+      "type": "_Bool (TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrack",
+        "GetTunnelBridgeDirection",
+        "TrackBitsToTrack",
+        "TryReserveRailTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3187,
+      "name": "ReserveTrackUnderConsist",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [
+        "ClearPathReservation",
+        "FreeTrainTrackReservation",
+        "GetOtherTunnelBridgeEnd",
+        "HideFillingPercent",
+        "IsTileType",
+        "SetTunnelBridgeReservation",
+        "TrainApproachingCrossingTile",
+        "UpdateLevelCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3209,
+      "name": "Crash",
+      "storage": null,
+      "type": "uint (_Bool)"
+    },
+    {
+      "calls": [
+        "NewEvent"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3248,
+      "name": "TrainCrashed",
+      "storage": "static",
+      "type": "uint (Train *)"
+    },
+    {
+      "calls": [
+        "TrainCrashed"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3269,
+      "name": "TrainsCrashed",
+      "storage": "static",
+      "type": "uint (Train *, Train *)"
+    },
+    {
+      "calls": [
+        "From",
+        "TrainsCrashed",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3290,
+      "name": "CheckTrainCollision",
+      "storage": "static",
+      "type": "uint (Vehicle *, Train *)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "CheckTrainCollision",
+        "GetEncodedString",
+        "GetOtherTunnelBridgeEnd",
+        "ModifyStationRatingAround",
+        "SndPlayVehicleFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3332,
+      "name": "CheckTrainCollision",
+      "storage": "static",
+      "type": "_Bool (Train *)"
+    },
+    {
+      "calls": [
+        "AffectSpeedByZChange",
+        "CheckCompatibleRail",
+        "CheckNextTrainTile",
+        "ChooseTrainTrack",
+        "ClearPathReservation",
+        "DiagDirToDiagTrack",
+        "DiagdirBetweenTiles",
+        "DiagdirReachesTrackdirs",
+        "DirDifference",
+        "FatalErrorI",
+        "FindFirstTrack",
+        "FindFirstTrackdir",
+        "From",
+        "GetNewVehiclePos",
+        "GetOtherTunnelBridgeEnd",
+        "GetSignalType",
+        "GetStationIndex",
+        "GetTileRailType",
+        "GetTileTrackStatus",
+        "GetTunnelBridgeDirection",
+        "HasCrossingReservation",
+        "HasOnewaySignalBlockingTrackdir",
+        "HasPbsSignalOnTrackdir",
+        "HasReservedTracks",
+        "HasSignalOnTrackdir",
+        "HasSignals",
+        "HasVehicleOnTile",
+        "InvalidateWindowData",
+        "IsLevelCrossingTile",
+        "IsPlainRailTile",
+        "IsTileType",
+        "MarkTileDirtyByTile",
+        "MarkTrainAsStuck",
+        "Rail90DegTurnDisallowed",
+        "ReverseDiagDir",
+        "ReverseTrackdir",
+        "ReverseTrainDirection",
+        "SetSignalStateByTrackdir",
+        "SndPlayTileFx",
+        "TileAddByDiagDir",
+        "TrackBitsToTrack",
+        "TrackCrossesTracks",
+        "TrackDirectionToTrackdir",
+        "TrackdirBitsToTrackBits",
+        "TrackdirToExitdir",
+        "TrackdirToTrack",
+        "TrainApproachingCrossingTile",
+        "TrainCheckIfLineEnds",
+        "TrainEnterStation",
+        "TrainMovedChangeSignals",
+        "TryPathReserve",
+        "TryReserveRailTrack",
+        "UpdateLevelCrossing",
+        "UpdateSignalsOnSegment",
+        "VehicleEnterTile",
+        "VehicleEnterTileCoordinates",
+        "VehicleExitDir",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3372,
+      "name": "TrainController",
+      "storage": null,
+      "type": "_Bool (Train *, Vehicle *, _Bool)"
+    },
+    {
+      "calls": [
+        "GetRailStationAxis",
+        "HasVehicleOnTile",
+        "IsCompatibleTrainStationTile",
+        "IsTrain",
+        "TileOffsByAxis"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3688,
+      "name": "IsRailStationPlatformOccupied",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDir",
+        "DiagDirToDiagTrack",
+        "From",
+        "GetRailStationAxis",
+        "GetTunnelBridgeDirection",
+        "HasReservedTracks",
+        "IsLevelCrossingTile",
+        "IsRailDepotTile",
+        "IsRailStationPlatformOccupied",
+        "IsRailStationTile",
+        "IsTileType",
+        "ReverseDiagDir",
+        "SetRailStationPlatformReservation",
+        "SetSignalsOnBothDir",
+        "SetWindowDirty",
+        "TrackBitsToTrack",
+        "TryReserveRailTrack",
+        "UnreserveRailTrack",
+        "UpdateLevelCrossing",
+        "UpdateSignalsOnSegment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3709,
+      "name": "DeleteLastWagon",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "GB",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3785,
+      "name": "ChangeTrainDirRandomly",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "Chance16R",
+        "ChangeTrainDirRandomly",
+        "CreateEffectVehicleRel",
+        "DeleteLastWagon",
+        "GB",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3813,
+      "name": "HandleCrashedTrain",
+      "storage": "static",
+      "type": "_Bool (Train *)"
+    },
+    {
+      "calls": [
+        "IsDiagonalDirection",
+        "ReverseTrainDirection"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3865,
+      "name": "TrainApproachingLineEnd",
+      "storage": "static",
+      "type": "_Bool (Train *, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "DiagDirToDir",
+        "GetRailDepotDirection",
+        "GetTunnelBridgeDirection",
+        "IsRailDepotTile",
+        "IsTileType",
+        "ReverseDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3915,
+      "name": "TrainCanLeaveTile",
+      "storage": "static",
+      "type": "_Bool (const Train *)"
+    },
+    {
+      "calls": [
+        "CheckCompatibleRail",
+        "DiagDirToAxis",
+        "GetCrossingRoadAxis",
+        "IsLevelCrossingTile",
+        "TileOffsByDiagDir",
+        "TrainCanLeaveTile",
+        "VehicleExitDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3945,
+      "name": "TrainApproachingCrossingTile",
+      "storage": "static",
+      "type": "TileIndex (const Train *)"
+    },
+    {
+      "calls": [
+        "CheckCompatibleRail",
+        "DiagdirReachesTrackdirs",
+        "FindFirstTrack",
+        "GB",
+        "GetTileRailType",
+        "GetTileTrackStatus",
+        "IsLevelCrossingTile",
+        "MaybeBarCrossingWithSound",
+        "Rail90DegTurnDisallowed",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "TrackCrossesTracks",
+        "TrackdirBitsToTrackBits",
+        "TrainApproachingLineEnd",
+        "TrainCanLeaveTile",
+        "VehicleExitDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3972,
+      "name": "TrainCheckIfLineEnds",
+      "storage": "static",
+      "type": "_Bool (Train *, _Bool)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "CheckNextTrainTile",
+        "CheckReverseTrain",
+        "CheckTrainCollision",
+        "CheckTrainStayInDepot",
+        "GetEncodedString",
+        "GetStationIndex",
+        "HandleCrashedTrain",
+        "InvalidateWindowData",
+        "IsRailDepotTile",
+        "IsTileType",
+        "ProcessOrders",
+        "ReverseTrainDirection",
+        "SetWindowWidgetDirty",
+        "TrainCheckIfLineEnds",
+        "TrainController",
+        "TryPathReserve",
+        "UpdateSignalsOnSegment",
+        "VehicleExitDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4029,
+      "name": "TrainLocoHandler",
+      "storage": "static",
+      "type": "_Bool (Train *, _Bool)"
+    },
+    {
+      "calls": [
+        "GetPrice",
+        "GetVehicleProperty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4177,
+      "name": "GetRunningCost",
+      "storage": null,
+      "type": "Money (void) const"
+    },
+    {
+      "calls": [
+        "TrainLocoHandler"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4202,
+      "name": "Tick",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "FindClosestTrainDepot",
+        "Get",
+        "GetDepotIndex",
+        "SetWindowWidgetDirty",
+        "VehicleServiceInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4231,
+      "name": "CheckIfTrainNeedsService",
+      "storage": "static",
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "AgeVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4269,
+      "name": "OnNewCalendarDay",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckIfTrainNeedsService",
+        "CheckOrders",
+        "CheckVehicleBreakdown",
+        "DecreaseVehicleValue",
+        "EconomyAgeVehicle",
+        "Get",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "SubtractMoneyFromCompanyFract"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4275,
+      "name": "OnNewEconomyDay",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrackdir",
+        "DirToDiagDir",
+        "FindFirstTrack",
+        "GetRailDepotDirection",
+        "TrackDirectionToTrackdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4313,
+      "name": "GetVehicleTrackdir",
+      "storage": null,
+      "type": "Trackdir (void) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleProperty",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4330,
+      "name": "GetMaxWeight",
+      "storage": null,
+      "type": "uint16_t (void) const"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "v",
+          "type": "Train *"
+        },
+        {
+          "bits": false,
+          "name": "old_order",
+          "type": "Order"
+        },
+        {
+          "bits": false,
+          "name": "old_dest_tile",
+          "type": "TileIndex"
+        },
+        {
+          "bits": false,
+          "name": "old_last_station_visited",
+          "type": "StationID"
+        },
+        {
+          "bits": false,
+          "name": "index",
+          "type": "VehicleOrderID"
+        },
+        {
+          "bits": false,
+          "name": "suppress_implicit_orders",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "restored",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2683,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Restore",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ProcessConditionalOrder",
+            "UpdateOrderDest"
+          ],
+          "name": "SwitchToNextOrder",
+          "type": "_Bool (_Bool)"
+        }
+      ],
+      "name": "VehicleOrderSaver",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "small_turn",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "large_turn",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "z_up",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "z_down",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 3138,
+      "name": "AccelerationSlowdownParams",
+      "tag": "struct"
+    }
+  ]
+}

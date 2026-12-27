@@ -1,0 +1,299 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/error_gui.cpp",
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_nested_errmsg_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "236",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_errmsg_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "_nested_errmsg_face_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "2",
+        "0",
+        "2",
+        "2",
+        "0",
+        "1",
+        "92",
+        "119",
+        "1",
+        "1",
+        "236",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_errmsg_face_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_error_list",
+      "storage": "static",
+      "type": "ErrorList"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 94,
+      "name": "_window_system_initialized",
+      "storage": null,
+      "type": "bool",
+      "values": [
+        false
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/error_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "UnshowCriticalError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "ClearErrorMessages",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 262,
+      "name": "ShowFirstError",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "UnshowCriticalError",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetEncodedStringIfValid",
+        "ShowErrorMessage",
+        "move",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "ShowErrorMessage",
+      "storage": null,
+      "type": "void (EncodedString &&, int, int, CommandCost &)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "IConsolePrint",
+        "Invalid",
+        "move",
+        "operator+="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 313,
+      "name": "ShowErrorMessage",
+      "storage": null,
+      "type": "void (EncodedString &&, EncodedString &&, WarningLevel, int, int, EncodedString &&, CompanyID)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/error_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 360,
+      "name": "HideActiveErrorMessage",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 373,
+      "name": "ScheduleErrorMessage",
+      "storage": null,
+      "type": "void (ErrorList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 383,
+      "name": "ScheduleErrorMessage",
+      "storage": null,
+      "type": "void (const ErrorMessageData &)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window",
+        "ErrorMessageData"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "height_summary",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "height_detailed",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "height_extra",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "display_timeout",
+          "type": "TimeoutTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 97,
+      "methods": [
+        {
+          "calls": [
+            "GetScaledSpriteSize",
+            "GetStringHeight",
+            "max",
+            "maxdim",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetMainViewTop"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "IsValidID",
+            "operator=="
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "Invalid",
+            "operator=="
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "DrawCompanyManagerFace",
+            "DrawStringMultiLineWithClipping",
+            "Get"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseLoop",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "SetRedErrorSquare",
+            "ShowFirstError"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "IsCritical",
+          "type": "bool ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ErrmsgWindow &(const ErrmsgWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ErrmsgWindow &(ErrmsgWindow &&)"
+        }
+      ],
+      "name": "ErrmsgWindow",
+      "tag": "struct"
+    }
+  ]
+}

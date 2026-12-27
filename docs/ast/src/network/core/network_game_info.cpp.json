@@ -1,0 +1,185 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "GITHASH_SUFFIX_LEN",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "12"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_network_game_info",
+      "storage": null,
+      "type": "NetworkServerGameInfo",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/core/network_game_info.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "GetNetworkRevisionString",
+      "storage": null,
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "ExtractNetworkRevisionHash",
+      "storage": "static",
+      "type": "std::string_view (std::string_view)"
+    },
+    {
+      "calls": [
+        "ExtractNetworkRevisionHash",
+        "GetNetworkRevisionString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "IsNetworkCompatibleVersion",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "IsNetworkCompatibleVersion"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "CheckGameCompatibility",
+      "storage": null,
+      "type": "void (NetworkGameInfo &)"
+    },
+    {
+      "calls": [
+        "ConvertYMDToDate",
+        "CopyGRFConfigList",
+        "GetNetworkRevisionString",
+        "SizeX",
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "FillStaticNetworkServerGameInfo",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetNumItems",
+        "NetworkSpectatorCount"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "GetCurrentNetworkServerGameInfo",
+      "storage": null,
+      "type": "const NetworkServerGameInfo &(void)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "FindGRFConfig",
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "HandleIncomingNetworkGameInfoGRFConfig",
+      "storage": "static",
+      "type": "void (GRFConfig &, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetInfo",
+        "SerializeGRFIdentifier",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "SerializeNetworkGameInfo",
+      "storage": null,
+      "type": "void (Packet &, const NetworkServerGameInfo &, _Bool)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "DeserializeGRFIdentifier",
+        "DeserializeGRFIdentifierWithName",
+        "HandleIncomingNetworkGameInfoGRFConfig",
+        "NOT_REACHED",
+        "make_unique",
+        "max",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 278,
+      "name": "DeserializeNetworkGameInfo",
+      "storage": null,
+      "type": "void (Packet &, NetworkGameInfo &, const GameInfoNewGRFLookupTable *)"
+    },
+    {
+      "calls": [
+        "FlattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 391,
+      "name": "SerializeGRFIdentifier",
+      "storage": null,
+      "type": "void (Packet &, const GRFIdentifier &)"
+    },
+    {
+      "calls": [
+        "UnflattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 402,
+      "name": "DeserializeGRFIdentifier",
+      "storage": null,
+      "type": "void (Packet &, GRFIdentifier &)"
+    },
+    {
+      "calls": [
+        "DeserializeGRFIdentifier"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 413,
+      "name": "DeserializeGRFIdentifierWithName",
+      "storage": null,
+      "type": "void (Packet &, NamedGRFIdentifier &)"
+    }
+  ],
+  "types": []
+}

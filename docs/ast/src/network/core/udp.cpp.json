@@ -1,0 +1,111 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/udp.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "Listen",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "close"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "CloseSocket",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "sendto",
+        "setsockopt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "SendPacket",
+      "storage": null,
+      "type": "void (Packet &, NetworkAddress &, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SetNonBlocking",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "recvfrom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "ReceivePackets",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "HandleUDPPacket",
+      "storage": null,
+      "type": "void (Packet &, NetworkAddress &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "ReceiveInvalidPacket",
+      "storage": null,
+      "type": "void (PacketUDPType, NetworkAddress &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "ReceiveClientFindServer",
+      "storage": null,
+      "type": "void (Packet &, NetworkAddress &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 183,
+      "name": "ReceiveServerResponse",
+      "storage": null,
+      "type": "void (Packet &, NetworkAddress &)"
+    }
+  ],
+  "types": []
+}

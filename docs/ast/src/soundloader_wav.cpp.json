@@ -1,0 +1,60 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 132,
+      "name": "instance",
+      "storage": null,
+      "type": "SoundLoader_Wav",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/soundloader_wav.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "ReadWavTag",
+      "storage": null,
+      "type": "WavTag (RandomAccessFile &)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "SoundLoader"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 35,
+      "methods": [
+        {
+          "calls": [
+            "Align",
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "NOT_REACHED",
+            "ReadWavTag",
+            "begin",
+            "compile_string_to_view",
+            "data",
+            "end",
+            "format",
+            "ignore_unused",
+            "swap"
+          ],
+          "name": "Load",
+          "type": "_Bool (SoundEntry &, _Bool, std::vector<std::byte> &) const"
+        }
+      ],
+      "name": "SoundLoader_Wav",
+      "tag": "class"
+    }
+  ]
+}

@@ -1,0 +1,507 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_sprite_cache_size",
+      "storage": null,
+      "type": "uint",
+      "values": [
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_spritecache",
+      "storage": "static",
+      "type": "std::vector<SpriteCache>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_spritecache_bytes_used",
+      "storage": "static",
+      "type": "size_t",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_sprite_lru_counter",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_sprite_files",
+      "storage": "static",
+      "type": "std::vector<std::unique_ptr<SpriteFile> >",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 540,
+      "name": "_grf_sprite_offsets",
+      "storage": "static",
+      "type": "std::map<uint32_t, GrfSpriteOffset>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 930,
+      "name": "buffer",
+      "storage": null,
+      "type": "SpriteCollMap<ReusableBuffer<SpriteLoader::CommonPixel> >",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/spritecache.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "GetSpriteCache",
+      "storage": "static",
+      "type": "SpriteCache *(uint)"
+    },
+    {
+      "calls": [
+        "Align",
+        "DebugPrint",
+        "GetSpriteCache",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "AllocateSpriteCache",
+      "storage": null,
+      "type": "SpriteCache *(uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "GetCachedSpriteFileByName",
+      "storage": "static",
+      "type": "SpriteFile *(const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "GetCachedSpriteFiles",
+      "storage": null,
+      "type": "std::span<const std::unique_ptr<SpriteFile> > (void)"
+    },
+    {
+      "calls": [
+        "GetCachedSpriteFileByName",
+        "end",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "OpenCachedSpriteFile",
+      "storage": null,
+      "type": "SpriteFile &(const std::string &, Subdirectory, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "SkipSpriteData",
+      "storage": null,
+      "type": "_Bool (SpriteFile &, uint8_t, uint16_t)"
+    },
+    {
+      "calls": [
+        "GetSpriteCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "SpriteExists",
+      "storage": null,
+      "type": "_Bool (SpriteID)"
+    },
+    {
+      "calls": [
+        "GetSpriteCache",
+        "SpriteExists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 141,
+      "name": "GetSpriteType",
+      "storage": null,
+      "type": "SpriteType (SpriteID)"
+    },
+    {
+      "calls": [
+        "GetSpriteCache",
+        "SpriteExists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "GetOriginFile",
+      "storage": null,
+      "type": "SpriteFile *(SpriteID)"
+    },
+    {
+      "calls": [
+        "GetSpriteCache",
+        "SpriteExists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "GetSpriteLocalID",
+      "storage": null,
+      "type": "uint32_t (SpriteID)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetCachedSpriteFileByName",
+        "GetSpriteCache",
+        "IsVisibleSeverity",
+        "SpriteExists",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "GetSpriteCountForFile",
+      "storage": null,
+      "type": "uint (const std::string &, SpriteID, SpriteID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "GetMaxSpriteID",
+      "storage": null,
+      "type": "SpriteID (void)"
+    },
+    {
+      "calls": [
+        "AdjustByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "ResizeSpriteIn",
+      "storage": "static",
+      "type": "_Bool (SpriteLoader::SpriteCollection &, ZoomLevel, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "UnScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "ResizeSpriteOut",
+      "storage": "static",
+      "type": "void (SpriteLoader::SpriteCollection &, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "copy_n",
+        "fill_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 272,
+      "name": "PadSingleSprite",
+      "storage": "static",
+      "type": "_Bool (SpriteLoader::Sprite *, ZoomLevel, uint, uint, uint, uint)"
+    },
+    {
+      "calls": [
+        "Align",
+        "PadSingleSprite",
+        "ScaleByZoom",
+        "UnScaleByZoom",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "PadSprites",
+      "storage": "static",
+      "type": "_Bool (SpriteLoader::SpriteCollection &, ZoomLevels, SpriteEncoder *)"
+    },
+    {
+      "calls": [
+        "PadSprites",
+        "ResizeSpriteIn",
+        "ResizeSpriteOut",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 364,
+      "name": "ResizeSprites",
+      "storage": "static",
+      "type": "_Bool (SpriteLoader::SpriteCollection &, ZoomLevels, SpriteEncoder *)"
+    },
+    {
+      "calls": [
+        "fill_n",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 415,
+      "name": "ReadRecolourSprite",
+      "storage": "static",
+      "type": "void *(SpriteFile &, size_t, uint, SpriteAllocator &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetCurrentBlitter",
+        "GetRawSprite",
+        "IsVisibleSeverity",
+        "ResizeSprites",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 453,
+      "name": "ReadSprite",
+      "storage": "static",
+      "type": "void *(const SpriteCache *, SpriteID, SpriteType, SpriteAllocator &, SpriteEncoder *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 547,
+      "name": "GetGRFSpriteOffset",
+      "storage": null,
+      "type": "size_t (uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 556,
+      "name": "ReadGRFSpriteOffsets",
+      "storage": null,
+      "type": "void (SpriteFile &)"
+    },
+    {
+      "calls": [
+        "AllocateSpriteCache",
+        "IsMapgenSpriteID",
+        "SkipSpriteData",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 611,
+      "name": "LoadNextSprite",
+      "storage": null,
+      "type": "_Bool (SpriteID, SpriteFile &, uint)"
+    },
+    {
+      "calls": [
+        "AllocateSpriteCache",
+        "GetSpriteCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 681,
+      "name": "DupSprite",
+      "storage": null,
+      "type": "void (SpriteID, SpriteID)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetSpriteCache",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "pop_heap",
+        "push_heap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 701,
+      "name": "DeleteEntriesFromSpriteCache",
+      "storage": "static",
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DeleteEntriesFromSpriteCache",
+        "GetCurrentBlitter",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 759,
+      "name": "IncreaseSpriteLRU",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 783,
+      "name": "ClearSpriteData",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 789,
+      "name": "AllocatePtr",
+      "storage": null,
+      "type": "void *(size_t)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetRawSprite",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 807,
+      "name": "HandleInvalidSpriteRequest",
+      "storage": "static",
+      "type": "void *(SpriteID, SpriteType, SpriteCache *, SpriteAllocator *, SpriteEncoder *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetSpriteCache",
+        "HandleInvalidSpriteRequest",
+        "IsVisibleSeverity",
+        "ReadRecolourSprite",
+        "ReadSprite",
+        "SpriteExists",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 852,
+      "name": "GetRawSprite",
+      "storage": null,
+      "type": "void *(SpriteID, SpriteType, SpriteAllocator *, SpriteEncoder *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 894,
+      "name": "GfxInitSpriteMem",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 908,
+      "name": "GfxClearSpriteCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 922,
+      "name": "GfxClearFontSpriteCache",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "file_pos",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "control_flags",
+          "type": "SpriteCacheCtrlFlags"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 534,
+      "name": "GrfSpriteOffset",
+      "tag": "struct"
+    }
+  ]
+}

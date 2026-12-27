@@ -1,0 +1,695 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fios_gui.cpp",
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_load_check_data",
+      "storage": null,
+      "type": "LoadCheckData"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "_fios_path_changed",
+      "storage": "static",
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_savegame_sort_dirty",
+      "storage": "static",
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 53,
+      "name": "_savegame_sorter",
+      "storage": "static",
+      "type": "SavegameSorter"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_savegame_sorter_ascending",
+      "storage": "static",
+      "type": "bool",
+      "values": [
+        false
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 91,
+      "name": "_nested_load_dialog_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "10",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 154,
+      "name": "_nested_load_heightmap_dialog_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 201,
+      "name": "_nested_load_town_data_dialog_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 243,
+      "name": "_nested_save_dialog_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "10",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 308,
+      "name": "_fios_colours",
+      "storage": "static",
+      "type": "const EnumIndexArray<ExtendedTextColour, DetailedFileType, DetailedFileType::End>"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fios_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1067,
+      "name": "_load_dialog_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "500",
+        "294",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1075,
+      "name": "_load_heightmap_dialog_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "257",
+        "320",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1083,
+      "name": "_load_town_data_dialog_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "257",
+        "320",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1091,
+      "name": "_save_dialog_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "500",
+        "294",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Date",
+          "value": null
+        },
+        {
+          "name": "Name",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 48,
+      "name": "SavegameSorter",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/fios_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FiosItemModificationDateSorter",
+        "FiosItemNameSorter",
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "FiosItemSorter",
+      "storage": null,
+      "type": "bool (const FiosItem &, const FiosItem &)"
+    },
+    {
+      "calls": [
+        "FiosItemSorter",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator-",
+        "operator==",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "SortSaveGameList",
+      "storage": "static",
+      "type": "void (FileList &)"
+    },
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1103,
+      "name": "ShowSaveLoadDialog",
+      "storage": null,
+      "type": "void (AbstractFileType, SaveLoadOperation)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "filename_editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": null,
+          "name": "abstract_filetype",
+          "type": "AbstractFileType"
+        },
+        {
+          "bits": null,
+          "name": "fop",
+          "type": "SaveLoadOperation"
+        },
+        {
+          "bits": null,
+          "name": "fios_items",
+          "type": "FileList"
+        },
+        {
+          "bits": null,
+          "name": "o_dir",
+          "type": "FiosItem"
+        },
+        {
+          "bits": null,
+          "name": "selected",
+          "type": "const FiosItem *"
+        },
+        {
+          "bits": null,
+          "name": "highlighted",
+          "type": "const FiosItem *"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "string_filter",
+          "type": "StringFilter"
+        },
+        {
+          "bits": null,
+          "name": "filter_editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": null,
+          "name": "display_list",
+          "type": "std::vector<FiosItem *>"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fios_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 345,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SaveGameConfirmationCallback",
+          "type": "void (Window *, bool)"
+        },
+        {
+          "calls": [],
+          "name": "SaveHeightmapConfirmationCallback",
+          "type": "void (Window *, bool)"
+        },
+        {
+          "calls": [
+            "FioRemove",
+            "GetEncodedString",
+            "Invalid",
+            "ShowErrorMessage"
+          ],
+          "name": "DeleteFileConfirmationCallback",
+          "type": "void (Window *, bool)"
+        },
+        {
+          "calls": [],
+          "name": "GetDirectoryNameError",
+          "type": "std::optional<StringID> (const std::string &)"
+        },
+        {
+          "calls": [
+            "ShowQueryString"
+          ],
+          "name": "ShowNewDirectoryQuery",
+          "type": "void (std::string_view)"
+        },
+        {
+          "calls": [
+            "FiosCreateDirectory",
+            "GetDirectoryNameError",
+            "GetEncodedString",
+            "Invalid",
+            "ShowErrorMessage",
+            "StrTrimView",
+            "operator*"
+          ],
+          "name": "HandleNewDirectoryRequest",
+          "type": "void (const std::string &)"
+        },
+        {
+          "calls": [
+            "GenerateDefaultSaveName"
+          ],
+          "name": "GenerateFileName",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "FiosGetCurrentPath",
+            "FiosGetDiskFreeSpace",
+            "GetCharacterHeight",
+            "GetString",
+            "GfxFillRect",
+            "get",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "ConvertYMDToDate",
+            "DrawString",
+            "DrawStringMultiLine",
+            "GetCharacterHeight",
+            "GetColourGradient",
+            "GetString",
+            "GfxFillRect",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator==",
+            "to_underlying"
+          ],
+          "name": "DrawDetails",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetStringBoundingBox",
+            "SortButtonWidth",
+            "maxdim",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "SortSaveGameList"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "ClearErrorMessages",
+            "FiosBrowseTo",
+            "GetEncodedString",
+            "Invalid",
+            "LoadTownData",
+            "NOT_REACHED",
+            "SaveOrLoad",
+            "ShowErrorMessage",
+            "ShowHeightmapLoad",
+            "ShowMissingContentWindow",
+            "ShowNetworkContentListWindow",
+            "ShowNewGRFSettings",
+            "current",
+            "operator*",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "operator*",
+            "operator=="
+          ],
+          "name": "OnMouseOver",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnKeyPress",
+          "type": "EventState (char32_t, uint16_t)"
+        },
+        {
+          "calls": [
+            "DeleteFileConfirmationCallback",
+            "FioCheckFileExists",
+            "FiosMakeHeightmapName",
+            "FiosMakeSavegameName",
+            "GetEncodedString",
+            "SaveGameConfirmationCallback",
+            "SaveHeightmapConfirmationCallback",
+            "ShowQuery",
+            "StartupEngines",
+            "operator="
+          ],
+          "name": "OnTimeout",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "BuildDisplayList",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "NOT_REACHED",
+            "current"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "OnEditboxChanged",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [
+            "operator*"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SaveLoadWindow &(const SaveLoadWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SaveLoadWindow &(SaveLoadWindow &&)"
+        }
+      ],
+      "name": "SaveLoadWindow",
+      "tag": "struct"
+    }
+  ]
+}

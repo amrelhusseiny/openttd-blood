@@ -1,0 +1,345 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_story_page_element_next_sort_value",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_story_page_next_sort_value",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_story_page_element_pool",
+      "storage": null,
+      "type": "StoryPageElementPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_story_page_pool",
+      "storage": null,
+      "type": "StoryPagePool",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/story.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidID",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "VerifyElementContentParameters",
+      "storage": "static",
+      "type": "_Bool (StoryPageID, StoryPageElementType, TileIndex, uint32_t, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "UpdateElement",
+      "storage": "static",
+      "type": "void (StoryPageElement &, TileIndex, uint32_t, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "SB",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 132,
+      "name": "SetColour",
+      "storage": null,
+      "type": "void (Colours)"
+    },
+    {
+      "calls": [
+        "SB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "SetFlags",
+      "storage": null,
+      "type": "void (StoryPageButtonFlags)"
+    },
+    {
+      "calls": [
+        "SB",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "SetCursor",
+      "storage": null,
+      "type": "void (StoryPageButtonCursor)"
+    },
+    {
+      "calls": [
+        "SB",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "SetVehicleType",
+      "storage": null,
+      "type": "void (VehicleType)"
+    },
+    {
+      "calls": [
+        "GB",
+        "IsValidColours"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "GetColour",
+      "storage": null,
+      "type": "Colours (void) const"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "GetFlags",
+      "storage": null,
+      "type": "StoryPageButtonFlags (void) const"
+    },
+    {
+      "calls": [
+        "GB",
+        "IsValidStoryPageButtonCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "GetCursor",
+      "storage": null,
+      "type": "StoryPageButtonCursor (void) const"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "GetVehicleType",
+      "storage": null,
+      "type": "VehicleType (void) const"
+    },
+    {
+      "calls": [
+        "GB",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 211,
+      "name": "ValidateColour",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 221,
+      "name": "ValidateFlags",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 235,
+      "name": "ValidateCursor",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 244,
+      "name": "ValidateVehicleType",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "GetNumItems",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "CmdCreateStoryPage",
+      "storage": null,
+      "type": "std::tuple<CommandCost, StoryPageID> (DoCommandFlags, CompanyID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "GetNumItems",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "IsValidID",
+        "Iterate",
+        "UpdateElement",
+        "VerifyElementContentParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 292,
+      "name": "CmdCreateStoryPageElement",
+      "storage": null,
+      "type": "std::tuple<CommandCost, StoryPageElementID> (DoCommandFlags, TileIndex, StoryPageID, StoryPageElementType, uint32_t, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "InvalidateWindowClassesData",
+        "IsValidID",
+        "UpdateElement",
+        "VerifyElementContentParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "CmdUpdateStoryPageElement",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, StoryPageElementID, uint32_t, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "InvalidateWindowClassesData",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "CmdSetStoryPageTitle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StoryPageID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "InvalidateWindowClassesData",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 383,
+      "name": "CmdSetStoryPageDate",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StoryPageID, TimerGameCalendar::Date)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidID",
+        "ShowStoryBook"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 405,
+      "name": "CmdShowStoryPage",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StoryPageID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetNumItems",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "CmdRemoveStoryPage",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StoryPageID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "InvalidateWindowClassesData",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "CmdRemoveStoryPageElement",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StoryPageElementID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidID",
+        "IsValidTile",
+        "NewEvent"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 477,
+      "name": "CmdStoryPageButton",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, StoryPageElementID, VehicleID)"
+    }
+  ],
+  "types": []
+}

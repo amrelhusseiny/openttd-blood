@@ -1,0 +1,74 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_random",
+      "storage": null,
+      "type": "Randomizer",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_interactive_random",
+      "storage": null,
+      "type": "Randomizer",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/core/random_func.cpp",
+  "functions": [
+    {
+      "calls": [
+        "rotr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "Next",
+      "storage": null,
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "SetSeed",
+      "storage": null,
+      "type": "void (uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "SetRandomSeed",
+      "storage": null,
+      "type": "void (uint32_t)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "InteractiveRandom",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "RandomBytesWithFallback",
+      "storage": null,
+      "type": "void (std::span<uint8_t>)"
+    }
+  ],
+  "types": []
+}

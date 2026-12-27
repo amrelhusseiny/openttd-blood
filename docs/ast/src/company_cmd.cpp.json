@@ -1,0 +1,1060 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 57,
+      "name": "_local_company",
+      "storage": null,
+      "type": "CompanyID"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_current_company",
+      "storage": null,
+      "type": "CompanyID"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_company_colours",
+      "storage": null,
+      "type": "TypedIndexContainer<std::array<Colours, MAX_COMPANIES>, CompanyID>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_company_manager_face",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_cur_company_tick_index",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_company_pool",
+      "storage": null,
+      "type": "CompanyPool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 212,
+      "name": "_dirty_company_finances",
+      "storage": "static",
+      "type": "CompanyMask"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 228,
+      "name": "invalidate_company_windows_interval",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerWindow>",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 501,
+      "name": "_colour_sort",
+      "storage": "static",
+      "type": "const EnumIndexArray<uint8_t, Colours, Colours::End>",
+      "values": [
+        "2",
+        "2",
+        "3",
+        "2",
+        "3",
+        "2",
+        "3",
+        "2",
+        "3",
+        "2",
+        "2",
+        "2",
+        "3",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 503,
+      "name": "_similar_colour",
+      "storage": "static",
+      "type": "const std::initializer_list<Colours>[16]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 686,
+      "name": "_new_competitor_timeout",
+      "storage": null,
+      "type": "TimeoutTimer<TimerGameTick>",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        false
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 839,
+      "name": "_economy_companies_yearly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        false,
+        "5",
+        "0",
+        "4",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        false,
+        "5",
+        "0",
+        "4",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        false,
+        "5",
+        "0",
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1417,
+      "name": "_faces",
+      "storage": "static",
+      "type": "std::vector<FaceSpec>"
+    }
+  ],
+  "enums": [],
+  "file": "src/company_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "ClearEnginesHiddenFlagOfCompany",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "UpdateObjectColours",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [
+        "CloseConstructionWindows",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "MarkWholeScreenDirty",
+        "ResetVehicleColourMap",
+        "SetDefaultRailGui",
+        "SetDefaultRoadGui",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "SetLocalCompany",
+      "storage": null,
+      "type": "void (CompanyID, bool)"
+    },
+    {
+      "calls": [
+        "GetColourGradient",
+        "IsValidID",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "GetDrawStringCompanyColour",
+      "storage": null,
+      "type": "ExtendedTextColour (CompanyID)"
+    },
+    {
+      "calls": [
+        "GetColourPalette",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "GetCompanyPalette",
+      "storage": null,
+      "type": "PaletteID (CompanyID)"
+    },
+    {
+      "calls": [
+        "DrawSprite",
+        "GetCompanyPalette"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 188,
+      "name": "DrawCompanyIcon",
+      "storage": null,
+      "type": "void (CompanyID, int, int)"
+    },
+    {
+      "calls": [
+        "GetActiveFaceVars",
+        "GetCompanyManagerFaceVars",
+        "GetNumCompanyManagerFaceStyles",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "IsValidCompanyManagerFace",
+      "storage": "static",
+      "type": "bool (CompanyManagerFace)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 219,
+      "name": "InvalidateCompanyWindows",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 251,
+      "name": "GetAvailableMoney",
+      "storage": null,
+      "type": "Money (CompanyID)"
+    },
+    {
+      "calls": [
+        "GetAvailableMoney"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "GetAvailableMoneyForCommand",
+      "storage": null,
+      "type": "Money ()"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GetIfValid",
+        "IsLocalCompany",
+        "operator<=",
+        "operator<=>",
+        "operator>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "CheckCompanyHasMoney",
+      "storage": null,
+      "type": "bool (CommandCost &)"
+    },
+    {
+      "calls": [
+        "InvalidateCompanyWindows",
+        "operator+=",
+        "operator-=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 297,
+      "name": "SubtractMoneyFromCompany",
+      "storage": "static",
+      "type": "void (Company *, const CommandCost &)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "SubtractMoneyFromCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "SubtractMoneyFromCompany",
+      "storage": null,
+      "type": "void (CompanyID, const CommandCost &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "SubtractMoneyFromCompany",
+        "operator++",
+        "operator==",
+        "operator>>="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 346,
+      "name": "SubtractMoneyFromCompanyFract",
+      "storage": null,
+      "type": "void (CompanyID, const CommandCost &)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 358,
+      "name": "UpdateLandscapingLimit",
+      "storage": "static",
+      "type": "void (uint32_t &, uint64_t, uint64_t)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "UpdateLandscapingLimit",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 364,
+      "name": "UpdateLandscapingLimits",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 381,
+      "name": "GetParamsForOwnedBy",
+      "storage": null,
+      "type": "std::array<StringParameter, 2> (Owner, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetEncodedStringWithArgs",
+        "GetParamsForOwnedBy",
+        "IsLocalCompany",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 404,
+      "name": "CheckOwnership",
+      "storage": null,
+      "type": "CommandCost (Owner, TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "CheckTileOwnership",
+      "storage": null,
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "BroadcastNewEvent",
+        "GetEncodedString",
+        "GetString",
+        "Invalid",
+        "MarkWholeScreenDirty",
+        "NewEvent",
+        "Utf8StringLength",
+        "make_unique",
+        "move",
+        "operator()",
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 441,
+      "name": "SetCompanyName",
+      "storage": "static",
+      "type": "bool (std::span<const std::string>, Company *, const Town *, StringID, uint32_t)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "GetString",
+        "IsInsideMM",
+        "Iterate",
+        "Random",
+        "SetCompanyName",
+        "current",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 474,
+      "name": "GenerateCompanyName",
+      "storage": "static",
+      "type": "void (Company *)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Iterate",
+        "Random",
+        "current",
+        "erase",
+        "iota",
+        "operator()",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator==",
+        "operator[]",
+        "rotate",
+        "swap",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 526,
+      "name": "GenerateCompanyColour",
+      "storage": "static",
+      "type": "Colours ()"
+    },
+    {
+      "calls": [
+        "GetString",
+        "Utf8StringLength",
+        "operator()",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 563,
+      "name": "SetPresidentName",
+      "storage": "static",
+      "type": "bool (std::span<const std::string>, Company *, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "Iterate",
+        "Random",
+        "SetPresidentName",
+        "current",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 584,
+      "name": "GeneratePresidentName",
+      "storage": "static",
+      "type": "void (Company *)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 602,
+      "name": "ResetCompanyLivery",
+      "storage": null,
+      "type": "void (Company *)"
+    },
+    {
+      "calls": [
+        "BroadcastNewEvent",
+        "BuildOwnerLegend",
+        "CanAllocateItem",
+        "ClearEnginesHiddenFlagOfCompany",
+        "Create",
+        "CreateAtIndex",
+        "GenerateCompanyColour",
+        "GeneratePresidentName",
+        "GetCompanyRailTypes",
+        "GetCompanyRoadTypes",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsValidID",
+        "NewEvent",
+        "ParseCompanyManagerFaceCode",
+        "RandomiseCompanyManagerFace",
+        "ResetCompanyLivery",
+        "SetDefaultCompanySettings",
+        "SetWindowDirty",
+        "StartNew",
+        "min",
+        "move",
+        "operator*",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 626,
+      "name": "DoStartupNewCompany",
+      "storage": null,
+      "type": "Company *(bool, CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 705,
+      "name": "StartupCompanies",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 712,
+      "name": "InitializeCompanies",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "CheckTakeoverVehicleLimit",
+      "storage": null,
+      "type": "bool (CompanyID, CompanyID)"
+    },
+    {
+      "calls": [
+        "CheckTakeoverVehicleLimit",
+        "IsInteractiveCompany",
+        "Iterate",
+        "NewEvent",
+        "ShowBuyCompanyDialog",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 744,
+      "name": "HandleBankruptcyTakeover",
+      "storage": "static",
+      "type": "void (Company *)"
+    },
+    {
+      "calls": [
+        "CanStartNew",
+        "GenerateCompanyName",
+        "GetIfValid",
+        "GetNumItems",
+        "GetRandomizer",
+        "HandleBankruptcyTakeover",
+        "Invalid",
+        "Iterate",
+        "Post",
+        "max",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 798,
+      "name": "OnTick_Companies",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "NetworkAdminCompanyUpdate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 887,
+      "name": "CompanyAdminUpdate",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [
+        "NetworkAdminCompanyRemove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 897,
+      "name": "CompanyAdminRemove",
+      "storage": null,
+      "type": "void (CompanyID, CompanyRemoveReason)"
+    },
+    {
+      "calls": [
+        "AddCompanyNewsItem",
+        "BroadcastNewEvent",
+        "ChangeOwnershipOfCompanyItems",
+        "CloseWindowById",
+        "CompanyAdminRemove",
+        "DoStartupNewCompany",
+        "GetByClientID",
+        "GetEncodedString",
+        "GetIfValid",
+        "GetNumItems",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID",
+        "MarkWholeScreenDirty",
+        "NetworkAdminCompanyNew",
+        "NetworkServerNewCompany",
+        "NetworkUpdateClientInfo",
+        "NewEvent",
+        "ParseCompanyManagerFaceCode",
+        "SendNet",
+        "SetLocalCompany",
+        "Stop",
+        "SyncCompanySettings",
+        "make_unique",
+        "move",
+        "operator->",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 911,
+      "name": "CmdCompanyCtrl",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, CompanyCtrlAction, CompanyID, CompanyRemoveReason, ClientID)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1032,
+      "name": "ExecuteAllowListCtrlAction",
+      "storage": "static",
+      "type": "bool (CompanyAllowListCtrlAction, Company *, const std::string &)"
+    },
+    {
+      "calls": [
+        "ExecuteAllowListCtrlAction",
+        "GetIfValid",
+        "InvalidateWindowData",
+        "SetWindowDirty"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1063,
+      "name": "CmdCompanyAllowListCtrl",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, CompanyAllowListCtrlAction, const std::string &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCompanyManagerFace",
+        "MarkWholeScreenDirty",
+        "SetCompanyManagerFaceStyle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1101,
+      "name": "CmdSetCompanyManagerFace",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, uint, uint32_t)"
+    },
+    {
+      "calls": [
+        "UpdateCompanyGroupLiveries",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1121,
+      "name": "UpdateCompanyLiveries",
+      "storage": null,
+      "type": "void (Company *)"
+    },
+    {
+      "calls": [
+        "BuildOwnerLegend",
+        "CompanyAdminUpdate",
+        "Get",
+        "InvalidateWindowData",
+        "Iterate",
+        "MarkWholeScreenDirty",
+        "ResetVehicleColourMap",
+        "UpdateCompanyLiveries",
+        "UpdateObjectColours",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1138,
+      "name": "CmdSetCompanyColour",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, LiveryScheme, bool, Colours)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1222,
+      "name": "IsUniqueCompanyName",
+      "storage": "static",
+      "type": "bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "BroadcastNewEvent",
+        "CompanyAdminUpdate",
+        "Get",
+        "GetString",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "IsUniqueCompanyName",
+        "MarkWholeScreenDirty",
+        "NewEvent",
+        "Utf8StringLength",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1237,
+      "name": "CmdRenameCompany",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, const std::string &)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1271,
+      "name": "IsUniquePresidentName",
+      "storage": "static",
+      "type": "bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "BroadcastNewEvent",
+        "CompanyAdminUpdate",
+        "Do",
+        "Get",
+        "GetString",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "IsUniquePresidentName",
+        "MarkWholeScreenDirty",
+        "NewEvent",
+        "Utf8StringLength",
+        "operator+",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1286,
+      "name": "CmdRenamePresident",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, const std::string &)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1326,
+      "name": "CompanyServiceInterval",
+      "storage": null,
+      "type": "int (const Company *, VehicleType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetDrawStringCompanyColour",
+        "GetString",
+        "IsValidID",
+        "NetworkTextMessage",
+        "SubtractMoneyFromCompany",
+        "min",
+        "operator-",
+        "operator<",
+        "operator<=>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1362,
+      "name": "CmdGiveMoney",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, Money, CompanyID)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "CanAllocateItem",
+        "IsHumanID",
+        "IsValidID",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1398,
+      "name": "GetFirstPlayableCompanyID",
+      "storage": null,
+      "type": "CompanyID ()"
+    },
+    {
+      "calls": [
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1422,
+      "name": "ResetFaces",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "size"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1432,
+      "name": "GetNumCompanyManagerFaceStyles",
+      "storage": null,
+      "type": "uint ()"
+    },
+    {
+      "calls": [
+        "GetNumCompanyManagerFaceStyles",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1442,
+      "name": "GetCompanyManagerFaceSpec",
+      "storage": null,
+      "type": "const FaceSpec *(uint)"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end",
+        "operator()",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1453,
+      "name": "FindCompanyManagerFaceLabel",
+      "storage": null,
+      "type": "std::optional<uint> (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetCompanyManagerFaceSpec"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/company_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1466,
+      "name": "GetCompanyManagerFaceVars",
+      "storage": null,
+      "type": "FaceVars (uint)"
+    },
+    {
+      "calls": [
+        "GetCompanyManagerFaceSpec",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1479,
+      "name": "SetCompanyManagerFaceStyle",
+      "storage": null,
+      "type": "void (CompanyManagerFace &, uint)"
+    },
+    {
+      "calls": [
+        "GetCompanyManagerFaceVars",
+        "GetNumCompanyManagerFaceStyles",
+        "RandomiseCompanyManagerFaceBits",
+        "SetCompanyManagerFaceStyle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1494,
+      "name": "RandomiseCompanyManagerFace",
+      "storage": null,
+      "type": "void (CompanyManagerFace &, Randomizer &)"
+    },
+    {
+      "calls": [
+        "GetActiveFaceVars",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1507,
+      "name": "MaskCompanyManagerFaceBits",
+      "storage": null,
+      "type": "uint32_t (const CompanyManagerFace &, FaceVars)"
+    },
+    {
+      "calls": [
+        "GetCompanyManagerFaceVars",
+        "MaskCompanyManagerFaceBits",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1523,
+      "name": "FormatCompanyManagerFaceCode",
+      "storage": null,
+      "type": "std::string (const CompanyManagerFace &)"
+    },
+    {
+      "calls": [
+        "FindCompanyManagerFaceLabel",
+        "GB",
+        "GetCompanyManagerFaceVars",
+        "MaskCompanyManagerFaceBits",
+        "ParseInteger",
+        "ScaleAllCompanyManagerFaceBits",
+        "SetCompanyManagerFaceStyle",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1534,
+      "name": "ParseCompanyManagerFaceCode",
+      "storage": null,
+      "type": "std::optional<CompanyManagerFace> (std::string_view)"
+    }
+  ],
+  "types": []
+}

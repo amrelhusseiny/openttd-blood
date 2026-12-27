@@ -1,0 +1,128 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/blitter/8bpp_base.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetNonSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 18,
+      "name": "DrawColourMappingRect",
+      "storage": null,
+      "type": "void (void *, int, int, PaletteID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "MoveTo",
+      "storage": null,
+      "type": "void *(void *, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "SetPixel",
+      "storage": null,
+      "type": "void (void *, int, int, PixelColour)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "DrawLine",
+      "storage": null,
+      "type": "void (void *, int, int, int, int, int, int, PixelColour, int, int)"
+    },
+    {
+      "calls": [
+        "fill_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "DrawRect",
+      "storage": null,
+      "type": "void (void *, int, int, PixelColour)"
+    },
+    {
+      "calls": [
+        "copy_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "CopyFromBuffer",
+      "storage": null,
+      "type": "void (void *, const void *, int, int)"
+    },
+    {
+      "calls": [
+        "copy_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "CopyToBuffer",
+      "storage": null,
+      "type": "void (const void *, void *, int, int)"
+    },
+    {
+      "calls": [
+        "copy_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "CopyImageToBuffer",
+      "storage": null,
+      "type": "void (const void *, void *, int, int, int)"
+    },
+    {
+      "calls": [
+        "MovePixels"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "ScrollBuffer",
+      "storage": null,
+      "type": "void (void *, int &, int &, int &, int &, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "BufferSize",
+      "storage": null,
+      "type": "size_t (uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "PaletteAnimate",
+      "storage": null,
+      "type": "void (const Palette &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "UsePaletteAnimation",
+      "storage": null,
+      "type": "Blitter::PaletteAnimation (void)"
+    }
+  ],
+  "types": []
+}

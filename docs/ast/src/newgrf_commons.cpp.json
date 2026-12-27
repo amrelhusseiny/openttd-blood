@@ -1,0 +1,150 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf_commons.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetBridgeHeight",
+        "GetClearDensity",
+        "GetRailGroundType",
+        "GetSnowLine",
+        "GetTileMaxZ",
+        "GetTileType",
+        "GetTileZ",
+        "GetTreeDensity",
+        "GetTreeGround",
+        "GetTropicZone",
+        "HasTunnelBridgeSnowOrDesert",
+        "IsOnSnowOrDesert",
+        "IsSnowTile",
+        "NOT_REACHED",
+        "current",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "GetTerrainType",
+      "storage": null,
+      "type": "uint32_t (TileIndex, TileContext)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetRailStationAxis",
+        "HasStationTileRail",
+        "TileDiffXY",
+        "WrapToMap",
+        "operator+",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 404,
+      "name": "GetNearbyTile",
+      "storage": null,
+      "type": "TileIndex (uint8_t, TileIndex, bool, Axis)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "GetTerrainType",
+        "GetTilePixelSlope",
+        "GetTileType",
+        "GetTreeGround",
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "IsRoadWaypointTile",
+        "IsTileType",
+        "get",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "GetNearbyTileInformation",
+      "storage": null,
+      "type": "uint32_t (TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidAiID",
+        "IsValidID",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 450,
+      "name": "GetCompanyInfo",
+      "storage": null,
+      "type": "uint32_t (CompanyID, const Livery *)"
+    },
+    {
+      "calls": [
+        "GetEncodedStringWithArgs",
+        "GetGRFStringID",
+        "GetGRFStringTextStackParameters",
+        "IsLocalCompany",
+        "operator()",
+        "operator+",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 464,
+      "name": "GetErrorMessageFromLocationCallbackResult",
+      "storage": null,
+      "type": "CommandCost (uint16_t, std::span<const int32_t>, const GRFFile *, StringID)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "GetGRFConfig",
+        "GetString",
+        "Invalid",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "StrMakeValid",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_commons.cpp",
+      "kind": "FunctionDecl",
+      "line": 510,
+      "name": "ErrorUnknownCallbackResult",
+      "storage": null,
+      "type": "void (GrfID, uint16_t, uint16_t)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 536,
+      "name": "ConvertBooleanCallback",
+      "storage": null,
+      "type": "bool (const GRFFile *, uint16_t, uint16_t)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 555,
+      "name": "Convert8bitBooleanCallback",
+      "storage": null,
+      "type": "bool (const GRFFile *, uint16_t, uint16_t)"
+    }
+  ],
+  "types": []
+}

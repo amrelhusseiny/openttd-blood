@@ -1,0 +1,217 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 200,
+      "name": "TRAIN_DETAILS_MIN_INDENT",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "32"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 201,
+      "name": "TRAIN_DETAILS_MAX_INDENT",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "72"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 206,
+      "name": "_cargo_summary",
+      "storage": "static",
+      "type": "CargoSummary",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/train_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "From",
+        "InvalidateWindowClassesData",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "CcBuildWagon",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, VehicleID, uint, uint16_t, CargoArray, TileIndex, EngineID, _Bool, CargoType, ClientID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetColourGradient",
+        "GfxFillRect",
+        "ScaleSpriteTrad",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "HighlightDragPosition",
+      "storage": "static",
+      "type": "int (int, int, int, VehicleID, _Bool)"
+    },
+    {
+      "calls": [
+        "AddCargoIconOverlay",
+        "CentreBounds",
+        "DrawCargoIconOverlays",
+        "DrawFrameRect",
+        "FillDrawPixelInfo",
+        "From",
+        "GetVehiclePalette",
+        "HighlightDragPosition",
+        "Invalid",
+        "ScaleSpriteTrad",
+        "ShowCargoIconOverlay"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "DrawTrainImage",
+      "storage": null,
+      "type": "void (const Train *, const Rect &, VehicleID, EngineImageType, int, VehicleID)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetString",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "TrainDetailsCargoTab",
+      "storage": "static",
+      "type": "void (const CargoSummaryItem *, const Rect &)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetString",
+        "PackEngineNameDParam",
+        "RailVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "TrainDetailsInfoTab",
+      "storage": "static",
+      "type": "void (const Vehicle *, const Rect &)"
+    },
+    {
+      "calls": [
+        "GetCargoSubtypeText",
+        "Invalid",
+        "IsValidCargoType",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 247,
+      "name": "GetCargoSummaryOfArticulatedVehicle",
+      "storage": "static",
+      "type": "void (const Train *, CargoSummary &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 279,
+      "name": "GetLengthOfArticulatedVehicle",
+      "storage": "static",
+      "type": "uint (const Train *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCargoSummaryOfArticulatedVehicle",
+        "GetLengthOfArticulatedVehicle",
+        "ScaleSpriteTrad",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 296,
+      "name": "GetTrainDetailsWndVScroll",
+      "storage": null,
+      "type": "int (VehicleID, TrainDetailsWindowTabs)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "DrawString",
+        "Get",
+        "GetCargoSummaryOfArticulatedVehicle",
+        "GetCharacterHeight",
+        "GetColourGradient",
+        "GetString",
+        "GetVehiclePalette",
+        "GfxFillRect",
+        "NOT_REACHED",
+        "ScaleSpriteTrad",
+        "TrainDetailsCargoTab",
+        "TrainDetailsInfoTab",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "DrawTrainDetails",
+      "storage": null,
+      "type": "void (const Train *, const Rect &, int, uint16_t, TrainDetailsWindowTabs)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "cargo",
+          "type": "CargoType"
+        },
+        {
+          "bits": false,
+          "name": "subtype",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "capacity",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "amount",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "source",
+          "type": "StationID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 182,
+      "name": "CargoSummaryItem",
+      "tag": "struct"
+    }
+  ]
+}

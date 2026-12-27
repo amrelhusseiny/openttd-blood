@@ -1,0 +1,29 @@
+namespace s0_spike
+
+extern service CSpike {
+    fn add(a: i32, b: i32) -> i32 = "c_add"
+    fn mul_via_blood(a: i32, b: i32) -> i32 = "c_mul_via_blood"
+}
+
+@export("blood_mul")
+pub fn blood_mul(a: i32, b: i32) -> i32 {
+    return a * b
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { CSpike } {
+        std.sys.Stdio.write_out("${CSpike.add(2, 3)} ${CSpike.mul_via_blood(4, 5)}\n")?
+    }
+}
+
+test "blood calls C and C calls blood" {
+    provide { CSpike } {
+        assert CSpike.add(2, 3) == 5
+        assert CSpike.mul_via_blood(4, 5) == 20
+    }
+}
+
+@export("spike_add")
+pub fn spike_add(a: i32, b: i32) -> i32 needs { CSpike } {
+    return CSpike.add(a, b)
+}

@@ -1,0 +1,339 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/waypoint_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetString",
+        "InvalidateWindowData",
+        "MakeWaypoint",
+        "RemapCoords2",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "UpdateVirtCoord",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "MoveSign",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "HasBit",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "FindDeletedWaypointCloseTo",
+      "storage": "static",
+      "type": "Waypoint *(TileIndex, StringID, CompanyID, _Bool)"
+    },
+    {
+      "calls": [
+        "GetRailStationAxis",
+        "GetRailTileType",
+        "GetTrackBits",
+        "IsRailWaypointTile",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "GetAxisForNewRailWaypoint",
+      "storage": null,
+      "type": "Axis (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetAllRoadBits",
+        "GetDriveThroughStopAxis",
+        "IsNormalRoadTile",
+        "IsRoadWaypointTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "GetAxisForNewRoadWaypoint",
+      "storage": null,
+      "type": "Axis (TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "ClearTile_Station",
+      "storage": "extern",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "ClearTile_Station",
+        "EnsureNoVehicleOnGround",
+        "GetAxisForNewRailWaypoint",
+        "GetStationIndex",
+        "GetTileOwner",
+        "GetTileSlope",
+        "Invalid",
+        "IsRailWaypoint",
+        "IsSteepSlope",
+        "IsTileType",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "IsValidTileForWaypoint",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, Axis, StationID *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 183,
+      "name": "FindJoiningWaypoint",
+      "storage": "extern",
+      "type": "CommandCost (StationID, StationID, _Bool, TileArea, Waypoint **, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "CalculateRoadStopCost",
+      "storage": "extern",
+      "type": "CommandCost (TileArea, DoCommandFlags, _Bool, StationType, const RoadStopSpec *, Axis, DiagDirection, StationID *, RoadType, Money)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "IsRailStationBridgeAboveOk",
+      "storage": "extern",
+      "type": "CommandCost (TileIndex, const StationSpec *, StationType, StationGfx)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "IsBuoyBridgeAboveOk",
+      "storage": "extern",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 188,
+      "name": "RemoveRoadWaypointStop",
+      "storage": "extern",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int)"
+    },
+    {
+      "calls": [
+        "AllocateSpecToStation",
+        "AssignSpecToStation",
+        "AxisToTrack",
+        "CanAllocateItem",
+        "CheckStationSpread",
+        "Create",
+        "DeallocateSpecFromStation",
+        "DeleteNewGRFInspectWindow",
+        "DirtyCompanyInfrastructureWindows",
+        "ErrorUnknownCallbackResult",
+        "FindDeletedWaypointCloseTo",
+        "FindJoiningWaypoint",
+        "Get",
+        "GetClassCount",
+        "GetCustomStationSpecIndex",
+        "GetPlatformInfo",
+        "GetRailReservationTrackBits",
+        "GetRailType",
+        "GetStationCallback",
+        "GetTileOwner",
+        "HasStationReservation",
+        "HasStationTileRail",
+        "Invalid",
+        "IsRailStationBridgeAboveOk",
+        "IsRailWaypointTile",
+        "IsTileType",
+        "IsValidAxis",
+        "IsValidID",
+        "IsValidTileForWaypoint",
+        "IsWaypointClass",
+        "MakeDefaultName",
+        "MakeRailWaypoint",
+        "MarkTileDirtyByTile",
+        "OtherAxis",
+        "SetCustomStationSpecIndex",
+        "SetRailStationReservation",
+        "SetRailStationTileFlags",
+        "SetStationGfx",
+        "TileOffsByAxis",
+        "YapfNotifyTrackLayoutChange",
+        "make_tuple",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "CmdBuildRailWaypoint",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, Axis, uint8_t, uint8_t, StationClassID, uint16_t, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "AllocateSpecToRoadStop",
+        "AssignSpecToRoadStop",
+        "AxisToDiagDir",
+        "CalculateRoadStopCost",
+        "CanAllocateItem",
+        "CheckStationSpread",
+        "Create",
+        "DirtyCompanyInfrastructureWindows",
+        "FindDeletedWaypointCloseTo",
+        "FindJoiningWaypoint",
+        "Get",
+        "GetClassCount",
+        "GetRoadBits",
+        "GetRoadOwner",
+        "GetRoadType",
+        "HasBit",
+        "Invalid",
+        "IsNormalRoadTile",
+        "IsRoadWaypointTile",
+        "IsValidAxis",
+        "IsValidID",
+        "IsWaypointClass",
+        "MakeDefaultName",
+        "MakeDriveThroughRoadStop",
+        "MarkTileDirtyByTile",
+        "MayHaveRoad",
+        "OtherAxis",
+        "RemoveRoadWaypointStop",
+        "SetBit",
+        "SetCustomRoadStopSpecIndex",
+        "TileOffsByAxis",
+        "UpdateCompanyRoadInfrastructure"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "CmdBuildRoadWaypoint",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, Axis, uint8_t, uint8_t, RoadStopClassID, uint16_t, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CheckForDockingTile",
+        "ClearNeighbourNonFloodingStates",
+        "Create",
+        "Do",
+        "FindDeletedWaypointCloseTo",
+        "GetWaterClass",
+        "HasTileWaterGround",
+        "InvalidateWindowData",
+        "IsBuoyBridgeAboveOk",
+        "IsTileFlat",
+        "IsWaterTile",
+        "MakeBuoy",
+        "MakeDefaultName",
+        "MarkTileDirtyByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 498,
+      "name": "CmdBuildBuoy",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex)"
+    },
+    {
+      "calls": [
+        "EnsureNoVehicleOnGround",
+        "GetByTile",
+        "GetTileOwner",
+        "HasStationInUse",
+        "InvalidateWindowData",
+        "IsValidID",
+        "MakeWaterKeepingClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 558,
+      "name": "RemoveBuoy",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 596,
+      "name": "IsUniqueWaypointName",
+      "storage": "static",
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "IsUniqueWaypointName",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 612,
+      "name": "CmdRenameWaypoint",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, StationID, const std::string &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "ForAllStationsRadius",
+        "GetIfValid",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 648,
+      "name": "CmdMoveWaypointName",
+      "storage": null,
+      "type": "std::tuple<CommandCost, StationID> (DoCommandFlags, StationID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "ResetObjectToPlace",
+        "SetViewportCatchmentWaypoint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 684,
+      "name": "CcMoveWaypointName",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, StationID)"
+    }
+  ],
+  "types": []
+}

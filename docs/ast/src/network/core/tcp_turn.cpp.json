@@ -1,0 +1,74 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/tcp_turn.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "HandlePacket",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "ReceivePackets",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "ReceiveInvalidPacket",
+      "storage": null,
+      "type": "_Bool (PacketTurnType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "ReceiveServerError",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "ReceiveClientConnect",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "ReceiveServerConnected",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    }
+  ],
+  "types": []
+}

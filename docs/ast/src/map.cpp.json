@@ -1,0 +1,286 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/map.cpp",
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "log_x",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "log_y",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "size_x",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "size_y",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "size",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "tile_mask",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "initial_land_count",
+      "storage": null,
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "base_tiles",
+      "storage": null,
+      "type": "std::unique_ptr<Tile::TileBase[]>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "extended_tiles",
+      "storage": null,
+      "type": "std::unique_ptr<Tile::TileExtended[]>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 134,
+      "name": "_tileoffs_by_axis",
+      "storage": "extern",
+      "type": "const AxisIndexArray<TileIndexDiffC>",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 140,
+      "name": "_tileoffs_by_diagdir",
+      "storage": "extern",
+      "type": "const DiagDirectionIndexArray<TileIndexDiffC>",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 148,
+      "name": "_tileoffs_by_dir",
+      "storage": "extern",
+      "type": "const DirectionIndexArray<TileIndexDiffC>",
+      "values": [
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/map.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Clamp",
+        "LogX",
+        "MaxX",
+        "MaxY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "TileVirtXYClampedToMap",
+      "storage": null,
+      "type": "TileIndex (int, int)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "MaxY",
+        "TileX",
+        "TileXY",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "TileAddWrap",
+      "storage": null,
+      "type": "TileIndex (TileIndex, int, int)"
+    },
+    {
+      "calls": [
+        "Delta",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "DistanceManhattan",
+      "storage": null,
+      "type": "uint (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "DistanceSquare",
+      "storage": null,
+      "type": "uint (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Delta",
+        "TileX",
+        "TileY",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "DistanceMax",
+      "storage": null,
+      "type": "uint (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Delta",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "DistanceMaxPlusManhattan",
+      "storage": null,
+      "type": "uint (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "DistanceFromEdge",
+      "storage": null,
+      "type": "uint (TileIndex)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "MaxY",
+        "NOT_REACHED",
+        "TileX",
+        "TileY",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "DistanceFromEdgeDir",
+      "storage": null,
+      "type": "uint (TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "HasTileWaterGround",
+        "IsInsideMM",
+        "IsTileType",
+        "Iterate",
+        "MaxX",
+        "MaxY",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 262,
+      "name": "GetClosestWaterDistance",
+      "storage": null,
+      "type": "uint (TileIndex, bool)"
+    }
+  ],
+  "types": []
+}

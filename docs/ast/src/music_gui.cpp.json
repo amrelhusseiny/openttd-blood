@@ -1,0 +1,558 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 82,
+      "name": "_music",
+      "storage": null,
+      "type": "MusicSystem"
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/music_gui.cpp",
+      "kind": "VarDecl",
+      "line": 628,
+      "name": "_nested_music_track_selection_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "2",
+        "4",
+        "2",
+        "1",
+        "0",
+        "1",
+        "1",
+        "180",
+        "194",
+        "1",
+        "0",
+        "0",
+        "2",
+        "60",
+        "30",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "16",
+        "1",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "180",
+        "194",
+        "1",
+        "0",
+        "0",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 666,
+      "name": "_music_track_selection_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/music_gui.cpp",
+      "kind": "VarDecl",
+      "line": 865,
+      "name": "_nested_music_window_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "67",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "67",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "50",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "50",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 926,
+      "name": "_music_window_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/music_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 448,
+      "name": "MusicLoop",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetIndexOfUsedSet",
+        "GetSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 457,
+      "name": "ChangeMusicSet",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "InitializeMusic",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 477,
+      "name": "IsCustomPlaylist",
+      "storage": "static",
+      "type": "bool (PlaylistChoice)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "ShowMusicTrackSelection",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 933,
+      "name": "ShowMusicWindow",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "active_playlist",
+          "type": "Playlist"
+        },
+        {
+          "bits": null,
+          "name": "music_set",
+          "type": "Playlist"
+        },
+        {
+          "bits": null,
+          "name": "selected_playlist",
+          "type": "PlaylistChoice"
+        },
+        {
+          "bits": null,
+          "name": "playlist_position",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "standard_playlists",
+          "type": "EnumIndexArray<Playlist, PlaylistChoice, PlaylistChoice::End>"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/music_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 34,
+      "methods": [
+        {
+          "calls": [],
+          "name": "BuildPlaylists",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "ChangePlaylist",
+          "type": "void (PlaylistChoice)"
+        },
+        {
+          "calls": [],
+          "name": "ChangeMusicSet",
+          "type": "void (const std::string &)"
+        },
+        {
+          "calls": [],
+          "name": "Shuffle",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "Unshuffle",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "Play",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "Stop",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "Next",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "Prev",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "CheckStatus",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "IsPlaying",
+          "type": "bool () const"
+        },
+        {
+          "calls": [],
+          "name": "IsShuffle",
+          "type": "bool () const"
+        },
+        {
+          "calls": [],
+          "name": "GetCurrentSong",
+          "type": "PlaylistEntry () const"
+        },
+        {
+          "calls": [],
+          "name": "IsCustomPlaylist",
+          "type": "bool () const"
+        },
+        {
+          "calls": [],
+          "name": "PlaylistAdd",
+          "type": "void (size_t)"
+        },
+        {
+          "calls": [],
+          "name": "PlaylistRemove",
+          "type": "void (size_t)"
+        },
+        {
+          "calls": [],
+          "name": "PlaylistClear",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "GetSetIndex",
+          "type": "uint ()"
+        },
+        {
+          "calls": [],
+          "name": "SetPositionBySetIndex",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [],
+          "name": "ChangePlaylistPosition",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "SaveCustomPlaylist",
+          "type": "void (PlaylistChoice)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MusicSystem &(const MusicSystem &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MusicSystem &(MusicSystem &&)"
+        }
+      ],
+      "name": "MusicSystem",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 482,
+      "methods": [
+        {
+          "calls": [
+            "GetString",
+            "GetUsedSet",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "IsCustomPlaylist",
+            "operator*",
+            "operator++",
+            "operator==",
+            "to_underlying"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "GetStringBoundingBox",
+            "max",
+            "maxdim",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetString",
+            "GfxFillRect",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "BuildSetDropDownList",
+            "GetCharacterHeight",
+            "ShowDropDownList"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "ChangeMusicSet",
+            "NOT_REACHED",
+            "current"
+          ],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MusicTrackSelectionWindow &(const MusicTrackSelectionWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MusicTrackSelectionWindow &(MusicTrackSelectionWindow &&)"
+        }
+      ],
+      "name": "MusicTrackSelectionWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 678,
+      "methods": [
+        {
+          "calls": [
+            "GetUsedSet"
+          ],
+          "name": "UpdateDisabledButtons",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetParamMaxDigits",
+            "GetString",
+            "GetStringBoundingBox",
+            "maxdim",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawSliderWidget",
+            "DrawString",
+            "GetString",
+            "GetUsedSet",
+            "GfxFillRect"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "operator*",
+            "operator++",
+            "operator==",
+            "to_underlying"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "ClickSliderWidget",
+            "GetInstance",
+            "SetEffectVolume",
+            "SetWindowClassesDirty",
+            "ShowMusicTrackSelection"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MusicWindow &(const MusicWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MusicWindow &(MusicWindow &&)"
+        }
+      ],
+      "name": "MusicWindow",
+      "tag": "struct"
+    }
+  ]
+}

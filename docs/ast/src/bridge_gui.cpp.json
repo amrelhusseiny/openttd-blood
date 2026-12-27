@@ -1,0 +1,342 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/bridge_gui.cpp",
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_last_railbridge_type",
+      "storage": "static",
+      "type": "BridgeType",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "_last_roadbridge_type",
+      "storage": "static",
+      "type": "BridgeType",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/bridge_gui.cpp",
+      "kind": "VarDecl",
+      "line": 315,
+      "name": "last_sorting",
+      "storage": null,
+      "type": "Listing",
+      "values": [
+        true,
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 318,
+      "name": "sorter_funcs",
+      "storage": null,
+      "type": "const std::initializer_list<GUIBridgeList::SortFunction *const>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 325,
+      "name": "_nested_build_bridge_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "22",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 353,
+      "name": "_build_bridge_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "200",
+        "114",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/bridge_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ConnectRoadToStructure",
+        "GetTunnelBridgeDirection",
+        "ReverseDiagDir",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "CcBuildBridge",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex, TileIndex, TransportType, BridgeType, RailType, RoadType)"
+    },
+    {
+      "calls": [
+        "CalcBridgeLenCostFactor",
+        "CcBuildBridge",
+        "CheckBridgeAvailability",
+        "CloseWindowByClass",
+        "CommandFlagsToDCFlags",
+        "Do",
+        "GetBridgeSpec",
+        "GetCommandFlags",
+        "GetEncodedString",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTunnelBridgeLength",
+        "IsBridgeTile",
+        "Post",
+        "RailBuildCost",
+        "RoadBuildCost",
+        "RoadTypeIsRoad",
+        "ShowErrorMessage",
+        "TileX",
+        "TileY",
+        "move",
+        "operator*",
+        "operator+",
+        "operator+=",
+        "operator=",
+        "operator>>",
+        "operator[]",
+        "operator|"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 371,
+      "name": "ShowBuildBridgeWindow",
+      "storage": null,
+      "type": "void (TileIndex, TileIndex, TransportType, RailType, RoadType)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "index",
+          "type": "BridgeType"
+        },
+        {
+          "bits": null,
+          "name": "spec",
+          "type": "const BridgeSpec *"
+        },
+        {
+          "bits": null,
+          "name": "cost",
+          "type": "Money"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 42,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildBridgeData &(const BuildBridgeData &) noexcept(false)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildBridgeData &(BuildBridgeData &&) noexcept(false)"
+        }
+      ],
+      "name": "BuildBridgeData",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "start_tile",
+          "type": "TileIndex"
+        },
+        {
+          "bits": null,
+          "name": "end_tile",
+          "type": "TileIndex"
+        },
+        {
+          "bits": null,
+          "name": "transport_type",
+          "type": "TransportType"
+        },
+        {
+          "bits": null,
+          "name": "railtype",
+          "type": "RailType"
+        },
+        {
+          "bits": null,
+          "name": "roadtype",
+          "type": "RoadType"
+        },
+        {
+          "bits": null,
+          "name": "bridges",
+          "type": "GUIBridgeList"
+        },
+        {
+          "bits": null,
+          "name": "icon_width",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 73,
+      "methods": [
+        {
+          "calls": [],
+          "name": "BridgeIndexSorter",
+          "type": "bool (const BuildBridgeData &, const BuildBridgeData &)"
+        },
+        {
+          "calls": [
+            "operator<",
+            "operator<=>"
+          ],
+          "name": "BridgePriceSorter",
+          "type": "bool (const BuildBridgeData &, const BuildBridgeData &)"
+        },
+        {
+          "calls": [],
+          "name": "BridgeSpeedSorter",
+          "type": "bool (const BuildBridgeData &, const BuildBridgeData &)"
+        },
+        {
+          "calls": [
+            "CcBuildBridge",
+            "Post"
+          ],
+          "name": "BuildBridge",
+          "type": "void (BridgeType)"
+        },
+        {
+          "calls": [],
+          "name": "SortBridgeList",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetString",
+            "PackVelocity"
+          ],
+          "name": "GetBridgeSelectString",
+          "type": "std::string (const BuildBridgeData &) const"
+        },
+        {
+          "calls": [
+            "GetScaledSpriteSize",
+            "GetStringBoundingBox",
+            "GetStringListBoundingBox",
+            "SortButtonWidth",
+            "max",
+            "maxdim",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "Clamp",
+            "GetMainViewBottom",
+            "GetMainViewTop"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "DrawSpriteIgnorePadding",
+            "DrawStringMultiLineWithClipping",
+            "get",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "OnKeyPress",
+          "type": "EventState (char32_t, uint16_t)"
+        },
+        {
+          "calls": [
+            "ShowDropDownMenu",
+            "operator->",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildBridgeWindow &(const BuildBridgeWindow &)"
+        }
+      ],
+      "name": "BuildBridgeWindow",
+      "tag": "class"
+    }
+  ]
+}

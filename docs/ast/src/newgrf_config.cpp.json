@@ -1,0 +1,383 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 152,
+      "name": "_all_grfs",
+      "storage": null,
+      "type": "GRFConfigList"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 153,
+      "name": "_grfconfig",
+      "storage": null,
+      "type": "GRFConfigList"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 154,
+      "name": "_grfconfig_newgame",
+      "storage": null,
+      "type": "GRFConfigList"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 155,
+      "name": "_grfconfig_static",
+      "storage": null,
+      "type": "GRFConfigList"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 156,
+      "name": "_missing_extra_graphics",
+      "storage": null,
+      "type": "uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "VarDecl",
+      "line": 483,
+      "name": "_skip_all_newgrf_scanning",
+      "storage": null,
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_config.cpp",
+  "functions": [
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "UpdateNewGRFConfigPalette",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "fread",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 226,
+      "name": "GRFGetSizeOfDataSection",
+      "storage": null,
+      "type": "size_t (FileHandle &)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "GRFGetSizeOfDataSection",
+        "fread",
+        "fseek",
+        "ftell",
+        "min",
+        "operator*"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 256,
+      "name": "CalcGRFMD5Sum",
+      "storage": "static",
+      "type": "bool (GRFConfig &, Subdirectory)"
+    },
+    {
+      "calls": [
+        "CalcGRFMD5Sum",
+        "FioCheckFileExists",
+        "LoadNewGRFFile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 291,
+      "name": "FillGRFDetails",
+      "storage": null,
+      "type": "bool (GRFConfig &, bool, Subdirectory)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "ClearGRFConfigList",
+      "storage": null,
+      "type": "void (GRFConfigList &)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 334,
+      "name": "AppendGRFConfigList",
+      "storage": "static",
+      "type": "void (GRFConfigList &, const GRFConfigList &, bool)"
+    },
+    {
+      "calls": [
+        "AppendGRFConfigList",
+        "ClearGRFConfigList"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "CopyGRFConfigList",
+      "storage": null,
+      "type": "void (GRFConfigList &, const GRFConfigList &, bool)"
+    },
+    {
+      "calls": [
+        "begin",
+        "end",
+        "next",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "remove_if"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 372,
+      "name": "RemoveDuplicatesFromGRFConfigList",
+      "storage": "static",
+      "type": "void (GRFConfigList &)"
+    },
+    {
+      "calls": [
+        "AppendGRFConfigList",
+        "RemoveDuplicatesFromGRFConfigList"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 387,
+      "name": "AppendStaticGRFConfigs",
+      "storage": null,
+      "type": "void (GRFConfigList &)"
+    },
+    {
+      "calls": [
+        "RemoveDuplicatesFromGRFConfigList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 398,
+      "name": "AppendToGRFConfigList",
+      "storage": null,
+      "type": "void (GRFConfigList &, std::unique_ptr<GRFConfig> &&)"
+    },
+    {
+      "calls": [
+        "AppendStaticGRFConfigs",
+        "CopyGRFConfigList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 409,
+      "name": "ResetGRFConfig",
+      "storage": null,
+      "type": "void (bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FindGRFConfig",
+        "FormatArrayAsHex",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "IsGoodGRFConfigList",
+      "storage": null,
+      "type": "GRFListCompatibility (GRFConfigList &)"
+    },
+    {
+      "calls": [
+        "StrNaturalCompare",
+        "operator->"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 544,
+      "name": "GRFSorter",
+      "storage": "static",
+      "type": "bool (const std::unique_ptr<GRFConfig> &, const std::unique_ptr<GRFConfig> &)"
+    },
+    {
+      "calls": [
+        "ClearGRFConfigList",
+        "CloseWindowByClass",
+        "DebugPrint",
+        "DoScan",
+        "GRFSorter",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsVisibleSeverity",
+        "MarkWholeScreenDirty",
+        "NetworkAfterNewGRFScan",
+        "SetModalProgress",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 553,
+      "name": "DoScanNewGRFFiles",
+      "storage": null,
+      "type": "void (NewGRFScanCallback *)"
+    },
+    {
+      "calls": [
+        "DoScanNewGRFFiles",
+        "MarkWholeScreenDirty",
+        "SetModalProgress"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 579,
+      "name": "ScanNewGRFFiles",
+      "storage": null,
+      "type": "void (NewGRFScanCallback *)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 597,
+      "name": "FindGRFConfig",
+      "storage": null,
+      "type": "const GRFConfig *(GrfID, FindGRFConfigMode, const MD5Hash *, uint32_t)"
+    },
+    {
+      "calls": [
+        "FlattenNewGRFLabel",
+        "end",
+        "operator()",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 623,
+      "name": "GetGRFConfig",
+      "storage": null,
+      "type": "GRFConfig *(GrfID, uint32_t)"
+    },
+    {
+      "calls": [
+        "format_append",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 637,
+      "name": "GRFBuildParamList",
+      "storage": null,
+      "type": "std::string (const GRFConfig &)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "FileScanner"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "next_update",
+          "type": "std::chrono::steady_clock::time_point"
+        },
+        {
+          "bits": null,
+          "name": "num_scanned",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 486,
+      "methods": [
+        {
+          "calls": [],
+          "name": "AddFile",
+          "type": "bool (const std::string &, size_t, const std::string &)"
+        },
+        {
+          "calls": [],
+          "name": "DoScan",
+          "type": "uint ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GRFFileScanner &(const GRFFileScanner &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GRFFileScanner &(GRFFileScanner &&)"
+        }
+      ],
+      "name": "GRFFileScanner",
+      "tag": "class"
+    }
+  ]
+}

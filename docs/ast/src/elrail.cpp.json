@@ -1,0 +1,274 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/elrail.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB",
+        "TileX",
+        "TileY"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/elrail.cpp",
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "GetTileLocationGroup",
+      "storage": "static",
+      "type": "TileLocationGroup (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrack",
+        "GetCrossingRailTrack",
+        "GetOtherBridgeEnd",
+        "GetRailStationTrack",
+        "GetRailTileType",
+        "GetRailType",
+        "GetTileType",
+        "GetTrackBits",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "HasRailCatenary",
+        "HasStationRail",
+        "IsLevelCrossing",
+        "IsTunnel",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "GetRailTrackBitsUniversal",
+      "storage": "static",
+      "type": "TrackBits (TileIndex, DiagDirections *)"
+    },
+    {
+      "calls": [
+        "CanStationTileHaveWires",
+        "DiagDirToAxis",
+        "DiagdirReachesTrackdirs",
+        "DiagdirReachesTracks",
+        "GetRailStationAxis",
+        "GetTileRailType",
+        "GetTileTrackStatus",
+        "HasRailCatenary",
+        "HasStationTileRail",
+        "IsPlainRailTile",
+        "ReverseDiagDir",
+        "TileAddByDiagDir",
+        "TrackdirBitsToTrackBits",
+        "TracksOverlap",
+        "operator&",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator|="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "MaskWireBits",
+      "storage": "static",
+      "type": "TrackBits (TileIndex, TrackBits)"
+    },
+    {
+      "calls": [
+        "GetCustomRailSprite",
+        "GetRailType",
+        "GetRailTypeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "GetWireBase",
+      "storage": "static",
+      "type": "SpriteID (TileIndex, TileContext)"
+    },
+    {
+      "calls": [
+        "GetCustomRailSprite",
+        "GetRailType",
+        "GetRailTypeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "GetPylonBase",
+      "storage": "static",
+      "type": "SpriteID (TileIndex, TileContext)"
+    },
+    {
+      "calls": [
+        "GetTunnelBridgeDirection",
+        "InclinedSlope",
+        "IsTileType",
+        "IsTunnel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 210,
+      "name": "AdjustTileh",
+      "storage": "static",
+      "type": "void (TileIndex, Slope *)"
+    },
+    {
+      "calls": [
+        "GetSlopePixelZ",
+        "TileX",
+        "TileY",
+        "min",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "GetPCPElevation",
+      "storage": "static",
+      "type": "int (TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "GetTilePixelZ",
+        "GetTunnelBridgeDirection",
+        "GetWireBase",
+        "IsTransparencySet",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "DrawRailCatenaryOnTunnel",
+      "storage": null,
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "AdjustTileh",
+        "ApplyFoundationToSlope",
+        "AxisToTrack",
+        "CanStationTileHavePylons",
+        "CanStationTileHaveWires",
+        "DiagDirToAxis",
+        "GetBridgeAxis",
+        "GetBridgeFoundation",
+        "GetBridgeHeight",
+        "GetHalftileSlopeCorner",
+        "GetNorthernBridgeEnd",
+        "GetPCPElevation",
+        "GetPylonBase",
+        "GetRailFoundation",
+        "GetRailTrackBitsUniversal",
+        "GetRailType",
+        "GetSlopePixelZ",
+        "GetTileLocationGroup",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "GetTunnelBridgeDirection",
+        "GetWireBase",
+        "HasBit",
+        "HasRailCatenary",
+        "HasStationTileRail",
+        "InclinedSlope",
+        "IsBridgeAbove",
+        "IsBridgeTile",
+        "IsHalftileSlope",
+        "IsTileType",
+        "IsTransparencySet",
+        "IsTunnelTile",
+        "IsValidCorner",
+        "MaskWireBits",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "operator&=",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 274,
+      "name": "DrawRailCatenaryRailway",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "GetBridgeAxis",
+        "GetBridgePixelHeight",
+        "GetOtherBridgeEnd",
+        "GetPylonBase",
+        "GetSouthernBridgeEnd",
+        "GetTileLocationGroup",
+        "GetTunnelBridgeLength",
+        "GetWireBase",
+        "HasBit",
+        "IsTransparencySet",
+        "ReverseDir",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 494,
+      "name": "DrawRailCatenaryOnBridge",
+      "storage": null,
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "DrawRailCatenaryRailway",
+        "GetRailDepotDirection",
+        "GetTileMaxPixelZ",
+        "GetTileType",
+        "GetWireBase",
+        "IsRailDepot",
+        "IsTransparencySet",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/elrail.cpp",
+      "kind": "FunctionDecl",
+      "line": 554,
+      "name": "DrawRailCatenary",
+      "storage": null,
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "UpdateDisableElrailSettingState"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "SettingsDisableElrail",
+      "storage": null,
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "GetCompanyRailTypes",
+        "Iterate",
+        "IterateType",
+        "ReinitGuiAfterToggleElrail",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 586,
+      "name": "UpdateDisableElrailSettingState",
+      "storage": null,
+      "type": "void (bool, bool)"
+    }
+  ],
+  "types": []
+}

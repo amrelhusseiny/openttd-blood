@@ -1,0 +1,476 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/framerate_gui.cpp",
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "_sound_perf_lock",
+      "storage": "static",
+      "type": "std::mutex"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_sound_perf_pending",
+      "storage": "static",
+      "type": "std::atomic<bool>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_sound_perf_measurements",
+      "storage": "static",
+      "type": "std::vector<TimingMeasurement>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 369,
+      "name": "DISPLAY_ORDER_PFE",
+      "storage": "static",
+      "type": "const EnumIndexArray<PerformanceElement, PerformanceElement, PerformanceElement::End>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 424,
+      "name": "_framerate_window_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/framerate_gui.cpp",
+      "kind": "VarDecl",
+      "line": 740,
+      "name": "_framerate_display_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 749,
+      "name": "_frametime_graph_window_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1036,
+      "name": "_frametime_graph_window_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "140",
+        "90",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/framerate_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "now",
+        "time_point_cast"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "GetPerformanceTimer",
+      "storage": "static",
+      "type": "TimingMeasurement ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 365,
+      "name": "ShowFrametimeGraphWindow",
+      "storage": null,
+      "type": "void (PerformanceElement)"
+    },
+    {
+      "calls": [
+        "operator-"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 406,
+      "name": "GetAIIndex",
+      "storage": "static",
+      "type": "CompanyID (PerformanceElement)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetAIIndex",
+        "IsValidAiID"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/framerate_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "GetAIName",
+      "storage": "static",
+      "type": "std::string_view (PerformanceElement)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1046,
+      "name": "ShowFramerateWindow",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1055,
+      "name": "ShowFrametimeGraphWindow",
+      "storage": null,
+      "type": "void (PerformanceElement)"
+    },
+    {
+      "calls": [
+        "GetAIIndex",
+        "GetAIName",
+        "IConsolePrint",
+        "format",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/framerate_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 1062,
+      "name": "ConPrintFramerate",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1130,
+      "name": "ProcessPendingPerformanceMeasurements",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "num_active",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "num_displayed",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "rate_gameloop",
+          "type": "CachedDecimal"
+        },
+        {
+          "bits": null,
+          "name": "rate_drawing",
+          "type": "CachedDecimal"
+        },
+        {
+          "bits": null,
+          "name": "speed_gameloop",
+          "type": "CachedDecimal"
+        },
+        {
+          "bits": null,
+          "name": "times_shortterm",
+          "type": "CachedDecimalArray"
+        },
+        {
+          "bits": null,
+          "name": "times_longterm",
+          "type": "CachedDecimalArray"
+        },
+        {
+          "bits": null,
+          "name": "update_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 457,
+      "methods": [
+        {
+          "calls": [
+            "min",
+            "operator*",
+            "operator++",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "UpdateData",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetAIIndex",
+            "GetAIName",
+            "GetCharacterHeight",
+            "GetParamMaxDigits",
+            "GetString",
+            "GetStringBoundingBox",
+            "max",
+            "operator+",
+            "operator=",
+            "operator[]",
+            "to_underlying"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetString",
+            "operator[]"
+          ],
+          "name": "DrawElementTimesColumn",
+          "type": "void (const Rect &, StringID, const CachedDecimalArray &) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "Get",
+            "GetAIIndex",
+            "GetCharacterHeight",
+            "GetInstance",
+            "GetSoundPoolAllocatedMemory",
+            "GetString",
+            "operator->",
+            "operator[]"
+          ],
+          "name": "DrawElementAllocationsColumn",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetAIIndex",
+            "GetAIName",
+            "GetCharacterHeight",
+            "GetString",
+            "operator+",
+            "operator[]",
+            "to_underlying"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "ShowFrametimeGraphWindow",
+            "operator[]"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight"
+          ],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FramerateWindow &(const FramerateWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FramerateWindow &(FramerateWindow &&)"
+        }
+      ],
+      "name": "FramerateWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "vertical_scale",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "horizontal_scale",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "element",
+          "type": "PerformanceElement"
+        },
+        {
+          "bits": null,
+          "name": "graph_size",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "update_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 762,
+      "methods": [
+        {
+          "calls": [
+            "GetAIIndex",
+            "GetAIName",
+            "GetString",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetString",
+            "GetStringBoundingBox",
+            "ScaleGUITrad",
+            "max",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "SelectHorizontalScale",
+          "type": "void (TimingMeasurement)"
+        },
+        {
+          "calls": [],
+          "name": "SelectVerticalScale",
+          "type": "void (TimingMeasurement)"
+        },
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "UpdateScale",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetString",
+            "GfxDrawLine",
+            "GfxFillRect",
+            "Scinterlate",
+            "max",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FrametimeGraphWindow &(const FrametimeGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FrametimeGraphWindow &(FrametimeGraphWindow &&)"
+        }
+      ],
+      "name": "FrametimeGraphWindow",
+      "tag": "struct"
+    }
+  ]
+}

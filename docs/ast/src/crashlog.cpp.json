@@ -1,0 +1,61 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/crashlog.cpp",
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "message",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "CRASHLOG_SURVEY_VERSION",
+      "storage": null,
+      "type": "const uint8_t",
+      "values": [
+        "1"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/crashlog.cpp",
+  "functions": [
+    {
+      "calls": [
+        "array",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "SurveyGamelog",
+      "storage": "static",
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "GetNews",
+        "SerialiseNewsReference",
+        "array",
+        "format",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "SurveyRecentNews",
+      "storage": "static",
+      "type": "void (nlohmann::json &)"
+    }
+  ],
+  "types": []
+}

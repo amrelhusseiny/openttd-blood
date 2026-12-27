@@ -1,0 +1,137 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_canal.cpp",
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "_water_feature",
+      "storage": null,
+      "type": "EnumIndexArray<WaterFeature, CanalFeature, CanalFeature::End>"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_canal.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "GetCanalSprite",
+      "storage": null,
+      "type": "SpriteID (CanalFeature, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 158,
+      "name": "GetCanalCallback",
+      "storage": "static",
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, CanalFeature, TileIndex, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "GetCanalCallback",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "GetCanalSpriteOffset",
+      "storage": null,
+      "type": "uint (CanalFeature, TileIndex, uint)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ScopeResolver"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "tile",
+          "type": "TileIndex"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 23,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetRandomBits",
+          "type": "uint32_t () const"
+        },
+        {
+          "calls": [],
+          "name": "GetVariable",
+          "type": "uint32_t (uint8_t, uint32_t, bool &) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CanalScopeResolver &(const CanalScopeResolver &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CanalScopeResolver &(CanalScopeResolver &&)"
+        }
+      ],
+      "name": "CanalScopeResolver",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ResolverObject"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "canal_scope",
+          "type": "CanalScopeResolver"
+        },
+        {
+          "bits": null,
+          "name": "feature",
+          "type": "CanalFeature"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 36,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetScope",
+          "type": "ScopeResolver *(VarSpriteGroupScope, uint8_t)"
+        },
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature () const"
+        },
+        {
+          "calls": [],
+          "name": "GetDebugID",
+          "type": "uint32_t () const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CanalResolverObject &(const CanalResolverObject &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CanalResolverObject &(CanalResolverObject &&)"
+        }
+      ],
+      "name": "CanalResolverObject",
+      "tag": "struct"
+    }
+  ]
+}

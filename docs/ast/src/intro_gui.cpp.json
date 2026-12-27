@@ -1,0 +1,330 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/intro_gui.cpp",
+      "kind": "VarDecl",
+      "line": 329,
+      "name": "_nested_select_game_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 376,
+      "name": "_select_game_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/intro_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 383,
+      "name": "ShowSelectGameWindow",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 388,
+      "name": "AskExitGameCallback",
+      "storage": "static",
+      "type": "void (Window *, bool)"
+    },
+    {
+      "calls": [
+        "AskExitGameCallback",
+        "GetEncodedString",
+        "ShowQuery"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 396,
+      "name": "AskExitGame",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClearErrorMessages"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 408,
+      "name": "AskExitToGameMenuCallback",
+      "storage": "static",
+      "type": "void (Window *, bool)"
+    },
+    {
+      "calls": [
+        "AskExitToGameMenuCallback",
+        "GetEncodedString",
+        "ShowQuery"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "AskExitToGameMenu",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "command_index",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "position",
+          "type": "Point"
+        },
+        {
+          "bits": null,
+          "name": "vehicle",
+          "type": "VehicleID"
+        },
+        {
+          "bits": null,
+          "name": "delay",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "zoom_adjust",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "pan_to_next",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "align",
+          "type": "Alignment"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/intro_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 46,
+      "methods": [
+        {
+          "calls": [
+            "Get",
+            "Invalid",
+            "NOT_REACHED",
+            "RemapCoords",
+            "current",
+            "operator=",
+            "operator=="
+          ],
+          "name": "PositionForViewport",
+          "type": "Point (const Viewport &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IntroGameViewportCommand &(const IntroGameViewportCommand &) noexcept(false)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IntroGameViewportCommand &(IntroGameViewportCommand &&) noexcept(false)"
+        }
+      ],
+      "name": "IntroGameViewportCommand",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "intro_viewport_commands",
+          "type": "std::vector<IntroGameViewportCommand>"
+        },
+        {
+          "bits": null,
+          "name": "cur_viewport_command_index",
+          "type": "size_t"
+        },
+        {
+          "bits": null,
+          "name": "cur_viewport_command_time",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "mouse_idle_time",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "mouse_idle_pos",
+          "type": "Point"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 85,
+      "methods": [
+        {
+          "calls": [
+            "Get",
+            "Invalid",
+            "Iterate",
+            "ParseInteger",
+            "RemapCoords",
+            "operator*",
+            "operator++",
+            "operator<=>",
+            "operator=",
+            "operator==",
+            "operator>",
+            "operator[]",
+            "regex_search",
+            "sort",
+            "toupper"
+          ],
+          "name": "ReadIntroGameViewportCommand",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "FixTitleGameZoom",
+            "GetMainWindow",
+            "Invalid",
+            "UpdateViewportPosition",
+            "operator*",
+            "operator->",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "IsReleasedVersion"
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DrawStringMultiLine",
+            "GetString"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetEncodedString",
+            "HandleExitGameRequest",
+            "Invalid",
+            "ShowErrorMessage",
+            "ShowGameOptions",
+            "ShowGenerateLandscape",
+            "ShowHelpWindow",
+            "ShowHighscoreTable",
+            "ShowNetworkContentListWindow",
+            "ShowNetworkGameWindow",
+            "ShowSaveLoadDialog",
+            "StartNewGameWithoutGUI",
+            "StartScenarioEditor"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SelectGameWindow &(const SelectGameWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SelectGameWindow &(SelectGameWindow &&)"
+        }
+      ],
+      "name": "SelectGameWindow",
+      "tag": "struct"
+    }
+  ]
+}

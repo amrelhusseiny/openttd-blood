@@ -1,0 +1,800 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_gui.cpp",
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_nested_land_info_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_land_info_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 320,
+      "name": "_nested_about_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "4",
+        "2",
+        "4",
+        "0",
+        "5",
+        "1",
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 337,
+      "name": "_about_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 344,
+      "name": "_credits",
+      "storage": "static",
+      "type": "const std::initializer_list<const std::string_view>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 590,
+      "name": "_nested_tooltips_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 595,
+      "name": "_tool_tips_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1029,
+      "name": "_nested_query_string_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "256",
+        "0",
+        "1",
+        "0",
+        "2",
+        "2",
+        "2",
+        "2",
+        "65",
+        "12",
+        "1",
+        "1",
+        "65",
+        "12",
+        "1",
+        "1",
+        "65",
+        "12",
+        "1",
+        "1",
+        "65",
+        "12",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1050,
+      "name": "_query_string_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1183,
+      "name": "_nested_query_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "200",
+        "12",
+        "71",
+        "12",
+        "1",
+        "1",
+        "71",
+        "12",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1200,
+      "name": "_query_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/misc_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 314,
+      "name": "ShowLandInfo",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 478,
+      "name": "ShowAboutWindow",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "Invalid",
+        "ShowErrorMessage",
+        "operator-",
+        "operator<",
+        "operator<=>",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 490,
+      "name": "ShowEstimatedCostOrIncome",
+      "storage": null,
+      "type": "void (Money, int, int)"
+    },
+    {
+      "calls": [
+        "AddTextEffect",
+        "GetEncodedString",
+        "RemapCoords",
+        "operator-",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 508,
+      "name": "ShowCostOrIncomeAnimation",
+      "storage": null,
+      "type": "void (int, int, int, Money)"
+    },
+    {
+      "calls": [
+        "AddTextEffect",
+        "GetEncodedString",
+        "RemapCoords",
+        "operator-",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 531,
+      "name": "ShowFeederIncomeAnimation",
+      "storage": null,
+      "type": "void (int, int, int, Money, Money)"
+    },
+    {
+      "calls": [
+        "AddTextEffect",
+        "GetEncodedString",
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 556,
+      "name": "ShowFillingPercent",
+      "storage": null,
+      "type": "TextEffectID (int, int, int, uint8_t, StringID)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "UpdateTextEffect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 571,
+      "name": "UpdateFillingPercent",
+      "storage": null,
+      "type": "void (TextEffectID, uint8_t, StringID)"
+    },
+    {
+      "calls": [
+        "RemoveTextEffect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 582,
+      "name": "HideFillingPercent",
+      "storage": null,
+      "type": "void (TextEffectID *)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 690,
+      "name": "GuiShowTooltips",
+      "storage": null,
+      "type": "void (Window *, EncodedString &&, TooltipCloseCondition)"
+    },
+    {
+      "calls": [
+        "GetCharacterWidth"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 709,
+      "name": "GetCaretWidth",
+      "storage": "static",
+      "type": "int ()"
+    },
+    {
+      "calls": [
+        "GetCaretWidth",
+        "clamp",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 720,
+      "name": "ScrollEditBoxTextRect",
+      "storage": "static",
+      "type": "Rect (Rect, const Textbuf &)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1066,
+      "name": "ShowQueryString",
+      "storage": null,
+      "type": "void (std::string_view, StringID, uint, Window *, CharSetFilter, QueryStringFlags)"
+    },
+    {
+      "calls": [
+        "FindWindowByClass",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1078,
+      "name": "UpdateQueryStringDefault",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetMainWindow",
+        "SetFocusedWindow",
+        "move",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1217,
+      "name": "ShowQuery",
+      "storage": null,
+      "type": "void (EncodedString &&, EncodedString &&, Window *, QueryCallbackProc *, bool)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "landinfo_data",
+          "type": "StringList"
+        },
+        {
+          "bits": null,
+          "name": "cargo_acceptance",
+          "type": "std::string"
+        },
+        {
+          "bits": null,
+          "name": "tile",
+          "type": "TileIndex"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 65,
+      "methods": [
+        {
+          "calls": [
+            "DrawString",
+            "DrawStringMultiLine",
+            "GetCharacterHeight",
+            "GetString",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetString",
+            "GetStringBoundingBox",
+            "GetStringHeight",
+            "ScaleGUITrad",
+            "max",
+            "min",
+            "operator[]"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "AddAcceptedCargo",
+            "BuildCargoAcceptanceString",
+            "ClosestTownFromTile",
+            "Do",
+            "GetIfValid",
+            "GetParamsForOwnedBy",
+            "GetString",
+            "GetStringWithArgs",
+            "GetTileDesc",
+            "GetTileZ",
+            "PackVelocity",
+            "TileX",
+            "TileY",
+            "move",
+            "operator*",
+            "operator-",
+            "operator<",
+            "operator<=>",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetGrfSpecFeature",
+            "IsNewGRFInspectable"
+          ],
+          "name": "IsNewGRFInspectable",
+          "type": "bool () const"
+        },
+        {
+          "calls": [
+            "GetGrfSpecFeature",
+            "ShowNewGRFInspectWindow"
+          ],
+          "name": "ShowNewGRFInspectWindow",
+          "type": "void () const"
+        },
+        {
+          "calls": [
+            "ScrollMainWindowToTile",
+            "ShowExtraViewportWindow"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "LandInfoWindow &(const LandInfoWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "LandInfoWindow &(LandInfoWindow &&)"
+        }
+      ],
+      "name": "LandInfoWindow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "text_position",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "scroll_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 413,
+      "methods": [
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetStringBoundingBox",
+            "max",
+            "maxdim",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawString"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "AboutWindow &(const AboutWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "AboutWindow &(AboutWindow &&)"
+        }
+      ],
+      "name": "AboutWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "text",
+          "type": "EncodedString"
+        },
+        {
+          "bits": null,
+          "name": "close_cond",
+          "type": "TooltipCloseCondition"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 603,
+      "methods": [
+        {
+          "calls": [
+            "GetMainViewBottom",
+            "GetMainViewTop",
+            "SoftClamp",
+            "min"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "GetStringBoundingBox",
+            "GetStringHeight",
+            "ScaleGUITrad",
+            "min"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawStringMultiLine",
+            "GfxFillRect"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "FindWindowFromPt",
+            "IsPtInWindowViewport"
+          ],
+          "name": "OnMouseLoop",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "TooltipsWindow &(const TooltipsWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "TooltipsWindow &(TooltipsWindow &&)"
+        }
+      ],
+      "name": "TooltipsWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": null,
+          "name": "flags",
+          "type": "QueryStringFlags"
+        },
+        {
+          "bits": null,
+          "name": "last_user_action",
+          "type": "WidgetID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 899,
+      "methods": [
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "operator!="
+          ],
+          "name": "OnOk",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get",
+            "HandlePlacePushButton",
+            "IsExpected",
+            "SetViewportStationRect",
+            "SetViewportWaypointRect"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "CcMoveStationName",
+            "CcMoveWaypointName",
+            "Get",
+            "IsExpected",
+            "NOT_REACHED",
+            "Post",
+            "current"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "Get",
+            "SetViewportStationRect",
+            "SetViewportWaypointRect"
+          ],
+          "name": "ClearViewportRect",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "QueryStringWindow &(const QueryStringWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "QueryStringWindow &(QueryStringWindow &&)"
+        }
+      ],
+      "name": "QueryStringWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "proc",
+          "type": "QueryCallbackProc *"
+        },
+        {
+          "bits": null,
+          "name": "caption",
+          "type": "EncodedString"
+        },
+        {
+          "bits": null,
+          "name": "message",
+          "type": "EncodedString"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1087,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "SoftClamp"
+          ],
+          "name": "FindWindowPlacementAndResize",
+          "type": "void (int, int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetStringMultiLineBoundingBox",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawStringMultiLine"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnKeyPress",
+          "type": "EventState (char32_t, uint16_t)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "QueryWindow &(const QueryWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "QueryWindow &(QueryWindow &&)"
+        }
+      ],
+      "name": "QueryWindow",
+      "tag": "struct"
+    }
+  ]
+}

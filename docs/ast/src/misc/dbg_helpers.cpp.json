@@ -1,0 +1,173 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "trackdir_names",
+      "storage": "static",
+      "type": "const std::string_view[16]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "diagdir_names",
+      "storage": "static",
+      "type": "const std::string_view[4]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "signal_type_names",
+      "storage": "static",
+      "type": "const std::string_view[6]",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/misc/dbg_helpers.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ItemAt",
+        "format",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "ValueStr",
+      "storage": null,
+      "type": "std::string (Trackdir)"
+    },
+    {
+      "calls": [
+        "ComposeName",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "ValueStr",
+      "storage": null,
+      "type": "std::string (TrackdirBits)"
+    },
+    {
+      "calls": [
+        "ItemAt",
+        "format",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "ValueStr",
+      "storage": null,
+      "type": "std::string (DiagDirection)"
+    },
+    {
+      "calls": [
+        "ItemAt",
+        "format",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "ValueStr",
+      "storage": null,
+      "type": "std::string (SignalType)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileY",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "TileStr",
+      "storage": null,
+      "type": "std::string (TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "NewTypeId",
+      "storage": null,
+      "type": "size_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "GetCurrentStructName",
+      "storage": null,
+      "type": "std::string (void)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "FindKnownAsName",
+      "storage": null,
+      "type": "std::optional<std::string> (size_t, const void *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "WriteIndent",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "TileStr",
+        "format_append"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 136,
+      "name": "WriteTile",
+      "storage": null,
+      "type": "void (std::string_view, TileIndex)"
+    },
+    {
+      "calls": [
+        "format_append"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "BeginStruct",
+      "storage": null,
+      "type": "void (size_t, std::string_view, const void *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "EndStruct",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

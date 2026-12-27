@@ -1,0 +1,101 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/ai/ai_instance.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SQAIController_Register"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (AIInfo *)"
+    },
+    {
+      "calls": [
+        "SQAI_RegisterAll"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetConfig",
+        "GetEncodedString",
+        "Info",
+        "ShowErrorMessage",
+        "ShowScriptDebugWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "Died",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Script_CreateDummy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "LoadDummyScript",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "GetSetting",
+      "storage": null,
+      "type": "int (const std::string &)"
+    },
+    {
+      "calls": [
+        "FindLibrary"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "FindLibrary",
+      "storage": null,
+      "type": "ScriptInfo *(const std::string &, int)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "CcAI",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, const CommandDataBuffer &, CommandDataBuffer)"
+    },
+    {
+      "calls": [
+        "CcAI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "GetDoCommandCallback",
+      "storage": null,
+      "type": "CommandCallbackData *(void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,711 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/disaster_vehicle.cpp",
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_disaster_delay",
+      "storage": null,
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/disaster_vehicle.cpp",
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_disaster_images_1",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 94,
+      "name": "_disaster_images_2",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 96,
+      "name": "_disaster_images_3",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 98,
+      "name": "_disaster_images_4",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 100,
+      "name": "_disaster_images_5",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 102,
+      "name": "_disaster_images_6",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 104,
+      "name": "_disaster_images_7",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 106,
+      "name": "_disaster_images_8",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 108,
+      "name": "_disaster_images_9",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 111,
+      "name": "_disaster_images",
+      "storage": "static",
+      "type": "const DirectionIndexArray<SpriteID>[15]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 729,
+      "name": "_disastervehicle_tick_procs",
+      "storage": "static",
+      "type": "DisasterVehicleTickProc *const[15]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 940,
+      "name": "_disasters",
+      "storage": "static",
+      "type": "const DisasterCreation[8]",
+      "values": [
+        "1930",
+        "1955",
+        "1940",
+        "1970",
+        "1960",
+        "1990",
+        "1970",
+        "2000",
+        "2000",
+        "2100",
+        "1940",
+        "1965",
+        "1975",
+        "2010",
+        "1950",
+        "1985"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 974,
+      "name": "_economy_disaster_daily",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/disaster_vehicle.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Do",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "GetTileOwner",
+        "GetTileType",
+        "IsHumanID",
+        "IsRailDepot",
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "DisasterClearSquare",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "CreateEffectVehicleRel",
+        "GB",
+        "GetAircraftFlightLevel",
+        "GetByTile",
+        "GetEncodedString",
+        "GetNewVehiclePos",
+        "GetSlopePixelZ",
+        "GetStationIndex",
+        "GetTileOwner",
+        "HasBit",
+        "Invalid",
+        "IsAirportTile",
+        "IsValidTile",
+        "NewEvent",
+        "Random",
+        "SizeY",
+        "SndPlayVehicleFx",
+        "current",
+        "operator++",
+        "operator<=",
+        "operator<=>",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 235,
+      "name": "DisasterTick_Zeppeliner",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "CreateEffectVehicleRel",
+        "Delta",
+        "Get",
+        "GetAircraftFlightLevel",
+        "GetDirectionTowards",
+        "GetEncodedString",
+        "GetNewVehiclePos",
+        "HasBit",
+        "Invalid",
+        "Iterate",
+        "NewEvent",
+        "Random",
+        "RandomRange",
+        "RandomTileSeed",
+        "SndPlayVehicleFx",
+        "TileX",
+        "TileY",
+        "current",
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 328,
+      "name": "DisasterTick_Ufo",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "MarkTileDirtyByTile",
+        "ResetIndustryConstructionStage",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "DestructIndustry",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "AddIndustryNewsItem",
+        "CreateEffectVehicleAbove",
+        "DestructIndustry",
+        "GB",
+        "Get",
+        "GetAircraftFlightLevel",
+        "GetEncodedString",
+        "GetIndustryIndex",
+        "GetIndustrySpec",
+        "GetNewVehiclePos",
+        "HasBit",
+        "IsTileType",
+        "MaxX",
+        "Random",
+        "SizeX",
+        "SndPlayTileFx",
+        "TileVirtXY",
+        "TileX",
+        "TileY",
+        "current",
+        "operator++",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/disaster_vehicle.cpp",
+      "kind": "FunctionDecl",
+      "line": 447,
+      "name": "DisasterTick_Aircraft",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *, uint16_t, bool, StringID, IndustryBehaviour)"
+    },
+    {
+      "calls": [
+        "DisasterTick_Aircraft"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 508,
+      "name": "DisasterTick_Airplane",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "DisasterTick_Aircraft"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 514,
+      "name": "DisasterTick_Helicopter",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "HasBit",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 520,
+      "name": "DisasterTick_Helicopter_Rotors",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "CanAllocateItem",
+        "ClosestTownFromTile",
+        "Create",
+        "Delta",
+        "GetAircraftFlightLevel",
+        "GetDirectionTowards",
+        "GetEncodedString",
+        "GetNewVehiclePos",
+        "GetSlopePixelZ",
+        "Invalid",
+        "IsHumanID",
+        "IsPlainRailTile",
+        "IsValidTile",
+        "Iterate",
+        "Random",
+        "RandomRange",
+        "RandomTileSeed",
+        "TileX",
+        "TileY",
+        "current",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 540,
+      "name": "DisasterTick_Big_Ufo",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicleAbove",
+        "CreateEffectVehicleRel",
+        "Delta",
+        "DisasterClearSquare",
+        "GB",
+        "Get",
+        "GetAircraftFlightLevel",
+        "GetNewVehiclePos",
+        "Random",
+        "SizeX",
+        "SndPlayVehicleFx",
+        "TileAddWrap",
+        "current",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 642,
+      "name": "DisasterTick_Big_Ufo_Destroyer",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ChangeDir",
+        "DirToDiagDir",
+        "GB",
+        "GetNewVehiclePos",
+        "GetTileTrackStatus",
+        "HasBit",
+        "IsValidTile",
+        "Random",
+        "TileOffsByDiagDir",
+        "TrackdirBitsToTrackBits",
+        "current",
+        "operator+",
+        "operator++",
+        "operator<=>",
+        "operator==",
+        "operator>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 689,
+      "name": "DisasterTick_Submarine",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 717,
+      "name": "DisasterTick_NULL",
+      "storage": "static",
+      "type": "bool (DisasterVehicle *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Iterate",
+        "Random",
+        "RandomTileSeed",
+        "TileX",
+        "current",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 753,
+      "name": "Disaster_Zeppeliner_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Random",
+        "RandomTileSeed",
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileXY",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 778,
+      "name": "Disaster_Small_Ufo_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Chance16",
+        "Create",
+        "GetIndustrySpec",
+        "Iterate",
+        "SizeX",
+        "TileY",
+        "current",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 793,
+      "name": "Disaster_Airplane_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Chance16",
+        "Create",
+        "GetIndustrySpec",
+        "Iterate",
+        "TileY",
+        "current",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 819,
+      "name": "Disaster_Helicopter_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "MaxX",
+        "Random",
+        "RandomTileSeed",
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileXY",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 847,
+      "name": "Disaster_Big_Ufo_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "HasBit",
+        "IsWaterTile",
+        "MaxY",
+        "Random",
+        "RandomTileSeed",
+        "TileVirtXY",
+        "TileX",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 867,
+      "name": "Disaster_Submarine_Init",
+      "storage": "static",
+      "type": "void (DisasterSubType)"
+    },
+    {
+      "calls": [
+        "Disaster_Submarine_Init"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 890,
+      "name": "Disaster_Small_Submarine_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Disaster_Submarine_Init"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 897,
+      "name": "Disaster_Big_Submarine_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "DisasterClearSquare",
+        "GB",
+        "GetEncodedString",
+        "GetIndustrySpec",
+        "Invalid",
+        "IsValidTile",
+        "Iterate",
+        "Random",
+        "TileDiffXY",
+        "TileOffsByDiagDir",
+        "current",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator+=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 907,
+      "name": "Disaster_CoalMine_Init",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "RandomRange",
+        "current",
+        "operator<",
+        "operator<=>",
+        "operator>=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 952,
+      "name": "DoDisaster",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GB",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 968,
+      "name": "ResetDisasterDelay",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ResetDisasterDelay"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 984,
+      "name": "StartupDisasters",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 994,
+      "name": "ReleaseDisastersTargetingIndustry",
+      "storage": null,
+      "type": "void (IndustryID)"
+    },
+    {
+      "calls": [
+        "GetAircraftFlightLevelBounds",
+        "GetIfValid",
+        "Random",
+        "RandomTileSeed",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1009,
+      "name": "ReleaseDisasterVehicle",
+      "storage": null,
+      "type": "void (VehicleID)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "init_proc",
+          "type": "DisasterInitProc *"
+        },
+        {
+          "bits": null,
+          "name": "min_year",
+          "type": "TimerGameCalendar::Year"
+        },
+        {
+          "bits": null,
+          "name": "max_year",
+          "type": "TimerGameCalendar::Year"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 933,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DisasterCreation &(const DisasterCreation &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DisasterCreation &(DisasterCreation &&)"
+        }
+      ],
+      "name": "DisasterCreation",
+      "tag": "struct"
+    }
+  ]
+}

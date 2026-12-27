@@ -1,0 +1,117 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/cargomonitor.cpp",
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "_cargo_pickups",
+      "storage": null,
+      "type": "CargoMonitorMap"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "_cargo_deliveries",
+      "storage": null,
+      "type": "CargoMonitorMap"
+    }
+  ],
+  "enums": [],
+  "file": "src/cargomonitor.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DecodeMonitorCompany",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "ClearCargoMonitoring",
+      "storage": "static",
+      "type": "void (CargoMonitorMap &, CompanyID)"
+    },
+    {
+      "calls": [
+        "ClearCargoMonitoring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "ClearCargoPickupMonitoring",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "ClearCargoMonitoring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "ClearCargoDeliveryMonitoring",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "GetAmount",
+      "storage": "static",
+      "type": "int32_t (CargoMonitorMap &, CargoMonitorID, bool)"
+    },
+    {
+      "calls": [
+        "GetAmount"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "GetDeliveryAmount",
+      "storage": null,
+      "type": "int32_t (CargoMonitorID, bool)"
+    },
+    {
+      "calls": [
+        "GetAmount"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "GetPickupAmount",
+      "storage": null,
+      "type": "int32_t (CargoMonitorID, bool)"
+    },
+    {
+      "calls": [
+        "EncodeCargoIndustryMonitor",
+        "EncodeCargoTownMonitor",
+        "Invalid",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "AddCargoDelivery",
+      "storage": null,
+      "type": "void (CargoType, CompanyID, uint32_t, Source, const Station *, IndustryID)"
+    }
+  ],
+  "types": []
+}

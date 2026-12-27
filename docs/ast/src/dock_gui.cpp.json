@@ -1,0 +1,548 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_ship_depot_direction",
+      "storage": "static",
+      "type": "Axis"
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dock_gui.cpp",
+      "kind": "VarDecl",
+      "line": 341,
+      "name": "_nested_build_docks_toolbar_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 360,
+      "name": "_build_docks_toolbar_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 387,
+      "name": "_nested_build_docks_scen_toolbar_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 404,
+      "name": "_build_docks_scen_toolbar_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dock_gui.cpp",
+      "kind": "VarDecl",
+      "line": 487,
+      "name": "_nested_build_dock_station_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "14",
+        "0",
+        "14",
+        "60",
+        "12",
+        "1",
+        "0",
+        "60",
+        "12",
+        "1",
+        "0",
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 507,
+      "name": "_build_dock_station_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dock_gui.cpp",
+      "kind": "VarDecl",
+      "line": 589,
+      "name": "_nested_build_docks_depot_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 603,
+      "name": "_build_docks_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/dock_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dock_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "ShowBuildDockStationPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "ShowBuildDocksDepotPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "CcBuildDocks",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "CcPlaySound_CONSTRUCTION_WATER",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceFromEdgeDir",
+        "GetInclinedSlopeDirection",
+        "GetTileMaxZ",
+        "GetTileSlopeZ",
+        "IsValidDiagDirection",
+        "IsValidTile",
+        "ReverseDiagDir",
+        "TileAdd",
+        "TileAddXY",
+        "TileOffsByDiagDir",
+        "TileX",
+        "TileY",
+        "get",
+        "min",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GetOtherAqueductEnd",
+      "storage": "static",
+      "type": "TileIndex (TileIndex, TileIndex *)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "CloseWindowByClass",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 375,
+      "name": "ShowBuildDocksToolbar",
+      "storage": null,
+      "type": "Window *()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "ShowBuildDocksScenToolbar",
+      "storage": null,
+      "type": "Window *()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 514,
+      "name": "ShowBuildDockStationPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 611,
+      "name": "ShowBuildDocksDepotPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 617,
+      "name": "InitializeDockGui",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "last_clicked_widget",
+          "type": "WidgetID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 100,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById",
+            "SetViewportCatchmentStation"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "CanBuildVehicleInfrastructure",
+            "CloseWindowById"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "HandlePlacePushButton",
+            "ShowBuildDockStationPicker",
+            "ShowBuildDocksDepotPicker",
+            "operator|"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "CcBuildBridge",
+            "CcBuildDocks",
+            "CommandFlagsToDCFlags",
+            "Do",
+            "GetCommandFlags",
+            "GetInclinedSlopeDirection",
+            "GetOtherAqueductEnd",
+            "GetTileSlope",
+            "Invalid",
+            "NOT_REACHED",
+            "PlaceProc_DemolishArea",
+            "Post",
+            "ReverseDiagDir",
+            "ShowSelectStationIfNeeded",
+            "TileAddByDiagDir",
+            "VpStartPlaceSizing",
+            "current"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "VpSelectTilesWithMethod"
+          ],
+          "name": "OnPlaceDrag",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point)"
+        },
+        {
+          "calls": [
+            "AlignInitialConstructionToolbar"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "CcPlaySound_CONSTRUCTION_WATER",
+            "GUIPlaceProcDragXY",
+            "Post"
+          ],
+          "name": "OnPlaceMouseUp",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point, TileIndex, TileIndex)"
+        },
+        {
+          "calls": [
+            "CloseWindowByClass",
+            "CloseWindowById",
+            "SetViewportCatchmentStation"
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetInclinedSlopeDirection",
+            "GetOtherAqueductEnd",
+            "GetTileSlope",
+            "IsValidDiagDirection",
+            "ReverseDiagDir",
+            "TileAddByDiagDir",
+            "VpSetPresizeRange",
+            "operator="
+          ],
+          "name": "OnPlacePresize",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "ShowBuildDocksToolbar"
+          ],
+          "name": "DockToolbarGlobalHotkeys",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildDocksToolbarWindow &(const BuildDocksToolbarWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildDocksToolbarWindow &(BuildDocksToolbarWindow &&)"
+        }
+      ],
+      "name": "BuildDocksToolbarWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindowBase"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "yearly_interval",
+          "type": "const IntervalTimer<TimerGameCalendar>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 421,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "DrawStationCoverageAreaText",
+            "ResizeWindow",
+            "SetTileSelectBigSize",
+            "SetTileSelectSize"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "SetViewportCatchmentStation",
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "CheckRedrawStationCoverage"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildDocksStationWindow &(const BuildDocksStationWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildDocksStationWindow &(BuildDocksStationWindow &&)"
+        }
+      ],
+      "name": "BuildDocksStationWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindowBase"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 519,
+      "methods": [
+        {
+          "calls": [
+            "SetTileSelectSize"
+          ],
+          "name": "UpdateDocksDirection",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawShipDepotSprite",
+            "FillDrawPixelInfo",
+            "ScaleSpriteTrad"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "SndClickBeep",
+            "UpdateDocksDirection",
+            "operator+"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildDocksDepotWindow &(const BuildDocksDepotWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildDocksDepotWindow &(BuildDocksDepotWindow &&)"
+        }
+      ],
+      "name": "BuildDocksDepotWindow",
+      "tag": "struct"
+    }
+  ]
+}

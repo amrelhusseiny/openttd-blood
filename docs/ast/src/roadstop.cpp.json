@@ -1,0 +1,172 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "_roadstop_pool",
+      "storage": null,
+      "type": "RoadStopPool",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/roadstop.cpp",
+  "functions": [
+    {
+      "calls": [
+        "HasTileAnyRoadType",
+        "IsBayRoadStopTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "GetNextRoadStop",
+      "storage": null,
+      "type": "RoadStop *(const RoadVehicle *) const"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetDriveThroughStopAxis",
+        "GetRoadStopType",
+        "IsDriveThroughRoadStopContinuation",
+        "TileOffsByAxis"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "MakeDriveThrough",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoClearSquare",
+        "GetByTile",
+        "GetDriveThroughStopAxis",
+        "GetRoadStopType",
+        "IsDriveThroughRoadStopContinuation",
+        "TileOffsByAxis"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "ClearDriveThrough",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "HasBit",
+        "IsBayRoadStopTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "Leave",
+      "storage": null,
+      "type": "void (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "IsBayRoadStopTile",
+        "SB",
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "Enter",
+      "storage": null,
+      "type": "_Bool (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "GetByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 253,
+      "name": "GetByTile",
+      "storage": null,
+      "type": "RoadStop *(TileIndex, RoadStopType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "Leave",
+      "storage": null,
+      "type": "void (const RoadVehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "Enter",
+      "storage": null,
+      "type": "void (const RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "GetDriveThroughStopAxis",
+        "GetStationIndex",
+        "GetStationType",
+        "IsDriveThroughStopTile",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 292,
+      "name": "IsDriveThroughRoadStopContinuation",
+      "storage": null,
+      "type": "_Bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 307,
+      "name": "GetEntryDirection",
+      "storage": "static",
+      "type": "DiagDirection (_Bool, Axis)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "From",
+        "GetDriveThroughStopAxis",
+        "GetEntryDirection",
+        "IsDriveThroughRoadStopContinuation",
+        "TileOffsByAxis",
+        "include"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "Rebuild",
+      "storage": null,
+      "type": "void (const RoadStop *, int)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 358,
+      "name": "CheckIntegrity",
+      "storage": null,
+      "type": "void (const RoadStop *) const"
+    }
+  ],
+  "types": []
+}

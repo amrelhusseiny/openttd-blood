@@ -1,0 +1,79 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/autoreplace.cpp",
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "_enginerenew_pool",
+      "storage": null,
+      "type": "EngineRenewPool"
+    }
+  ],
+  "enums": [],
+  "file": "src/autoreplace.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GroupIsInGroup",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/autoreplace.cpp",
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetEngineReplacement",
+      "storage": "static",
+      "type": "EngineRenew *(EngineRenewList, EngineID, GroupID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "RemoveAllEngineReplacement",
+      "storage": null,
+      "type": "void (EngineRenewList *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetEngineReplacement",
+        "Invalid",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "EngineReplacement",
+      "storage": null,
+      "type": "EngineID (EngineRenewList, EngineID, GroupID, bool *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "GetEngineReplacement",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "AddEngineReplacement",
+      "storage": null,
+      "type": "CommandCost (EngineRenewList *, EngineID, EngineID, GroupID, bool, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "RemoveEngineReplacement",
+      "storage": null,
+      "type": "CommandCost (EngineRenewList *, EngineID, GroupID, DoCommandFlags)"
+    }
+  ],
+  "types": []
+}

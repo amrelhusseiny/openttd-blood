@@ -1,0 +1,140 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/road.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "Index",
+      "storage": null,
+      "type": "RoadType (void) const"
+    },
+    {
+      "calls": [
+        "AxisToTrack",
+        "GetFoundationSlope",
+        "GetRailTileType",
+        "GetTrackBits",
+        "IsTileType",
+        "OtherAxis",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "IsPossibleCrossing",
+      "storage": "static",
+      "type": "_Bool (const TileIndex, Axis)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "DiagDirToRoadBits",
+        "GetAnyRoadBits",
+        "GetTileType",
+        "IsNormalRoadTile",
+        "IsPossibleCrossing",
+        "IsValidTile",
+        "IsWater",
+        "MirrorRoadBits",
+        "TileAddByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "CleanUpRoadBits",
+      "storage": null,
+      "type": "RoadBits (const TileIndex, RoadBits)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "GetRoadTypeInfo",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "HasRoadTypeAvail",
+      "storage": null,
+      "type": "_Bool (const CompanyID, RoadType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetMaskForRoadTramType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "HasAnyRoadTypesAvail",
+      "storage": null,
+      "type": "_Bool (CompanyID, RoadTramType)"
+    },
+    {
+      "calls": [
+        "HasRoadTypeAvail"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "ValParamRoadType",
+      "storage": null,
+      "type": "_Bool (RoadType)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRoadTypes",
+        "GetRoadTypeInfo",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "AddDateIntroducedRoadTypes",
+      "storage": null,
+      "type": "RoadTypes (RoadTypes, TimerGameCalendar::Date)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRoadTypes",
+        "GetRoadTypeInfo",
+        "IterateType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "GetCompanyRoadTypes",
+      "storage": null,
+      "type": "RoadTypes (CompanyID, _Bool)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRoadTypes",
+        "GetRoadTypeInfo",
+        "IterateType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 237,
+      "name": "GetRoadTypes",
+      "storage": null,
+      "type": "RoadTypes (_Bool)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "GetRoadTypeByLabel",
+      "storage": null,
+      "type": "RoadType (RoadTypeLabel, _Bool)"
+    }
+  ],
+  "types": []
+}

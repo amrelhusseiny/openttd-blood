@@ -1,0 +1,425 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_cmd.cpp",
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_group_pool",
+      "storage": null,
+      "type": "GroupPool"
+    }
+  ],
+  "enums": [],
+  "file": "src/group_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "GetIfValid",
+        "Invalid",
+        "IsVisibleSeverity",
+        "Iterate",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "UpdateGroupChildren",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "UpdateNumEngineGroup",
+      "storage": "static",
+      "type": "void (const Vehicle *, GroupID, GroupID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 288,
+      "name": "GetParentLivery",
+      "storage": null,
+      "type": "const Livery *(const Group *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Iterate",
+        "PropagateChildLivery",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 305,
+      "name": "PropagateChildLivery",
+      "storage": "static",
+      "type": "void (const Group *, bool)"
+    },
+    {
+      "calls": [
+        "Invalid",
+        "Iterate",
+        "PropagateChildLivery",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 332,
+      "name": "UpdateCompanyGroupLiveries",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Get",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsCompanyBuildableVehicleType",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 351,
+      "name": "CmdCreateGroup",
+      "storage": null,
+      "type": "std::tuple<CommandCost, GroupID> (DoCommandFlags, VehicleType, GroupID)"
+    },
+    {
+      "calls": [
+        "ClearGroup",
+        "CloseWindowById",
+        "Do",
+        "Get",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "Invalid",
+        "InvalidateWindowData",
+        "Iterate",
+        "RemoveEngineReplacementForCompany",
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 396,
+      "name": "CmdDeleteGroup",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GroupID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetIfValid",
+        "GetParentLivery",
+        "GetWindowClassForVehicleType",
+        "GroupIsInGroup",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "MarkWholeScreenDirty",
+        "PropagateChildLivery",
+        "UpdateAutoreplace",
+        "Utf8StringLength",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "CmdAlterGroup",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, AlterGroupMode, GroupID, GroupID, const std::string &)"
+    },
+    {
+      "calls": [
+        "CountVehicle",
+        "From",
+        "InvalidateWindowData",
+        "NOT_REACHED",
+        "SetTrainGroupID",
+        "UpdateNumEngineGroup",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 527,
+      "name": "AddVehicleToGroup",
+      "storage": "static",
+      "type": "void (Vehicle *, GroupID)"
+    },
+    {
+      "calls": [
+        "AddVehicleToGroup",
+        "CmdCreateGroup",
+        "GenerateVehicleSortList",
+        "Get",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsCompanyBuildableVehicleType",
+        "IsDefaultGroupID",
+        "IsValidID",
+        "SetWindowDirty",
+        "UpdateAutoreplace",
+        "get",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 565,
+      "name": "CmdAddVehicleGroup",
+      "storage": null,
+      "type": "std::tuple<CommandCost, GroupID> (DoCommandFlags, GroupID, VehicleID, bool, const VehicleListIdentifier &)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowData",
+        "IsCompanyBuildableVehicleType",
+        "IsValidID",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 630,
+      "name": "CmdAddSharedVehicleGroup",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GroupID, VehicleType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowData",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 661,
+      "name": "CmdRemoveAllVehiclesGroup",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GroupID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "GetParentLivery",
+        "MarkWholeScreenDirty",
+        "PropagateChildLivery",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 692,
+      "name": "CmdSetGroupLivery",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GroupID, bool, Colours)"
+    },
+    {
+      "calls": [
+        "Get",
+        "SetGroupFlag",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 725,
+      "name": "SetGroupFlag",
+      "storage": "static",
+      "type": "void (Group *, GroupFlag, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowData",
+        "SetGroupFlag",
+        "SetWindowDirty",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 749,
+      "name": "CmdSetGroupFlag",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GroupID, GroupFlag, bool, bool)"
+    },
+    {
+      "calls": [
+        "IsDefaultGroupID",
+        "IsValidID",
+        "SetWindowDirty",
+        "UpdateAutoreplace",
+        "UpdateNumEngineGroup",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 772,
+      "name": "SetTrainGroupID",
+      "storage": null,
+      "type": "void (Train *, GroupID)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty",
+        "UpdateAutoreplace",
+        "UpdateNumEngineGroup",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 800,
+      "name": "UpdateTrainGroupID",
+      "storage": null,
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetGroupNumEngines",
+        "GetIfValid",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 826,
+      "name": "GetGroupNumEngines",
+      "storage": null,
+      "type": "uint (CompanyID, GroupID, EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetGroupNumVehicle",
+        "GetIfValid",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 847,
+      "name": "GetGroupNumVehicle",
+      "storage": null,
+      "type": "uint (CompanyID, GroupID, VehicleType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetGroupNumVehicleMinAge",
+        "GetIfValid",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 868,
+      "name": "GetGroupNumVehicleMinAge",
+      "storage": null,
+      "type": "uint (CompanyID, GroupID, VehicleType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetGroupProfitLastYearMinAge",
+        "GetIfValid",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator+=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 889,
+      "name": "GetGroupProfitLastYearMinAge",
+      "storage": null,
+      "type": "Money (CompanyID, GroupID, VehicleType)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 902,
+      "name": "RemoveAllGroupsForCompany",
+      "storage": null,
+      "type": "void (const CompanyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsValidID",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 916,
+      "name": "GroupIsInGroup",
+      "storage": null,
+      "type": "bool (GroupID, GroupID)"
+    }
+  ],
+  "types": []
+}

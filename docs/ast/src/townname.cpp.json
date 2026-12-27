@@ -1,0 +1,413 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 942,
+      "name": "_town_name_generators",
+      "storage": "static",
+      "type": "TownNameGenerator *const[21]",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/townname.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GRFTownNameGenerate",
+        "GetStringWithArgs",
+        "MakeParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "GetTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, const TownNameParams *, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "GetTownName",
+      "storage": null,
+      "type": "std::string (const TownNameParams *, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "GetTownName",
+      "storage": null,
+      "type": "void (StringBuilder &, const Town *)"
+    },
+    {
+      "calls": [
+        "GetTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "GetTownName",
+      "storage": null,
+      "type": "std::string (const Town *)"
+    },
+    {
+      "calls": [
+        "GetTownName",
+        "Iterate",
+        "Utf8StringLength",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "VerifyTownName",
+      "storage": null,
+      "type": "_Bool (uint32_t, const TownNameParams *, TownNames *)"
+    },
+    {
+      "calls": [
+        "VerifyTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "GenerateTownName",
+      "storage": null,
+      "type": "_Bool (Randomizer &, uint32_t *, TownNames *)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "SeedChance",
+      "storage": "static",
+      "type": "uint32_t (uint8_t, size_t, uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "SeedModChance",
+      "storage": "static",
+      "type": "uint32_t (uint8_t, size_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "SeedChanceBias",
+      "storage": "static",
+      "type": "int32_t (uint8_t, size_t, uint32_t, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 212,
+      "name": "ReplaceWords",
+      "storage": "static",
+      "type": "void (std::string_view, std::string_view, std::string &, size_t)"
+    },
+    {
+      "calls": [
+        "ReplaceWords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "ReplaceEnglishWords",
+      "storage": "static",
+      "type": "void (std::string &, size_t, _Bool)"
+    },
+    {
+      "calls": [
+        "ReplaceEnglishWords",
+        "SeedChance",
+        "SeedChanceBias",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "MakeEnglishOriginalTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "ReplaceEnglishWords",
+        "SeedChance",
+        "SeedChanceBias",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 272,
+      "name": "MakeEnglishAdditionalTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "SeedChanceBias",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 307,
+      "name": "MakeAustrianTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 348,
+      "name": "MakeGermanTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 388,
+      "name": "MakeSpanishTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 399,
+      "name": "MakeFrenchTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 410,
+      "name": "MakeSillyTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "SeedChanceBias",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "MakeSwedishTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "SeedChanceBias",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "MakeDutchTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 469,
+      "name": "MakeFinnishTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 515,
+      "name": "MakePolishTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedModChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 577,
+      "name": "MakeCzechTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 724,
+      "name": "MakeRomanianTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 735,
+      "name": "MakeSlovakTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 746,
+      "name": "MakeNorwegianTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 768,
+      "name": "MakeHungarianTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 796,
+      "name": "MakeSwissTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "SeedChanceBias",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 807,
+      "name": "MakeDanishTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedModChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 824,
+      "name": "MakeTurkishTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "SeedModChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 858,
+      "name": "MakeItalianTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "SeedChance",
+        "SeedModChance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 904,
+      "name": "MakeCatalanTownName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 973,
+      "name": "GenerateTownNameString",
+      "storage": null,
+      "type": "void (StringBuilder &, size_t, uint32_t)"
+    }
+  ],
+  "types": []
+}

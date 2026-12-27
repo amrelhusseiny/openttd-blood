@@ -1,0 +1,466 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 52,
+      "name": "NUM_ROADSTOPSPECS_PER_STATION",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "63"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_roadstop.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Allocate",
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "InsertDefaults",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "IsUIAvailable",
+      "storage": null,
+      "type": "_Bool (uint) const"
+    },
+    {
+      "calls": [
+        "From",
+        "IsExpected"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "GetRandomBits",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetRandomTriggers",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "ClosestTownFromTile",
+        "DistanceManhattan",
+        "DistanceSquare",
+        "FlattenNewGRFLabel",
+        "GetBadgeVariableResult",
+        "GetByTile",
+        "GetCompanyInfo",
+        "GetCustomRoadStopSpecIndex",
+        "GetNearbyTile",
+        "GetNearbyTileInformation",
+        "GetReverseRoadTypeTranslation",
+        "GetRoadTramType",
+        "GetRoadType",
+        "GetStationGfx",
+        "GetStationIndex",
+        "GetStationType",
+        "GetTerrainType",
+        "GetTileSlope",
+        "GetTownRadiusGroup",
+        "IsAnyRoadStopTile",
+        "IsCustomRoadStopSpecIndex",
+        "SetBit",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "GetVariable",
+      "storage": null,
+      "type": "uint32_t (uint8_t, uint32_t, _Bool &) const"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "GetTown",
+      "storage": null,
+      "type": "TownScopeResolver *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 272,
+      "name": "GetRoadStopCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const RoadStopSpec *, BaseStation *, TileIndex, RoadType, StationType, uint8_t, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "DrawCommonTileSeqInGUI",
+        "DrawSprite",
+        "GB",
+        "GetCompanyPalette",
+        "GetCustomRoadSprite",
+        "GetRoadTypeInfo",
+        "GroundSpritePaletteTransform",
+        "RoadTypeIsTram"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "DrawRoadStopTile",
+      "storage": null,
+      "type": "void (int, int, RoadType, const RoadStopSpec *, StationType, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 347,
+      "name": "GetRoadStopLayout",
+      "storage": null,
+      "type": "std::optional<SpriteLayoutProcessor> (TileInfo *, const RoadStopSpec *, BaseStation *, StationType, int, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "GetRoadStopCallback",
+        "GetStationGfx",
+        "GetStationType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 368,
+      "name": "GetAnimRoadStopCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const RoadStopSpec *, BaseStation *, TileIndex, int)"
+    },
+    {
+      "calls": [
+        "AnimateTile",
+        "GetByTile",
+        "GetRoadStopSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 387,
+      "name": "AnimateRoadStopTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "GB",
+        "GetRoadStopSpec",
+        "IsValidCargoType",
+        "Random",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 395,
+      "name": "TriggerRoadStopAnimation",
+      "storage": null,
+      "type": "void (BaseStation *, TileIndex, StationAnimationTrigger, CargoType)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetCargoWaitingMask",
+        "GetRoadStopSpec",
+        "GetStationGfx",
+        "GetStationType",
+        "IsValidCargoType",
+        "MarkTileDirtyByTile",
+        "Random",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 432,
+      "name": "TriggerRoadStopRandomisation",
+      "storage": null,
+      "type": "void (BaseStation *, TileIndex, StationRandomTrigger, CargoType)"
+    },
+    {
+      "calls": [
+        "Classes",
+        "GetIfClassHasNewStopsByType",
+        "IsWaypointClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 522,
+      "name": "GetIfNewStopsByType",
+      "storage": null,
+      "type": "_Bool (RoadStopType, RoadType)"
+    },
+    {
+      "calls": [
+        "GetIfStopIsForType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 541,
+      "name": "GetIfClassHasNewStopsByType",
+      "storage": null,
+      "type": "_Bool (const RoadStopClass *, RoadStopType, RoadType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 556,
+      "name": "GetIfStopIsForType",
+      "storage": null,
+      "type": "_Bool (const RoadStopSpec *, RoadStopType, RoadType)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetCustomRoadStopSpecIndex",
+        "IsCustomRoadStopSpecIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "GetRoadStopSpec",
+      "storage": null,
+      "type": "const RoadStopSpec *(TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 596,
+      "name": "AllocateSpecToRoadStop",
+      "storage": null,
+      "type": "std::optional<uint8_t> (const RoadStopSpec *, BaseStation *)"
+    },
+    {
+      "calls": [
+        "RoadStopUpdateCachedTriggers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 629,
+      "name": "AssignSpecToRoadStop",
+      "storage": null,
+      "type": "void (const RoadStopSpec *, BaseStation *, uint8_t)"
+    },
+    {
+      "calls": [
+        "GetCustomRoadStopSpecIndex",
+        "RoadStopUpdateCachedTriggers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 646,
+      "name": "DeallocateSpecFromRoadStop",
+      "storage": null,
+      "type": "void (BaseStation *, uint8_t)"
+    },
+    {
+      "calls": [
+        "GetStationSpecList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 687,
+      "name": "RoadStopUpdateCachedTriggers",
+      "storage": null,
+      "type": "void (BaseStation *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "ui_count",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "index",
+          "type": "struct PoolID<unsigned short, struct RoadStopClassIDTag, 65535, 65535>"
+        },
+        {
+          "bits": false,
+          "name": "spec",
+          "type": "std::vector<struct RoadStopSpec *>"
+        },
+        {
+          "bits": false,
+          "name": "global_id",
+          "type": "GlobalID"
+        },
+        {
+          "bits": false,
+          "name": "name",
+          "type": "StringID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 50,
+      "methods": [
+        {
+          "calls": [],
+          "name": "InsertDefaults",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Specs",
+          "type": "std::span<struct RoadStopSpec *const> (void) const"
+        },
+        {
+          "calls": [],
+          "name": "Classes",
+          "type": "std::span<const NewGRFClass<struct RoadStopSpec, struct PoolID<unsigned short, struct RoadStopClassIDTag, 65535, 65535> > > (void)"
+        },
+        {
+          "calls": [
+            "begin",
+            "distance",
+            "end"
+          ],
+          "name": "Insert",
+          "type": "void (struct RoadStopSpec *)"
+        },
+        {
+          "calls": [],
+          "name": "Index",
+          "type": "struct PoolID<unsigned short, struct RoadStopClassIDTag, 65535, 65535> (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSpecCount",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetUISpecCount",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSpec",
+          "type": "const struct RoadStopSpec *(uint) const"
+        },
+        {
+          "calls": [],
+          "name": "IsUIAvailable",
+          "type": "_Bool (uint) const"
+        },
+        {
+          "calls": [
+            "InsertDefaults"
+          ],
+          "name": "Reset",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "End",
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "begin",
+            "compile_string_to_view",
+            "distance",
+            "end",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "Allocate",
+          "type": "struct PoolID<unsigned short, struct RoadStopClassIDTag, 65535, 65535> (GlobalID)"
+        },
+        {
+          "calls": [
+            "Get"
+          ],
+          "name": "Assign",
+          "type": "void (struct RoadStopSpec *)"
+        },
+        {
+          "calls": [],
+          "name": "GetClassCount",
+          "type": "uint (void)"
+        },
+        {
+          "calls": [],
+          "name": "GetUIClassCount",
+          "type": "uint (void)"
+        },
+        {
+          "calls": [],
+          "name": "Get",
+          "type": "NewGRFClass<RoadStopSpec, RoadStopClassID> *(struct PoolID<unsigned short, struct RoadStopClassIDTag, 65535, 65535>)"
+        },
+        {
+          "calls": [],
+          "name": "GetByGrf",
+          "type": "const struct RoadStopSpec *(GrfID, uint16_t)"
+        }
+      ],
+      "name": "NewGRFClass",
+      "tag": "class"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 373,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Get",
+          "type": "uint8_t (BaseStation *, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "Set",
+          "type": "_Bool (BaseStation *, TileIndex, uint8_t)"
+        }
+      ],
+      "name": "RoadStopAnimationFrameAnimationHelper",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "AnimationBase<RoadStopAnimationBase, RoadStopSpec, BaseStation, int, GetAnimRoadStopCallback, RoadStopAnimationFrameAnimationHelper>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 379,
+      "name": "RoadStopAnimationBase",
+      "tag": "struct"
+    }
+  ]
+}

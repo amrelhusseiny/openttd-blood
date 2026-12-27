@@ -1,0 +1,968 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "_roadveh_images",
+      "storage": "static",
+      "type": "const uint16_t[63]",
+      "values": [
+        "3284",
+        "3292",
+        "3300",
+        "3308",
+        "3316",
+        "3324",
+        "3340",
+        "3348",
+        "3364",
+        "3356",
+        "3372",
+        "3332",
+        "3356",
+        "3364",
+        "3436",
+        "3444",
+        "3452",
+        "3092",
+        "3100",
+        "3108",
+        "3116",
+        "3124",
+        "3132",
+        "3148",
+        "3156",
+        "3172",
+        "3164",
+        "3180",
+        "3140",
+        "3164",
+        "3172",
+        "3244",
+        "3252",
+        "3260",
+        "3476",
+        "3484",
+        "3492",
+        "3500",
+        "3508",
+        "3516",
+        "3532",
+        "3540",
+        "3556",
+        "3548",
+        "3564",
+        "3524",
+        "3548",
+        "3556",
+        "3628",
+        "3636",
+        "3644",
+        "3092",
+        "3100",
+        "3116",
+        "3132",
+        "3148",
+        "3164",
+        "3172",
+        "3180",
+        "3188",
+        "3204",
+        "3220",
+        "3236"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_roadveh_full_adder",
+      "storage": "static",
+      "type": "const uint16_t[63]",
+      "values": [
+        "0",
+        "88",
+        "0",
+        "0",
+        "0",
+        "0",
+        "48",
+        "48",
+        "48",
+        "48",
+        "0",
+        "0",
+        "64",
+        "64",
+        "0",
+        "16",
+        "16",
+        "0",
+        "88",
+        "0",
+        "0",
+        "0",
+        "0",
+        "48",
+        "48",
+        "48",
+        "48",
+        "0",
+        "0",
+        "64",
+        "64",
+        "0",
+        "16",
+        "16",
+        "0",
+        "88",
+        "0",
+        "0",
+        "0",
+        "0",
+        "48",
+        "48",
+        "48",
+        "48",
+        "0",
+        "0",
+        "64",
+        "64",
+        "0",
+        "16",
+        "16",
+        "0",
+        "8",
+        "8",
+        "8",
+        "8",
+        "0",
+        "0",
+        "0",
+        "8",
+        "8",
+        "8",
+        "8"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "_road_reverse_table",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<Trackdir>",
+      "values": [
+        "6",
+        "7",
+        "14",
+        "15"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/roadveh_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ArraySizeHelper"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 73,
+      "name": "IsValidImageIndex",
+      "storage": null,
+      "type": "_Bool (uint8_t)"
+    },
+    {
+      "calls": [
+        "IsCargoInClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "IsBus",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "ScaleSpriteTrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "GetDisplayImageWidth",
+      "storage": null,
+      "type": "int (Point *) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCustomVehicleIcon",
+        "IsCustomVehicleSpriteNum",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "GetRoadVehIcon",
+      "storage": "static",
+      "type": "void (EngineID, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "GetCustomVehicleSprite",
+        "IsCustomVehicleSpriteNum",
+        "ReverseDir",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "GetImage",
+      "storage": null,
+      "type": "void (Direction, EngineImageType, VehicleSpriteSeq *) const"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetRoadVehIcon",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "DrawRoadVehEngine",
+      "storage": null,
+      "type": "void (int, int, int, int, EngineID, PaletteID, EngineImageType)"
+    },
+    {
+      "calls": [
+        "GetRoadVehIcon",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "GetRoadVehSpriteSize",
+      "storage": null,
+      "type": "void (EngineID, uint &, uint &, int &, int &, EngineImageType)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ErrorUnknownCallbackResult",
+        "GetVehicleCallback",
+        "GetVehicleProperty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 197,
+      "name": "GetRoadVehLength",
+      "storage": "static",
+      "type": "uint (const RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "GetRoadVehLength",
+        "GetVehicleProperty",
+        "Invalid",
+        "RoadVehInfo",
+        "VehicleLengthChanged"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 225,
+      "name": "RoadVehUpdateCache",
+      "storage": null,
+      "type": "void (RoadVehicle *, _Bool)"
+    },
+    {
+      "calls": [
+        "AddArticulatedParts",
+        "CheckConsistencyOfArticulatedVehicle",
+        "Create",
+        "DiagDirToDir",
+        "Get",
+        "GetRoadDepotDirection",
+        "GetRoadTypeInfo",
+        "GetSlopePixelZ",
+        "HasTileAnyRoadType",
+        "Invalid",
+        "Random",
+        "RoadVehUpdateCache",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 268,
+      "name": "CmdBuildRoadVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, const Engine *, Vehicle **)"
+    },
+    {
+      "calls": [
+        "IsRoadDepotTile",
+        "YapfRoadVehicleFindNearestDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 347,
+      "name": "FindClosestRoadDepot",
+      "storage": "static",
+      "type": "FindDepotData (const RoadVehicle *, int)"
+    },
+    {
+      "calls": [
+        "FindClosestRoadDepot",
+        "GetDepotIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 354,
+      "name": "FindClosestDepot",
+      "storage": null,
+      "type": "ClosestDepot (void)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DirToDiagDir",
+        "GetDisallowedRoadDirections",
+        "GetIfValid",
+        "GetTunnelBridgeDirection",
+        "IsNormalRoadTile",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 368,
+      "name": "CmdTurnRoadVeh",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID)"
+    },
+    {
+      "calls": [
+        "RoadVehUpdateCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 402,
+      "name": "MarkDirty",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "IsDiagonalDirection",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 412,
+      "name": "UpdateDeltaXY",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "GetBridgeType",
+        "IsDiagonalDirection",
+        "IsReversingRoadTrackdir",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 470,
+      "name": "GetCurrentMaxSpeed",
+      "storage": null,
+      "type": "int (void) const"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetRoadStopType",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 498,
+      "name": "DeleteLastRoadVeh",
+      "storage": "static",
+      "type": "void (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 512,
+      "name": "RoadVehSetRandomDirection",
+      "storage": "static",
+      "type": "void (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicleRel",
+        "DeleteLastRoadVeh",
+        "RoadVehSetRandomDirection"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 531,
+      "name": "RoadVehIsCrashed",
+      "storage": "static",
+      "type": "_Bool (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetRoadStopType",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 547,
+      "name": "Crash",
+      "storage": null,
+      "type": "uint (_Bool)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "GetEncodedString",
+        "ModifyStationRatingAround",
+        "NewEvent",
+        "SndPlayVehicleFx",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 562,
+      "name": "RoadVehCrash",
+      "storage": "static",
+      "type": "void (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "HasVehicleNearTileXY",
+        "IsLevelCrossingTile",
+        "RoadVehCrash",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "RoadVehCheckTrainCrash",
+      "storage": "static",
+      "type": "_Bool (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "CanVehicleUseStation",
+        "Get",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 600,
+      "name": "GetOrderStationLocation",
+      "storage": null,
+      "type": "TileIndex (StationID)"
+    },
+    {
+      "calls": [
+        "PlayVehicleSound",
+        "RoadVehInfo",
+        "SndPlayVehicleFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 614,
+      "name": "StartRoadVehSound",
+      "storage": "static",
+      "type": "void (const RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 634,
+      "name": "FindClosestBlockingRoadVeh",
+      "storage": "static",
+      "type": "void (Vehicle *, RoadVehFindData *)"
+    },
+    {
+      "calls": [
+        "FindClosestBlockingRoadVeh",
+        "From",
+        "GetOtherTunnelBridgeEnd"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 663,
+      "name": "RoadVehFindCloseTo",
+      "storage": "static",
+      "type": "RoadVehicle *(RoadVehicle *, int, int, Direction, _Bool)"
+    },
+    {
+      "calls": [
+        "AddVehicleNewsItem",
+        "GetEncodedString",
+        "NewEvent",
+        "RoadTypeIsRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 708,
+      "name": "RoadVehArrivesAt",
+      "storage": "static",
+      "type": "void (const RoadVehicle *, Station *)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 746,
+      "name": "UpdateSpeed",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 758,
+      "name": "RoadVehGetNewDirection",
+      "storage": "static",
+      "type": "Direction (const RoadVehicle *, int, int)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "DirDifference",
+        "LimitDirDiff",
+        "RoadVehGetNewDirection"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 773,
+      "name": "RoadVehGetSlidingDirection",
+      "storage": "static",
+      "type": "Direction (const RoadVehicle *, int, int)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "GetRoadTramType",
+        "GetTileTrackStatus",
+        "HasTileAnyRoadType",
+        "HasVehicleOnTile",
+        "IsOneWayRoadTile",
+        "TileOffsByDiagDir",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 796,
+      "name": "CheckRoadBlockedForOvertaking",
+      "storage": "static",
+      "type": "_Bool (OvertakeData *)"
+    },
+    {
+      "calls": [
+        "CheckRoadBlockedForOvertaking",
+        "DiagDirToDiagTrackdir",
+        "DirToDiagDir",
+        "IsDiagonalDirection",
+        "IsStraightRoadTrackdir",
+        "IsTileType",
+        "RoadTypeIsTram",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 815,
+      "name": "RoadVehCheckOvertake",
+      "storage": "static",
+      "type": "void (RoadVehicle *, RoadVehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 867,
+      "name": "RoadZPosAffectSpeed",
+      "storage": "static",
+      "type": "void (RoadVehicle *, int)"
+    },
+    {
+      "calls": [
+        "AxisToRoadBits",
+        "DiagDirToAxis",
+        "DiagDirToRoadBits",
+        "DiagdirReachesTrackdirs",
+        "GetAnyRoadBits",
+        "GetBayRoadStopDir",
+        "GetByTile",
+        "GetRoadDepotDirection",
+        "GetRoadStopType",
+        "GetRoadTramType",
+        "GetTileTrackStatus",
+        "IsBayRoadStopTile",
+        "IsRoadDepot",
+        "IsTileOwner",
+        "IsTileType",
+        "RandomRange",
+        "RoadTypeIsTram",
+        "YapfRoadVehicleChooseTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 887,
+      "name": "RoadFindPathToDest",
+      "storage": "static",
+      "type": "Trackdir (RoadVehicle *, TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrackdir",
+        "DiagDirToDir",
+        "GetRoadDepotDirection",
+        "GetRoadTramType",
+        "InvalidateWindowData",
+        "RoadVehFindCloseTo",
+        "StartRoadVehSound",
+        "TileX",
+        "TileY",
+        "VehicleEnterDepot",
+        "VehicleServiceInDepot",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1004,
+      "name": "RoadVehLeaveDepot",
+      "storage": null,
+      "type": "_Bool (RoadVehicle *, _Bool)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrackdir",
+        "GetAnyRoadBits",
+        "GetRoadDepotDirection",
+        "GetRoadTramType",
+        "GetTunnelBridgeDirection",
+        "HasBit",
+        "IsReversingRoadTrackdir",
+        "IsRoadDepotTile",
+        "IsTileType",
+        "ReverseDiagDir",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1052,
+      "name": "FollowPreviousRoadVehicle",
+      "storage": "static",
+      "type": "Trackdir (const RoadVehicle *, const RoadVehicle *, TileIndex, DiagDirection, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1138,
+      "name": "CanBuildTramTrackOnTile",
+      "storage": "static",
+      "type": "_Bool (CompanyID, TileIndex, RoadType, RoadBits)"
+    },
+    {
+      "calls": [
+        "CanBuildTramTrackOnTile",
+        "FatalErrorI",
+        "FollowPreviousRoadVehicle",
+        "GetAnyRoadBits",
+        "GetByTile",
+        "GetDisallowedRoadDirections",
+        "GetNewVehiclePos",
+        "GetRoadBits",
+        "GetRoadStopType",
+        "GetRoadTramType",
+        "GetRoadType",
+        "GetStationIndex",
+        "GetTileOwner",
+        "HasBit",
+        "HasRoadWorks",
+        "HasTileAnyRoadType",
+        "IsBayRoadStopTile",
+        "IsDriveThroughRoadStopContinuation",
+        "IsDriveThroughStopTile",
+        "IsInsideMM",
+        "IsNormalRoadTile",
+        "IsReversingRoadTrackdir",
+        "IsRoadDepotTile",
+        "IsStationRoadStop",
+        "IsStraightRoadTrackdir",
+        "IsTileType",
+        "NOT_REACHED",
+        "RoadFindPathToDest",
+        "RoadTypeIsTram",
+        "RoadVehArrivesAt",
+        "RoadVehCheckOvertake",
+        "RoadVehFindCloseTo",
+        "RoadVehGetSlidingDirection",
+        "RoadVehLeaveDepot",
+        "RoadVehUpdateCache",
+        "RoadZPosAffectSpeed",
+        "SetBit",
+        "SetWindowWidgetDirty",
+        "StartRoadVehSound",
+        "TileAddByDir",
+        "TileOffsByDiagDir",
+        "TileX",
+        "TileY",
+        "TriggerRoadStopAnimation",
+        "TriggerRoadStopRandomisation",
+        "VehicleEnterTile",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1145,
+      "name": "IndividualRoadVehicleController",
+      "storage": null,
+      "type": "_Bool (RoadVehicle *, const RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "IndividualRoadVehicleController",
+        "ProcessOrders",
+        "RoadVehCheckTrainCrash",
+        "RoadVehIsCrashed",
+        "RoadVehLeaveDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1576,
+      "name": "RoadVehController",
+      "storage": "static",
+      "type": "_Bool (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "GetPrice",
+        "GetVehicleProperty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1647,
+      "name": "GetRunningCost",
+      "storage": null,
+      "type": "Money (void) const"
+    },
+    {
+      "calls": [
+        "RoadVehController"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1658,
+      "name": "Tick",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1672,
+      "name": "SetDestTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "FindClosestRoadDepot",
+        "Get",
+        "GetDepotIndex",
+        "SetWindowWidgetDirty",
+        "VehicleServiceInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1679,
+      "name": "CheckIfRoadVehNeedsService",
+      "storage": "static",
+      "type": "void (RoadVehicle *)"
+    },
+    {
+      "calls": [
+        "AgeVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1718,
+      "name": "OnNewCalendarDay",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckIfRoadVehNeedsService",
+        "CheckOrders",
+        "CheckVehicleBreakdown",
+        "DecreaseVehicleValue",
+        "EconomyAgeVehicle",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "SubtractMoneyFromCompanyFract"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1725,
+      "name": "OnNewEconomyDay",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrackdir",
+        "DirToDiagDir",
+        "GetBayRoadStopDir",
+        "GetRoadDepotDirection",
+        "IsBayRoadStopTile",
+        "IsReversingRoadTrackdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1750,
+      "name": "GetVehicleTrackdir",
+      "storage": null,
+      "type": "Trackdir (void) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetVehicleProperty",
+        "RoadVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1772,
+      "name": "GetMaxWeight",
+      "storage": null,
+      "type": "uint16_t (void) const"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "x",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "y",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "veh",
+          "type": "const Vehicle *"
+        },
+        {
+          "bits": false,
+          "name": "best",
+          "type": "Vehicle *"
+        },
+        {
+          "bits": false,
+          "name": "best_diff",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "dir",
+          "type": "Direction"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 625,
+      "name": "RoadVehFindData",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "u",
+          "type": "const RoadVehicle *"
+        },
+        {
+          "bits": false,
+          "name": "v",
+          "type": "const RoadVehicle *"
+        },
+        {
+          "bits": false,
+          "name": "tile",
+          "type": "TileIndex"
+        },
+        {
+          "bits": false,
+          "name": "trackdir",
+          "type": "Trackdir"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 783,
+      "name": "OvertakeData",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "x",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "y",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 998,
+      "name": "RoadDriveEntry",
+      "tag": "struct"
+    }
+  ]
+}

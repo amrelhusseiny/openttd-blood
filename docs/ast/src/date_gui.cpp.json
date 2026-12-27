@@ -1,0 +1,166 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/date_gui.cpp",
+      "kind": "VarDecl",
+      "line": 176,
+      "name": "_nested_set_date_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "6",
+        "6",
+        "6",
+        "6",
+        "6",
+        "6",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "100",
+        "12",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 198,
+      "name": "_set_date_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/date_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "ShowSetDateWindow",
+      "storage": null,
+      "type": "void (Window *, int, TimerGameEconomy::Date, TimerGameEconomy::Year, TimerGameEconomy::Year, SetDateCallback &&)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "callback",
+          "type": "SetDateCallback"
+        },
+        {
+          "bits": null,
+          "name": "date",
+          "type": "TimerGameEconomy::YearMonthDay"
+        },
+        {
+          "bits": null,
+          "name": "min_year",
+          "type": "TimerGameEconomy::Year"
+        },
+        {
+          "bits": null,
+          "name": "max_year",
+          "type": "TimerGameEconomy::Year"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/date_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 28,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "MakeDropDownListStringItem",
+            "NOT_REACHED",
+            "ShowDropDownList",
+            "current",
+            "move",
+            "operator+",
+            "operator++",
+            "operator<=",
+            "operator<=>"
+          ],
+          "name": "ShowDateDropDown",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [
+            "GetParamMaxValue",
+            "GetString",
+            "GetStringBoundingBox",
+            "maxdim",
+            "operator+",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "operator+",
+            "operator-"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "ConvertYMDToDate",
+            "operator()"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "operator="
+          ],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SetDateWindow &(const SetDateWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "SetDateWindow &(SetDateWindow &&)"
+        }
+      ],
+      "name": "SetDateWindow",
+      "tag": "struct"
+    }
+  ]
+}

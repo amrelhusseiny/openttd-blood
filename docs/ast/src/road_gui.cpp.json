@@ -1,0 +1,1853 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_remove_button_clicked",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_one_way_button_clicked",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_place_road_dir",
+      "storage": "static",
+      "type": "Axis"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_place_road_start_half_x",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_place_road_start_half_y",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_place_road_end_half",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_cur_roadtype",
+      "storage": "static",
+      "type": "RoadType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "_road_depot_orientation",
+      "storage": "static",
+      "type": "DiagDirection"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "_waypoint_gui",
+      "storage": "static",
+      "type": "RoadWaypointPickerSelection",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 81,
+      "name": "_roadstop_gui",
+      "storage": "static",
+      "type": "RoadStopPickerSelection",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 978,
+      "name": "_nested_build_road_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "12",
+        "18",
+        "7",
+        "24",
+        "3",
+        "7",
+        "1",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "2",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "3",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "4",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "5",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "6",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "7",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "8",
+        "0",
+        "1",
+        "1",
+        "1",
+        "7",
+        "1",
+        "1",
+        "3",
+        "7",
+        "9",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "10",
+        "0",
+        "1",
+        "2",
+        "3",
+        "7",
+        "11",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "12",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "13",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1018,
+      "name": "_build_road_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "3",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1026,
+      "name": "_nested_build_tramway_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "12",
+        "18",
+        "7",
+        "24",
+        "3",
+        "7",
+        "1",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "2",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "3",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "4",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "5",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "6",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "7",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "8",
+        "0",
+        "1",
+        "1",
+        "1",
+        "7",
+        "1",
+        "1",
+        "3",
+        "7",
+        "10",
+        "0",
+        "1",
+        "2",
+        "3",
+        "7",
+        "11",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "12",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "13",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1064,
+      "name": "_build_tramway_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "3",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1100,
+      "name": "_nested_build_road_scen_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "12",
+        "18",
+        "7",
+        "24",
+        "3",
+        "7",
+        "1",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "2",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "3",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "4",
+        "0",
+        "1",
+        "1",
+        "1",
+        "7",
+        "1",
+        "1",
+        "3",
+        "7",
+        "9",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "10",
+        "0",
+        "1",
+        "2",
+        "3",
+        "7",
+        "11",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "12",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "13",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1132,
+      "name": "_build_road_scen_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "4",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1140,
+      "name": "_nested_build_tramway_scen_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "12",
+        "18",
+        "7",
+        "24",
+        "3",
+        "7",
+        "1",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "2",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "3",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "4",
+        "0",
+        "1",
+        "1",
+        "1",
+        "7",
+        "1",
+        "1",
+        "3",
+        "7",
+        "10",
+        "0",
+        "1",
+        "2",
+        "3",
+        "7",
+        "11",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "12",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "13",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1170,
+      "name": "_build_tramway_scen_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "4",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1249,
+      "name": "_nested_build_road_depot_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "1",
+        "7",
+        "25",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "26",
+        "0",
+        "0",
+        "6",
+        "14",
+        "4",
+        "0",
+        "0",
+        "6",
+        "14",
+        "3",
+        "0",
+        "0",
+        "26",
+        "0",
+        "0",
+        "6",
+        "14",
+        "1",
+        "0",
+        "0",
+        "6",
+        "14",
+        "2",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1269,
+      "name": "_build_road_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "59",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1387,
+      "name": "_bus_callback_instance",
+      "storage": "static",
+      "type": "RoadStopPickerCallbacks<RoadStopType::Bus>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1388,
+      "name": "_truck_callback_instance",
+      "storage": "static",
+      "type": "RoadStopPickerCallbacks<RoadStopType::Truck>",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1613,
+      "name": "_nested_road_station_picker_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "16",
+        "7",
+        "17",
+        "7",
+        "24",
+        "26",
+        "1",
+        "7",
+        "26",
+        "0",
+        "0",
+        "29",
+        "-1",
+        "10",
+        "26",
+        "0",
+        "0",
+        "24",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "25",
+        "0",
+        "0",
+        "1",
+        "14",
+        "4",
+        "0",
+        "0",
+        "1",
+        "14",
+        "1",
+        "0",
+        "0",
+        "1",
+        "14",
+        "5",
+        "0",
+        "0",
+        "24",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "25",
+        "0",
+        "0",
+        "1",
+        "14",
+        "3",
+        "0",
+        "0",
+        "1",
+        "14",
+        "2",
+        "0",
+        "0",
+        "1",
+        "14",
+        "6",
+        "0",
+        "0",
+        "26",
+        "0",
+        "0",
+        "1",
+        "25",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "14",
+        "5",
+        "0",
+        "0",
+        "1",
+        "14",
+        "6",
+        "0",
+        "0",
+        "10",
+        "-1",
+        "1",
+        "0",
+        "24",
+        "1",
+        "0",
+        "1",
+        "6",
+        "14",
+        "7",
+        "60",
+        "12",
+        "6",
+        "14",
+        "8",
+        "60",
+        "12",
+        "0",
+        "-1",
+        "9",
+        "1",
+        "1",
+        "1",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1667,
+      "name": "_road_station_picker_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "57",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1676,
+      "name": "_nested_tram_station_picker_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "16",
+        "7",
+        "17",
+        "7",
+        "24",
+        "26",
+        "1",
+        "7",
+        "26",
+        "0",
+        "0",
+        "25",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "14",
+        "5",
+        "0",
+        "0",
+        "1",
+        "14",
+        "6",
+        "0",
+        "0",
+        "10",
+        "-1",
+        "1",
+        "0",
+        "24",
+        "1",
+        "0",
+        "1",
+        "6",
+        "14",
+        "7",
+        "60",
+        "12",
+        "6",
+        "14",
+        "8",
+        "60",
+        "12",
+        "0",
+        "-1",
+        "9",
+        "1",
+        "1",
+        "1",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1708,
+      "name": "_tram_station_picker_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "57",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1803,
+      "name": "instance",
+      "storage": null,
+      "type": "RoadWaypointPickerCallbacks",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1817,
+      "name": "_nested_build_road_waypoint_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "16",
+        "7",
+        "17",
+        "7",
+        "24"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1831,
+      "name": "_build_road_waypoint_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "60",
+        "3",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/road_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "ShowRVStationPicker",
+      "storage": "static",
+      "type": "void (Window *, RoadStopType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "ShowRoadDepotPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "ShowBuildRoadWaypointPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "IsRoadStopEverAvailable",
+      "storage": "static",
+      "type": "_Bool (const RoadStopSpec *, StationType)"
+    },
+    {
+      "calls": [
+        "Convert8bitBooleanCallback",
+        "GetRoadStopCallback",
+        "IsRoadStopEverAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "IsRoadStopAvailable",
+      "storage": "static",
+      "type": "_Bool (const RoadStopSpec *, StationType)"
+    },
+    {
+      "calls": [
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "CcPlaySound_CONSTRUCTION_OTHER",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetOtherTunnelBridgeEnd",
+        "IsBridgeTile",
+        "VpStartPlaceSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "PlaceRoad_Bridge",
+      "storage": "static",
+      "type": "void (TileIndex, Window *)"
+    },
+    {
+      "calls": [
+        "ConnectRoadToStructure",
+        "GetOtherTunnelBridgeEnd",
+        "GetTunnelBridgeDirection",
+        "ResetObjectToPlace",
+        "ReverseDiagDir",
+        "SetRedErrorSquare",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "CcBuildRoadTunnel",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "GetRoadBits",
+        "GetRoadTramType",
+        "Invalid",
+        "IsNormalRoadTile",
+        "Post",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "ConnectRoadToStructure",
+      "storage": null,
+      "type": "void (TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "ConnectRoadToStructure",
+        "ResetObjectToPlace",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "CcRoadDepot",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex, RoadType, DiagDirection)"
+    },
+    {
+      "calls": [
+        "ConnectRoadToStructure",
+        "Get",
+        "GetClassCount",
+        "ResetObjectToPlace",
+        "ReverseDiagDir",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "CcRoadStop",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex, uint8_t, uint8_t, RoadStopType, _Bool, DiagDirection, RoadType, RoadStopClassID, uint16_t, StationID, _Bool)"
+    },
+    {
+      "calls": [
+        "CcRoadStop",
+        "CommandFlagsToDCFlags",
+        "Do",
+        "GetCommandFlags",
+        "Invalid",
+        "Post",
+        "ShowSelectStationIfNeeded"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 232,
+      "name": "PlaceRoadStop",
+      "storage": "static",
+      "type": "void (TileIndex, TileIndex, RoadStopType, _Bool, RoadType, StringID)"
+    },
+    {
+      "calls": [
+        "GetAxisForNewRoadWaypoint",
+        "Invalid",
+        "IsValidAxis",
+        "Post",
+        "VpSetPlaceSizingLimit",
+        "VpStartPlaceSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "PlaceRoad_Waypoint",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "VpSetPlaceSizingLimit",
+        "VpStartPlaceSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 281,
+      "name": "PlaceRoad_BusStation",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "VpSetPlaceSizingLimit",
+        "VpStartPlaceSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 299,
+      "name": "PlaceRoad_TruckStation",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "SetSelectionRed"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 319,
+      "name": "ToggleRoadButton_Remove",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ToggleRoadButton_Remove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 332,
+      "name": "RoadToolbar_CtrlChanged",
+      "storage": "static",
+      "type": "_Bool (Window *)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "BringWindowToFrontById",
+        "CloseWindowByClass",
+        "GetRoadTramType",
+        "IsValidID",
+        "RoadTypeIsRoad",
+        "ValParamRoadType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1080,
+      "name": "ShowBuildRoadToolbar",
+      "storage": null,
+      "type": "Window *(RoadType)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "CloseWindowById",
+        "RoadTypeIsRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1183,
+      "name": "ShowBuildRoadScenToolbar",
+      "storage": null,
+      "type": "Window *(RoadType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1276,
+      "name": "ShowRoadDepotPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1379,
+      "name": "GetClassTooltip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1380,
+      "name": "GetTypeTooltip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1381,
+      "name": "GetCollectionTooltip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1383,
+      "name": "GetClassTooltip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1384,
+      "name": "GetTypeTooltip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1385,
+      "name": "GetCollectionTooltip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1390,
+      "name": "GetRoadStopPickerCallbacks",
+      "storage": "static",
+      "type": "PickerCallbacks &(RoadStopType)"
+    },
+    {
+      "calls": [
+        "RoadTypeIsRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1716,
+      "name": "ShowRVStationPicker",
+      "storage": "static",
+      "type": "void (Window *, RoadStopType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1839,
+      "name": "ShowBuildRoadWaypointPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1845,
+      "name": "InitializeRoadGui",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompanyRoadTypes",
+        "GetMaskForRoadTramType",
+        "GetRoadTypeInfo",
+        "GetRoadTypes",
+        "GetSpriteSize",
+        "GetString",
+        "MakeDropDownListBadgeIconItem",
+        "MakeDropDownListBadgeItem",
+        "MakeDropDownListStringItem",
+        "RoadBuildCost",
+        "make_shared",
+        "maxdim",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1853,
+      "name": "GetRoadTypeDropDownList",
+      "storage": null,
+      "type": "DropDownList (RoadTramTypes, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRoadTypes",
+        "GetMaskForRoadTramType",
+        "GetRoadTypeInfo",
+        "GetRoadTypes",
+        "GetSpriteSize",
+        "GetString",
+        "MakeDropDownListBadgeIconItem",
+        "MakeDropDownListStringItem",
+        "RoadBuildCost",
+        "make_shared",
+        "maxdim",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1917,
+      "name": "GetScenRoadTypeDropDownList",
+      "storage": null,
+      "type": "DropDownList (RoadTramTypes)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetMaskForRoadTramType",
+        "HasRoadTypeAvail",
+        "NOT_REACHED",
+        "begin",
+        "distance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1965,
+      "name": "GetDefaultRoadType",
+      "storage": "static",
+      "type": "RoadType (RoadTramType)"
+    },
+    {
+      "calls": [
+        "GetDefaultRoadType",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1998,
+      "name": "SetDefaultRoadGui",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "sel_class",
+          "type": "RoadStopClassID"
+        },
+        {
+          "bits": false,
+          "name": "sel_type",
+          "type": "uint16_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 70,
+      "name": "RoadWaypointPickerSelection",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "sel_class",
+          "type": "RoadStopClassID"
+        },
+        {
+          "bits": false,
+          "name": "sel_type",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "orientation",
+          "type": "DiagDirection"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 76,
+      "name": "RoadStopPickerSelection",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "roadtype",
+          "type": "RoadType"
+        },
+        {
+          "bits": false,
+          "name": "last_started_action",
+          "type": "WidgetID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 348,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById",
+            "SetViewportCatchmentStation"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "CanBuildVehicleInfrastructure",
+            "CloseWindowById",
+            "GetRoadTramType",
+            "SetCursor",
+            "SetWindowDirty",
+            "ValParamRoadType"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "GetRoadTypeInfo"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "RoadTypeIsRoad"
+          ],
+          "name": "ModifyRoadType",
+          "type": "_Bool (RoadType)"
+        },
+        {
+          "calls": [
+            "GetRoadTypeInfo",
+            "GetString",
+            "PackVelocity"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "RoadTypeIsRoad"
+          ],
+          "name": "UpdateOptionWidgetStatus",
+          "type": "void (RoadToolbarWidgets)"
+        },
+        {
+          "calls": [
+            "GetRoadTypeInfo",
+            "NOT_REACHED"
+          ],
+          "name": "GetCursorForWidget",
+          "type": "CursorID (WidgetID)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "GetHighLightStyleForWidget",
+          "type": "HighLightStyle (WidgetID)"
+        },
+        {
+          "calls": [
+            "CloseWindowById",
+            "HandlePlacePushButton",
+            "RoadToolbar_CtrlChanged",
+            "SetSelectionRed",
+            "ShowBuildRoadWaypointPicker",
+            "ShowRVStationPicker",
+            "ShowRoadDepotPicker",
+            "SndClickBeep",
+            "ToggleRoadButton_Remove"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetListIndexStep",
+            "HasRoadTypeAvail",
+            "RoadTypeIsRoad",
+            "SetCursor",
+            "SetWindowDirty"
+          ],
+          "name": "ChangeRoadTypeOnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "IsSpecialHotkey",
+            "MarkTileDirtyByTile",
+            "TileVirtXY"
+          ],
+          "name": "OnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "CcBuildRoadTunnel",
+            "CcRoadDepot",
+            "GetRoadTypeInfo",
+            "NOT_REACHED",
+            "PlaceProc_DemolishArea",
+            "PlaceRoad_Bridge",
+            "PlaceRoad_BusStation",
+            "PlaceRoad_TruckStation",
+            "PlaceRoad_Waypoint",
+            "Post",
+            "RoadTypeIsRoad",
+            "VpStartPlaceSizing"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "CloseWindowByClass",
+            "CloseWindowById",
+            "RoadTypeIsRoad",
+            "SetViewportCatchmentStation"
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "VpSelectTilesWithMethod"
+          ],
+          "name": "OnPlaceDrag",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point)"
+        },
+        {
+          "calls": [
+            "AlignInitialConstructionToolbar"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "CcPlaySound_CONSTRUCTION_OTHER",
+            "CommandFlagsToDCFlags",
+            "Do",
+            "GUIPlaceProcDragXY",
+            "Get",
+            "GetCommandFlags",
+            "GetIfClassHasNewStopsByType",
+            "GetRoadTypeInfo",
+            "Invalid",
+            "NOT_REACHED",
+            "PlaceRoadStop",
+            "Post",
+            "ResetObjectToPlace",
+            "ShowBuildBridgeWindow",
+            "ShowSelectRoadWaypointIfNeeded"
+          ],
+          "name": "OnPlaceMouseUp",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point, TileIndex, TileIndex)"
+        },
+        {
+          "calls": [
+            "Do",
+            "VpSetPresizeRange"
+          ],
+          "name": "OnPlacePresize",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "RoadToolbar_CtrlChanged"
+          ],
+          "name": "OnCTRLStateChange",
+          "type": "EventState (void)"
+        },
+        {
+          "calls": [
+            "CheckRedrawRoadWaypointCoverage"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "GetMaskForRoadTramType",
+            "GetRoadTypes",
+            "ShowBuildRoadScenToolbar",
+            "ShowBuildRoadToolbar"
+          ],
+          "name": "RoadTramToolbarGlobalHotkeys",
+          "type": "EventState (int, RoadType, RoadTramType)"
+        },
+        {
+          "calls": [
+            "RoadTramToolbarGlobalHotkeys"
+          ],
+          "name": "RoadToolbarGlobalHotkeys",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "RoadTramToolbarGlobalHotkeys"
+          ],
+          "name": "TramToolbarGlobalHotkeys",
+          "type": "EventState (int)"
+        }
+      ],
+      "name": "BuildRoadToolbarWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindowBase"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1191,
+      "methods": [
+        {
+          "calls": [
+            "IsInsideMM",
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawRoadDepotSprite",
+            "FillDrawPixelInfo",
+            "IsInsideMM",
+            "ScaleSpriteTrad",
+            "to_underlying"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        }
+      ],
+      "name": "BuildRoadDepotWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindow"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "coverage_height",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1395,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById",
+            "Get",
+            "RoadTypeIsRoad"
+          ],
+          "name": "CheckOrientationValid",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "CloseWindowById"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "DrawBadgeNameList",
+            "DrawStationCoverageAreaText",
+            "Get",
+            "SetTileSelectBigSize",
+            "SetTileSelectSize"
+          ],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "GetRoadStationTypeByWindowClass",
+          "type": "StationType (WindowClass) const"
+        },
+        {
+          "calls": [
+            "DrawRoadStopTile",
+            "FillDrawPixelInfo",
+            "Get",
+            "ScaleSpriteTrad",
+            "StationPickerDrawSprite"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "CloseWindowById",
+            "Get",
+            "SetViewportCatchmentStation",
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "CheckRedrawStationCoverage"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        }
+      ],
+      "name": "BuildRoadStationWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerCallbacksNewGRFClass<RoadStopClass>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1721,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetClassTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetCollectionTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [
+            "Classes",
+            "IsWaypointClass"
+          ],
+          "name": "IsActive",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "Classes"
+          ],
+          "name": "HasClassChoice",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "ResetObjectToPlace"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedClass",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedClass",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [
+            "IsWaypointClass"
+          ],
+          "name": "GetClassName",
+          "type": "StringID (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedType",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedType",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeName",
+          "type": "StringID (int, int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeBadges",
+          "type": "std::span<const BadgeID> (int, int) const"
+        },
+        {
+          "calls": [
+            "IsRoadStopAvailable"
+          ],
+          "name": "IsTypeAvailable",
+          "type": "_Bool (int, int) const"
+        },
+        {
+          "calls": [
+            "DrawRoadStopTile",
+            "StationPickerDrawSprite"
+          ],
+          "name": "DrawType",
+          "type": "void (int, int, int, int) const"
+        },
+        {
+          "calls": [
+            "HasBit",
+            "Iterate"
+          ],
+          "name": "FillUsedItems",
+          "type": "void (std::set<PickerItem> &)"
+        }
+      ],
+      "name": "RoadWaypointPickerCallbacks",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "PickerWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1805,
+      "name": "BuildRoadWaypointWindow",
+      "tag": "struct"
+    }
+  ]
+}

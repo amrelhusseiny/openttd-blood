@@ -1,0 +1,134 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_text_effects",
+      "storage": "static",
+      "type": "std::vector<TextEffect>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 91,
+      "name": "move_all_text_effects_interval",
+      "storage": null,
+      "type": "const IntervalTimer<TimerWindow>",
+      "values": [
+        "30"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/texteff.cpp",
+  "functions": [
+    {
+      "calls": [
+        "begin",
+        "end",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "AddTextEffect",
+      "storage": null,
+      "type": "TextEffectID (EncodedString &&, int, int, uint8_t, TextEffectMode)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "UpdateTextEffect",
+      "storage": null,
+      "type": "void (TextEffectID, EncodedString &&)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "UpdateAllTextEffectVirtCoords",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "RemoveTextEffect",
+      "storage": null,
+      "type": "void (TextEffectID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "InitTextEffects",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "IsTransparencySet",
+        "ViewportAddString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "DrawTextEffects",
+      "storage": null,
+      "type": "void (DrawPixelInfo *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ViewportSign"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "mode",
+          "type": "TextEffectMode"
+        },
+        {
+          "bits": false,
+          "name": "duration",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "msg",
+          "type": "EncodedString"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 22,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Reset",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "IsValid",
+          "type": "_Bool (void) const"
+        }
+      ],
+      "name": "TextEffect",
+      "tag": "struct"
+    }
+  ]
+}

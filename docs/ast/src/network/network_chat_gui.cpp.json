@@ -1,0 +1,427 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "NETWORK_CHAT_LINE_SPACING",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "3"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_chatmsg_list",
+      "storage": "static",
+      "type": "std::deque<ChatMessage>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_chatmessage_dirty",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_chatmessage_visible",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "MAX_CHAT_MESSAGES",
+      "storage": "static",
+      "type": "uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_chatmessage_dirty_time",
+      "storage": "static",
+      "type": "std::chrono::steady_clock::time_point",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_chatmsg_box",
+      "storage": "static",
+      "type": "PointDimension",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_chatmessage_backup",
+      "storage": "static",
+      "type": "ReusableBuffer<uint8_t>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 164,
+      "name": "network_message_expired_interval",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerWindow>",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 413,
+      "name": "_nested_chat_window_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "0",
+        "1",
+        "14",
+        "1",
+        "24",
+        "11",
+        "-1",
+        "2",
+        "62",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "1",
+        "22",
+        "14",
+        "3",
+        "100",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "4",
+        "62",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 428,
+      "name": "_chat_window_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "72",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_chat_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "HaveChatMessages",
+      "storage": "static",
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "NetworkAddChatMessage",
+      "storage": null,
+      "type": "void (ExtendedTextColour, uint, const std::string &)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "NetworkReInitChatBoxSize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "NetworkReInitChatBoxSize",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "NetworkInitChatMessage",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "GetInstance",
+        "UndrawMouseCursor",
+        "max",
+        "min",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "NetworkUndrawChatMessage",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DrawStringMultiLine",
+        "FindWindowByClass",
+        "GetCharacterHeight",
+        "GetCurrentBlitter",
+        "GetInstance",
+        "GetString",
+        "GetStringLineCount",
+        "GfxFillRect",
+        "HaveChatMessages",
+        "NetworkUndrawChatMessage",
+        "ScaleGUITrad",
+        "max",
+        "min",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "NetworkDrawChatMessage",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "NetworkServerSendChat",
+        "SendChat"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "SendChat",
+      "storage": "static",
+      "type": "void (std::string_view, NetworkChatDestinationType, int)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 441,
+      "name": "ShowNetworkChatQueryWindow",
+      "storage": null,
+      "type": "void (NetworkChatDestinationType, int)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "message",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "colour",
+          "type": "ExtendedTextColour"
+        },
+        {
+          "bits": false,
+          "name": "remove_time",
+          "type": "std::chrono::steady_clock::time_point"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 38,
+      "name": "ChatMessage",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "AutoCompletion"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 270,
+      "methods": [
+        {
+          "calls": [
+            "GetString",
+            "Iterate",
+            "move"
+          ],
+          "name": "GetSuggestions",
+          "type": "std::vector<std::string> (std::string_view, std::string_view)"
+        },
+        {
+          "calls": [
+            "format"
+          ],
+          "name": "ApplySuggestion",
+          "type": "void (std::string_view, std::string_view)"
+        }
+      ],
+      "name": "NetworkChatAutoCompletion",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "dtype",
+          "type": "NetworkChatDestinationType"
+        },
+        {
+          "bits": false,
+          "name": "dest",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "message_editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": false,
+          "name": "chat_tab_completion",
+          "type": "NetworkChatAutoCompletion"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 305,
+      "methods": [
+        {
+          "calls": [
+            "InvalidateWindowData"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "FindWindowPlacementAndResize",
+          "type": "void (int, int, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "ChatTabCompletion",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "FindWindowById"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "GetByClientID",
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "SendChat"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnKeyPress",
+          "type": "EventState (char32_t, uint16_t)"
+        },
+        {
+          "calls": [],
+          "name": "OnEditboxChanged",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        }
+      ],
+      "name": "NetworkChatWindow",
+      "tag": "struct"
+    }
+  ]
+}

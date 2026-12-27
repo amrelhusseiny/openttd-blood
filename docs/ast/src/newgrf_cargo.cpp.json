@@ -1,0 +1,81 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf_cargo.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "GetCustomCargoSprite",
+      "storage": null,
+      "type": "SpriteID (const CargoSpec *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetCargoCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const CargoSpec *, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "GetCargoTypeByLabel",
+        "GetClimateDependentCargoTranslationTable",
+        "GetClimateIndependentCargoTranslationTable",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "GetCargoTranslation",
+      "storage": null,
+      "type": "CargoType (uint8_t, const GRFFile *, bool)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ResolverObject"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "cargospec",
+          "type": "const CargoSpec *"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_cargo.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 18,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature () const"
+        },
+        {
+          "calls": [],
+          "name": "GetDebugID",
+          "type": "uint32_t () const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CargoResolverObject &(const CargoResolverObject &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CargoResolverObject &(CargoResolverObject &&)"
+        }
+      ],
+      "name": "CargoResolverObject",
+      "tag": "struct"
+    }
+  ]
+}

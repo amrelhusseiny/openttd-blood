@@ -1,0 +1,135 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/linkgraph/demands.cpp",
+  "functions": [
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "SetDemands",
+      "storage": null,
+      "type": "void (LinkGraphJob &, NodeID, NodeID, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "SetDemands",
+      "storage": null,
+      "type": "void (LinkGraphJob &, NodeID, NodeID, uint)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 23,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetDemands",
+          "type": "void (LinkGraphJob &, NodeID, NodeID, uint)"
+        }
+      ],
+      "name": "Scaler",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Scaler"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "mod_size",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "supply_sum",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "demand_per_node",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 31,
+      "methods": [
+        {
+          "calls": [],
+          "name": "AddNode",
+          "type": "void (const Node &)"
+        },
+        {
+          "calls": [
+            "max"
+          ],
+          "name": "SetDemandPerNode",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "max"
+          ],
+          "name": "EffectiveSupply",
+          "type": "uint (const Node &, const Node &)"
+        },
+        {
+          "calls": [],
+          "name": "HasDemandLeft",
+          "type": "_Bool (const Node &)"
+        },
+        {
+          "calls": [],
+          "name": "SetDemands",
+          "type": "void (LinkGraphJob &, NodeID, NodeID, uint)"
+        }
+      ],
+      "name": "SymmetricScaler",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Scaler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 95,
+      "methods": [
+        {
+          "calls": [],
+          "name": "AddNode",
+          "type": "void (const Node &)"
+        },
+        {
+          "calls": [],
+          "name": "SetDemandPerNode",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [],
+          "name": "EffectiveSupply",
+          "type": "uint (const Node &, const Node &)"
+        },
+        {
+          "calls": [],
+          "name": "HasDemandLeft",
+          "type": "_Bool (const Node &)"
+        }
+      ],
+      "name": "AsymmetricScaler",
+      "tag": "class"
+    }
+  ]
+}

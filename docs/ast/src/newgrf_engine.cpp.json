@@ -1,0 +1,660 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1350,
+      "name": "_list_order_changes",
+      "storage": "static",
+      "type": "std::vector<ListOrderChange>"
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "AMS_TTDP_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_PAD1",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_PAD2",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_PAD3",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_ENTRY_2_AND_3",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_ENTRY_2_AND_3_AND_H",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_JUNCTION",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_LEAVE_RUNWAY",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_INWAY",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_RUNWAY",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_OUTWAY",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_WAITING",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TAKEOFF",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_TO_TAKEOFF",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_CLIMBING",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_FLIGHT_APPROACH",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_UNUSED_0x11",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_FLIGHT_TO_TOWER",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_UNUSED_0x13",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_FLIGHT_FINAL",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_FLIGHT_DESCENT",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_BRAKING",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_HELI_TAKEOFF_AIRPORT",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_HELI_TO_TAKEOFF_AIRPORT",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_HELI_LAND_AIRPORT",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_HELI_TAKEOFF_HELIPORT",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_HELI_TO_TAKEOFF_HELIPORT",
+          "value": null
+        },
+        {
+          "name": "AMS_TTDP_HELI_LAND_HELIPORT",
+          "value": null
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "EnumDecl",
+      "line": 97,
+      "name": "TTDPAircraftMovementStates",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "AMA_TTDP_IN_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_ON_PAD1",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_ON_PAD2",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_ON_PAD3",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_HANGAR_TO_PAD1",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_HANGAR_TO_PAD2",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_HANGAR_TO_PAD3",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_LANDING_TO_PAD1",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_LANDING_TO_PAD2",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_LANDING_TO_PAD3",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_PAD1_TO_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_PAD2_TO_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_PAD3_TO_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_PAD1_TO_TAKEOFF",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_PAD2_TO_TAKEOFF",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_PAD3_TO_TAKEOFF",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_HANGAR_TO_TAKEOFF",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_LANDING_TO_HANGAR",
+          "value": null
+        },
+        {
+          "name": "AMA_TTDP_IN_FLIGHT",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 235,
+      "name": "TTDPAircraftMovementActions",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/newgrf_engine.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "SetWagonOverrideSprites",
+      "storage": null,
+      "type": "void (EngineID, CargoType, const SpriteGroup *, std::span<EngineID>)"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "GetWagonOverrideSpriteSet",
+      "storage": null,
+      "type": "const SpriteGroup *(EngineID, CargoType, EngineID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "SetCustomEngineSprites",
+      "storage": null,
+      "type": "void (EngineID, CargoType, const SpriteGroup *)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "SetEngineGRF",
+      "storage": null,
+      "type": "void (EngineID, const GRFFile *)"
+    },
+    {
+      "calls": [
+        "From",
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "MapOldSubType",
+      "storage": "static",
+      "type": "int (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "GetTargetAirportIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 136,
+      "name": "MapAircraftMovementState",
+      "storage": "static",
+      "type": "uint8_t (const Aircraft *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "MapAircraftMovementAction",
+      "storage": "static",
+      "type": "uint8_t (const Aircraft *)"
+    },
+    {
+      "calls": [
+        "GetEngineLivery",
+        "Invalid",
+        "IsValidID"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "LiveryHelper",
+      "storage": "static",
+      "type": "const Livery *(EngineID, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 401,
+      "name": "PositionHelper",
+      "storage": "static",
+      "type": "uint32_t (const Vehicle *, bool)"
+    },
+    {
+      "calls": [
+        "ChangeDirDiff",
+        "Clamp",
+        "ClampTo",
+        "DirDifference",
+        "FlattenNewGRFLabel",
+        "From",
+        "GB",
+        "Get",
+        "GetBadgeVariableResult",
+        "GetCompanyInfo",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetRailTypeTranslation",
+        "GetReverseRailTypeTranslation",
+        "GetReverseRoadTypeTranslation",
+        "GetRoadTramType",
+        "GetRoadType",
+        "GetRoadTypeInfo",
+        "GetRoadTypeTranslation",
+        "GetTargetAirportIfValid",
+        "GetTileRailType",
+        "HasBit",
+        "HasPowerOnRail",
+        "HasPowerOnRoad",
+        "Invalid",
+        "IsCompatibleRail",
+        "LiveryHelper",
+        "MapAircraftMovementAction",
+        "MapAircraftMovementState",
+        "MapOldSubType",
+        "PositionHelper",
+        "SetBit",
+        "VehicleGetVariable",
+        "begin",
+        "distance",
+        "end",
+        "max_element",
+        "operator()",
+        "operator-",
+        "operator==",
+        "operator[]",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 420,
+      "name": "VehicleGetVariable",
+      "storage": "static",
+      "type": "uint32_t (Vehicle *, const VehicleScopeResolver *, uint8_t, uint32_t, bool &)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 1070,
+      "name": "GetEngineGrfFile",
+      "storage": "static",
+      "type": "const GRFFile *(EngineID)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "GB",
+        "HasBit",
+        "operator[]",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1118,
+      "name": "GetCustomEngineSprite",
+      "storage": "static",
+      "type": "void (EngineID, const Vehicle *, Direction, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "GetCustomEngineSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1138,
+      "name": "GetCustomVehicleSprite",
+      "storage": null,
+      "type": "void (const Vehicle *, Direction, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "GetCustomEngineSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1143,
+      "name": "GetCustomVehicleIcon",
+      "storage": null,
+      "type": "void (EngineID, Direction, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Get",
+        "HasBit",
+        "operator[]",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1148,
+      "name": "GetRotorOverrideSprite",
+      "storage": "static",
+      "type": "void (EngineID, const struct Aircraft *, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "GetRotorOverrideSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1180,
+      "name": "GetCustomRotorSprite",
+      "storage": null,
+      "type": "void (const struct Aircraft *, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "GetRotorOverrideSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1185,
+      "name": "GetCustomRotorIcon",
+      "storage": null,
+      "type": "void (EngineID, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1195,
+      "name": "UsesWagonOverride",
+      "storage": null,
+      "type": "bool (const Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1211,
+      "name": "GetVehicleCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, EngineID, const Vehicle *, std::span<int32_t>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1228,
+      "name": "GetVehicleCallbackParent",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, EngineID, const Vehicle *, const Vehicle *, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "GetEngineProperty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1237,
+      "name": "GetVehicleProperty",
+      "storage": null,
+      "type": "int (const Vehicle *, PropertyID, int, bool)"
+    },
+    {
+      "calls": [
+        "GetVehicleCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1243,
+      "name": "GetEngineProperty",
+      "storage": null,
+      "type": "int (EngineID, PropertyID, int, const Vehicle *, bool)"
+    },
+    {
+      "calls": [
+        "GetVehicleCallback",
+        "RandomRange",
+        "current",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1264,
+      "name": "TestVehicleBuildProbability",
+      "storage": null,
+      "type": "std::optional<bool> (Vehicle *, BuildProbabilityType)"
+    },
+    {
+      "calls": [
+        "DoTriggerVehicleRandomisation",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1273,
+      "name": "DoTriggerVehicleRandomisation",
+      "storage": "static",
+      "type": "void (Vehicle *, VehicleRandomTrigger, uint16_t, bool)"
+    },
+    {
+      "calls": [
+        "DoTriggerVehicleRandomisation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1334,
+      "name": "TriggerVehicleRandomisation",
+      "storage": null,
+      "type": "void (Vehicle *, VehicleRandomTrigger)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1358,
+      "name": "AlterVehicleListOrder",
+      "storage": null,
+      "type": "void (EngineID, uint16_t)"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator<",
+        "operator<=>",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 1370,
+      "name": "EnginePreSort",
+      "storage": "static",
+      "type": "bool (const EngineID &, const EngineID &)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "EnginePreSort",
+        "Get",
+        "GetNumItems",
+        "Invalid",
+        "Slide",
+        "begin",
+        "end",
+        "iota",
+        "next",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1388,
+      "name": "CommitVehicleListOrderChanges",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "HasBit"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 1432,
+      "name": "FillNewGRFVehicleCache",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "engine",
+          "type": "EngineID"
+        },
+        {
+          "bits": null,
+          "name": "target",
+          "type": "uint16_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1343,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ListOrderChange &(const ListOrderChange &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ListOrderChange &(ListOrderChange &&)"
+        }
+      ],
+      "name": "ListOrderChange",
+      "tag": "struct"
+    }
+  ]
+}

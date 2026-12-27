@@ -1,0 +1,114 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_cmd.cpp",
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_league_table_element_pool",
+      "storage": null,
+      "type": "LeagueTableElementPool"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_cmd.cpp",
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_league_table_pool",
+      "storage": null,
+      "type": "LeagueTablePool"
+    }
+  ],
+  "enums": [],
+  "file": "src/league_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsValidID",
+        "IsValidTile"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "IsValidLink",
+      "storage": null,
+      "type": "bool (Link)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Invalid",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "CmdCreateLeagueTable",
+      "storage": null,
+      "type": "std::tuple<CommandCost, LeagueTableID> (DoCommandFlags, const EncodedString &, const EncodedString &, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsValidID",
+        "IsValidLink",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "CmdCreateLeagueTableElement",
+      "storage": null,
+      "type": "std::tuple<CommandCost, LeagueTableElementID> (DoCommandFlags, LeagueTableID, int64_t, CompanyID, const EncodedString &, const EncodedString &, LinkType, LinkTargetID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "Invalid",
+        "InvalidateWindowData",
+        "IsValidID",
+        "IsValidLink",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "CmdUpdateLeagueTableElementData",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, LeagueTableElementID, CompanyID, const EncodedString &, LinkType, LinkTargetID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateWindowData",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 136,
+      "name": "CmdUpdateLeagueTableElementScore",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, LeagueTableElementID, int64_t, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateWindowData",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "CmdRemoveLeagueTableElement",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, LeagueTableElementID)"
+    }
+  ],
+  "types": []
+}

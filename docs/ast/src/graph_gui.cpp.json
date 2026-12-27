@@ -1,0 +1,1773 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/graph_gui.cpp",
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_legend_excluded_companies",
+      "storage": "static",
+      "type": "CompanyMask"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "INVALID_DATAPOINT",
+      "storage": "static",
+      "type": "const OverflowSafeInt64",
+      "values": [
+        "9223372036854775807"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "INVALID_DATAPOINT_POS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "4294967295"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "INT64_MAX_IN_DOUBLE",
+      "storage": null,
+      "type": "const double",
+      "values": [
+        "9223372036854775807",
+        "512"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 136,
+      "name": "_nested_graph_legend_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 149,
+      "name": "_graph_legend_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 964,
+      "name": "_nested_operating_profit_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "50",
+        "0",
+        "576",
+        "160",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 983,
+      "name": "_operating_profit_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1018,
+      "name": "_nested_income_graph_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "50",
+        "0",
+        "576",
+        "128",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1037,
+      "name": "_income_graph_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1070,
+      "name": "_nested_delivered_cargo_graph_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "50",
+        "0",
+        "576",
+        "128",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1089,
+      "name": "_delivered_cargo_graph_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1128,
+      "name": "_nested_performance_history_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "50",
+        "0",
+        "50",
+        "0",
+        "576",
+        "224",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1148,
+      "name": "_performance_history_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1181,
+      "name": "_nested_company_value_graph_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "50",
+        "0",
+        "576",
+        "224",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1200,
+      "name": "_company_value_graph_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1456,
+      "name": "_nested_cargo_payment_rates_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "568",
+        "128",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0",
+        "495",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "0",
+        "2",
+        "1",
+        "0",
+        "0",
+        "24",
+        "0",
+        "1",
+        "5",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1489,
+      "name": "_cargo_payment_rates_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/graph_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1723,
+      "name": "company",
+      "storage": null,
+      "type": "CompanyID"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1858,
+      "name": "_nested_industry_production_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "568",
+        "128",
+        "495",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "0",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "0",
+        "2",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "24",
+        "0",
+        "1",
+        "5",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1894,
+      "name": "_industry_production_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2022,
+      "name": "_nested_town_cargo_graph_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "568",
+        "128",
+        "495",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "0",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "0",
+        "2",
+        "1",
+        "0",
+        "0",
+        "4",
+        "1",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "24",
+        "0",
+        "1",
+        "5",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2058,
+      "name": "_town_cargo_graph_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2108,
+      "name": "_nested_performance_rating_detail_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2122,
+      "name": "_performance_rating_detail_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/graph_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetSpriteSize",
+        "make_unique",
+        "move",
+        "operator->"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/graph_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "MakeNWidgetCompanyLines",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "ShowGraphLegend",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 991,
+      "name": "ShowOperatingProfitGraph",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1044,
+      "name": "ShowIncomeGraph",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1096,
+      "name": "ShowDeliveredCargoGraph",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1155,
+      "name": "ShowPerformanceHistoryGraph",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1207,
+      "name": "ShowCompanyValueGraph",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1497,
+      "name": "ShowCargoPaymentRates",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1901,
+      "name": "ShowIndustryProductionGraph",
+      "storage": null,
+      "type": "void (WindowNumber)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2065,
+      "name": "ShowTownCargoGraph",
+      "storage": null,
+      "type": "void (WindowNumber)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "UsingWallclockUnits",
+        "make_unique",
+        "move",
+        "operator->",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2074,
+      "name": "MakePerformanceDetailPanels",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> ()"
+    },
+    {
+      "calls": [
+        "MakeCompanyButtonRows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2103,
+      "name": "MakeCompanyButtonRowsGraphGUI",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> ()"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2129,
+      "name": "ShowPerformanceRatingDetail",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2134,
+      "name": "InitializeGraphGui",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 54,
+      "methods": [
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawCompanyIcon",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetSpriteSize",
+            "GetString",
+            "IsInsideMM",
+            "IsValidID"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "InvalidateWindowData",
+            "IsInsideMM",
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GraphLegendWindow &(const GraphLegendWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GraphLegendWindow &(GraphLegendWindow &&)"
+        }
+      ],
+      "name": "GraphLegendWindow",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "highest",
+          "type": "OverflowSafeInt64"
+        },
+        {
+          "bits": null,
+          "name": "lowest",
+          "type": "OverflowSafeInt64"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 162,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ValuesInterval &(const ValuesInterval &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ValuesInterval &(ValuesInterval &&) noexcept(false)"
+        }
+      ],
+      "name": "ValuesInterval",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "excluded_data",
+          "type": "uint64_t"
+        },
+        {
+          "bits": null,
+          "name": "excluded_range",
+          "type": "uint64_t"
+        },
+        {
+          "bits": null,
+          "name": "masked_range",
+          "type": "uint64_t"
+        },
+        {
+          "bits": null,
+          "name": "num_on_x_axis",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "num_vert_lines",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "month",
+          "type": "TimerGameEconomy::Month"
+        },
+        {
+          "bits": null,
+          "name": "year",
+          "type": "TimerGameEconomy::Year"
+        },
+        {
+          "bits": null,
+          "name": "month_increment",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "draw_dates",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "x_values_reversed",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "x_values_increment",
+          "type": "int16_t"
+        },
+        {
+          "bits": null,
+          "name": "format_str_y_axis",
+          "type": "StringID"
+        },
+        {
+          "bits": null,
+          "name": "data",
+          "type": "std::vector<DataSet>"
+        },
+        {
+          "bits": null,
+          "name": "ranges",
+          "type": "std::span<const GraphRange>"
+        },
+        {
+          "bits": null,
+          "name": "scales",
+          "type": "std::span<const GraphScale>"
+        },
+        {
+          "bits": null,
+          "name": "selected_scale",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "highlight_data",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "highlight_range",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "highlight_state",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "blink_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 171,
+      "methods": [
+        {
+          "calls": [
+            "begin"
+          ],
+          "name": "GetDataSetRange",
+          "type": "std::span<const OverflowSafeInt64> (const DataSet &) const"
+        },
+        {
+          "calls": [
+            "HasBit",
+            "abs",
+            "floor",
+            "max",
+            "min",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator-",
+            "operator/",
+            "operator<",
+            "operator<=>",
+            "operator=",
+            "operator==",
+            "operator>"
+          ],
+          "name": "GetValuesInterval",
+          "type": "ValuesInterval (int) const"
+        },
+        {
+          "calls": [
+            "GetString",
+            "GetStringBoundingBox",
+            "operator-",
+            "operator/"
+          ],
+          "name": "GetYLabelWidth",
+          "type": "uint (ValuesInterval, int) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "DrawStringMultiLineWithClipping",
+            "FindLastBit",
+            "GetCharacterHeight",
+            "GetString",
+            "GfxDrawLine",
+            "GfxFillRect",
+            "HasBit",
+            "ScaleGUITrad",
+            "UsingWallclockUnits",
+            "abs",
+            "max",
+            "operator()",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator-",
+            "operator/",
+            "operator<",
+            "operator<=>",
+            "operator=",
+            "operator==",
+            "operator>>",
+            "operator>>="
+          ],
+          "name": "DrawGraph",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetParamMaxValue",
+            "GetString",
+            "GetStringBoundingBox",
+            "ScaleGUITrad",
+            "max",
+            "operator()",
+            "operator+",
+            "operator|"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetEncodedString",
+            "GuiShowTooltips",
+            "operator[]"
+          ],
+          "name": "OnTooltip",
+          "type": "bool (Point, WidgetID, TooltipCloseCondition)"
+        },
+        {
+          "calls": [
+            "DrawFrameRect",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetColourGradient",
+            "GfxFillRect",
+            "HasBit",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "HasBit",
+            "ShowGraphLegend",
+            "SndClickBeep",
+            "ToggleBit",
+            "operator[]"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "HasBit",
+            "operator*"
+          ],
+          "name": "OnMouseOver",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnGameTick",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "UpdateStatistics",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [],
+          "name": "GetDatasetIndex",
+          "type": "std::optional<uint8_t> (int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BaseGraphWindow &(const BaseGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BaseGraphWindow &(BaseGraphWindow &&)"
+        }
+      ],
+      "name": "BaseGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseGraphWindow"
+      ],
+      "fields": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/graph_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 862,
+      "methods": [
+        {
+          "calls": [
+            "UsingWallclockUnits"
+          ],
+          "name": "InitializeWindow",
+          "type": "void (WindowNumber)"
+        },
+        {
+          "calls": [
+            "Begin",
+            "GetColourGradient",
+            "GetIfValid",
+            "IsValidID",
+            "Iterate",
+            "max",
+            "min",
+            "operator*",
+            "operator++",
+            "operator-",
+            "operator--",
+            "operator<",
+            "operator<=>",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "UpdateStatistics",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [],
+          "name": "GetGraphData",
+          "type": "OverflowSafeInt64 (const Company *, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BaseCompanyGraphWindow &(const BaseCompanyGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BaseCompanyGraphWindow &(BaseCompanyGraphWindow &&)"
+        }
+      ],
+      "name": "BaseCompanyGraphWindow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "BaseCompanyGraphWindow"
+      ],
+      "fields": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/graph_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 947,
+      "methods": [
+        {
+          "calls": [
+            "operator+",
+            "operator[]"
+          ],
+          "name": "GetGraphData",
+          "type": "OverflowSafeInt64 (const Company *, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "OperatingProfitGraphWindow &(const OperatingProfitGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "OperatingProfitGraphWindow &(OperatingProfitGraphWindow &&)"
+        }
+      ],
+      "name": "OperatingProfitGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCompanyGraphWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1001,
+      "methods": [
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "GetGraphData",
+          "type": "OverflowSafeInt64 (const Company *, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IncomeGraphWindow &(const IncomeGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IncomeGraphWindow &(IncomeGraphWindow &&)"
+        }
+      ],
+      "name": "IncomeGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCompanyGraphWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1053,
+      "methods": [
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "GetGraphData",
+          "type": "OverflowSafeInt64 (const Company *, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DeliveredCargoGraphWindow &(const DeliveredCargoGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DeliveredCargoGraphWindow &(DeliveredCargoGraphWindow &&)"
+        }
+      ],
+      "name": "DeliveredCargoGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCompanyGraphWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1105,
+      "methods": [
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "GetGraphData",
+          "type": "OverflowSafeInt64 (const Company *, int)"
+        },
+        {
+          "calls": [
+            "ShowPerformanceRatingDetail"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PerformanceHistoryGraphWindow &(const PerformanceHistoryGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PerformanceHistoryGraphWindow &(PerformanceHistoryGraphWindow &&)"
+        }
+      ],
+      "name": "PerformanceHistoryGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCompanyGraphWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1164,
+      "methods": [
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "GetGraphData",
+          "type": "OverflowSafeInt64 (const Company *, int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CompanyValueGraphWindow &(const CompanyValueGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CompanyValueGraphWindow &(CompanyValueGraphWindow &&)"
+        }
+      ],
+      "name": "CompanyValueGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseGraphWindow"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "legend_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "cargo_types",
+          "type": "CargoTypes"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1212,
+      "methods": [
+        {
+          "calls": [
+            "UsingWallclockUnits",
+            "operator="
+          ],
+          "name": "InitializeWindow",
+          "type": "void (WindowNumber, StringID, StringID)"
+        },
+        {
+          "calls": [],
+          "name": "GetCargoTypes",
+          "type": "CargoTypes (WindowNumber) const"
+        },
+        {
+          "calls": [],
+          "name": "GetExcludedCargoTypes",
+          "type": "CargoTypes &() const"
+        },
+        {
+          "calls": [
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "GetDatasetIndex",
+          "type": "std::optional<uint8_t> (int)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight"
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetCharacterHeight",
+            "GetString",
+            "GetStringBoundingBox",
+            "maxdim",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawFrameRect",
+            "DrawString",
+            "GetString",
+            "GfxFillRect",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "SndClickBeep",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BaseCargoGraphWindow &(const BaseCargoGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BaseCargoGraphWindow &(BaseCargoGraphWindow &&)"
+        }
+      ],
+      "name": "BaseCargoGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCargoGraphWindow"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "update_payment_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1392,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetCargoTypes",
+          "type": "CargoTypes (WindowNumber) const"
+        },
+        {
+          "calls": [],
+          "name": "GetExcludedCargoTypes",
+          "type": "CargoTypes &() const"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "UpdateStatistics",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [
+            "GetTransportedGoodsIncome",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "UpdatePaymentRates",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PaymentRatesGraphWindow &(const PaymentRatesGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PaymentRatesGraphWindow &(PaymentRatesGraphWindow &&)"
+        }
+      ],
+      "name": "PaymentRatesGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "timeout",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "score_info_left",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "score_info_right",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "bar_left",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "bar_right",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "bar_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "bar_height",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "score_detail_left",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "score_detail_right",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1506,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "UpdateCompanyRatingAndValue",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "UpdateCompanyStats",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetCurrency",
+            "GetParamMaxValue",
+            "GetString",
+            "GetStringBoundingBox",
+            "max",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator==",
+            "to_underlying"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "Clamp",
+            "DrawCompanyIcon",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetColourGradient",
+            "GetSpriteSize",
+            "GetString",
+            "GfxFillRect",
+            "Invalid",
+            "IsInsideMM",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator==",
+            "operator[]",
+            "to_underlying"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "IsInsideMM",
+            "operator+",
+            "operator="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnGameTick",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Begin",
+            "Invalid",
+            "IsValidID",
+            "Iterate",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator<",
+            "operator<=>",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PerformanceRatingDetailWindow &(const PerformanceRatingDetailWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PerformanceRatingDetailWindow &(PerformanceRatingDetailWindow &&)"
+        }
+      ],
+      "name": "PerformanceRatingDetailWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCargoGraphWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1729,
+      "methods": [
+        {
+          "calls": [
+            "UsingWallclockUnits",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get",
+            "IsValidCargoType",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "GetCargoTypes",
+          "type": "CargoTypes (WindowNumber) const"
+        },
+        {
+          "calls": [],
+          "name": "GetExcludedCargoTypes",
+          "type": "CargoTypes &() const"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "FillFromHistory",
+            "Get",
+            "IsValidCargoType",
+            "operator()",
+            "operator*",
+            "operator++",
+            "operator--",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "UpdateStatistics",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryProductionGraphWindow &(const IndustryProductionGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryProductionGraphWindow &(IndustryProductionGraphWindow &&)"
+        }
+      ],
+      "name": "IndustryProductionGraphWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseCargoGraphWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1906,
+      "methods": [
+        {
+          "calls": [
+            "UsingWallclockUnits",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get",
+            "IsValidCargoType",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "GetCargoTypes",
+          "type": "CargoTypes (WindowNumber) const"
+        },
+        {
+          "calls": [],
+          "name": "GetExcludedCargoTypes",
+          "type": "CargoTypes &() const"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "FillFromHistory",
+            "Get",
+            "IsValidCargoType",
+            "operator()",
+            "operator*",
+            "operator++",
+            "operator--",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "UpdateStatistics",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "TownCargoGraphWindow &(const TownCargoGraphWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "TownCargoGraphWindow &(TownCargoGraphWindow &&)"
+        }
+      ],
+      "name": "TownCargoGraphWindow",
+      "tag": "struct"
+    }
+  ]
+}

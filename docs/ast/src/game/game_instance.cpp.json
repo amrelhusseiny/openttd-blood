@@ -1,0 +1,91 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/game/game_instance.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SQGSController_Register"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (GameInfo *)"
+    },
+    {
+      "calls": [
+        "RegisterGameTranslation",
+        "SQGS_RegisterAll"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "GetSetting",
+      "storage": null,
+      "type": "int (const std::string &)"
+    },
+    {
+      "calls": [
+        "FindLibrary"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "FindLibrary",
+      "storage": null,
+      "type": "ScriptInfo *(const std::string &, int)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GetInfo",
+        "Info",
+        "ShowErrorMessage",
+        "ShowScriptDebugWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "Died",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetInstance",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "CcGame",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, const CommandDataBuffer &, CommandDataBuffer)"
+    },
+    {
+      "calls": [
+        "CcGame"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "GetDoCommandCallback",
+      "storage": null,
+      "type": "CommandCallbackData *(void)"
+    }
+  ],
+  "types": []
+}

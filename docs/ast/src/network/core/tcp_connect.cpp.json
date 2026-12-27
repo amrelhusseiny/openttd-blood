@@ -1,0 +1,180 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "connecters",
+      "storage": null,
+      "type": "std::vector<std::shared_ptr<TCPConnecter> >",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/core/tcp_connect.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "Kill",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddressFamilyAsString",
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "SetNoDelay",
+        "SetNonBlocking",
+        "SetReusePort",
+        "SocketTypeAsString",
+        "bind",
+        "close",
+        "compile_string_to_view",
+        "connect",
+        "format",
+        "ignore_unused",
+        "move",
+        "socket"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "Connect",
+      "storage": null,
+      "type": "void (addrinfo *)"
+    },
+    {
+      "calls": [
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "TryNextAddress",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "OnResolved",
+      "storage": null,
+      "type": "void (addrinfo *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "ParseConnectionString",
+        "compile_string_to_view",
+        "duration_cast",
+        "format",
+        "getaddrinfo",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "Resolve",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 262,
+      "name": "ResolveThunk",
+      "storage": null,
+      "type": "void (TCPConnecter *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLast",
+        "GetPeerName",
+        "GetSocketError",
+        "IsVisibleSeverity",
+        "ResolveThunk",
+        "StartNewThread",
+        "close",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "now",
+        "select"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "CheckActivity",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 404,
+      "name": "CheckActivity",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 439,
+      "name": "SetConnected",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 450,
+      "name": "SetFailure",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "remove_if"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 461,
+      "name": "CheckCallbacks",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 470,
+      "name": "KillAll",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

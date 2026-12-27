@@ -1,0 +1,143 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 157,
+      "name": "instance",
+      "storage": null,
+      "type": "ScreenshotProvider_Pcx",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/screenshot_pcx.cpp",
+  "functions": [],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "manufacturer",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "version",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "rle",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "bpp",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "unused",
+          "type": "uint32_t"
+        },
+        {
+          "bits": false,
+          "name": "xmax",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "ymax",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "hdpi",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "vdpi",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "pal_small",
+          "type": "uint8_t[48]"
+        },
+        {
+          "bits": false,
+          "name": "reserved",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "planes",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "pitch",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "cpal",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "width",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "height",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "filler",
+          "type": "uint8_t[54]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 21,
+      "name": "PcxHeader",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ScreenshotProvider"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 40,
+      "methods": [
+        {
+          "calls": [
+            "Clamp",
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "Open",
+            "TO_LE16",
+            "compile_string_to_view",
+            "format",
+            "fputc",
+            "fwrite",
+            "ignore_unused",
+            "min"
+          ],
+          "name": "MakeImage",
+          "type": "_Bool (std::string_view, const ScreenshotCallback &, uint, uint, int, const Colour *) const"
+        }
+      ],
+      "name": "ScreenshotProvider_Pcx",
+      "tag": "class"
+    }
+  ]
+}

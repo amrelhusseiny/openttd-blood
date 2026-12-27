@@ -1,0 +1,125 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/command.cpp",
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_counter",
+      "storage": null,
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 94,
+      "name": "_command_table",
+      "storage": "static",
+      "type": "const EnumIndexArray<CommandInfo, Commands, static_cast<Commands>(sizeof...(i))>"
+    }
+  ],
+  "enums": [],
+  "file": "src/command.cpp",
+  "functions": [
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "IsValidCommand",
+      "storage": null,
+      "type": "bool (Commands)"
+    },
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "GetCommandFlags",
+      "storage": null,
+      "type": "CommandFlags (Commands)"
+    },
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "GetCommandName",
+      "storage": null,
+      "type": "std::string_view (Commands)"
+    },
+    {
+      "calls": [
+        "operator[]",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 136,
+      "name": "IsCommandAllowedWhilePaused",
+      "storage": null,
+      "type": "bool (Commands)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "IsLocalCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 415,
+      "name": "CommandCostWithParam",
+      "storage": null,
+      "type": "CommandCost (StringID, uint64_t)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "name",
+          "type": "std::string_view"
+        },
+        {
+          "bits": null,
+          "name": "flags",
+          "type": "CommandFlags"
+        },
+        {
+          "bits": null,
+          "name": "type",
+          "type": "CommandType"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 75,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CommandInfo &(const CommandInfo &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CommandInfo &(CommandInfo &&)"
+        }
+      ],
+      "name": "CommandInfo",
+      "tag": "struct"
+    }
+  ]
+}

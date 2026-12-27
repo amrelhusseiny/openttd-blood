@@ -1,0 +1,247 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/packet.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "PrepareToSend",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "CanWriteToPacket",
+      "storage": null,
+      "type": "_Bool (size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "Send_bool",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "Send_uint8",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "Send_uint16",
+      "storage": null,
+      "type": "void (uint16_t)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "Send_uint32",
+      "storage": null,
+      "type": "void (uint32_t)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "Send_uint64",
+      "storage": null,
+      "type": "void (uint64_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "Send_string",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 181,
+      "name": "Send_buffer",
+      "storage": null,
+      "type": "void (const std::vector<uint8_t> &)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "Send_bytes",
+      "storage": null,
+      "type": "std::span<const uint8_t> (const std::span<const uint8_t>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "CanReadFromPacket",
+      "storage": null,
+      "type": "_Bool (size_t, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "HasPacketSizeData",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "Size",
+      "storage": null,
+      "type": "size_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "ParsePacketSize",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "PrepareToRead",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 296,
+      "name": "GetPacketType",
+      "storage": null,
+      "type": "PacketType (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 307,
+      "name": "Recv_bool",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 316,
+      "name": "Recv_uint8",
+      "storage": null,
+      "type": "uint8_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "Recv_uint16",
+      "storage": null,
+      "type": "uint16_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 345,
+      "name": "Recv_uint32",
+      "storage": null,
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "Recv_uint64",
+      "storage": null,
+      "type": "uint64_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 383,
+      "name": "Recv_buffer",
+      "storage": null,
+      "type": "std::vector<uint8_t> (void)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 401,
+      "name": "Recv_bytes",
+      "storage": null,
+      "type": "size_t (std::span<uint8_t>)"
+    },
+    {
+      "calls": [
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "Recv_string",
+      "storage": null,
+      "type": "std::string (size_t, StringValidationSettings)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "RemainingBytesToTransfer",
+      "storage": null,
+      "type": "size_t (void) const"
+    }
+  ],
+  "types": []
+}

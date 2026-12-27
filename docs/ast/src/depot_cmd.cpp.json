@@ -1,0 +1,43 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/depot_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/depot_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "IsUniqueDepotName",
+      "storage": "static",
+      "type": "bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "CheckTileOwnership",
+        "GetDepotVehicleType",
+        "GetIfValid",
+        "GetTileOwner",
+        "GetWindowClassForVehicleType",
+        "IsUniqueDepotName",
+        "MakeDefaultName",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "Utf8StringLength",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "CmdRenameDepot",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, DepotID, const std::string &)"
+    }
+  ],
+  "types": []
+}

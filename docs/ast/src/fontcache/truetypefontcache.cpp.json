@@ -1,0 +1,72 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/fontcache/truetypefontcache.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ResetFontCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "ClearFontCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "GetGlyphPtr",
+      "storage": null,
+      "type": "TrueTypeFontCache::GlyphEntry *(GlyphID)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "SetGlyphPtr",
+      "storage": null,
+      "type": "TrueTypeFontCache::GlyphEntry &(GlyphID, GlyphEntry &&)"
+    },
+    {
+      "calls": [
+        "GetFontAAState"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "GetDrawGlyphShadow",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetGlyphWidth",
+      "storage": null,
+      "type": "uint (GlyphID)"
+    },
+    {
+      "calls": [
+        "GetFontAAState"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "GetGlyph",
+      "storage": null,
+      "type": "const Sprite *(GlyphID)"
+    }
+  ],
+  "types": []
+}

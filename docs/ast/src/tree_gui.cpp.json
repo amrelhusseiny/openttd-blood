@@ -1,0 +1,293 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "tree_sprites",
+      "storage": null,
+      "type": "const PalSpriteID[41]",
+      "values": [
+        "1621",
+        "1635",
+        "1656",
+        "1579",
+        "1607",
+        "1593",
+        "1614",
+        "1586",
+        "1663",
+        "1677",
+        "1691",
+        "1705",
+        "1711",
+        "1746",
+        "1753",
+        "1732",
+        "1739",
+        "1718",
+        "1725",
+        "1760",
+        "1838",
+        "1844",
+        "1866",
+        "1871",
+        "1899",
+        "1935",
+        "1928",
+        "1915",
+        "1887",
+        "1908",
+        "1824",
+        "1943",
+        "1950",
+        "1957",
+        "1964",
+        "1971",
+        "1978",
+        "1985",
+        "1992",
+        "1999",
+        "2006"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 287,
+      "name": "_nested_build_trees_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "16",
+        "7",
+        "18",
+        "7",
+        "1",
+        "7",
+        "26",
+        "0",
+        "1",
+        "0",
+        "2",
+        "6",
+        "14",
+        "0",
+        "29",
+        "-1",
+        "1",
+        "26",
+        "0",
+        "1",
+        "0",
+        "24",
+        "0",
+        "6",
+        "14",
+        "2",
+        "1",
+        "0",
+        "6",
+        "14",
+        "3",
+        "1",
+        "0",
+        "6",
+        "14",
+        "4",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 313,
+      "name": "_build_trees_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "5",
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/tree_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "PlaceTreesRandomly",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "PlaceTreeGroupAroundTile",
+      "storage": null,
+      "type": "uint (TileIndex, TreeType, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "GetSpriteSize",
+        "ScaleGUITrad",
+        "max",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetMaxTreeSpriteSize",
+      "storage": "static",
+      "type": "Dimension (void)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "MakeTreeTypeButtons",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 320,
+      "name": "ShowBuildTreesToolbar",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "tree_to_plant",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "mode",
+          "type": "PlantingMode"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 79,
+      "methods": [
+        {
+          "calls": [
+            "NOT_REACHED",
+            "ResetObjectToPlace",
+            "SetObjectToPlace",
+            "SndConfirmBeep"
+          ],
+          "name": "UpdateMode",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "InteractiveRandomRange",
+            "PlaceTreeGroupAroundTile",
+            "to_underlying"
+          ],
+          "name": "DoPlantForest",
+          "type": "void (TileIndex)"
+        },
+        {
+          "calls": [
+            "GetMaxTreeSpriteSize",
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawSprite",
+            "ScaleGUITrad"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "MarkWholeScreenDirty",
+            "PlaceTreesRandomly",
+            "SndConfirmBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "VpStartDragging",
+            "VpStartPlaceSizing"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "Post",
+            "TileVirtXY",
+            "VpSelectTilesWithMethod"
+          ],
+          "name": "OnPlaceDrag",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point)"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OnPlaceMouseUp",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point, TileIndex, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        }
+      ],
+      "name": "BuildTreesWindow",
+      "tag": "class"
+    }
+  ]
+}

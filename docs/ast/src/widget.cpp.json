@@ -1,0 +1,1751 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "scaled",
+      "storage": null,
+      "type": "WidgetDimensions",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_toolbar_image_size",
+      "storage": "static",
+      "type": "Dimension",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 844,
+      "name": "_draw_widget_outlines",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2687,
+      "name": "vertical_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2688,
+      "name": "horizontal_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2702,
+      "name": "shadebox_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2703,
+      "name": "debugbox_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2704,
+      "name": "defsizebox_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2705,
+      "name": "stickybox_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2706,
+      "name": "resizebox_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2707,
+      "name": "closebox_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2708,
+      "name": "dropdown_dimension",
+      "storage": null,
+      "type": "Dimension",
+      "values": [
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/widget.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "GetStringForWidget",
+      "storage": "static",
+      "type": "std::string (const Window *, const NWidgetCore *, _Bool)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "ScaleGUITrad",
+      "storage": "static",
+      "type": "RectPadding (const RectPadding &)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "ScaleGUITrad",
+      "storage": "static",
+      "type": "Dimension (const Dimension &)"
+    },
+    {
+      "calls": [
+        "GetSpriteSize",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "GetScaledSpriteSize",
+      "storage": null,
+      "type": "Dimension (SpriteID)"
+    },
+    {
+      "calls": [
+        "GetScaledSpriteSize",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "GetSquareScaledSpriteSize",
+      "storage": null,
+      "type": "Dimension (SpriteID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "GetToolbarMaximalImageSize",
+      "storage": "extern",
+      "type": "Dimension (void)"
+    },
+    {
+      "calls": [
+        "GetToolbarMaximalImageSize",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "SetupWidgetDimensions",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CentreBounds",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "GetAlignedPosition",
+      "storage": "static",
+      "type": "Point (const Rect &, const Dimension &, Alignment)"
+    },
+    {
+      "calls": [
+        "GetHorizontalDimension",
+        "GetVerticalDimension",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "HandleScrollbarHittest",
+      "storage": "static",
+      "type": "std::pair<int, int> (const Scrollbar *, int, int, _Bool)"
+    },
+    {
+      "calls": [
+        "GetHorizontalDimension",
+        "GetVerticalDimension",
+        "HandleScrollbarHittest"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 204,
+      "name": "ScrollbarClickPositioning",
+      "storage": "static",
+      "type": "void (Window *, NWidgetScrollbar *, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "ScrollbarClickPositioning"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 269,
+      "name": "ScrollbarClickHandler",
+      "storage": null,
+      "type": "void (Window *, NWidgetCore *, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 293,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "WidgetID (const Window *, int, int)"
+    },
+    {
+      "calls": [
+        "GetColourGradient",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 308,
+      "name": "DrawFrameRect",
+      "storage": null,
+      "type": "void (int, int, int, int, Colours, FrameFlags)"
+    },
+    {
+      "calls": [
+        "DrawSprite",
+        "GetAlignedPosition",
+        "GetSpriteSize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 350,
+      "name": "DrawSpriteIgnorePadding",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, const Rect &, Alignment)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawSpriteIgnorePadding"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 370,
+      "name": "DrawImageButtons",
+      "storage": "static",
+      "type": "void (const Rect &, WidgetType, Colours, _Bool, SpriteID, Alignment)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawSpriteIgnorePadding",
+        "DrawString",
+        "GetAlignedPosition",
+        "GetSquareScaledSpriteSize",
+        "GetStringBoundingBox",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 390,
+      "name": "DrawImageTextButtons",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool, SpriteID, TextColour, const std::string &, Alignment, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetAlignedPosition",
+        "GetStringBoundingBox"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 418,
+      "name": "DrawLabel",
+      "storage": "static",
+      "type": "void (const Rect &, TextColour, std::string_view, Alignment, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetAlignedPosition",
+        "GetStringBoundingBox"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 435,
+      "name": "DrawText",
+      "storage": "static",
+      "type": "void (const Rect &, TextColour, std::string_view, Alignment, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 453,
+      "name": "DrawInset",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, TextColour, std::string_view, Alignment, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "GetColourGradient",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 469,
+      "name": "DrawMatrix",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool, uint32_t, uint32_t, uint, uint)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawImageButtons",
+        "GetColourGradient",
+        "GetVerticalDimension",
+        "GfxFillRect",
+        "HandleScrollbarHittest"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 527,
+      "name": "DrawVerticalScrollbar",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool, _Bool, _Bool, const Scrollbar *)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawImageButtons",
+        "GetColourGradient",
+        "GetHorizontalDimension",
+        "GfxFillRect",
+        "HandleScrollbarHittest"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 568,
+      "name": "DrawHorizontalScrollbar",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool, _Bool, _Bool, const Scrollbar *)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetCharacterHeight",
+        "GetColourGradient",
+        "GfxFillRect",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 609,
+      "name": "DrawFrame",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, TextColour, std::string_view, Alignment, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawImageButtons"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 662,
+      "name": "DrawShadeBox",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool)"
+    },
+    {
+      "calls": [
+        "DrawImageButtons"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "DrawStickyBox",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool)"
+    },
+    {
+      "calls": [
+        "DrawImageButtons"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 684,
+      "name": "DrawDefSizeBox",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool)"
+    },
+    {
+      "calls": [
+        "DrawImageButtons"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 695,
+      "name": "DrawDebugBox",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawSpriteIgnorePadding",
+        "GetColourGradient",
+        "GfxFillRect",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 708,
+      "name": "DrawResizeBox",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "CentreBounds",
+        "DrawFrameRect",
+        "DrawSprite",
+        "GetSpriteSize",
+        "ScaleSpriteTrad",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "DrawCloseBox",
+      "storage": "static",
+      "type": "void (const Rect &, Colours)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawString",
+        "GetAlignedPosition",
+        "GetColourGradient",
+        "GetStringBoundingBox",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 744,
+      "name": "DrawCaption",
+      "storage": null,
+      "type": "void (const Rect &, Colours, Owner, TextColour, std::string_view, Alignment, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawImageButtons",
+        "DrawString",
+        "GetCharacterHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 774,
+      "name": "DrawButtonDropdown",
+      "storage": "static",
+      "type": "void (const Rect &, Colours, _Bool, _Bool, std::string_view, Alignment)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "GfxFillRect",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 792,
+      "name": "DrawWidgets",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [
+        "DrawSpriteIgnorePadding",
+        "GetVerticalDimension"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 824,
+      "name": "DrawSortButton",
+      "storage": null,
+      "type": "void (WidgetID, _Bool) const"
+    },
+    {
+      "calls": [
+        "GetVerticalDimension"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 839,
+      "name": "SortButtonWidth",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "DrawRectOutline"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 846,
+      "name": "DrawOutline",
+      "storage": "static",
+      "type": "void (const Window *, const NWidgetBase *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 939,
+      "name": "FillWidgetLookup",
+      "storage": null,
+      "type": "void (WidgetLookup &)"
+    },
+    {
+      "calls": [
+        "AddDirtyBlock"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 955,
+      "name": "SetDirty",
+      "storage": null,
+      "type": "void (const Window *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 975,
+      "name": "GetWidgetOfType",
+      "storage": null,
+      "type": "NWidgetBase *(WidgetType)"
+    },
+    {
+      "calls": [
+        "abs",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 980,
+      "name": "ApplyAspectRatio",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 994,
+      "name": "AdjustPaddingForZoom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1017,
+      "name": "SetAspect",
+      "storage": null,
+      "type": "void (float, AspectFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1029,
+      "name": "SetAspect",
+      "storage": null,
+      "type": "void (int, int, AspectFlags)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "ScaleGUITrad",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1035,
+      "name": "AdjustPaddingForZoom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1053,
+      "name": "SetMinimalSize",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1063,
+      "name": "SetToolbarMinimalSize",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1073,
+      "name": "SetMinimalSizeAbsolute",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1086,
+      "name": "SetMinimalTextLines",
+      "storage": null,
+      "type": "void (uint8_t, uint8_t, FontSize)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1098,
+      "name": "SetFill",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1109,
+      "name": "SetResize",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "GetStringBoundingBox",
+        "GetStringHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1122,
+      "name": "UpdateMultilineWidgetSize",
+      "storage": null,
+      "type": "_Bool (const std::string &, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1142,
+      "name": "UpdateSize",
+      "storage": null,
+      "type": "_Bool (uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1156,
+      "name": "UpdateVerticalSize",
+      "storage": null,
+      "type": "_Bool (uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1163,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1190,
+      "name": "SetString",
+      "storage": null,
+      "type": "void (StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1200,
+      "name": "SetStringTip",
+      "storage": null,
+      "type": "void (StringID, StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1210,
+      "name": "SetSprite",
+      "storage": null,
+      "type": "void (SpriteID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1220,
+      "name": "SetSpriteTip",
+      "storage": null,
+      "type": "void (SpriteID, StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1231,
+      "name": "SetMatrixDimension",
+      "storage": null,
+      "type": "void (uint32_t, uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1240,
+      "name": "SetResizeWidgetType",
+      "storage": null,
+      "type": "void (ResizeWidgetType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1250,
+      "name": "SetTextStyle",
+      "storage": null,
+      "type": "void (TextColour, FontSize)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1260,
+      "name": "SetToolTip",
+      "storage": null,
+      "type": "void (StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1269,
+      "name": "GetToolTip",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1278,
+      "name": "SetAlignment",
+      "storage": null,
+      "type": "void (Alignment)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1287,
+      "name": "GetString",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1296,
+      "name": "GetScrollbarIndex",
+      "storage": null,
+      "type": "WidgetID (void) const"
+    },
+    {
+      "calls": [
+        "IsInsideBS"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1301,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "NWidgetCore *(int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1306,
+      "name": "GetWidgetOfType",
+      "storage": null,
+      "type": "NWidgetBase *(WidgetType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1316,
+      "name": "AdjustPaddingForZoom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1328,
+      "name": "Add",
+      "storage": null,
+      "type": "void (std::unique_ptr<NWidgetBase> &&)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1335,
+      "name": "FillWidgetLookup",
+      "storage": null,
+      "type": "void (WidgetLookup &)"
+    },
+    {
+      "calls": [
+        "DrawOutline"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1343,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [
+        "IsInsideBS"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1352,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "NWidgetCore *(int, int)"
+    },
+    {
+      "calls": [
+        "lcm",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1363,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ComputeMaxSize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1404,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1424,
+      "name": "FillWidgetLookup",
+      "storage": null,
+      "type": "void (WidgetLookup &)"
+    },
+    {
+      "calls": [
+        "DrawOutline"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1434,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [
+        "IsInsideBS"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1443,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "NWidgetCore *(int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1458,
+      "name": "SetDisplayedPlane",
+      "storage": null,
+      "type": "_Bool (int)"
+    },
+    {
+      "calls": [
+        "lcm",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1477,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ComputeMaxSize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1499,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "DrawOutline",
+        "rbegin",
+        "rend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1517,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1527,
+      "name": "AdjustPaddingForZoom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1544,
+      "name": "SetPIP",
+      "storage": null,
+      "type": "void (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1564,
+      "name": "SetPIPRatio",
+      "storage": null,
+      "type": "void (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "lcm",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1571,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ComputeMaxSize",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1640,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1755,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "lcm",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1760,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ComputeMaxSize",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1829,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1946,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "DrawOutline",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1953,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1965,
+      "name": "SetDirty",
+      "storage": null,
+      "type": "void (const Window *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1970,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "NWidgetCore *(int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1979,
+      "name": "SetClicked",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "CeilDiv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1996,
+      "name": "SetCount",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2020,
+      "name": "SetScrollbar",
+      "storage": null,
+      "type": "void (Scrollbar *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2029,
+      "name": "GetCurrentElement",
+      "storage": null,
+      "type": "int (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2034,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "CeilDiv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2056,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "IsInsideBS"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2080,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "NWidgetCore *(int, int)"
+    },
+    {
+      "calls": [
+        "DrawOutline",
+        "FillDrawPixelInfo",
+        "GetColourGradient",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2110,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2165,
+      "name": "GetScrollOffsets",
+      "storage": null,
+      "type": "void (int &, int &, int &, int &)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2211,
+      "name": "Add",
+      "storage": null,
+      "type": "void (std::unique_ptr<NWidgetBase> &&)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2230,
+      "name": "SetPIP",
+      "storage": null,
+      "type": "void (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2249,
+      "name": "SetPIPRatio",
+      "storage": null,
+      "type": "void (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2258,
+      "name": "AdjustPaddingForZoom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetStringBoundingBox",
+        "GetStringForWidget",
+        "NOT_REACHED",
+        "max",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2264,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2333,
+      "name": "AssignSizePosition",
+      "storage": null,
+      "type": "void (SizingType, int, int, uint, uint, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2345,
+      "name": "FillWidgetLookup",
+      "storage": null,
+      "type": "void (WidgetLookup &)"
+    },
+    {
+      "calls": [
+        "DrawFrame",
+        "DrawFrameRect",
+        "DrawInset",
+        "DrawOutline",
+        "GetColourGradient",
+        "GetStringForWidget",
+        "GfxFillRect",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2351,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [
+        "IsInsideBS"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2387,
+      "name": "GetWidgetFromPos",
+      "storage": null,
+      "type": "NWidgetCore *(int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2397,
+      "name": "GetWidgetOfType",
+      "storage": null,
+      "type": "NWidgetBase *(WidgetType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2409,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "DrawOutline",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2416,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [
+        "InitializeWindowViewport"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2442,
+      "name": "InitializeViewport",
+      "storage": null,
+      "type": "void (Window *, std::variant<TileIndex, VehicleID>, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "ScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2451,
+      "name": "UpdateViewportCoordinates",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2474,
+      "name": "GetScrolledRowFromWidget",
+      "storage": null,
+      "type": "Scrollbar::size_type (int, const Window *const, WidgetID, int, int) const"
+    },
+    {
+      "calls": [
+        "Clamp"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2495,
+      "name": "UpdateListPositionOnKeyPress",
+      "storage": null,
+      "type": "EventState (int &, uint16_t) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2548,
+      "name": "SetCapacityFromWidget",
+      "storage": null,
+      "type": "void (Window *, WidgetID, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2565,
+      "name": "ScrollRect",
+      "storage": null,
+      "type": "Rect (Rect, const Scrollbar &, int)"
+    },
+    {
+      "calls": [
+        "GetHorizontalDimension",
+        "GetVerticalDimension",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2614,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "DrawHorizontalScrollbar",
+        "DrawOutline",
+        "DrawVerticalScrollbar",
+        "GetColourGradient",
+        "GfxFillRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2635,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2661,
+      "name": "InvalidateDimensionCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetScaledSpriteSize",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2667,
+      "name": "GetVerticalDimension",
+      "storage": null,
+      "type": "Dimension (void)"
+    },
+    {
+      "calls": [
+        "GetScaledSpriteSize",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2677,
+      "name": "GetHorizontalDimension",
+      "storage": null,
+      "type": "Dimension (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2691,
+      "name": "InvalidateDimensionCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetHorizontalDimension",
+        "GetScaledSpriteSize",
+        "GetSquareScaledSpriteSize",
+        "GetStringBoundingBox",
+        "GetStringForWidget",
+        "NOT_REACHED",
+        "ScaleGUITrad",
+        "max",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2827,
+      "name": "SetupSmallestSize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "DrawBoolButton",
+        "DrawButtonDropdown",
+        "DrawCaption",
+        "DrawCloseBox",
+        "DrawDebugBox",
+        "DrawDefSizeBox",
+        "DrawFrameRect",
+        "DrawImageButtons",
+        "DrawImageTextButtons",
+        "DrawLabel",
+        "DrawMatrix",
+        "DrawOutline",
+        "DrawResizeBox",
+        "DrawShadeBox",
+        "DrawStickyBox",
+        "DrawText",
+        "FillDrawPixelInfo",
+        "GetAlignedPosition",
+        "GetColourGradient",
+        "GetHorizontalDimension",
+        "GetStringForWidget",
+        "GfxFillRect",
+        "NOT_REACHED",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3014,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3158,
+      "name": "ButtonHit",
+      "storage": null,
+      "type": "_Bool (const Point &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3176,
+      "name": "IsAttributeWidgetPartType",
+      "storage": "static",
+      "type": "_Bool (WidgetType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3187,
+      "name": "ApplyNWidgetPartAttribute",
+      "storage": null,
+      "type": "void (const NWidgetPart &, NWidgetBase *)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3303,
+      "name": "MakeNWidget",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (const NWidgetPart &)"
+    },
+    {
+      "calls": [
+        "ApplyNWidgetPartAttribute",
+        "IsAttributeWidgetPartType",
+        "IsContainerWidgetType",
+        "MakeNWidget"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3347,
+      "name": "MakeNWidget",
+      "storage": "static",
+      "type": "std::span<const NWidgetPart>::iterator (std::span<const NWidgetPart>::iterator, std::span<const NWidgetPart>::iterator, std::unique_ptr<NWidgetBase> &, _Bool &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3374,
+      "name": "IsContainerWidgetType",
+      "storage": null,
+      "type": "_Bool (WidgetType)"
+    },
+    {
+      "calls": [
+        "IsContainerWidgetType",
+        "MakeNWidget",
+        "MakeWidgetTree",
+        "move",
+        "next"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3387,
+      "name": "MakeWidgetTree",
+      "storage": "static",
+      "type": "std::span<const NWidgetPart>::iterator (std::span<const NWidgetPart>::iterator, std::span<const NWidgetPart>::iterator, std::unique_ptr<NWidgetBase> &)"
+    },
+    {
+      "calls": [
+        "MakeWidgetTree",
+        "begin",
+        "end",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3431,
+      "name": "MakeNWidgets",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (std::span<const NWidgetPart>, std::unique_ptr<NWidgetBase> &&)"
+    },
+    {
+      "calls": [
+        "MakeNWidgets",
+        "MakeWidgetTree",
+        "begin",
+        "end",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3450,
+      "name": "MakeWindowNWidgetTree",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (std::span<const NWidgetPart>, NWidgetStacked **)"
+    },
+    {
+      "calls": [
+        "GetSpriteSize",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3492,
+      "name": "MakeCompanyButtonRows",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (WidgetID, WidgetID, Colours, int, StringID, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3542,
+      "name": "UnfocusWidgets",
+      "storage": null,
+      "type": "void (Window *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "NWidgetContainer"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1467,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetupSmallestSize",
+          "type": "void (Window *)"
+        },
+        {
+          "calls": [],
+          "name": "AssignSizePosition",
+          "type": "void (SizingType, int, int, uint, uint, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "Draw",
+          "type": "void (const Window *)"
+        }
+      ],
+      "name": "NWidgetLayer",
+      "tag": "class"
+    }
+  ]
+}

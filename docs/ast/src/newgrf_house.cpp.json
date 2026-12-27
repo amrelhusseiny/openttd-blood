@@ -1,0 +1,457 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_building_counts",
+      "storage": "static",
+      "type": "BuildingCounts<uint32_t>"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_class_mapping",
+      "storage": "static",
+      "type": "std::vector<HouseClassMapping>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_house_mngr",
+      "storage": null,
+      "type": "HouseOverrideManager"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "_original_house_specs",
+      "storage": "extern",
+      "type": "const HouseSpec[110]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_house_specs",
+      "storage": null,
+      "type": "std::vector<HouseSpec>"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_house.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "GetHouseSpecGrf",
+      "storage": "static",
+      "type": "const GRFFile *(HouseID)"
+    },
+    {
+      "calls": [
+        "ResetHouseClassIDs",
+        "begin",
+        "end",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "ResetHouses",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "ResetHouseClassIDs",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end",
+        "find_if",
+        "next",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "AllocateHouseClassID",
+      "storage": null,
+      "type": "HouseClassID (uint8_t, GrfID)"
+    },
+    {
+      "calls": [
+        "Specs"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "InitializeBuildingCounts",
+      "storage": null,
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "InitializeBuildingCounts",
+        "Iterate",
+        "Specs",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "InitializeBuildingCounts",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "GetBuildingHouseIDCounts",
+      "storage": null,
+      "type": "std::span<const uint> ()"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "IncreaseBuildingCount",
+      "storage": null,
+      "type": "void (Town *, HouseID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "DecreaseBuildingCount",
+      "storage": null,
+      "type": "void (Town *, HouseID)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "Get",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "GetNumHouses",
+      "storage": "static",
+      "type": "uint32_t (HouseID, const Town *)"
+    },
+    {
+      "calls": [
+        "GetNearbyTile",
+        "GetNearbyTileInformation",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 261,
+      "name": "GetNearbyTileInformation",
+      "storage": "static",
+      "type": "uint32_t (uint8_t, TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GB",
+        "Get",
+        "GetHouseNorthPart",
+        "GetHouseType",
+        "IsTileType",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "GetDistanceFromNearbyHouse",
+      "storage": "static",
+      "type": "uint32_t (uint8_t, TileIndex, HouseID)"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 475,
+      "name": "GetHouseCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, HouseID, Town *, TileIndex, std::span<int32_t>, bool, uint8_t, CargoTypes, int)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "DrawNewGRFTileSeq",
+        "GB",
+        "Get",
+        "GetByTile",
+        "GetColourPalette",
+        "GetHouseCallback",
+        "GroundSpritePaletteTransform",
+        "HasBit",
+        "TileHash2Bit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 483,
+      "name": "DrawTileLayout",
+      "storage": "static",
+      "type": "void (const TileInfo *, const DrawTileSpriteSpan &, uint8_t, HouseID)"
+    },
+    {
+      "calls": [
+        "ConvertBooleanCallback",
+        "DrawFoundation",
+        "DrawTileLayout",
+        "Get",
+        "GetByTile",
+        "GetHouseBuildingStage",
+        "GetHouseCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 508,
+      "name": "DrawNewHouseTile",
+      "storage": null,
+      "type": "void (TileInfo *, HouseID)"
+    },
+    {
+      "calls": [
+        "DrawNewGRFTileSeqInGUI",
+        "DrawSprite",
+        "GB",
+        "GetColourPalette",
+        "GetHouseCallback",
+        "GroundSpritePaletteTransform",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 543,
+      "name": "DrawNewHouseTileInGUI",
+      "storage": null,
+      "type": "void (int, int, const HouseSpec *, HouseID, int)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetHouseCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 576,
+      "name": "GetSimpleHouseCallback",
+      "storage": "static",
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const HouseSpec *, Town *, TileIndex, CargoTypes)"
+    },
+    {
+      "calls": [
+        "AnimateTile",
+        "Get",
+        "GetByTile",
+        "GetHouseType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 590,
+      "name": "AnimateNewHouseTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "Get",
+        "GetByTile",
+        "GetHouseType",
+        "Random",
+        "current"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 598,
+      "name": "TriggerHouseAnimation_ConstructionStageChanged",
+      "storage": null,
+      "type": "void (TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "ConvertBooleanCallback",
+        "Get",
+        "GetByTile",
+        "GetHouseCallback",
+        "GetHouseType",
+        "IsHousePlayerProtected",
+        "IsValidHumanID",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "FunctionDecl",
+      "line": 607,
+      "name": "CanDeleteHouse",
+      "storage": null,
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "GB",
+        "Get",
+        "GetByTile",
+        "GetHouseType",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 635,
+      "name": "TriggerHouseAnimation_TileLoop",
+      "storage": "static",
+      "type": "void (TileIndex, bool, uint16_t)"
+    },
+    {
+      "calls": [
+        "ClearTownHouse",
+        "Convert8bitBooleanCallback",
+        "DecHouseProcessingTime",
+        "GB",
+        "Get",
+        "GetByTile",
+        "GetHouseCallback",
+        "GetHouseProcessingTime",
+        "GetHouseType",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetHouseProcessingTime",
+        "TileAddXY",
+        "TriggerHouseAnimation_TileLoop",
+        "TriggerHouseRandomisation",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 647,
+      "name": "NewHouseTileLoop",
+      "storage": null,
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "DoTriggerHouseRandomisation",
+        "Get",
+        "GetByTile",
+        "GetHouseRandomBits",
+        "GetHouseRandomTriggers",
+        "GetHouseType",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetHouseRandomBits",
+        "SetHouseRandomTriggers",
+        "TileAddXY",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 685,
+      "name": "DoTriggerHouseRandomisation",
+      "storage": "static",
+      "type": "void (TileIndex, HouseRandomTrigger, uint8_t, bool)"
+    },
+    {
+      "calls": [
+        "DoTriggerHouseRandomisation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 734,
+      "name": "TriggerHouseRandomisation",
+      "storage": null,
+      "type": "void (TileIndex, HouseRandomTrigger)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "Get",
+        "GetByTile",
+        "GetHouseType",
+        "TileIndexToTileIndexDiffC"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 746,
+      "name": "DoTriggerHouseAnimation_WatchedCargoAccepted",
+      "storage": "static",
+      "type": "void (TileIndex, TileIndex, CargoTypes, uint16_t)"
+    },
+    {
+      "calls": [
+        "DoTriggerHouseAnimation_WatchedCargoAccepted",
+        "Get",
+        "GetHouseNorthPart",
+        "GetHouseType",
+        "Random",
+        "TileAddXY",
+        "current",
+        "operator&",
+        "operator+",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 759,
+      "name": "TriggerHouseAnimation_WatchedCargoAccepted",
+      "storage": null,
+      "type": "void (TileIndex, CargoTypes)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "AnimationBase<HouseAnimationBase, HouseSpec, Town, CargoTypes, GetSimpleHouseCallback, TileAnimationFrameAnimationHelper<Town>>"
+      ],
+      "fields": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_house.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 582,
+      "name": "HouseAnimationBase",
+      "tag": "struct"
+    }
+  ]
+}

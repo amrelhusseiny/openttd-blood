@@ -1,0 +1,132 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/driver.cpp",
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_ini_videodriver",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_resolutions",
+      "storage": null,
+      "type": "std::vector<Dimension>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_cur_resolution",
+      "storage": null,
+      "type": "Dimension"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_rightclick_emulate",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_ini_sounddriver",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_ini_musicdriver",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_ini_blitter",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "_blitter_autodetected",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "HWACCELERATION_TEST_FILE",
+      "storage": "static",
+      "type": "const std::string"
+    }
+  ],
+  "enums": [],
+  "file": "src/driver.cpp",
+  "functions": [
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "GetDriverParam",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const StringList &, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetDriverParam"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GetDriverParamBool",
+      "storage": null,
+      "type": "bool (const StringList &, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetDriverParam",
+        "ParseInteger",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "GetDriverParamInt",
+      "storage": null,
+      "type": "int (const StringList &, std::string_view, int)"
+    }
+  ],
+  "types": []
+}

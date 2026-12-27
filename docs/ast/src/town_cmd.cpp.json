@@ -1,0 +1,2081 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 76,
+      "name": "_town_pool",
+      "storage": null,
+      "type": "TownPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 80,
+      "name": "_town_kdtree",
+      "storage": null,
+      "type": "TownKdtree",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_generating_town",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 251,
+      "name": "_town_draw_tile_procs",
+      "storage": "static",
+      "type": "TownDrawTileProc *const[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3710,
+      "name": "_town_action_proc",
+      "storage": "static",
+      "type": "TownActionProc *const[8]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 4050,
+      "name": "_town_rating_test",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 4051,
+      "name": "_town_test_ratings",
+      "storage": "static",
+      "type": "std::map<const Town *, int>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 4191,
+      "name": "_economy_towns_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "2",
+        "7"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 4221,
+      "name": "_economy_towns_yearly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "4",
+        "7"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 4260,
+      "name": "_tile_type_town_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Succeed",
+          "value": "0"
+        },
+        {
+          "name": "SearchStopped",
+          "value": "1"
+        },
+        {
+          "name": "Continue",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 1481,
+      "name": "TownGrowthResult",
+      "underlying": "int"
+    }
+  ],
+  "file": "src/town_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "RebuildTownKdtree",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetOtherTunnelBridgeEnd",
+        "GetTownIndex",
+        "GetTunnelBridgeDirection",
+        "IsTileOwner",
+        "IsTileType",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "TestTownOwnsBridge",
+      "storage": "static",
+      "type": "_Bool (TileIndex, const Town *)"
+    },
+    {
+      "calls": [
+        "CalcClosestTownFromTile",
+        "InvalidateWindowData",
+        "Iterate",
+        "UpdateNearestTownForRoadTiles"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "PostDestructor",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [
+        "TileHash",
+        "TileX",
+        "TileY",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 194,
+      "name": "InitializeLayout",
+      "storage": null,
+      "type": "void (TownLayout)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetNumItems",
+        "IsValidID",
+        "RandomRange",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 208,
+      "name": "GetRandom",
+      "storage": null,
+      "type": "Town *(void)"
+    },
+    {
+      "calls": [
+        "GetTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "FillCachedName",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 237,
+      "name": "GetRemovalCost",
+      "storage": null,
+      "type": "Money (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "TryBuildTownHouse",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, TownExpandModes)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 243,
+      "name": "CreateRandomTown",
+      "storage": "static",
+      "type": "Town *(uint, uint32_t, TownSize, _Bool, TownLayout)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetLiftPosition"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "TownDrawHouseLift",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "DrawFoundation",
+        "DrawGroundSprite",
+        "DrawNewHouseTile",
+        "Get",
+        "GetHouseBuildingStage",
+        "GetHouseType",
+        "IsInsideMM",
+        "IsInvisibilitySet",
+        "IsTransparencySet",
+        "TileHash2Bit",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 256,
+      "name": "DrawTile_Town",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "ConvertBooleanCallback",
+        "FlatteningFoundation",
+        "Get",
+        "GetByTile",
+        "GetHouseCallback",
+        "GetHouseType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 299,
+      "name": "GetFoundation_Town",
+      "storage": "static",
+      "type": "Foundation (TileIndex, Slope)"
+    },
+    {
+      "calls": [
+        "AnimateNewHouseTile",
+        "DeleteAnimatedTile",
+        "Get",
+        "GetHouseType",
+        "GetLiftDestination",
+        "GetLiftPosition",
+        "HaltLift",
+        "LiftHasDestination",
+        "MarkTileDirtyByTile",
+        "RandomRange",
+        "SetLiftDestination",
+        "SetLiftPosition"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "AnimateTile_Town",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Get",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 374,
+      "name": "IsCloseToTown",
+      "storage": "static",
+      "type": "_Bool (TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "MakeTown",
+        "RemapCoords2",
+        "SetWindowDirty",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 382,
+      "name": "UpdateVirtCoord",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 406,
+      "name": "UpdateAllTownVirtCoords",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 414,
+      "name": "ClearAllTownCachedNames",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 426,
+      "name": "ChangePopulation",
+      "storage": "static",
+      "type": "void (Town *, int)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 441,
+      "name": "GetWorldPopulation",
+      "storage": null,
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [
+        "TileDiffXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 455,
+      "name": "RemoveNearbyStations",
+      "storage": "static",
+      "type": "void (Town *, TileIndex, BuildingFlags)"
+    },
+    {
+      "calls": [
+        "ChangePopulation",
+        "Get",
+        "GetByTile",
+        "GetHouseConstructionTick",
+        "GetHouseType",
+        "IncHouseConstructionTick",
+        "IsHouseCompleted",
+        "MarkTileDirtyByTile",
+        "ResetHouseAge",
+        "TriggerHouseAnimation_ConstructionStageChanged"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 477,
+      "name": "AdvanceSingleHouseConstruction",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AdvanceSingleHouseConstruction",
+        "Get",
+        "GetHouseType",
+        "TileAddXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 500,
+      "name": "AdvanceHouseConstruction",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "EconomyIsInRecession",
+        "MoveGoodsToStation",
+        "ScaleByCargoScale"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 517,
+      "name": "TownGenerateCargo",
+      "storage": "static",
+      "type": "void (Town *, CargoType, uint, StationFinder &, _Bool)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Random",
+        "TownGenerateCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 543,
+      "name": "TownGenerateCargoOriginal",
+      "storage": "static",
+      "type": "void (Town *, TownProductionEffect, uint8_t, StationFinder &)"
+    },
+    {
+      "calls": [
+        "CountBits",
+        "Random",
+        "TownGenerateCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 563,
+      "name": "TownGenerateCargoBinomial",
+      "storage": "static",
+      "type": "void (Town *, TownProductionEffect, uint8_t, StationFinder &)"
+    },
+    {
+      "calls": [
+        "AddAnimatedTile",
+        "AdvanceHouseConstruction",
+        "CanDeleteHouse",
+        "Chance16",
+        "Clamp",
+        "ClearTownHouse",
+        "GB",
+        "Get",
+        "GetByTile",
+        "GetCargoTranslation",
+        "GetHouseAge",
+        "GetHouseCallback",
+        "GetHouseType",
+        "IsHouseCompleted",
+        "IsValidCargoType",
+        "LiftHasDestination",
+        "NOT_REACHED",
+        "NewHouseTileLoop",
+        "Random",
+        "TileAddXY",
+        "TileIndexToTileIndexDiffC",
+        "TownGenerateCargo",
+        "TownGenerateCargoBinomial",
+        "TownGenerateCargoOriginal",
+        "TryBuildTownHouse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "TileLoop_Town",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CanDeleteHouse",
+        "ChangeTownRating",
+        "ClearTownHouse",
+        "CommandCostWithParam",
+        "Get",
+        "GetByTile",
+        "GetHouseType",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 689,
+      "name": "ClearTile_Town",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Get",
+        "GetByTile",
+        "GetCargoTranslation",
+        "GetHouseCallback",
+        "GetHouseType",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 724,
+      "name": "AddProducedCargo_Town",
+      "storage": "static",
+      "type": "void (TileIndex, CargoArray &)"
+    },
+    {
+      "calls": [
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 762,
+      "name": "AddAcceptedCargoSetMask",
+      "storage": "static",
+      "type": "void (CargoType, uint, CargoArray &, CargoTypes &)"
+    },
+    {
+      "calls": [
+        "AddAcceptedCargoSetMask",
+        "ArraySizeHelper",
+        "GB",
+        "GetCargoTranslation",
+        "GetCargoTypeByLabel",
+        "GetHouseCallback",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 778,
+      "name": "AddAcceptedCargoOfHouse",
+      "storage": null,
+      "type": "void (TileIndex, HouseID, const HouseSpec *, Town *, CargoArray &, CargoTypes &)"
+    },
+    {
+      "calls": [
+        "AddAcceptedCargoOfHouse",
+        "Get",
+        "GetByTile",
+        "GetHouseType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 821,
+      "name": "AddAcceptedCargo_Town",
+      "storage": "static",
+      "type": "void (TileIndex, CargoArray &, CargoTypes &)"
+    },
+    {
+      "calls": [
+        "AddAcceptedCargoOfHouse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 832,
+      "name": "GetAcceptedCargoOfHouse",
+      "storage": null,
+      "type": "CargoArray (const HouseSpec *)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "Get",
+        "GetByTile",
+        "GetGRFConfig",
+        "GetGRFStringID",
+        "GetHouseCallback",
+        "GetHouseType",
+        "IsHouseCompleted",
+        "IsHousePlayerProtected"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 841,
+      "name": "GetTileDesc_Town",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 883,
+      "name": "GrowTown",
+      "storage": "static",
+      "type": "_Bool (Town *, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "GrowTown",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 889,
+      "name": "TownTickHandler",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "TownTickHandler"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 908,
+      "name": "OnTick_Town",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetAnyRoadBits",
+        "IsBayRoadStopTile",
+        "IsRoadDepotTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 922,
+      "name": "GetTownRoadBits",
+      "storage": "static",
+      "type": "RoadBits (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetMaskForRoadTramType",
+        "GetRoadTypeInfo",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 934,
+      "name": "GetTownRoadType",
+      "storage": null,
+      "type": "RoadType (void)"
+    },
+    {
+      "calls": [
+        "GetMaskForRoadTramType",
+        "GetRoadTypeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 964,
+      "name": "GetTownRoadTypeFirstIntroductionDate",
+      "storage": "static",
+      "type": "TimerGameCalendar::Date (void)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GetTownRoadTypeFirstIntroductionDate",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 984,
+      "name": "CheckTownRoadTypes",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "ChangeDiagDir",
+        "DiagDirToRoadBits",
+        "GetTownRoadBits",
+        "IsValidTile",
+        "ReverseDiagDir",
+        "TileAdd",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1012,
+      "name": "IsNeighbourRoadTile",
+      "storage": "static",
+      "type": "_Bool (TileIndex, const DiagDirection, uint)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ComplementSlope",
+        "DiagDirToAxis",
+        "DistanceFromEdge",
+        "Do",
+        "ExtractCommandCost",
+        "GetBridgeAxis",
+        "GetFoundationSlope",
+        "GetTileSlope",
+        "GetTownRoadBits",
+        "GetTownRoadType",
+        "IsBridgeAbove",
+        "IsNeighbourRoadTile",
+        "RemoveHalftileSlope",
+        "RemoveSteepSlope",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1046,
+      "name": "IsRoadAllowedHere",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "Do",
+        "ExtractCommandCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1089,
+      "name": "TerraformTownTile",
+      "storage": "static",
+      "type": "_Bool (TileIndex, Slope, _Bool)"
+    },
+    {
+      "calls": [
+        "GetTileSlope",
+        "IsTileType",
+        "TerraformTownTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1099,
+      "name": "LevelTownLand",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "GetTileSlope",
+        "NOT_REACHED",
+        "ReverseDiagDir",
+        "TileIndexToTileIndexDiffC"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1122,
+      "name": "GetTownRoadGridElement",
+      "storage": "static",
+      "type": "RoadBits (Town *, TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "DistanceFromEdge",
+        "GetTileType",
+        "TileAddByDiagDir",
+        "TryBuildTownHouse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1182,
+      "name": "GrowTownWithExtraHouse",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetTownRoadType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1220,
+      "name": "GrowTownWithRoad",
+      "storage": "static",
+      "type": "_Bool (const Town *, TileIndex, RoadBits)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "DiagDirToRoadBits",
+        "Do",
+        "GetBayRoadStopDir",
+        "GetDriveThroughStopAxis",
+        "GetRoadDepotDirection",
+        "GetTownRoadType",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeTransportType",
+        "IsBayRoadStopTile",
+        "IsDriveThroughStopTile",
+        "IsRoadDepot",
+        "IsTileType",
+        "IsValidTile",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1235,
+      "name": "CanRoadContinueIntoNextTile",
+      "storage": "static",
+      "type": "_Bool (const Town *, const TileIndex, const DiagDirection)"
+    },
+    {
+      "calls": [
+        "CanRoadContinueIntoNextTile",
+        "CommandFlagsToDCFlags",
+        "DiagDirToRoadBits",
+        "Do",
+        "GetCommandFlags",
+        "GetDisallowedRoadDirections",
+        "GetTileSlope",
+        "GetTownRoadBits",
+        "GetTownRoadType",
+        "GetTunnelBridgeTransportType",
+        "InclinedSlope",
+        "IsBridgeTile",
+        "IsNormalRoadTile",
+        "IsPlainRailTile",
+        "IsSea",
+        "IsValidTile",
+        "IsWaterTile",
+        "RandomRange",
+        "ReverseDiagDir",
+        "TileAddByDiagDir",
+        "TileOffsByDiagDir",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1281,
+      "name": "GrowTownWithBridge",
+      "storage": "static",
+      "type": "_Bool (const Town *, const TileIndex, const DiagDirection)"
+    },
+    {
+      "calls": [
+        "CanRoadContinueIntoNextTile",
+        "CommandFlagsToDCFlags",
+        "DiagDirToRoadBits",
+        "Do",
+        "GetCommandFlags",
+        "GetTileSlope",
+        "GetTileZ",
+        "GetTownRoadBits",
+        "GetTownRoadType",
+        "InclinedSlope",
+        "IsSlopeWithOneCornerRaised",
+        "IsSteepSlope",
+        "IsValidTile",
+        "ReverseDiagDir",
+        "TileAddByDiagDir",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1370,
+      "name": "GrowTownWithTunnel",
+      "storage": "static",
+      "type": "_Bool (const Town *, const TileIndex, const DiagDirection)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "IsAnyRoadStopTile",
+        "IsTileType",
+        "IsValidTile",
+        "ToTileIndexDiff"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1435,
+      "name": "RoadTypesAllowHouseHere",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetTownRoadType",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1461,
+      "name": "TownCanGrowRoad",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1475,
+      "name": "TownAllowedToBuildRoads",
+      "storage": "static",
+      "type": "_Bool (TownExpandModes)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ChangeDiagDir",
+        "CleanUpRoadBits",
+        "DiagDirToRoadBits",
+        "GetOtherTunnelBridgeEnd",
+        "GetTownRoadGridElement",
+        "GetTunnelBridgeTransportType",
+        "GrowTownWithBridge",
+        "GrowTownWithExtraHouse",
+        "GrowTownWithRoad",
+        "GrowTownWithTunnel",
+        "HasTileWaterGround",
+        "IsRoadAllowedHere",
+        "IsTileType",
+        "IsValidTile",
+        "LevelTownLand",
+        "NOT_REACHED",
+        "RandomRange",
+        "ReverseDiagDir",
+        "RoadTypesAllowHouseHere",
+        "TileAddByDiagDir",
+        "TileAddByDir",
+        "TownAllowedToBuildRoads",
+        "TownCanGrowRoad",
+        "TryBuildTownHouse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1506,
+      "name": "GrowTownInTile",
+      "storage": "static",
+      "type": "TownGrowthResult (TileIndex *, RoadBits, DiagDirection, Town *, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "GetTileType",
+        "GetTownRoadBits",
+        "GetTunnelBridgeTransportType",
+        "HasTileWaterGround",
+        "IsDriveThroughStopTile",
+        "IsValidTile",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "TownAllowedToBuildRoads"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1723,
+      "name": "CanFollowRoad",
+      "storage": "static",
+      "type": "_Bool (TileIndex, DiagDirection, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "CanFollowRoad",
+        "DiagDirToRoadBits",
+        "GetByTile",
+        "GetTownRoadBits",
+        "GetTunnelBridgeDirection",
+        "GrowTownInTile",
+        "HasTileRoadType",
+        "IsRoadDepot",
+        "IsRoadOwner",
+        "IsTileType",
+        "IsValidDiagDirection",
+        "RandomRange",
+        "ReverseDiagDir",
+        "SetRoadOwner",
+        "SetTownIndex",
+        "TileAddByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1766,
+      "name": "GrowTownAtRoad",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1856,
+      "name": "GenRandomRoadBits",
+      "storage": "static",
+      "type": "RoadBits (void)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GenRandomRoadBits",
+        "GetTownRoadBits",
+        "GetTownRoadType",
+        "GrowTownAtRoad",
+        "IsTileFlat",
+        "IsTileType",
+        "TileAdd",
+        "ToTileIndexDiff",
+        "TownAllowedToBuildRoads"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1871,
+      "name": "GrowTown",
+      "storage": "static",
+      "type": "_Bool (Town *, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1927,
+      "name": "UpdateTownRadius",
+      "storage": null,
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "ScaleByCargoScale"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1974,
+      "name": "UpdateTownMaxPass",
+      "storage": null,
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1993,
+      "name": "UpdateTownGrowthRate",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1994,
+      "name": "UpdateTownGrowth",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "FindFirstCargoWithTownAcceptanceEffect",
+        "GrowTown",
+        "InitializeBuildingCounts",
+        "Invalid",
+        "InvalidateWindowData",
+        "Random",
+        "TownTicksToGameTicks",
+        "UpdateAirportsNoise",
+        "UpdateTownGrowthRate",
+        "UpdateTownMaxPass",
+        "UpdateTownRadius",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2007,
+      "name": "DoCreateTown",
+      "storage": "static",
+      "type": "void (Town *, TileIndex, uint32_t, TownSize, _Bool, TownLayout, _Bool)"
+    },
+    {
+      "calls": [
+        "DistanceFromEdge",
+        "GetClearGround",
+        "GetTileMaxZ",
+        "GetTileType",
+        "GetTileZ",
+        "GetTreeGround",
+        "IsCloseToTown",
+        "IsTileFlat",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2090,
+      "name": "TownCanBePlacedHere",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2147,
+      "name": "IsUniqueTownName",
+      "storage": "static",
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "BroadcastNewEvent",
+        "CanAllocateItem",
+        "Create",
+        "CreateRandomTown",
+        "DoCreateTown",
+        "GetAvailableMoneyForCommand",
+        "GetEncodedString",
+        "GetString",
+        "Invalid",
+        "IsUniqueTownName",
+        "NewEvent",
+        "TownCanBePlacedHere",
+        "UpdateNearestTownForRoadTiles",
+        "Utf8StringLength",
+        "VerifyTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2168,
+      "name": "CmdFoundTown",
+      "storage": null,
+      "type": "std::tuple<CommandCost, Money, TownID> (DoCommandFlags, TileIndex, TownSize, _Bool, TownLayout, _Bool, uint32_t, const std::string &)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileXY",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2268,
+      "name": "AlignTileToGrid",
+      "storage": "static",
+      "type": "TileIndex (TileIndex, TownLayout)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2286,
+      "name": "IsTileAlignedToGrid",
+      "storage": "static",
+      "type": "_Bool (TileIndex, TownLayout)"
+    },
+    {
+      "calls": [
+        "GetClosestWaterDistance",
+        "IsTileAlignedToGrid",
+        "IsTileFlat",
+        "IsTileType",
+        "TownCanBePlacedHere"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2307,
+      "name": "FindNearestGoodCoastalTownSpot",
+      "storage": "static",
+      "type": "TileIndex (TileIndex, TownLayout)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2336,
+      "name": "GetClimateMaskForLandscape",
+      "storage": null,
+      "type": "HouseZones (void)"
+    },
+    {
+      "calls": [
+        "AlignTileToGrid",
+        "CanAllocateItem",
+        "Create",
+        "Do",
+        "DoCreateTown",
+        "FindNearestGoodCoastalTownSpot",
+        "IsTileType",
+        "Random",
+        "RandomTileSeed",
+        "TownCanBePlacedHere"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2356,
+      "name": "CreateRandomTown",
+      "storage": "static",
+      "type": "Town *(uint, uint32_t, TownSize, _Bool, TownLayout)"
+    },
+    {
+      "calls": [
+        "ScaleBySize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2401,
+      "name": "GetDefaultTownsForMapSize",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "CreateRandomTown",
+        "GenerateTownName",
+        "GetDefaultTownsForMapSize",
+        "GetEncodedString",
+        "GetNumItems",
+        "IncreaseGeneratingWorldProgress",
+        "Iterate",
+        "Random",
+        "RebuildTownKdtree",
+        "ScaleByLandProportion",
+        "SetGeneratingWorldProgress",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2417,
+      "name": "GenerateTowns",
+      "storage": null,
+      "type": "_Bool (TownLayout, std::optional<uint>)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "DoCreateTown",
+        "IsUniqueTownName",
+        "TownCanBePlacedHere",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2487,
+      "name": "TryGenerateNamedTownAroundTile",
+      "storage": null,
+      "type": "Town *(TileIndex, TownSize, _Bool, TownLayout, std::string_view)"
+    },
+    {
+      "calls": [
+        "DistanceSquare",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2515,
+      "name": "GetTownRadiusGroup",
+      "storage": null,
+      "type": "HouseZone (const Town *, TileIndex)"
+    },
+    {
+      "calls": [
+        "AddAnimatedTile",
+        "Do",
+        "Get",
+        "IncreaseBuildingCount",
+        "MakeHouseTile",
+        "MarkTileDirtyByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2540,
+      "name": "ClearMakeHouseTile",
+      "storage": "static",
+      "type": "void (TileIndex, Town *, uint8_t, uint8_t, HouseID, uint8_t, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearMakeHouseTile",
+        "ForAllStationsAroundTiles",
+        "Get",
+        "TileDiffXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2564,
+      "name": "MakeTownHouse",
+      "storage": "static",
+      "type": "void (TileIndex, Town *, uint8_t, uint8_t, HouseID, uint8_t, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetTileSlope",
+        "IsBridgeAbove",
+        "IsSteepSlope",
+        "RoadTypesAllowHouseHere"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2586,
+      "name": "CanBuildHouseHere",
+      "storage": "static",
+      "type": "_Bool (TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "CanBuildHouseHere",
+        "GetTileMaxZ"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2611,
+      "name": "CheckBuildHouseSameZ",
+      "storage": "static",
+      "type": "_Bool (TileIndex, int, _Bool)"
+    },
+    {
+      "calls": [
+        "CheckBuildHouseSameZ",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2630,
+      "name": "CheckFree2x2Area",
+      "storage": "static",
+      "type": "_Bool (TileIndex, int, _Bool)"
+    },
+    {
+      "calls": [
+        "TileIndexToTileIndexDiffC",
+        "TownAllowedToBuildRoads"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2652,
+      "name": "TownLayoutAllowsHouseHere",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "TileIndexToTileIndexDiffC",
+        "TownAllowedToBuildRoads"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2686,
+      "name": "TownLayoutAllows2x2HouseHere",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "CheckBuildHouseSameZ",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "TownLayoutAllowsHouseHere"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2727,
+      "name": "CheckTownBuild2House",
+      "storage": "static",
+      "type": "_Bool (TileIndex *, Town *, int, _Bool, DiagDirection, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "CheckFree2x2Area",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "TownLayoutAllows2x2HouseHere"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2754,
+      "name": "CheckTownBuild2x2House",
+      "storage": "static",
+      "type": "_Bool (TileIndex *, Town *, int, _Bool, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ChangePopulation",
+        "GB",
+        "MakeTownHouse",
+        "Random",
+        "TileDiffXY",
+        "TriggerHouseAnimation_ConstructionStageChanged",
+        "UpdateTownGrowthRate",
+        "UpdateTownRadius"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2780,
+      "name": "BuildTownHouse",
+      "storage": "static",
+      "type": "void (Town *, TileIndex, const HouseSpec *, HouseID, uint8_t, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "BuildTownHouse",
+        "CanBuildHouseHere",
+        "CheckTownBuild2House",
+        "CheckTownBuild2x2House",
+        "Convert8bitBooleanCallback",
+        "Get",
+        "GetHouseCallback",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "GetTownRadiusGroup",
+        "HighestSnowLine",
+        "Random",
+        "RandomRange",
+        "Specs",
+        "TownLayoutAllowsHouseHere"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2820,
+      "name": "TryBuildTownHouse",
+      "storage": "static",
+      "type": "_Bool (Town *, TileIndex, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "BuildTownHouse",
+        "ClearTownHouse",
+        "ClosestTownFromTile",
+        "Do",
+        "Get",
+        "GetByTile",
+        "GetNumItems",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "GetTileType",
+        "IsBridgeAbove",
+        "IsSteepSlope",
+        "Random",
+        "Specs",
+        "TileAddByDiagDir",
+        "TileAddXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2953,
+      "name": "CmdPlaceHouse",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, HouseID, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "CreateOrthoDiagonalArea",
+        "Do",
+        "GB",
+        "Get",
+        "GetIfValid",
+        "GetNumItems",
+        "Size",
+        "Specs",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3020,
+      "name": "CmdPlaceHouseArea",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, HouseID, _Bool, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "DecreaseBuildingCount",
+        "DeleteNewGRFInspectWindow",
+        "DoClearSquare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3066,
+      "name": "DoClearTownHouseHelper",
+      "storage": "static",
+      "type": "void (TileIndex, Town *, HouseID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "TileDiffXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3082,
+      "name": "GetHouseNorthPart",
+      "storage": null,
+      "type": "TileIndexDiff (HouseID &)"
+    },
+    {
+      "calls": [
+        "ChangePopulation",
+        "DoClearTownHouseHelper",
+        "Get",
+        "GetHouseNorthPart",
+        "GetHouseType",
+        "IsHouseCompleted",
+        "RemoveNearbyStations",
+        "TileDiffXY",
+        "UpdateTownRadius"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3107,
+      "name": "ClearTownHouse",
+      "storage": null,
+      "type": "void (Town *, TileIndex)"
+    },
+    {
+      "calls": [
+        "ClearAllIndustryCachedNames",
+        "ClearAllStationCachedNames",
+        "GetIfValid",
+        "InvalidateWindowData",
+        "IsUniqueTownName",
+        "UpdateAllStationVirtCoords",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3150,
+      "name": "CmdRenameTown",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, const std::string &)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3184,
+      "name": "FindFirstCargoWithTownAcceptanceEffect",
+      "storage": null,
+      "type": "const CargoSpec *(TownAcceptanceEffect)"
+    },
+    {
+      "calls": [
+        "FindFirstCargoWithTownAcceptanceEffect",
+        "GetIfValid",
+        "InvalidateWindowData",
+        "UpdateTownGrowth"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3200,
+      "name": "CmdTownCargoGoal",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, TownAcceptanceEffect, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3229,
+      "name": "CmdTownSetText",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateWindowData",
+        "UpdateTownGrowth"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3251,
+      "name": "CmdTownGrowthRate",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, uint16_t)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetIfValid",
+        "InvalidateWindowData",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3289,
+      "name": "CmdTownRating",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, CompanyID, int16_t)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "GetIfValid",
+        "GrowTown",
+        "RandomRange",
+        "UpdateTownMaxPass",
+        "UpdateTownRadius"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3315,
+      "name": "CmdExpandTown",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, uint32_t, TownExpandModes)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetByTile",
+        "GetIfValid",
+        "GetNumItems",
+        "GetTileType",
+        "GetTownIndex",
+        "HasTownOwnedRoad",
+        "IsTileType",
+        "Iterate",
+        "MakeTown",
+        "TestTownOwnsBridge"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3353,
+      "name": "CmdDeleteTown",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID)"
+    },
+    {
+      "calls": [
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3449,
+      "name": "GetTownActionCost",
+      "storage": null,
+      "type": "uint8_t (TownAction)"
+    },
+    {
+      "calls": [
+        "ModifyStationRatingAround"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3470,
+      "name": "TownActionAdvertiseSmall",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "ModifyStationRatingAround"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3484,
+      "name": "TownActionAdvertiseMedium",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "ModifyStationRatingAround"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3498,
+      "name": "TownActionAdvertiseLarge",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "BroadcastNewEvent",
+        "GetEncodedString",
+        "GetString",
+        "NewEvent",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3512,
+      "name": "TownActionRoadRebuild",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "Do"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3536,
+      "name": "CheckClearTile",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "BuildObject",
+        "CanAllocateItem",
+        "CheckClearTile",
+        "Do",
+        "GetTileSlope",
+        "IsBridgeAbove",
+        "IsSteepSlope",
+        "IsTileType",
+        "MarkTileDirtyByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3549,
+      "name": "TownActionBuildStatue",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty",
+        "UpdateTownGrowth",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3608,
+      "name": "TownActionFundBuildings",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "BroadcastNewEvent",
+        "Get",
+        "GetEncodedString",
+        "Invalid",
+        "ModifyStationRatingAround",
+        "NewEvent",
+        "SetWindowClassesDirty",
+        "UsingWallclockUnits",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3641,
+      "name": "TownActionBuyRights",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ChangeTownRating",
+        "GetEncodedString",
+        "Invalid",
+        "IsLocalCompany",
+        "Iterate",
+        "SetWindowDirty",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3672,
+      "name": "TownActionBribe",
+      "storage": "static",
+      "type": "CommandCost (Town *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "GetAvailableMoney",
+        "GetTownActionCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3728,
+      "name": "GetMaskOfTownActions",
+      "storage": null,
+      "type": "TownActions (CompanyID, const Town *)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "GetMaskOfTownActions",
+        "GetTownActionCost",
+        "SetWindowDirty",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3784,
+      "name": "CmdDoTownAction",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TownID, TownAction)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ForAllStationsNearTown",
+        "IsValidID",
+        "Iterate",
+        "SetWindowDirty",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3822,
+      "name": "UpdateTownRating",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "RoundDivSU",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3860,
+      "name": "UpdateTownGrowCounter",
+      "storage": "static",
+      "type": "void (Town *, uint16_t)"
+    },
+    {
+      "calls": [
+        "ForAllStationsNearTown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3875,
+      "name": "CountActiveStations",
+      "storage": "static",
+      "type": "int (Town *)"
+    },
+    {
+      "calls": [
+        "CountActiveStations",
+        "TownTicksToGameTicks",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3892,
+      "name": "GetNormalGrowthRate",
+      "storage": "static",
+      "type": "uint (Town *)"
+    },
+    {
+      "calls": [
+        "GetNormalGrowthRate",
+        "SetWindowDirty",
+        "UpdateTownGrowCounter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3919,
+      "name": "UpdateTownGrowthRate",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "CountActiveStations",
+        "GetSnowLine",
+        "GetTropicZone",
+        "SetWindowDirty",
+        "TileHeight",
+        "UpdateTownGrowthRate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3932,
+      "name": "UpdateTownGrowth",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "CommandCostWithParam",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3976,
+      "name": "CheckIfAuthorityAllowsNewStation",
+      "storage": null,
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Get",
+        "GetNumItems",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3999,
+      "name": "CalcClosestTownFromTile",
+      "storage": null,
+      "type": "Town *(TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "CalcClosestTownFromTile",
+        "DistanceManhattan",
+        "Get",
+        "GetByTile",
+        "GetTileType",
+        "GetTownIndex",
+        "HasTownOwnedRoad",
+        "Invalid",
+        "IsRoadDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4017,
+      "name": "ClosestTownFromTile",
+      "storage": null,
+      "type": "Town *(TileIndex, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4058,
+      "name": "SetTownRatingTestMode",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4078,
+      "name": "GetRating",
+      "storage": "static",
+      "type": "int (const Town *)"
+    },
+    {
+      "calls": [
+        "GetRating",
+        "IsValidID",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4096,
+      "name": "ChangeTownRating",
+      "storage": null,
+      "type": "void (Town *, int, int, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CommandCostWithParam",
+        "GetRating",
+        "IsValidID",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4133,
+      "name": "CheckforTownRating",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, Town *, TownRatingCheckType)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "accumulate",
+        "begin",
+        "end",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4169,
+      "name": "SumHistory",
+      "storage": null,
+      "type": "Town::SuppliedHistory (std::span<const Town::SuppliedHistory>)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "accumulate",
+        "begin",
+        "end",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4183,
+      "name": "SumHistory",
+      "storage": null,
+      "type": "Town::AcceptedHistory (std::span<const Town::AcceptedHistory>)"
+    },
+    {
+      "calls": [
+        "AutoslopeEnabled",
+        "ConvertBooleanCallback",
+        "Do",
+        "Get",
+        "GetByTile",
+        "GetHouseCallback",
+        "GetHouseNorthPart",
+        "GetHouseType",
+        "GetSlopeMaxZ",
+        "GetTileMaxZ",
+        "IsSteepSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4231,
+      "name": "TerraformTile_Town",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int, Slope)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 4273,
+      "name": "GetTownDrawTileData",
+      "storage": null,
+      "type": "std::span<const DrawBuildingsTileStruct> (void)"
+    }
+  ],
+  "types": []
+}

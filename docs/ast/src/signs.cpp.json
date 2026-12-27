@@ -1,0 +1,52 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_sign_pool",
+      "storage": null,
+      "type": "SignPool",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/signs.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetString",
+        "MakeSign",
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "UpdateVirtCoord",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "UpdateAllSignVirtCoords",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "CompanyCanEditSign",
+      "storage": null,
+      "type": "_Bool (const Sign *)"
+    }
+  ],
+  "types": []
+}

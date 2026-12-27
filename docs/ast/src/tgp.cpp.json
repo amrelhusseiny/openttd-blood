@@ -1,0 +1,493 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 153,
+      "name": "HEIGHT_DECIMAL_BITS",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 157,
+      "name": "AMPLITUDE_DECIMAL_BITS",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 182,
+      "name": "_height_map",
+      "storage": "static",
+      "type": "HeightMap",
+      "values": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 215,
+      "name": "MAX_TGP_FREQUENCIES",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "10"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 217,
+      "name": "WATER_PERCENT_FACTOR",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "1024"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 220,
+      "name": "_water_percent",
+      "storage": "static",
+      "type": "const int64_t[4]",
+      "values": [
+        "70",
+        "170",
+        "270",
+        "420"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/tgp.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "I2H",
+      "storage": "static",
+      "type": "Height (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "H2I",
+      "storage": "static",
+      "type": "int (Height)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "A2H",
+      "storage": "static",
+      "type": "Height (Amplitude)"
+    },
+    {
+      "calls": [
+        "I2H",
+        "LogX",
+        "LogY",
+        "min",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "TGPGetMaxHeight",
+      "storage": "static",
+      "type": "Height (void)"
+    },
+    {
+      "calls": [
+        "H2I",
+        "TGPGetMaxHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "GetEstimationTGPMapHeight",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "I2H",
+        "TGPGetMaxHeight",
+        "max",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 282,
+      "name": "GetAmplitude",
+      "storage": "static",
+      "type": "Amplitude (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "IsValidXY",
+      "storage": "static",
+      "type": "_Bool (int, int)"
+    },
+    {
+      "calls": [
+        "SizeX",
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 338,
+      "name": "AllocHeightMap",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "FreeHeightMap",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "A2H",
+        "RandomRange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "RandomHeight",
+      "storage": "static",
+      "type": "Height (Amplitude)"
+    },
+    {
+      "calls": [
+        "GetAmplitude",
+        "LogX",
+        "LogY",
+        "RandomHeight",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 375,
+      "name": "HeightMapGenerate",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 441,
+      "name": "HeightMapMakeHistogram",
+      "storage": "static",
+      "type": "int *(Height, Height, int *)"
+    },
+    {
+      "calls": [
+        "sin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 459,
+      "name": "SineTransformLowlands",
+      "storage": "static",
+      "type": "double (double)"
+    },
+    {
+      "calls": [
+        "sin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "SineTransformNormal",
+      "storage": "static",
+      "type": "double (double &)"
+    },
+    {
+      "calls": [
+        "sin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 506,
+      "name": "SineTransformPlateaus",
+      "storage": "static",
+      "type": "double (double &)"
+    },
+    {
+      "calls": [
+        "I2H",
+        "NOT_REACHED",
+        "SineTransformLowlands",
+        "SineTransformNormal",
+        "SineTransformPlateaus"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 534,
+      "name": "HeightMapSineTransform",
+      "storage": "static",
+      "type": "void (Height, Height)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "HasBit",
+        "I2H",
+        "RandomRange",
+        "TGPGetMaxHeight",
+        "sin",
+        "size",
+        "sqrt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 585,
+      "name": "HeightMapCurves",
+      "storage": "static",
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "HeightMapMakeHistogram",
+        "I2H"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 707,
+      "name": "HeightMapAdjustWaterLevel",
+      "storage": "static",
+      "type": "void (int64_t, Height)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 744,
+      "name": "PerlinCoastNoise2D",
+      "storage": "static",
+      "type": "double (const double, const double, const double, const int)"
+    },
+    {
+      "calls": [
+        "PerlinCoastNoise2D",
+        "abs",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 761,
+      "name": "HeightMapCoastLines",
+      "storage": "static",
+      "type": "void (BorderFlags)"
+    },
+    {
+      "calls": [
+        "I2H",
+        "IsValidXY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 830,
+      "name": "HeightMapSmoothCoastInDirection",
+      "storage": "static",
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "HeightMapSmoothCoastInDirection"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 870,
+      "name": "HeightMapSmoothCoasts",
+      "storage": "static",
+      "type": "void (BorderFlags)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 893,
+      "name": "HeightMapSmoothSlopes",
+      "storage": "static",
+      "type": "void (Height)"
+    },
+    {
+      "calls": [
+        "GB",
+        "HeightMapAdjustWaterLevel",
+        "HeightMapCoastLines",
+        "HeightMapCurves",
+        "HeightMapSineTransform",
+        "HeightMapSmoothCoasts",
+        "HeightMapSmoothSlopes",
+        "I2H",
+        "Random",
+        "TGPGetMaxHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 916,
+      "name": "HeightMapNormalize",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 951,
+      "name": "IntNoise",
+      "storage": "static",
+      "type": "double (const long, const long, const int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 969,
+      "name": "LinearInterpolate",
+      "storage": "static",
+      "type": "double (const double, const double, const double)"
+    },
+    {
+      "calls": [
+        "IntNoise",
+        "LinearInterpolate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 983,
+      "name": "InterpolatedNoise",
+      "storage": "static",
+      "type": "double (const double, const double, const int)"
+    },
+    {
+      "calls": [
+        "InterpolatedNoise"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1013,
+      "name": "PerlinCoastNoise2D",
+      "storage": "static",
+      "type": "double (const double, const double, const double, const int)"
+    },
+    {
+      "calls": [
+        "IsInnerTile",
+        "MakeClear",
+        "SetTileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1040,
+      "name": "TgenSetTileHeight",
+      "storage": "static",
+      "type": "void (TileIndex, int)"
+    },
+    {
+      "calls": [
+        "AllocHeightMap",
+        "Clamp",
+        "FreeHeightMap",
+        "GenerateWorldSetAbortCallback",
+        "H2I",
+        "HeightMapGenerate",
+        "HeightMapNormalize",
+        "IncreaseGeneratingWorldProgress",
+        "MakeVoid",
+        "SizeX",
+        "SizeY",
+        "TGPGetMaxHeight",
+        "TgenSetTileHeight",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1057,
+      "name": "GenerateTerrainPerlin",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "h",
+          "type": "std::vector<Height>"
+        },
+        {
+          "bits": false,
+          "name": "dim_x",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "size_x",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "size_y",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 160,
+      "methods": [
+        {
+          "calls": [],
+          "name": "height",
+          "type": "Height &(uint, uint)"
+        }
+      ],
+      "name": "HeightMap",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,843 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "_bridge",
+      "storage": null,
+      "type": "BridgeSpec[13]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "_build_tunnel_endtile",
+      "storage": null,
+      "type": "TileIndex",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 52,
+      "name": "BRIDGE_Z_START",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "3"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1947,
+      "name": "TUNNEL_SOUND_FRAME",
+      "storage": "static",
+      "type": "const uint8_t",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1957,
+      "name": "_tunnel_visibility_frame",
+      "storage": "extern",
+      "type": "const DiagDirectionIndexArray<uint8_t>",
+      "values": [
+        "12",
+        "8",
+        "8",
+        "12"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2138,
+      "name": "_tile_type_tunnelbridge_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/tunnelbridge_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "MarkTileDirtyByTile",
+        "TileHeight",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "MarkBridgeDirty",
+      "storage": null,
+      "type": "void (TileIndex, TileIndex, DiagDirection, uint)"
+    },
+    {
+      "calls": [
+        "GetBridgeHeight",
+        "GetOtherTunnelBridgeEnd",
+        "GetTunnelBridgeDirection",
+        "MarkBridgeDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "MarkBridgeDirty",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "begin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "ResetBridges",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "CalcBridgeLenCostFactor",
+      "storage": null,
+      "type": "int (int)"
+    },
+    {
+      "calls": [
+        "FlatteningFoundation",
+        "HasSlopeHighestCorner",
+        "InclinedFoundation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "GetBridgeFoundation",
+      "storage": null,
+      "type": "Foundation (Slope, Axis)"
+    },
+    {
+      "calls": [
+        "ApplyFoundationToSlope",
+        "GetBridgeFoundation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "HasBridgeFlatRamp",
+      "storage": null,
+      "type": "_Bool (Slope, Axis)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "BridgeHasCustomSpriteTable",
+      "storage": "static",
+      "type": "_Bool (BridgeType, BridgePieces)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "GetBridgeSpriteTable",
+      "storage": "static",
+      "type": "std::span<const PalSpriteID> (BridgeType, BridgePieces)"
+    },
+    {
+      "calls": [
+        "GetRailType",
+        "GetRailTypeInfo",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "GetBridgeSpriteTableBaseOffset",
+      "storage": "static",
+      "type": "uint8_t (TransportType, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "GetBridgeRampDirectionBaseOffset",
+      "storage": "static",
+      "type": "uint8_t (DiagDirection)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "GetBridgeMiddleAxisBaseOffset",
+      "storage": "static",
+      "type": "uint8_t (Axis)"
+    },
+    {
+      "calls": [
+        "ApplyFoundationToSlope",
+        "GetBridgeFoundation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 212,
+      "name": "CheckBridgeSlope",
+      "storage": "static",
+      "type": "CommandCost (BridgePieces, Axis, Slope &, int &)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "CheckBridgeAvailability",
+      "storage": null,
+      "type": "CommandCost (BridgeType, uint, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "GetRailType",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTunnelBridgeTransportType",
+        "RailClearCost",
+        "RoadClearCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "TunnelBridgeClearCost",
+      "storage": "static",
+      "type": "Money (TileIndex, Price)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 291,
+      "name": "CheckBuildAbove",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, Axis, int)"
+    },
+    {
+      "calls": [
+        "AddSideToSignalBuffer",
+        "AxisToDiagDir",
+        "AxisToTrack",
+        "CalcBridgeLenCostFactor",
+        "CalcClosestTownFromTile",
+        "ChangeTownRating",
+        "CheckBridgeAvailability",
+        "CheckBridgeSlope",
+        "CheckBuildAbove",
+        "CheckForDockingTile",
+        "ClosestTownFromTile",
+        "CommandCostWithParam",
+        "DirtyCompanyInfrastructureWindows",
+        "DistanceSquare",
+        "Do",
+        "GetBridgeAxis",
+        "GetBridgeHeight",
+        "GetBridgeSpec",
+        "GetBridgeType",
+        "GetIfValid",
+        "GetNorthernBridgeEnd",
+        "GetOtherBridgeEnd",
+        "GetRailType",
+        "GetRoadOwner",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTileMaxZ",
+        "GetTileOwner",
+        "GetTileSlopeZ",
+        "GetTileZ",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "HasTunnelBridgeReservation",
+        "IsBridgeAbove",
+        "IsBridgeTile",
+        "IsTileOwner",
+        "IsValidTile",
+        "MakeAqueductBridgeRamp",
+        "MakeRailBridgeRamp",
+        "MakeRoadBridgeRamp",
+        "MarkBridgeDirty",
+        "NOT_REACHED",
+        "RailBuildCost",
+        "ReverseDiagDir",
+        "RoadBuildCost",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram",
+        "SetBridgeMiddle",
+        "SetTunnelBridgeReservation",
+        "TileDiffXY",
+        "TileOffsByAxis",
+        "TileX",
+        "TileY",
+        "TunnelBridgeClearCost",
+        "ValParamRailType",
+        "ValParamRoadType",
+        "YapfNotifyTrackLayoutChange",
+        "swap",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 311,
+      "name": "CmdBuildBridge",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, TransportType, BridgeType, RailType, RoadType)"
+    },
+    {
+      "calls": [
+        "AddSideToSignalBuffer",
+        "CalcClosestTownFromTile",
+        "ComplementSlope",
+        "DiagDirToAxis",
+        "DiagDirToDiagTrack",
+        "DirtyCompanyInfrastructureWindows",
+        "DistanceSquare",
+        "Do",
+        "ExtractCommandCost",
+        "FindClearedObject",
+        "GetIfValid",
+        "GetInclinedSlopeDirection",
+        "GetTileSlopeZ",
+        "HasTileWaterGround",
+        "IsTunnelInWayDir",
+        "IsValidTile",
+        "MakeRailTunnel",
+        "MakeRoadTunnel",
+        "MaxX",
+        "NOT_REACHED",
+        "RailBuildCost",
+        "ReverseDiagDir",
+        "RoadBuildCost",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram",
+        "TileOffsByDiagDir",
+        "TileX",
+        "TileY",
+        "ValParamRailType",
+        "ValParamRoadType",
+        "YapfNotifyTrackLayoutChange",
+        "tie",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 644,
+      "name": "CmdBuildTunnel",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TransportType, RailType, RoadType)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "CheckTileOwnership",
+        "GetRoadOwner",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTileOwner",
+        "GetTunnelBridgeTransportType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 814,
+      "name": "CheckAllowRemoveTunnelBridge",
+      "storage": "static",
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddSideToSignalBuffer",
+        "ChangeTownRating",
+        "CheckAllowRemoveTunnelBridge",
+        "CheckforTownRating",
+        "ClosestTownFromTile",
+        "DiagDirToDiagTrack",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "FreeTrainTrackReservation",
+        "Get",
+        "GetOtherTunnelEnd",
+        "GetRailType",
+        "GetRoadOwner",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTileOwner",
+        "GetTrainForReservation",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "HasTunnelBridgeReservation",
+        "IsTileOwner",
+        "IsValidID",
+        "ReverseDiagDir",
+        "TryPathReserve",
+        "TunnelBridgeClearCost",
+        "TunnelBridgeIsFree",
+        "UpdateCompanyRoadInfrastructure",
+        "YapfNotifyTrackLayoutChange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 862,
+      "name": "DoClearTunnel",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "AddSideToSignalBuffer",
+        "ChangeTownRating",
+        "CheckAllowRemoveTunnelBridge",
+        "CheckforTownRating",
+        "ClearBridgeMiddle",
+        "ClosestTownFromTile",
+        "DiagDirToDiagTrack",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "FreeTrainTrackReservation",
+        "Get",
+        "GetBridgeHeight",
+        "GetOtherBridgeEnd",
+        "GetRailType",
+        "GetRoadOwner",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetRoadside",
+        "GetTileMaxZ",
+        "GetTileOwner",
+        "GetTrainForReservation",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "HasTunnelBridgeReservation",
+        "IsNormalRoadTile",
+        "IsTileOwner",
+        "IsValidID",
+        "MarkTileDirtyByTile",
+        "ReverseDiagDir",
+        "SetRoadside",
+        "TileHeight",
+        "TileOffsByDiagDir",
+        "TryPathReserve",
+        "TunnelBridgeClearCost",
+        "TunnelBridgeIsFree",
+        "UpdateCompanyRoadInfrastructure",
+        "YapfNotifyTrackLayoutChange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 942,
+      "name": "DoClearBridge",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "DoClearBridge",
+        "DoClearTunnel",
+        "IsTunnel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1028,
+      "name": "ClearTile_TunnelBridge",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "IsTransparencySet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1049,
+      "name": "DrawPillar",
+      "storage": "static",
+      "type": "void (const PalSpriteID &, int, int, int, uint8_t, uint8_t, const SubSprite *)"
+    },
+    {
+      "calls": [
+        "DrawPillar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1066,
+      "name": "DrawPillarColumn",
+      "storage": "static",
+      "type": "int (int, int, const PalSpriteID &, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDir",
+        "DrawPillar",
+        "DrawPillarColumn",
+        "GetSlopePixelZOnEdge",
+        "OtherAxis",
+        "ReverseDiagDir",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1086,
+      "name": "DrawBridgePillars",
+      "storage": "static",
+      "type": "void (const PalSpriteID &, const TileInfo *, Axis, _Bool, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetCustomRoadSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1138,
+      "name": "GetBridgeRoadCatenary",
+      "storage": "static",
+      "type": "void (const RoadTypeInfo *, TileIndex, int, _Bool, SpriteID &, SpriteID &)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "ArraySizeHelper",
+        "EndSpriteCombine",
+        "GetBridgeRoadCatenary",
+        "GetCustomRoadSprite",
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "HasRoadCatenaryDrawn",
+        "IsInvisibilitySet",
+        "IsTransparencySet",
+        "StartSpriteCombine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1165,
+      "name": "DrawBridgeRoadBits",
+      "storage": "static",
+      "type": "void (TileIndex, int, int, int, int, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "BridgeHasCustomSpriteTable",
+        "DiagDirToAxis",
+        "DrawBridgeMiddle",
+        "DrawBridgeRoadBits",
+        "DrawClearLandTile",
+        "DrawFoundation",
+        "DrawGroundSprite",
+        "DrawRailCatenary",
+        "DrawRailCatenaryOnTunnel",
+        "DrawRoadOverlays",
+        "DrawShoreTile",
+        "EndSpriteCombine",
+        "GetBridgeFoundation",
+        "GetBridgeRampDirectionBaseOffset",
+        "GetBridgeSpriteTable",
+        "GetBridgeSpriteTableBaseOffset",
+        "GetBridgeType",
+        "GetCustomRailSprite",
+        "GetCustomRoadSprite",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeTransportType",
+        "GetWaterClass",
+        "HasBridgeFlatRamp",
+        "HasRailCatenaryDrawn",
+        "HasRoadCatenaryDrawn",
+        "HasTileWaterClass",
+        "HasTunnelBridgeReservation",
+        "HasTunnelBridgeSnowOrDesert",
+        "IsTransparencySet",
+        "IsTunnel",
+        "SlopeToSpriteOffset",
+        "StartSpriteCombine",
+        "TileOffsByDiagDir",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1282,
+      "name": "DrawTile_TunnelBridge",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1560,
+      "name": "CalcBridgePiece",
+      "storage": "static",
+      "type": "BridgePieces (uint, uint)"
+    },
+    {
+      "calls": [
+        "CalcBridgePiece",
+        "GetBridgeSpec",
+        "GetTunnelBridgeLength",
+        "TileX"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1584,
+      "name": "GetBridgeTilePillarFlags",
+      "storage": "static",
+      "type": "BridgePillarFlags (TileIndex, TileIndex, TileIndex, BridgeType, TransportType)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "BridgeHasCustomSpriteTable",
+        "CalcBridgePiece",
+        "DrawBridgePillars",
+        "DrawBridgeRoadBits",
+        "DrawRailCatenaryOnBridge",
+        "EndSpriteCombine",
+        "GetBridgeAxis",
+        "GetBridgeMiddleAxisBaseOffset",
+        "GetBridgePixelHeight",
+        "GetBridgeSpec",
+        "GetBridgeSpriteTable",
+        "GetBridgeSpriteTableBaseOffset",
+        "GetBridgeTilePillarFlags",
+        "GetBridgeType",
+        "GetCustomRailSprite",
+        "GetNorthernBridgeEnd",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetSouthernBridgeEnd",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "HasBit",
+        "HasRailCatenaryDrawn",
+        "HasTunnelBridgeReservation",
+        "IsBridgeAbove",
+        "IsInvisibilitySet",
+        "IsTransparencySet",
+        "OtherAxis",
+        "StartSpriteCombine",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1604,
+      "name": "DrawBridgeMiddle",
+      "storage": null,
+      "type": "void (const TileInfo *, BridgePillarFlags)"
+    },
+    {
+      "calls": [
+        "ApplyPixelFoundationToSlope",
+        "DiagDirToAxis",
+        "GetBridgeFoundation",
+        "GetPartialPixelZ",
+        "GetTilePixelSlope",
+        "GetTunnelBridgeDirection",
+        "IsTunnel",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1720,
+      "name": "GetSlopePixelZ_TunnelBridge",
+      "storage": "static",
+      "type": "int (TileIndex, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "GetBridgeFoundation",
+        "GetTunnelBridgeDirection",
+        "IsTunnel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1752,
+      "name": "GetFoundation_TunnelBridge",
+      "storage": "static",
+      "type": "Foundation (TileIndex, Slope)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "GetBridgeType",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetRoadOwner",
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTileOwner",
+        "GetTunnelBridgeTransportType",
+        "IsTunnel",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1758,
+      "name": "GetTileDesc_TunnelBridge",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "GetSnowLine",
+        "GetTileMaxZ",
+        "GetTileZ",
+        "GetTropicZone",
+        "HasTunnelBridgeSnowOrDesert",
+        "IsBridge",
+        "MarkTileDirtyByTile",
+        "SetTunnelBridgeSnowOrDesert"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1825,
+      "name": "TileLoop_TunnelBridge",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrack",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeTransportType",
+        "HasTileRoadType",
+        "ReverseDiagDir",
+        "TrackBitsToTrackdirBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1854,
+      "name": "GetTileTrackStatus_TunnelBridge",
+      "storage": "static",
+      "type": "TrackStatus (TileIndex, TransportType, RoadTramType, DiagDirection)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "GetOtherTunnelBridgeEnd",
+        "GetRailType",
+        "GetRoadOwner",
+        "GetRoadType",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "IsTileOwner",
+        "SetRoadOwner",
+        "SetTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1865,
+      "name": "ChangeTileOwner_TunnelBridge",
+      "storage": "static",
+      "type": "void (TileIndex, Owner, Owner)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "DiagDirToDiagTrack",
+        "DiagDirToDiagTrackdir",
+        "DirToDiagDir",
+        "From",
+        "GetBridgeSpec",
+        "GetBridgeType",
+        "GetSlopePixelZ",
+        "GetTunnelBridgeDirection",
+        "IsTunnel",
+        "NOT_REACHED",
+        "PlayVehicleSound",
+        "PrepareToEnterBridge",
+        "RailVehInfo",
+        "ReverseDiagDir",
+        "SndPlayVehicleFx",
+        "abs",
+        "min",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1960,
+      "name": "VehicleEnterTile_TunnelBridge",
+      "storage": "static",
+      "type": "VehicleEnterTileStates (Vehicle *, TileIndex, int, int)"
+    },
+    {
+      "calls": [
+        "AutoslopeEnabled",
+        "CheckBridgeSlope",
+        "DiagDirToAxis",
+        "Do",
+        "GetTileSlopeZ",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeTransportType",
+        "IsBridge"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2101,
+      "name": "TerraformTile_TunnelBridge",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int, Slope)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "Do",
+        "GetBridgeHeight",
+        "GetTunnelBridgeDirection",
+        "IsTunnel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2126,
+      "name": "CheckBuildAbove_TunnelBridge",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, Axis, int)"
+    }
+  ],
+  "types": []
+}

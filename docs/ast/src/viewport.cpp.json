@@ -1,0 +1,2033 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 105,
+      "name": "_tile_fract_coords",
+      "storage": null,
+      "type": "Point",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 108,
+      "name": "_viewport_sign_kdtree",
+      "storage": null,
+      "type": "ViewportSignKdtree",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 109,
+      "name": "_viewport_sign_maxwidth",
+      "storage": "static",
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 112,
+      "name": "MAX_TILE_EXTENT_LEFT",
+      "storage": "static",
+      "type": "const int",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 113,
+      "name": "MAX_TILE_EXTENT_RIGHT",
+      "storage": "static",
+      "type": "const int",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 114,
+      "name": "MAX_TILE_EXTENT_TOP",
+      "storage": "static",
+      "type": "const int",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 115,
+      "name": "MAX_TILE_EXTENT_BOTTOM",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "2"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 167,
+      "name": "LAST_CHILD_NONE",
+      "storage": null,
+      "type": "const int",
+      "values": [
+        "-1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 168,
+      "name": "LAST_CHILD_PARENT",
+      "storage": null,
+      "type": "const int",
+      "values": [
+        "-2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 192,
+      "name": "_vd",
+      "storage": "static",
+      "type": "ViewportDrawer",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 194,
+      "name": "_thd",
+      "storage": null,
+      "type": "TileHighlightData",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 195,
+      "name": "_cur_ti",
+      "storage": "static",
+      "type": "TileInfo",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 196,
+      "name": "_draw_bounding_boxes",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 197,
+      "name": "_draw_dirty_blocks",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 198,
+      "name": "_dirty_block_colour",
+      "storage": null,
+      "type": "uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 199,
+      "name": "_vp_sprite_sorter",
+      "storage": "static",
+      "type": "VpSpriteSorter",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 276,
+      "name": "_vp_move_offs",
+      "storage": "static",
+      "type": "Point",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 960,
+      "name": "_autorail_type",
+      "storage": "static",
+      "type": "const HighLightStyle[6][2]",
+      "values": [
+        "0",
+        "0",
+        "1",
+        "1",
+        "2",
+        "3",
+        "3",
+        "2",
+        "4",
+        "5",
+        "5",
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1014,
+      "name": "_viewport_highlight_station",
+      "storage": null,
+      "type": "const Station *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1015,
+      "name": "_viewport_highlight_station_rect",
+      "storage": null,
+      "type": "const Station *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1016,
+      "name": "_viewport_highlight_waypoint",
+      "storage": null,
+      "type": "const Waypoint *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1017,
+      "name": "_viewport_highlight_waypoint_rect",
+      "storage": null,
+      "type": "const Waypoint *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1018,
+      "name": "_viewport_highlight_town",
+      "storage": null,
+      "type": "const Town *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3616,
+      "name": "_vp_sprite_sorters",
+      "storage": "static",
+      "type": "const ViewportSSCSS[2]",
+      "values": []
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "-1"
+        },
+        {
+          "name": "Normal",
+          "value": "0"
+        },
+        {
+          "name": "Halftile",
+          "value": "1"
+        },
+        {
+          "name": "End",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 145,
+      "name": "FoundationPart",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "0"
+        },
+        {
+          "name": "Pending",
+          "value": "1"
+        },
+        {
+          "name": "Active",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 156,
+      "name": "SpriteCombineMode",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "0"
+        },
+        {
+          "name": "White",
+          "value": "1"
+        },
+        {
+          "name": "Blue",
+          "value": "2"
+        },
+        {
+          "name": "Red",
+          "value": "3"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 1007,
+      "name": "TileHighlightType",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/viewport.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 190,
+      "name": "MarkViewportDirty",
+      "storage": "static",
+      "type": "_Bool (const Viewport &, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "MapXYZToViewport",
+      "storage": "static",
+      "type": "Point (const Viewport &, int, int, int)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Get",
+        "GetMainWindow",
+        "GetSlopePixelZ",
+        "Invalid",
+        "MapXYZToViewport",
+        "ScaleByZoom",
+        "TileX",
+        "TileY",
+        "get",
+        "holds_alternative",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 219,
+      "name": "InitializeWindowViewport",
+      "storage": null,
+      "type": "void (Window *, int, int, int, int, std::variant<TileIndex, VehicleID>, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "DoSetViewportPosition",
+        "GfxScroll",
+        "RedrawScreenRect",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 278,
+      "name": "DoSetViewportPosition",
+      "storage": "static",
+      "type": "void (Window::IteratorToFront, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "DoSetViewportPosition",
+        "UnScaleByZoomLower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 344,
+      "name": "SetViewportPosition",
+      "storage": "static",
+      "type": "void (Window *, int, int)"
+    },
+    {
+      "calls": [
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 409,
+      "name": "IsPtInWindowViewport",
+      "storage": null,
+      "type": "Viewport *(const Window *, int, int)"
+    },
+    {
+      "calls": [
+        "InverseRemapCoords2",
+        "IsInsideBS",
+        "ScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 431,
+      "name": "TranslateXYToTileCoord",
+      "storage": null,
+      "type": "Point (const Viewport &, int, int, _Bool)"
+    },
+    {
+      "calls": [
+        "FindWindowFromPt",
+        "IsPtInWindowViewport",
+        "TranslateXYToTileCoord"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "GetTileFromScreenXY",
+      "storage": "static",
+      "type": "Point (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetTileFromScreenXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 457,
+      "name": "GetTileBelowCursor",
+      "storage": null,
+      "type": "Point (void)"
+    },
+    {
+      "calls": [
+        "GetTileFromScreenXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 463,
+      "name": "GetTileZoomCenterWindow",
+      "storage": null,
+      "type": "Point (_Bool, Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "HandleZoomMessage",
+      "storage": null,
+      "type": "void (Window *, const Viewport &, WidgetID, WidgetID)"
+    },
+    {
+      "calls": [
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 508,
+      "name": "AddTileSpriteToDraw",
+      "storage": "static",
+      "type": "void (SpriteID, PaletteID, int32_t, int32_t, int, const SubSprite *, int, int)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 533,
+      "name": "AddChildSpriteToFoundation",
+      "storage": "static",
+      "type": "void (SpriteID, PaletteID, const SubSprite *, FoundationPart, int, int)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteToFoundation",
+        "AddTileSpriteToDraw",
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 557,
+      "name": "DrawGroundSpriteAt",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, int32_t, int32_t, int, const SubSprite *, int, int)"
+    },
+    {
+      "calls": [
+        "DrawGroundSpriteAt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "DrawGroundSprite",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, const SubSprite *, int, int)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 590,
+      "name": "GetNextFoundationPart",
+      "storage": "static",
+      "type": "FoundationPart (FoundationPart)"
+    },
+    {
+      "calls": [
+        "GetNextFoundationPart"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 606,
+      "name": "OffsetGroundSprite",
+      "storage": null,
+      "type": "void (int, int)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteScreen",
+        "GetSprite",
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 630,
+      "name": "AddCombinedSprite",
+      "storage": "static",
+      "type": "void (SpriteID, PaletteID, int, int, int, const SubSprite *)"
+    },
+    {
+      "calls": [
+        "AddCombinedSprite",
+        "GetSprite",
+        "RemapCoords",
+        "SetBit",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 665,
+      "name": "AddSortableSpriteToDraw",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, int, int, int, const SpriteBounds &, _Bool, const SubSprite *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 766,
+      "name": "StartSpriteCombine",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 776,
+      "name": "EndSpriteCombine",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 792,
+      "name": "IsInRangeInclusive",
+      "storage": "static",
+      "type": "_Bool (int, int, int)"
+    },
+    {
+      "calls": [
+        "IsInRangeInclusive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 804,
+      "name": "IsInsideRotatedRectangle",
+      "storage": null,
+      "type": "_Bool (int, int)"
+    },
+    {
+      "calls": [
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 827,
+      "name": "AddChildSpriteScreen",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, int, int, _Bool, const SubSprite *, _Bool, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 873,
+      "name": "AddStringToDraw",
+      "storage": "static",
+      "type": "std::string &(int, int, Colours, ViewportStringFlags, uint16_t)"
+    },
+    {
+      "calls": [
+        "AddChildSpriteToFoundation",
+        "AddTileSpriteToDraw"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 900,
+      "name": "DrawSelectionSprite",
+      "storage": "static",
+      "type": "void (SpriteID, PaletteID, const TileInfo *, int, FoundationPart, int, int)"
+    },
+    {
+      "calls": [
+        "DrawSelectionSprite",
+        "GetHalftileSlopeCorner",
+        "IsHalftileSlope",
+        "IsSteepSlope",
+        "IsValidTile",
+        "OppositeCorner",
+        "SlopeToSpriteOffset",
+        "SlopeWithOneCornerRaised",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 917,
+      "name": "DrawTileSelectionRect",
+      "storage": "static",
+      "type": "void (const TileInfo *, PaletteID)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 940,
+      "name": "IsPartOfAutoLine",
+      "storage": "static",
+      "type": "_Bool (int, int)"
+    },
+    {
+      "calls": [
+        "DrawSelectionSprite",
+        "GetHalftileSlopeCorner",
+        "IsHalftileSlope",
+        "OppositeCorner",
+        "RemoveHalftileSlope",
+        "SlopeWithThreeCornersRaised"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 977,
+      "name": "DrawAutorailSelection",
+      "storage": "static",
+      "type": "void (const TileInfo *, HighLightStyle)"
+    },
+    {
+      "calls": [
+        "GetStationIndex",
+        "GetTownIndex",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1025,
+      "name": "GetTileHighlightType",
+      "storage": "static",
+      "type": "TileHighlightType (TileIndex)"
+    },
+    {
+      "calls": [
+        "DrawTileSelectionRect"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1071,
+      "name": "DrawTileHighlightType",
+      "storage": "static",
+      "type": "void (const TileInfo *, TileHighlightType)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "DistanceManhattan",
+        "DrawTileSelectionRect",
+        "Get",
+        "GetByTile",
+        "GetTileType",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1086,
+      "name": "HighlightTownLocalAuthorityTiles",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "Delta",
+        "DrawAutorailSelection",
+        "DrawSelectionSprite",
+        "DrawTileHighlightType",
+        "DrawTileSelectionRect",
+        "GetHalftileSlopeCorner",
+        "GetTileHighlightType",
+        "HighlightTownLocalAuthorityTiles",
+        "IsHalftileSlope",
+        "IsInsideBS",
+        "IsInsideRotatedRectangle",
+        "IsPartOfAutoLine",
+        "IsSteepSlope",
+        "RemoveHalftileSlope",
+        "TileVirtXY",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1120,
+      "name": "DrawTileSelection",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "TilePixelHeightOutsideMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1201,
+      "name": "GetViewportY",
+      "storage": "static",
+      "type": "int (Point)"
+    },
+    {
+      "calls": [
+        "DrawTileSelection",
+        "GetBridgePixelHeight",
+        "GetNorthernBridgeEnd",
+        "GetTilePixelSlope",
+        "GetTilePixelSlopeOutsideMap",
+        "GetTileType",
+        "GetViewportY",
+        "InverseRemapCoords",
+        "IsBridgeAbove",
+        "IsInsideBS",
+        "SizeX",
+        "SizeY",
+        "TilePixelHeight",
+        "TileXY",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1210,
+      "name": "ViewportAddLandscape",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddStringToDraw",
+        "GetCharacterHeight",
+        "ScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1330,
+      "name": "ViewportAddString",
+      "storage": null,
+      "type": "std::string *(const DrawPixelInfo *, const ViewportSign *, ViewportStringFlags, Colours)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "ScaleByZoom",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1351,
+      "name": "ExpandRectWithViewportSignMargins",
+      "storage": "static",
+      "type": "Rect (Rect, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "ViewportAddString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1372,
+      "name": "ViewportAddTownStrings",
+      "storage": "static",
+      "type": "void (DrawPixelInfo *, const std::vector<const Town *> &, _Bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsTransparencySet",
+        "ViewportAddString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1401,
+      "name": "ViewportAddSignStrings",
+      "storage": "static",
+      "type": "void (DrawPixelInfo *, const std::vector<const Sign *> &, _Bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsExpected",
+        "IsTransparencySet",
+        "ViewportAddString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1431,
+      "name": "ViewportAddStationStrings",
+      "storage": "static",
+      "type": "void (DrawPixelInfo *, const std::vector<const BaseStation *> &, _Bool)"
+    },
+    {
+      "calls": [
+        "ExpandRectWithViewportSignMargins",
+        "Get",
+        "IsInvisibilitySet",
+        "NOT_REACHED",
+        "ViewportAddSignStrings",
+        "ViewportAddStationStrings",
+        "ViewportAddTownStrings",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1449,
+      "name": "ViewportAddKdtreeSigns",
+      "storage": "static",
+      "type": "void (DrawPixelInfo *)"
+    },
+    {
+      "calls": [
+        "Align",
+        "GetStringBoundingBox"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1539,
+      "name": "UpdatePosition",
+      "storage": null,
+      "type": "void (int, int, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "MarkViewportDirty",
+        "ScaleByZoom",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1561,
+      "name": "MarkDirty",
+      "storage": null,
+      "type": "void (ZoomLevel) const"
+    },
+    {
+      "calls": [
+        "DrawSpriteViewport"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1588,
+      "name": "ViewportDrawTileSprites",
+      "storage": "static",
+      "type": "void (const TileSpriteToDrawVector *)"
+    },
+    {
+      "calls": [
+        "max",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1599,
+      "name": "ViewportSortParentSprites",
+      "storage": "static",
+      "type": "void (ParentSpriteToSortVector *)"
+    },
+    {
+      "calls": [
+        "DrawSpriteViewport"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1719,
+      "name": "ViewportDrawParentSprites",
+      "storage": "static",
+      "type": "void (const ParentSpriteToSortVector *, const ChildScreenSpriteToDrawVector *)"
+    },
+    {
+      "calls": [
+        "DrawBox",
+        "RemapCoords"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1741,
+      "name": "ViewportDrawBoundingBoxes",
+      "storage": "static",
+      "type": "void (const ParentSpriteToSortVector *)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "UnScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1759,
+      "name": "ViewportDrawDirtyBlocks",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DrawFrameRect",
+        "DrawString",
+        "GetCharacterHeight",
+        "GetColourGradient",
+        "UnScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1778,
+      "name": "ViewportDrawStrings",
+      "storage": "static",
+      "type": "void (ZoomLevel, const StringSpriteToDrawVector *)"
+    },
+    {
+      "calls": [
+        "DrawTextEffects",
+        "GetCurrentBlitter",
+        "ScaleByZoom",
+        "UnScaleByZoom",
+        "ViewportAddKdtreeSigns",
+        "ViewportAddLandscape",
+        "ViewportAddVehicles",
+        "ViewportDrawBoundingBoxes",
+        "ViewportDrawDirtyBlocks",
+        "ViewportDrawParentSprites",
+        "ViewportDrawStrings",
+        "ViewportDrawTileSprites"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1814,
+      "name": "ViewportDoDraw",
+      "storage": null,
+      "type": "void (const Viewport &, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "ScaleByZoom",
+        "ViewportDoDraw"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1881,
+      "name": "ViewportDraw",
+      "storage": "static",
+      "type": "void (const Viewport &, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "ViewportDraw"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1906,
+      "name": "DrawViewport",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [
+        "InverseRemapCoords2",
+        "RemapCoords2"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1931,
+      "name": "ClampViewportToMap",
+      "storage": "static",
+      "type": "void (const Viewport &, int *, int *)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ScaleBySize1D",
+        "pow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1963,
+      "name": "ClampSmoothScroll",
+      "storage": "static",
+      "type": "void (uint32_t, int64_t, int64_t, int &, int &)"
+    },
+    {
+      "calls": [
+        "ClampSmoothScroll",
+        "ClampViewportToMap",
+        "Get",
+        "Invalid",
+        "MapXYZToViewport",
+        "RebuildViewportOverlay",
+        "SetViewportPosition",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1991,
+      "name": "UpdateViewportPosition",
+      "storage": null,
+      "type": "void (Window *, uint32_t)"
+    },
+    {
+      "calls": [
+        "AddDirtyBlock",
+        "UnScaleByZoom",
+        "UnScaleByZoomLower",
+        "max",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2058,
+      "name": "MarkViewportDirty",
+      "storage": "static",
+      "type": "_Bool (const Viewport &, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "MarkViewportDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2097,
+      "name": "MarkAllViewportsDirty",
+      "storage": null,
+      "type": "_Bool (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "DoZoomInOutWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2111,
+      "name": "ConstrainAllViewportsZoom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "MarkAllViewportsDirty",
+        "RemapCoords",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2131,
+      "name": "MarkTileDirtyByTile",
+      "storage": null,
+      "type": "void (TileIndex, int, int)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetTileMaxPixelZ",
+        "GetTilePixelZ",
+        "MarkAllViewportsDirty",
+        "MarkTileDirtyByTile",
+        "MaxX",
+        "MaxY",
+        "RemapCoords",
+        "SizeX",
+        "SizeY",
+        "TileVirtXY",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2148,
+      "name": "SetSelectionTilesDirty",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SetSelectionTilesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2259,
+      "name": "SetSelectionRed",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "ScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2273,
+      "name": "CheckClickOnViewportSign",
+      "storage": "static",
+      "type": "_Bool (const Viewport &, int, int, const ViewportSign *)"
+    },
+    {
+      "calls": [
+        "CheckClickOnViewportSign",
+        "ExpandRectWithViewportSignMargins",
+        "From",
+        "Get",
+        "HandleClickOnSign",
+        "IsExpected",
+        "IsInvisibilitySet",
+        "NOT_REACHED",
+        "ScaleByZoom",
+        "ShowStationViewWindow",
+        "ShowTownViewWindow",
+        "ShowWaypointWindow",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2291,
+      "name": "CheckClickOnViewportSign",
+      "storage": "static",
+      "type": "_Bool (const Viewport &, int, int)"
+    },
+    {
+      "calls": [
+        "Get",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2373,
+      "name": "MakeStation",
+      "storage": null,
+      "type": "ViewportSignKdtreeItem (StationID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2390,
+      "name": "MakeWaypoint",
+      "storage": null,
+      "type": "ViewportSignKdtreeItem (StationID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2407,
+      "name": "MakeTown",
+      "storage": null,
+      "type": "ViewportSignKdtreeItem (TownID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2424,
+      "name": "MakeSign",
+      "storage": null,
+      "type": "ViewportSignKdtreeItem (SignID)"
+    },
+    {
+      "calls": [
+        "GetNumItems",
+        "Iterate",
+        "MakeSign",
+        "MakeStation",
+        "MakeTown",
+        "MakeWaypoint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2441,
+      "name": "RebuildViewportKdtree",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ClickTile",
+        "TileVirtXY",
+        "TranslateXYToTileCoord"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2469,
+      "name": "CheckClickOnLandscape",
+      "storage": "static",
+      "type": "_Bool (const Viewport &, int, int)"
+    },
+    {
+      "calls": [
+        "GetTileBelowCursor",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2477,
+      "name": "PlaceObject",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckClickOnLandscape",
+        "CheckClickOnVehicle",
+        "CheckClickOnViewportSign",
+        "DebugPrint",
+        "IsCompanyBuildableVehicleType",
+        "IsVisibleSeverity",
+        "PlaceObject",
+        "ShowVehicleViewWindow",
+        "StartStopVehicle",
+        "VehicleClicked",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "ptr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2498,
+      "name": "HandleViewportClicked",
+      "storage": null,
+      "type": "_Bool (const Viewport &, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2530,
+      "name": "RebuildViewportOverlay",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "GetSlopePixelZ",
+        "MapXYZToViewport",
+        "RebuildViewportOverlay",
+        "SizeX",
+        "SizeY",
+        "TileHeightOutsideMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2549,
+      "name": "ScrollWindowTo",
+      "storage": null,
+      "type": "_Bool (int, int, int, Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "ScrollWindowTo",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2584,
+      "name": "ScrollWindowToTile",
+      "storage": null,
+      "type": "_Bool (TileIndex, Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "ScrollMainWindowTo",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2595,
+      "name": "ScrollMainWindowToTile",
+      "storage": null,
+      "type": "_Bool (TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2604,
+      "name": "SetRedErrorSquare",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2622,
+      "name": "SetTileSelectSize",
+      "storage": null,
+      "type": "void (int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2630,
+      "name": "SetTileSelectBigSize",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2644,
+      "name": "GetAutorailHT",
+      "storage": "static",
+      "type": "HighLightStyle (int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2652,
+      "name": "Reset",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2664,
+      "name": "IsDraggingDiagonal",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2673,
+      "name": "GetCallbackWnd",
+      "storage": null,
+      "type": "Window *(void)"
+    },
+    {
+      "calls": [
+        "GetAutorailHT",
+        "GetTileBelowCursor",
+        "NOT_REACHED",
+        "SetSelectionTilesDirty",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2687,
+      "name": "UpdateTileSelection",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GuiShowTooltips",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2794,
+      "name": "ShowMeasurementTooltips",
+      "storage": "static",
+      "type": "void (EncodedString &&)"
+    },
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2800,
+      "name": "HideMeasurementTooltips",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2811,
+      "name": "VpStartPlaceSizing",
+      "storage": null,
+      "type": "void (TileIndex, ViewportPlaceMethod, ViewportDragDropSelectionProcess)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2848,
+      "name": "VpStartDragging",
+      "storage": null,
+      "type": "void (ViewportDragDropSelectionProcess)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2859,
+      "name": "VpSetPlaceSizingLimit",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetEncodedString",
+        "HideMeasurementTooltips",
+        "ShowMeasurementTooltips",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2869,
+      "name": "VpSetPresizeRange",
+      "storage": null,
+      "type": "void (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2887,
+      "name": "VpStartPreSizing",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2900,
+      "name": "Check2x1AutoRail",
+      "storage": "static",
+      "type": "HighLightStyle (DiagDirection)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2944,
+      "name": "SwapDirection",
+      "storage": "static",
+      "type": "_Bool (HighLightStyle, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "SwapDirection",
+        "TileAddByDir",
+        "TileHeight",
+        "TileX",
+        "size",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2978,
+      "name": "CalcHeightdiff",
+      "storage": "static",
+      "type": "int (HighLightStyle, uint, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3065,
+      "name": "CheckUnderflow",
+      "storage": "static",
+      "type": "void (int &, int &, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3080,
+      "name": "CheckOverflow",
+      "storage": "static",
+      "type": "void (int &, int &, int, int)"
+    },
+    {
+      "calls": [
+        "CalcHeightdiff",
+        "CeilDiv",
+        "Check2x1AutoRail",
+        "CheckOverflow",
+        "CheckUnderflow",
+        "DistanceManhattan",
+        "GetAutorailHT",
+        "GetEncodedString",
+        "HideMeasurementTooltips",
+        "MaxX",
+        "MaxY",
+        "NOT_REACHED",
+        "ShowMeasurementTooltips",
+        "TileVirtXY",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3094,
+      "name": "CalcRaildirsDrawstyle",
+      "storage": "static",
+      "type": "void (int, int, int)"
+    },
+    {
+      "calls": [
+        "CalcHeightdiff",
+        "CalcRaildirsDrawstyle",
+        "Clamp",
+        "Delta",
+        "DistanceManhattan",
+        "GetEncodedString",
+        "HideMeasurementTooltips",
+        "NOT_REACHED",
+        "ShowMeasurementTooltips",
+        "TileVirtXY",
+        "TileX",
+        "TileY",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3315,
+      "name": "VpSelectTilesWithMethod",
+      "storage": null,
+      "type": "void (int, int, ViewportPlaceMethod)"
+    },
+    {
+      "calls": [
+        "GetTileBelowCursor",
+        "HideMeasurementTooltips",
+        "ResetObjectToPlace",
+        "SetTileSelectSize",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3480,
+      "name": "VpHandlePlaceSizingDrag",
+      "storage": null,
+      "type": "EventState (void)"
+    },
+    {
+      "calls": [
+        "SetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3534,
+      "name": "SetObjectToPlaceWnd",
+      "storage": null,
+      "type": "void (CursorID, PaletteID, HighLightStyle, Window *)"
+    },
+    {
+      "calls": [
+        "HideMeasurementTooltips",
+        "SetCursor",
+        "SetSelectionTilesDirty",
+        "SetTileSelectSize",
+        "VpStartPreSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3549,
+      "name": "SetObjectToPlace",
+      "storage": null,
+      "type": "void (CursorID, PaletteID, HighLightStyle, WindowClass, WindowNumber)"
+    },
+    {
+      "calls": [
+        "SetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3592,
+      "name": "ResetObjectToPlace",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetSlopePixelZ",
+        "RemapCoords",
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileY",
+        "UnScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3597,
+      "name": "GetViewportStationMiddle",
+      "storage": null,
+      "type": "Point (const Viewport &, const Station *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3624,
+      "name": "InitializeSpriteSorter",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "ScrollMainWindowToTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3643,
+      "name": "CmdScrollViewport",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, ViewportScrollTarget, uint32_t)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyByTile",
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3666,
+      "name": "MarkCatchmentTilesDirty",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3706,
+      "name": "SetWindowDirtyForViewportCatchment",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "MarkCatchmentTilesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3715,
+      "name": "ClearViewportCatchment",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ClearViewportCatchment",
+        "MarkCatchmentTilesDirty",
+        "SetWindowDirty",
+        "SetWindowDirtyForViewportCatchment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3731,
+      "name": "SetViewportCatchmentStation",
+      "storage": null,
+      "type": "void (const Station *, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearViewportCatchment",
+        "MarkCatchmentTilesDirty",
+        "SetWindowDirty",
+        "SetWindowDirtyForViewportCatchment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3754,
+      "name": "SetViewportStationRect",
+      "storage": null,
+      "type": "void (const Station *, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearViewportCatchment",
+        "MarkCatchmentTilesDirty",
+        "SetWindowDirty",
+        "SetWindowDirtyForViewportCatchment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3777,
+      "name": "SetViewportCatchmentWaypoint",
+      "storage": null,
+      "type": "void (const Waypoint *, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearViewportCatchment",
+        "MarkCatchmentTilesDirty",
+        "SetWindowDirty",
+        "SetWindowDirtyForViewportCatchment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3800,
+      "name": "SetViewportWaypointRect",
+      "storage": null,
+      "type": "void (const Waypoint *, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearViewportCatchment",
+        "MarkWholeScreenDirty",
+        "SetWindowDirty",
+        "SetWindowDirtyForViewportCatchment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3823,
+      "name": "SetViewportCatchmentTown",
+      "storage": null,
+      "type": "void (const Town *, _Bool)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3844,
+      "name": "CancelFollow",
+      "storage": null,
+      "type": "void (const Window &)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "string",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "width",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "colour",
+          "type": "Colours"
+        },
+        {
+          "bits": false,
+          "name": "flags",
+          "type": "ViewportStringFlags"
+        },
+        {
+          "bits": false,
+          "name": "x",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "y",
+          "type": "int32_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 117,
+      "name": "StringSpriteToDraw",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "image",
+          "type": "SpriteID"
+        },
+        {
+          "bits": false,
+          "name": "pal",
+          "type": "PaletteID"
+        },
+        {
+          "bits": false,
+          "name": "sub",
+          "type": "const SubSprite *"
+        },
+        {
+          "bits": false,
+          "name": "x",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "y",
+          "type": "int32_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 126,
+      "name": "TileSpriteToDraw",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "image",
+          "type": "SpriteID"
+        },
+        {
+          "bits": false,
+          "name": "pal",
+          "type": "PaletteID"
+        },
+        {
+          "bits": false,
+          "name": "sub",
+          "type": "const SubSprite *"
+        },
+        {
+          "bits": false,
+          "name": "x",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "y",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "relative",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "next",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 134,
+      "name": "ChildScreenSpriteToDraw",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "dpi",
+          "type": "DrawPixelInfo"
+        },
+        {
+          "bits": false,
+          "name": "string_sprites_to_draw",
+          "type": "StringSpriteToDrawVector"
+        },
+        {
+          "bits": false,
+          "name": "tile_sprites_to_draw",
+          "type": "TileSpriteToDrawVector"
+        },
+        {
+          "bits": false,
+          "name": "parent_sprites_to_draw",
+          "type": "ParentSpriteToDrawVector"
+        },
+        {
+          "bits": false,
+          "name": "parent_sprites_to_sort",
+          "type": "ParentSpriteToSortVector"
+        },
+        {
+          "bits": false,
+          "name": "child_screen_sprites_to_draw",
+          "type": "ChildScreenSpriteToDrawVector"
+        },
+        {
+          "bits": false,
+          "name": "last_child",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "combine_sprites",
+          "type": "SpriteCombineMode"
+        },
+        {
+          "bits": false,
+          "name": "foundation_part",
+          "type": "FoundationPart"
+        },
+        {
+          "bits": false,
+          "name": "foundation",
+          "type": "EnumIndexArray<int, FoundationPart, FoundationPart::End>"
+        },
+        {
+          "bits": false,
+          "name": "last_foundation_child",
+          "type": "EnumIndexArray<int, FoundationPart, FoundationPart::End>"
+        },
+        {
+          "bits": false,
+          "name": "foundation_offset",
+          "type": "EnumIndexArray<Point, FoundationPart, FoundationPart::End>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 171,
+      "name": "ViewportDrawer",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "fct_checker",
+          "type": "VpSorterChecker"
+        },
+        {
+          "bits": false,
+          "name": "fct_sorter",
+          "type": "VpSpriteSorter"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 3610,
+      "name": "ViewportSSCSS",
+      "tag": "struct"
+    }
+  ]
+}

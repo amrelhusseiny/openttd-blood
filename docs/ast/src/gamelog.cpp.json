@@ -1,0 +1,120 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gamelog.cpp",
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "SAVEGAME_VERSION",
+      "storage": "extern",
+      "type": "const SaveLoadVersion"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_savegame_type",
+      "storage": "extern",
+      "type": "SavegameType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_ttdp_version",
+      "storage": "extern",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_sl_version",
+      "storage": "extern",
+      "type": "SaveLoadVersion"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_sl_minor_version",
+      "storage": "extern",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_gamelog",
+      "storage": null,
+      "type": "Gamelog"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 129,
+      "name": "la_text",
+      "storage": "static",
+      "type": "const EnumIndexArray<std::string_view, GamelogActionType, GamelogActionType::End>"
+    }
+  ],
+  "enums": [],
+  "file": "src/gamelog.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsReleasedVersion",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "GetGamelogRevisionString",
+      "storage": "static",
+      "type": "std::string ()"
+    },
+    {
+      "calls": [
+        "FindGRFConfig",
+        "FormatArrayAsHex",
+        "format_to"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "AddGrfInfo",
+      "storage": "static",
+      "type": "void (std::back_insert_iterator<std::string> &, GrfID, const MD5Hash *, const GRFConfig *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 505,
+      "name": "IsLoggableGrfConfig",
+      "storage": "static",
+      "type": "bool (const GRFConfig &)"
+    },
+    {
+      "calls": [
+        "IsLoggableGrfConfig",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 589,
+      "name": "GenerateGRFList",
+      "storage": "static",
+      "type": "std::vector<const GRFConfig *> (const GRFConfigList &)"
+    }
+  ],
+  "types": []
+}

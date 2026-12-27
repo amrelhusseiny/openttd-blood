@@ -1,0 +1,91 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/game/game_scanner.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "GetScriptName",
+      "storage": null,
+      "type": "std::string (ScriptInfo &)"
+    },
+    {
+      "calls": [
+        "RegisterAPI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (class Squirrel &)"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "FindInfo",
+      "storage": null,
+      "type": "GameInfo *(const std::string &, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 73,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "GetScriptName",
+      "storage": null,
+      "type": "std::string (ScriptInfo &)"
+    },
+    {
+      "calls": [
+        "RegisterAPI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (class Squirrel &)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "FindLibrary",
+      "storage": null,
+      "type": "GameLibrary *(const std::string &, int)"
+    }
+  ],
+  "types": []
+}

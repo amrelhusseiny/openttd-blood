@@ -1,0 +1,51 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dedicated.cpp",
+      "kind": "VarDecl",
+      "line": 14,
+      "name": "_log_file",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 15,
+      "name": "_log_fd",
+      "storage": null,
+      "type": "std::optional<FileHandle>"
+    }
+  ],
+  "enums": [],
+  "file": "src/dedicated.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "Open",
+        "compile_string_to_view",
+        "dup2",
+        "exit",
+        "fileno",
+        "fork",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator=",
+        "perror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "DedicatedFork",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,397 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_gui.cpp",
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_performance_titles",
+      "storage": "static",
+      "type": "const StringID[16]"
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_gui.cpp",
+      "kind": "VarDecl",
+      "line": 183,
+      "name": "_nested_performance_league_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "400",
+        "0",
+        "15"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 195,
+      "name": "_performance_league_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_gui.cpp",
+      "kind": "VarDecl",
+      "line": 421,
+      "name": "_nested_script_league_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "400",
+        "0",
+        "15"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 433,
+      "name": "_script_league_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/league_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetPerformanceTitleFromValue",
+      "storage": "static",
+      "type": "StringID (uint)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "ShowPerformanceLeagueTable",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "IsValidTile",
+        "NOT_REACHED",
+        "ScrollMainWindowToTile",
+        "ShowCompany",
+        "ShowExtraViewportWindow",
+        "ShowStoryBook",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "HandleLinkClick",
+      "storage": "static",
+      "type": "void (Link)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 440,
+      "name": "ShowScriptLeagueTable",
+      "storage": null,
+      "type": "void (LeagueTableID)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "ShowPerformanceLeagueTable",
+        "ShowScriptLeagueTable",
+        "operator*"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "ShowFirstLeagueTable",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "companies",
+          "type": "GUIList<const Company *>"
+        },
+        {
+          "bits": null,
+          "name": "rank_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "text_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "icon",
+          "type": "Dimension"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 57,
+      "methods": [
+        {
+          "calls": [
+            "GetNumItems",
+            "Iterate",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "BuildCompanyList",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "PerformanceSorter",
+          "type": "bool (const Company *const &, const Company *const &)"
+        },
+        {
+          "calls": [
+            "PerformanceSorter"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DrawCompanyIcon",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetPerformanceTitleFromValue",
+            "GetString",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetSpriteSize",
+            "GetString",
+            "GetStringBoundingBox",
+            "Iterate",
+            "max",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnGameTick",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PerformanceLeagueWindow &(const PerformanceLeagueWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "PerformanceLeagueWindow &(PerformanceLeagueWindow &&)"
+        }
+      ],
+      "name": "PerformanceLeagueWindow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "table",
+          "type": "LeagueTableID"
+        },
+        {
+          "bits": null,
+          "name": "rows",
+          "type": "std::vector<std::pair<uint, const LeagueTableElement *>>"
+        },
+        {
+          "bits": null,
+          "name": "rank_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "text_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "score_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "header_height",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "icon_size",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "title",
+          "type": "EncodedString"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/league_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 251,
+      "methods": [
+        {
+          "calls": [
+            "GetIfValid",
+            "Iterate",
+            "operator()",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "BuildTable",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DrawCompanyIcon",
+            "DrawString",
+            "DrawStringMultiLine",
+            "GetCharacterHeight",
+            "GetIfValid",
+            "GetString",
+            "Invalid",
+            "get",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetIfValid",
+            "GetSpriteSize",
+            "GetString",
+            "GetStringBoundingBox",
+            "GetStringHeight",
+            "Invalid",
+            "get",
+            "max",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "HandleLinkClick",
+            "operator[]"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ScriptLeagueWindow &(const ScriptLeagueWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ScriptLeagueWindow &(ScriptLeagueWindow &&)"
+        }
+      ],
+      "name": "ScriptLeagueWindow",
+      "tag": "class"
+    }
+  ]
+}

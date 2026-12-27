@@ -1,0 +1,76 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/linkgraph/refresh.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "Run",
+      "storage": null,
+      "type": "void (Vehicle *, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetBestFittingSubType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "HandleRefit",
+      "storage": null,
+      "type": "_Bool (CargoType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "ResetRefit",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 141,
+      "name": "PredictNextOrder",
+      "storage": null,
+      "type": "VehicleOrderID (VehicleOrderID, VehicleOrderID, RefreshFlags, uint)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Get",
+        "GetIfValid",
+        "IncreaseStats",
+        "Invalid",
+        "RandomRange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 181,
+      "name": "RefreshStats",
+      "storage": null,
+      "type": "void (VehicleOrderID, VehicleOrderID)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 249,
+      "name": "RefreshLinks",
+      "storage": null,
+      "type": "void (VehicleOrderID, VehicleOrderID, RefreshFlags, uint)"
+    }
+  ],
+  "types": []
+}

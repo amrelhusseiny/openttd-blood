@@ -1,0 +1,944 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_networkclientinfo_pool",
+      "storage": null,
+      "type": "NetworkClientInfoPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_networking",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_network_server",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 65,
+      "name": "_network_available",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_network_dedicated",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 67,
+      "name": "_is_network_server",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "_network_own_client_id",
+      "storage": null,
+      "type": "ClientID"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 69,
+      "name": "_redirect_console_to_client",
+      "storage": null,
+      "type": "ClientID"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 70,
+      "name": "_network_reconnect",
+      "storage": null,
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 71,
+      "name": "_network_bind_list",
+      "storage": null,
+      "type": "StringList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 72,
+      "name": "_network_host_list",
+      "storage": null,
+      "type": "StringList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 73,
+      "name": "_network_ban_list",
+      "storage": null,
+      "type": "StringList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "_frame_counter_server",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 75,
+      "name": "_frame_counter_max",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 76,
+      "name": "_frame_counter",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 77,
+      "name": "_last_sync_frame",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "_broadcast_list",
+      "storage": null,
+      "type": "NetworkAddressList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "_sync_seed_1",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 83,
+      "name": "_sync_frame",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 84,
+      "name": "_network_first_time",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "_network_clients_connected",
+      "storage": null,
+      "type": "uint8_t",
+      "values": [
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "GenerateUid",
+      "storage": "extern",
+      "type": "std::string (std::string_view)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "HasClients",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "GetByClientID",
+      "storage": null,
+      "type": "NetworkClientInfo *(ClientID)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "CanJoinCompany",
+      "storage": null,
+      "type": "_Bool (CompanyID) const"
+    },
+    {
+      "calls": [
+        "GetByClientID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "NetworkCanJoinCompany",
+      "storage": null,
+      "type": "_Bool (CompanyID)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "GetByClientID",
+      "storage": null,
+      "type": "ServerNetworkGameSocketHandler *(ClientID)"
+    },
+    {
+      "calls": [
+        "FindKey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "Contains",
+      "storage": null,
+      "type": "_Bool (std::string_view) const"
+    },
+    {
+      "calls": [
+        "FindKey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "Add",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "FindKey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "Remove",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "NetworkSpectatorCount",
+      "storage": null,
+      "type": "uint8_t (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetString",
+        "IConsolePrint",
+        "IsVisibleSeverity",
+        "NetworkAddChatMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 240,
+      "name": "NetworkTextMessage",
+      "storage": null,
+      "type": "void (NetworkAction, ExtendedTextColour, _Bool, std::string_view, std::string_view, StringParameter &&)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 295,
+      "name": "NetworkCalculateLag",
+      "storage": null,
+      "type": "uint (const NetworkClientSocket *)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 312,
+      "name": "ShowNetworkError",
+      "storage": null,
+      "type": "void (StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "GetNetworkErrorMsg",
+      "storage": null,
+      "type": "StringID (NetworkErrorCode)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "GetStringWithArgs",
+        "NOT_REACHED",
+        "NetworkTextMessage",
+        "distance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 359,
+      "name": "NetworkHandlePauseChange",
+      "storage": null,
+      "type": "void (PauseModes, PauseMode)"
+    },
+    {
+      "calls": [
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 414,
+      "name": "CheckPauseHelper",
+      "storage": "static",
+      "type": "void (_Bool, PauseMode)"
+    },
+    {
+      "calls": [
+        "IsValidID",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 426,
+      "name": "NetworkCountActiveClients",
+      "storage": "static",
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "CheckPauseHelper",
+        "NetworkCountActiveClients"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 442,
+      "name": "CheckMinActiveClients",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 456,
+      "name": "NetworkHasJoiningClient",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "CheckPauseHelper",
+        "NetworkHasJoiningClient"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 468,
+      "name": "CheckPauseOnJoin",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "from_chars"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 483,
+      "name": "ParseCompanyFromConnectionString",
+      "storage": null,
+      "type": "std::string_view (std::string_view, CompanyID *)"
+    },
+    {
+      "calls": [
+        "ParseCompanyFromConnectionString",
+        "from_chars"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 527,
+      "name": "ParseFullConnectionString",
+      "storage": null,
+      "type": "std::string_view (std::string_view, uint16_t &, CompanyID *)"
+    },
+    {
+      "calls": [
+        "ParseFullConnectionString",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 547,
+      "name": "NormalizeConnectionString",
+      "storage": null,
+      "type": "std::string (std::string_view, uint16_t)"
+    },
+    {
+      "calls": [
+        "ParseFullConnectionString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 562,
+      "name": "ParseConnectionString",
+      "storage": null,
+      "type": "NetworkAddress (std::string_view, uint16_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 574,
+      "name": "AcceptConnection",
+      "storage": null,
+      "type": "void (int, const NetworkAddress &)"
+    },
+    {
+      "calls": [
+        "Clean"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 589,
+      "name": "InitializeNetworkPools",
+      "storage": "static",
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "CloseListeners",
+        "InitializeNetworkPools",
+        "Iterate",
+        "KillAll",
+        "NetworkFreeLocalCommandQueue",
+        "ProcessDeferredDeletions",
+        "SendQuit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 600,
+      "name": "NetworkClose",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "InitializeNetworkPools"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 640,
+      "name": "NetworkInitialize",
+      "storage": "static",
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 685,
+      "name": "NetworkQueryServer",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "ClearGRFConfigList",
+        "NetworkGameListAddItem",
+        "NetworkQueryServer",
+        "UpdateNetworkGameWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 707,
+      "name": "NetworkAddServer",
+      "storage": null,
+      "type": "NetworkGame *(std::string_view, _Bool, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 733,
+      "name": "GetBindAddresses",
+      "storage": null,
+      "type": "void (NetworkAddressList *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 749,
+      "name": "NetworkRebuildHostList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkClientJoinGame",
+        "NetworkValidateOurClientName",
+        "Parse",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 805,
+      "name": "NetworkClientConnectGame",
+      "storage": null,
+      "type": "_Bool (std::string_view, CompanyID, const std::string &)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkDisconnect",
+        "NetworkInitialize",
+        "ShowJoinStatusWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 838,
+      "name": "NetworkClientJoinGame",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FillStaticNetworkServerGameInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 852,
+      "name": "NetworkInitGameInfo",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Create",
+        "EnsureValidSecretKeyAndUpdatePublicKey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 860,
+      "name": "NetworkInitServerClientInfo",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ShowErrorMessage",
+        "StrTrimInPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 883,
+      "name": "NetworkValidateServerName",
+      "storage": null,
+      "type": "_Bool (std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "StrTrimInPlace",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 898,
+      "name": "CheckClientAndServerName",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckClientAndServerName",
+        "DebugPrint",
+        "IConsoleCmdExec",
+        "IsVisibleSeverity",
+        "Listen",
+        "NetworkDisconnect",
+        "NetworkInitGameInfo",
+        "NetworkInitServerClientInfo",
+        "NetworkInitialize",
+        "NetworkUDPInitialize",
+        "NetworkUDPServerListen",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 919,
+      "name": "NetworkServerStart",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "ChangeNetworkRestartTime",
+        "GetByClientID",
+        "GetFirstPlayableCompanyID",
+        "GetIfValid",
+        "NetworkServerNewCompany",
+        "NetworkServerUpdateGameInfo",
+        "ShowClientList",
+        "WelcomeAll"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 975,
+      "name": "NetworkOnGameStart",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "IterateActive",
+        "NetworkClose"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1008,
+      "name": "NetworkReboot",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "Iterate",
+        "IterateActive",
+        "NetworkClose",
+        "NetworkUDPInitialize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1031,
+      "name": "NetworkDisconnect",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1059,
+      "name": "NetworkUpdateServerGameType",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ProcessDeferredDeletions",
+        "Receive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1082,
+      "name": "NetworkReceive",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "ProcessDeferredDeletions",
+        "Send"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1096,
+      "name": "NetworkSend",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckCallbacks",
+        "HTTPReceive",
+        "NetworkBackgroundUDPLoop",
+        "ProcessDeferredDeletions",
+        "SendReceive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1112,
+      "name": "NetworkBackgroundLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckMinActiveClients",
+        "CheckPauseOnJoin",
+        "DebugPrint",
+        "GameLoop",
+        "IsVisibleSeverity",
+        "NetworkDistributeCommands",
+        "NetworkExecuteLocalCommandQueue",
+        "NetworkReceive",
+        "NetworkSend",
+        "NetworkServer_Tick",
+        "StateGameLoop",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1128,
+      "name": "NetworkGameLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkCoreInitialize",
+        "NetworkFindBroadcastIPs",
+        "NetworkHTTPInitialize",
+        "NetworkInitialize",
+        "NetworkUDPInitialize",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1319,
+      "name": "NetworkStartUp",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkCoreShutdown",
+        "NetworkDisconnect",
+        "NetworkHTTPUninitialize",
+        "NetworkUDPClose",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1337,
+      "name": "NetworkShutDown",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "TCPServerConnecter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "connection_string",
+          "type": "std::string"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 651,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "NetworkGameListAddItem",
+            "UpdateNetworkGameWindow",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "QueryServer",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "TCPQueryConnecter",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "TCPServerConnecter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "connection_string",
+          "type": "std::string"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 759,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "ShowNetworkError",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "IConsoleCmdExec",
+            "IsVisibleSeverity",
+            "NetworkClient_Connected",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "TCPClientConnecter",
+      "tag": "class"
+    }
+  ]
+}

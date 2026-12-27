@@ -1,0 +1,122 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/ai/ai_scanner.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Script_CreateDummyInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "SetDummyAI",
+      "storage": null,
+      "type": "void (std::unique_ptr<class AIInfo> &&)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "GetScriptName",
+      "storage": null,
+      "type": "std::string (ScriptInfo &)"
+    },
+    {
+      "calls": [
+        "RegisterAPI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (class Squirrel &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetRandomizer",
+        "IsVisibleSeverity",
+        "begin",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "SelectRandomAI",
+      "storage": null,
+      "type": "AIInfo *(void) const"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "FindInfo",
+      "storage": null,
+      "type": "AIInfo *(const std::string &, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "GetScriptName",
+      "storage": null,
+      "type": "std::string (ScriptInfo &)"
+    },
+    {
+      "calls": [
+        "RegisterAPI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "RegisterAPI",
+      "storage": null,
+      "type": "void (class Squirrel &)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "FindLibrary",
+      "storage": null,
+      "type": "AILibrary *(const std::string &, int)"
+    }
+  ],
+  "types": []
+}

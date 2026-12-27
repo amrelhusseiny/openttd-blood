@@ -1,0 +1,271 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf_industrytiles.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetIndustryIndex",
+        "GetNearbyTile",
+        "GetNearbyTileInformation",
+        "IsTileType",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industrytiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "GetNearbyIndustryTileInformation",
+      "storage": null,
+      "type": "uint32_t (uint8_t, TileIndex, IndustryID, bool, bool)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "GetRelativePosition",
+      "storage": null,
+      "type": "uint32_t (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetIndustryTileSpec"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industrytiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "GetIndTileGrffile",
+      "storage": "static",
+      "type": "const GRFFile *(IndustryGfx)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "DrawNewGRFTileSeq",
+        "DrawWaterClassGround",
+        "GB",
+        "GetColourPalette",
+        "GroundSpritePaletteTransform",
+        "HasBit",
+        "IsTileOnWater"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industrytiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "IndustryDrawTileLayout",
+      "storage": "static",
+      "type": "void (const TileInfo *, const DrawTileSpriteSpan &, Colours, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 181,
+      "name": "GetIndustryTileCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, IndustryGfx, Industry *, TileIndex, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "ConvertBooleanCallback",
+        "DrawFoundation",
+        "GetIndustryConstructionStage",
+        "GetIndustryTileCallback",
+        "IndustryDrawTileLayout"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 190,
+      "name": "DrawNewIndustryTile",
+      "storage": null,
+      "type": "bool (TileInfo *, Industry *, IndustryGfx, const IndustryTileSpec *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "IsSlopeRefused",
+      "storage": "extern",
+      "type": "bool (Slope, Slope)"
+    },
+    {
+      "calls": [
+        "GetErrorMessageFromLocationCallbackResult",
+        "GetIndustryTileCallback",
+        "GetTileSlope",
+        "Invalid",
+        "IsSlopeRefused",
+        "operator=",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "PerformIndustryTileSlopeCheck",
+      "storage": null,
+      "type": "CommandCost (TileIndex, TileIndex, const IndustryTileSpec *, IndustryType, IndustryGfx, size_t, uint16_t, Owner, IndustryAvailabilityCallType)"
+    },
+    {
+      "calls": [
+        "GetIndustryTileCallback",
+        "GetIndustryTileSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "GetSimpleIndustryCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const IndustryTileSpec *, Industry *, TileIndex, int)"
+    },
+    {
+      "calls": [
+        "AnimateTile",
+        "GetByTile",
+        "GetIndustryGfx",
+        "GetIndustryTileSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 269,
+      "name": "AnimateNewIndustryTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "GetByTile",
+        "GetIndustryGfx",
+        "GetIndustryTileSpec",
+        "to_underlying"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industrytiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "DoTriggerIndustryTileAnimation",
+      "storage": "static",
+      "type": "bool (TileIndex, IndustryAnimationTrigger, uint32_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "DoTriggerIndustryTileAnimation",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 286,
+      "name": "TriggerIndustryTileAnimation_ConstructionStageChanged",
+      "storage": null,
+      "type": "bool (TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "DoTriggerIndustryTileAnimation",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 292,
+      "name": "TriggerIndustryTileAnimation",
+      "storage": null,
+      "type": "bool (TileIndex, IndustryAnimationTrigger)"
+    },
+    {
+      "calls": [
+        "DoTriggerIndustryTileAnimation",
+        "Random",
+        "SB",
+        "current",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "TriggerIndustryAnimation",
+      "storage": null,
+      "type": "bool (const Industry *, IndustryAnimationTrigger)"
+    },
+    {
+      "calls": [
+        "GetIndustryGfx",
+        "GetIndustryRandomBits",
+        "GetIndustryRandomTriggers",
+        "GetIndustryTileSpec",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetIndustryRandomBits",
+        "SetIndustryRandomTriggers",
+        "current",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 322,
+      "name": "DoTriggerIndustryTileRandomisation",
+      "storage": "static",
+      "type": "void (TileIndex, IndustryRandomTrigger, Industry *, uint32_t &)"
+    },
+    {
+      "calls": [
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 359,
+      "name": "DoReseedIndustry",
+      "storage": "static",
+      "type": "void (Industry *, uint32_t)"
+    },
+    {
+      "calls": [
+        "DoReseedIndustry",
+        "DoTriggerIndustryTileRandomisation",
+        "GetByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 373,
+      "name": "TriggerIndustryTileRandomisation",
+      "storage": null,
+      "type": "void (TileIndex, IndustryRandomTrigger)"
+    },
+    {
+      "calls": [
+        "DoReseedIndustry",
+        "DoTriggerIndustryTileRandomisation",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 386,
+      "name": "TriggerIndustryRandomisation",
+      "storage": null,
+      "type": "void (Industry *, IndustryRandomTrigger)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "AnimationBase<IndustryAnimationBase, IndustryTileSpec, Industry, int, GetSimpleIndustryCallback, TileAnimationFrameAnimationHelper<Industry>>"
+      ],
+      "fields": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industrytiles.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 261,
+      "name": "IndustryAnimationBase",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 175,
+      "name": "_nested_main_window_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/main_gui.cpp",
+      "kind": "VarDecl",
+      "line": 524,
+      "name": "_main_window_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "GHK_QUIT",
+          "value": null
+        },
+        {
+          "name": "GHK_ABANDON",
+          "value": null
+        },
+        {
+          "name": "GHK_CONSOLE",
+          "value": null
+        },
+        {
+          "name": "GHK_BOUNDING_BOXES",
+          "value": null
+        },
+        {
+          "name": "GHK_DIRTY_BLOCKS",
+          "value": null
+        },
+        {
+          "name": "GHK_WIDGET_OUTLINES",
+          "value": null
+        },
+        {
+          "name": "GHK_CENTER",
+          "value": null
+        },
+        {
+          "name": "GHK_CENTER_ZOOM",
+          "value": null
+        },
+        {
+          "name": "GHK_RESET_OBJECT_TO_PLACE",
+          "value": null
+        },
+        {
+          "name": "GHK_DELETE_WINDOWS",
+          "value": null
+        },
+        {
+          "name": "GHK_DELETE_NONVITAL_WINDOWS",
+          "value": null
+        },
+        {
+          "name": "GHK_DELETE_ALL_MESSAGES",
+          "value": null
+        },
+        {
+          "name": "GHK_REFRESH_SCREEN",
+          "value": null
+        },
+        {
+          "name": "GHK_CRASH",
+          "value": null
+        },
+        {
+          "name": "GHK_MONEY",
+          "value": null
+        },
+        {
+          "name": "GHK_UPDATE_COORDS",
+          "value": null
+        },
+        {
+          "name": "GHK_TOGGLE_TRANSPARENCY",
+          "value": null
+        },
+        {
+          "name": "GHK_TOGGLE_INVISIBILITY",
+          "value": "9"
+        },
+        {
+          "name": "GHK_TRANSPARENCY_TOOLBAR",
+          "value": "8"
+        },
+        {
+          "name": "GHK_TRANSPARENCY",
+          "value": null
+        },
+        {
+          "name": "GHK_CHAT",
+          "value": null
+        },
+        {
+          "name": "GHK_CHAT_ALL",
+          "value": null
+        },
+        {
+          "name": "GHK_CHAT_COMPANY",
+          "value": null
+        },
+        {
+          "name": "GHK_CHAT_SERVER",
+          "value": null
+        },
+        {
+          "name": "GHK_CLOSE_NEWS",
+          "value": null
+        },
+        {
+          "name": "GHK_CLOSE_ERROR",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 179,
+      "name": "GlobalHotKeys",
+      "underlying": "int32_t"
+    }
+  ],
+  "file": "src/main_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SetObjectToPlace",
+        "SndClickBeep"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/main_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "HandlePlacePushButton",
+      "storage": null,
+      "type": "bool (Window *, WidgetID, CursorID, HighLightStyle)"
+    },
+    {
+      "calls": [
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "CcPlaySound_EXPLOSION",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator--",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "DoZoomInOutWindow",
+      "storage": null,
+      "type": "bool (ZoomStateChange, Window *)"
+    },
+    {
+      "calls": [
+        "DoZoomInOutWindow",
+        "GetTileZoomCenterWindow",
+        "ScrollWindowTo",
+        "operator->"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/main_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "ZoomInOrOutToCursorWindow",
+      "storage": null,
+      "type": "void (bool, Window *)"
+    },
+    {
+      "calls": [
+        "GetMainWindow",
+        "ScaleByZoom",
+        "operator*",
+        "operator++",
+        "operator--"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 153,
+      "name": "FixTitleGameZoom",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 537,
+      "name": "IsQuitKey",
+      "storage": null,
+      "type": "bool (uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 544,
+      "name": "ShowSelectGameWindow",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetColourPalette",
+        "GetNonSprite",
+        "NOT_REACHED",
+        "SetColourGradient",
+        "ShowSelectGameWindow",
+        "ShowVitalWindows",
+        "current",
+        "operator*",
+        "operator++",
+        "operator==",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 549,
+      "name": "SetupColoursAndInitialWindow",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AllocateToolbar",
+        "ShowStatusBar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 578,
+      "name": "ShowVitalWindows",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty",
+        "RelocateAllWindows",
+        "ScreenSizeChanged"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 592,
+      "name": "GameSizeChanged",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "refresh_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        },
+        {
+          "bits": null,
+          "name": "refresh_timeout",
+          "type": "TimeoutTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 208,
+      "methods": [
+        {
+          "calls": [
+            "operator->"
+          ],
+          "name": "RefreshLinkGraph",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DrawSprite",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetSpriteSize",
+            "ScaleGUITrad",
+            "size"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "AskExitToGameMenu",
+            "CloseAllNonVitalWindows",
+            "CloseNonVitalWindows",
+            "DeleteAllMessages",
+            "DoExitSave",
+            "GetByClientID",
+            "GetTileBelowCursor",
+            "HandleExitGameRequest",
+            "HasModalProgress",
+            "HideActiveErrorMessage",
+            "HideActiveNewsMessage",
+            "IConsoleSwitch",
+            "MarkWholeScreenDirty",
+            "MaxZoomInOut",
+            "NetworkClientPreferTeamChat",
+            "Post",
+            "ResetObjectToPlace",
+            "ResetRestoreAllTransparency",
+            "ScrollMainWindowTo",
+            "ShowNetworkChatQueryWindow",
+            "ShowTransparencyToolbar",
+            "ToggleBoundingBoxes",
+            "ToggleDirtyBlocks",
+            "ToggleInvisibilityWithTransparency",
+            "ToggleTransparency",
+            "ToggleWidgetOutlines",
+            "UpdateAllVirtCoords",
+            "operator->",
+            "to_underlying"
+          ],
+          "name": "OnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "ScaleByZoom",
+            "operator->"
+          ],
+          "name": "OnScroll",
+          "type": "void (Point)"
+        },
+        {
+          "calls": [
+            "DoZoomInOutWindow",
+            "Invalid",
+            "ZoomInOrOutToCursorWindow",
+            "operator->",
+            "operator=="
+          ],
+          "name": "OnMouseWheel",
+          "type": "void (int, WidgetID)"
+        },
+        {
+          "calls": [
+            "operator=="
+          ],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator->"
+          ],
+          "name": "OnTooltip",
+          "type": "bool (Point, WidgetID, TooltipCloseCondition)"
+        },
+        {
+          "calls": [
+            "InvalidateWindowData"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MainWindow &(const MainWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MainWindow &(MainWindow &&)"
+        }
+      ],
+      "name": "MainWindow",
+      "tag": "struct"
+    }
+  ]
+}

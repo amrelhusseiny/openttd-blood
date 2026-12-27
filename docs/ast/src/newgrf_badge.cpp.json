@@ -1,0 +1,314 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge.cpp",
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "BADGE_CLASS_SEPARATOR",
+      "storage": "static",
+      "type": "const char",
+      "values": [
+        47
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_badges",
+      "storage": "static",
+      "type": "Badges"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_badge.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "GetBadges",
+      "storage": null,
+      "type": "std::span<const Badge> ()"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge.cpp",
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "GetClassBadges",
+      "storage": null,
+      "type": "std::span<const BadgeID> ()"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end",
+        "operator()",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge.cpp",
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "GetOrCreateBadgeClass",
+      "storage": "static",
+      "type": "BadgeClassID (BadgeID)"
+    },
+    {
+      "calls": [
+        "operator="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge.cpp",
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "ResetBadges",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetOrCreateBadge",
+        "GetOrCreateBadgeClass",
+        "begin",
+        "distance",
+        "end",
+        "operator()",
+        "operator*",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetOrCreateBadge",
+      "storage": null,
+      "type": "Badge &(std::string_view)"
+    },
+    {
+      "calls": [
+        "operator[]",
+        "size"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge.cpp",
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "GetBadge",
+      "storage": null,
+      "type": "Badge *(BadgeID)"
+    },
+    {
+      "calls": [
+        "end",
+        "operator()",
+        "operator*",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "GetBadgeByLabel",
+      "storage": null,
+      "type": "Badge *(std::string_view)"
+    },
+    {
+      "calls": [
+        "GetBadge",
+        "operator[]",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "GetClassBadge",
+      "storage": null,
+      "type": "Badge *(BadgeClassID)"
+    },
+    {
+      "calls": [
+        "end",
+        "operator()",
+        "operator==",
+        "operator[]",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 225,
+      "name": "GetBadgeVariableResult",
+      "storage": null,
+      "type": "uint32_t (const GRFFile &, std::span<const BadgeID>, uint32_t)"
+    },
+    {
+      "calls": [
+        "GetBadge"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge.cpp",
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "MarkBadgeSeen",
+      "storage": null,
+      "type": "void (BadgeID, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "GetBadge",
+        "end",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 252,
+      "name": "AppendCopyableBadgeList",
+      "storage": null,
+      "type": "void (std::vector<BadgeID> &, std::span<const BadgeID>, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "GetBadges",
+        "GetClassBadge",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 269,
+      "name": "ApplyBadgeFeaturesToClassBadges",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "GetBadgeSprite",
+      "storage": null,
+      "type": "PalSpriteID (const Badge &, GrfSpecFeature, std::optional<TimerGameCalendar::Date>, PaletteID)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "classes",
+          "type": "std::vector<BadgeID>"
+        },
+        {
+          "bits": null,
+          "name": "specs",
+          "type": "std::vector<Badge>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 27,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "Badges &(const Badges &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "Badges &(Badges &&) noexcept"
+        }
+      ],
+      "name": "Badges",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ScopeResolver"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "badge",
+          "type": "const Badge &"
+        },
+        {
+          "bits": null,
+          "name": "introduction_date",
+          "type": "const std::optional<TimerGameCalendar::Date>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 144,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVariable",
+          "type": "uint32_t (uint8_t, uint32_t, bool &) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BadgeScopeResolver &(const BadgeScopeResolver &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BadgeScopeResolver &(BadgeScopeResolver &&)"
+        }
+      ],
+      "name": "BadgeScopeResolver",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ResolverObject"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "self_scope",
+          "type": "BadgeScopeResolver"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 175,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetScope",
+          "type": "ScopeResolver *(VarSpriteGroupScope, uint8_t)"
+        },
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature () const"
+        },
+        {
+          "calls": [],
+          "name": "GetDebugID",
+          "type": "uint32_t () const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BadgeResolverObject &(const BadgeResolverObject &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BadgeResolverObject &(BadgeResolverObject &&)"
+        }
+      ],
+      "name": "BadgeResolverObject",
+      "tag": "struct"
+    }
+  ]
+}

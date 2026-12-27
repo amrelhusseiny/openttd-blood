@@ -1,0 +1,848 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_flood_from_dirs",
+      "storage": "static",
+      "type": "const NonSteepSlopeIndexArray<Directions>",
+      "values": [
+        "7",
+        "5",
+        "3",
+        "1",
+        "1",
+        "3",
+        "7",
+        "1",
+        "1",
+        "7",
+        "5",
+        "7",
+        "0",
+        "7",
+        "1",
+        "5",
+        "3",
+        "3",
+        "2",
+        "1",
+        "3",
+        "5",
+        "4",
+        "5",
+        "3",
+        "6",
+        "5",
+        "7"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1531,
+      "name": "_tile_type_water_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/water_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsCanal",
+        "IsRiver",
+        "IsTileType",
+        "IsValidTile",
+        "MarkTileDirtyByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "MarkTileDirtyIfCanalOrRiver",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyIfCanalOrRiver",
+        "TileOffsByDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "MarkCanalsAndRiversAroundDirty",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsTileType",
+        "IsValidTile",
+        "SetNonFloodingWaterTile",
+        "TileOffsByDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "ClearNeighbourNonFloodingStates",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CheckForDockingTile",
+        "CommandCostWithParam",
+        "Create",
+        "DirtyCompanyInfrastructureWindows",
+        "Do",
+        "Get",
+        "GetBridgeHeight",
+        "GetSouthernBridgeEnd",
+        "GetTileMaxZ",
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "HasTileWaterGround",
+        "IsBridgeAbove",
+        "IsTileFlat",
+        "IsTileOwner",
+        "IsValidAxis",
+        "IsWaterTile",
+        "MakeDefaultName",
+        "MakeShipDepot",
+        "MarkTileDirtyByTile",
+        "TileOffsByAxis"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "CmdBuildShipDepot",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, Axis)"
+    },
+    {
+      "calls": [
+        "GetLockPart",
+        "GetTileTrackStatus",
+        "GetTileType",
+        "IsLock",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "IsPossibleDockingTile",
+      "storage": null,
+      "type": "_Bool (Tile)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "IsDockTile",
+        "IsDockWaterPart",
+        "IsOilRig",
+        "IsTileType",
+        "IsValidTile",
+        "SetDockingTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "CheckForDockingTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckForDockingTile",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "GetIfValid",
+        "GetInclinedSlopeDirection",
+        "GetTileSlopeZ",
+        "GetWaterClass",
+        "MakeCanal",
+        "MakeRiver",
+        "MakeSea",
+        "MarkTileDirtyByTile",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "MakeWaterKeepingClass",
+      "storage": null,
+      "type": "void (TileIndex, Owner)"
+    },
+    {
+      "calls": [
+        "CheckTileOwnership",
+        "DirtyCompanyInfrastructureWindows",
+        "EnsureNoVehicleOnGround",
+        "GetByTile",
+        "GetIfValid",
+        "GetOtherShipDepotTile",
+        "GetTileOwner",
+        "GetWaterClass",
+        "IsShipDepot",
+        "MakeWaterKeepingClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "RemoveShipDepot",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "GetLockPartMinimalBridgeHeight",
+      "storage": "static",
+      "type": "uint8_t (LockPart)"
+    },
+    {
+      "calls": [
+        "CheckForDockingTile",
+        "CommandCostWithParam",
+        "DirtyCompanyInfrastructureWindows",
+        "Do",
+        "EnsureNoVehicleOnGround",
+        "GetBridgeHeight",
+        "GetIfValid",
+        "GetLockPartMinimalBridgeHeight",
+        "GetSouthernBridgeEnd",
+        "GetTileMaxZ",
+        "GetWaterClass",
+        "HasTileWaterGround",
+        "InvalidateWaterRegion",
+        "IsBridgeAbove",
+        "IsTileFlat",
+        "IsWaterTile",
+        "MakeLock",
+        "MarkCanalsAndRiversAroundDirty",
+        "MarkTileDirtyByTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 341,
+      "name": "DoBuildLock",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DiagDirection, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "CheckTileOwnership",
+        "ClearNeighbourNonFloodingStates",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "GetIfValid",
+        "GetLockDirection",
+        "GetTileOwner",
+        "GetWaterClass",
+        "MakeRiver",
+        "MakeWaterKeepingClass",
+        "MarkCanalsAndRiversAroundDirty",
+        "Random",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "RemoveLock",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "DoBuildLock",
+        "GetInclinedSlopeDirection",
+        "GetTileSlope",
+        "IsInsideMM",
+        "MaxX",
+        "MaxY",
+        "ReverseDiagDir",
+        "TileAddByDiagDir",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 468,
+      "name": "CmdBuildLock",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone",
+        "MakeRiver",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "MakeRiverAndModifyDesertZoneAround",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckForDockingTile",
+        "CreateOrthoDiagonalArea",
+        "DirtyCompanyInfrastructureWindows",
+        "Do",
+        "Get",
+        "GetTileOwner",
+        "GetTileSlope",
+        "GetTropicZone",
+        "IsCanal",
+        "IsInclinedSlope",
+        "IsTileOwner",
+        "IsTileType",
+        "IsValidID",
+        "IsValidWaterClass",
+        "IsWaterTile",
+        "MakeCanal",
+        "MakeRiver",
+        "MakeSea",
+        "MarkCanalsAndRiversAroundDirty",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetTropicZone",
+        "Size",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 507,
+      "name": "CmdBuildCanal",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, WaterClass, _Bool)"
+    },
+    {
+      "calls": [
+        "ChangeTownRating",
+        "CheckTileOwnership",
+        "ClearNeighbourNonFloodingStates",
+        "ClosestTownFromTile",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "EnsureNoVehicleOnGround",
+        "Get",
+        "GetLockDirection",
+        "GetLockPart",
+        "GetTileOwner",
+        "GetTileSlope",
+        "GetWaterTileType",
+        "IsCanal",
+        "IsInsideMM",
+        "IsRiver",
+        "IsSlopeWithOneCornerRaised",
+        "IsValidID",
+        "MarkCanalsAndRiversAroundDirty",
+        "MaxX",
+        "MaxY",
+        "NOT_REACHED",
+        "RemoveLock",
+        "RemoveShipDepot",
+        "TileX",
+        "TileY",
+        "ToTileIndexDiff"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 586,
+      "name": "ClearTile_Water",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "DirToDiagDir",
+        "GetIndustryIndex",
+        "GetLockDirection",
+        "GetRailGroundType",
+        "GetTileSlope",
+        "GetTileType",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeTransportType",
+        "GetWaterTileType",
+        "IsBuoy",
+        "IsDock",
+        "IsOilRig",
+        "IsTileFlat",
+        "IsTileOnWater",
+        "IsTileType",
+        "NOT_REACHED",
+        "ReverseDiagDir",
+        "TileOffsByDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 683,
+      "name": "IsWateredTile",
+      "storage": null,
+      "type": "_Bool (TileIndex, Direction)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "GetCanalSpriteOffset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 760,
+      "name": "DrawWaterSprite",
+      "storage": "static",
+      "type": "void (SpriteID, uint, CanalFeature, TileIndex)"
+    },
+    {
+      "calls": [
+        "DrawWaterSprite",
+        "GetCanalSprite",
+        "IsWateredTile",
+        "TileAddXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 775,
+      "name": "DrawWaterEdges",
+      "storage": "static",
+      "type": "void (_Bool, uint, TileIndex)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 828,
+      "name": "DrawSeaWater",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "DrawWaterEdges",
+        "DrawWaterSprite",
+        "GetCanalSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 837,
+      "name": "DrawCanalWater",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "GetCanalSpriteOffset",
+        "IsInvisibilitySet",
+        "IsTransparencySet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 862,
+      "name": "DrawWaterTileStruct",
+      "storage": "static",
+      "type": "void (const TileInfo *, std::span<const DrawTileSeqStruct>, SpriteID, uint, PaletteID, CanalFeature)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "DrawWaterTileStruct",
+        "GetCanalSprite",
+        "GetLockDirection",
+        "GetLockPart"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 878,
+      "name": "DrawWaterLock",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "DrawWaterClassGround",
+        "DrawWaterTileStruct",
+        "GetCompanyPalette",
+        "GetShipDepotAxis",
+        "GetShipDepotPart",
+        "GetTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 920,
+      "name": "DrawWaterDepot",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "DrawWaterEdges",
+        "GetCanalSprite",
+        "GetCanalSpriteOffset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 926,
+      "name": "DrawRiverWater",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 964,
+      "name": "DrawShoreTile",
+      "storage": null,
+      "type": "void (Slope)"
+    },
+    {
+      "calls": [
+        "DrawCanalWater",
+        "DrawRiverWater",
+        "DrawSeaWater",
+        "GetWaterClass",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 981,
+      "name": "DrawWaterClassGround",
+      "storage": null,
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "DrawBridgeMiddle",
+        "DrawGroundSprite",
+        "DrawShoreTile",
+        "DrawWaterClassGround",
+        "DrawWaterDepot",
+        "DrawWaterLock",
+        "GetLockDirection",
+        "GetWaterTileType",
+        "SlopeToSpriteOffset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 992,
+      "name": "DrawTile_Water",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "DrawOrigTileSeqInGUI",
+        "DrawSprite",
+        "GetCompanyPalette"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1034,
+      "name": "DrawShipDepotSprite",
+      "storage": null,
+      "type": "void (int, int, Axis, DepotPart)"
+    },
+    {
+      "calls": [
+        "GetPartialPixelZ",
+        "GetTilePixelSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1044,
+      "name": "GetSlopePixelZ_Water",
+      "storage": "static",
+      "type": "int (TileIndex, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetTileOwner",
+        "GetWaterClass",
+        "GetWaterTileType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1052,
+      "name": "GetTileDesc_Water",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "CreateEffectVehicleRel",
+        "GetEncodedString",
+        "NewEvent",
+        "SndPlayVehicleFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1082,
+      "name": "FloodVehicle",
+      "storage": "static",
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "FloodVehicle",
+        "GetByTile",
+        "GetTileMaxZ",
+        "IsAirportTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1098,
+      "name": "FloodVehicleProc",
+      "storage": "static",
+      "type": "void (Vehicle *, int)"
+    },
+    {
+      "calls": [
+        "FloodVehicleProc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1128,
+      "name": "FloodVehiclesOnTile",
+      "storage": "static",
+      "type": "void (TileIndex, int)"
+    },
+    {
+      "calls": [
+        "FloodVehiclesOnTile",
+        "GetBridgePixelHeight",
+        "GetByTile",
+        "GetOtherBridgeEnd",
+        "IsAirportTile",
+        "IsBridgeTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1140,
+      "name": "FloodVehicles",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetRailGroundType",
+        "GetTileSlope",
+        "GetTileType",
+        "GetTreeGround",
+        "GetWaterClass",
+        "IsCoast",
+        "IsSlopeWithOneCornerRaised"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1169,
+      "name": "GetFloodingBehaviour",
+      "storage": null,
+      "type": "FloodingBehaviour (TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckForDockingTile",
+        "Do",
+        "FloodHalftile",
+        "FloodVehicles",
+        "GetClearGround",
+        "GetTileSlope",
+        "GetTileType",
+        "InvalidateWaterRegion",
+        "IsPlainRail",
+        "IsPossibleDockingTile",
+        "IsSlopeWithOneCornerRaised",
+        "MakeSea",
+        "MakeShore",
+        "MarkCanalsAndRiversAroundDirty",
+        "MarkTileDirtyByTile",
+        "SetTreeGroundDensity",
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1209,
+      "name": "DoFloodTile",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetTileType",
+        "GetTrackBits",
+        "GetWaterTileType",
+        "MakeClear",
+        "MarkTileDirtyByTile",
+        "NOT_REACHED",
+        "SetRailGroundType",
+        "SetTreeGroundDensity",
+        "TrackBitsToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1281,
+      "name": "DoDryUp",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddTileIndexDiffCWrap",
+        "AmbientSoundEffect",
+        "DoDryUp",
+        "DoFloodTile",
+        "GetFloodingBehaviour",
+        "GetFoundationSlope",
+        "GetTreeGround",
+        "IsBuoy",
+        "IsDock",
+        "IsNonFloodingWaterTile",
+        "IsTileType",
+        "IsValidTile",
+        "RemoveHalftileSlope",
+        "RemoveSteepSlope",
+        "ReverseDir",
+        "SetNonFloodingWaterTile",
+        "TileIndexDiffCByDir",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1328,
+      "name": "TileLoop_Water",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileSlope",
+        "GetTileSlopeZ",
+        "IsSlopeWithOneCornerRaised",
+        "IsTileType",
+        "Iterate",
+        "MakeSea",
+        "MakeShore",
+        "RemoveSteepSlope",
+        "TileAddByDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1383,
+      "name": "ConvertGroundTilesIntoWaterTiles",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AxisToTrack",
+        "DiagDirToDiagTrack",
+        "GetLockDirection",
+        "GetShipDepotAxis",
+        "GetTileSlope",
+        "GetWaterTileType",
+        "IsTileFlat",
+        "TileX",
+        "TileY",
+        "TrackBitsToTrackdirBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1419,
+      "name": "GetTileTrackStatus_Water",
+      "storage": "static",
+      "type": "TrackStatus (TileIndex, TransportType, RoadTramType, DiagDirection)"
+    },
+    {
+      "calls": [
+        "GetShipDepotNorthTile",
+        "GetWaterTileType",
+        "ShowDepotWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1446,
+      "name": "ClickTile_Water",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Get",
+        "GetLockPart",
+        "GetWaterClass",
+        "IsLock",
+        "IsShipDepot",
+        "IsTileOwner",
+        "SetTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1456,
+      "name": "ChangeTileOwner_Water",
+      "storage": "static",
+      "type": "void (TileIndex, Owner, Owner)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsCanal",
+        "IsRiver",
+        "IsWaterTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1493,
+      "name": "TerraformTile_Water",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int, Slope)"
+    },
+    {
+      "calls": [
+        "CommandCostWithParam",
+        "GetLockPart",
+        "GetLockPartMinimalBridgeHeight",
+        "GetTileMaxZ",
+        "GetWaterTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1505,
+      "name": "CheckBuildAbove_Water",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, Axis, int)"
+    }
+  ],
+  "types": []
+}

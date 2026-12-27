@@ -1,0 +1,625 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "NUM_STATIONSSPECS_PER_STATION",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "255"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "TA_TILE",
+          "value": "0"
+        },
+        {
+          "name": "TA_PLATFORM",
+          "value": "1"
+        },
+        {
+          "name": "TA_WHOLE",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 71,
+      "name": "TriggerArea",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/newgrf_station.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Allocate",
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "InsertDefaults",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "IsUIAvailable",
+      "storage": null,
+      "type": "_Bool (uint) const"
+    },
+    {
+      "calls": [
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "ConvertState",
+      "storage": null,
+      "type": "uint8_t (void) const"
+    },
+    {
+      "calls": [
+        "GetRailStationAxis",
+        "IsCompatibleTrainStationTile",
+        "IsExpected",
+        "IsRailStationTile",
+        "NOT_REACHED",
+        "TileOffsByAxis",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "GetRailTileArea",
+      "storage": null,
+      "type": "TileArea (const BaseStation *, TileIndex, TriggerArea)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "SB",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "GetPlatformInfo",
+      "storage": null,
+      "type": "uint32_t (StationGfx, int, int, int, int, _Bool)"
+    },
+    {
+      "calls": [
+        "GetCustomStationSpecIndex",
+        "GetRailStationAxis",
+        "GetStationIndex",
+        "HasStationRail",
+        "IsTileType",
+        "TileAdd"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "FindRailStationEnd",
+      "storage": "static",
+      "type": "TileIndex (TileIndex, TileIndexDiff, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "FindRailStationEnd",
+        "GetPlatformInfo",
+        "GetRailStationAxis",
+        "GetStationGfx",
+        "TileDiffXY",
+        "TileX",
+        "TileY",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 183,
+      "name": "GetPlatformInfoHelper",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, _Bool, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "DiagdirReachesTracks",
+        "GetRailStationAxis",
+        "GetTileTrackStatus",
+        "GetTunnelBridgeDirection",
+        "IsTileType",
+        "SetBit",
+        "TileOffsByDir",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 204,
+      "name": "GetRailContinuationInfo",
+      "storage": "static",
+      "type": "uint32_t (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetStationTileRandomBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 246,
+      "name": "GetRandomBits",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 252,
+      "name": "GetRandomTriggers",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "GetTown",
+      "storage": null,
+      "type": "TownScopeResolver *(void)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "FlattenNewGRFLabel",
+        "GB",
+        "GetAnimationFrame",
+        "GetBadgeVariableResult",
+        "GetByTile",
+        "GetCompanyInfo",
+        "GetCustomStationSpecIndex",
+        "GetNearbyTile",
+        "GetNearbyTileInformation",
+        "GetPlatformInfoHelper",
+        "GetRailContinuationInfo",
+        "GetRailStationAxis",
+        "GetRailType",
+        "GetReverseRailTypeTranslation",
+        "GetStationGfx",
+        "GetTerrainType",
+        "GetTileSlope",
+        "HasBit",
+        "HasStationReservation",
+        "HasStationTileRail",
+        "IsCustomStationSpecIndex",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 285,
+      "name": "GetVariable",
+      "storage": null,
+      "type": "uint32_t (uint8_t, uint32_t, _Bool &) const"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetAcceptanceMask",
+        "GetCargoTranslation",
+        "Invalid",
+        "IsValidCargoType",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 426,
+      "name": "GetNewGRFVariable",
+      "storage": null,
+      "type": "uint32_t (const ResolverObject &, uint8_t, uint8_t, _Bool &) const"
+    },
+    {
+      "calls": [
+        "GB",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "GetNewGRFVariable",
+      "storage": null,
+      "type": "uint32_t (const ResolverObject &, uint8_t, uint8_t, _Bool &) const"
+    },
+    {
+      "calls": [
+        "From",
+        "IsExpected",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 519,
+      "name": "ResolveReal",
+      "storage": null,
+      "type": "const SpriteGroup *(const RealSpriteGroup &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 576,
+      "name": "GetFeature",
+      "storage": null,
+      "type": "GrfSpecFeature (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "GetDebugID",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 634,
+      "name": "GetCustomStationRelocation",
+      "storage": null,
+      "type": "SpriteID (const StationSpec *, BaseStation *, TileIndex, uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 644,
+      "name": "GetCustomStationRelocation",
+      "storage": null,
+      "type": "void (SpriteLayoutProcessor &, const StationSpec *, BaseStation *, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 668,
+      "name": "GetCustomStationFoundationRelocation",
+      "storage": null,
+      "type": "SpriteID (const StationSpec *, BaseStation *, TileIndex, uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 682,
+      "name": "GetStationCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const StationSpec *, BaseStation *, TileIndex, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "GetErrorMessageFromLocationCallbackResult",
+        "GetTileSlope",
+        "HasBit",
+        "TileX",
+        "TileY",
+        "ToggleBit",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 698,
+      "name": "PerformStationTileSlopeCheck",
+      "storage": null,
+      "type": "CommandCost (TileIndex, TileIndex, const StationSpec *, Axis, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 726,
+      "name": "AllocateSpecToStation",
+      "storage": null,
+      "type": "std::optional<uint8_t> (const StationSpec *, BaseStation *)"
+    },
+    {
+      "calls": [
+        "StationUpdateCachedTriggers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 761,
+      "name": "AssignSpecToStation",
+      "storage": null,
+      "type": "void (const StationSpec *, BaseStation *, uint8_t)"
+    },
+    {
+      "calls": [
+        "GetCustomStationSpecIndex",
+        "GetRailTileArea",
+        "StationUpdateCachedTriggers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 778,
+      "name": "DeallocateSpecFromStation",
+      "storage": null,
+      "type": "void (BaseStation *, uint8_t)"
+    },
+    {
+      "calls": [
+        "DrawRailTileSeqInGUI",
+        "DrawSprite",
+        "Get",
+        "GetCompanyPalette",
+        "GetCustomRailSprite",
+        "GetCustomStationRelocation",
+        "GetRailTypeInfo",
+        "GetStationCallback",
+        "GetStationTileLayout",
+        "GroundSpritePaletteTransform",
+        "HasBit",
+        "SplitGroundSpriteForOverlay",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 825,
+      "name": "DrawStationTile",
+      "storage": null,
+      "type": "_Bool (int, int, RailType, Axis, StationClassID, uint)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetCustomStationSpecIndex",
+        "IsCustomStationSpecIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 893,
+      "name": "GetStationSpec",
+      "storage": null,
+      "type": "const StationSpec *(TileIndex)"
+    },
+    {
+      "calls": [
+        "GetStationCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 912,
+      "name": "GetAnimStationCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const StationSpec *, BaseStation *, TileIndex, int)"
+    },
+    {
+      "calls": [
+        "AnimateTile",
+        "GetByTile",
+        "GetStationSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 926,
+      "name": "AnimateStationTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "GB",
+        "GetRailTileArea",
+        "GetStationSpec",
+        "IsValidCargoType",
+        "Random",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 934,
+      "name": "TriggerStationAnimation",
+      "storage": null,
+      "type": "void (BaseStation *, TileIndex, StationAnimationTrigger, CargoType)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetCargoWaitingMask",
+        "GetRailTileArea",
+        "GetStationSpec",
+        "GetStationTileRandomBits",
+        "IsValidCargoType",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetStationTileRandomBits",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 980,
+      "name": "TriggerStationRandomisation",
+      "storage": null,
+      "type": "void (BaseStation *, TileIndex, StationRandomTrigger, CargoType)"
+    },
+    {
+      "calls": [
+        "GetStationSpecList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1060,
+      "name": "StationUpdateCachedTriggers",
+      "storage": null,
+      "type": "void (BaseStation *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "ui_count",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "index",
+          "type": "struct PoolID<unsigned short, struct StationClassIDTag, 65535, 65535>"
+        },
+        {
+          "bits": false,
+          "name": "spec",
+          "type": "std::vector<struct StationSpec *>"
+        },
+        {
+          "bits": false,
+          "name": "global_id",
+          "type": "GlobalID"
+        },
+        {
+          "bits": false,
+          "name": "name",
+          "type": "StringID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 53,
+      "methods": [
+        {
+          "calls": [],
+          "name": "InsertDefaults",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Specs",
+          "type": "std::span<struct StationSpec *const> (void) const"
+        },
+        {
+          "calls": [],
+          "name": "Classes",
+          "type": "std::span<const NewGRFClass<struct StationSpec, struct PoolID<unsigned short, struct StationClassIDTag, 65535, 65535> > > (void)"
+        },
+        {
+          "calls": [
+            "begin",
+            "distance",
+            "end"
+          ],
+          "name": "Insert",
+          "type": "void (struct StationSpec *)"
+        },
+        {
+          "calls": [],
+          "name": "Index",
+          "type": "struct PoolID<unsigned short, struct StationClassIDTag, 65535, 65535> (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSpecCount",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetUISpecCount",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSpec",
+          "type": "const struct StationSpec *(uint) const"
+        },
+        {
+          "calls": [],
+          "name": "IsUIAvailable",
+          "type": "_Bool (uint) const"
+        },
+        {
+          "calls": [
+            "InsertDefaults"
+          ],
+          "name": "Reset",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "End",
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "begin",
+            "compile_string_to_view",
+            "distance",
+            "end",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "Allocate",
+          "type": "struct PoolID<unsigned short, struct StationClassIDTag, 65535, 65535> (GlobalID)"
+        },
+        {
+          "calls": [
+            "Get"
+          ],
+          "name": "Assign",
+          "type": "void (struct StationSpec *)"
+        },
+        {
+          "calls": [],
+          "name": "GetClassCount",
+          "type": "uint (void)"
+        },
+        {
+          "calls": [],
+          "name": "GetUIClassCount",
+          "type": "uint (void)"
+        },
+        {
+          "calls": [],
+          "name": "Get",
+          "type": "NewGRFClass<StationSpec, StationClassID> *(struct PoolID<unsigned short, struct StationClassIDTag, 65535, 65535>)"
+        },
+        {
+          "calls": [],
+          "name": "GetByGrf",
+          "type": "const struct StationSpec *(GrfID, uint16_t)"
+        }
+      ],
+      "name": "NewGRFClass",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "AnimationBase<StationAnimationBase, StationSpec, BaseStation, int, GetAnimStationCallback, TileAnimationFrameAnimationHelper<BaseStation> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 918,
+      "name": "StationAnimationBase",
+      "tag": "struct"
+    }
+  ]
+}

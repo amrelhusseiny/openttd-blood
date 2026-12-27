@@ -1,0 +1,228 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/heightmap.cpp",
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "MAX_HEIGHTMAP_SIDE_LENGTH_IN_PIXELS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "MAX_HEIGHTMAP_SIZE_PIXELS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "256",
+        "20"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/heightmap.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "IsValidHeightmapDimension",
+      "storage": "static",
+      "type": "bool (size_t, size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "RGBToGreyscale",
+      "storage": "static",
+      "type": "uint8_t (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "RGBToGreyscale",
+        "operator[]",
+        "png_get_PLTE",
+        "png_get_channels",
+        "png_get_color_type",
+        "png_get_image_height",
+        "png_get_image_width",
+        "png_get_rows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "ReadHeightmapPNGImageData",
+      "storage": "static",
+      "type": "void (std::span<uint8_t>, png_structp, png_infop)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "GetEncodedString",
+        "Invalid",
+        "IsValidHeightmapDimension",
+        "ReadHeightmapPNGImageData",
+        "ShowErrorMessage",
+        "longjmp",
+        "operator*",
+        "png_create_info_struct",
+        "png_create_read_struct",
+        "png_destroy_read_struct",
+        "png_get_bit_depth",
+        "png_get_channels",
+        "png_get_image_height",
+        "png_get_image_width",
+        "png_init_io",
+        "png_read_png",
+        "png_set_longjmp_fn",
+        "png_set_packing",
+        "setjmp"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "ReadHeightmapPNG",
+      "storage": "static",
+      "type": "bool (std::string_view, uint *, uint *, std::vector<uint8_t> *)"
+    },
+    {
+      "calls": [
+        "RGBToGreyscale",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 221,
+      "name": "ReadHeightmapBMPImageData",
+      "storage": "static",
+      "type": "void (std::span<uint8_t>, const BmpInfo &, const BmpData &)"
+    },
+    {
+      "calls": [
+        "BmpReadBitmap",
+        "BmpReadHeader",
+        "FioFOpenFile",
+        "GetEncodedString",
+        "Invalid",
+        "IsValidHeightmapDimension",
+        "ReadHeightmapBMPImageData",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 281,
+      "name": "ReadHeightmapBMP",
+      "storage": "static",
+      "type": "bool (std::string_view, uint *, uint *, std::vector<uint8_t> *)"
+    },
+    {
+      "calls": [
+        "DistanceFromEdge",
+        "IsInnerTile",
+        "MakeClear",
+        "MakeVoid",
+        "NOT_REACHED",
+        "SetTileHeight",
+        "SizeX",
+        "SizeY",
+        "TileXY",
+        "current",
+        "max",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 326,
+      "name": "GreyscaleToMapHeights",
+      "storage": "static",
+      "type": "void (uint, uint, std::span<const uint8_t>)"
+    },
+    {
+      "calls": [
+        "IsInnerTile",
+        "MakeClear",
+        "RandomRange",
+        "SetTileHeight",
+        "SizeX",
+        "SizeY",
+        "TileHeight",
+        "TileXY",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "FixSlopes",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "ReadHeightmapBMP",
+        "ReadHeightmapPNG",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 500,
+      "name": "ReadHeightMap",
+      "storage": "static",
+      "type": "bool (DetailedFileType, std::string_view, uint *, uint *, std::vector<uint8_t> *)"
+    },
+    {
+      "calls": [
+        "ReadHeightMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 524,
+      "name": "GetHeightmapDimensions",
+      "storage": null,
+      "type": "bool (DetailedFileType, std::string_view, uint *, uint *)"
+    },
+    {
+      "calls": [
+        "FixSlopes",
+        "GreyscaleToMapHeights",
+        "IsMapSurroundedByWater",
+        "MarkWholeScreenDirty",
+        "ReadHeightMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 537,
+      "name": "LoadHeightmap",
+      "storage": null,
+      "type": "bool (DetailedFileType, std::string_view)"
+    },
+    {
+      "calls": [
+        "FixSlopes",
+        "MarkWholeScreenDirty",
+        "SetTileHeight",
+        "SizeX",
+        "SizeY",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 562,
+      "name": "FlatEmptyWorld",
+      "storage": null,
+      "type": "void (uint8_t)"
+    }
+  ],
+  "types": []
+}

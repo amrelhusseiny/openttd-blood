@@ -1,0 +1,78 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/bridge_map.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetTunnelBridgeDirection",
+        "IsBridgeTile",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "operator+="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/bridge_map.cpp",
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "GetBridgeEnd",
+      "storage": "static",
+      "type": "TileIndex (TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDir",
+        "GetBridgeAxis",
+        "GetBridgeEnd",
+        "ReverseDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "GetNorthernBridgeEnd",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "AxisToDiagDir",
+        "GetBridgeAxis",
+        "GetBridgeEnd"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "GetSouthernBridgeEnd",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetBridgeEnd",
+        "GetTunnelBridgeDirection"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetOtherBridgeEnd",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "ApplyFoundationToSlope",
+        "DiagDirToAxis",
+        "GetBridgeFoundation",
+        "GetTileSlopeZ",
+        "GetTunnelBridgeDirection",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "GetBridgeHeight",
+      "storage": null,
+      "type": "int (TileIndex)"
+    }
+  ],
+  "types": []
+}

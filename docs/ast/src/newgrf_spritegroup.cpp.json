@@ -1,0 +1,236 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "_spritegroup_pool",
+      "storage": null,
+      "type": "SpriteGroupPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "temp_store",
+      "storage": null,
+      "type": "TemporaryStorageArray<int32_t, 272>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 157,
+      "name": "_unhandled_variables",
+      "storage": null,
+      "type": "std::set<UnhandledVariableItem>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_spritegroup.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "Resolve",
+      "storage": null,
+      "type": "ResolverResult (const SpriteGroup *, ResolverObject &, _Bool)"
+    },
+    {
+      "calls": [
+        "GetGlobalVariable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "GetVariable",
+      "storage": "static",
+      "type": "uint32_t (const ResolverObject &, ScopeResolver *, uint8_t, uint32_t, _Bool &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "GetRandomBits",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "GetRandomTriggers",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "GetVariable",
+      "storage": null,
+      "type": "uint32_t (uint8_t, uint32_t, _Bool &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "StorePSA",
+      "storage": null,
+      "type": "void (uint, int32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "ResolveReal",
+      "storage": null,
+      "type": "const SpriteGroup *(const RealSpriteGroup &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "GetScope",
+      "storage": null,
+      "type": "ScopeResolver *(VarSpriteGroupScope, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 162,
+      "name": "ResetUnhandledVariableWarnings",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "UnhandledVariable",
+      "storage": null,
+      "type": "void (uint8_t) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "RangeHighComparator",
+      "storage": "static",
+      "type": "_Bool (const DeterministicSpriteGroupRange &, uint32_t)"
+    },
+    {
+      "calls": [
+        "EvalAdjustT",
+        "GB",
+        "GetVariable",
+        "NOT_REACHED",
+        "RangeHighComparator",
+        "Resolve",
+        "get_if",
+        "lower_bound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 227,
+      "name": "Resolve",
+      "storage": null,
+      "type": "ResolverResult (ResolverObject &) const"
+    },
+    {
+      "calls": [
+        "Resolve"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 290,
+      "name": "Resolve",
+      "storage": null,
+      "type": "ResolverResult (ResolverObject &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 310,
+      "name": "Resolve",
+      "storage": null,
+      "type": "ResolverResult (ResolverObject &) const"
+    },
+    {
+      "calls": [
+        "Resolve"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 315,
+      "name": "Resolve",
+      "storage": null,
+      "type": "ResolverResult (ResolverObject &) const"
+    },
+    {
+      "calls": [
+        "GetConstructionStageOffset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 331,
+      "name": "ProcessRegisters",
+      "storage": null,
+      "type": "SpriteLayoutProcessor (const ResolverObject &, uint8_t *) const"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "grfid",
+          "type": "GrfID"
+        },
+        {
+          "bits": false,
+          "name": "feature",
+          "type": "GrfSpecFeature"
+        },
+        {
+          "bits": false,
+          "name": "variable",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "callback",
+          "type": "CallbackID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 143,
+      "name": "UnhandledVariableItem",
+      "tag": "struct"
+    }
+  ]
+}

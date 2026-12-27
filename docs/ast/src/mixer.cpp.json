@@ -1,0 +1,275 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_active_channels",
+      "storage": "static",
+      "type": "std::atomic<MixerChannelMask>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_stop_channels",
+      "storage": "static",
+      "type": "std::atomic<MixerChannelMask>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_channels",
+      "storage": "static",
+      "type": "MixerChannel[8]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 43,
+      "name": "_play_rate",
+      "storage": "static",
+      "type": "uint32_t",
+      "values": [
+        "11025"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "_max_size",
+      "storage": "static",
+      "type": "uint32_t",
+      "values": [
+        "4294967295"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_music_stream",
+      "storage": "static",
+      "type": "MxStreamCallback"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_music_stream_mutex",
+      "storage": "static",
+      "type": "std::mutex"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_effect_vol",
+      "storage": "static",
+      "type": "std::atomic<uint8_t>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "MAX_VOLUME",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "32767"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/mixer.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "MxCloseChannel",
+      "storage": "static",
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "MxCloseAllChannels",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "MxCloseChannel",
+        "fill_n",
+        "mix_int16",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "MxMixSamples",
+      "storage": null,
+      "type": "void (void *, uint)"
+    },
+    {
+      "calls": [
+        "FindFirstBit",
+        "operator="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/mixer.cpp",
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "MxAllocateChannel",
+      "storage": null,
+      "type": "MixerChannel *()"
+    },
+    {
+      "calls": [
+        "operator->",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "MxSetChannelRawSrc",
+      "storage": null,
+      "type": "void (MixerChannel *, const std::shared_ptr<std::vector<std::byte>> &, uint, bool)"
+    },
+    {
+      "calls": [
+        "sin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "MxSetChannelVolume",
+      "storage": null,
+      "type": "void (MixerChannel *, uint, float)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 223,
+      "name": "MxActivateChannel",
+      "storage": null,
+      "type": "void (MixerChannel *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 235,
+      "name": "MxSetMusicSource",
+      "storage": null,
+      "type": "uint32_t (MxStreamCallback)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 243,
+      "name": "MxInitialize",
+      "storage": null,
+      "type": "bool (uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 256,
+      "name": "MxGetRate",
+      "storage": null,
+      "type": "uint32_t ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 261,
+      "name": "SetEffectVolume",
+      "storage": null,
+      "type": "void (uint8_t)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "memory",
+          "type": "std::shared_ptr<std::vector<std::byte>>"
+        },
+        {
+          "bits": null,
+          "name": "pos",
+          "type": "uint32_t"
+        },
+        {
+          "bits": null,
+          "name": "frac_pos",
+          "type": "uint32_t"
+        },
+        {
+          "bits": null,
+          "name": "frac_speed",
+          "type": "uint32_t"
+        },
+        {
+          "bits": null,
+          "name": "samples_left",
+          "type": "uint32_t"
+        },
+        {
+          "bits": null,
+          "name": "volume_left",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "volume_right",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "is16bit",
+          "type": "bool"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/mixer.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 19,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MixerChannel &(const MixerChannel &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "MixerChannel &(MixerChannel &&)"
+        }
+      ],
+      "name": "MixerChannel",
+      "tag": "struct"
+    }
+  ]
+}

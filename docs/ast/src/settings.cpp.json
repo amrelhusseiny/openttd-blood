@@ -1,0 +1,1258 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_settings_client",
+      "storage": null,
+      "type": "ClientSettings",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_settings_game",
+      "storage": null,
+      "type": "GameSettings",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_settings_newgame",
+      "storage": null,
+      "type": "GameSettings",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_old_vds",
+      "storage": null,
+      "type": "VehicleDefaultSettings",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_config_file",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 65,
+      "name": "_private_file",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_secrets_file",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 67,
+      "name": "_favs_file",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 69,
+      "name": "_settings_error_list",
+      "storage": "static",
+      "type": "ErrorList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 186,
+      "name": "INIFILE_VERSION",
+      "storage": null,
+      "type": "const IniFileVersion",
+      "values": [
+        "9",
+        "1"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "MinVersion",
+          "value": "0"
+        },
+        {
+          "name": "PrivateSecrets",
+          "value": "1"
+        },
+        {
+          "name": "GameType",
+          "value": "2"
+        },
+        {
+          "name": "LinkgraphSeconds",
+          "value": "3"
+        },
+        {
+          "name": "NetworkPrivateSettings",
+          "value": "4"
+        },
+        {
+          "name": "AutosaveRename",
+          "value": "5"
+        },
+        {
+          "name": "RightClickClose",
+          "value": "6"
+        },
+        {
+          "name": "RemoveGenerationSeed",
+          "value": "7"
+        },
+        {
+          "name": "DefaultRailRoad",
+          "value": "8"
+        },
+        {
+          "name": "MaxVersion",
+          "value": "9"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 171,
+      "name": "IniFileVersion",
+      "underlying": "uint16_t"
+    }
+  ],
+  "file": "src/settings.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GenericSettingTables",
+      "storage": "static",
+      "type": "const SettingTable &(void)[12]"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "PrivateSettingTables",
+      "storage": "static",
+      "type": "const SettingTable &(void)[1]"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "SecretSettingTables",
+      "storage": "static",
+      "type": "const SettingTable &(void)[1]"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "IsSignedVarMemType",
+      "storage": "static",
+      "type": "_Bool (VarType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 196,
+      "name": "ParseSingleValue",
+      "storage": null,
+      "type": "std::optional<int32_t> (std::string_view, int32_t, uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "ParseSingleValue",
+      "storage": null,
+      "type": "std::optional<uint32_t> (std::string_view, std::span<const std::string_view>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "ParseSingleValue",
+      "storage": null,
+      "type": "std::optional<_Bool> (std::string_view)"
+    },
+    {
+      "calls": [
+        "ParseSingleValue",
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 249,
+      "name": "LookupManyOfMany",
+      "storage": "static",
+      "type": "std::optional<uint32_t> (std::span<const std::string_view>, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 275,
+      "name": "ParseIntList",
+      "storage": "static",
+      "type": "std::optional<std::vector<uint32_t> > (std::string_view)"
+    },
+    {
+      "calls": [
+        "ParseIntList",
+        "SlVarSize",
+        "WriteValue",
+        "fill_n"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 310,
+      "name": "LoadIntList",
+      "storage": "static",
+      "type": "_Bool (std::optional<std::string_view>, void *, int, VarMemType)"
+    },
+    {
+      "calls": [
+        "GetVariableAddress",
+        "NOT_REACHED",
+        "format_append"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "FormatValue",
+      "storage": null,
+      "type": "std::string (const void *) const"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 358,
+      "name": "FormatSingleValue",
+      "storage": null,
+      "type": "std::string (uint) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "FormatValue",
+      "storage": null,
+      "type": "std::string (const void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 372,
+      "name": "FormatValue",
+      "storage": null,
+      "type": "std::string (const void *) const"
+    },
+    {
+      "calls": [
+        "GetEncodedString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 392,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "int32_t (std::string_view) const"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ParseSingleValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 411,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "int32_t (std::string_view) const"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "LookupManyOfMany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 425,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "int32_t (std::string_view) const"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ParseSingleValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 436,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "int32_t (std::string_view) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "GetTitle",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 461,
+      "name": "GetHelp",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 471,
+      "name": "GetValueParams",
+      "storage": null,
+      "type": "std::pair<StringParameter, StringParameter> (int32_t) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "GetDefaultValue",
+      "storage": null,
+      "type": "int32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 502,
+      "name": "GetRange",
+      "storage": null,
+      "type": "std::tuple<int32_t, uint32_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 513,
+      "name": "MakeValueValidAndWrite",
+      "storage": null,
+      "type": "void (const void *, int32_t) const"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ClampU",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 528,
+      "name": "MakeValueValid",
+      "storage": null,
+      "type": "void (int32_t &) const"
+    },
+    {
+      "calls": [
+        "GetVariableAddress",
+        "WriteValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 582,
+      "name": "Write",
+      "storage": null,
+      "type": "void (const void *, int32_t) const"
+    },
+    {
+      "calls": [
+        "GetVariableAddress",
+        "ReadValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 593,
+      "name": "Read",
+      "storage": null,
+      "type": "int32_t (const void *) const"
+    },
+    {
+      "calls": [
+        "StrMakeValidInPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 606,
+      "name": "MakeValueValid",
+      "storage": null,
+      "type": "void (std::string &) const"
+    },
+    {
+      "calls": [
+        "GetVariableAddress"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 622,
+      "name": "Write",
+      "storage": null,
+      "type": "void (const void *, std::string_view) const"
+    },
+    {
+      "calls": [
+        "GetVariableAddress"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 632,
+      "name": "Read",
+      "storage": null,
+      "type": "const std::string &(const void *) const"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 646,
+      "name": "IniLoadSettings",
+      "storage": "static",
+      "type": "void (IniFile &, const SettingTable &, std::string_view, void *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 687,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "void (const IniItem *, void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 693,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "void (const IniItem *, void *) const"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GetVariableAddress",
+        "LoadIntList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 700,
+      "name": "ParseValue",
+      "storage": null,
+      "type": "void (const IniItem *, void *) const"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 731,
+      "name": "IniSaveSettings",
+      "storage": "static",
+      "type": "void (IniFile &, const SettingTable &, std::string_view, void *, _Bool)"
+    },
+    {
+      "calls": [
+        "IsSignedVarMemType",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 762,
+      "name": "FormatValue",
+      "storage": null,
+      "type": "std::string (const void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 773,
+      "name": "FormatValue",
+      "storage": null,
+      "type": "std::string (const void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 779,
+      "name": "IsSameValue",
+      "storage": null,
+      "type": "_Bool (const IniItem *, void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 786,
+      "name": "IsDefaultValue",
+      "storage": null,
+      "type": "_Bool (void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 792,
+      "name": "ResetToDefault",
+      "storage": null,
+      "type": "void (void *) const"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 797,
+      "name": "FormatValue",
+      "storage": null,
+      "type": "std::string (const void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 804,
+      "name": "IsSameValue",
+      "storage": null,
+      "type": "_Bool (const IniItem *, void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 811,
+      "name": "IsDefaultValue",
+      "storage": null,
+      "type": "_Bool (void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 817,
+      "name": "ResetToDefault",
+      "storage": null,
+      "type": "void (void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 822,
+      "name": "IsSameValue",
+      "storage": null,
+      "type": "_Bool (const IniItem *, void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 828,
+      "name": "IsDefaultValue",
+      "storage": null,
+      "type": "_Bool (void *) const"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 834,
+      "name": "ResetToDefault",
+      "storage": null,
+      "type": "void (void *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 849,
+      "name": "IniLoadSettingList",
+      "storage": "static",
+      "type": "void (IniFile &, std::string_view, StringList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 871,
+      "name": "IniSaveSettingList",
+      "storage": "static",
+      "type": "void (IniFile &, std::string_view, StringList &)"
+    },
+    {
+      "calls": [
+        "IniLoadSettings"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 887,
+      "name": "IniLoadWindowSettings",
+      "storage": null,
+      "type": "void (IniFile &, std::string_view, WindowDesc *)"
+    },
+    {
+      "calls": [
+        "IniSaveSettings"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 898,
+      "name": "IniSaveWindowSettings",
+      "storage": null,
+      "type": "void (IniFile &, std::string_view, WindowDesc *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 908,
+      "name": "IsEditable",
+      "storage": null,
+      "type": "_Bool (_Bool) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 925,
+      "name": "GetType",
+      "storage": null,
+      "type": "SettingType (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 935,
+      "name": "AsIntSetting",
+      "storage": null,
+      "type": "const IntSettingDesc *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 945,
+      "name": "AsStringSetting",
+      "storage": null,
+      "type": "const StringSettingDesc *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 951,
+      "name": "PrepareOldDiffCustom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 952,
+      "name": "HandleOldDiffCustom",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 956,
+      "name": "ValidateSettings",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "DebugPrint",
+        "GetConfig",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 965,
+      "name": "AILoadConfig",
+      "storage": "static",
+      "type": "void (const IniFile &, std::string_view)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetConfig",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 994,
+      "name": "GameLoadConfig",
+      "storage": "static",
+      "type": "void (const IniFile &, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ParseIntList",
+        "ParseInteger",
+        "ShowErrorMessage",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1022,
+      "name": "GraphicsSetLoadConfig",
+      "storage": "static",
+      "type": "void (IniFile &)"
+    },
+    {
+      "calls": [
+        "ConvertHexToBytes",
+        "FillGRFDetails",
+        "FindGRFConfig",
+        "FioCheckFileExists",
+        "GetEncodedString",
+        "ParseIntList",
+        "ShowErrorMessage",
+        "end",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1075,
+      "name": "GRFLoadConfig",
+      "storage": "static",
+      "type": "GRFConfigList (const IniFile &, std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "from_chars"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1180,
+      "name": "LoadVersionFromConfig",
+      "storage": "static",
+      "type": "IniFileVersion (const IniFile &)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "GetConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1195,
+      "name": "AISaveConfig",
+      "storage": "static",
+      "type": "void (IniFile &, std::string_view)"
+    },
+    {
+      "calls": [
+        "GetConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1215,
+      "name": "GameSaveConfig",
+      "storage": "static",
+      "type": "void (IniFile &, std::string_view)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1237,
+      "name": "SaveVersionInConfig",
+      "storage": "static",
+      "type": "void (IniFile &)"
+    },
+    {
+      "calls": [
+        "GRFBuildParamList",
+        "GetUsedSet",
+        "byteswap",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1249,
+      "name": "GraphicsSetSaveConfig",
+      "storage": "static",
+      "type": "void (IniFile &)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "GRFBuildParamList",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1268,
+      "name": "GRFSaveConfig",
+      "storage": "static",
+      "type": "void (IniFile &, std::string_view, const GRFConfigList &)"
+    },
+    {
+      "calls": [
+        "GenericSettingTables",
+        "GetCustomCurrency",
+        "PrivateSettingTables",
+        "SecretSettingTables"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1281,
+      "name": "HandleSettingDescs",
+      "storage": "static",
+      "type": "void (IniFile &, IniFile &, IniFile &, SettingDescProc *, SettingDescProcList *, _Bool)"
+    },
+    {
+      "calls": [
+        "GetSettingDesc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1322,
+      "name": "RemoveEntriesFromIni",
+      "storage": "static",
+      "type": "void (IniFile &, const SettingTable &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1363,
+      "name": "IsConversionNeeded",
+      "storage": null,
+      "type": "_Bool (const ConfigIniFile &, const std::string &, const std::string &, const std::string &, const IniItem **)"
+    },
+    {
+      "calls": [
+        "AILoadConfig",
+        "BadgeClassLoadConfig",
+        "DebugReconsiderSendRemoteMessages",
+        "FindWindowById",
+        "GRFLoadConfig",
+        "GameLoadConfig",
+        "GraphicsSetLoadConfig",
+        "HandleOldDiffCustom",
+        "HandleSettingDescs",
+        "IniLoadSettingList",
+        "IniLoadSettings",
+        "IsConversionNeeded",
+        "LoadVersionFromConfig",
+        "ParseSingleValue",
+        "PickerLoadConfig",
+        "PrepareOldDiffCustom",
+        "ResetCurrencies",
+        "ScheduleErrorMessage",
+        "ShowFirstError",
+        "ValidateSettings"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1391,
+      "name": "LoadFromConfig",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "AISaveConfig",
+        "BadgeClassSaveConfig",
+        "GRFSaveConfig",
+        "GameSaveConfig",
+        "GraphicsSetSaveConfig",
+        "HandleSettingDescs",
+        "IniSaveSettingList",
+        "IniSaveSettings",
+        "LoadVersionFromConfig",
+        "PickerSaveConfig",
+        "PrivateSettingTables",
+        "RemoveEntriesFromIni",
+        "SaveVersionInConfig",
+        "SecretSettingTables"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1490,
+      "name": "SaveToConfig",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1565,
+      "name": "GetGRFPresetList",
+      "storage": null,
+      "type": "StringList (void)"
+    },
+    {
+      "calls": [
+        "GRFLoadConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1585,
+      "name": "LoadGRFPresetFromConfig",
+      "storage": null,
+      "type": "GRFConfigList (std::string_view)"
+    },
+    {
+      "calls": [
+        "GRFSaveConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1602,
+      "name": "SaveGRFPresetToConfig",
+      "storage": null,
+      "type": "void (std::string_view, GRFConfigList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1616,
+      "name": "DeleteGRFPresetFromConfig",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "SaveToConfig",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1632,
+      "name": "ChangeValue",
+      "storage": null,
+      "type": "void (const void *, int32_t) const"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1661,
+      "name": "GetSettingFromName",
+      "storage": "static",
+      "type": "const SettingDesc *(std::string_view, const SettingTable &)"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1686,
+      "name": "GetSaveLoadFromSettingTable",
+      "storage": null,
+      "type": "void (SettingTable, std::vector<SaveLoad> &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1700,
+      "name": "GetSaveLoadSettingTable",
+      "storage": null,
+      "type": "SettingTable (void)"
+    },
+    {
+      "calls": [
+        "GetSettingFromName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1731,
+      "name": "GetCompanySettingFromName",
+      "storage": "static",
+      "type": "const SettingDesc *(std::string_view)"
+    },
+    {
+      "calls": [
+        "GenericSettingTables",
+        "GetCompanySettingFromName",
+        "GetSettingFromName",
+        "PrivateSettingTables",
+        "SecretSettingTables"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1744,
+      "name": "GetSettingFromName",
+      "storage": null,
+      "type": "const SettingDesc *(std::string_view)"
+    },
+    {
+      "calls": [
+        "GenericSettingTables",
+        "GetSettingDesc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1767,
+      "name": "GetFilteredSettingCollection",
+      "storage": null,
+      "type": "std::vector<const SettingDesc *> (std::function<_Bool (const SettingDesc &)>)"
+    },
+    {
+      "calls": [
+        "GetGameSettings",
+        "GetSettingFromName",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1792,
+      "name": "CmdChangeSetting",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, const std::string &, int32_t)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompanySettingFromName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1818,
+      "name": "CmdChangeCompanySetting",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, const std::string &, int32_t)"
+    },
+    {
+      "calls": [
+        "GetGameSettings",
+        "IsValidID",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1840,
+      "name": "SetSettingValue",
+      "storage": null,
+      "type": "_Bool (const IntSettingDesc *, int32_t, _Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetSettingDesc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1880,
+      "name": "SetDefaultCompanySettings",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetSettingDesc",
+        "SendNet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1893,
+      "name": "SyncCompanySettings",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1918,
+      "name": "SetSettingValue",
+      "storage": null,
+      "type": "_Bool (const StringSettingDesc *, std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "SaveToConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1934,
+      "name": "ChangeValue",
+      "storage": null,
+      "type": "void (const void *, std::string &&) const"
+    },
+    {
+      "calls": [
+        "GetSettingFromName",
+        "IConsolePrint",
+        "SetSettingValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1947,
+      "name": "IConsoleSetSetting",
+      "storage": null,
+      "type": "void (std::string_view, std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "GetSettingFromName",
+        "SetSettingValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1979,
+      "name": "IConsoleSetSetting",
+      "storage": null,
+      "type": "void (std::string_view, int)"
+    },
+    {
+      "calls": [
+        "GetSettingFromName",
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1991,
+      "name": "IConsoleGetSetting",
+      "storage": null,
+      "type": "void (std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "GetGameSettings",
+        "GetSettingDesc",
+        "IConsolePrint",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2014,
+      "name": "IConsoleListSettingsTable",
+      "storage": "static",
+      "type": "void (const SettingTable &, std::string_view)"
+    },
+    {
+      "calls": [
+        "GenericSettingTables",
+        "IConsoleListSettingsTable",
+        "IConsolePrint",
+        "PrivateSettingTables",
+        "SecretSettingTables"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2029,
+      "name": "IConsoleListSettings",
+      "storage": null,
+      "type": "void (std::string_view)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "IniFile"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 145,
+      "name": "ConfigIniFile",
+      "tag": "class"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/pbs.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCrossingReservationTrackBits",
+        "GetDepotReservationTrackBits",
+        "GetRailReservationTrackBits",
+        "GetStationReservationTrackBits",
+        "GetTileType",
+        "GetTunnelBridgeReservationTrackBits",
+        "GetTunnelBridgeTransportType",
+        "HasStationRail",
+        "IsLevelCrossing",
+        "IsPlainRail",
+        "IsRailDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 24,
+      "name": "GetReservedTrackbits",
+      "storage": null,
+      "type": "TrackBits (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsCompatibleTrainStationTile",
+        "MarkTileDirtyByTile",
+        "SetRailStationReservation",
+        "TileAdd",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "SetRailStationPlatformReservation",
+      "storage": null,
+      "type": "void (TileIndex, DiagDirection, _Bool)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetTileType",
+        "GetTunnelBridgeReservationTrackBits",
+        "GetTunnelBridgeTransportType",
+        "HasCrossingReservation",
+        "HasDepotReservation",
+        "HasStationRail",
+        "HasStationReservation",
+        "IsBridgeTile",
+        "IsLevelCrossing",
+        "IsPlainRail",
+        "IsRailDepot",
+        "MarkBridgeDirty",
+        "MarkTileDirtyByTile",
+        "SetCrossingReservation",
+        "SetDepotReservation",
+        "SetRailStationReservation",
+        "SetTunnelBridgeReservation",
+        "TriggerStationAnimation",
+        "TriggerStationRandomisation",
+        "TryReserveTrack",
+        "UpdateLevelCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "TryReserveRailTrack",
+      "storage": null,
+      "type": "_Bool (TileIndex, Track, _Bool)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "GetTunnelBridgeTransportType",
+        "HasStationRail",
+        "IsBridgeTile",
+        "IsLevelCrossing",
+        "IsPlainRail",
+        "IsRailDepot",
+        "MarkBridgeDirty",
+        "MarkTileDirtyByTile",
+        "SetCrossingReservation",
+        "SetDepotReservation",
+        "SetRailStationReservation",
+        "SetTunnelBridgeReservation",
+        "UnreserveTrack",
+        "UpdateLevelCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "UnreserveRailTrack",
+      "storage": null,
+      "type": "void (TileIndex, Track)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrackdir",
+        "FindFirstTrackdir",
+        "GetReservedTrackbits",
+        "HasBlockSignalOnTrackdir",
+        "HasOnewaySignalBlockingTrackdir",
+        "HasReservedTracks",
+        "HasStationReservation",
+        "IsRailDepotTile",
+        "TileOffsByDiagDir",
+        "TrackBitsToTrackdirBits",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "FollowReservation",
+      "storage": "static",
+      "type": "PBSTileInfo (Owner, RailTypes, TileIndex, Trackdir, _Bool)"
+    },
+    {
+      "calls": [
+        "From",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 279,
+      "name": "CheckTrainsOnTrack",
+      "storage": "static",
+      "type": "void (FindTrainOnTrackInfo &, TileIndex)"
+    },
+    {
+      "calls": [
+        "CheckTrainsOnTrack",
+        "FollowReservation",
+        "GetAllCompatibleRailTypes",
+        "GetDepotReservationTrackBits",
+        "GetOtherTunnelBridgeEnd",
+        "IsCompatibleTrainStationTile",
+        "IsRailDepotTile",
+        "IsRailStationTile",
+        "IsSafeWaitingPosition",
+        "IsTileType",
+        "ReverseTrackdir",
+        "TileOffsByDiagDir",
+        "TrackdirToExitdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 301,
+      "name": "FollowTrainReservation",
+      "storage": null,
+      "type": "PBSTileInfo (const Train *, Vehicle **)"
+    },
+    {
+      "calls": [
+        "CheckTrainsOnTrack",
+        "FollowReservation",
+        "GetOtherTunnelBridgeEnd",
+        "GetRailTypeInfo",
+        "GetTileOwner",
+        "GetTileRailType",
+        "HasOnewaySignalBlockingTrackdir",
+        "HasPbsSignalOnTrackdir",
+        "IsCompatibleTrainStationTile",
+        "IsRailStationTile",
+        "IsTileType",
+        "ReverseTrackdir",
+        "TileOffsByDiagDir",
+        "TrackToTrackdir",
+        "TrackdirToExitdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 345,
+      "name": "GetTrainForReservation",
+      "storage": null,
+      "type": "Train *(TileIndex, Track)"
+    },
+    {
+      "calls": [
+        "DiagdirReachesTrackdirs",
+        "FindFirstTrackdir",
+        "GetAllCompatibleRailTypes",
+        "GetSignalType",
+        "GetTileRailType",
+        "HasBlockSignalOnTrackdir",
+        "HasPbsSignalOnTrackdir",
+        "HasSignalOnTrackdir",
+        "IsRailDepotTile",
+        "IsTileType",
+        "Rail90DegTurnDisallowed",
+        "ReverseTrackdir",
+        "TrackdirCrossesTrackdirs",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 395,
+      "name": "IsSafeWaitingPosition",
+      "storage": null,
+      "type": "_Bool (const Train *, TileIndex, Trackdir, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "DiagdirReachesTrackdirs",
+        "GetReservedTrackbits",
+        "GetTileRailType",
+        "HasBlockSignalOnTrackdir",
+        "HasReservedTracks",
+        "IsRailDepotTile",
+        "Rail90DegTurnDisallowed",
+        "TrackOverlapsTracks",
+        "TrackdirBitsToTrackBits",
+        "TrackdirCrossesTrackdirs",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 439,
+      "name": "IsWaitingPositionFree",
+      "storage": null,
+      "type": "_Bool (const Train *, TileIndex, Trackdir, _Bool)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "res",
+          "type": "PBSTileInfo"
+        },
+        {
+          "bits": false,
+          "name": "best",
+          "type": "Train *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 266,
+      "name": "FindTrainOnTrackInfo",
+      "tag": "struct"
+    }
+  ]
+}

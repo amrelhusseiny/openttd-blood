@@ -1,0 +1,526 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "MAX_SHIP_DEPOT_SEARCH_DISTANCE",
+      "storage": null,
+      "type": "const int",
+      "values": [
+        "80"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 67,
+      "name": "_ship_sprites",
+      "storage": "static",
+      "type": "const uint16_t[4]",
+      "values": [
+        "3677",
+        "3669",
+        "3685",
+        "3693"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/ship_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "IsTileType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "GetEffectiveWaterClass",
+      "storage": null,
+      "type": "WaterClass (TileIndex)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "IsValidImageIndex",
+      "storage": null,
+      "type": "_Bool (uint8_t)"
+    },
+    {
+      "calls": [
+        "GetTileTrackStatus",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "GetTileShipTrackStatus",
+      "storage": "static",
+      "type": "TrackBits (TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCustomVehicleIcon",
+        "IsCustomVehicleSpriteNum",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "GetShipIcon",
+      "storage": "static",
+      "type": "void (EngineID, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetShipIcon",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "DrawShipEngine",
+      "storage": null,
+      "type": "void (int, int, int, int, EngineID, PaletteID, EngineImageType)"
+    },
+    {
+      "calls": [
+        "GetShipIcon",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "GetShipSpriteSize",
+      "storage": null,
+      "type": "void (EngineID, uint &, uint &, int &, int &, EngineImageType)"
+    },
+    {
+      "calls": [
+        "GetCustomVehicleSprite",
+        "IsCustomVehicleSpriteNum",
+        "ReverseDir",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "GetImage",
+      "storage": null,
+      "type": "void (Direction, EngineImageType, VehicleSpriteSeq *) const"
+    },
+    {
+      "calls": [
+        "CalculateWaterRegionPatchHash",
+        "DistanceSquare",
+        "GetWaterRegionPatchInfo",
+        "IsShipDepotTile",
+        "IsTileOwner",
+        "Iterate",
+        "VisitWaterRegionPatchNeighbours",
+        "abs",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "FindClosestShipDepot",
+      "storage": "static",
+      "type": "const Depot *(const Vehicle *, uint)"
+    },
+    {
+      "calls": [
+        "FindClosestShipDepot",
+        "Get",
+        "SetWindowWidgetDirty",
+        "VehicleServiceInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 208,
+      "name": "CheckIfShipNeedsService",
+      "storage": "static",
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "GetEffectiveWaterClass",
+        "GetVehicleProperty",
+        "ShipVehInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "UpdateCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetPrice",
+        "GetVehicleProperty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 251,
+      "name": "GetRunningCost",
+      "storage": null,
+      "type": "Money (void) const"
+    },
+    {
+      "calls": [
+        "AgeVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 259,
+      "name": "OnNewCalendarDay",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckIfShipNeedsService",
+        "CheckOrders",
+        "CheckVehicleBreakdown",
+        "DecreaseVehicleValue",
+        "EconomyAgeVehicle",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "SubtractMoneyFromCompanyFract"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "OnNewEconomyDay",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DiagDirToDiagTrackdir",
+        "DirToDiagDir",
+        "FindFirstTrack",
+        "GetShipDepotDirection",
+        "TrackDirectionToTrackdir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 292,
+      "name": "GetVehicleTrackdir",
+      "storage": null,
+      "type": "Trackdir (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 309,
+      "name": "MarkDirty",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "PlayVehicleSound",
+        "ShipVehInfo",
+        "SndPlayVehicleFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 316,
+      "name": "PlayLeaveStationSound",
+      "storage": null,
+      "type": "void (_Bool) const"
+    },
+    {
+      "calls": [
+        "CanVehicleUseStation",
+        "Get",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 322,
+      "name": "GetOrderStationLocation",
+      "storage": null,
+      "type": "TileIndex (StationID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "UpdateDeltaXY",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "YapfShipCheckReverse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 360,
+      "name": "CheckReverseShip",
+      "storage": "static",
+      "type": "_Bool (const Ship *, Trackdir *)"
+    },
+    {
+      "calls": [
+        "AxisToTrack",
+        "CheckReverseShip",
+        "DiagDirToDir",
+        "GetDepotIndex",
+        "GetShipDepotAxis",
+        "HasVehicleOnTile",
+        "InvalidateWindowData",
+        "IsShipDepotTile",
+        "ReverseDir",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "TrackdirToExitdir",
+        "VehicleEnterDepot",
+        "VehicleServiceInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 371,
+      "name": "CheckShipStayInDepot",
+      "storage": "static",
+      "type": "_Bool (Ship *)"
+    },
+    {
+      "calls": [
+        "SetWindowWidgetDirty",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "ShipAccelerate",
+      "storage": "static",
+      "type": "uint (Vehicle *)"
+    },
+    {
+      "calls": [
+        "AddVehicleNewsItem",
+        "GetEncodedString",
+        "NewEvent"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 447,
+      "name": "ShipArrivesAt",
+      "storage": "static",
+      "type": "void (const Vehicle *, Station *)"
+    },
+    {
+      "calls": [
+        "FindFirstTrack",
+        "IsDiagonalTrack",
+        "TrackBitsToTrack",
+        "TrackToOppositeTrack",
+        "TrackdirToTrack",
+        "YapfShipChooseTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 473,
+      "name": "ChooseShipTrack",
+      "storage": "static",
+      "type": "Track (Ship *, TileIndex, TrackBits)"
+    },
+    {
+      "calls": [
+        "DiagdirReachesTracks",
+        "GetTileShipTrackStatus"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 512,
+      "name": "GetAvailShipTracks",
+      "storage": "static",
+      "type": "TrackBits (TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "DirToDiagDir",
+        "GetInclinedSlopeDirection",
+        "GetLockPart",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "GetTileZ",
+        "IsLock",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 524,
+      "name": "ShipTestUpDownOnLock",
+      "storage": "static",
+      "type": "int (const Ship *)"
+    },
+    {
+      "calls": [
+        "SetWindowWidgetDirty",
+        "ShipTestUpDownOnLock"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 549,
+      "name": "ShipMoveUpDownOnLock",
+      "storage": "static",
+      "type": "_Bool (Ship *)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetStationIndex",
+        "IsDockTile",
+        "IsDockWaterPart",
+        "IsOilRig",
+        "IsTileType",
+        "IsValidTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 575,
+      "name": "IsShipDestinationTile",
+      "storage": null,
+      "type": "_Bool (TileIndex, StationID)"
+    },
+    {
+      "calls": [
+        "ReverseDir",
+        "TrackdirBitsToTrackBits",
+        "TrackdirToTrackdirBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 592,
+      "name": "ReverseShipIntoTrackdir",
+      "storage": "static",
+      "type": "void (Ship *, Trackdir)"
+    },
+    {
+      "calls": [
+        "ReverseDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 619,
+      "name": "ReverseShip",
+      "storage": "static",
+      "type": "void (Ship *)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "CheckReverseShip",
+        "CheckShipStayInDepot",
+        "ChooseShipTrack",
+        "DiagdirBetweenTiles",
+        "DirDifference",
+        "DistanceManhattan",
+        "Get",
+        "GetAvailShipTracks",
+        "GetEffectiveWaterClass",
+        "GetNewVehiclePos",
+        "GetTileTrackStatus",
+        "IsDockingTile",
+        "IsShipDestinationTile",
+        "IsTileType",
+        "IsValidTile",
+        "IsValidTrack",
+        "LimitDirDiff",
+        "ProcessOrders",
+        "ReverseShip",
+        "ReverseShipIntoTrackdir",
+        "SetWindowWidgetDirty",
+        "ShipAccelerate",
+        "ShipArrivesAt",
+        "ShipMoveUpDownOnLock",
+        "TileAddByDiagDir",
+        "TrackdirBitsToTrackBits",
+        "UpdateVehicleTimetable",
+        "VehicleEnterDepot",
+        "VehicleEnterTile",
+        "VehicleEnterTileCoordinates",
+        "VehicleExitDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 639,
+      "name": "ShipController",
+      "storage": "static",
+      "type": "void (Ship *)"
+    },
+    {
+      "calls": [
+        "ShipController"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 807,
+      "name": "Tick",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 818,
+      "name": "SetDestTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DiagDirToDir",
+        "Get",
+        "GetShipDepotDirection",
+        "GetShipDepotNorthTile",
+        "GetSlopePixelZ",
+        "Invalid",
+        "Random",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 833,
+      "name": "CmdBuildShip",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, const Engine *, Vehicle **)"
+    },
+    {
+      "calls": [
+        "FindClosestShipDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 902,
+      "name": "FindClosestDepot",
+      "storage": null,
+      "type": "ClosestDepot (void)"
+    }
+  ],
+  "types": []
+}

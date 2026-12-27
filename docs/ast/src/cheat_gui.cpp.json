@@ -1,0 +1,476 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/cheat_gui.cpp",
+      "kind": "VarDecl",
+      "line": 50,
+      "name": "_money_cheat_amount",
+      "storage": "static",
+      "type": "int32_t",
+      "values": [
+        "10000000"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 204,
+      "name": "_cheats_ui",
+      "storage": "static",
+      "type": "const CheatEntry[9]"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 219,
+      "name": "_nested_cheat_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 641,
+      "name": "_cheats_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "CHT_MONEY",
+          "value": null
+        },
+        {
+          "name": "CHT_CHANGE_COMPANY",
+          "value": null
+        },
+        {
+          "name": "CHT_EXTRA_DYNAMITE",
+          "value": null
+        },
+        {
+          "name": "CHT_CROSSINGTUNNELS",
+          "value": null
+        },
+        {
+          "name": "CHT_NO_JETCRASH",
+          "value": null
+        },
+        {
+          "name": "CHT_SETUP_PROD",
+          "value": null
+        },
+        {
+          "name": "CHT_STATION_RATING",
+          "value": null
+        },
+        {
+          "name": "CHT_EDIT_MAX_HL",
+          "value": null
+        },
+        {
+          "name": "CHT_CHANGE_DATE",
+          "value": null
+        },
+        {
+          "name": "CHT_NUM_CHEATS",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 170,
+      "name": "CheatNumbers",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/cheat_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Post",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "ClickMoneyCheat",
+      "storage": "static",
+      "type": "int32_t (int32_t, int32_t)"
+    },
+    {
+      "calls": [
+        "GetPoolSize",
+        "IsValidID",
+        "SetLocalCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "ClickChangeCompanyCheat",
+      "storage": "static",
+      "type": "int32_t (int32_t, int32_t)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "ClickSetProdCheat",
+      "storage": "static",
+      "type": "int32_t (int32_t, int32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "CalendarEnginesMonthlyLoop",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CalendarEnginesMonthlyLoop",
+        "Clamp",
+        "ConvertDateToYMD",
+        "ConvertYMDToDate",
+        "InvalidateWindowClassesData",
+        "Iterate",
+        "ResetSignalVariant",
+        "SetDate",
+        "SetWindowDirty",
+        "UsingWallclockUnits",
+        "operator*",
+        "operator++",
+        "operator-",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "ClickChangeDateCheat",
+      "storage": "static",
+      "type": "int32_t (int32_t, int32_t)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetEncodedString",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "Iterate",
+        "ReloadNewGRFData",
+        "ShowErrorMessage",
+        "TileHeight",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "ClickChangeMaxHlCheat",
+      "storage": "static",
+      "type": "int32_t (int32_t, int32_t)"
+    },
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 649,
+      "name": "ShowCheatWindow",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "type",
+          "type": "VarMemType"
+        },
+        {
+          "bits": null,
+          "name": "str",
+          "type": "StringID"
+        },
+        {
+          "bits": null,
+          "name": "variable",
+          "type": "void *"
+        },
+        {
+          "bits": null,
+          "name": "been_used",
+          "type": "bool *"
+        },
+        {
+          "bits": null,
+          "name": "proc",
+          "type": "CheckButtonClick *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 192,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CheatEntry &(const CheatEntry &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CheatEntry &(CheatEntry &&)"
+        }
+      ],
+      "name": "CheatEntry",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "clicked",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "clicked_cheat",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "icon",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "sandbox_settings",
+          "type": "std::vector<const SettingDesc *>"
+        },
+        {
+          "bits": null,
+          "name": "clicked_setting",
+          "type": "const SettingDesc *"
+        },
+        {
+          "bits": null,
+          "name": "last_clicked_setting",
+          "type": "const SettingDesc *"
+        },
+        {
+          "bits": null,
+          "name": "valuewindow_entry",
+          "type": "const SettingDesc *"
+        },
+        {
+          "bits": null,
+          "name": "daily_interval",
+          "type": "const IntervalTimer<TimerGameCalendar>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 235,
+      "methods": [
+        {
+          "calls": [
+            "GetSpriteSize",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "DrawArrowButtons",
+            "DrawBoolButton",
+            "DrawCompanyIcon",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetHorizontalDimension",
+            "GetString",
+            "GetStringBoundingBox",
+            "ReadValue",
+            "operator="
+          ],
+          "name": "DrawCheatWidget",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawSettingsWidget",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "DrawArrowButtons",
+            "DrawBoolButton",
+            "DrawDropDownButton",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetGameSettings",
+            "GetHorizontalDimension",
+            "GetString",
+            "get"
+          ],
+          "name": "DrawSetting",
+          "type": "void (const Rect, const SettingDesc *) const"
+        },
+        {
+          "calls": [],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "ConvertYMDToDate",
+            "GetCharacterHeight",
+            "GetHorizontalDimension",
+            "GetString",
+            "GetStringBoundingBox",
+            "max"
+          ],
+          "name": "UpdateCheatPanelSize",
+          "type": "void (Dimension &)"
+        },
+        {
+          "calls": [
+            "GetHorizontalDimension",
+            "GetString",
+            "GetStringBoundingBox",
+            "get",
+            "max",
+            "operator*",
+            "operator++",
+            "operator==",
+            "size"
+          ],
+          "name": "UpdateSettingsPanelSize",
+          "type": "void (Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "GetHorizontalDimension",
+            "GetString",
+            "IsInsideMM",
+            "ReadValue",
+            "ShowQueryString",
+            "WriteValue"
+          ],
+          "name": "CheatPanelClick",
+          "type": "void (Point)"
+        },
+        {
+          "calls": [
+            "GetCurrency",
+            "GetGameSettings",
+            "GetHorizontalDimension",
+            "GetString",
+            "ShowQueryString",
+            "operator[]"
+          ],
+          "name": "SettingsPanelClick",
+          "type": "void (Point)"
+        },
+        {
+          "calls": [
+            "GetGameSettings",
+            "GetHorizontalDimension",
+            "SetSettingValue"
+          ],
+          "name": "ChangeSettingValue",
+          "type": "void (const IntSettingDesc *, int)"
+        },
+        {
+          "calls": [
+            "GetEncodedString",
+            "GuiShowTooltips",
+            "operator[]"
+          ],
+          "name": "OnTooltip",
+          "type": "bool (Point, WidgetID, TooltipCloseCondition)"
+        },
+        {
+          "calls": [],
+          "name": "OnTimeout",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "ClampTo",
+            "GetCurrency",
+            "ParseInteger",
+            "ReadValue",
+            "SetSettingValue",
+            "WriteValue",
+            "operator*",
+            "operator->",
+            "operator="
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CheatWindow &(const CheatWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CheatWindow &(CheatWindow &&)"
+        }
+      ],
+      "name": "CheatWindow",
+      "tag": "struct"
+    }
+  ]
+}

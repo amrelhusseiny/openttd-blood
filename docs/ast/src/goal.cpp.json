@@ -1,0 +1,146 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/goal.cpp",
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_goal_pool",
+      "storage": null,
+      "type": "GoalPool"
+    }
+  ],
+  "enums": [],
+  "file": "src/goal.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "GetNumItems",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidGoalDestination",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "CmdCreateGoal",
+      "storage": null,
+      "type": "std::tuple<CommandCost, GoalID> (DoCommandFlags, CompanyID, GoalType, GoalTypeID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetNumItems",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/goal.cpp",
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "CmdRemoveGoal",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GoalID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidGoalDestination",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "CmdSetGoalDestination",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GoalID, GoalType, GoalTypeID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "CmdSetGoalText",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GoalID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "CmdSetGoalProgress",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GoalID, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "CmdSetGoalCompleted",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GoalID, bool)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "Invalid",
+        "IsValidID",
+        "ShowGoalQuestion",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 243,
+      "name": "CmdGoalQuestion",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, uint16_t, uint32_t, bool, GoalQuestionButtons, GoalQuestionType, const EncodedString &)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "NewEvent",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 285,
+      "name": "CmdGoalQuestionAnswer",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, uint16_t, GoalQuestionButton)"
+    }
+  ],
+  "types": []
+}

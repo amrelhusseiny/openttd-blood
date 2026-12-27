@@ -1,0 +1,287 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "frame_counter",
+      "storage": null,
+      "type": "uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "info",
+      "storage": null,
+      "type": "GameInfo *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "instance",
+      "storage": null,
+      "type": "std::unique_ptr<GameInstance>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "scanner_info",
+      "storage": null,
+      "type": "std::unique_ptr<GameScannerInfo>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "scanner_library",
+      "storage": null,
+      "type": "std::unique_ptr<GameScannerLibrary>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/game/game_core.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SetInactive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GameLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoScan",
+        "Uninitialize",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetConfig",
+        "InvalidateWindowClassesData",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "StartNew",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Rescan",
+        "ResetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "Uninitialize",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "Pause",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "Unpause",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "IsPaused",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "NewEvent",
+      "storage": null,
+      "type": "void (ScriptEvent *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "ResetInstance",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "ResetConfig",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoScan",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "ResetConfig",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "Rescan",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SaveEmpty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "Save",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 196,
+      "name": "GetConsoleList",
+      "storage": null,
+      "type": "void (std::back_insert_iterator<std::string> &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "GetConsoleLibraryList",
+      "storage": null,
+      "type": "void (std::back_insert_iterator<std::string> &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "GetInfoList",
+      "storage": null,
+      "type": "const ScriptInfoList *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 211,
+      "name": "GetUniqueInfoList",
+      "storage": null,
+      "type": "const ScriptInfoList *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "FindInfo",
+      "storage": null,
+      "type": "GameInfo *(const std::string &, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 221,
+      "name": "FindLibrary",
+      "storage": null,
+      "type": "GameLibrary *(const std::string &, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 226,
+      "name": "ResetInstance",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "HasGame",
+      "storage": null,
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 249,
+      "name": "HasGameLibrary",
+      "storage": null,
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "GetScannerInfo",
+      "storage": null,
+      "type": "GameScannerInfo *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "GetScannerLibrary",
+      "storage": null,
+      "type": "GameScannerLibrary *(void)"
+    }
+  ],
+  "types": []
+}

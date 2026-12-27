@@ -1,0 +1,206 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_debug_remote_console",
+      "storage": null,
+      "type": "std::atomic<bool>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_debug_remote_console_mutex",
+      "storage": null,
+      "type": "std::mutex"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_debug_remote_console_queue",
+      "storage": null,
+      "type": "std::vector<QueuedDebugItem>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_debug_remote_console_queue_spare",
+      "storage": null,
+      "type": "std::vector<QueuedDebugItem>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "_debug_level",
+      "storage": null,
+      "type": "EnumIndexArray<Severity, Facility, Facility::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_debug_facilities",
+      "storage": "static",
+      "type": "EnumIndexArray<std::string_view, Facility, Facility::End>"
+    }
+  ],
+  "enums": [],
+  "file": "src/debug.cpp",
+  "functions": [
+    {
+      "calls": [
+        "format_to",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "DumpDebugFacilityNames",
+      "storage": null,
+      "type": "void (std::back_insert_iterator<std::string> &)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "GetLogPrefix",
+        "fflush",
+        "move",
+        "operator*",
+        "operator[]",
+        "print"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/debug.cpp",
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "DebugPrint",
+      "storage": null,
+      "type": "void (Facility, Severity, std::string &&)"
+    },
+    {
+      "calls": [
+        "distance",
+        "end",
+        "format",
+        "operator()",
+        "operator*",
+        "operator=",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/debug.cpp",
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "SetDebugString",
+      "storage": null,
+      "type": "void (std::string_view, SetDebugStringErrorFunc *)"
+    },
+    {
+      "calls": [
+        "format_append",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/debug.cpp",
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "GetDebugString",
+      "storage": null,
+      "type": "std::string ()"
+    },
+    {
+      "calls": [
+        "format",
+        "localtime",
+        "operator=",
+        "time"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 190,
+      "name": "GetLogPrefix",
+      "storage": null,
+      "type": "std::string (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkAdminConsole",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "DebugSendRemoteMessages",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "IterateActive",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "DebugReconsiderSendRemoteMessages",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "facility",
+          "type": "Facility"
+        },
+        {
+          "bits": null,
+          "name": "message",
+          "type": "std::string"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/debug.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 29,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "QueuedDebugItem &(const QueuedDebugItem &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "QueuedDebugItem &(QueuedDebugItem &&)"
+        }
+      ],
+      "name": "QueuedDebugItem",
+      "tag": "struct"
+    }
+  ]
+}

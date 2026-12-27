@@ -1,0 +1,451 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 804,
+      "name": "_nested_timetable_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "0",
+        "-122",
+        "14",
+        "1",
+        "16",
+        "14",
+        "17",
+        "14",
+        "18",
+        "14",
+        "24",
+        "1",
+        "14",
+        "2",
+        "1",
+        "0",
+        "4",
+        "29",
+        "-1",
+        "13",
+        "1",
+        "14",
+        "3",
+        "0",
+        "1",
+        "4",
+        "34",
+        "14",
+        "4",
+        "1",
+        "14",
+        "5",
+        "1",
+        "0",
+        "24",
+        "24",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "7",
+        "1",
+        "0",
+        "1",
+        "1",
+        "-122",
+        "14",
+        "8",
+        "1",
+        "0",
+        "1",
+        "1",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "15",
+        "1",
+        "0",
+        "1",
+        "1",
+        "-122",
+        "14",
+        "16",
+        "1",
+        "0",
+        "1",
+        "1",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "6",
+        "1",
+        "0",
+        "1",
+        "1",
+        "-122",
+        "14",
+        "9",
+        "1",
+        "0",
+        "1",
+        "1",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "10",
+        "1",
+        "0",
+        "1",
+        "1",
+        "29",
+        "-1",
+        "14",
+        "-122",
+        "14",
+        "11",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "14",
+        "1",
+        "0",
+        "1",
+        "1",
+        "26",
+        "0",
+        "-125",
+        "14",
+        "12",
+        "0",
+        "1",
+        "19",
+        "14",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 853,
+      "name": "_timetable_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "400",
+        "130",
+        "27",
+        "46",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/timetable_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "GetTimetableParameters",
+      "storage": null,
+      "type": "std::pair<StringParameter, StringParameter> (TimerGameTick::Ticks)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "TicksPerTimetableUnit",
+      "storage": "static",
+      "type": "TimerGameTick::Ticks (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "VehicleIsAboveLatenessThreshold",
+      "storage": null,
+      "type": "_Bool (TimerGameTick::Ticks, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "CanDetermineTimeTaken",
+      "storage": "static",
+      "type": "_Bool (const Order &, _Bool)"
+    },
+    {
+      "calls": [
+        "CanDetermineTimeTaken"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "FillTimetableArrivalDepartureTable",
+      "storage": "static",
+      "type": "void (const Vehicle *, VehicleOrderID, _Bool, std::vector<TimetableArrivalDeparture> &, TimerGameTick::Ticks)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 864,
+      "name": "ShowTimetableWindow",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "arrival",
+          "type": "TimerGameTick::Ticks"
+        },
+        {
+          "bits": false,
+          "name": "departure",
+          "type": "TimerGameTick::Ticks"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 38,
+      "name": "TimetableArrivalDeparture",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "sel_index",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "query_widget",
+          "type": "VehicleTimetableWidgets"
+        },
+        {
+          "bits": false,
+          "name": "vehicle",
+          "type": "const Vehicle *"
+        },
+        {
+          "bits": false,
+          "name": "show_expected",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": false,
+          "name": "set_start_date_all",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "change_timetable_all",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "redraw_interval",
+          "type": "const IntervalTimer<TimerGameTick>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 172,
+      "methods": [
+        {
+          "calls": [
+            "FillTimetableArrivalDepartureTable"
+          ],
+          "name": "BuildArrivalDepartureList",
+          "type": "_Bool (const Vehicle *, std::vector<TimetableArrivalDeparture> &)"
+        },
+        {
+          "calls": [
+            "DateAtStartOfYear",
+            "GetCharacterHeight",
+            "GetParamMaxDigits",
+            "GetParamMaxValue",
+            "GetString",
+            "GetStringBoundingBox",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "GetOrderFromTimetableWndPt",
+          "type": "int (int, const Vehicle *)"
+        },
+        {
+          "calls": [
+            "GB",
+            "Get",
+            "HasBit"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetString",
+            "GetTimetableParameters",
+            "PackVelocity"
+          ],
+          "name": "GetTimetableTravelString",
+          "type": "std::string (const Order &, int, ExtendedTextColour &) const"
+        },
+        {
+          "calls": [
+            "DrawOrderString",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetParamMaxValue",
+            "GetSpriteSize",
+            "GetString",
+            "GetStringBoundingBox"
+          ],
+          "name": "DrawTimetablePanel",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "BuildArrivalDepartureList",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetString",
+            "VehicleIsAboveLatenessThreshold"
+          ],
+          "name": "DrawArrivalDeparturePanel",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [
+            "GetString",
+            "GetTimetableParameters",
+            "TicksPerTimetableUnit"
+          ],
+          "name": "GetTimetableTotalTimeString",
+          "type": "std::string (TimerGameTick::Ticks) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetDateFromStartTick",
+            "GetString",
+            "GetTimetableParameters",
+            "VehicleIsAboveLatenessThreshold",
+            "abs"
+          ],
+          "name": "DrawSummaryPanel",
+          "type": "void (const Rect &) const"
+        },
+        {
+          "calls": [],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "PackTimetableArgs",
+          "type": "std::tuple<VehicleOrderID, ModifyTimetableFlags> (const Vehicle *, uint, _Bool)"
+        },
+        {
+          "calls": [
+            "ConvertKmhishSpeedToDisplaySpeed",
+            "GetStartTickFromDate",
+            "GetString",
+            "PackTimetableArgs",
+            "Post",
+            "ShowOrdersWindow",
+            "ShowQueryString",
+            "ShowSetDateWindow",
+            "ShowVehicleListWindow",
+            "TicksPerTimetableUnit"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "ClampTo",
+            "ConvertDisplaySpeedToKmhishSpeed",
+            "NOT_REACHED",
+            "PackTimetableArgs",
+            "ParseInteger",
+            "Post",
+            "TicksPerTimetableUnit"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "UpdateSelectionStates",
+          "type": "void (void)"
+        }
+      ],
+      "name": "TimetableWindow",
+      "tag": "struct"
+    }
+  ]
+}

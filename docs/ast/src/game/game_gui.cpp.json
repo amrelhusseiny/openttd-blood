@@ -1,0 +1,356 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "_nested_gs_config_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "10",
+        "14",
+        "10",
+        "17",
+        "10",
+        "1",
+        "10",
+        "0",
+        "26",
+        "0",
+        "0",
+        "13",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0",
+        "12",
+        "10",
+        "1",
+        "288",
+        "14",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "13",
+        "10",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "24",
+        "12",
+        "10",
+        "2",
+        "1",
+        "0",
+        "1",
+        "1",
+        "188",
+        "182",
+        "1",
+        "0",
+        "3",
+        "34",
+        "10",
+        "3",
+        "-122",
+        "3",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0",
+        "24",
+        "0",
+        "0",
+        "26",
+        "0",
+        "-122",
+        "3",
+        "4",
+        "1",
+        "1",
+        "1",
+        "0",
+        "-122",
+        "3",
+        "9",
+        "1",
+        "1",
+        "1",
+        "0",
+        "26",
+        "0",
+        "24",
+        "0",
+        "-122",
+        "3",
+        "5",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "3",
+        "6",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "93",
+        "0",
+        "24",
+        "0",
+        "-122",
+        "3",
+        "6",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "-122",
+        "3",
+        "6",
+        "2",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "28",
+        "1",
+        "0",
+        "1",
+        "0",
+        "19",
+        "10",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 82,
+      "name": "_gs_config_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "2",
+        "500",
+        "350",
+        "91",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/game/game_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 428,
+      "name": "ShowGSConfigWindow",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "gs_config",
+          "type": "ScriptConfig *"
+        },
+        {
+          "bits": false,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "clicked_button",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "clicked_increase",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "clicked_dropdown",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "closing_dropdown",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "clicked_row",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": false,
+          "name": "visible_settings",
+          "type": "VisibleSettingsList"
+        },
+        {
+          "bits": false,
+          "name": "unclick_timeout",
+          "type": "TimeoutTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 92,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowByClass"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "RebuildVisibleSettings",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetHorizontalDimension",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetInstance"
+          ],
+          "name": "IsEditable",
+          "type": "_Bool (void)"
+        },
+        {
+          "calls": [
+            "GetConfig",
+            "GetString"
+          ],
+          "name": "GetText",
+          "type": "std::string (void) const"
+        },
+        {
+          "calls": [
+            "DrawArrowButtons",
+            "DrawBoolButton",
+            "DrawDropDownButton",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetHorizontalDimension",
+            "IsEditable",
+            "begin",
+            "distance"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetConfig",
+            "GetEncodedString",
+            "GetHorizontalDimension",
+            "GetString",
+            "IsInsideMM",
+            "MakeDropDownListStringItem",
+            "OpenBrowser",
+            "ShowDropDownListAt",
+            "ShowErrorMessage",
+            "ShowNetworkContentListWindow",
+            "ShowQueryString",
+            "ShowScriptListWindow",
+            "ShowScriptTextfileWindow",
+            "move"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "ParseInteger"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownClose",
+          "type": "void (Point, WidgetID, int, int, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetConfig",
+            "IsEditable"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "IsEditableItem",
+          "type": "_Bool (const ScriptConfigItem &) const"
+        },
+        {
+          "calls": [],
+          "name": "SetValue",
+          "type": "void (int)"
+        }
+      ],
+      "name": "GSConfigWindow",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "BITMAP_FILE_HEADER_SIZE",
+      "storage": null,
+      "type": "const size_t",
+      "values": [
+        "14"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "BITMAP_INFO_HEADER_SIZE",
+      "storage": null,
+      "type": "const size_t",
+      "values": [
+        "40"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 138,
+      "name": "instance",
+      "storage": null,
+      "type": "ScreenshotProvider_Bmp",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/screenshot_bmp.cpp",
+  "functions": [],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "blue",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "green",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "red",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "reserved",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 22,
+      "name": "RgbQuad",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ScreenshotProvider"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 27,
+      "methods": [
+        {
+          "calls": [
+            "Align",
+            "Clamp",
+            "Open",
+            "copy_n",
+            "fwrite",
+            "min"
+          ],
+          "name": "MakeImage",
+          "type": "_Bool (std::string_view, const ScreenshotCallback &, uint, uint, int, const Colour *) const"
+        }
+      ],
+      "name": "ScreenshotProvider_Bmp",
+      "tag": "class"
+    }
+  ]
+}

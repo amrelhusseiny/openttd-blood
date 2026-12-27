@@ -1,0 +1,119 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_sounds",
+      "storage": "static",
+      "type": "std::vector<SoundEntry>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_sound.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "AllocateSound",
+      "storage": null,
+      "type": "SoundEntry *(uint)"
+    },
+    {
+      "calls": [
+        "SndCopyToPool"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "InitializeSoundPool",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GetSound",
+      "storage": null,
+      "type": "SoundEntry *(SoundID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "GetNumSounds",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "GetSoundPoolAllocatedMemory",
+      "storage": null,
+      "type": "size_t (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "LoadSoundData",
+        "StrMakeValid",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "LoadNewGRFSound",
+      "storage": null,
+      "type": "_Bool (SoundEntry &, SoundID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "GetNewGRFSoundID",
+      "storage": null,
+      "type": "SoundID (const GRFFile *, SoundID)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "GetNewGRFSoundID",
+        "GetVehicleCallback",
+        "SndPlayVehicleFx",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "PlayVehicleSound",
+      "storage": null,
+      "type": "_Bool (const Vehicle *, VehicleSoundEvent, _Bool)"
+    },
+    {
+      "calls": [
+        "GetNewGRFSoundID",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "PlayTileSound",
+      "storage": null,
+      "type": "void (const GRFFile *, SoundID, TileIndex)"
+    }
+  ],
+  "types": []
+}

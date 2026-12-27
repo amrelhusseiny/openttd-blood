@@ -1,0 +1,1891 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "_drag_delta",
+      "storage": "static",
+      "type": "Point",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 52,
+      "name": "_mouseover_last_w",
+      "storage": "static",
+      "type": "Window *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 53,
+      "name": "_last_scroll_window",
+      "storage": "static",
+      "type": "Window *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 56,
+      "name": "_z_windows",
+      "storage": null,
+      "type": "WindowList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "closed_windows",
+      "storage": null,
+      "type": "std::vector<Window *>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "_window_highlight_colour",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 81,
+      "name": "_focused_window",
+      "storage": null,
+      "type": "Window *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 83,
+      "name": "_cursorpos_drag_start",
+      "storage": null,
+      "type": "Point",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 85,
+      "name": "_scrollbar_start_pos",
+      "storage": null,
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 86,
+      "name": "_scrollbar_size",
+      "storage": null,
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "_scroller_click_timeout",
+      "storage": null,
+      "type": "uint8_t",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 89,
+      "name": "_scrolling_viewport",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 90,
+      "name": "_mouse_hovering",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_special_mouse_mode",
+      "storage": null,
+      "type": "SpecialMouseMode"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 98,
+      "name": "_window_descs",
+      "storage": null,
+      "type": "std::vector<WindowDesc *> *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 101,
+      "name": "_windows_file",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2166,
+      "name": "_dragging_window",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2828,
+      "name": "MAX_OFFSET_DOUBLE_CLICK",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "5"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2829,
+      "name": "MAX_OFFSET_HOVER",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2833,
+      "name": "TIME_BETWEEN_DOUBLE_CLICK",
+      "storage": null,
+      "type": "const std::chrono::milliseconds",
+      "values": [
+        "500"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2853,
+      "name": "scrollamt",
+      "storage": "static",
+      "type": "const int8_t[16][2]",
+      "values": [
+        "0",
+        "0",
+        "-2",
+        "0",
+        "0",
+        "-2",
+        "-2",
+        "-1",
+        "2",
+        "0",
+        "0",
+        "0",
+        "2",
+        "-1",
+        "0",
+        "-2",
+        "0",
+        "2",
+        "-2",
+        "1",
+        "0",
+        "0",
+        "-2",
+        "0",
+        "2",
+        "1",
+        "0",
+        "2",
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3110,
+      "name": "_realtime_tick_start",
+      "storage": "static",
+      "type": "std::chrono::time_point<std::chrono::steady_clock>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3131,
+      "name": "window_interval",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerWindow>",
+      "values": [
+        "30"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3142,
+      "name": "highlight_interval",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerWindow>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3147,
+      "name": "white_border_interval",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerWindow>",
+      "values": [
+        "30"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Up",
+          "value": "0"
+        },
+        {
+          "name": "Down",
+          "value": "1"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 2016,
+      "name": "PreventHideDirection",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "0"
+        },
+        {
+          "name": "Left",
+          "value": "1"
+        },
+        {
+          "name": "Right",
+          "value": "2"
+        },
+        {
+          "name": "DoubleLeft",
+          "value": "3"
+        },
+        {
+          "name": "Hover",
+          "value": "4"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 2820,
+      "name": "MouseClick",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/window.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "DeleteClosedWindows",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 146,
+      "name": "GetDefaultWidth",
+      "storage": null,
+      "type": "int16_t (void) const"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "GetDefaultHeight",
+      "storage": null,
+      "type": "int16_t (void) const"
+    },
+    {
+      "calls": [
+        "IniLoadWindowSettings"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "LoadFromConfig",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "DescSorter",
+      "storage": "static",
+      "type": "_Bool (WindowDesc *const &, WindowDesc *const &)"
+    },
+    {
+      "calls": [
+        "DescSorter",
+        "IniSaveWindowSettings",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 183,
+      "name": "SaveToConfig",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "ApplyDefaults",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 219,
+      "name": "GetRowFromWidget",
+      "storage": null,
+      "type": "int (int, WidgetID, int, int) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "DisableAllWidgetHighlight",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "SetWidgetHighlight",
+      "storage": null,
+      "type": "void (WidgetID, TextColour)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 278,
+      "name": "IsWidgetHighlighted",
+      "storage": null,
+      "type": "_Bool (WidgetID) const"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "GetWidgetFromPos"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "OnDropdownClose",
+      "storage": null,
+      "type": "void (Point, WidgetID, int, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 323,
+      "name": "GetScrollbar",
+      "storage": null,
+      "type": "const Scrollbar *(WidgetID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 333,
+      "name": "GetScrollbar",
+      "storage": null,
+      "type": "Scrollbar *(WidgetID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 343,
+      "name": "GetQueryString",
+      "storage": null,
+      "type": "const QueryString *(WidgetID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 354,
+      "name": "GetQueryString",
+      "storage": null,
+      "type": "QueryString *(WidgetID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "UpdateQueryStringSize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 374,
+      "name": "GetFocusedTextbuf",
+      "storage": null,
+      "type": "const Textbuf *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 387,
+      "name": "GetCaretPosition",
+      "storage": null,
+      "type": "Point (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 403,
+      "name": "GetTextBoundingRect",
+      "storage": null,
+      "type": "Rect (size_t, size_t) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 418,
+      "name": "GetTextCharacterAtPosition",
+      "storage": null,
+      "type": "ptrdiff_t (const Point &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 431,
+      "name": "SetFocusedWindow",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 457,
+      "name": "EditBoxInGlobalFocus",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 471,
+      "name": "FocusedWindowIsConsole",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 479,
+      "name": "UnfocusFocusedWidget",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 495,
+      "name": "SetFocusedWidget",
+      "storage": null,
+      "type": "_Bool (WidgetID)"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 514,
+      "name": "GetWidgetString",
+      "storage": null,
+      "type": "std::string (WidgetID, StringID) const"
+    },
+    {
+      "calls": [
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 523,
+      "name": "OnFocus",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 531,
+      "name": "OnFocusLost",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 540,
+      "name": "RaiseButtons",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 566,
+      "name": "SetWidgetDirty",
+      "storage": null,
+      "type": "void (WidgetID) const"
+    },
+    {
+      "calls": [
+        "SetFocusedWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "OnHotkey",
+      "storage": null,
+      "type": "EventState (int)"
+    },
+    {
+      "calls": [
+        "SndClickBeep"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 605,
+      "name": "HandleButtonClick",
+      "storage": null,
+      "type": "void (WidgetID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 616,
+      "name": "StartWindowDrag",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 617,
+      "name": "StartWindowSizing",
+      "storage": "static",
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "NewEvent",
+        "ResizeWindow",
+        "ScrollbarClickHandler",
+        "SetFocusedWindow",
+        "StartWindowDrag",
+        "StartWindowSizing",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 626,
+      "name": "DispatchLeftClickEvent",
+      "storage": "static",
+      "type": "void (Window *, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GuiShowTooltips"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 771,
+      "name": "DispatchRightClickEvent",
+      "storage": "static",
+      "type": "void (Window *, int, int)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GuiShowTooltips"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 800,
+      "name": "DispatchHoverEvent",
+      "storage": "static",
+      "type": "void (Window *, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 828,
+      "name": "DispatchMouseWheelEvent",
+      "storage": "static",
+      "type": "void (Window *, NWidgetCore *, int)"
+    },
+    {
+      "calls": [
+        "HasModalProgress"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 865,
+      "name": "MayBeShown",
+      "storage": "static",
+      "type": "_Bool (const Window *)"
+    },
+    {
+      "calls": [
+        "DrawOverlappedWindow",
+        "GetCurrentBlitter",
+        "MayBeShown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 893,
+      "name": "DrawOverlappedWindow",
+      "storage": "static",
+      "type": "void (Window *, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "DrawOverlappedWindow",
+        "MayBeShown",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 955,
+      "name": "DrawOverlappedWindowForAll",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "AddDirtyBlock"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 976,
+      "name": "SetDirty",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [
+        "ResizeWindow",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 988,
+      "name": "ReInit",
+      "storage": null,
+      "type": "void (int, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1031,
+      "name": "SetShaded",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1057,
+      "name": "FindChildWindow",
+      "storage": null,
+      "type": "Window *(WindowClass) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1072,
+      "name": "FindChildWindowById",
+      "storage": null,
+      "type": "Window *(WindowClass, WindowNumber) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1085,
+      "name": "CloseChildWindows",
+      "storage": null,
+      "type": "void (WindowClass) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1100,
+      "name": "CloseChildWindowById",
+      "storage": null,
+      "type": "void (WindowClass, WindowNumber) const"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1113,
+      "name": "Close",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1162,
+      "name": "FindWindowById",
+      "storage": null,
+      "type": "Window *(WindowClass, WindowNumber)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1177,
+      "name": "FindWindowByClass",
+      "storage": null,
+      "type": "Window *(WindowClass)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1191,
+      "name": "GetMainWindow",
+      "storage": null,
+      "type": "Window *(void)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1205,
+      "name": "CloseWindowById",
+      "storage": null,
+      "type": "void (WindowClass, WindowNumber, _Bool, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1218,
+      "name": "CloseWindowByClass",
+      "storage": null,
+      "type": "void (WindowClass, int)"
+    },
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1234,
+      "name": "CloseCompanyWindows",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1254,
+      "name": "ChangeWindowOwner",
+      "storage": null,
+      "type": "void (Owner, Owner)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1280,
+      "name": "BringWindowToFront",
+      "storage": "static",
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "BringWindowToFront",
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1289,
+      "name": "BringWindowToFrontById",
+      "storage": null,
+      "type": "Window *(WindowClass, WindowNumber)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1304,
+      "name": "IsVitalWindow",
+      "storage": "static",
+      "type": "_Bool (const Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1326,
+      "name": "GetWindowZPriority",
+      "storage": "static",
+      "type": "uint (WindowClass)"
+    },
+    {
+      "calls": [
+        "GetWindowZPriority"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1410,
+      "name": "BringWindowToFront",
+      "storage": "static",
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "BringWindowToFront",
+        "EditBoxInGlobalFocus",
+        "SetFocusedWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1429,
+      "name": "InitializeData",
+      "storage": null,
+      "type": "void (WindowNumber)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1467,
+      "name": "InitializePositionSize",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "ResizeWindow",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1486,
+      "name": "FindWindowPlacementAndResize",
+      "storage": null,
+      "type": "void (int, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1552,
+      "name": "IsGoodAutoPlace1",
+      "storage": "static",
+      "type": "_Bool (int, int, int, int, int, Point &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1588,
+      "name": "IsGoodAutoPlace2",
+      "storage": "static",
+      "type": "_Bool (int, int, int, int, int, Point &)"
+    },
+    {
+      "calls": [
+        "FindWindowByClass",
+        "GetCharacterHeight",
+        "IsGoodAutoPlace1",
+        "IsGoodAutoPlace2",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1627,
+      "name": "GetAutoPlacePosition",
+      "storage": "static",
+      "type": "Point (int, int)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1695,
+      "name": "GetToolbarAlignedWindowPosition",
+      "storage": null,
+      "type": "Point (int)"
+    },
+    {
+      "calls": [
+        "FindWindowByClass",
+        "GetToolbarAlignedWindowPosition"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1711,
+      "name": "AlignInitialConstructionToolbar",
+      "storage": null,
+      "type": "Point (int)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "GetAutoPlacePosition",
+        "GetCharacterHeight",
+        "GetToolbarAlignedWindowPosition",
+        "NOT_REACHED",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1738,
+      "name": "LocalGetWindowPlacement",
+      "storage": "static",
+      "type": "Point (const WindowDesc &, int16_t, int16_t, int)"
+    },
+    {
+      "calls": [
+        "LocalGetWindowPlacement"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1797,
+      "name": "OnInitialPosition",
+      "storage": null,
+      "type": "Point (int16_t, int16_t, int)"
+    },
+    {
+      "calls": [
+        "MakeWindowNWidgetTree"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1808,
+      "name": "CreateNestedTree",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1818,
+      "name": "FinishInitNested",
+      "storage": null,
+      "type": "void (WindowNumber)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1832,
+      "name": "InitNested",
+      "storage": null,
+      "type": "void (WindowNumber)"
+    },
+    {
+      "calls": [
+        "IsInsideBS",
+        "MayBeShown"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1854,
+      "name": "FindWindowFromPt",
+      "storage": null,
+      "type": "Window *(int, int)"
+    },
+    {
+      "calls": [
+        "IConsoleClose",
+        "InitDepotWindowBlockSizes",
+        "InvalidateDimensionCache",
+        "SetupWidgetDimensions",
+        "ShowFirstError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1868,
+      "name": "InitWindowSystem",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DeleteClosedWindows",
+        "UnshowCriticalError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1890,
+      "name": "UnInitWindowSystem",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InitWindowSystem",
+        "UnInitWindowSystem"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1904,
+      "name": "ResetWindowSystem",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1911,
+      "name": "DecreaseWindowCounters",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetTileBelowCursor",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1949,
+      "name": "HandlePlacePresize",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetWidgetFromPos",
+        "ResetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1969,
+      "name": "HandleMouseDragDrop",
+      "storage": "static",
+      "type": "EventState (void)"
+    },
+    {
+      "calls": [
+        "FindWindowFromPt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1993,
+      "name": "HandleMouseOver",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2031,
+      "name": "PreventHiding",
+      "storage": "static",
+      "type": "void (int *, int *, const Rect &, const Window *, int, PreventHideDirection)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "FindWindowById",
+        "PreventHiding"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2071,
+      "name": "EnsureVisibleCaption",
+      "storage": "static",
+      "type": "void (Window *, int, int)"
+    },
+    {
+      "calls": [
+        "Ceil",
+        "EnsureVisibleCaption",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2109,
+      "name": "ResizeWindow",
+      "storage": null,
+      "type": "void (Window *, int, int, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2149,
+      "name": "GetMainViewTop",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2160,
+      "name": "GetMainViewBottom",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "EnsureVisibleCaption",
+        "ResizeWindow",
+        "ScaleGUITrad",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2172,
+      "name": "HandleWindowDragging",
+      "storage": "static",
+      "type": "EventState (void)"
+    },
+    {
+      "calls": [
+        "BringWindowToFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2344,
+      "name": "StartWindowDrag",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "BringWindowToFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2361,
+      "name": "StartWindowSizing",
+      "storage": "static",
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "RoundDivSU",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2377,
+      "name": "HandleScrollbarScrolling",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "HandleScrollbarScrolling"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2417,
+      "name": "HandleActiveWidget",
+      "storage": "static",
+      "type": "EventState (void)"
+    },
+    {
+      "calls": [
+        "FindWindowFromPt",
+        "Get",
+        "GetMainWindow",
+        "Invalid",
+        "ScrollMainWindowTo",
+        "modf"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2450,
+      "name": "HandleViewportScroll",
+      "storage": "static",
+      "type": "EventState (void)"
+    },
+    {
+      "calls": [
+        "BringWindowToFront",
+        "IsVitalWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2514,
+      "name": "MaybeBringWindowToFront",
+      "storage": "static",
+      "type": "_Bool (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2574,
+      "name": "HandleEditBoxKey",
+      "storage": null,
+      "type": "EventState (WidgetID, char32_t, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2649,
+      "name": "HandleHotkey",
+      "storage": "static",
+      "type": "EventState (Window *, int)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "HandleHotkey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2662,
+      "name": "HandleToolbarHotkey",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "EditBoxInGlobalFocus",
+        "FindWindowById",
+        "HandleGlobalHotkeys",
+        "HandleHotkey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2679,
+      "name": "HandleKeypress",
+      "storage": null,
+      "type": "void (uint, char32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2735,
+      "name": "HandleCtrlChanged",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2752,
+      "name": "InsertTextString",
+      "storage": null,
+      "type": "void (WidgetID, std::string_view, _Bool, std::optional<size_t>, std::optional<size_t>, std::optional<size_t>)"
+    },
+    {
+      "calls": [
+        "EditBoxInGlobalFocus"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2771,
+      "name": "HandleTextInput",
+      "storage": null,
+      "type": "void (std::string_view, _Bool, std::optional<size_t>, std::optional<size_t>, std::optional<size_t>)"
+    },
+    {
+      "calls": [
+        "FindWindowFromPt",
+        "HasModalProgress",
+        "IsPtInWindowViewport",
+        "ScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2782,
+      "name": "HandleAutoscroll",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2831,
+      "name": "VpHandlePlaceSizingDrag",
+      "storage": "extern",
+      "type": "EventState (void)"
+    },
+    {
+      "calls": [
+        "GetMainWindow",
+        "ScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2835,
+      "name": "ScrollMainViewport",
+      "storage": "static",
+      "type": "void (int, int)"
+    },
+    {
+      "calls": [
+        "EditBoxInGlobalFocus",
+        "GetMainWindow",
+        "ScrollMainViewport"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2872,
+      "name": "HandleKeyScrolling",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DispatchHoverEvent",
+        "DispatchLeftClickEvent",
+        "DispatchMouseWheelEvent",
+        "DispatchRightClickEvent",
+        "FindWindowFromPt",
+        "HandleActiveWidget",
+        "HandleMouseDragDrop",
+        "HandleMouseOver",
+        "HandlePlacePresize",
+        "HandleViewportClicked",
+        "HandleViewportScroll",
+        "HandleWindowDragging",
+        "HasModalProgress",
+        "IsPtInWindowViewport",
+        "MaybeBringWindowToFront",
+        "UpdateTileSelection",
+        "VpHandlePlaceSizingDrag"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2891,
+      "name": "MouseLoop",
+      "storage": "static",
+      "type": "void (MouseClick, int)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "MarkWholeScreenDirty",
+        "MouseLoop",
+        "abs",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2999,
+      "name": "HandleMouseEvents",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "IsVitalWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3070,
+      "name": "CheckSoftLimit",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckSoftLimit",
+        "DeleteClosedWindows",
+        "HandleMouseEvents"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3095,
+      "name": "InputLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "duration_cast",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3112,
+      "name": "CanContinueRealtimeTick",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3122,
+      "name": "CallWindowRealtimeTickEvent",
+      "storage": null,
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "CallWindowRealtimeTickEvent",
+        "DrawDirtyBlocks",
+        "DrawMouseCursor",
+        "Elapsed",
+        "InvalidateWindowData",
+        "IsActive",
+        "NetworkDrawChatMessage",
+        "ProcessPendingPerformanceMeasurements",
+        "Reset",
+        "UpdateViewportPosition",
+        "duration_cast",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3161,
+      "name": "UpdateWindows",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3218,
+      "name": "SetWindowDirty",
+      "storage": null,
+      "type": "void (WindowClass, WindowNumber)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3234,
+      "name": "SetWindowWidgetDirty",
+      "storage": null,
+      "type": "void (WindowClass, WindowNumber, WidgetID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3248,
+      "name": "SetWindowClassesDirty",
+      "storage": null,
+      "type": "void (WindowClass)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3258,
+      "name": "ScheduleResize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3266,
+      "name": "ProcessScheduledResize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3280,
+      "name": "InvalidateData",
+      "storage": null,
+      "type": "void (int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3293,
+      "name": "ProcessScheduledInvalidations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3305,
+      "name": "ProcessHighlightedInvalidations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3340,
+      "name": "InvalidateWindowData",
+      "storage": null,
+      "type": "void (WindowClass, WindowNumber, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3358,
+      "name": "InvalidateWindowClassesData",
+      "storage": null,
+      "type": "void (WindowClass, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3370,
+      "name": "CallWindowGameTickEvent",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3383,
+      "name": "CloseNonVitalWindows",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3402,
+      "name": "CloseAllNonVitalWindows",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "InitNewsItemStructs",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3415,
+      "name": "DeleteAllMessages",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3427,
+      "name": "CloseConstructionWindows",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3440,
+      "name": "HideVitalWindows",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3446,
+      "name": "ReInitWindow",
+      "storage": null,
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "InitDepotWindowBlockSizes",
+        "InvalidateDimensionCache",
+        "MarkWholeScreenDirty",
+        "NetworkReInitChatBoxSize",
+        "NetworkUndrawChatMessage",
+        "ReInitWindow",
+        "RelocateAllWindows",
+        "SetupWidgetDimensions"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3457,
+      "name": "ReInitAllWindows",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "AddDirtyBlock",
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3489,
+      "name": "PositionWindow",
+      "storage": "static",
+      "type": "int (Window *, WindowClass, int)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "PositionWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3512,
+      "name": "PositionMainToolbar",
+      "storage": null,
+      "type": "int (Window *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "PositionWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3523,
+      "name": "PositionStatusbar",
+      "storage": null,
+      "type": "int (Window *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "PositionWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3534,
+      "name": "PositionNewsMessage",
+      "storage": null,
+      "type": "int (Window *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "PositionWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3545,
+      "name": "PositionNetworkChatWindow",
+      "storage": null,
+      "type": "int (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3557,
+      "name": "ChangeVehicleViewports",
+      "storage": null,
+      "type": "void (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "EnsureVisibleCaption",
+        "FindWindowById",
+        "IConsoleResize",
+        "PositionMainToolbar",
+        "PositionNetworkChatWindow",
+        "PositionNewsMessage",
+        "PositionStatusbar",
+        "ResizeWindow",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3573,
+      "name": "RelocateAllWindows",
+      "storage": null,
+      "type": "void (int, int)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3647,
+      "name": "Close",
+      "storage": null,
+      "type": "void (int)"
+    }
+  ],
+  "types": []
+}

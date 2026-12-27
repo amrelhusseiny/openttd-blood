@@ -1,0 +1,152 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_badge_config",
+      "storage": "static",
+      "type": "BadgeClassConfig"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_badge_config.cpp",
+  "functions": [
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GetBadgeClassConfiguration",
+      "storage": null,
+      "type": "std::span<BadgeClassConfigItem> (GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "GetBadge",
+        "GetClassBadges",
+        "end",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "AddBadgeClassesToConfiguration",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetBadge",
+        "GetClassBadges",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "ResetBadgeClassConfiguration",
+      "storage": null,
+      "type": "void (GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "GetBadgeClassConfiguration",
+        "begin",
+        "distance",
+        "end",
+        "operator()",
+        "operator*",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "GetBadgeClassConfigItem",
+      "storage": null,
+      "type": "std::pair<const BadgeClassConfigItem &, int> (GrfSpecFeature, std::string_view)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_config.cpp",
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "BadgeClassLoadConfigFeature",
+      "storage": "static",
+      "type": "void (const IniFile &, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "BadgeClassLoadConfigFeature",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "BadgeClassLoadConfig",
+      "storage": null,
+      "type": "void (const IniFile &)"
+    },
+    {
+      "calls": [
+        "format",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "BadgeClassSaveConfigFeature",
+      "storage": "static",
+      "type": "void (IniFile &, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "BadgeClassSaveConfigFeature",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "BadgeClassSaveConfig",
+      "storage": null,
+      "type": "void (IniFile &)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "features",
+          "type": "EnumIndexArray<std::vector<BadgeClassConfigItem>, GrfSpecFeature, GrfSpecFeature::End>"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_config.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 23,
+      "name": "BadgeClassConfig",
+      "tag": "class"
+    }
+  ]
+}

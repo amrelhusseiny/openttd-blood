@@ -1,0 +1,41 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/viewport_sprite_sorter_sse4.cpp",
+  "functions": [
+    {
+      "calls": [
+        "_mm_cmplt_epi32",
+        "_mm_load_si128",
+        "_mm_setr_epi8",
+        "_mm_testz_si128",
+        "max",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "ViewportSortParentSpritesSSE41",
+      "storage": null,
+      "type": "void (ParentSpriteToSortVector *)"
+    },
+    {
+      "calls": [
+        "HasCPUIDFlag"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/viewport_sprite_sorter_sse4.cpp",
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "ViewportSortParentSpritesSSE41Checker",
+      "storage": null,
+      "type": "bool ()"
+    }
+  ],
+  "types": []
+}

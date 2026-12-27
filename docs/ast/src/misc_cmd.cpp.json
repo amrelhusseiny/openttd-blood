@@ -1,0 +1,131 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/misc_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CommandCostWithParam",
+        "Get",
+        "InvalidateCompanyWindows",
+        "max",
+        "operator%",
+        "operator+",
+        "operator+=",
+        "operator-",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>",
+        "operator>="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "CmdIncreaseLoan",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, LoanCommand, Money)"
+    },
+    {
+      "calls": [
+        "CommandCostWithParam",
+        "Get",
+        "GetAvailableMoneyForCommand",
+        "InvalidateCompanyWindows",
+        "max",
+        "min",
+        "operator%",
+        "operator-=",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "CmdDecreaseLoan",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, LoanCommand, Money)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "InvalidateCompanyWindows",
+        "operator-=",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "CmdSetCompanyMaxLoan",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, CompanyID, Money)"
+    },
+    {
+      "calls": [
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "AskUnsafeUnpauseCallback",
+      "storage": "static",
+      "type": "void (Window *, bool)"
+    },
+    {
+      "calls": [
+        "AskUnsafeUnpauseCallback",
+        "GetEncodedString",
+        "GetInstance",
+        "NetworkHandlePauseChange",
+        "SetWindowDirty",
+        "ShowQuery",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "CmdPause",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, PauseMode, bool)"
+    },
+    {
+      "calls": [
+        "operator-"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "CmdMoneyCheat",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, Money)"
+    },
+    {
+      "calls": [
+        "GetTilePixelZ",
+        "IsValidID",
+        "ShowCostOrIncomeAnimation",
+        "SubtractMoneyFromCompany",
+        "TileX",
+        "TileY",
+        "operator-",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "CmdChangeBankBalance",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, Money, CompanyID, ExpensesType)"
+    }
+  ],
+  "types": []
+}

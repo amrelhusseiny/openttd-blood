@@ -1,0 +1,573 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 134,
+      "name": "match_case",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 135,
+      "name": "default_name",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 335,
+      "name": "_nested_sign_list_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "13",
+        "14",
+        "13",
+        "0",
+        "16",
+        "13",
+        "17",
+        "13",
+        "18",
+        "13",
+        "24",
+        "26",
+        "1",
+        "13",
+        "1",
+        "16",
+        "255",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "2",
+        "24",
+        "1",
+        "13",
+        "1",
+        "1",
+        "22",
+        "13",
+        "3",
+        "80",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "2",
+        "2",
+        "2",
+        "6",
+        "13",
+        "4",
+        "26",
+        "34",
+        "13",
+        "2",
+        "19",
+        "13"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 363,
+      "name": "_sign_list_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "358",
+        "138",
+        "36",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 592,
+      "name": "_nested_query_sign_edit_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "0",
+        "12",
+        "-125",
+        "14",
+        "1",
+        "1",
+        "14",
+        "22",
+        "14",
+        "2",
+        "256",
+        "0",
+        "2",
+        "2",
+        "2",
+        "2",
+        "24",
+        "-122",
+        "14",
+        "3",
+        "61",
+        "12",
+        "-122",
+        "14",
+        "4",
+        "60",
+        "12",
+        "-122",
+        "14",
+        "5",
+        "60",
+        "12",
+        "6",
+        "14",
+        "8",
+        "60",
+        "12",
+        "29",
+        "-1",
+        "6",
+        "21",
+        "14",
+        "7",
+        "60",
+        "12",
+        "1",
+        "14",
+        "1",
+        "1",
+        "-123",
+        "14",
+        "9",
+        "11",
+        "12",
+        "0",
+        "-123",
+        "14",
+        "10",
+        "11",
+        "12",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 616,
+      "name": "_query_sign_edit_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "2",
+        "0",
+        "0",
+        "11",
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/signs_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 376,
+      "name": "ShowSignList",
+      "storage": null,
+      "type": "Window *(void)"
+    },
+    {
+      "calls": [
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 388,
+      "name": "RenameSign",
+      "storage": "static",
+      "type": "_Bool (SignID, std::string_view, Colours)"
+    },
+    {
+      "calls": [
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 400,
+      "name": "MoveSign",
+      "storage": null,
+      "type": "void (SignID, TileIndex)"
+    },
+    {
+      "calls": [
+        "CompanyCanEditSign",
+        "RenameSign",
+        "ShowRenameSignWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 627,
+      "name": "HandleClickOnSign",
+      "storage": null,
+      "type": "void (const Sign *)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 644,
+      "name": "ShowRenameSignWindow",
+      "storage": null,
+      "type": "void (const Sign *)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 656,
+      "name": "DeleteRenameSignWindow",
+      "storage": null,
+      "type": "void (SignID)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "signs",
+          "type": "GUISignList"
+        },
+        {
+          "bits": false,
+          "name": "string_filter",
+          "type": "StringFilter"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 42,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "GetNumItems",
+            "IsVisibleSeverity",
+            "Iterate",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "BuildSignsList",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "StrNaturalCompare"
+          ],
+          "name": "SignNameSorter",
+          "type": "_Bool (const Sign *const &, const Sign *const &)"
+        },
+        {
+          "calls": [
+            "SignNameSorter"
+          ],
+          "name": "SortSignsList",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "SignNameFilter",
+          "type": "_Bool (const Sign *const *, StringFilter &)"
+        },
+        {
+          "calls": [],
+          "name": "OwnerDeityFilter",
+          "type": "_Bool (const Sign *const *, StringFilter &)"
+        },
+        {
+          "calls": [],
+          "name": "OwnerVisibilityFilter",
+          "type": "_Bool (const Sign *const *, StringFilter &)"
+        },
+        {
+          "calls": [
+            "OwnerDeityFilter",
+            "OwnerVisibilityFilter",
+            "SignNameFilter"
+          ],
+          "name": "FilterSignList",
+          "type": "void (void)"
+        }
+      ],
+      "name": "SignList",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window",
+        "SignList"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "filter_editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": false,
+          "name": "text_offset",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": false,
+          "name": "rebuild_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 137,
+      "methods": [
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "SetFilterString",
+          "type": "void (std::string_view)"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DrawCompanyIcon",
+            "DrawString",
+            "GetCharacterHeight",
+            "GetSpriteSize",
+            "GetString"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "ScrollMainWindowToTile",
+            "TileVirtXY"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetParamMaxValue",
+            "GetPoolSize",
+            "GetSpriteSize",
+            "GetString",
+            "GetStringBoundingBox",
+            "max",
+            "maxdim"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnEditboxChanged",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "BuildSortSignList",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "ShowSignList"
+          ],
+          "name": "SignListGlobalHotkeys",
+          "type": "EventState (int)"
+        }
+      ],
+      "name": "SignListWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window",
+        "SignList"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "name_editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": false,
+          "name": "cur_sign",
+          "type": "SignID"
+        },
+        {
+          "bits": false,
+          "name": "last_user_action",
+          "type": "WidgetID"
+        },
+        {
+          "bits": false,
+          "name": "new_colour",
+          "type": "std::optional<Colours>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 405,
+      "methods": [
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "UpdateSignEditWindow",
+          "type": "void (const Sign *)"
+        },
+        {
+          "calls": [],
+          "name": "PrevNextSign",
+          "type": "const Sign *(_Bool)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetString",
+            "to_underlying"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetSpriteSize",
+            "GetStringBoundingBox",
+            "max",
+            "to_underlying"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetColourPalette",
+            "MakeDropDownListIconItem",
+            "ShowDropDownList",
+            "move",
+            "to_underlying"
+          ],
+          "name": "ShowColourDropDownMenu",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Get",
+            "HandlePlacePushButton",
+            "RenameSign",
+            "ScrollMainWindowToTile",
+            "ShowExtraViewportWindow",
+            "TileVirtXY"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "MoveSign",
+            "NOT_REACHED",
+            "RenameSign"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        }
+      ],
+      "name": "SignWindow",
+      "tag": "struct"
+    }
+  ]
+}

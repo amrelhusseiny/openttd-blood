@@ -1,0 +1,1784 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_script_current_depth",
+      "storage": "static",
+      "type": "uint"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_scheduled_monthly_script",
+      "storage": "static",
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_scheduled_monthly_timer",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>",
+      "values": [
+        "{{&\"Executing scheduled script file '{}'...\"[0], 39}}",
+        "{{&\"Executing scheduled script file '{}'...\"[0], 39}}",
+        "{{&\"Executing scheduled script file '{}'...\"[0], 39}}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 126,
+      "name": "_console_file_list_savegame",
+      "storage": "static",
+      "type": "ConsoleFileList",
+      "values": [
+        true
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 127,
+      "name": "_console_file_list_scenario",
+      "storage": "static",
+      "type": "ConsoleFileList",
+      "values": [
+        false
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 128,
+      "name": "_console_file_list_heightmap",
+      "storage": "static",
+      "type": "ConsoleFileList",
+      "values": [
+        false
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2122,
+      "name": "_console_cmd_authorized_keys",
+      "storage": "static",
+      "type": "const std::initializer_list<std::pair<std::string_view, NetworkAuthorizedKeys *>>"
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "List",
+          "value": null
+        },
+        {
+          "name": "Add",
+          "value": null
+        },
+        {
+          "name": "Remove",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 2129,
+      "name": "ConNetworkAuthorizedKeyAction",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/console_cmds.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "ConExec",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "NetworkAvailable",
+      "storage": "static",
+      "type": "bool (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "ConHookServerOnly",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "ConHookClientOnly",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "IsConnected",
+        "NetworkAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "ConHookNeedNetwork",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 197,
+      "name": "ConHookNeedNonDedicatedNetwork",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 212,
+      "name": "ConHookNoNetwork",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 225,
+      "name": "ConHookServerOrNoNetwork",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "ConHookNoNetwork",
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "ConHookNewGRFDeveloperTool",
+      "storage": "static",
+      "type": "ConsoleHookResult (bool)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "StartupEngines"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 254,
+      "name": "ConResetEngines",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "ResetToCurrentNewGRFConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "ConResetEnginePool",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "DoZoomInOutWindow",
+        "GetMainWindow",
+        "IConsolePrint",
+        "IsInsideMM",
+        "ParseInteger",
+        "max",
+        "min",
+        "operator*",
+        "operator+",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 319,
+      "name": "ConZoomToLevel",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "ParseInteger",
+        "ScrollMainWindowToTile",
+        "Size",
+        "SizeX",
+        "SizeY",
+        "TileXY",
+        "operator*",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "ConScrollToTile",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "SaveOrLoad",
+        "format",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 420,
+      "name": "ConSave",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "SaveToConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "ConSaveConfig",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 460,
+      "name": "ConLoad",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "ConLoadScenario",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 514,
+      "name": "ConLoadHeightmap",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FioRemove",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 541,
+      "name": "ConRemove",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 571,
+      "name": "ConListFiles",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 587,
+      "name": "ConListScenarios",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 603,
+      "name": "ConListHeightmaps",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FiosBrowseTo",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 619,
+      "name": "ConChangeDirectory",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FiosGetCurrentPath",
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 649,
+      "name": "ConPrintWorkingDirectory",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsoleClearBuffer",
+        "IConsolePrint",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 665,
+      "name": "ConClearBuffer",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "IConsolePrint",
+        "NetworkServerKickClient",
+        "NetworkServerKickOrBanIP",
+        "ParseType",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 689,
+      "name": "ConKickOrBan",
+      "storage": "static",
+      "type": "bool (std::string_view, bool, std::string_view)"
+    },
+    {
+      "calls": [
+        "ConKickOrBan",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 737,
+      "name": "ConKick",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "ConKickOrBan",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 761,
+      "name": "ConBan",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "ParseInteger",
+        "operator+",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 786,
+      "name": "ConUnBan",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 819,
+      "name": "ConBanList",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 838,
+      "name": "ConPauseGame",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 861,
+      "name": "ConUnpauseGame",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsoleCmdExec",
+        "IConsolePrint",
+        "NetworkClientSendRcon",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 888,
+      "name": "ConRcon",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkServerShowStatusToConsole"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 908,
+      "name": "ConStatus",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetNumItems",
+        "IConsolePrint",
+        "NetworkSpectatorCount"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 920,
+      "name": "ConServerInfo",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "IConsolePrint",
+        "NetworkIsValidClientName",
+        "NetworkServerChangeClientName",
+        "ParseType",
+        "StrTrimView",
+        "operator*",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 937,
+      "name": "ConClientNickChange",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "ParseType",
+        "operator*",
+        "operator-",
+        "operator<=",
+        "operator<=>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 979,
+      "name": "ParseCompanyID",
+      "storage": "static",
+      "type": "std::optional<CompanyID> (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "IConsolePrint",
+        "IsHumanID",
+        "IsValidID",
+        "NetworkClientRequestMove",
+        "NetworkServerDoMove",
+        "ParseCompanyID",
+        "operator*",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 987,
+      "name": "ConJoinCompany",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "IConsolePrint",
+        "IsHumanID",
+        "IsValidID",
+        "NetworkServerDoMove",
+        "ParseCompanyID",
+        "ParseType",
+        "operator*",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1039,
+      "name": "ConMoveClient",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "IConsolePrint",
+        "IsHumanID",
+        "IsValidID",
+        "NetworkCompanyHasClients",
+        "ParseCompanyID",
+        "Post",
+        "operator*",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1093,
+      "name": "ConResetCompany",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkPrintClients"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1139,
+      "name": "ConNetworkClients",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkClientConnectGame",
+        "ParseCompanyID",
+        "operator*",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1152,
+      "name": "ConNetworkReconnect",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "NetworkClientConnectGame",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1184,
+      "name": "ConNetworkConnect",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "IConsoleCmdExec",
+        "IConsolePrint",
+        "ferror",
+        "fgets",
+        "operator*",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1203,
+      "name": "ConExec",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FioCheckFileExists",
+        "IConsolePrint",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1252,
+      "name": "ConSchedule",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1282,
+      "name": "ConReturn",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1296,
+      "name": "CloseConsoleLogIfActive",
+      "storage": "extern",
+      "type": "bool ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1297,
+      "name": "GetAllGRFFiles",
+      "storage": "extern",
+      "type": "std::span<const GRFFile> ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1298,
+      "name": "ConPrintFramerate",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1299,
+      "name": "ShowFramerateWindow",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CloseConsoleLogIfActive",
+        "IConsolePrint",
+        "Open",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1302,
+      "name": "ConScript",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1327,
+      "name": "ConEcho",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "IsInsideMM",
+        "ParseInteger",
+        "operator*",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1340,
+      "name": "ConEchoC",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "ParseInteger",
+        "StartNewGameWithoutGUI",
+        "operator*",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1360,
+      "name": "ConNewGame",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "LogX",
+        "LogY",
+        "StartNewGameWithoutGUI",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1383,
+      "name": "ConRestart",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "LogX",
+        "LogY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1405,
+      "name": "ConReload",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "getline"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1429,
+      "name": "PrintLineByLine",
+      "storage": "static",
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "GetConsoleLibraryList",
+        "IConsolePrint",
+        "PrintList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1456,
+      "name": "ConListAILibs",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetConsoleList",
+        "IConsolePrint",
+        "PrintList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1467,
+      "name": "ConListAI",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetConsoleLibraryList",
+        "IConsolePrint",
+        "PrintList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1478,
+      "name": "ConListGameLibs",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetConsoleList",
+        "IConsolePrint",
+        "PrintList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1489,
+      "name": "ConListGame",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "CanStartNew",
+        "GetConfig",
+        "GetNumItems",
+        "IConsolePrint",
+        "Invalid",
+        "Iterate",
+        "Post",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1500,
+      "name": "ConStartAI",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "IsHumanID",
+        "IsValidID",
+        "ParseCompanyID",
+        "Post",
+        "operator*",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1575,
+      "name": "ConReloadAI",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "IsHumanID",
+        "IsValidID",
+        "ParseCompanyID",
+        "Post",
+        "operator*",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1619,
+      "name": "ConStopAI",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Rescan"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1662,
+      "name": "ConRescanAI",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Rescan"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1680,
+      "name": "ConRescanGame",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "RequestNewGRFScan"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1698,
+      "name": "ConRescanNewGRF",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1713,
+      "name": "ConGetSeed",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1726,
+      "name": "ConGetDate",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "localtime",
+        "time"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1739,
+      "name": "ConGetSysDate",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "AliasGet",
+        "AliasRegister",
+        "IConsolePrint",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1751,
+      "name": "ConAlias",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsoleClose",
+        "IConsolePrint",
+        "MakeScreenshot",
+        "ParseInteger",
+        "move",
+        "operator*",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1772,
+      "name": "ConScreenShot",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "CmdGet",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1865,
+      "name": "ConInfoCmd",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "GetDebugString",
+        "IConsolePrint",
+        "SetDebugString",
+        "__invoke",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1888,
+      "name": "ConDebugLevel",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "DoExitSave",
+        "IConsolePrint",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1908,
+      "name": "ConExit",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1922,
+      "name": "ConPart",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "AliasGet",
+        "CmdGet",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1941,
+      "name": "ConHelp",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "Commands",
+        "IConsolePrint",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1981,
+      "name": "ConListCommands",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "Aliases",
+        "IConsolePrint",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1999,
+      "name": "ConListAliases",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "CalculateCompanyValue",
+        "GetString",
+        "IConsolePrint",
+        "Iterate",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator==",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2017,
+      "name": "ConCompanies",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Invalid",
+        "NetworkClientSendChat",
+        "NetworkServerSendChat",
+        "operator<",
+        "operator<=>",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 2043,
+      "name": "ConSay",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Invalid",
+        "IsValidID",
+        "NetworkClientSendChat",
+        "NetworkServerSendChat",
+        "ParseCompanyID",
+        "operator*",
+        "operator->",
+        "operator<",
+        "operator<=>",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2063,
+      "name": "ConSayCompany",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Invalid",
+        "NetworkClientSendChat",
+        "NetworkServerSendChat",
+        "ParseType",
+        "operator*",
+        "operator<",
+        "operator<=>",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2095,
+      "name": "ConSayClient",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "Invalid",
+        "Post",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2135,
+      "name": "PerformNetworkAuthorizedKeyAction",
+      "storage": "static",
+      "type": "void (std::string_view, NetworkAuthorizedKeys *, ConNetworkAuthorizedKeyAction, const std::string &, CompanyID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IConsolePrint",
+        "Invalid",
+        "Iterate",
+        "NetworkGetPublicKeyOfClient",
+        "ParseInteger",
+        "PerformNetworkAuthorizedKeyAction",
+        "StrEqualsIgnoreCase",
+        "StrStartsWithIgnoreCase",
+        "format",
+        "format_append",
+        "get",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 2176,
+      "name": "ConNetworkAuthorizedKey",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2266,
+      "name": "StringToContentType",
+      "storage": "static",
+      "type": "ContentType (std::string_view)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2304,
+      "name": "OutputContentState",
+      "storage": "static",
+      "type": "void (const ContentInfo &)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "OutputContentState",
+        "ParseType",
+        "StrContainsIgnoreCase",
+        "StrEqualsIgnoreCase",
+        "StringToContentType",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2320,
+      "name": "ConContent",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FontSizeToName",
+        "StrEqualsIgnoreCase",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 2414,
+      "name": "GetFontSizeByName",
+      "storage": "static",
+      "type": "FontSize (std::string_view)"
+    },
+    {
+      "calls": [
+        "FontSizeToName",
+        "Get",
+        "GetFontCacheSubSetting",
+        "GetFontSizeByName",
+        "IConsolePrint",
+        "LoadFontCaches",
+        "ParseInteger",
+        "SetFont",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2423,
+      "name": "ConFont",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsoleGetSetting",
+        "IConsolePrint",
+        "IConsoleSetSetting",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2484,
+      "name": "ConSetting",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsoleGetSetting",
+        "IConsolePrint",
+        "IConsoleSetSetting",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2504,
+      "name": "ConSettingNewgame",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsoleListSettings",
+        "IConsolePrint",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2524,
+      "name": "ConListSettings",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2538,
+      "name": "ConGamelogPrint",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "ReloadNewGRFData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2550,
+      "name": "ConNewGRFReload",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FileExists",
+        "FioGetDirectory",
+        "IConsolePrint",
+        "StrEqualsIgnoreCase",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2562,
+      "name": "ConListDirs",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "AbortTimer",
+        "FinishAll",
+        "FormatArrayAsHex",
+        "GetAllGRFFiles",
+        "IConsolePrint",
+        "ParseInteger",
+        "StartTimer",
+        "StrEqualsIgnoreCase",
+        "StrStartsWithIgnoreCase",
+        "any_of",
+        "format_append",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator->",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 2632,
+      "name": "ConNewGRFProfile",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "ConPrintFramerate",
+        "IConsolePrint"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_cmds.cpp",
+      "kind": "FunctionDecl",
+      "line": 2770,
+      "name": "ConFramerate",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "IConsolePrint",
+        "ShowFramerateWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2782,
+      "name": "ConFramerateWindow",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "GetRoadTypeInfo",
+        "GetStringPtr",
+        "IConsolePrint",
+        "RoadTypeIsTram",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2799,
+      "name": "ConDumpRoadTypes",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "GetRailTypeInfo",
+        "GetStringPtr",
+        "IConsolePrint",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2837,
+      "name": "ConDumpRailTypes",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "GetStringPtr",
+        "IConsolePrint",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2876,
+      "name": "ConDumpCargoTypes",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ConDumpCargoTypes",
+        "ConDumpRailTypes",
+        "ConDumpRoadTypes",
+        "IConsolePrint",
+        "StrEqualsIgnoreCase",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2935,
+      "name": "ConDumpInfo",
+      "storage": "static",
+      "type": "bool (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "AliasRegister",
+        "CmdRegister",
+        "ConAlias",
+        "ConBan",
+        "ConBanList",
+        "ConChangeDirectory",
+        "ConClearBuffer",
+        "ConClientNickChange",
+        "ConCompanies",
+        "ConContent",
+        "ConDebugLevel",
+        "ConDumpInfo",
+        "ConEcho",
+        "ConEchoC",
+        "ConExec",
+        "ConExit",
+        "ConFont",
+        "ConFramerate",
+        "ConFramerateWindow",
+        "ConGamelogPrint",
+        "ConGetDate",
+        "ConGetSeed",
+        "ConGetSysDate",
+        "ConHelp",
+        "ConHookClientOnly",
+        "ConHookNeedNetwork",
+        "ConHookNeedNonDedicatedNetwork",
+        "ConHookNewGRFDeveloperTool",
+        "ConHookNoNetwork",
+        "ConHookServerOnly",
+        "ConHookServerOrNoNetwork",
+        "ConInfoCmd",
+        "ConJoinCompany",
+        "ConKick",
+        "ConListAI",
+        "ConListAILibs",
+        "ConListAliases",
+        "ConListCommands",
+        "ConListDirs",
+        "ConListFiles",
+        "ConListGame",
+        "ConListGameLibs",
+        "ConListHeightmaps",
+        "ConListScenarios",
+        "ConListSettings",
+        "ConLoad",
+        "ConLoadHeightmap",
+        "ConLoadScenario",
+        "ConMoveClient",
+        "ConNetworkAuthorizedKey",
+        "ConNetworkClients",
+        "ConNetworkConnect",
+        "ConNetworkReconnect",
+        "ConNewGRFProfile",
+        "ConNewGRFReload",
+        "ConNewGame",
+        "ConPart",
+        "ConPauseGame",
+        "ConPrintWorkingDirectory",
+        "ConRcon",
+        "ConReload",
+        "ConReloadAI",
+        "ConRemove",
+        "ConRescanAI",
+        "ConRescanGame",
+        "ConRescanNewGRF",
+        "ConResetCompany",
+        "ConResetEnginePool",
+        "ConResetEngines",
+        "ConRestart",
+        "ConReturn",
+        "ConSave",
+        "ConSaveConfig",
+        "ConSay",
+        "ConSayClient",
+        "ConSayCompany",
+        "ConSchedule",
+        "ConScreenShot",
+        "ConScript",
+        "ConScrollToTile",
+        "ConServerInfo",
+        "ConSetting",
+        "ConSettingNewgame",
+        "ConStartAI",
+        "ConStatus",
+        "ConStopAI",
+        "ConUnBan",
+        "ConUnpauseGame",
+        "ConZoomToLevel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2963,
+      "name": "IConsoleStdLibRegister",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "FileList"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "abstract_filetype",
+          "type": "AbstractFileType"
+        },
+        {
+          "bits": null,
+          "name": "show_dirs",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "file_list_valid",
+          "type": "bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 96,
+      "methods": [
+        {
+          "calls": [],
+          "name": "InvalidateFileList",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "ValidateFileList",
+          "type": "void (bool)"
+        }
+      ],
+      "name": "ConsoleFileList",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ContentCallback"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2283,
+      "methods": [
+        {
+          "calls": [
+            "IConsolePrint"
+          ],
+          "name": "OnConnect",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [
+            "IConsolePrint"
+          ],
+          "name": "OnDisconnect",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "IConsolePrint"
+          ],
+          "name": "OnDownloadComplete",
+          "type": "void (ContentID)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ConsoleContentCallback &(const ConsoleContentCallback &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ConsoleContentCallback &(ConsoleContentCallback &&)"
+        }
+      ],
+      "name": "ConsoleContentCallback",
+      "tag": "struct"
+    }
+  ]
+}

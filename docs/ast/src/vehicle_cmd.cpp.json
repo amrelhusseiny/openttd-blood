@@ -1,0 +1,410 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_veh_build_msg_table",
+      "storage": null,
+      "type": "VehicleTypeIndexArray<const StringID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_veh_sell_msg_table",
+      "storage": null,
+      "type": "VehicleTypeIndexArray<const StringID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 71,
+      "name": "_veh_sell_all_msg_table",
+      "storage": null,
+      "type": "VehicleTypeIndexArray<const StringID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "_veh_autoreplace_msg_table",
+      "storage": null,
+      "type": "VehicleTypeIndexArray<const StringID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "_veh_refit_msg_table",
+      "storage": null,
+      "type": "VehicleTypeIndexArray<const StringID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 95,
+      "name": "_send_to_depot_msg_table",
+      "storage": null,
+      "type": "VehicleTypeIndexArray<const StringID>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/vehicle_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CmdBuildAircraft",
+        "CmdBuildRailVehicle",
+        "CmdBuildRoadVehicle",
+        "CmdBuildShip",
+        "CmdRefitVehicle",
+        "CountArticulatedParts",
+        "CountEngine",
+        "CountVehicle",
+        "Do",
+        "From",
+        "Get",
+        "GetCapacityOfArticulatedParts",
+        "GetCargoTypeByLabel",
+        "GetDepotVehicleType",
+        "GetFreeUnitNumber",
+        "GetWindowClassForVehicleType",
+        "Invalid",
+        "InvalidateAutoreplaceWindow",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsDepotTile",
+        "IsEngineBuildable",
+        "IsLocalCompany",
+        "IsTileOwner",
+        "IsValidCargoType",
+        "NOT_REACHED",
+        "NormalizeTrainVehInDepot",
+        "Restore",
+        "RestoreRandomSeeds",
+        "SaveRandomSeeds",
+        "SetWindowDirty",
+        "UpdateAutoreplace",
+        "move",
+        "tie",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "CmdBuildVehicle",
+      "storage": null,
+      "type": "std::tuple<CommandCost, VehicleID, uint, uint16_t, CargoArray> (DoCommandFlags, TileIndex, EngineID, _Bool, CargoType, ClientID)"
+    },
+    {
+      "calls": [
+        "Backup",
+        "CheckOwnership",
+        "CmdSellRailWagon",
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "CmdSellVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, _Bool, _Bool, ClientID)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Get",
+        "GetVehicleCallback",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "GetRefitCostFactor",
+      "storage": "static",
+      "type": "int (const Vehicle *, EngineID, CargoType, uint8_t, _Bool *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetPrice",
+        "GetRefitCostFactor",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 319,
+      "name": "GetRefitCost",
+      "storage": "static",
+      "type": "CommandCost (const Vehicle *, EngineID, CargoType, uint8_t, _Bool *)"
+    },
+    {
+      "calls": [
+        "GetBestFittingSubType",
+        "GetCargoTypeByLabel",
+        "GetRefitCost",
+        "GetVehicleSet",
+        "IsValidCargoType",
+        "min",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 376,
+      "name": "RefitVehicle",
+      "storage": "static",
+      "type": "std::tuple<CommandCost, uint, uint16_t, CargoArray> (Vehicle *, _Bool, uint8_t, CargoType, uint8_t, DoCommandFlags, _Bool)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "From",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsCompanyBuildableVehicleType",
+        "NOT_REACHED",
+        "RefitVehicle",
+        "RoadVehUpdateCache",
+        "SetWindowDirty",
+        "UpdateAircraftCache",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 507,
+      "name": "CmdRefitVehicle",
+      "storage": null,
+      "type": "std::tuple<CommandCost, uint, uint16_t, CargoArray> (DoCommandFlags, VehicleID, CargoType, uint8_t, _Bool, _Bool, uint8_t)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DeleteVehicleNews",
+        "From",
+        "GB",
+        "GetGRFStringID",
+        "GetIfValid",
+        "GetVehicleCallback",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowData",
+        "IsCompanyBuildableVehicleType",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "SetWindowWidgetDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 585,
+      "name": "CmdStartStopVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, _Bool)"
+    },
+    {
+      "calls": [
+        "BuildDepotVehicleList",
+        "Do",
+        "GenerateVehicleSortList",
+        "IsCompanyBuildableVehicleType",
+        "IsDepotTile",
+        "IsTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 676,
+      "name": "CmdMassStartStopVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, _Bool, _Bool, const VehicleListIdentifier &)"
+    },
+    {
+      "calls": [
+        "BuildDepotVehicleList",
+        "Do",
+        "IsCompanyBuildableVehicleType",
+        "IsDepotTile",
+        "IsTileOwner",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 710,
+      "name": "CmdDepotSellAllVehicles",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, VehicleType)"
+    },
+    {
+      "calls": [
+        "BuildDepotVehicleList",
+        "Do",
+        "IsCompanyBuildableVehicleType",
+        "IsDepotTile",
+        "IsTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 744,
+      "name": "CmdDepotMassAutoReplace",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, VehicleType)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 771,
+      "name": "IsUniqueVehicleName",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "IsUniqueVehicleName",
+        "format",
+        "from_chars",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 785,
+      "name": "CloneVehicleName",
+      "storage": "static",
+      "type": "void (const Vehicle *, Vehicle *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CheckCompanyHasMoney",
+        "CheckOwnership",
+        "CloneVehicleName",
+        "Do",
+        "ExtractCommandCost",
+        "From",
+        "Get",
+        "GetBestFittingSubType",
+        "GetIfValid",
+        "GetRefitCost",
+        "Invalid",
+        "IsCompanyBuildableVehicleType",
+        "IsValidCargoType",
+        "TestVehicleBuildProbability",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 840,
+      "name": "CmdCloneVehicle",
+      "storage": null,
+      "type": "std::tuple<CommandCost, VehicleID> (DoCommandFlags, TileIndex, VehicleID, _Bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GenerateVehicleSortList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1032,
+      "name": "SendAllVehiclesToDepot",
+      "storage": "static",
+      "type": "CommandCost (DoCommandFlags, _Bool, const VehicleListIdentifier &)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IsCompanyBuildableVehicleType",
+        "SendAllVehiclesToDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1066,
+      "name": "CmdSendVehicleToDepot",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, DepotCommandFlags, const VehicleListIdentifier &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowClassesData",
+        "IsCompanyBuildableVehicleType",
+        "IsUniqueVehicleName",
+        "MarkWholeScreenDirty",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1088,
+      "name": "CmdRenameVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, const std::string &)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "CompanyServiceInterval",
+        "Get",
+        "GetIfValid",
+        "GetServiceIntervalClamped",
+        "IsCompanyBuildableVehicleType",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1126,
+      "name": "CmdChangeServiceInt",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID, uint16_t, _Bool, _Bool)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "v",
+          "type": "Vehicle *"
+        },
+        {
+          "bits": false,
+          "name": "capacity",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "mail_capacity",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "subtype",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 357,
+      "name": "RefitResult",
+      "tag": "struct"
+    }
+  ]
+}

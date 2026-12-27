@@ -1,0 +1,147 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/highscore.cpp",
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "_highscore_table",
+      "storage": null,
+      "type": "HighScoresTable"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_highscore_file",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_endgame_perf_titles",
+      "storage": "static",
+      "type": "const StringID[16]"
+    }
+  ],
+  "enums": [],
+  "file": "src/highscore.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "EndGameGetPerformanceTitleFromValue",
+      "storage": null,
+      "type": "StringID (uint)"
+    },
+    {
+      "calls": [
+        "EndGameGetPerformanceTitleFromValue",
+        "GetString",
+        "distance",
+        "move_backward",
+        "operator()",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "SaveHighScoreValue",
+      "storage": null,
+      "type": "int8_t (const Company *)"
+    },
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/highscore.cpp",
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "HighScoreSorter",
+      "storage": "static",
+      "type": "bool (const Company *const &, const Company *const &)"
+    },
+    {
+      "calls": [
+        "EndGameGetPerformanceTitleFromValue",
+        "GetString",
+        "HighScoreSorter",
+        "Iterate",
+        "fill",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "SaveHighScoreValueNetwork",
+      "storage": null,
+      "type": "int8_t ()"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "Open",
+        "compile_string_to_view",
+        "format",
+        "fwrite",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/highscore.cpp",
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "SaveToHighScore",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "EndGameGetPerformanceTitleFromValue",
+        "IsVisibleSeverity",
+        "Open",
+        "StrMakeValid",
+        "compile_string_to_view",
+        "fill",
+        "format",
+        "fread",
+        "fseek",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/highscore.cpp",
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "LoadFromHighScore",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": []
+}

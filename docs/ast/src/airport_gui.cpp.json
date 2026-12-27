@@ -1,0 +1,510 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/airport_gui.cpp",
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_selected_airport_class",
+      "storage": "static",
+      "type": "AirportClassID"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_selected_airport_index",
+      "storage": "static",
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_selected_airport_layout",
+      "storage": "static",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/airport_gui.cpp",
+      "kind": "VarDecl",
+      "line": 204,
+      "name": "_nested_air_toolbar_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 218,
+      "name": "_air_toolbar_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/airport_gui.cpp",
+      "kind": "VarDecl",
+      "line": 591,
+      "name": "_nested_build_airport_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "5",
+        "1",
+        "0",
+        "12",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "12",
+        "0",
+        "1",
+        "0",
+        "150",
+        "0",
+        "1",
+        "0",
+        "14",
+        "0",
+        "14",
+        "1",
+        "0",
+        "1",
+        "60",
+        "12",
+        "1",
+        "0",
+        "60",
+        "12",
+        "1",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 629,
+      "name": "_build_airport_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/airport_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "ShowBuildAirportPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "GetCustomAirportSprite",
+      "storage": null,
+      "type": "SpriteID (const AirportSpec *, uint8_t)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "CcBuildAirport",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "CcBuildAirport",
+        "CommandFlagsToDCFlags",
+        "Do",
+        "Get",
+        "GetCommandFlags",
+        "Invalid",
+        "Post",
+        "ShowSelectStationIfNeeded"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "PlaceAirport",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "CloseWindowByClass",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "ShowBuildAirToolbar",
+      "storage": null,
+      "type": "Window *()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 636,
+      "name": "ShowBuildAirportPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 641,
+      "name": "InitializeAirportGui",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "last_user_action",
+          "type": "WidgetID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 85,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById",
+            "SetViewportCatchmentStation"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "CanBuildVehicleInfrastructure",
+            "CloseWindowById"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "HandlePlacePushButton",
+            "ShowBuildAirportPicker",
+            "operator|"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED",
+            "PlaceAirport",
+            "PlaceProc_DemolishArea",
+            "current"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "VpSelectTilesWithMethod"
+          ],
+          "name": "OnPlaceDrag",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point)"
+        },
+        {
+          "calls": [
+            "AlignInitialConstructionToolbar"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "GUIPlaceProcDragXY"
+          ],
+          "name": "OnPlaceMouseUp",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point, TileIndex, TileIndex)"
+        },
+        {
+          "calls": [
+            "CloseWindowById",
+            "SetViewportCatchmentStation"
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "ShowBuildAirToolbar"
+          ],
+          "name": "AirportToolbarGlobalHotkeys",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildAirToolbarWindow &(const BuildAirToolbarWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildAirToolbarWindow &(BuildAirToolbarWindow &&)"
+        }
+      ],
+      "name": "BuildAirToolbarWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindowBase"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "preview_sprite",
+          "type": "SpriteID"
+        },
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "yearly_interval",
+          "type": "const IntervalTimer<TimerGameCalendar>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 241,
+      "methods": [
+        {
+          "calls": [
+            "Classes",
+            "MakeDropDownListStringItem",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "BuildAirportClassDropDown",
+          "type": "DropDownList ()"
+        },
+        {
+          "calls": [
+            "CloseWindowById"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetAirportTextCallback",
+            "GetString",
+            "operator=="
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "Classes",
+            "Get",
+            "GetAirportTextCallback",
+            "GetCharacterHeight",
+            "GetCustomAirportSprite",
+            "GetSpriteSize",
+            "GetStringBoundingBox",
+            "GetStringMultiLineBoundingBox",
+            "max",
+            "maxdim",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawSprite",
+            "DrawString",
+            "DrawStringMultiLine",
+            "Get",
+            "GetAirportTextCallback",
+            "GetCompanyPalette",
+            "GetSpriteSize",
+            "GfxFillRect",
+            "get",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "DrawBadgeNameList",
+            "DrawStationCoverageAreaText",
+            "DrawString",
+            "Get",
+            "GetCharacterHeight",
+            "GetString",
+            "ResizeWindow",
+            "UsingWallclockUnits",
+            "operator*",
+            "operator>>",
+            "operator[]"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "SelectOtherAirport",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetCustomAirportSprite",
+            "SetTileSelectBigSize",
+            "SetTileSelectSize",
+            "operator[]",
+            "swap"
+          ],
+          "name": "UpdateSelectSize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "BuildAirportClassDropDown",
+            "Get",
+            "SetViewportCatchmentStation",
+            "ShowDropDownList",
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "Classes",
+            "Get",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "SelectFirstAvailableAirport",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [
+            "Get",
+            "operator="
+          ],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [
+            "CheckRedrawStationCoverage"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildAirportWindow &(const BuildAirportWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildAirportWindow &(BuildAirportWindow &&)"
+        }
+      ],
+      "name": "BuildAirportWindow",
+      "tag": "class"
+    }
+  ]
+}

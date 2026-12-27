@@ -1,0 +1,555 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console_gui.cpp",
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "ICON_HISTORY_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "20"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "ICON_RIGHT_BORDERWIDTH",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "ICON_BOTTOM_BORDERWIDTH",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "12"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_iconsole_buffer",
+      "storage": "static",
+      "type": "std::deque<IConsoleLine>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 106,
+      "name": "_iconsole_cmdline",
+      "storage": "static",
+      "type": "Textbuf",
+      "values": [
+        "65535"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 107,
+      "name": "_iconsole_tab_completion",
+      "storage": "static",
+      "type": "ConsoleAutoCompletion"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 108,
+      "name": "_iconsole_history",
+      "storage": "static",
+      "type": "std::deque<std::string>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 109,
+      "name": "_iconsole_historypos",
+      "storage": "static",
+      "type": "ptrdiff_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 110,
+      "name": "_iconsole_mode",
+      "storage": null,
+      "type": "IConsoleMode"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 132,
+      "name": "_nested_console_window_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 137,
+      "name": "_console_window_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 378,
+      "name": "scroll",
+      "storage": null,
+      "type": "size_t",
+      "values": [
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/console_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "TruncateBuffer",
+      "storage": "static",
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "IConsoleClearCommand",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "IConsoleResetHistoryPos",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "IConsoleHistoryAdd",
+      "storage": "static",
+      "type": "std::optional<std::string_view> (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "IConsoleHistoryNavigate",
+      "storage": "static",
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "IConsoleClearBuffer",
+        "IConsoleClearCommand",
+        "IConsolePrint",
+        "IConsoleResetHistoryPos"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 380,
+      "name": "IConsoleGUIInit",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 394,
+      "name": "IConsoleClearBuffer",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "IConsoleClearBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 399,
+      "name": "IConsoleGUIFree",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 408,
+      "name": "IConsoleResize",
+      "storage": null,
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 426,
+      "name": "IConsoleSwitch",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "IConsoleSwitch"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 443,
+      "name": "IConsoleClose",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "IConsoleResetHistoryPos",
+        "IsWhitespace",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 454,
+      "name": "IConsoleHistoryAdd",
+      "storage": "static",
+      "type": "std::optional<std::string_view> (std::string_view)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 477,
+      "name": "IConsoleHistoryNavigate",
+      "storage": "static",
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 499,
+      "name": "IConsoleGUIPrint",
+      "storage": null,
+      "type": "void (ExtendedTextColour, const std::string &)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 512,
+      "name": "TruncateBuffer",
+      "storage": "static",
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "GetColourGradient",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 539,
+      "name": "IsValidConsoleColour",
+      "storage": null,
+      "type": "bool (ExtendedTextColour)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "buffer",
+          "type": "std::string"
+        },
+        {
+          "bits": null,
+          "name": "colour",
+          "type": "ExtendedTextColour"
+        },
+        {
+          "bits": null,
+          "name": "time",
+          "type": "uint16_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 42,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IConsoleLine &(const IConsoleLine &) noexcept(false)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IConsoleLine &(IConsoleLine &&)"
+        }
+      ],
+      "name": "IConsoleLine",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "AutoCompletion"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 70,
+      "methods": [
+        {
+          "calls": [
+            "Aliases",
+            "Commands",
+            "StrTrimView",
+            "get",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "GetSuggestions",
+          "type": "std::vector<std::string> (std::string_view, std::string_view)"
+        },
+        {
+          "calls": [
+            "format"
+          ],
+          "name": "ApplySuggestion",
+          "type": "void (std::string_view, std::string_view)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ConsoleAutoCompletion &(const ConsoleAutoCompletion &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ConsoleAutoCompletion &(ConsoleAutoCompletion &&)"
+        }
+      ],
+      "name": "ConsoleAutoCompletion",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "line_height",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "line_offset",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "cursor_width",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "truncate_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 144,
+      "methods": [
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetCharacterWidth",
+            "GetStringBoundingBox"
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetInstance"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "min"
+          ],
+          "name": "Scroll",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "DrawStringMultiLine",
+            "GetString",
+            "GfxFillRect",
+            "operator[]"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseLoop",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "IConsoleClearCommand",
+            "IConsoleCmdExec",
+            "IConsoleHistoryAdd",
+            "IConsoleHistoryNavigate",
+            "IConsolePrint",
+            "IConsoleResetHistoryPos",
+            "IConsoleResize",
+            "IConsoleSwitch",
+            "MarkWholeScreenDirty",
+            "operator*"
+          ],
+          "name": "OnKeyPress",
+          "type": "EventState (char32_t, uint16_t)"
+        },
+        {
+          "calls": [
+            "IConsoleResetHistoryPos"
+          ],
+          "name": "InsertTextString",
+          "type": "void (WidgetID, std::string_view, bool, std::optional<size_t>, std::optional<size_t>, std::optional<size_t>)"
+        },
+        {
+          "calls": [],
+          "name": "GetFocusedTextbuf",
+          "type": "const Textbuf *() const"
+        },
+        {
+          "calls": [
+            "min"
+          ],
+          "name": "GetCaretPosition",
+          "type": "Point () const"
+        },
+        {
+          "calls": [
+            "GetCharPosInString",
+            "min"
+          ],
+          "name": "GetTextBoundingRect",
+          "type": "Rect (size_t, size_t) const"
+        },
+        {
+          "calls": [
+            "GetCharAtPosition",
+            "IsInsideMM",
+            "min"
+          ],
+          "name": "GetTextCharacterAtPosition",
+          "type": "ptrdiff_t (const Point &) const"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseWheel",
+          "type": "void (int, WidgetID)"
+        },
+        {
+          "calls": [
+            "GetInstance"
+          ],
+          "name": "OnFocus",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetInstance"
+          ],
+          "name": "OnFocusLost",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IConsoleWindow &(const IConsoleWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IConsoleWindow &(IConsoleWindow &&)"
+        }
+      ],
+      "name": "IConsoleWindow",
+      "tag": "struct"
+    }
+  ]
+}

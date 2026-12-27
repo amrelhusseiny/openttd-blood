@@ -1,0 +1,139 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_order_backup_pool",
+      "storage": null,
+      "type": "OrderBackupPool",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/order_backup.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Do",
+        "InvalidateWindowClassesData",
+        "IsUniqueVehicleName",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "DoRestore",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "Backup",
+      "storage": null,
+      "type": "void (const Vehicle *, ClientID)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "Restore",
+      "storage": null,
+      "type": "void (Vehicle *, ClientID)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "ResetOfUser",
+      "storage": null,
+      "type": "void (TileIndex, ClientID)"
+    },
+    {
+      "calls": [
+        "ResetOfUser"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "CmdClearOrderBackup",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, ClientID)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "ResetUser",
+      "storage": null,
+      "type": "void (ClientID)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "Unsafe"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "Reset",
+      "storage": null,
+      "type": "void (TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "ClearGroup",
+      "storage": null,
+      "type": "void (GroupID)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 221,
+      "name": "ClearVehicle",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "IsHangarTile",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "RemoveOrder",
+      "storage": null,
+      "type": "void (OrderType, DestinationID, _Bool)"
+    }
+  ],
+  "types": []
+}

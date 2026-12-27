@@ -1,0 +1,688 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_gui.cpp",
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_nested_group_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "1",
+        "1",
+        "1",
+        "3",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "12",
+        "1",
+        "1",
+        "0",
+        "12",
+        "1",
+        "1",
+        "0",
+        "12",
+        "1",
+        "1",
+        "0",
+        "12",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "0",
+        "12",
+        "0",
+        "1",
+        "0",
+        "12",
+        "0",
+        "1",
+        "1",
+        "0",
+        "248",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "106",
+        "12",
+        "0",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "118",
+        "12"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1194,
+      "name": "_vehicle_group_desc",
+      "storage": "static",
+      "type": "VehicleTypeIndexArray<WindowDesc>",
+      "values": [
+        "525",
+        "246",
+        "{&unnamed-global-constant}",
+        "460",
+        "246",
+        "{&unnamed-global-constant}",
+        "460",
+        "246",
+        "{&unnamed-global-constant}",
+        "460",
+        "246",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "VGC_FOLD",
+          "value": null
+        },
+        {
+          "name": "VGC_NAME",
+          "value": null
+        },
+        {
+          "name": "VGC_PROTECT",
+          "value": null
+        },
+        {
+          "name": "VGC_AUTOREPLACE",
+          "value": null
+        },
+        {
+          "name": "VGC_PROFIT",
+          "value": null
+        },
+        {
+          "name": "VGC_NUMBER",
+          "value": null
+        },
+        {
+          "name": "VGC_END",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 196,
+      "name": "VehicleGroupColumns",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/group_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetString",
+        "StrNaturalCompare",
+        "operator()",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "SortGUIGroupList",
+      "storage": "static",
+      "type": "void (std::vector<GUIGroupListItem> &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GuiGroupListAddChildren",
+        "SortGUIGroupList",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/group_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "GuiGroupListAddChildren",
+      "storage": "static",
+      "type": "void (GUIGroupList &, GUIGroupListItem &, bool, uint8_t)"
+    },
+    {
+      "calls": [
+        "AssignBit",
+        "GuiGroupListAddChildren",
+        "Invalid",
+        "Iterate",
+        "SortGUIGroupList",
+        "next",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator==",
+        "rbegin",
+        "rend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "BuildGuiGroupList",
+      "storage": null,
+      "type": "void (GUIGroupList &, bool, Owner, VehicleType)"
+    },
+    {
+      "calls": [
+        "Invalid",
+        "ShowCompanyGroupInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1245,
+      "name": "ShowCompanyGroup",
+      "storage": null,
+      "type": "void (CompanyID, VehicleType, GroupID)"
+    },
+    {
+      "calls": [
+        "ShowCompanyGroupInternal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1254,
+      "name": "ShowCompanyGroupForVehicle",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "GetWindowClassForVehicleType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1265,
+      "name": "FindVehicleGroupWindow",
+      "storage": "static",
+      "type": "VehicleGroupWindow *(VehicleType, Owner)"
+    },
+    {
+      "calls": [
+        "FindVehicleGroupWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1275,
+      "name": "CcCreateGroup",
+      "storage": "static",
+      "type": "void (GroupID, VehicleType)"
+    },
+    {
+      "calls": [
+        "CcCreateGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1288,
+      "name": "CcCreateGroup",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, GroupID, VehicleType, GroupID)"
+    },
+    {
+      "calls": [
+        "CcCreateGroup",
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1301,
+      "name": "CcAddVehicleNewGroup",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, GroupID, GroupID, VehicleID, bool, const VehicleListIdentifier &)"
+    },
+    {
+      "calls": [
+        "FindVehicleGroupWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1313,
+      "name": "DeleteGroupHighlightOfVehicle",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "BaseVehicleListWindow"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "group_sel",
+          "type": "GroupID"
+        },
+        {
+          "bits": null,
+          "name": "group_rename",
+          "type": "GroupID"
+        },
+        {
+          "bits": null,
+          "name": "group_over",
+          "type": "GroupID"
+        },
+        {
+          "bits": null,
+          "name": "group_confirm",
+          "type": "GroupID"
+        },
+        {
+          "bits": null,
+          "name": "groups",
+          "type": "GUIGroupList"
+        },
+        {
+          "bits": null,
+          "name": "tiny_step_height",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "group_sb",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "column_size",
+          "type": "std::array<Dimension, VGC_END>"
+        },
+        {
+          "bits": null,
+          "name": "column_rects",
+          "type": "std::array<Rect, VGC_END>"
+        },
+        {
+          "bits": null,
+          "name": "last_overlay_state",
+          "type": "bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 208,
+      "methods": [
+        {
+          "calls": [
+            "BuildGuiGroupList"
+          ],
+          "name": "BuildGroupList",
+          "type": "void (Owner)"
+        },
+        {
+          "calls": [
+            "GetGroupNumVehicle",
+            "GetParamMaxValue",
+            "GetScaledSpriteSize",
+            "GetString",
+            "GetStringBoundingBox",
+            "max",
+            "maxdim",
+            "operator+",
+            "operator=",
+            "operator[]",
+            "to_underlying"
+          ],
+          "name": "ComputeGroupInfoSize",
+          "type": "uint ()"
+        },
+        {
+          "calls": [
+            "operator++",
+            "operator--",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "UpdateColumnRects",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetString",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "GetGroupNameString",
+          "type": "std::string (GroupID) const"
+        },
+        {
+          "calls": [
+            "GetGroupNumVehicleMinAge",
+            "GetGroupProfitLastYearMinAge",
+            "operator*",
+            "operator<",
+            "operator<=>"
+          ],
+          "name": "GetGroupProfitSpriteID",
+          "type": "SpriteID (GroupID) const"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawSpriteIgnorePadding",
+            "DrawString",
+            "Get",
+            "GetColourGradient",
+            "GetGroupNumVehicle",
+            "GetString",
+            "GfxDrawLine",
+            "GfxFillRect",
+            "HasBit",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "DrawGroupInfo",
+          "type": "void (Rect, GroupID, uint16_t, uint8_t, bool, bool) const"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "operator=="
+          ],
+          "name": "DirtyHighlightedGroupWidget",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetDropDownListDimension",
+            "GetParamMaxDigits",
+            "GetString",
+            "GetStringBoundingBox",
+            "GetStringListWidth",
+            "GetVehicleListHeight",
+            "SortButtonWidth",
+            "max",
+            "maxdim",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "CloseWindowByClass",
+            "Invalid",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "IsValidID",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "GetGroupNumVehicle",
+            "GetString",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "data",
+            "operator==",
+            "operator[]",
+            "to_underlying"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetColourGradient",
+            "GetString",
+            "GfxFillRect",
+            "UsingWallclockUnits",
+            "end",
+            "get",
+            "next",
+            "operator*",
+            "operator++",
+            "operator+=",
+            "operator->",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "DeleteGroupCallback",
+          "type": "void (Window *, bool)"
+        },
+        {
+          "calls": [
+            "ShowCargoIconOverlay"
+          ],
+          "name": "OnMouseLoop",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "CcCreateGroup",
+            "DeleteGroupCallback",
+            "Get",
+            "GetEncodedString",
+            "GetIfValid",
+            "Invalid",
+            "IsAllGroupID",
+            "IsDefaultGroupID",
+            "IsValidID",
+            "NOT_REACHED",
+            "Post",
+            "SetMouseCursorVehicle",
+            "SetObjectToPlaceWnd",
+            "ShowBuildVehicleWindow",
+            "ShowCompanyLiveryWindow",
+            "ShowDropDownList",
+            "ShowDropDownMenu",
+            "ShowOrdersWindow",
+            "ShowQuery",
+            "VehicleClicked",
+            "current",
+            "end",
+            "next",
+            "operator*",
+            "operator->",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "Invalid",
+            "Post",
+            "operator->",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnDragDrop_Group",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "CcAddVehicleNewGroup",
+            "Invalid",
+            "NOT_REACHED",
+            "Post",
+            "ShowVehicleListWindow",
+            "ShowVehicleViewWindow",
+            "VehicleClicked",
+            "current",
+            "operator*",
+            "operator->",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "OnDragDrop_Vehicle",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "operator=="
+          ],
+          "name": "OnDragDrop",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "Post",
+            "operator*",
+            "operator="
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "CcAddVehicleNewGroup",
+            "GetCmdSendToDepotMsg",
+            "Invalid",
+            "NOT_REACHED",
+            "Post",
+            "ShowReplaceGroupVehicleWindow",
+            "current",
+            "operator|"
+          ],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnGameTick",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "operator="
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get",
+            "Invalid",
+            "operator->",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnMouseDrag",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "ShowQueryString",
+            "operator="
+          ],
+          "name": "ShowRenameGroupWindow",
+          "type": "void (GroupID, bool)"
+        },
+        {
+          "calls": [
+            "ResetObjectToPlace",
+            "operator=="
+          ],
+          "name": "UnselectVehicle",
+          "type": "void (VehicleID)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetIfValid",
+            "Invalid",
+            "begin",
+            "distance",
+            "end",
+            "operator()",
+            "operator=",
+            "operator=="
+          ],
+          "name": "SelectGroup",
+          "type": "void (const GroupID)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "VehicleGroupWindow &(const VehicleGroupWindow &)"
+        }
+      ],
+      "name": "VehicleGroupWindow",
+      "tag": "class"
+    }
+  ]
+}

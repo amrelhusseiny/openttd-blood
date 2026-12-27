@@ -1,0 +1,324 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_cur_palette",
+      "storage": null,
+      "type": "Palette",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_palette_animation_counter",
+      "storage": "static",
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_palette_mutex",
+      "storage": "static",
+      "type": "std::recursive_mutex",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "PALETTE_BITS",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "PALETTE_SHIFT",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "8"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "PALETTE_BITS_MASK",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 43,
+      "name": "PALETTE_BITS_OR",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "_palette_lookup",
+      "storage": "static",
+      "type": "PaletteLookup",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_reshade_lookup",
+      "storage": "static",
+      "type": "ReshadeLookup",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "PALETTE_INDEX_CC_START",
+      "storage": null,
+      "type": "const uint8_t",
+      "values": [
+        "198"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 93,
+      "name": "PALETTE_INDEX_CC_END",
+      "storage": null,
+      "type": "const uint8_t",
+      "values": [
+        "8"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 94,
+      "name": "PALETTE_INDEX_START",
+      "storage": null,
+      "type": "const uint8_t",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 95,
+      "name": "PALETTE_INDEX_END",
+      "storage": null,
+      "type": "const uint8_t",
+      "values": [
+        "215"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/palette.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "OracleSetPaletteAnimationCounter",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "CrunchColour",
+      "storage": null,
+      "type": "uint (uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "CalculateColourDistance",
+      "storage": "static",
+      "type": "uint (const Colour &, int, int, int)"
+    },
+    {
+      "calls": [
+        "CalculateColourDistance",
+        "CrunchColour"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "FindNearestColourIndex",
+      "storage": "static",
+      "type": "uint8_t (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "CalculateColourDistance",
+        "CrunchColour"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "FindNearestColourReshadeIndex",
+      "storage": "static",
+      "type": "uint8_t (uint8_t)"
+    },
+    {
+      "calls": [
+        "FindNearestColourIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 158,
+      "name": "GetNearestColourIndex",
+      "storage": null,
+      "type": "uint8_t (uint8_t, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "FindNearestColourReshadeIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "GetNearestColourReshadeIndex",
+      "storage": null,
+      "type": "uint8_t (uint8_t)"
+    },
+    {
+      "calls": [
+        "GB",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "ReallyAdjustBrightness",
+      "storage": null,
+      "type": "Colour (Colour, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "DoPaletteAnimations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoPaletteAnimations"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 216,
+      "name": "GfxInitPalettes",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 232,
+      "name": "CopyPalette",
+      "storage": null,
+      "type": "_Bool (Palette &, _Bool)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 252,
+      "name": "DoPaletteAnimations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 368,
+      "name": "GetContrastColour",
+      "storage": null,
+      "type": "TextColour (PixelColour, uint8_t)"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 395,
+      "name": "GetColourGradient",
+      "storage": null,
+      "type": "PixelColour (Colours, Shade)"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 406,
+      "name": "SetColourGradient",
+      "storage": null,
+      "type": "void (Colours, Shade, PixelColour)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 382,
+      "name": "ColourGradients",
+      "tag": "struct"
+    }
+  ]
+}

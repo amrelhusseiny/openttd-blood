@@ -1,0 +1,417 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_grf_text",
+      "storage": "static",
+      "type": "TypedIndexContainer<std::vector<GRFTextEntry>, StringIndexInTab>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_text.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "GetMapping",
+      "storage": null,
+      "type": "int (int, _Bool) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "GetReverseMapping",
+      "storage": null,
+      "type": "int (int, _Bool) const"
+    },
+    {
+      "calls": [
+        "GetLanguageMap",
+        "GrfMsgI",
+        "IsValidChar",
+        "IsVisibleSeverity",
+        "MapGRFStringID",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 215,
+      "name": "TranslateTTDPatchCodes",
+      "storage": null,
+      "type": "std::string (GrfID, GRFLanguage, _Bool, std::string_view, StringControlCode)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 456,
+      "name": "AddGRFTextToList",
+      "storage": "static",
+      "type": "void (GRFTextList &, GRFLanguage, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "TranslateTTDPatchCodes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 479,
+      "name": "AddGRFTextToList",
+      "storage": null,
+      "type": "void (GRFTextList &, GRFLanguage, GrfID, _Bool, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "make_shared"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "AddGRFTextToList",
+      "storage": null,
+      "type": "void (GRFTextWrapper &, GRFLanguage, GrfID, _Bool, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "make_shared"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 505,
+      "name": "AddGRFTextToList",
+      "storage": null,
+      "type": "void (GRFTextWrapper &, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "FormatArrayAsHex",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "MakeStringID",
+        "TranslateTTDPatchCodes",
+        "begin",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 521,
+      "name": "AddGRFString",
+      "storage": "static",
+      "type": "StringID (GrfID, GRFStringID, GRFLanguage, _Bool, std::string_view, StringID)"
+    },
+    {
+      "calls": [
+        "AddGRFString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 555,
+      "name": "AddGRFString",
+      "storage": null,
+      "type": "StringID (GrfID, GRFStringID, uint8_t, _Bool, _Bool, std::string_view, StringID)"
+    },
+    {
+      "calls": [
+        "MakeStringID",
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 582,
+      "name": "GetGRFStringID",
+      "storage": null,
+      "type": "StringID (GrfID, GRFStringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 602,
+      "name": "GetGRFStringFromGRFText",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const GRFTextList &)"
+    },
+    {
+      "calls": [
+        "GetGRFStringFromGRFText"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 628,
+      "name": "GetGRFStringFromGRFText",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const GRFTextWrapper &)"
+    },
+    {
+      "calls": [
+        "GetGRFStringFromGRFText",
+        "GetStringPtr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 638,
+      "name": "GetGRFStringPtr",
+      "storage": null,
+      "type": "std::string_view (StringIndexInTab)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 650,
+      "name": "CheckGrfLangID",
+      "storage": null,
+      "type": "_Bool (uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 670,
+      "name": "CleanUpStrings",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 750,
+      "name": "HandleNewGRFStringControlCodes",
+      "storage": "static",
+      "type": "void (std::string_view, TextRefStack &, std::vector<StringParameter> &)"
+    },
+    {
+      "calls": [
+        "GetCargoTranslation",
+        "GetStringPtr",
+        "HandleNewGRFStringControlCodes",
+        "MapGRFStringID",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 759,
+      "name": "ProcessNewGRFStringControlCode",
+      "storage": "static",
+      "type": "void (char32_t, StringConsumer &, TextRefStack &, std::vector<StringParameter> &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 873,
+      "name": "RemapNewGRFStringControlCode",
+      "storage": null,
+      "type": "char32_t (char32_t, StringConsumer &)"
+    },
+    {
+      "calls": [
+        "ProcessNewGRFStringControlCode"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 956,
+      "name": "HandleNewGRFStringControlCodes",
+      "storage": "static",
+      "type": "void (std::string_view, TextRefStack &, std::vector<StringParameter> &)"
+    },
+    {
+      "calls": [
+        "GetStringPtr",
+        "HandleNewGRFStringControlCodes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 972,
+      "name": "GetGRFStringTextStackParameters",
+      "storage": null,
+      "type": "std::vector<StringParameter> (const GRFFile *, StringID, std::span<const int32_t>)"
+    },
+    {
+      "calls": [
+        "GetGRFStringID",
+        "GetGRFStringTextStackParameters",
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 994,
+      "name": "GetGRFStringWithTextStack",
+      "storage": null,
+      "type": "std::string (const struct GRFFile *, GRFStringID, std::span<const int32_t>)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "textholder",
+          "type": "GRFTextList"
+        },
+        {
+          "bits": false,
+          "name": "def_string",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "grfid",
+          "type": "GrfID"
+        },
+        {
+          "bits": false,
+          "name": "stringid",
+          "type": "GRFStringID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 47,
+      "name": "GRFTextEntry",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "type",
+          "type": "StringControlCode"
+        },
+        {
+          "bits": false,
+          "name": "offset",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "strings",
+          "type": "std::map<int, std::string>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 88,
+      "methods": [
+        {
+          "calls": [
+            "ClampTo",
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "Flush",
+          "type": "void (const LanguageMap *, std::string &)"
+        }
+      ],
+      "name": "UnmappedChoiceList",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "stack",
+          "type": "std::vector<uint8_t>"
+        },
+        {
+          "bits": false,
+          "name": "grffile",
+          "type": "const GRFFile *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 675,
+      "methods": [
+        {
+          "calls": [],
+          "name": "PopUnsignedByte",
+          "type": "uint8_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopSignedByte",
+          "type": "int8_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopUnsignedWord",
+          "type": "uint16_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopSignedWord",
+          "type": "int16_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopUnsignedDWord",
+          "type": "uint32_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopSignedDWord",
+          "type": "int32_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopUnsignedQWord",
+          "type": "uint64_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "PopSignedQWord",
+          "type": "int64_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "RotateTop4Words",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "PushByte",
+          "type": "void (uint8_t)"
+        },
+        {
+          "calls": [
+            "GB"
+          ],
+          "name": "PushWord",
+          "type": "void (uint16_t)"
+        },
+        {
+          "calls": [
+            "GB"
+          ],
+          "name": "PushDWord",
+          "type": "void (uint32_t)"
+        }
+      ],
+      "name": "TextRefStack",
+      "tag": "struct"
+    }
+  ]
+}

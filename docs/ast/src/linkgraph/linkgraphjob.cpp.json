@@ -1,0 +1,92 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "_link_graph_job_pool",
+      "storage": null,
+      "type": "LinkGraphJobPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "invalid_path",
+      "storage": null,
+      "type": "Path *",
+      "values": [
+        "1"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/linkgraph/linkgraphjob.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "EraseFlows",
+      "storage": null,
+      "type": "void (StationID)"
+    },
+    {
+      "calls": [
+        "Run",
+        "StartNewThread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "SpawnThread",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "JoinThread",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "Init",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "Fork",
+      "storage": null,
+      "type": "void (Path *, uint, int, uint)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 225,
+      "name": "AddFlow",
+      "storage": null,
+      "type": "uint (uint, LinkGraphJob &, uint)"
+    }
+  ],
+  "types": []
+}

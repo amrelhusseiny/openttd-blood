@@ -1,0 +1,466 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "LINK_COLOURS",
+      "storage": null,
+      "type": "const PixelColour[4][12]",
+      "values": [
+        "15",
+        "209",
+        "208",
+        "87",
+        "85",
+        "83",
+        "191",
+        "189",
+        "186",
+        "185",
+        "183",
+        "181",
+        "15",
+        "209",
+        "208",
+        "87",
+        "85",
+        "83",
+        "150",
+        "149",
+        "148",
+        "147",
+        "146",
+        "145",
+        "15",
+        "11",
+        "9",
+        "7",
+        "5",
+        "3",
+        "191",
+        "189",
+        "186",
+        "185",
+        "183",
+        "181",
+        "15",
+        "11",
+        "10",
+        "9",
+        "8",
+        "7",
+        "6",
+        "5",
+        "4",
+        "3",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 502,
+      "name": "_nested_linkgraph_legend_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "16",
+        "7",
+        "18",
+        "7",
+        "1",
+        "7",
+        "24",
+        "0",
+        "0",
+        "1",
+        "7",
+        "1",
+        "1",
+        "7",
+        "14",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "30",
+        "-122",
+        "14",
+        "31",
+        "1",
+        "7",
+        "32",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "97",
+        "-122",
+        "14",
+        "98"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 536,
+      "name": "_linkgraph_legend_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "102",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/linkgraph/linkgraph_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "GetWidgetDpi",
+      "storage": null,
+      "type": "void (DrawPixelInfo *) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "RebuildCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "IsPointVisible",
+      "storage": null,
+      "type": "_Bool (Point, const DrawPixelInfo *, int) const"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "IsLinkVisible",
+      "storage": null,
+      "type": "_Bool (Point, Point, const DrawPixelInfo *, int) const"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "AddLinks",
+      "storage": null,
+      "type": "void (const Station *, const Station *)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 246,
+      "name": "AddStats",
+      "storage": null,
+      "type": "void (CargoType, uint, uint, uint, uint32_t, _Bool, LinkProperties &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (const DrawPixelInfo *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 278,
+      "name": "DrawLinks",
+      "storage": null,
+      "type": "void (const DrawPixelInfo *) const"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "GetColourGradient",
+        "GfxDrawLine",
+        "ScaleGUITrad",
+        "abs",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 299,
+      "name": "DrawContent",
+      "storage": null,
+      "type": "void (Point, Point, const LinkProperties &) const"
+    },
+    {
+      "calls": [
+        "DrawVertex",
+        "Get",
+        "GetColourGradient",
+        "GetIfValid",
+        "ScaleGUITrad",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 325,
+      "name": "DrawStationDots",
+      "storage": null,
+      "type": "void (const DrawPixelInfo *) const"
+    },
+    {
+      "calls": [
+        "GfxFillRect",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 351,
+      "name": "DrawVertex",
+      "storage": null,
+      "type": "void (int, int, int, PixelColour, PixelColour)"
+    },
+    {
+      "calls": [
+        "AppendStringWithArgsInPlace",
+        "Get",
+        "GetEncodedString",
+        "GetString",
+        "GuiShowTooltips",
+        "IsValidID",
+        "MakeParameters",
+        "UsingWallclockUnits",
+        "abs",
+        "max",
+        "min",
+        "sqrt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "ShowTooltip",
+      "storage": null,
+      "type": "_Bool (Point, TooltipCloseCondition)"
+    },
+    {
+      "calls": [
+        "GetSmallMapStationMiddle",
+        "GetViewportStationMiddle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 417,
+      "name": "GetStationMiddle",
+      "storage": null,
+      "type": "Point (const Station *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 431,
+      "name": "SetCargoMask",
+      "storage": null,
+      "type": "void (CargoTypes)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 442,
+      "name": "SetCompanyMask",
+      "storage": null,
+      "type": "void (CompanyMask)"
+    },
+    {
+      "calls": [
+        "MakeCompanyButtonRows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 450,
+      "name": "MakeCompanyButtonRowsLinkGraphGUI",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 455,
+      "name": "MakeSaturationLegendLinkGraphGUI",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "Ceil",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 469,
+      "name": "MakeCargoesLegendLinkGraphGUI",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 546,
+      "name": "ShowLinkGraphLegend",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 562,
+      "name": "SetOverlay",
+      "storage": null,
+      "type": "void (std::shared_ptr<LinkGraphOverlay>)"
+    },
+    {
+      "calls": [
+        "GetStringBoundingBox",
+        "IsInsideMM",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 577,
+      "name": "UpdateWidgetSize",
+      "storage": null,
+      "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+    },
+    {
+      "calls": [
+        "CentreBounds",
+        "DrawCompanyIcon",
+        "DrawString",
+        "GetCharacterHeight",
+        "GetContrastColour",
+        "GetSpriteSize",
+        "GfxFillRect",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 604,
+      "name": "DrawWidget",
+      "storage": null,
+      "type": "void (const Rect &, WidgetID) const"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GuiShowTooltips",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 635,
+      "name": "OnTooltip",
+      "storage": null,
+      "type": "_Bool (Point, WidgetID, TooltipCloseCondition)"
+    },
+    {
+      "calls": [
+        "Begin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 660,
+      "name": "UpdateOverlayCompanies",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 674,
+      "name": "UpdateOverlayCargoes",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 684,
+      "name": "OnClick",
+      "storage": null,
+      "type": "void (Point, WidgetID, int)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 716,
+      "name": "OnInvalidateData",
+      "storage": null,
+      "type": "void (int, _Bool)"
+    }
+  ],
+  "types": []
+}

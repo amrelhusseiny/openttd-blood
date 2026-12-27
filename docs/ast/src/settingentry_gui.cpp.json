@@ -1,0 +1,369 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/settingentry_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "Init",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "IsVisible",
+      "storage": null,
+      "type": "_Bool (const BaseSettingEntry *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "FindEntry",
+      "storage": null,
+      "type": "BaseSettingEntry *(uint, uint *)"
+    },
+    {
+      "calls": [
+        "GetColourGradient",
+        "GfxDrawLine",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Draw",
+      "storage": null,
+      "type": "uint (GameSettings *, int, int, int, uint, uint, BaseSettingEntry *, uint, uint) const"
+    },
+    {
+      "calls": [
+        "GetSettingFromName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "Init",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [
+        "SetSettingValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 133,
+      "name": "ResetAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "SetButtons",
+      "storage": null,
+      "type": "void (SettingEntryFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "Length",
+      "storage": null,
+      "type": "uint (void) const"
+    },
+    {
+      "calls": [
+        "GetStringHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "GetMaxHelpHeight",
+      "storage": null,
+      "type": "uint (int)"
+    },
+    {
+      "calls": [
+        "GetGameSettings",
+        "ResolveObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "IsVisibleByRestrictionMode",
+      "storage": null,
+      "type": "_Bool (RestrictionMode) const"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "UpdateFilterState",
+      "storage": null,
+      "type": "_Bool (SettingFilter &, _Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 246,
+      "name": "ResolveObject",
+      "storage": null,
+      "type": "const void *(const GameSettings *, const IntSettingDesc *)"
+    },
+    {
+      "calls": [
+        "DrawArrowButtons",
+        "DrawBoolButton",
+        "DrawDropDownButton",
+        "DrawString",
+        "GetCharacterHeight",
+        "GetHorizontalDimension",
+        "GetString",
+        "ResolveObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "DrawSetting",
+      "storage": null,
+      "type": "void (GameSettings *, int, int, int, _Bool) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "Init",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 302,
+      "name": "ResetAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 310,
+      "name": "FoldAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 318,
+      "name": "UnFoldAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "GetFoldingState",
+      "storage": null,
+      "type": "void (_Bool &, _Bool &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 343,
+      "name": "UpdateFilterState",
+      "storage": null,
+      "type": "_Bool (SettingFilter &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "IsVisible",
+      "storage": null,
+      "type": "_Bool (const BaseSettingEntry *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 374,
+      "name": "Length",
+      "storage": null,
+      "type": "uint (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 389,
+      "name": "FindEntry",
+      "storage": null,
+      "type": "BaseSettingEntry *(uint, uint *)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 406,
+      "name": "GetMaxHelpHeight",
+      "storage": null,
+      "type": "uint (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 430,
+      "name": "Draw",
+      "storage": null,
+      "type": "uint (GameSettings *, int, int, int, uint, uint, BaseSettingEntry *, uint, uint) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 451,
+      "name": "Init",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 457,
+      "name": "ResetAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 464,
+      "name": "FoldAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 472,
+      "name": "UnFoldAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 480,
+      "name": "GetFoldingState",
+      "storage": null,
+      "type": "void (_Bool &, _Bool &) const"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "UpdateFilterState",
+      "storage": null,
+      "type": "_Bool (SettingFilter &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 506,
+      "name": "IsVisible",
+      "storage": null,
+      "type": "_Bool (const BaseSettingEntry *) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 515,
+      "name": "Length",
+      "storage": null,
+      "type": "uint (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 529,
+      "name": "FindEntry",
+      "storage": null,
+      "type": "BaseSettingEntry *(uint, uint *)"
+    },
+    {
+      "calls": [
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 539,
+      "name": "Draw",
+      "storage": null,
+      "type": "uint (GameSettings *, int, int, int, uint, uint, BaseSettingEntry *, uint, uint) const"
+    },
+    {
+      "calls": [
+        "DrawSprite",
+        "DrawString",
+        "GetCharacterHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 558,
+      "name": "DrawSetting",
+      "storage": null,
+      "type": "void (GameSettings *, int, int, int, _Bool) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 569,
+      "name": "GetSettingsTree",
+      "storage": null,
+      "type": "SettingsContainer &(void)"
+    }
+  ],
+  "types": []
+}

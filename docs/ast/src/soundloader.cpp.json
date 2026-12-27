@@ -1,0 +1,116 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/soundloader.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "GetProviders",
+        "IsVisibleSeverity",
+        "MxGetRate",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_shared"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "LoadSoundData",
+      "storage": null,
+      "type": "_Bool (SoundEntry &, _Bool, SoundID, const std::string &)"
+    },
+    {
+      "calls": [
+        "LoadSoundData",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "LoadBasesetSound",
+      "storage": "static",
+      "type": "_Bool (SoundEntry &, _Bool, SoundID)"
+    },
+    {
+      "calls": [
+        "LoadBasesetSound",
+        "LoadNewGRFSound",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "LoadSound",
+      "storage": null,
+      "type": "_Bool (SoundEntry &, SoundID)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 23,
+      "methods": [
+        {
+          "calls": [
+            "GetProviders"
+          ],
+          "name": "Register",
+          "type": "void (const class SoundLoader &)"
+        },
+        {
+          "calls": [
+            "GetProviders",
+            "begin",
+            "end",
+            "find"
+          ],
+          "name": "Unregister",
+          "type": "void (const class SoundLoader &)"
+        },
+        {
+          "calls": [],
+          "name": "GetProviders",
+          "type": "std::vector<const class SoundLoader *> &(void)"
+        }
+      ],
+      "name": "ProviderManager",
+      "tag": "class"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 24,
+      "methods": [
+        {
+          "calls": [
+            "GetProviders"
+          ],
+          "name": "Register",
+          "type": "void (const class SoundResampler &)"
+        },
+        {
+          "calls": [
+            "GetProviders",
+            "begin",
+            "end",
+            "find"
+          ],
+          "name": "Unregister",
+          "type": "void (const class SoundResampler &)"
+        },
+        {
+          "calls": [],
+          "name": "GetProviders",
+          "type": "std::vector<const class SoundResampler *> &(void)"
+        }
+      ],
+      "name": "ProviderManager",
+      "tag": "class"
+    }
+  ]
+}

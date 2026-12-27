@@ -1,0 +1,139 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "_grf_townnames",
+      "storage": "static",
+      "type": "std::vector<GRFTownName>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_grf_townname_names",
+      "storage": "static",
+      "type": "std::vector<StringID>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_townname.cpp",
+  "functions": [
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GetGRFTownName",
+      "storage": null,
+      "type": "GRFTownName *(GrfID)"
+    },
+    {
+      "calls": [
+        "GetGRFTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "AddGRFTownName",
+      "storage": null,
+      "type": "GRFTownName *(GrfID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "DelGRFTownName",
+      "storage": null,
+      "type": "void (GrfID)"
+    },
+    {
+      "calls": [
+        "GB",
+        "HasBit",
+        "RandomPart"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "RandomPart",
+      "storage": "static",
+      "type": "void (StringBuilder &, const GRFTownName *, uint32_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "GetGRFTownName",
+        "RandomPart"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "GRFTownNameGenerate",
+      "storage": null,
+      "type": "void (StringBuilder &, GrfID, uint16_t, uint32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "InitGRFTownGeneratorNames",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "GetGRFTownNameList",
+      "storage": null,
+      "type": "const std::vector<StringID> &(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "GetGRFTownNameName",
+      "storage": null,
+      "type": "StringID (uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "CleanUpGRFTownNames",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "GetGRFTownNameId",
+      "storage": null,
+      "type": "GrfID (uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "GetGRFTownNameType",
+      "storage": null,
+      "type": "uint16_t (uint16_t)"
+    }
+  ],
+  "types": []
+}

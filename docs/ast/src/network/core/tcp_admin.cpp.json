@@ -1,0 +1,407 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/tcp_admin.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (_Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "HandlePacket",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "ReceivePackets",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 111,
+      "name": "ReceiveInvalidPacket",
+      "storage": null,
+      "type": "NetworkRecvStatus (PacketAdminType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "ReceiveAdminJoin",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "ReceiveAdminQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "ReceiveAdminUpdateFrequency",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "ReceiveAdminPoll",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "ReceiveAdminChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "ReceiveAdminExternalChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "ReceiveAdminRemoteConsoleCommand",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "ReceiveAdminGameScript",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "ReceiveAdminPing",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "ReceiveAdminJoinSecure",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "ReceiveAdminAuthenticationResponse",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "ReceiveServerFull",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "ReceiveServerBanned",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "ReceiveServerError",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 132,
+      "name": "ReceiveServerProtocol",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 133,
+      "name": "ReceiveServerWelcome",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "ReceiveServerNewGame",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "ReceiveServerShutdown",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "ReceiveServerDate",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "ReceiveServerClientJoin",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "ReceiveServerClientInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "ReceiveServerClientUpdate",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 141,
+      "name": "ReceiveServerClientQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "ReceiveServerClientError",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "ReceiveServerCompanyNew",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "ReceiveServerCompanyInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "ReceiveServerCompanyUpdate",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 146,
+      "name": "ReceiveServerCompanyRemove",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 147,
+      "name": "ReceiveServerCompanyEconomy",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "ReceiveServerCompanyStatistics",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "ReceiveServerChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "ReceiveServerRemoteConsoleCommand",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "ReceiveServerConsole",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "ReceiveServerCommandNames",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 153,
+      "name": "ReceiveServerCommandLogging",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 154,
+      "name": "ReceiveServerRemoteConsoleCommandEnd",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 155,
+      "name": "ReceiveServerPong",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "ReceiveServerAuthenticationRequest",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "ReceiveServerEnableEncryption",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    }
+  ],
+  "types": []
+}

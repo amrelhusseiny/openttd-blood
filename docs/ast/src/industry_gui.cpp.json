@@ -1,0 +1,2156 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_ignore_industry_restrictions",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_displayed_industries",
+      "storage": null,
+      "type": "std::bitset<NUM_INDUSTRYTYPES>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 236,
+      "name": "_sorted_industry_types",
+      "storage": null,
+      "type": "std::array<IndustryType, NUM_INDUSTRYTYPES>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 261,
+      "name": "_nested_build_industry_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 292,
+      "name": "_build_industry_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "170",
+        "212",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1198,
+      "name": "_nested_industry_view_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "2",
+        "2",
+        "2",
+        "2",
+        "254",
+        "86",
+        "1",
+        "0",
+        "1",
+        "1",
+        "260",
+        "0",
+        "2",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1223,
+      "name": "_industry_view_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "260",
+        "120",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1236,
+      "name": "_nested_industry_directory_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "225",
+        "12",
+        "0",
+        "1",
+        "225",
+        "12",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1316,
+      "name": "_industry_filter_funcs",
+      "storage": "static",
+      "type": "GUIIndustryList::FilterFunction *const[1]"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "VarDecl",
+      "line": 1903,
+      "name": "last_sorting",
+      "storage": null,
+      "type": "Listing",
+      "values": [
+        false,
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1906,
+      "name": "sorter_funcs",
+      "storage": null,
+      "type": "const std::initializer_list<GUIIndustryList::SortFunction *const>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1913,
+      "name": "produced_cargo_filter",
+      "storage": null,
+      "type": "CargoType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1917,
+      "name": "_industry_directory_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "428",
+        "190",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1931,
+      "name": "_nested_industry_cargoes_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "1",
+        "15",
+        "1",
+        "0",
+        "1",
+        "15",
+        "1",
+        "1",
+        "10",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1959,
+      "name": "_industry_cargoes_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "300",
+        "210",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Fund",
+          "value": "0"
+        },
+        {
+          "name": "View",
+          "value": "1"
+        },
+        {
+          "name": "Directory",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 65,
+      "name": "CargoSuffixType",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": null
+        },
+        {
+          "name": "Amount",
+          "value": null
+        },
+        {
+          "name": "Text",
+          "value": null
+        },
+        {
+          "name": "AmountAndText",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 72,
+      "name": "CargoSuffixDisplay",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "Out",
+          "value": "0"
+        },
+        {
+          "name": "In",
+          "value": "1"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "EnumDecl",
+      "line": 153,
+      "name": "CargoSuffixDirection",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/industry_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "GenerateIndustries",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "ShowIndustryCargoesWindow",
+      "storage": "static",
+      "type": "void (IndustryType)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GB",
+        "GetGRFStringWithTextStack",
+        "GetIndustryCallback",
+        "operator+",
+        "operator-",
+        "operator=",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "GetCargoSuffix",
+      "storage": "static",
+      "type": "void (uint, CargoSuffixType, const Industry *, IndustryType, const IndustrySpec *, CargoSuffix &)"
+    },
+    {
+      "calls": [
+        "GetCargoSuffix",
+        "IsValidCargoType",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "GetCargoSuffix",
+      "storage": null,
+      "type": "void (CargoSuffixDirection, CargoSuffixType, const Industry *, IndustryType, const IndustrySpec *, CargoType, uint8_t, CargoSuffix &)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "GetString",
+        "StrNaturalCompare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "IndustryTypeNameSorter",
+      "storage": "static",
+      "type": "bool (const IndustryType &, const IndustryType &)"
+    },
+    {
+      "calls": [
+        "IndustryTypeNameSorter",
+        "operator[]",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "SortIndustryTypes",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "BringWindowToFrontById",
+        "IsValidID"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 765,
+      "name": "ShowBuildIndustryWindow",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 772,
+      "name": "UpdateIndustryProduction",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "any_of",
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 774,
+      "name": "IsProductionAlterable",
+      "storage": "static",
+      "type": "bool (const Industry *)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "IsValidCargoType",
+        "ScaleByCargoScale",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 1185,
+      "name": "UpdateIndustryProduction",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1230,
+      "name": "ShowIndustryViewWindow",
+      "storage": null,
+      "type": "void (IndustryID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1276,
+      "name": "CargoFilter",
+      "storage": "static",
+      "type": "bool (const Industry *const *, const std::pair<CargoType, CargoType> &)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1925,
+      "name": "ShowIndustryDirectory",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetStringBoundingBox",
+        "accumulate",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2645,
+      "name": "GetMaximalSizeCargoString",
+      "storage": "static",
+      "type": "Dimension (FontSize)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec",
+        "GetStringBoundingBox",
+        "accumulate",
+        "maxdim"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2656,
+      "name": "GetMaximalSizeIndustryString",
+      "storage": "static",
+      "type": "Dimension (FontSize)"
+    },
+    {
+      "calls": [
+        "BringWindowToFrontById",
+        "GetIndustrySpec"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 3425,
+      "name": "ShowIndustryCargoesWindow",
+      "storage": "static",
+      "type": "void (IndustryType)"
+    },
+    {
+      "calls": [
+        "ShowIndustryCargoesWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3447,
+      "name": "ShowIndustryCargoesWindow",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "display",
+          "type": "CargoSuffixDisplay"
+        },
+        {
+          "bits": null,
+          "name": "text",
+          "type": "std::string"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 80,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CargoSuffix &(const CargoSuffix &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CargoSuffix &(CargoSuffix &&)"
+        }
+      ],
+      "name": "CargoSuffix",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "selected_type",
+          "type": "IndustryType"
+        },
+        {
+          "bits": null,
+          "name": "list",
+          "type": "std::vector<IndustryType>"
+        },
+        {
+          "bits": null,
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "legend",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "badge_classes",
+          "type": "GUIBadgeClasses"
+        },
+        {
+          "bits": null,
+          "name": "update_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 300,
+      "methods": [
+        {
+          "calls": [
+            "GetIndustryProbabilityCallback"
+          ],
+          "name": "UpdateAvailability",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec",
+            "operator[]"
+          ],
+          "name": "SetupArrays",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "SetButtons",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "AppendStringInPlace",
+            "AppendStringWithArgsInPlace",
+            "Get",
+            "GetListSeparator",
+            "GetString",
+            "IsValidCargoType",
+            "MakeParameters",
+            "operator+=",
+            "operator[]"
+          ],
+          "name": "MakeCargoListString",
+          "type": "std::string (const std::span<const CargoType>, const std::span<const CargoSuffix>, StringID) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetAllCargoSuffixes",
+            "GetCharacterHeight",
+            "GetIndustrySpec",
+            "GetParamMaxDigits",
+            "GetString",
+            "GetStringBoundingBox",
+            "max",
+            "maxdim",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec",
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "DrawBadgeColumn",
+            "DrawBadgeNameList",
+            "DrawString",
+            "DrawStringMultiLine",
+            "ErrorUnknownCallbackResult",
+            "GetAllCargoSuffixes",
+            "GetCharacterHeight",
+            "GetGRFStringWithTextStack",
+            "GetIndustryCallback",
+            "GetIndustrySpec",
+            "GetIndustryTypeCount",
+            "GetString",
+            "GfxFillRect",
+            "get",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "CountLandTiles",
+            "GenerateIndustries",
+            "GetEncodedString",
+            "GetNumItems",
+            "Invalid",
+            "ShowErrorMessage",
+            "SwitchMode"
+          ],
+          "name": "AskManyRandomIndustriesCallback",
+          "type": "void (Window *, bool)"
+        },
+        {
+          "calls": [
+            "GetClearGround",
+            "IsTileType",
+            "Iterate",
+            "MakeClear",
+            "MarkWholeScreenDirty",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "AskRemoveAllIndustriesCallback",
+          "type": "void (Window *, bool)"
+        },
+        {
+          "calls": [
+            "AskManyRandomIndustriesCallback",
+            "AskRemoveAllIndustriesCallback",
+            "GetEncodedString",
+            "GetIndustrySpec",
+            "HandlePlacePushButton",
+            "InteractiveRandom",
+            "Post",
+            "ResetObjectToPlace",
+            "ShowIndustryCargoesWindow",
+            "ShowQuery",
+            "operator*",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetEncodedString",
+            "GetIndustrySpec",
+            "GetNumItems",
+            "InteractiveRandom",
+            "InteractiveRandomRange",
+            "Invalid",
+            "Post",
+            "ResetObjectToPlace",
+            "ShowErrorMessage"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "OnTimeout",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildIndustryWindow &(const BuildIndustryWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "BuildIndustryWindow &(BuildIndustryWindow &&)"
+        }
+      ],
+      "name": "BuildIndustryWindow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "cargo_icon_size",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "editable",
+          "type": "Editability"
+        },
+        {
+          "bits": null,
+          "name": "editbox_line",
+          "type": "ClickedCargoLine"
+        },
+        {
+          "bits": null,
+          "name": "clicked_line",
+          "type": "ClickedCargoLine"
+        },
+        {
+          "bits": null,
+          "name": "clicked_button",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "production_offset_y",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "info_height",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "cheat_line_height",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 783,
+      "methods": [
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetHorizontalDimension",
+            "GetLargestCargoIconSize",
+            "max",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawSprite",
+            "Get",
+            "GetCharacterHeight",
+            "GetSpriteSize"
+          ],
+          "name": "DrawCargoIcon",
+          "type": "void (const Rect &, CargoType) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetStringWithArgs",
+            "MakeParameters",
+            "NOT_REACHED",
+            "current"
+          ],
+          "name": "GetAcceptedCargoString",
+          "type": "std::string (const Industry::AcceptedCargo &, const CargoSuffix &) const"
+        },
+        {
+          "calls": [
+            "DrawArrowButtons",
+            "DrawString",
+            "DrawStringMultiLine",
+            "ErrorUnknownCallbackResult",
+            "Get",
+            "GetCargoSuffix",
+            "GetCharacterHeight",
+            "GetGRFStringWithTextStack",
+            "GetHorizontalDimension",
+            "GetIndustryCallback",
+            "GetIndustrySpec",
+            "GetString",
+            "IsValidCargoType",
+            "RoundDivSU",
+            "ToPercent8",
+            "UsingWallclockUnits",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "DrawInfo",
+          "type": "int (const Rect &)"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "ClampTo",
+            "Get",
+            "GetHorizontalDimension",
+            "GetString",
+            "IsInsideBS",
+            "IsValidCargoType",
+            "NOT_REACHED",
+            "RoundDivSU",
+            "ScrollMainWindowToTile",
+            "ShowExtraViewportWindow",
+            "ShowIndustryCargoesWindow",
+            "ShowIndustryProductionGraph",
+            "ShowQueryString",
+            "UpdateIndustryProduction",
+            "begin",
+            "current",
+            "end",
+            "max",
+            "min",
+            "operator++",
+            "operator-",
+            "operator->",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnTimeout",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Get",
+            "ScrollWindowToTile",
+            "operator=="
+          ],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DoZoomInOutWindow"
+          ],
+          "name": "OnMouseWheel",
+          "type": "void (int, WidgetID)"
+        },
+        {
+          "calls": [
+            "ClampU",
+            "Get",
+            "NOT_REACHED",
+            "ParseInteger",
+            "RoundDivSU",
+            "UpdateIndustryProduction",
+            "current",
+            "operator*",
+            "operator->",
+            "operator[]"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetIndustrySpec",
+            "IsProductionAlterable"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "IsNewGRFInspectable"
+          ],
+          "name": "IsNewGRFInspectable",
+          "type": "bool () const"
+        },
+        {
+          "calls": [
+            "ShowNewGRFInspectWindow"
+          ],
+          "name": "ShowNewGRFInspectWindow",
+          "type": "void () const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryViewWindow &(const IndustryViewWindow &)"
+        }
+      ],
+      "name": "IndustryViewWindow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "industries",
+          "type": "GUIIndustryList"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "hscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "produced_cargo_filter_criteria",
+          "type": "CargoType"
+        },
+        {
+          "bits": null,
+          "name": "accepted_cargo_filter_criteria",
+          "type": "CargoType"
+        },
+        {
+          "bits": null,
+          "name": "MAX_FILTER_LENGTH",
+          "type": "const int"
+        },
+        {
+          "bits": null,
+          "name": "string_filter",
+          "type": "StringFilter"
+        },
+        {
+          "bits": null,
+          "name": "industry_editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": null,
+          "name": "rebuild_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1321,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetProducedCargoFilter",
+          "type": "void (CargoType)"
+        },
+        {
+          "calls": [],
+          "name": "SetAcceptedCargoFilter",
+          "type": "void (CargoType)"
+        },
+        {
+          "calls": [
+            "Get"
+          ],
+          "name": "GetCargoFilterLabel",
+          "type": "StringID (CargoType) const"
+        },
+        {
+          "calls": [],
+          "name": "SetCargoFilterArray",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetStringBoundingBox",
+            "get",
+            "max",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "GetIndustryListWidth",
+          "type": "uint () const"
+        },
+        {
+          "calls": [
+            "GetNumItems",
+            "Iterate",
+            "make_pair",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "BuildSortIndustriesList",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "IsValidCargoType",
+            "ToPercent8",
+            "operator[]"
+          ],
+          "name": "GetCargoTransportedPercentsIfValid",
+          "type": "int (const Industry::ProducedCargo &)"
+        },
+        {
+          "calls": [
+            "GetCargoTransportedPercentsIfValid",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "GetCargoTransportedSortValue",
+          "type": "int (const Industry *)"
+        },
+        {
+          "calls": [
+            "StrNaturalCompare",
+            "operator<",
+            "operator<=>"
+          ],
+          "name": "IndustryNameSorter",
+          "type": "bool (const Industry *const &, const Industry *const &, const CargoType &)"
+        },
+        {
+          "calls": [
+            "IndustryNameSorter",
+            "operator[]"
+          ],
+          "name": "IndustryTypeSorter",
+          "type": "bool (const Industry *const &, const Industry *const &, const CargoType &)"
+        },
+        {
+          "calls": [
+            "IndustryTypeSorter",
+            "IsValidCargoType",
+            "end",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "IndustryProductionSorter",
+          "type": "bool (const Industry *const &, const Industry *const &, const CargoType &)"
+        },
+        {
+          "calls": [
+            "GetCargoTransportedSortValue",
+            "IndustryNameSorter"
+          ],
+          "name": "IndustryTransportedCargoSorter",
+          "type": "bool (const Industry *const &, const Industry *const &, const CargoType &)"
+        },
+        {
+          "calls": [],
+          "name": "GetStringForNumCargo",
+          "type": "StringID (size_t) const"
+        },
+        {
+          "calls": [
+            "GetCargoSuffix",
+            "GetIndustrySpec",
+            "GetStringWithArgs",
+            "IsValidCargoType",
+            "ToPercent8",
+            "begin",
+            "end",
+            "move",
+            "operator()",
+            "operator*",
+            "operator+",
+            "operator++",
+            "operator-",
+            "operator->",
+            "operator=",
+            "operator==",
+            "operator[]",
+            "operator|",
+            "rotate",
+            "size",
+            "sort"
+          ],
+          "name": "GetIndustryString",
+          "type": "std::string (const Industry *) const"
+        },
+        {
+          "calls": [],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetNumItems",
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "FillDrawPixelInfo",
+            "IndustryTemporarilyRefusesCargo",
+            "ScrollRect",
+            "get",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetStringBoundingBox",
+            "GetStringListBoundingBox",
+            "SortButtonWidth",
+            "maxdim",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetLargestCargoIconSize",
+            "MakeDropDownListIconItem",
+            "MakeDropDownListStringItem",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "BuildCargoDropDownList",
+          "type": "DropDownList () const"
+        },
+        {
+          "calls": [
+            "ScrollMainWindowToTile",
+            "ShowDropDownList",
+            "ShowDropDownMenu",
+            "ShowExtraViewportWindow",
+            "operator*",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnEditboxChanged",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryDirectoryWindow &(const IndustryDirectoryWindow &)"
+        }
+      ],
+      "name": "IndustryDirectoryWindow",
+      "tag": "class"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1967,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetConnectionHeight",
+          "type": "uint ()"
+        },
+        {
+          "calls": [],
+          "name": "Width",
+          "type": "int () const"
+        },
+        {
+          "calls": [],
+          "name": "Height",
+          "type": "int () const"
+        },
+        {
+          "calls": [],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [],
+          "name": "ClickedAt",
+          "type": "ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ChainField &(const ChainField &)"
+        }
+      ],
+      "name": "ChainField",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChainField"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "header",
+          "type": "StringID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2057,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Height",
+          "type": "int () const"
+        },
+        {
+          "calls": [
+            "DrawStringMultiLine"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HeaderChainField &(const HeaderChainField &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HeaderChainField &(HeaderChainField &&)"
+        }
+      ],
+      "name": "HeaderChainField",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChainField"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "vertical_cargoes",
+          "type": "std::array<CargoType, ChainField::MAX_CARGOES>"
+        },
+        {
+          "bits": null,
+          "name": "supp_cargoes",
+          "type": "CargoSlotMask"
+        },
+        {
+          "bits": null,
+          "name": "cust_cargoes",
+          "type": "CargoSlotMask"
+        },
+        {
+          "bits": null,
+          "name": "skip_cargoes",
+          "type": "CargoSlotMask"
+        },
+        {
+          "bits": null,
+          "name": "top_end",
+          "type": "CargoSlotMask"
+        },
+        {
+          "bits": null,
+          "name": "bottom_end",
+          "type": "CargoSlotMask"
+        },
+        {
+          "bits": null,
+          "name": "num_cargoes",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2079,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Width",
+          "type": "int () const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetConnectionHeight",
+            "GfxFillRect",
+            "HasBit",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [
+            "GetConnectionHeight",
+            "HasBit",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "ClickedAt",
+          "type": "ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [
+            "SetBit",
+            "distance",
+            "operator()"
+          ],
+          "name": "ConnectCargo",
+          "type": "int (CargoType, bool)"
+        },
+        {
+          "calls": [],
+          "name": "GetConnections",
+          "type": "CargoSlotMask (bool, bool) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ConnectionChainField &(const ConnectionChainField &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ConnectionChainField &(ConnectionChainField &&)"
+        }
+      ],
+      "name": "ConnectionChainField",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChainField"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "other_produced",
+          "type": "std::array<CargoType, ChainField::MAX_CARGOES>"
+        },
+        {
+          "bits": null,
+          "name": "other_accepted",
+          "type": "std::array<CargoType, ChainField::MAX_CARGOES>"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/industry_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 2259,
+      "methods": [
+        {
+          "calls": [
+            "Get",
+            "GetConnectionHeight",
+            "GfxFillRect",
+            "IsValidCargoType",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [
+            "GetConnectionHeight",
+            "IsValidCargoType",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "ClickedAt",
+          "type": "ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [],
+          "name": "GetProduced",
+          "type": "CargoTypes ()"
+        },
+        {
+          "calls": [],
+          "name": "GetAccepted",
+          "type": "CargoTypes ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "AcceptsProducesChainField &(const AcceptsProducesChainField &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "AcceptsProducesChainField &(AcceptsProducesChainField &&)"
+        }
+      ],
+      "name": "AcceptsProducesChainField",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "AcceptsProducesChainField"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "industry_type",
+          "type": "IndustryType"
+        },
+        {
+          "bits": null,
+          "name": "colour",
+          "type": "Colours"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2352,
+      "methods": [
+        {
+          "calls": [
+            "DrawFrameRect",
+            "DrawStringMultiLine",
+            "GetIndustrySpec",
+            "GfxFillRect"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [],
+          "name": "ClickedAt",
+          "type": "ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec"
+          ],
+          "name": "GetProduced",
+          "type": "CargoTypes ()"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec"
+          ],
+          "name": "GetAccepted",
+          "type": "CargoTypes ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryChainField &(const IndustryChainField &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryChainField &(IndustryChainField &&)"
+        }
+      ],
+      "name": "IndustryChainField",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "AcceptsProducesChainField"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2409,
+      "methods": [
+        {
+          "calls": [
+            "DrawFrameRect",
+            "DrawStringMultiLine"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [],
+          "name": "ClickedAt",
+          "type": "ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [],
+          "name": "GetProduced",
+          "type": "CargoTypes ()"
+        },
+        {
+          "calls": [],
+          "name": "GetAccepted",
+          "type": "CargoTypes ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HouseChainField &(const HouseChainField &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HouseChainField &(HouseChainField &&)"
+        }
+      ],
+      "name": "HouseChainField",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChainField"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "cargo_types",
+          "type": "std::array<CargoType, ChainField::MAX_CARGOES>"
+        },
+        {
+          "bits": null,
+          "name": "align",
+          "type": "Alignment"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2437,
+      "methods": [
+        {
+          "calls": [
+            "DrawString",
+            "Get",
+            "GetCharacterHeight",
+            "GetConnectionHeight",
+            "IsValidCargoType",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetConnectionHeight",
+            "IsValidCargoType",
+            "operator="
+          ],
+          "name": "ClickedAt",
+          "type": "ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CargoChainField &(const CargoChainField &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "CargoChainField &(CargoChainField &&)"
+        }
+      ],
+      "name": "CargoChainField",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "columns",
+          "type": "std::array<std::unique_ptr<ChainField>, MAX_COLUMNS>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2483,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsValidColumn",
+          "type": "bool (int)"
+        },
+        {
+          "calls": [
+            "max",
+            "operator->",
+            "operator=="
+          ],
+          "name": "Height",
+          "type": "int () const"
+        },
+        {
+          "calls": [
+            "operator->",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "Draw",
+          "type": "void (Rect) const"
+        },
+        {
+          "calls": [
+            "IsValidColumn",
+            "holds_alternative",
+            "operator->",
+            "operator=",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "ClickedAt",
+          "type": "ChainField::ClickedAtResult (Rect, Point) const"
+        },
+        {
+          "calls": [
+            "HasBit",
+            "IsValidColumn",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "ConnectProducedCargo",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "make_unique",
+            "operator->",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "MakeCargoLabel",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "HasBit",
+            "IsValidColumn",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "ConnectAcceptedCargo",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ChainRow &(const ChainRow &)"
+        }
+      ],
+      "name": "ChainRow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "history",
+          "type": "std::vector<std::pair<ChainField::ClickedAtResult, int>>"
+        },
+        {
+          "bits": null,
+          "name": "history_pos",
+          "type": "size_t"
+        },
+        {
+          "bits": null,
+          "name": "rows",
+          "type": "std::vector<ChainRow>"
+        },
+        {
+          "bits": null,
+          "name": "ind_cargo",
+          "type": "ChainField::ClickedAtResult"
+        },
+        {
+          "bits": null,
+          "name": "cargo_textsize",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "ind_textsize",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2688,
+      "methods": [
+        {
+          "calls": [],
+          "name": "UpdateNavigationButtons",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator+"
+          ],
+          "name": "AppendHistory",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "UpdateHistoryScrollpos",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Clamp",
+            "operator[]"
+          ],
+          "name": "NavigateHistory",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec",
+            "IsValidCargoType",
+            "max",
+            "operator()"
+          ],
+          "name": "CountIndustryCargoTypes",
+          "type": "uint ()"
+        },
+        {
+          "calls": [
+            "GetClimateMaskForLandscape",
+            "IsValidCargoType",
+            "Specs",
+            "max",
+            "operator()",
+            "operator*",
+            "operator++",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "CountHouseCargoTypes",
+          "type": "uint () const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetConnectionHeight",
+            "GetLargestCargoIconSize",
+            "GetMaximalSizeCargoString",
+            "GetMaximalSizeIndustryString",
+            "GetStringBoundingBox",
+            "ScaleGUITrad",
+            "max",
+            "maxdim",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetIndustrySpec",
+            "GetString",
+            "visit"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "HousesCanSupply",
+          "type": "bool (CargoTypes)"
+        },
+        {
+          "calls": [],
+          "name": "HousesCanAccept",
+          "type": "bool (CargoTypes)"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec"
+          ],
+          "name": "CountMatchingAcceptingIndustries",
+          "type": "int (CargoTypes)"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec"
+          ],
+          "name": "CountMatchingProducingIndustries",
+          "type": "int (CargoTypes)"
+        },
+        {
+          "calls": [
+            "operator->",
+            "operator[]"
+          ],
+          "name": "ShortenConnectionsColumn",
+          "type": "void (int, int, int, int, bool, bool)"
+        },
+        {
+          "calls": [
+            "move",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "PlaceAndConnect",
+          "type": "void (std::unique_ptr<AcceptsProducesChainField> &&, int, int)"
+        },
+        {
+          "calls": [
+            "InvalidateWindowClassesData"
+          ],
+          "name": "NotifySmallmap",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "CountMatchingAcceptingIndustries",
+            "CountMatchingProducingIndustries",
+            "GetIndustrySpec",
+            "HousesCanAccept",
+            "HousesCanSupply",
+            "make_unique",
+            "max",
+            "move",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "ComputeAcceptsProducesIndustryDisplay",
+          "type": "void (std::unique_ptr<AcceptsProducesChainField> &&, CargoTypes, CargoTypes)"
+        },
+        {
+          "calls": [
+            "GetIndustrySpec",
+            "get_if",
+            "make_unique",
+            "operator="
+          ],
+          "name": "ComputeIndustryDisplay",
+          "type": "bool (IndustryType)"
+        },
+        {
+          "calls": [
+            "get_if",
+            "make_unique",
+            "operator="
+          ],
+          "name": "ComputeHouseDisplay",
+          "type": "bool ()"
+        },
+        {
+          "calls": [
+            "CountMatchingAcceptingIndustries",
+            "CountMatchingProducingIndustries",
+            "GetIndustrySpec",
+            "HousesCanAccept",
+            "HousesCanSupply",
+            "IsValidCargoType",
+            "get_if",
+            "make_unique",
+            "max",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "ComputeCargoDisplay",
+          "type": "bool (CargoType)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "holds_alternative"
+          ],
+          "name": "GetRowRect",
+          "type": "Rect (const Rect &) const"
+        },
+        {
+          "calls": [
+            "FillDrawPixelInfo",
+            "operator*",
+            "operator++",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "holds_alternative",
+            "operator++",
+            "operator->",
+            "operator=",
+            "operator=="
+          ],
+          "name": "ClickedAt",
+          "type": "ChainField::ClickedAtResult (Point) const"
+        },
+        {
+          "calls": [
+            "SndClickBeep",
+            "visit"
+          ],
+          "name": "ComputeDisplay",
+          "type": "void (ChainField::ClickedAtResult, bool)"
+        },
+        {
+          "calls": [
+            "FindWindowByClass",
+            "GetIndustrySpec",
+            "GetLargestCargoIconSize",
+            "MakeDropDownListDividerItem",
+            "MakeDropDownListIconItem",
+            "MakeDropDownListStringItem",
+            "ShowDropDownList",
+            "ShowSmallMap",
+            "SndClickBeep",
+            "get_if",
+            "holds_alternative",
+            "move",
+            "operator*",
+            "operator++",
+            "operator==",
+            "to_underlying"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetEncodedString",
+            "GetIndustrySpec",
+            "GuiShowTooltips",
+            "IsValidCargoType",
+            "visit"
+          ],
+          "name": "OnTooltip",
+          "type": "bool (Point, WidgetID, TooltipCloseCondition)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryCargoesWindow &(const IndustryCargoesWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "IndustryCargoesWindow &(IndustryCargoesWindow &&)"
+        }
+      ],
+      "name": "IndustryCargoesWindow",
+      "tag": "struct"
+    }
+  ]
+}

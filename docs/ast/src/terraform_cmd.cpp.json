@@ -1,0 +1,142 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/terraform_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "TerraformGetHeightOfTile",
+      "storage": "static",
+      "type": "int (const TerraformerState *, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "TerraformSetHeightOfTile",
+      "storage": "static",
+      "type": "void (TerraformerState *, TileIndex, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 73,
+      "name": "TerraformAddDirtyTile",
+      "storage": "static",
+      "type": "void (TerraformerState *, TileIndex)"
+    },
+    {
+      "calls": [
+        "TerraformAddDirtyTile",
+        "TileDiffXY",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "TerraformAddDirtyTileAround",
+      "storage": "static",
+      "type": "void (TerraformerState *, TileIndex)"
+    },
+    {
+      "calls": [
+        "AddTileIndexDiffCWrap",
+        "MaxX",
+        "MaxY",
+        "TerraformAddDirtyTileAround",
+        "TerraformGetHeightOfTile",
+        "TerraformSetHeightOfTile",
+        "TerraformTileHeight",
+        "TileIndexDiffCByDiagDir",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "TerraformTileHeight",
+      "storage": "static",
+      "type": "std::tuple<CommandCost, TileIndex> (TerraformerState *, TileIndex, int)"
+    },
+    {
+      "calls": [
+        "Do",
+        "FindClearedObject",
+        "GB",
+        "GetBridgeHeight",
+        "GetIfValid",
+        "GetSouthernBridgeEnd",
+        "GetTileType",
+        "IsBridgeAbove",
+        "IsTileType",
+        "IsTunnelInWay",
+        "MarkTileDirtyByTile",
+        "RandomRange",
+        "SetTileHeight",
+        "Size",
+        "TerraformGetHeightOfTile",
+        "TerraformTileHeight",
+        "TileDiffXY",
+        "TileHeight",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "CmdTerraformLand",
+      "storage": null,
+      "type": "std::tuple<CommandCost, Money, TileIndex> (DoCommandFlags, TileIndex, Slope, _Bool)"
+    },
+    {
+      "calls": [
+        "CreateOrthoDiagonalArea",
+        "Do",
+        "GB",
+        "GetAvailableMoneyForCommand",
+        "GetIfValid",
+        "Size",
+        "TileHeight",
+        "move",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 326,
+      "name": "CmdLevelLand",
+      "storage": null,
+      "type": "std::tuple<CommandCost, Money, TileIndex> (DoCommandFlags, TileIndex, TileIndex, _Bool, LevelMode)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "dirty_tiles",
+          "type": "TileIndexSet"
+        },
+        {
+          "bits": false,
+          "name": "tile_to_new_height",
+          "type": "TileIndexToHeightMap"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 36,
+      "name": "TerraformerState",
+      "tag": "struct"
+    }
+  ]
+}

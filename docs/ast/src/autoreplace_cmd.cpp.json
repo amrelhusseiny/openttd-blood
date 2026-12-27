@@ -1,0 +1,352 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/autoreplace_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/autoreplace_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "ChangeVehicleViewports",
+      "storage": "extern",
+      "type": "void (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "ChangeVehicleNews",
+      "storage": "extern",
+      "type": "void (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "ChangeVehicleViewWindow",
+      "storage": "extern",
+      "type": "void (VehicleID, VehicleID)"
+    },
+    {
+      "calls": [
+        "GetUnionOfArticulatedRefitMasks"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "EnginesHaveCargoInCommon",
+      "storage": "static",
+      "type": "bool (EngineID, EngineID)"
+    },
+    {
+      "calls": [
+        "EnginesHaveCargoInCommon",
+        "Get",
+        "GetAllCompatibleRailTypes",
+        "GetRoadTypeInfo",
+        "IsEngineBuildable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "CheckAutoreplaceValidity",
+      "storage": null,
+      "type": "bool (EngineID, EngineID, CompanyID)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "CheckCargoCapacity",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "From",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "TransferCargo",
+      "storage": "static",
+      "type": "void (Vehicle *, Vehicle *, bool)"
+    },
+    {
+      "calls": [
+        "GetUnionOfArticulatedRefitMasks",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "VerifyAutoreplaceRefitForOrders",
+      "storage": "static",
+      "type": "bool (const Vehicle *, EngineID)"
+    },
+    {
+      "calls": [
+        "GetUnionOfArticulatedRefitMasks"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "GetIncompatibleRefitOrderIdForAutoreplace",
+      "storage": "static",
+      "type": "int (const Vehicle *, EngineID)"
+    },
+    {
+      "calls": [
+        "GetArticulatedRefitMasks",
+        "GetCargoTypesOfArticulatedParts",
+        "GetCargoTypesOfArticulatedVehicle",
+        "HasAtMostOneBit",
+        "IsValidCargoType",
+        "VerifyAutoreplaceRefitForOrders",
+        "operator&",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "GetNewCargoTypeForReplace",
+      "storage": "static",
+      "type": "CargoType (Vehicle *, EngineID, bool)"
+    },
+    {
+      "calls": [
+        "EngineReplacementForCompany",
+        "From",
+        "Invalid",
+        "IsEngineBuildable",
+        "operator+",
+        "operator=",
+        "operator==",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 283,
+      "name": "GetNewEngineType",
+      "storage": "static",
+      "type": "CommandCost (const Vehicle *, const Company *, bool, EngineID &)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "Do",
+        "ExtractCommandCost",
+        "From",
+        "Get",
+        "GetBestFittingSubType",
+        "GetEncodedString",
+        "GetIncompatibleRefitOrderIdForAutoreplace",
+        "GetNewCargoTypeForReplace",
+        "GetNewEngineType",
+        "Invalid",
+        "IsLocalCompany",
+        "IsValidCargoType",
+        "TestVehicleBuildProbability",
+        "move",
+        "operator=",
+        "operator==",
+        "tie"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/autoreplace_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 322,
+      "name": "BuildReplacementVehicle",
+      "storage": "static",
+      "type": "CommandCost (Vehicle *, Vehicle **, bool, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "Do"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 394,
+      "name": "DoCmdStartStopVehicle",
+      "storage": "static",
+      "type": "CommandCost (const Vehicle *, bool)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 407,
+      "name": "CmdMoveVehicle",
+      "storage": "static",
+      "type": "CommandCost (const Vehicle *, const Vehicle *, DoCommandFlags, bool)"
+    },
+    {
+      "calls": [
+        "AddProfitLastYear",
+        "ChangeVehicleNews",
+        "ChangeVehicleViewWindow",
+        "ChangeVehicleViewports",
+        "Do",
+        "DoCmdStartStopVehicle",
+        "ExtractCommandCost"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 419,
+      "name": "CopyHeadSpecificThings",
+      "storage": "static",
+      "type": "CommandCost (Vehicle *, Vehicle *, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "BuildReplacementVehicle",
+        "CmdMoveVehicle",
+        "Do",
+        "From",
+        "NewEvent",
+        "TransferCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 461,
+      "name": "ReplaceFreeUnit",
+      "storage": "static",
+      "type": "CommandCost (Vehicle **, DoCommandFlags, bool *)"
+    },
+    {
+      "calls": [
+        "BuildReplacementVehicle",
+        "CeilDiv",
+        "CheckCargoCapacity",
+        "CmdMoveVehicle",
+        "CopyHeadSpecificThings",
+        "Do",
+        "From",
+        "NewEvent",
+        "RailVehInfo",
+        "TransferCargo",
+        "begin",
+        "end",
+        "move",
+        "next",
+        "operator++",
+        "operator-",
+        "operator->",
+        "operator=",
+        "operator==",
+        "rbegin",
+        "rend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 534,
+      "name": "ReplaceChain",
+      "storage": "static",
+      "type": "CommandCost (Vehicle **, DoCommandFlags, bool, bool *)"
+    },
+    {
+      "calls": [
+        "CheckOwnership",
+        "DoCmdStartStopVehicle",
+        "From",
+        "Get",
+        "GetIfValid",
+        "GetNewEngineType",
+        "Invalid",
+        "IsCompanyBuildableVehicleType",
+        "ReplaceChain",
+        "ReplaceFreeUnit",
+        "RestoreRandomSeeds",
+        "SaveRandomSeeds",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/autoreplace_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 748,
+      "name": "CmdAutoreplaceVehicle",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, VehicleID)"
+    },
+    {
+      "calls": [
+        "AddEngineReplacementForCompany",
+        "CheckAutoreplaceValidity",
+        "Get",
+        "GetIfValid",
+        "GetWindowClassForVehicleType",
+        "Invalid",
+        "InvalidateAutoreplaceWindow",
+        "IsAllGroupID",
+        "IsDefaultGroupID",
+        "IsLocalCompany",
+        "IsValidID",
+        "RemoveEngineReplacementForCompany",
+        "SetWindowDirty",
+        "UpdateAutoreplace",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 836,
+      "name": "CmdSetAutoReplace",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, GroupID, EngineID, EngineID, bool)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "old_veh",
+          "type": "Vehicle *"
+        },
+        {
+          "bits": null,
+          "name": "new_veh",
+          "type": "Vehicle *"
+        },
+        {
+          "bits": null,
+          "name": "cost",
+          "type": "Money"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 506,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVehicle",
+          "type": "Vehicle *() const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ReplaceChainItem &(const ReplaceChainItem &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ReplaceChainItem &(ReplaceChainItem &&)"
+        }
+      ],
+      "name": "ReplaceChainItem",
+      "tag": "struct"
+    }
+  ]
+}

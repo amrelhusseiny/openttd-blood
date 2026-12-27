@@ -1,0 +1,137 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 50,
+      "name": "_nested_screenshot",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "16",
+        "14",
+        "18",
+        "14",
+        "26",
+        "0",
+        "-122",
+        "14",
+        "0",
+        "1",
+        "1",
+        "2",
+        "0",
+        "-122",
+        "14",
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "-122",
+        "14",
+        "2",
+        "1",
+        "1",
+        "2",
+        "0",
+        "-122",
+        "14",
+        "3",
+        "1",
+        "1",
+        "2",
+        "0",
+        "-122",
+        "14",
+        "4",
+        "1",
+        "1",
+        "2",
+        "0",
+        "-122",
+        "14",
+        "5",
+        "1",
+        "1",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "_screenshot_window_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "200",
+        "100",
+        "106",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/screenshot_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "ShowScreenshotWindow",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "SetScreenshotWindowVisibility",
+      "storage": null,
+      "type": "void (_Bool)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 22,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "MakeScreenshotWithConfirm"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        }
+      ],
+      "name": "ScreenshotWindow",
+      "tag": "struct"
+    }
+  ]
+}

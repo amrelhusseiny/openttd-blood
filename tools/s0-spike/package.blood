@@ -1,0 +1,8 @@
+Package {
+    name: "s0_spike"
+    entry: "s0_spike.main"
+    ffi: Ffi {
+        symbols: ["c_*", "blood_mul", "spike_add"]
+        common: Link { c_sources: ["spike.c"] }
+    }
+}

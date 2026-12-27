@@ -1,0 +1,512 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 176,
+      "name": "picker_window",
+      "storage": null,
+      "type": "PickerWindow *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 186,
+      "name": "_class_sorter_funcs",
+      "storage": "static",
+      "type": "const std::initializer_list<PickerClassList::SortFunction *const>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 187,
+      "name": "_class_filter_funcs",
+      "storage": "static",
+      "type": "const std::initializer_list<PickerClassList::FilterFunction *const>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 188,
+      "name": "_type_sorter_funcs",
+      "storage": "static",
+      "type": "const std::initializer_list<PickerTypeList::SortFunction *const>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 189,
+      "name": "_type_filter_funcs",
+      "storage": "static",
+      "type": "const std::initializer_list<PickerTypeList::FilterFunction *const>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 190,
+      "name": "_collection_sorter_funcs",
+      "storage": "static",
+      "type": "const std::initializer_list<PickerCollectionList::SortFunction *const>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/picker_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "GetPickerCallbacks",
+      "storage": "static",
+      "type": "std::vector<PickerCallbacks *> &(void)"
+    },
+    {
+      "calls": [
+        "ConvertHexToBytes",
+        "from_chars"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "PickerLoadConfig",
+      "storage": "static",
+      "type": "void (const IniFile &, PickerCallbacks &)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "PickerSaveConfig",
+      "storage": "static",
+      "type": "void (IniFile &, const PickerCallbacks &)"
+    },
+    {
+      "calls": [
+        "GetPickerCallbacks",
+        "PickerLoadConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "PickerLoadConfig",
+      "storage": null,
+      "type": "void (const IniFile &)"
+    },
+    {
+      "calls": [
+        "GetPickerCallbacks",
+        "PickerSaveConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 136,
+      "name": "PickerSaveConfig",
+      "storage": null,
+      "type": "void (IniFile &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "ClassIDSorter",
+      "storage": "static",
+      "type": "_Bool (const int &, const int &)"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "ClassTagNameFilter",
+      "storage": "static",
+      "type": "_Bool (const int *, PickerFilterData &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "TypeIDSorter",
+      "storage": "static",
+      "type": "_Bool (const PickerItem &, const PickerItem &)"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "TypeTagNameFilter",
+      "storage": "static",
+      "type": "_Bool (const PickerItem *, PickerFilterData &)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "StrNaturalCompare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "CollectionIDSorter",
+      "storage": "static",
+      "type": "_Bool (const std::string &, const std::string &)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "ConstructWindow",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddBadgeDropdownFilters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 289,
+      "name": "OnInit",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "Close",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 304,
+      "name": "UpdateWidgetSize",
+      "storage": null,
+      "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "GetWidgetString",
+      "storage": null,
+      "type": "std::string (WidgetID, StringID) const"
+    },
+    {
+      "calls": [
+        "GetString",
+        "MakeDropDownListStringItem"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "BuildCollectionDropDownList",
+      "storage": null,
+      "type": "DropDownList (void)"
+    },
+    {
+      "calls": [
+        "DrawBadgeColumn",
+        "DrawSprite",
+        "DrawString",
+        "FillDrawPixelInfo",
+        "GetColourGradient",
+        "GetCompanyPalette",
+        "GetSpriteSize",
+        "GfxFillRect",
+        "ScaleGUITrad",
+        "ScaleSpriteTrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "DrawWidget",
+      "storage": null,
+      "type": "void (const Rect &, WidgetID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 425,
+      "name": "OnResize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 432,
+      "name": "DeletePickerCollectionCallback",
+      "storage": null,
+      "type": "void (Window *, _Bool)"
+    },
+    {
+      "calls": [
+        "BuildBadgeClassConfigurationList",
+        "CloseWindowById",
+        "DeletePickerCollectionCallback",
+        "GetCompanyPalette",
+        "GetEncodedString",
+        "IsInsideMM",
+        "ShowDropDownList",
+        "ShowQuery",
+        "ShowQueryString",
+        "SndClickBeep",
+        "end",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 447,
+      "name": "OnClick",
+      "storage": null,
+      "type": "void (Point, WidgetID, int)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 597,
+      "name": "OnQueryTextFinished",
+      "storage": null,
+      "type": "void (std::optional<std::string>)"
+    },
+    {
+      "calls": [
+        "BuildBadgeClassConfigurationList",
+        "HandleBadgeConfigurationDropDownClick",
+        "IsInsideMM",
+        "ReplaceDropDownList",
+        "ResetBadgeFilter",
+        "SetBadgeFilter",
+        "SndClickBeep"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 629,
+      "name": "OnDropdownSelect",
+      "storage": null,
+      "type": "void (WidgetID, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 674,
+      "name": "OnInvalidateData",
+      "storage": null,
+      "type": "void (int, _Bool)"
+    },
+    {
+      "calls": [
+        "SetFocusedWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 713,
+      "name": "OnHotkey",
+      "storage": null,
+      "type": "EventState (int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 731,
+      "name": "OnEditboxChanged",
+      "storage": null,
+      "type": "void (WidgetID)"
+    },
+    {
+      "calls": [
+        "begin",
+        "end",
+        "none_of"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 756,
+      "name": "BuildPickerClassList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "begin",
+        "binary_search",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 783,
+      "name": "EnsureSelectedClassIsValid",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 804,
+      "name": "EnsureSelectedClassIsVisible",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 816,
+      "name": "RefreshUsedTypeList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 826,
+      "name": "BuildPickerTypeList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "any_of",
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 888,
+      "name": "EnsureSelectedTypeIsValid",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 910,
+      "name": "EnsureSelectedTypeIsVisible",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 931,
+      "name": "BuildPickerCollectionList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "EndContainer",
+        "MakeNWidgets",
+        "NWidget",
+        "SetFill",
+        "SetMatrixDataTip",
+        "SetMinimalSize",
+        "SetPadding",
+        "SetResize",
+        "SetScrollbar",
+        "SetStringTip",
+        "SetToolTip"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 955,
+      "name": "MakePickerClassWidgets",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "EndContainer",
+        "MakeNWidgets",
+        "NWidget",
+        "SetAspect",
+        "SetFill",
+        "SetMinimalTextLines",
+        "SetPIP",
+        "SetPadding",
+        "SetResize",
+        "SetScrollbar",
+        "SetSpriteTip",
+        "SetStringTip"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 990,
+      "name": "MakePickerTypeWidgets",
+      "storage": null,
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowClassesData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1032,
+      "name": "InvalidateAllPickerWindows",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

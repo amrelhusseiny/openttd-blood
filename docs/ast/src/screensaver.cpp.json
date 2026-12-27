@@ -1,0 +1,86 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 130,
+      "name": "_screensaver_check_interval",
+      "storage": "static",
+      "type": "const TimerGameTick::TPeriod",
+      "values": [
+        "0",
+        "128"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 138,
+      "name": "_switch_timer",
+      "storage": "static",
+      "type": "std::unique_ptr<IntervalTimer<TimerGameTick> >",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/screensaver.cpp",
+  "functions": [
+    {
+      "calls": [
+        "InteractiveRandomRange",
+        "IsCompanyBuildableVehicleType",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "PickRandomVehicle",
+      "storage": "static",
+      "type": "const Vehicle *(void)"
+    },
+    {
+      "calls": [
+        "Chance16I",
+        "ExitScreensaverMode",
+        "GetIfValid",
+        "GetMainWindow",
+        "InteractiveRandom",
+        "Invalid",
+        "PickRandomVehicle"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "SwitchVehicle",
+      "storage": "static",
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "GetMainWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "ExitScreensaverMode",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ExitScreensaverMode",
+        "SwitchVehicle",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "ToggleScreensaverMode",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

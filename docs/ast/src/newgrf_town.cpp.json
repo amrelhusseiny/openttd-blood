@@ -1,0 +1,51 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf_town.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetNearbyTile",
+        "GetNearbyTileInformation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GetNearbyTileInformation",
+      "storage": "static",
+      "type": "uint32_t (uint8_t, TileIndex, _Bool)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "GB",
+        "GetCargoTypeByLabel",
+        "GetNearbyTileInformation",
+        "TownAcceptanceHistoryHelperCargoID",
+        "TownProductionHistoryHelper",
+        "TownProductionHistoryHelperCargoID",
+        "UnflattenNewGRFLabel",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "GetVariable",
+      "storage": null,
+      "type": "uint32_t (uint8_t, uint32_t, _Bool &) const"
+    },
+    {
+      "calls": [
+        "Create",
+        "UnflattenNewGRFLabel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "StorePSA",
+      "storage": null,
+      "type": "void (uint, int32_t)"
+    }
+  ],
+  "types": []
+}

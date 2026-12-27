@@ -1,0 +1,522 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/engine.cpp",
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_engine_pool",
+      "storage": null,
+      "type": "EnginePool"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/engine.cpp",
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "_engine_mngr",
+      "storage": null,
+      "type": "EngineOverrideManager"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_year_engine_aging_stops",
+      "storage": "static",
+      "type": "TimerGameCalendar::Year"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1001,
+      "name": "_calendar_engines_daily",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>",
+      "values": [
+        "0",
+        "{}",
+        "0",
+        "0",
+        "0",
+        false,
+        "20",
+        true,
+        "0",
+        "{}",
+        "0",
+        "0",
+        "0",
+        false,
+        "20",
+        true,
+        "0",
+        "{}",
+        "0",
+        "0",
+        "0",
+        false,
+        "20",
+        true
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1226,
+      "name": "_calendar_engines_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>"
+    }
+  ],
+  "enums": [],
+  "file": "src/engine.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "GetOriginalEngineCount",
+      "storage": null,
+      "type": "uint8_t (VehicleType)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "GetOriginalEngineOffset",
+      "storage": null,
+      "type": "uint8_t (VehicleType)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "CreateAtIndex",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 638,
+      "name": "SetupEngines",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 655,
+      "name": "ShowEnginePreviewWindow",
+      "storage": null,
+      "type": "void (EngineID)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 662,
+      "name": "IsWagon",
+      "storage": "static",
+      "type": "bool (EngineID)"
+    },
+    {
+      "calls": [
+        "Invalid",
+        "IterateType",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "ClearLastVariant",
+      "storage": "static",
+      "type": "void (EngineID, VehicleType)"
+    },
+    {
+      "calls": [
+        "AddRemoveEngineFromAutoreplaceAndBuildWindows",
+        "ClearLastVariant",
+        "Get",
+        "Invalid",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 685,
+      "name": "CalcEngineReliability",
+      "storage": null,
+      "type": "void (Engine *, bool)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "Iterate",
+        "max",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 732,
+      "name": "SetYearEngineAgingStops",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "ConvertYMDToDate",
+        "FlattenNewGRFLabel",
+        "GB",
+        "Get",
+        "Invalid",
+        "Random",
+        "RestoreRandomSeeds",
+        "SaveRandomSeeds",
+        "SetRandomSeed",
+        "current",
+        "max",
+        "operator+",
+        "operator<=",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 757,
+      "name": "StartupOneEngine",
+      "storage": null,
+      "type": "void (Engine *, const TimerGameCalendar::YearMonthDay &, uint32_t)"
+    },
+    {
+      "calls": [
+        "CalcEngineReliability",
+        "ConvertDateToYMD",
+        "ConvertYMDToDate",
+        "GetCompanyRailTypes",
+        "GetCompanyRoadTypes",
+        "InvalidateWindowClassesData",
+        "Iterate",
+        "Random",
+        "SetWindowClassesDirty",
+        "StartupOneEngine",
+        "current",
+        "min",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 838,
+      "name": "StartupEngines",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AddRemoveEngineFromAutoreplaceAndBuildWindows",
+        "Get",
+        "GetCompanyRailTypes",
+        "GetCompanyRoadTypes",
+        "InvalidateWindowData",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 870,
+      "name": "EnableEngineForCompany",
+      "storage": "static",
+      "type": "void (EngineID, CompanyID)"
+    },
+    {
+      "calls": [
+        "AddRemoveEngineFromAutoreplaceAndBuildWindows",
+        "ClearLastVariant",
+        "Get",
+        "GetCompanyRailTypes",
+        "GetCompanyRoadTypes",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/engine.cpp",
+      "kind": "FunctionDecl",
+      "line": 898,
+      "name": "DisableEngineForCompany",
+      "storage": "static",
+      "type": "void (EngineID, CompanyID)"
+    },
+    {
+      "calls": [
+        "AcceptEnginePreview",
+        "EnableEngineForCompany",
+        "Get",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "IterateType",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 922,
+      "name": "AcceptEnginePreview",
+      "storage": "static",
+      "type": "void (EngineID, CompanyID, int)"
+    },
+    {
+      "calls": [
+        "GetUnionOfArticulatedRefitMasks",
+        "Invalid",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 954,
+      "name": "GetPreviewCompany",
+      "storage": "static",
+      "type": "CompanyID (Engine *)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 988,
+      "name": "IsVehicleTypeDisabled",
+      "storage": "static",
+      "type": "bool (VehicleType, bool)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1044,
+      "name": "ClearEnginesHiddenFlagOfCompany",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "AddRemoveEngineFromAutoreplaceAndBuildWindows",
+        "GetIfValid",
+        "IsEngineBuildable",
+        "operator<=>",
+        "operator>="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1058,
+      "name": "CmdSetVehicleVisibility",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, EngineID, bool)"
+    },
+    {
+      "calls": [
+        "AcceptEnginePreview",
+        "GetIfValid",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1079,
+      "name": "CmdWantEnginePreview",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, EngineID)"
+    },
+    {
+      "calls": [
+        "DisableEngineForCompany",
+        "EnableEngineForCompany",
+        "IsValidID",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1097,
+      "name": "CmdEngineCtrl",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, EngineID, CompanyID, bool)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRailTypes",
+        "AddDateIntroducedRoadTypes",
+        "AddNewsItem",
+        "AddRemoveEngineFromAutoreplaceAndBuildWindows",
+        "BroadcastNewEvent",
+        "GetAllIntroducesRailTypes",
+        "GetEncodedString",
+        "GetEngineCategoryName",
+        "GetGroupNumEngines",
+        "GetRoadTypeInfo",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsVehicleTypeDisabled",
+        "IsWagon",
+        "Iterate",
+        "PackEngineNameDParam",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator|"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1119,
+      "name": "NewVehicleAvailable",
+      "storage": "static",
+      "type": "void (Engine *)"
+    },
+    {
+      "calls": [
+        "CalcEngineReliability",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "IsVehicleTypeDisabled",
+        "IsWagon",
+        "Iterate",
+        "NewVehicleAvailable",
+        "SetWindowClassesDirty",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1179,
+      "name": "CalendarEnginesMonthlyLoop",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1236,
+      "name": "IsUniqueEngineName",
+      "storage": "static",
+      "type": "bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IsUniqueEngineName",
+        "MarkWholeScreenDirty",
+        "Utf8StringLength",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1252,
+      "name": "CmdRenameEngine",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, EngineID, const std::string &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetAllCompatibleRailTypes",
+        "GetIfValid",
+        "GetRoadTypeInfo",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1286,
+      "name": "IsEngineBuildable",
+      "storage": null,
+      "type": "bool (EngineID, VehicleType, CompanyID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "IsValidCargoType",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1327,
+      "name": "IsEngineRefittable",
+      "storage": null,
+      "type": "bool (EngineID)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "Invalid",
+        "Iterate",
+        "ShowErrorMessage",
+        "min",
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1351,
+      "name": "CheckEngines",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,87 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/airport.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/airport.cpp",
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "AirportGetNofElements",
+      "storage": "static",
+      "type": "uint16_t (const AirportFTAbuildup *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "AirportBuildAutomata",
+      "storage": "static",
+      "type": "void (std::vector<AirportFTA> &, uint8_t, const AirportFTAbuildup *)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "NOT_REACHED",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "RotateAirportMovingData",
+      "storage": null,
+      "type": "AirportMovingData (const AirportMovingData *, Direction, uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 140,
+      "name": "AirportGetNofElements",
+      "storage": "static",
+      "type": "uint16_t (const AirportFTAbuildup *)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "AirportBuildAutomata",
+      "storage": "static",
+      "type": "void (std::vector<AirportFTA> &, uint8_t, const AirportFTAbuildup *)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/airport.cpp",
+      "kind": "FunctionDecl",
+      "line": 188,
+      "name": "GetAirport",
+      "storage": null,
+      "type": "const AirportFTAClass *(const uint8_t)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "NOT_REACHED",
+        "current",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "GetVehiclePosOnBuild",
+      "storage": null,
+      "type": "uint8_t (TileIndex)"
+    }
+  ],
+  "types": []
+}

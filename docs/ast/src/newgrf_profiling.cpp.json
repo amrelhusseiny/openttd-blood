@@ -1,0 +1,145 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_newgrf_profilers",
+      "storage": null,
+      "type": "std::vector<NewGRFProfiler>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 173,
+      "name": "_profiling_finish_timeout",
+      "storage": "static",
+      "type": "TimeoutTimer<TimerGameTick>",
+      "values": [
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_profiling.cpp",
+  "functions": [
+    {
+      "calls": [
+        "now",
+        "time_point_cast"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "BeginResolve",
+      "storage": null,
+      "type": "void (const ResolverObject &)"
+    },
+    {
+      "calls": [
+        "GetSpriteLocalID",
+        "now",
+        "time_point_cast",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "EndResolve",
+      "storage": null,
+      "type": "void (const ResolverResult &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "RecursiveResolve",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "Start",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "FormatArrayAsHex",
+        "IConsolePrint",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "Finish",
+      "storage": null,
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "Abort",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FiosGetScreenshotDir",
+        "FormatArrayAsHex",
+        "format",
+        "localtime",
+        "time"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "GetOutputFilename",
+      "storage": null,
+      "type": "std::string (void) const"
+    },
+    {
+      "calls": [
+        "AbortTimer",
+        "IConsolePrint",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "FinishAll",
+      "storage": null,
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "StartTimer",
+      "storage": null,
+      "type": "void (uint64_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 190,
+      "name": "AbortTimer",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,521 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fileio.cpp",
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_do_scan_working_directory",
+      "storage": "static",
+      "type": "bool",
+      "values": [
+        true
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_config_file",
+      "storage": "extern",
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_highscore_file",
+      "storage": "extern",
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_subdirs",
+      "storage": "static",
+      "type": "const EnumIndexArray<std::string_view, Subdirectory, Subdirectory::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_searchpaths",
+      "storage": null,
+      "type": "EnumIndexArray<std::string, Searchpath, Searchpath::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 65,
+      "name": "_valid_searchpaths",
+      "storage": null,
+      "type": "std::vector<Searchpath>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 67,
+      "name": "_tar_list",
+      "storage": null,
+      "type": "EnumIndexArray<TarList, Subdirectory, Subdirectory::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 69,
+      "name": "_tar_filelist",
+      "storage": null,
+      "type": "EnumIndexArray<TarFileList, Subdirectory, Subdirectory::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 923,
+      "name": "_personal_dir",
+      "storage": null,
+      "type": "std::string"
+    }
+  ],
+  "enums": [],
+  "file": "src/fileio.cpp",
+  "functions": [
+    {
+      "calls": [
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "IsValidSearchPath",
+      "storage": "static",
+      "type": "bool (Searchpath)"
+    },
+    {
+      "calls": [
+        "IsValidSearchPath",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "FillValidSearchPaths",
+      "storage": "static",
+      "type": "void (bool)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fileio.cpp",
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "FioCheckFileExists",
+      "storage": null,
+      "type": "bool (std::string_view, Subdirectory)"
+    },
+    {
+      "calls": [
+        "OTTD2FS",
+        "exists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 133,
+      "name": "FileExists",
+      "storage": null,
+      "type": "bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "FileExists",
+        "FioGetDirectory",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator==",
+        "operator[]",
+        "strtolower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "FioFindFullPath",
+      "storage": null,
+      "type": "std::string (Subdirectory, std::string_view)"
+    },
+    {
+      "calls": [
+        "format",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fileio.cpp",
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "FioGetDirectory",
+      "storage": null,
+      "type": "std::string (Searchpath, Subdirectory)"
+    },
+    {
+      "calls": [
+        "FileExists",
+        "FioGetDirectory",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "FioFindDirectory",
+      "storage": null,
+      "type": "std::string (Subdirectory)"
+    },
+    {
+      "calls": [
+        "FioGetDirectory",
+        "Open",
+        "format",
+        "fseek",
+        "ftell",
+        "operator*",
+        "operator=",
+        "operator[]",
+        "strtolower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "FioFOpenFileSp",
+      "storage": "static",
+      "type": "std::optional<FileHandle> (std::string_view, std::string_view, Searchpath, Subdirectory, size_t *)"
+    },
+    {
+      "calls": [
+        "Open",
+        "fseek",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 227,
+      "name": "FioFOpenFileTar",
+      "storage": "static",
+      "type": "std::optional<FileHandle> (const TarFileListEntry &, size_t *)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "FioFOpenFileSp",
+        "FioFOpenFileTar",
+        "getline",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "strtolower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "FioFOpenFile",
+      "storage": null,
+      "type": "std::optional<FileHandle> (std::string_view, std::string_view, Subdirectory, size_t *)"
+    },
+    {
+      "calls": [
+        "OTTD2FS",
+        "create_directories"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "FioCreateDirectory",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "OTTD2FS",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "remove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 333,
+      "name": "FioRemove",
+      "storage": null,
+      "type": "bool (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 353,
+      "name": "AppendPathSeparator",
+      "storage": null,
+      "type": "void (std::string &)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator==",
+        "tolower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 365,
+      "name": "SimplifyFileName",
+      "storage": "static",
+      "type": "void (std::string &)"
+    },
+    {
+      "calls": [
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "ExtractString",
+      "storage": "static",
+      "type": "std::string (std::span<char>)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "DebugPrint",
+        "FioCreateDirectory",
+        "FioFOpenFileTar",
+        "IsVisibleSeverity",
+        "Open",
+        "compile_string_to_view",
+        "format",
+        "fread",
+        "fwrite",
+        "ignore_unused",
+        "min",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fileio.cpp",
+      "kind": "FunctionDecl",
+      "line": 600,
+      "name": "ExtractTar",
+      "storage": null,
+      "type": "bool (const std::string &, Subdirectory)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "chdir",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 683,
+      "name": "ChangeWorkingDirectoryToExecutable",
+      "storage": "static",
+      "type": "bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "AppendPathSeparator",
+        "operator+",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 719,
+      "name": "DoScanWorkingDirectory",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "GetEnv",
+        "getpwuid",
+        "getuid",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 741,
+      "name": "GetHomeDir",
+      "storage": "static",
+      "type": "std::string ()"
+    },
+    {
+      "calls": [
+        "AppendPathSeparator",
+        "ArraySizeHelper",
+        "ChangeWorkingDirectoryToExecutable",
+        "DebugPrint",
+        "DoScanWorkingDirectory",
+        "FS2OTTD",
+        "FileExists",
+        "GetEnv",
+        "GetHomeDir",
+        "IsVisibleSeverity",
+        "OTTD2FS",
+        "ReadFileToMem",
+        "chdir",
+        "compile_string_to_view",
+        "format",
+        "getcwd",
+        "ignore_unused",
+        "move",
+        "operator()",
+        "operator*",
+        "operator+=",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "weakly_canonical"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 761,
+      "name": "DetermineBasePaths",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "AppendPathSeparator",
+        "DebugPrint",
+        "DetermineBasePaths",
+        "FillValidSearchPaths",
+        "FioCreateDirectory",
+        "FioFindFullPath",
+        "FioGetDirectory",
+        "GetEnv",
+        "GetHomeDir",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move",
+        "operator()",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator+=",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 932,
+      "name": "DeterminePaths",
+      "storage": null,
+      "type": "void (std::string_view, bool)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1056,
+      "name": "SanitizeFilename",
+      "storage": null,
+      "type": "void (std::string &)"
+    },
+    {
+      "calls": [
+        "Open",
+        "fread",
+        "fseek",
+        "ftell",
+        "make_unique",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1078,
+      "name": "ReadFileToMem",
+      "storage": null,
+      "type": "std::unique_ptr<char[]> (const std::string &, size_t &, size_t)"
+    },
+    {
+      "calls": [
+        "StrCompareIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1103,
+      "name": "MatchesExtension",
+      "storage": "static",
+      "type": "bool (std::string_view, const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FS2OTTD",
+        "IsVisibleSeverity",
+        "MatchesExtension",
+        "ScanPath",
+        "begin",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1122,
+      "name": "ScanPath",
+      "storage": "static",
+      "type": "uint (FileScanner *, std::string_view, const std::filesystem::path &, size_t, bool)"
+    },
+    {
+      "calls": [
+        "MatchesExtension"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1151,
+      "name": "ScanTar",
+      "storage": "static",
+      "type": "uint (FileScanner *, std::string_view, const TarFileList::value_type &)"
+    }
+  ],
+  "types": []
+}

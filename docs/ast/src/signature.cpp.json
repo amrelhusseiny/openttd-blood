@@ -1,0 +1,151 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_public_keys_v1",
+      "storage": "static",
+      "type": "const std::initializer_list<std::array<uint8_t, 32> >",
+      "values": [
+        "237",
+        "93",
+        "87",
+        "71",
+        "33",
+        "153",
+        "139",
+        "2",
+        "223",
+        "110",
+        "61",
+        "105",
+        "225",
+        "135",
+        "202",
+        "208",
+        "14",
+        "136",
+        "195",
+        "226",
+        "178",
+        "166",
+        "123",
+        "192",
+        "66",
+        "200",
+        "214",
+        "75",
+        "101",
+        "230",
+        "72",
+        "247"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/signature.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FioFOpenFile",
+        "FormatArrayAsHex",
+        "crypto_blake2b_final",
+        "crypto_blake2b_init",
+        "crypto_blake2b_update",
+        "feof",
+        "fread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "CalculateHashV1",
+      "storage": "static",
+      "type": "std::string (const std::string &)"
+    },
+    {
+      "calls": [
+        "CalculateHashV1",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "ValidateChecksum",
+      "storage": "static",
+      "type": "_Bool (const std::string &, const std::string &)"
+    },
+    {
+      "calls": [
+        "ConvertHexToBytes",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "crypto_ed25519_check",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "ValidateSignature",
+      "storage": "static",
+      "type": "_Bool (const std::string &, const nlohmann::json &, const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "ValidateSchema",
+      "storage": "static",
+      "type": "_Bool (const nlohmann::json &, const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FS2OTTD",
+        "FioFOpenFile",
+        "IsVisibleSeverity",
+        "OTTD2FS",
+        "ValidateChecksum",
+        "ValidateSchema",
+        "ValidateSignature",
+        "compile_string_to_view",
+        "format",
+        "fread",
+        "ignore_unused",
+        "parse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "_ValidateSignatureFile",
+      "storage": "static",
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [
+        "_ValidateSignatureFile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 269,
+      "name": "ValidateSignatureFile",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    }
+  ],
+  "types": []
+}

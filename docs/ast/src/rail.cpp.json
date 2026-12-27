@@ -1,0 +1,115 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/rail.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "Index",
+      "storage": null,
+      "type": "RailType (void) const"
+    },
+    {
+      "calls": [
+        "GetRailType",
+        "GetTileType",
+        "GetTunnelBridgeTransportType",
+        "HasStationRail",
+        "IsLevelCrossing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "GetTileRailType",
+      "storage": null,
+      "type": "RailType (Tile)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "HasRailTypeAvail",
+      "storage": null,
+      "type": "_Bool (const CompanyID, const RailType)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "HasAnyRailTypesAvail",
+      "storage": null,
+      "type": "_Bool (const CompanyID)"
+    },
+    {
+      "calls": [
+        "HasRailTypeAvail"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "ValParamRailType",
+      "storage": null,
+      "type": "_Bool (const RailType)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRailTypes",
+        "GetRailTypeInfo",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "AddDateIntroducedRailTypes",
+      "storage": null,
+      "type": "RailTypes (RailTypes, TimerGameCalendar::Date)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRailTypes",
+        "GetAllIntroducesRailTypes",
+        "IterateType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "GetCompanyRailTypes",
+      "storage": null,
+      "type": "RailTypes (CompanyID, _Bool)"
+    },
+    {
+      "calls": [
+        "AddDateIntroducedRailTypes",
+        "GetAllIntroducesRailTypes",
+        "IterateType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "GetRailTypes",
+      "storage": null,
+      "type": "RailTypes (_Bool)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 197,
+      "name": "GetRailTypeByLabel",
+      "storage": null,
+      "type": "RailType (RailTypeLabel, _Bool)"
+    }
+  ],
+  "types": []
+}

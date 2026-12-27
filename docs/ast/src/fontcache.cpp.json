@@ -1,0 +1,141 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fontcache.cpp",
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "DEFAULT_FONT_HEIGHT",
+      "storage": null,
+      "type": "const EnumIndexArray<int, FontSize, FontSize::End>",
+      "values": [
+        "10",
+        "6",
+        "18",
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "DEFAULT_FONT_ASCENDER",
+      "storage": null,
+      "type": "const EnumIndexArray<int, FontSize, FontSize::End>",
+      "values": [
+        "8",
+        "5",
+        "15",
+        "8"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_fcsettings",
+      "storage": null,
+      "type": "FontCacheSettings"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 94,
+      "name": "caches",
+      "storage": null,
+      "type": "EnumIndexArray<std::unique_ptr<FontCache>, FontSize, FontSize::End>"
+    }
+  ],
+  "enums": [],
+  "file": "src/fontcache.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "GetCharacterHeight",
+      "storage": null,
+      "type": "int (FontSize)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fontcache.cpp",
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "GetFontAAState",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "CheckForMissingGlyphs",
+        "GetFontCacheSubSetting",
+        "LoadFontCaches",
+        "LoadStringWidthTable",
+        "ReInitAllWindows",
+        "SaveToConfig",
+        "UpdateAllVirtCoords",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "SetFont",
+      "storage": null,
+      "type": "void (FontSize, const std::string &, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "IsDefaultFont",
+      "storage": "static",
+      "type": "bool (const FontCacheSubSetting &)"
+    },
+    {
+      "calls": [
+        "GetDefaultFontHeight",
+        "GetFontCacheSubSetting",
+        "IsDefaultFont"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 162,
+      "name": "GetFontCacheFontSize",
+      "storage": null,
+      "type": "uint (FontSize)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "GetDefaultTruetypeFontFile",
+      "storage": "static",
+      "type": "std::string (FontSize)"
+    },
+    {
+      "calls": [
+        "GetDefaultTruetypeFontFile",
+        "GetFontCacheSubSetting"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "GetFontCacheFontName",
+      "storage": "static",
+      "type": "std::string (FontSize)"
+    }
+  ],
+  "types": []
+}

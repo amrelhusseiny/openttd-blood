@@ -1,0 +1,1037 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 89,
+      "name": "_aircraft_sprite",
+      "storage": "static",
+      "type": "const SpriteID[26]",
+      "values": [
+        "3765",
+        "3773",
+        "3781",
+        "3789",
+        "3797",
+        "3805",
+        "3741",
+        "3749",
+        "3757",
+        "3813",
+        "3845",
+        "3853",
+        "3861",
+        "3869",
+        "3877",
+        "3885",
+        "3821",
+        "3829",
+        "3837",
+        "3893",
+        "3741",
+        "3749",
+        "3757",
+        "3765",
+        "3773",
+        "3781"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 632,
+      "name": "SPEED_LIMIT_TAXI",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "50"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 633,
+      "name": "SPEED_LIMIT_APPROACH",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "230"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 634,
+      "name": "SPEED_LIMIT_BROKEN",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "320"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 635,
+      "name": "SPEED_LIMIT_HOLD",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "425"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 636,
+      "name": "SPEED_LIMIT_NONE",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "65535"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1773,
+      "name": "_aircraft_state_handlers",
+      "storage": "static",
+      "type": "AircraftStateHandler *const[22]",
+      "values": [
+        "{&unnamed-global-constant}",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1958,
+      "name": "_airport_terminal_mapping",
+      "storage": "static",
+      "type": "const MovementTerminalMapping[11]"
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "HRS_ROTOR_STOPPED",
+          "value": null
+        },
+        {
+          "name": "HRS_ROTOR_MOVING_1",
+          "value": null
+        },
+        {
+          "name": "HRS_ROTOR_MOVING_2",
+          "value": null
+        },
+        {
+          "name": "HRS_ROTOR_MOVING_3",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 107,
+      "name": "HelicopterRotorStates",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/aircraft_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "AirportMove",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "AirportSetBlocks",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTA *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "AirportHasBlock",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTA *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "AirportFindFreeTerminal",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "AirportFindFreeHelipad",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "CrashAirplane",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "IsValidImageIndex",
+      "storage": null,
+      "type": "bool (uint8_t)"
+    },
+    {
+      "calls": [
+        "AircraftVehInfo",
+        "DistanceSquare",
+        "GetIfValid",
+        "GetTargetAirportIfValid",
+        "Invalid",
+        "Iterate",
+        "TileVirtXYClampedToMap",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "FindNearestHangar",
+      "storage": "static",
+      "type": "StationID (const Aircraft *)"
+    },
+    {
+      "calls": [
+        "GetCustomRotorSprite",
+        "IsCustomVehicleSpriteNum"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 188,
+      "name": "GetRotorImage",
+      "storage": null,
+      "type": "void (const Aircraft *, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCustomVehicleIcon",
+        "IsCustomVehicleSpriteNum",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "GetAircraftIcon",
+      "storage": "static",
+      "type": "void (EngineID, EngineImageType, VehicleSpriteSeq *)"
+    },
+    {
+      "calls": [
+        "AircraftVehInfo",
+        "Clamp",
+        "GetAircraftIcon",
+        "GetCustomRotorIcon",
+        "ScaleSpriteTrad",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "DrawAircraftEngine",
+      "storage": null,
+      "type": "void (int, int, int, int, EngineID, PaletteID, EngineImageType)"
+    },
+    {
+      "calls": [
+        "GetAircraftIcon",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "GetAircraftSpriteSize",
+      "storage": null,
+      "type": "void (EngineID, uint &, uint &, int &, int &, EngineImageType)"
+    },
+    {
+      "calls": [
+        "CanVehicleUseStation",
+        "Create",
+        "Get",
+        "GetByTile",
+        "GetCargoTypeByLabel",
+        "GetSlopePixelZ",
+        "GetStationIndex",
+        "GetVehiclePosOnBuild",
+        "Invalid",
+        "IsValidCargoType",
+        "Random",
+        "TileX",
+        "TileY",
+        "UpdateAircraftCache",
+        "current",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "CmdBuildAircraft",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, const Engine *, Vehicle **)"
+    },
+    {
+      "calls": [
+        "CanVehicleUseStation",
+        "Get",
+        "SetWindowWidgetDirty",
+        "VehicleServiceInDepot"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 414,
+      "name": "CheckIfAircraftNeedsService",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "GetRotorImage",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 480,
+      "name": "HelicopterTickHandler",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetRotorImage",
+        "GetSlopePixelZ",
+        "MaxX",
+        "MaxY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 533,
+      "name": "SetAircraftPosition",
+      "storage": null,
+      "type": "void (Aircraft *, int, int, int)"
+    },
+    {
+      "calls": [
+        "SetAircraftPosition"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 572,
+      "name": "HandleAircraftEnterHangar",
+      "storage": null,
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AircraftVehInfo",
+        "PlayVehicleSound",
+        "SndPlayVehicleFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 588,
+      "name": "PlayAircraftSound",
+      "storage": "static",
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "AircraftVehInfo",
+        "EngInfo",
+        "Get",
+        "GetVehicleProperty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 602,
+      "name": "UpdateAircraftCache",
+      "storage": null,
+      "type": "void (Aircraft *, bool)"
+    },
+    {
+      "calls": [
+        "SetWindowWidgetDirty",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 645,
+      "name": "UpdateAircraftSpeed",
+      "storage": "static",
+      "type": "int (Aircraft *, uint, bool)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "MaxX",
+        "MaxY",
+        "TileHeight",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 710,
+      "name": "GetTileHeightBelowAircraft",
+      "storage": null,
+      "type": "int (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetTileHeightBelowAircraft",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 727,
+      "name": "GetAircraftFlightLevelBounds",
+      "storage": null,
+      "type": "void (const Vehicle *, int *, int *)"
+    },
+    {
+      "calls": [
+        "GetTileHeightBelowAircraft"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 762,
+      "name": "GetAircraftHoldMaxAltitude",
+      "storage": null,
+      "type": "int (const Aircraft *)"
+    },
+    {
+      "calls": [
+        "ChangeDiagDir",
+        "DiagDirDifference",
+        "DirToDiagDir",
+        "GetIfValid",
+        "TileX",
+        "TileY",
+        "abs",
+        "operator=",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 825,
+      "name": "AircraftGetEntryPoint",
+      "storage": "static",
+      "type": "uint8_t (const Aircraft *, const AirportFTAClass *, Direction)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 857,
+      "name": "MaybeCrashAirplane",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AircraftGetEntryPoint",
+        "AircraftNextAirportPos_and_Order",
+        "AircraftVehInfo",
+        "CeilDiv",
+        "ChangeDir",
+        "DirDifference",
+        "GetAircraftFlightLevel",
+        "GetAircraftFlightLevelBounds",
+        "GetAircraftHoldMaxAltitude",
+        "GetAirport",
+        "GetDirectionTowards",
+        "GetIfValid",
+        "GetNewVehiclePos",
+        "GetSlopePixelZ",
+        "GetTileMaxPixelZ",
+        "LimitDirDiff",
+        "MaybeCrashAirplane",
+        "PlayVehicleSound",
+        "RotateAirportMovingData",
+        "SetAircraftPosition",
+        "SndPlayVehicleFx",
+        "TileVirtXY",
+        "TileX",
+        "TileY",
+        "UpdateAircraftCache",
+        "UpdateAircraftSpeed",
+        "abs",
+        "max",
+        "min",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 866,
+      "name": "AircraftController",
+      "storage": "static",
+      "type": "bool (Aircraft *)"
+    },
+    {
+      "calls": [
+        "Chance16R",
+        "ChangeDir",
+        "Clamp",
+        "CreateEffectVehicleRel",
+        "GB",
+        "GetSlopePixelZ",
+        "GetTargetAirportIfValid",
+        "MaxX",
+        "MaxY",
+        "Random",
+        "SetAircraftPosition",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1190,
+      "name": "HandleCrashedAircraft",
+      "storage": "static",
+      "type": "bool (Aircraft *)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicleRel",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1251,
+      "name": "HandleAircraftSmoke",
+      "storage": "static",
+      "type": "void (Aircraft *, bool)"
+    },
+    {
+      "calls": [
+        "CrashAirplane",
+        "Do",
+        "GetTargetAirportIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1284,
+      "name": "HandleMissingAircraftOrders",
+      "storage": null,
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AddTileNewsItem",
+        "CreateEffectVehicleRel",
+        "GetEncodedString",
+        "GetTargetAirportIfValid",
+        "Invalid",
+        "ModifyStationRatingAround",
+        "NewEvent",
+        "SndPlayVehicleFx",
+        "TileVirtXYClampedToMap",
+        "move",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1347,
+      "name": "CrashAirplane",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AircraftVehInfo",
+        "CrashAirplane",
+        "GB",
+        "Get",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1383,
+      "name": "MaybeCrashAirplane",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AddVehicleNewsItem",
+        "Get",
+        "GetEncodedString",
+        "NewEvent",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1414,
+      "name": "AircraftEntersTerminal",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "PlayVehicleSound",
+        "SndPlayVehicleFx",
+        "TileVirtXY",
+        "TriggerAirportTileAnimation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1442,
+      "name": "AircraftLandAirplane",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AircraftGetEntryPoint",
+        "GetAirport",
+        "GetTargetAirportIfValid",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1465,
+      "name": "AircraftNextAirportPos_and_Order",
+      "storage": null,
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "SetAircraftPosition",
+        "SetWindowClassesDirty",
+        "VehicleServiceInDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1485,
+      "name": "AircraftLeaveHangar",
+      "storage": null,
+      "type": "void (Aircraft *, Direction)"
+    },
+    {
+      "calls": [
+        "AircraftEntersTerminal",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1516,
+      "name": "AircraftEventHandler_EnterTerminal",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "VehicleEnterDepot",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1523,
+      "name": "AircraftEventHandler_EnterHangar",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AircraftEventHandler_EnterHangar",
+        "AircraftLeaveHangar",
+        "AirportFindFreeHelipad",
+        "AirportFindFreeTerminal",
+        "AirportHasBlock",
+        "AirportMove",
+        "GetByTile",
+        "VehicleEnterDepot",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1530,
+      "name": "AircraftEventHandler_InHangar",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AircraftEventHandler_EnterTerminal",
+        "AirportHasBlock",
+        "AirportMove",
+        "Get",
+        "SetWindowDirty",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1579,
+      "name": "AircraftEventHandler_AtTerminal",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "PlayAircraftSound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1634,
+      "name": "AircraftEventHandler_TakeOff",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1641,
+      "name": "AircraftEventHandler_StartTakeOff",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AircraftNextAirportPos_and_Order"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1648,
+      "name": "AircraftEventHandler_EndTakeOff",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AircraftNextAirportPos_and_Order",
+        "Do"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1656,
+      "name": "AircraftEventHandler_HeliTakeOff",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AirportHasBlock",
+        "CanVehicleUseStation",
+        "Get",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1672,
+      "name": "AircraftEventHandler_Flying",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AircraftLandAirplane",
+        "Do"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1711,
+      "name": "AircraftEventHandler_Landing",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1724,
+      "name": "AircraftEventHandler_HeliLanding",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AirportFindFreeTerminal",
+        "AirportHasBlock",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1731,
+      "name": "AircraftEventHandler_EndLanding",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AirportFindFreeHelipad",
+        "AirportHasBlock",
+        "Get",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1747,
+      "name": "AircraftEventHandler_HeliEndLanding",
+      "storage": "static",
+      "type": "void (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1798,
+      "name": "AirportClearBlock",
+      "storage": "static",
+      "type": "void (const Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AircraftController",
+        "AirportClearBlock",
+        "AirportMove",
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1813,
+      "name": "AirportGoToNextPosition",
+      "storage": "static",
+      "type": "void (Aircraft *)"
+    },
+    {
+      "calls": [
+        "AirportSetBlocks",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "UpdateAircraftCache",
+        "compile_string_to_view",
+        "current",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1825,
+      "name": "AirportMove",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 1879,
+      "name": "AirportHasBlock",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTA *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1910,
+      "name": "AirportSetBlocks",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTA *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1979,
+      "name": "FreeTerminal",
+      "storage": "static",
+      "type": "bool (Aircraft *, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1999,
+      "name": "GetNumTerminals",
+      "storage": "static",
+      "type": "uint (const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "FreeTerminal",
+        "Get",
+        "GetNumTerminals",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2014,
+      "name": "AirportFindFreeTerminal",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AirportFindFreeTerminal",
+        "FreeTerminal"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2067,
+      "name": "AirportFindFreeHelipad",
+      "storage": "static",
+      "type": "bool (Aircraft *, const AirportFTAClass *)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "DeleteVehicleNews",
+        "GetEncodedString",
+        "NewEvent",
+        "SetWindowWidgetDirty",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2082,
+      "name": "AircraftHandleDestTooFar",
+      "storage": "static",
+      "type": "void (Aircraft *, bool)"
+    },
+    {
+      "calls": [
+        "AircraftHandleDestTooFar",
+        "AirportGoToNextPosition",
+        "DistanceSquare",
+        "GetIfValid",
+        "HandleAircraftSmoke",
+        "HandleCrashedAircraft",
+        "ProcessOrders"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2111,
+      "name": "AircraftEventHandler",
+      "storage": "static",
+      "type": "bool (Aircraft *, int)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/aircraft_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 2176,
+      "name": "GetTargetAirportIfValid",
+      "storage": null,
+      "type": "Station *(const Aircraft *)"
+    },
+    {
+      "calls": [
+        "AircraftGetEntryPoint",
+        "CanVehicleUseStation",
+        "Iterate",
+        "RemoveOrderFromAllVehicles",
+        "SetWindowWidgetDirty",
+        "UpdateAircraftCache",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2190,
+      "name": "UpdateAirplanesOnNewStation",
+      "storage": null,
+      "type": "void (const Station *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "state",
+          "type": "AirportMovementStates"
+        },
+        {
+          "bits": null,
+          "name": "blocks",
+          "type": "AirportBlock"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1952,
+      "name": "MovementTerminalMapping",
+      "tag": "struct"
+    }
+  ]
+}

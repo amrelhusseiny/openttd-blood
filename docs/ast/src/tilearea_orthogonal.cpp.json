@@ -1,0 +1,80 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/tilearea_orthogonal.cpp",
+  "functions": [
+    {
+      "calls": [
+        "TileX",
+        "TileXY",
+        "TileY",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "Add",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "Intersects",
+      "storage": null,
+      "type": "_Bool (const OrthogonalTileArea &) const"
+    },
+    {
+      "calls": [
+        "IsInsideBS",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "Contains",
+      "storage": null,
+      "type": "_Bool (TileIndex) const"
+    },
+    {
+      "calls": [
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "Expand",
+      "storage": null,
+      "type": "OrthogonalTileArea &(int)"
+    },
+    {
+      "calls": [
+        "SizeX",
+        "SizeY",
+        "TileX",
+        "TileY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "ClampToMap",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

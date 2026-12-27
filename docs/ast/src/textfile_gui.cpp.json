@@ -1,0 +1,576 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_nested_textfile_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "10",
+        "-123",
+        "10",
+        "1",
+        "0",
+        "1",
+        "15",
+        "1",
+        "0",
+        "-123",
+        "10",
+        "2",
+        "0",
+        "1",
+        "15",
+        "1",
+        "1",
+        "14",
+        "10",
+        "0",
+        "6",
+        "10",
+        "3",
+        "17",
+        "10",
+        "29",
+        "-1",
+        "5",
+        "1",
+        "10",
+        "24",
+        "0",
+        "28",
+        "1",
+        "0",
+        "2",
+        "0",
+        "3",
+        "26",
+        "28",
+        "1",
+        "1",
+        "1",
+        "0",
+        "21",
+        "10",
+        "4",
+        "1",
+        "0",
+        "1",
+        "0",
+        "28",
+        "1",
+        "1",
+        "1",
+        "0",
+        "24",
+        "1",
+        "10",
+        "6",
+        "200",
+        "125",
+        "1",
+        "12",
+        "7",
+        "26",
+        "34",
+        "10",
+        "7",
+        "24",
+        "33",
+        "10",
+        "8",
+        "19",
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "_textfile_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "2",
+        "630",
+        "460",
+        "21",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 147,
+      "name": "_markdown_link_regex",
+      "storage": "static",
+      "type": "const std::regex",
+      "values": []
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Internal",
+          "value": "0"
+        },
+        {
+          "name": "Web",
+          "value": "1"
+        },
+        {
+          "name": "File",
+          "value": "2"
+        },
+        {
+          "name": "Unknown",
+          "value": "3"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 150,
+      "name": "HyperlinkType",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/textfile_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "ConstructWindow",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "ReflowContent",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetCharacterHeight",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "UpdateWidgetSize",
+      "storage": null,
+      "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+    },
+    {
+      "calls": [
+        "CeilDiv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "SetupScrollbars",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "ClassifyHyperlink",
+      "storage": "static",
+      "type": "HyperlinkType (const std::string &, _Bool)"
+    },
+    {
+      "calls": [
+        "isalnum",
+        "tolower"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 184,
+      "name": "MakeAnchorSlug",
+      "storage": "static",
+      "type": "std::string (const std::string &)"
+    },
+    {
+      "calls": [
+        "ClassifyHyperlink",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "FindHyperlinksInMarkdown",
+      "storage": null,
+      "type": "void (Line &, size_t)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetCharacterHeight",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 283,
+      "name": "GetHyperlink",
+      "storage": null,
+      "type": "const TextfileWindow::Hyperlink *(Point) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 333,
+      "name": "AppendHistory",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 346,
+      "name": "UpdateHistoryScrollpos",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 356,
+      "name": "NavigateHistory",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "ClassifyHyperlink",
+        "OpenBrowser"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "OnHyperlinkClick",
+      "storage": null,
+      "type": "void (const Hyperlink &)"
+    },
+    {
+      "calls": [
+        "FioCheckFileExists",
+        "StrEndsWithIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 412,
+      "name": "NavigateToFile",
+      "storage": null,
+      "type": "void (std::string, size_t)"
+    },
+    {
+      "calls": [
+        "StrEndsWithIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 474,
+      "name": "AfterLoadText",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "MakeAnchorSlug"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "AfterLoadMarkdown",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "MakeDropDownListStringItem",
+        "ShowDropDownList",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 510,
+      "name": "OnClick",
+      "storage": null,
+      "type": "void (Point, WidgetID, int)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "GuiShowTooltips"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 543,
+      "name": "OnTooltip",
+      "storage": null,
+      "type": "_Bool (Point, WidgetID, TooltipCloseCondition)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "DrawStringMultiLineWithClipping",
+        "FillDrawPixelInfo",
+        "GetCharacterHeight",
+        "GfxFillRect",
+        "ScrollRect",
+        "distance",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 555,
+      "name": "DrawWidget",
+      "storage": null,
+      "type": "void (const Rect &, WidgetID) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 598,
+      "name": "OnResize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 608,
+      "name": "OnInit",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 622,
+      "name": "OnInvalidateData",
+      "storage": null,
+      "type": "void (int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 630,
+      "name": "OnDropdownSelect",
+      "storage": null,
+      "type": "void (WidgetID, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 637,
+      "name": "CanContinueRealtimeTick",
+      "storage": "extern",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "CanContinueRealtimeTick",
+        "GetCharacterHeight",
+        "GetStringBoundingBox",
+        "GetStringHeight",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 639,
+      "name": "ContinueReflow",
+      "storage": null,
+      "type": "TextfileWindow::ReflowState (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 685,
+      "name": "OnRealtimeTick",
+      "storage": null,
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 701,
+      "name": "UpdateVisibleIterators",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 711,
+      "name": "OnScrollbarScroll",
+      "storage": null,
+      "type": "void (WidgetID)"
+    },
+    {
+      "calls": [
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 719,
+      "name": "GetIteratorFromPosition",
+      "storage": null,
+      "type": "std::vector<TextfileWindow::Line>::iterator (int)"
+    },
+    {
+      "calls": [
+        "begin",
+        "end",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 728,
+      "name": "ScrollToLine",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 741,
+      "name": "IsTextWrapped",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 746,
+      "name": "Reset",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 751,
+      "name": "DefaultSize",
+      "storage": null,
+      "type": "FontSize (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 756,
+      "name": "NextString",
+      "storage": null,
+      "type": "std::optional<std::string_view> (void)"
+    },
+    {
+      "calls": [
+        "inflate",
+        "inflateEnd",
+        "inflateInit2_"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 773,
+      "name": "Gunzip",
+      "storage": "static",
+      "type": "std::vector<char> (std::span<char>)"
+    },
+    {
+      "calls": [
+        "lzma_auto_decoder",
+        "lzma_code",
+        "lzma_end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 812,
+      "name": "Xunzip",
+      "storage": "static",
+      "type": "std::vector<char> (std::span<char>)"
+    },
+    {
+      "calls": [
+        "FioFOpenFile",
+        "Gunzip",
+        "StrEndsWithIgnoreCase",
+        "Xunzip",
+        "fread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 846,
+      "name": "LoadTextfile",
+      "storage": null,
+      "type": "void (const std::string &, Subdirectory)"
+    },
+    {
+      "calls": [
+        "CheckForMissingGlyphs",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 902,
+      "name": "LoadText",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "FioCheckFileExists",
+        "GetCurrentLanguageIsoCode",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 934,
+      "name": "GetTextfile",
+      "storage": null,
+      "type": "std::optional<std::string> (TextfileType, Subdirectory, std::string_view)"
+    }
+  ],
+  "types": []
+}

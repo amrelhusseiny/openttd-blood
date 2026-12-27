@@ -1,0 +1,82 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "_persistent_storage_pool",
+      "storage": null,
+      "type": "PersistentStoragePool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "_changed_storage_arrays",
+      "storage": "static",
+      "type": "std::set<BasePersistentStorageArray *> *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "gameloop",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "command",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "testmode",
+      "storage": null,
+      "type": "_Bool"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_storage.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "AddChangedPersistentStorage",
+      "storage": null,
+      "type": "void (BasePersistentStorageArray *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FormatArrayAsHex",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "SwitchMode",
+      "storage": null,
+      "type": "void (PersistentStorageMode, _Bool)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,232 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/cargotype.cpp",
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "array",
+      "storage": null,
+      "type": "CargoSpec[64]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_cargo_mask",
+      "storage": null,
+      "type": "CargoTypes"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_standard_cargo_mask",
+      "storage": null,
+      "type": "CargoTypes"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_default_cargo_labels",
+      "storage": "static",
+      "type": "std::vector<CargoLabel>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "_climate_dependent_cargo_labels",
+      "storage": "static",
+      "type": "std::array<CargoLabel, 12>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_climate_independent_cargo_labels",
+      "storage": "static",
+      "type": "std::array<CargoLabel, 32>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 188,
+      "name": "_sorted_cargo_types",
+      "storage": null,
+      "type": "std::array<uint8_t, NUM_CARGO>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 189,
+      "name": "_sorted_cargo_specs",
+      "storage": null,
+      "type": "std::vector<const CargoSpec *>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 190,
+      "name": "_sorted_standard_cargo_specs",
+      "storage": null,
+      "type": "std::span<const CargoSpec *>"
+    }
+  ],
+  "enums": [],
+  "file": "src/cargotype.cpp",
+  "functions": [
+    {
+      "calls": [
+        "BuildCargoLabelMap",
+        "NOT_REACHED",
+        "begin",
+        "current",
+        "end",
+        "fill",
+        "operator()",
+        "operator=",
+        "operator[]",
+        "to_underlying",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "SetupCargoForClimate",
+      "storage": null,
+      "type": "void (LandscapeType)"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/cargotype.cpp",
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "GetClimateDependentCargoTranslationTable",
+      "storage": null,
+      "type": "std::span<const CargoLabel> ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "GetClimateIndependentCargoTranslationTable",
+      "storage": null,
+      "type": "std::span<const CargoLabel> ()"
+    },
+    {
+      "calls": [
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "BuildCargoLabelMap",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Get",
+        "any_of",
+        "begin",
+        "end",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "IsDefaultCargo",
+      "storage": null,
+      "type": "bool (CargoType)"
+    },
+    {
+      "calls": [
+        "GetSpriteSize",
+        "maxdim",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 162,
+      "name": "GetLargestCargoIconSize",
+      "storage": null,
+      "type": "Dimension ()"
+    },
+    {
+      "calls": [
+        "GetString",
+        "StrNaturalCompare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "CargoSpecNameSorter",
+      "storage": "static",
+      "type": "bool (const CargoSpec *const &, const CargoSpec *const &)"
+    },
+    {
+      "calls": [
+        "CargoSpecNameSorter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "CargoSpecClassSorter",
+      "storage": "static",
+      "type": "bool (const CargoSpec *const &, const CargoSpec *const &)"
+    },
+    {
+      "calls": [
+        "CargoSpecClassSorter",
+        "Iterate",
+        "begin",
+        "end",
+        "operator*",
+        "operator++",
+        "operator-",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "sort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "InitializeSortedCargoSpecs",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetListSeparator",
+        "GetString",
+        "operator*",
+        "operator++",
+        "operator<<",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "BuildCargoAcceptanceString",
+      "storage": null,
+      "type": "std::optional<std::string> (const CargoArray &, StringID)"
+    }
+  ],
+  "types": []
+}

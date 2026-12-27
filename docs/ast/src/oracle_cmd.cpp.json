@@ -1,0 +1,95 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/oracle_cmd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "ParseUnsigned",
+      "storage": "static",
+      "type": "uint64_t (const std::string &)"
+    },
+    {
+      "calls": [
+        "ParseUnsigned"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "ArgInt",
+      "storage": "static",
+      "type": "int (const std::vector<std::string> &, size_t, int)"
+    },
+    {
+      "calls": [
+        "ParseUnsigned"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "ArgU32",
+      "storage": "static",
+      "type": "uint32_t (const std::vector<std::string> &, size_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "strtoll"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "ArgI64",
+      "storage": "static",
+      "type": "int64_t (const std::vector<std::string> &, size_t, int64_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "ParseHexBytes",
+      "storage": "static",
+      "type": "std::string (const std::string &)"
+    },
+    {
+      "calls": [
+        "ParseHexBytes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "MakeEncodedStringFromHex",
+      "storage": "static",
+      "type": "EncodedString (const std::string &)"
+    },
+    {
+      "calls": [
+        "ArgI64",
+        "ArgInt",
+        "ArgU32",
+        "Create",
+        "Do",
+        "Get",
+        "GetIfValid",
+        "Invalid",
+        "IsRecording",
+        "IsValidID",
+        "MakeEncodedStringFromHex",
+        "Post",
+        "RecordEvent",
+        "get",
+        "to_string"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "OracleInjectCommand",
+      "storage": null,
+      "type": "_Bool (const std::vector<std::string> &)"
+    }
+  ],
+  "types": []
+}

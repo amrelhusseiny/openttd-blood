@@ -1,0 +1,41 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 71,
+      "name": "_music_file_names",
+      "storage": "static",
+      "type": "const std::string_view[31]"
+    }
+  ],
+  "enums": [],
+  "file": "src/music.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FioCheckFileExists",
+        "StrMakeValid"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/music.cpp",
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "GetMusicCatEntryName",
+      "storage": null,
+      "type": "std::optional<std::string> (const std::string &, size_t)"
+    },
+    {
+      "calls": [
+        "FioCheckFileExists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GetMusicCatEntryData",
+      "storage": null,
+      "type": "std::optional<std::vector<uint8_t>> (const std::string &, size_t)"
+    }
+  ],
+  "types": []
+}

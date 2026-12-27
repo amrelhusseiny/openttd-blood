@@ -1,0 +1,1265 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "_config_language_file",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 52,
+      "name": "_languages",
+      "storage": null,
+      "type": "LanguageList",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 53,
+      "name": "_current_language",
+      "storage": null,
+      "type": "const LanguageMetadata *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_current_text_dir",
+      "storage": null,
+      "type": "TextDirection"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 290,
+      "name": "_langpack",
+      "storage": "static",
+      "type": "LoadedLanguagePack",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 292,
+      "name": "_scan_for_gender_data",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 851,
+      "name": "_units_velocity_calendar",
+      "storage": "static",
+      "type": "const Units[5]",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 860,
+      "name": "_units_velocity_realtime",
+      "storage": "static",
+      "type": "const Units[5]",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 869,
+      "name": "_units_power",
+      "storage": "static",
+      "type": "const Units[3]",
+      "values": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 876,
+      "name": "_units_power_to_weight",
+      "storage": "static",
+      "type": "const Units[9]",
+      "values": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 889,
+      "name": "_units_weight",
+      "storage": "static",
+      "type": "const UnitsLong[3]",
+      "values": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 896,
+      "name": "_units_volume",
+      "storage": "static",
+      "type": "const UnitsLong[3]",
+      "values": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 903,
+      "name": "_units_force",
+      "storage": "static",
+      "type": "const Units[3]",
+      "values": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 910,
+      "name": "_units_height",
+      "storage": "static",
+      "type": "const Units[4]",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 918,
+      "name": "_units_time_days_or_seconds",
+      "storage": "static",
+      "type": "const Units[2]",
+      "values": [
+        "1",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 924,
+      "name": "_units_time_months_or_minutes",
+      "storage": "static",
+      "type": "const Units[2]",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 930,
+      "name": "_units_time_years_or_periods",
+      "storage": "static",
+      "type": "const Units[2]",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 936,
+      "name": "_units_time_years_or_minutes",
+      "storage": "static",
+      "type": "const Units[2]",
+      "values": [
+        "1",
+        "0",
+        "12",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1882,
+      "name": "_silly_company_names",
+      "storage": "static",
+      "type": "const std::string_view[13]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1898,
+      "name": "_surname_list",
+      "storage": "static",
+      "type": "const std::string_view[29]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1930,
+      "name": "_silly_surname_list",
+      "storage": "static",
+      "type": "const std::string_view[12]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1945,
+      "name": "_initial_name_letters",
+      "storage": "static",
+      "type": "const char[19]",
+      "values": [
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74",
+        "75",
+        "76",
+        "77",
+        "78",
+        "80",
+        "82",
+        "83",
+        "84",
+        "87"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/strings.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GetNextParameterReference",
+      "storage": null,
+      "type": "const StringParameter &(void)"
+    },
+    {
+      "calls": [
+        "GetEncodedStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "GetEncodedString",
+      "storage": null,
+      "type": "EncodedString (StringID)"
+    },
+    {
+      "calls": [
+        "move",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "GetEncodedStringWithArgs",
+      "storage": null,
+      "type": "EncodedString (StringID, std::span<const StringParameter>)"
+    },
+    {
+      "calls": [
+        "GetEncodedStringWithArgs",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "ReplaceParam",
+      "storage": null,
+      "type": "EncodedString (size_t, StringParameter &&) const"
+    },
+    {
+      "calls": [
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "GetDecodedString",
+      "storage": null,
+      "type": "std::string (void) const"
+    },
+    {
+      "calls": [
+        "GetBroadestDigit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "GetParamMaxDigits",
+      "storage": null,
+      "type": "uint64_t (uint, FontSize)"
+    },
+    {
+      "calls": [
+        "GetParamMaxDigits",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 235,
+      "name": "GetParamMaxValue",
+      "storage": null,
+      "type": "uint64_t (uint64_t, uint, FontSize)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "StationGetSpecialString",
+      "storage": "static",
+      "type": "void (StringBuilder &, StationFacilities)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 246,
+      "name": "GetSpecialNameString",
+      "storage": "static",
+      "type": "_Bool (StringBuilder &, StringID, StringParameters &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 248,
+      "name": "FormatString",
+      "storage": "static",
+      "type": "void (StringBuilder &, std::string_view, StringParameters &, uint, _Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "FormatString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "FormatString",
+      "storage": "static",
+      "type": "void (StringBuilder &, std::string_view, std::span<StringParameter>, uint, _Bool, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "GetListSeparator",
+      "storage": null,
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 307,
+      "name": "GetEllipsis",
+      "storage": null,
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [
+        "GetGRFStringPtr",
+        "GetGameStringPtr",
+        "GetStringIndex",
+        "GetStringTab",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 312,
+      "name": "GetStringPtr",
+      "storage": null,
+      "type": "std::string_view (StringID)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FatalErrorI",
+        "FormatString",
+        "GenerateTownNameString",
+        "GetGRFStringPtr",
+        "GetGameStringPtr",
+        "GetSpecialNameString",
+        "GetStringIndex",
+        "GetStringPtr",
+        "GetStringTab",
+        "GetStringWithArgs",
+        "IsInsideMM",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "GetStringWithArgs",
+      "storage": null,
+      "type": "void (StringBuilder &, StringID, StringParameters &, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 412,
+      "name": "GetStringWithArgs",
+      "storage": null,
+      "type": "void (StringBuilder &, StringID, std::span<StringParameter>, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "GetString",
+      "storage": null,
+      "type": "std::string (StringID)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 433,
+      "name": "AppendStringInPlace",
+      "storage": null,
+      "type": "void (std::string &, StringID)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 439,
+      "name": "AppendStringWithArgsInPlace",
+      "storage": null,
+      "type": "void (std::string &, StringID, std::span<StringParameter>)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "GetStringWithArgs",
+      "storage": null,
+      "type": "std::string (StringID, StringParameters &)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 460,
+      "name": "GetStringWithArgs",
+      "storage": null,
+      "type": "std::string (StringID, std::span<StringParameter>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 468,
+      "name": "GetDecimalSeparator",
+      "storage": "static",
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 481,
+      "name": "FormatNumber",
+      "storage": "static",
+      "type": "void (StringBuilder &, int64_t, std::string_view)"
+    },
+    {
+      "calls": [
+        "FormatNumber"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 509,
+      "name": "FormatCommaNumber",
+      "storage": "static",
+      "type": "void (StringBuilder &, int64_t)"
+    },
+    {
+      "calls": [
+        "format_to"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 516,
+      "name": "FormatNoCommaNumber",
+      "storage": "static",
+      "type": "void (StringBuilder &, int64_t)"
+    },
+    {
+      "calls": [
+        "format_to"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 521,
+      "name": "FormatZerofillNumber",
+      "storage": "static",
+      "type": "void (StringBuilder &, int64_t, int)"
+    },
+    {
+      "calls": [
+        "format_to"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 526,
+      "name": "FormatHexNumber",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint64_t)"
+    },
+    {
+      "calls": [
+        "GetDecimalSeparator",
+        "format_to"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 536,
+      "name": "FormatBytes",
+      "storage": "static",
+      "type": "void (StringBuilder &, int64_t)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "FormatString",
+        "GetStringPtr",
+        "MakeParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 564,
+      "name": "FormatYmdString",
+      "storage": "static",
+      "type": "void (StringBuilder &, TimerGameCalendar::Date, uint)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "FormatString",
+        "GetStringPtr",
+        "MakeParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 572,
+      "name": "FormatMonthAndYear",
+      "storage": "static",
+      "type": "void (StringBuilder &, TimerGameCalendar::Date, uint)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "FormatString",
+        "GetStringPtr",
+        "MakeParameters"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "FormatTinyOrISODate",
+      "storage": "static",
+      "type": "void (StringBuilder &, TimerGameCalendar::Date, StringID)"
+    },
+    {
+      "calls": [
+        "FormatNumber",
+        "FormatString",
+        "GetCurrency",
+        "GetStringPtr"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 589,
+      "name": "FormatGenericCurrency",
+      "storage": "static",
+      "type": "void (StringBuilder &, const CurrencySpec *, Money, _Bool)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 651,
+      "name": "DeterminePluralForm",
+      "storage": "static",
+      "type": "int (int64_t, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 772,
+      "name": "SkipStringChoice",
+      "storage": "static",
+      "type": "void (StringConsumer &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 782,
+      "name": "ParseStringChoice",
+      "storage": "static",
+      "type": "void (StringConsumer &, uint, StringBuilder &)"
+    },
+    {
+      "calls": [
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 946,
+      "name": "GetVelocityUnits",
+      "storage": "static",
+      "type": "const Units (VehicleType)"
+    },
+    {
+      "calls": [
+        "GetVelocityUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 964,
+      "name": "ConvertSpeedToDisplaySpeed",
+      "storage": null,
+      "type": "uint (uint, VehicleType)"
+    },
+    {
+      "calls": [
+        "GetVelocityUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 978,
+      "name": "ConvertDisplaySpeedToSpeed",
+      "storage": null,
+      "type": "uint (uint, VehicleType)"
+    },
+    {
+      "calls": [
+        "GetVelocityUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 989,
+      "name": "ConvertKmhishSpeedToDisplaySpeed",
+      "storage": null,
+      "type": "uint (uint, VehicleType)"
+    },
+    {
+      "calls": [
+        "GetVelocityUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1000,
+      "name": "ConvertDisplaySpeedToKmhishSpeed",
+      "storage": null,
+      "type": "uint (uint, VehicleType)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs",
+        "MakeStringID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1011,
+      "name": "DecodeEncodedString",
+      "storage": "static",
+      "type": "void (StringConsumer &, _Bool, StringBuilder &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1080,
+      "name": "IsColourSafe",
+      "storage": "static",
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "ConvertKmhishSpeedToDisplaySpeed",
+        "DebugPrint",
+        "DecodeEncodedString",
+        "DeterminePluralForm",
+        "FormatBytes",
+        "FormatCommaNumber",
+        "FormatGenericCurrency",
+        "FormatHexNumber",
+        "FormatMonthAndYear",
+        "FormatNoCommaNumber",
+        "FormatString",
+        "FormatTinyOrISODate",
+        "FormatYmdString",
+        "FormatZerofillNumber",
+        "GB",
+        "Get",
+        "GetArraySize",
+        "GetCurrency",
+        "GetDecimalSeparator",
+        "GetGRFStringWithTextStack",
+        "GetIfValid",
+        "GetIndustrySpec",
+        "GetListSeparator",
+        "GetStringPtr",
+        "GetStringTab",
+        "GetStringWithArgs",
+        "GetTownName",
+        "GetVehicleCallback",
+        "GetVelocityUnits",
+        "IsColourSafe",
+        "IsInsideMM",
+        "IsValidCargoType",
+        "IsValidHumanID",
+        "IsVisibleSeverity",
+        "MakeParameters",
+        "ParseStringChoice",
+        "PowerOfTen",
+        "RemapNewGRFStringControlCode",
+        "SkipStringChoice",
+        "StationGetSpecialString",
+        "UsingWallclockUnits",
+        "compile_string_to_view",
+        "format",
+        "format_to",
+        "get_if",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1105,
+      "name": "FormatString",
+      "storage": "static",
+      "type": "void (StringBuilder &, std::string_view, StringParameters &, uint, _Bool, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1873,
+      "name": "StationGetSpecialString",
+      "storage": "static",
+      "type": "void (StringBuilder &, StationFacilities)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1950,
+      "name": "GetSurnameOptions",
+      "storage": "static",
+      "type": "std::span<const std::string_view> (void)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetSurnameOptions"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1961,
+      "name": "GetSurname",
+      "storage": "static",
+      "type": "std::string_view (uint32_t)"
+    },
+    {
+      "calls": [
+        "GetSurname"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1967,
+      "name": "GenAndCoName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetSurname",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1973,
+      "name": "GenPresidentName",
+      "storage": "static",
+      "type": "void (StringBuilder &, uint32_t)"
+    },
+    {
+      "calls": [
+        "GenAndCoName",
+        "GenPresidentName",
+        "GenerateTownNameString",
+        "IsInsideMM",
+        "min",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1988,
+      "name": "GetSpecialNameString",
+      "storage": "static",
+      "type": "_Bool (StringBuilder &, StringID, StringParameters &)"
+    },
+    {
+      "calls": [
+        "StrValid",
+        "TO_LE32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2018,
+      "name": "IsValid",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2039,
+      "name": "IsReasonablyFinished",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "BuildContentTypeStringList",
+        "BuildIndustriesLegend",
+        "FROM_LE16",
+        "FS2OTTD",
+        "GetString",
+        "Initialize",
+        "InitializeSortedCargoSpecs",
+        "InvalidateWindowClassesData",
+        "ReadFileToMem",
+        "ReconsiderGameScriptLanguage",
+        "SortIndustryTypes",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2050,
+      "name": "ReadLanguagePack",
+      "storage": null,
+      "type": "_Bool (const LanguageMetadata *)"
+    },
+    {
+      "calls": [
+        "GetEnv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2158,
+      "name": "GetCurrentLocale",
+      "storage": null,
+      "type": "std::optional<std::string> (const char *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2185,
+      "name": "GetLanguage",
+      "storage": null,
+      "type": "const LanguageMetadata *(GRFLanguage)"
+    },
+    {
+      "calls": [
+        "FROM_LE16",
+        "Open",
+        "fread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2200,
+      "name": "GetLanguageFileHeader",
+      "storage": "static",
+      "type": "_Bool (const std::string &, LanguagePackHeader *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FS2OTTD",
+        "GetLanguage",
+        "GetLanguageFileHeader",
+        "IsVisibleSeverity",
+        "OTTD2FS",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2221,
+      "name": "FillLanguageList",
+      "storage": "static",
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "FS2OTTD",
+        "FillLanguageList",
+        "FioGetDirectory",
+        "GetCurrentLocale",
+        "ReadLanguagePack",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2250,
+      "name": "InitializeLanguagePacks",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2298,
+      "name": "GetCurrentLanguageIsoCode",
+      "storage": null,
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsInsideMM",
+        "IsNonbreakingWhitespace",
+        "IsPrintable",
+        "IsTextDirectionChar",
+        "IsWhitespace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2303,
+      "name": "DetermineRequiredGlyphs",
+      "storage": null,
+      "type": "void (FontSizes)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "LoadFontCaches",
+        "LoadStringWidthTable",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2381,
+      "name": "CheckForMissingGlyphs",
+      "storage": null,
+      "type": "void (FontSizes, MissingGlyphSearcher *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "LanguagePackHeader"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "data",
+          "type": "char[]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 266,
+      "name": "LanguagePack",
+      "tag": "struct"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 270,
+      "name": "LanguagePackDeleter",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "langpack",
+          "type": "std::unique_ptr<LanguagePack, LanguagePackDeleter>"
+        },
+        {
+          "bits": false,
+          "name": "strings",
+          "type": "std::vector<std::string_view>"
+        },
+        {
+          "bits": false,
+          "name": "langtab_num",
+          "type": "std::array<uint, TEXT_TAB_END>"
+        },
+        {
+          "bits": false,
+          "name": "langtab_start",
+          "type": "std::array<uint, TEXT_TAB_END>"
+        },
+        {
+          "bits": false,
+          "name": "list_separator",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "ellipsis",
+          "type": "std::string"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 278,
+      "name": "LoadedLanguagePack",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "factor",
+          "type": "double"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 804,
+      "methods": [
+        {
+          "calls": [
+            "round"
+          ],
+          "name": "ToDisplay",
+          "type": "int64_t (int64_t, _Bool) const"
+        },
+        {
+          "calls": [
+            "round"
+          ],
+          "name": "FromDisplay",
+          "type": "int64_t (int64_t, _Bool, int64_t) const"
+        }
+      ],
+      "name": "UnitConversion",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "c",
+          "type": "UnitConversion"
+        },
+        {
+          "bits": false,
+          "name": "s",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "decimal_places",
+          "type": "unsigned int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 836,
+      "name": "Units",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "c",
+          "type": "UnitConversion"
+        },
+        {
+          "bits": false,
+          "name": "s",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "l",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "decimal_places",
+          "type": "unsigned int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 843,
+      "name": "UnitsLong",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "BaseStringMissingGlyphSearcher"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "i",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "j",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2336,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Reset",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "DefaultSize",
+          "type": "FontSize (void)"
+        },
+        {
+          "calls": [],
+          "name": "NextString",
+          "type": "std::optional<std::string_view> (void)"
+        }
+      ],
+      "name": "LanguagePackGlyphSearcher",
+      "tag": "class"
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_object_gui",
+      "storage": "static",
+      "type": "ObjectPickerSelection",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 120,
+      "name": "instance",
+      "storage": null,
+      "type": "ObjectPickerCallbacks",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 382,
+      "name": "_nested_build_object_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "16",
+        "7",
+        "17",
+        "7",
+        "18",
+        "7",
+        "24",
+        "26",
+        "1",
+        "7",
+        "26",
+        "0",
+        "0",
+        "10",
+        "-1",
+        "1",
+        "0",
+        "24",
+        "1",
+        "0",
+        "1",
+        "27",
+        "7",
+        "0",
+        "0",
+        "2",
+        "0",
+        "1",
+        "14",
+        "1",
+        "11",
+        "-1",
+        "2",
+        "1",
+        "1",
+        "0",
+        "-1",
+        "3",
+        "1",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 411,
+      "name": "_build_object_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "52",
+        "3",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/object_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "ShowBuildObjectPicker",
+      "storage": null,
+      "type": "Window *(void)"
+    },
+    {
+      "calls": [
+        "Begin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 433,
+      "name": "InitializeObjectGui",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "sel_class",
+          "type": "ObjectClassID"
+        },
+        {
+          "bits": false,
+          "name": "sel_type",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "sel_view",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 37,
+      "name": "ObjectPickerSelection",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerCallbacksNewGRFClass<ObjectClass>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 44,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetClassTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetCollectionTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [
+            "Classes"
+          ],
+          "name": "IsActive",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedClass",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedClass",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetClassName",
+          "type": "StringID (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedType",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedType",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeName",
+          "type": "StringID (int, int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeBadges",
+          "type": "std::span<const BadgeID> (int, int) const"
+        },
+        {
+          "calls": [],
+          "name": "IsTypeAvailable",
+          "type": "_Bool (int, int) const"
+        },
+        {
+          "calls": [
+            "DrawNewObjectTileInGUI",
+            "DrawOrigTileSeqInGUI",
+            "min"
+          ],
+          "name": "DrawType",
+          "type": "void (int, int, int, int) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetTileOwner",
+            "Invalid",
+            "Iterate"
+          ],
+          "name": "FillUsedItems",
+          "type": "void (std::set<PickerItem> &)"
+        }
+      ],
+      "name": "ObjectPickerCallbacks",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "PickerWindow"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "info_height",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 123,
+      "methods": [
+        {
+          "calls": [
+            "GB",
+            "Get",
+            "GetString",
+            "HasBit"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Get",
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawBadgeNameList",
+            "DrawNewObjectTileInGUI",
+            "DrawOrigTileSeqInGUI",
+            "DrawStringMultiLine",
+            "ErrorUnknownCallbackResult",
+            "FillDrawPixelInfo",
+            "Get",
+            "GetGRFStringWithTextStack",
+            "GetObjectCallback",
+            "ScaleSpriteTrad"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GB",
+            "HasBit",
+            "ResetObjectToPlace",
+            "SetObjectToPlaceWnd",
+            "SetTileSelectSize",
+            "min"
+          ],
+          "name": "UpdateSelectSize",
+          "type": "void (const ObjectSpec *)"
+        },
+        {
+          "calls": [],
+          "name": "UpdateButtons",
+          "type": "void (const ObjectSpec *)"
+        },
+        {
+          "calls": [
+            "Get",
+            "min"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "SndClickBeep",
+            "max"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "CcPlaySound_CONSTRUCTION_OTHER",
+            "Get",
+            "Post",
+            "VpStartPlaceSizing"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "VpSelectTilesWithMethod"
+          ],
+          "name": "OnPlaceDrag",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point)"
+        },
+        {
+          "calls": [
+            "CcPlaySound_CONSTRUCTION_OTHER",
+            "Get",
+            "Post"
+          ],
+          "name": "OnPlaceMouseUp",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point, TileIndex, TileIndex)"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ShowBuildObjectPicker"
+          ],
+          "name": "BuildObjectGlobalHotkeys",
+          "type": "EventState (int)"
+        }
+      ],
+      "name": "BuildObjectWindow",
+      "tag": "class"
+    }
+  ]
+}

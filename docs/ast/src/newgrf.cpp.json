@@ -1,0 +1,885 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_grf_files",
+      "storage": "static",
+      "type": "std::vector<GRFFile>"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "VarDecl",
+      "line": 72,
+      "name": "_misc_grf_features",
+      "storage": null,
+      "type": "GrfMiscBits"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 75,
+      "name": "_loaded_newgrf_features",
+      "storage": null,
+      "type": "GRFLoadedFeatures"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 77,
+      "name": "_cur_gps",
+      "storage": null,
+      "type": "GrfProcessingState"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "_gted",
+      "storage": null,
+      "type": "TypedIndexContainer<std::vector<GRFTempEngineData>, EngineID>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 178,
+      "name": "_grf_id_overrides",
+      "storage": "static",
+      "type": "std::map<GrfID, GrfID>"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "GetAllGRFFiles",
+      "storage": null,
+      "type": "std::span<const GRFFile> ()"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "GrfMsgI",
+      "storage": null,
+      "type": "void (Severity, const std::string &)"
+    },
+    {
+      "calls": [
+        "end",
+        "operator()",
+        "operator*",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "GetFileByGRFID",
+      "storage": null,
+      "type": "GRFFile *(GrfID)"
+    },
+    {
+      "calls": [
+        "end",
+        "operator()",
+        "operator*",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "GetFileByFilename",
+      "storage": "static",
+      "type": "GRFFile *(const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "ClearTemporaryNewGRFData",
+      "storage": "static",
+      "type": "void (GRFFile *)"
+    },
+    {
+      "calls": [
+        "ClearTemporaryNewGRFData",
+        "GetFileByGRFID",
+        "end",
+        "operator()",
+        "operator*",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "DisableGrf",
+      "storage": null,
+      "type": "GRFError *(StringID, GRFConfig *)"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "operator="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "DisableStaticNewGRFInfluencingNonStaticNewGRFs",
+      "storage": null,
+      "type": "void (GRFConfig &)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "SetNewGRFOverride",
+      "storage": null,
+      "type": "void (GrfID, GrfID)"
+    },
+    {
+      "calls": [
+        "GetFileByGRFID",
+        "end",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "GetCurrentGRFOverride",
+      "storage": null,
+      "type": "GRFFile *()"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "FormatArrayAsHex",
+        "Get",
+        "GetFileByGRFID",
+        "GetOriginalEngineCount",
+        "GetPoolSize",
+        "GetRailTypeInfo",
+        "GrfMsgI",
+        "Invalid",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused",
+        "min",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "GetNewEngine",
+      "storage": null,
+      "type": "Engine *(const GRFFile *, VehicleType, uint16_t, bool)"
+    },
+    {
+      "calls": [
+        "end",
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 300,
+      "name": "GetNewEngineID",
+      "storage": null,
+      "type": "EngineID (const GRFFile *, VehicleType, uint16_t)"
+    },
+    {
+      "calls": [
+        "GetCargoTranslation",
+        "IsValidCargoType",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "TranslateRefitMask",
+      "storage": null,
+      "type": "CargoTypes (uint32_t)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 338,
+      "name": "ConvertTTDBasePrice",
+      "storage": null,
+      "type": "void (uint32_t, std::string_view, Price *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "GRFUnsafe",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 387,
+      "name": "ResetNewGRF",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 400,
+      "name": "ResetNewGRFErrors",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 407,
+      "name": "ResetCallbacks",
+      "storage": "extern",
+      "type": "void (bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 408,
+      "name": "ResetGRM",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CleanUpGRFTownNames",
+        "CleanUpStrings",
+        "ClearSnowLine",
+        "GetPoolSize",
+        "GetRailTypeInfo",
+        "InitializeSoundPool",
+        "IterateType",
+        "Reset",
+        "ResetAirportTiles",
+        "ResetAirports",
+        "ResetBadges",
+        "ResetBridges",
+        "ResetCallbacks",
+        "ResetCurrencies",
+        "ResetFaces",
+        "ResetGRM",
+        "ResetGenericCallbacks",
+        "ResetHouses",
+        "ResetIndustries",
+        "ResetNewGRF",
+        "ResetNewGRFErrors",
+        "ResetObjects",
+        "ResetPriceBaseMultipliers",
+        "ResetRailTypes",
+        "ResetRoadTypes",
+        "ResetUnhandledVariableWarnings",
+        "SetupCargoForClimate",
+        "SetupEngines",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 413,
+      "name": "ResetNewGRFData",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 511,
+      "name": "ResetPersistentNewGRFData",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetClimateDependentCargoTranslationTable",
+        "GetClimateIndependentCargoTranslationTable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 527,
+      "name": "GetCargoTranslationTable",
+      "storage": null,
+      "type": "std::span<const CargoLabel> (const GRFFile &)"
+    },
+    {
+      "calls": [
+        "GetCargoTranslationTable",
+        "Iterate",
+        "find_index",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 543,
+      "name": "BuildCargoTranslationMap",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetFileByFilename"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 560,
+      "name": "InitNewGRFFile",
+      "storage": "static",
+      "type": "void (const GRFConfig &)"
+    },
+    {
+      "calls": [
+        "GetCargoTypeByLabel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 618,
+      "name": "GetActiveCargoLabel",
+      "storage": "static",
+      "type": "CargoLabel (const std::initializer_list<CargoLabel> &)"
+    },
+    {
+      "calls": [
+        "GetActiveCargoLabel",
+        "NOT_REACHED",
+        "current",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 632,
+      "name": "GetActiveCargoLabel",
+      "storage": "static",
+      "type": "CargoLabel (const std::variant<CargoLabel, MixedCargoType> &)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GetActiveCargoLabel",
+        "GetCargoTypeByLabel",
+        "GetVehicleCallback",
+        "IsDefaultCargo",
+        "IsValidCargoType",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 653,
+      "name": "CalculateRefitMasks",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 844,
+      "name": "FinaliseCanals",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AppendCopyableBadgeList",
+        "Get",
+        "GetEngineLiveryScheme",
+        "GetNewEngineID",
+        "GetRailTypeInfo",
+        "GetRoadTypeInfo",
+        "GrfMsgI",
+        "Invalid",
+        "IsVisibleSeverity",
+        "Iterate",
+        "NOT_REACHED",
+        "compile_string_to_view",
+        "current",
+        "end",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator-",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 855,
+      "name": "FinaliseEngineArray",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 938,
+      "name": "FinaliseCargoArray",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "Get",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator&",
+        "operator()",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 970,
+      "name": "IsHouseSpecValid",
+      "storage": "static",
+      "type": "bool (HouseSpec &, const HouseSpec *, const HouseSpec *, const HouseSpec *, const std::string &)"
+    },
+    {
+      "calls": [
+        "Specs",
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1016,
+      "name": "EnsureEarlyHouse",
+      "storage": "static",
+      "type": "void (HouseZones)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "EnsureEarlyHouse",
+        "Get",
+        "GetCargoTypeByLabel",
+        "GetClimateMaskForLandscape",
+        "IsHouseSpecValid",
+        "IsValidCargoType",
+        "Specs",
+        "move",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1041,
+      "name": "FinaliseHouseArray",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetActiveCargoLabel",
+        "GetCargoTypeByLabel",
+        "IsValidCargoType",
+        "MapNewGRFIndustryType",
+        "move",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "size"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 1115,
+      "name": "FinaliseIndustriesArray",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "BindToClasses",
+        "move",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 1169,
+      "name": "FinaliseObjectsArray",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "move",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 1191,
+      "name": "FinaliseAirportsArray",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "GrfMsgI",
+        "Invoke",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1255,
+      "name": "DecodeSpecialSprite",
+      "storage": "static",
+      "type": "void (ReusableBuffer<uint8_t> &, uint, GrfLoadingStage)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DecodeSpecialSprite",
+        "DisableGrf",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "ReadGRFSpriteOffsets",
+        "SkipSpriteData",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 1298,
+      "name": "LoadNewGRFFileFromFile",
+      "storage": "static",
+      "type": "void (GRFConfig &, GrfLoadingStage, SpriteFile &)"
+    },
+    {
+      "calls": [
+        "GetFileByFilename",
+        "LoadNewGRFFileFromFile",
+        "OpenCachedSpriteFile",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 1394,
+      "name": "LoadNewGRFFile",
+      "storage": null,
+      "type": "void (GRFConfig &, GrfLoadingStage, Subdirectory, bool)"
+    },
+    {
+      "calls": [
+        "DupSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1430,
+      "name": "ActivateOldShore",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DupSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1467,
+      "name": "ActivateOldTramDepot",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SetPriceBaseMultiplier",
+        "begin",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused",
+        "operator&",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator==",
+        "operator[]",
+        "operator|"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1482,
+      "name": "FinalisePriceBaseMultipliers",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AddBadgeClassesToConfiguration",
+        "AddBadgeToSpecs",
+        "ApplyBadgeFeaturesToClassBadges",
+        "FormatArrayAsHex",
+        "GetBadgeByLabel",
+        "GetGrfSpecFeature",
+        "Iterate",
+        "format",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1605,
+      "name": "FinaliseBadges",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "FunctionDecl",
+      "line": 1631,
+      "name": "InitGRFTownGeneratorNames",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ActivateOldShore",
+        "ActivateOldTramDepot",
+        "BindAirportSpecs",
+        "BuildIndustriesLegend",
+        "BuildLinkStatsLegend",
+        "CalculateRefitMasks",
+        "CommitVehicleListOrderChanges",
+        "FinaliseAirportsArray",
+        "FinaliseBadges",
+        "FinaliseCanals",
+        "FinaliseCargoArray",
+        "FinaliseEngineArray",
+        "FinaliseHouseArray",
+        "FinaliseIndustriesArray",
+        "FinaliseObjectsArray",
+        "FinalisePriceBaseMultipliers",
+        "FinaliseStringMapping",
+        "GetRailTypeByLabel",
+        "GetRoadTramType",
+        "GetRoadTypeByLabel",
+        "InitGRFTownGeneratorNames",
+        "InitRailTypes",
+        "InitRoadTypes",
+        "InitializeSortedCargoSpecs",
+        "IterateType",
+        "ResetCallbacks",
+        "SetYearEngineAgingStops",
+        "SortIndustryTypes",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1634,
+      "name": "AfterLoadGRFs",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AfterLoadGRFs",
+        "BuildCargoTranslationMap",
+        "ClearTemporaryNewGRFData",
+        "ConvertYMDToDate",
+        "DebugPrint",
+        "FioCheckFileExists",
+        "InitNewGRFFile",
+        "InitializePatchFlags",
+        "IsVisibleSeverity",
+        "LoadNewGRFFile",
+        "ResetNewGRFData",
+        "SetNewGRFOverride",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1760,
+      "name": "LoadNewGRF",
+      "storage": null,
+      "type": "void (SpriteID, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1889,
+      "name": "GetGrfSpecFeature",
+      "storage": null,
+      "type": "GrfSpecFeature (VehicleType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1905,
+      "name": "GetVehicleType",
+      "storage": null,
+      "type": "VehicleType (GrfSpecFeature)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 1215,
+      "methods": [
+        {
+          "calls": [
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "operator()",
+            "size"
+          ],
+          "name": "Invoke",
+          "type": "void (uint8_t, GrfLoadingStage, ByteReader &)"
+        }
+      ],
+      "name": "InvokeGrfActionHandler",
+      "tag": "struct"
+    }
+  ]
+}

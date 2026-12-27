@@ -1,0 +1,1085 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/landscape.cpp",
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_tile_type_clear_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_tile_type_rail_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 56,
+      "name": "_tile_type_road_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 57,
+      "name": "_tile_type_town_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_tile_type_trees_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_tile_type_station_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_tile_type_water_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_tile_type_void_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_tile_type_industry_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_tile_type_tunnelbridge_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_tile_type_object_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 71,
+      "name": "_tile_type_procs",
+      "storage": null,
+      "type": "const EnumIndexArray<const TileTypeProcs *, TileType, TileType::MaxSize>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_slope_to_sprite_offset",
+      "storage": "extern",
+      "type": "const SlopeIndexArray<uint8_t>",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "16",
+        "0",
+        "0",
+        "0",
+        "17",
+        "0",
+        "15",
+        "18"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 97,
+      "name": "TILE_UPDATE_FREQUENCY_LOG",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "8"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 98,
+      "name": "TILE_UPDATE_FREQUENCY",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 108,
+      "name": "_snow_line",
+      "storage": "static",
+      "type": "std::unique_ptr<SnowLine>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 800,
+      "name": "_cur_tileloop_tile",
+      "storage": null,
+      "type": "TileIndex"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 860,
+      "name": "_genterrain_tbl_1",
+      "storage": "static",
+      "type": "const uint8_t[5]",
+      "values": [
+        "10",
+        "22",
+        "33",
+        "37",
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 861,
+      "name": "_genterrain_tbl_2",
+      "storage": "static",
+      "type": "const uint8_t[5]",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "33"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/landscape.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CeilDiv",
+        "Clamp",
+        "GetSlopePixelZ",
+        "GetSlopePixelZOutsideMap",
+        "InverseRemapCoords",
+        "MaxX",
+        "MaxY",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "InverseRemapCoords2",
+      "storage": null,
+      "type": "Point (int, int, bool, bool *)"
+    },
+    {
+      "calls": [
+        "GetHalftileFoundationCorner",
+        "GetHighestSlopeCorner",
+        "GetRailFoundationCorner",
+        "HalftileSlope",
+        "IsFoundation",
+        "IsLeveledFoundation",
+        "IsNonContinuousFoundation",
+        "IsSpecialRailFoundation",
+        "IsSteepSlope",
+        "NOT_REACHED",
+        "OppositeCorner",
+        "SlopeWithOneCornerRaised",
+        "SlopeWithThreeCornersRaised",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 182,
+      "name": "ApplyFoundationToSlope",
+      "storage": null,
+      "type": "uint (Foundation, Slope &)"
+    },
+    {
+      "calls": [
+        "GetHalftileSlopeCorner",
+        "GetSlopeMaxPixelZ",
+        "IsHalftileSlope",
+        "NOT_REACHED",
+        "RemoveHalftileSlope",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 240,
+      "name": "GetPartialPixelZ",
+      "storage": null,
+      "type": "uint (int, int, Slope)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "TileVirtXY",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 315,
+      "name": "GetSlopePixelZ",
+      "storage": null,
+      "type": "int (int, int, bool)"
+    },
+    {
+      "calls": [
+        "GetSlopePixelZ",
+        "IsInsideBS",
+        "SizeX",
+        "SizeY",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "GetSlopePixelZOutsideMap",
+      "storage": null,
+      "type": "int (int, int)"
+    },
+    {
+      "calls": [
+        "SlopeWithOneCornerRaised",
+        "SteepSlope",
+        "operator&"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 348,
+      "name": "GetSlopeZInCorner",
+      "storage": null,
+      "type": "int (Slope, Corner)"
+    },
+    {
+      "calls": [
+        "GetHalftileSlopeCorner",
+        "IsHalftileSlope",
+        "RemoveHalftileSlope",
+        "SlopeWithOneCornerRaised",
+        "operator&",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 366,
+      "name": "GetSlopePixelZOnEdge",
+      "storage": null,
+      "type": "std::tuple<int, int> (Slope, DiagDirection, int)"
+    },
+    {
+      "calls": [
+        "ApplyFoundationToSlope",
+        "GetTileSlopeZ",
+        "GetTileType",
+        "get",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 399,
+      "name": "GetFoundationSlope",
+      "storage": null,
+      "type": "std::tuple<Slope, int> (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeDiagDir",
+        "GetFoundationPixelSlope",
+        "GetSlopePixelZOnEdge",
+        "TileAddByDiagDir",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 415,
+      "name": "HasFoundation",
+      "storage": "static",
+      "type": "bool (TileIndex, Slope, uint, DiagDirection)"
+    },
+    {
+      "calls": [
+        "GetFoundationPixelSlope",
+        "HasFoundation",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 434,
+      "name": "GetFoundationSpriteBlock",
+      "storage": null,
+      "type": "uint (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "ApplyPixelFoundationToSlope",
+        "GetFoundationSpriteBlock",
+        "GetHalftileFoundationCorner",
+        "GetHighestSlopeCorner",
+        "GetRailFoundationCorner",
+        "IsFoundation",
+        "IsInclinedFoundation",
+        "IsLeveledFoundation",
+        "IsNonContinuousFoundation",
+        "IsSpecialRailFoundation",
+        "IsSteepSlope",
+        "OffsetGroundSprite",
+        "RemoveSteepSlope",
+        "SlopeWithOneCornerRaised",
+        "SlopeWithThreeCornersRaised",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 448,
+      "name": "DrawFoundation",
+      "storage": null,
+      "type": "void (TileInfo *, Foundation)"
+    },
+    {
+      "calls": [
+        "ClearNeighbourNonFloodingStates",
+        "DeleteAnimatedTile",
+        "InvalidateWaterRegion",
+        "IsDockingTile",
+        "MakeClear",
+        "MarkTileDirtyByTile",
+        "MayAnimateTile",
+        "RemoveDockingTile"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/landscape.cpp",
+      "kind": "FunctionDecl",
+      "line": 545,
+      "name": "DoClearSquare",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 569,
+      "name": "GetTileTrackStatus",
+      "storage": null,
+      "type": "TrackStatus (TileIndex, TransportType, RoadTramType, DiagDirection)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "ChangeTileOwner",
+      "storage": null,
+      "type": "void (TileIndex, Owner, Owner)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 585,
+      "name": "GetTileDesc",
+      "storage": null,
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 595,
+      "name": "IsSnowLineSet",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "move",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 605,
+      "name": "SetSnowLine",
+      "storage": null,
+      "type": "void (std::unique_ptr<SnowLine> &&)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 615,
+      "name": "GetSnowLine",
+      "storage": null,
+      "type": "uint8_t ()"
+    },
+    {
+      "calls": [
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 628,
+      "name": "HighestSnowLine",
+      "storage": null,
+      "type": "uint8_t ()"
+    },
+    {
+      "calls": [
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 638,
+      "name": "LowestSnowLine",
+      "storage": null,
+      "type": "uint8_t ()"
+    },
+    {
+      "calls": [
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 647,
+      "name": "ClearSnowLine",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetTilePixelSlopeOutsideMap",
+        "SizeX",
+        "SizeY",
+        "get",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 656,
+      "name": "IsMapSurroundedByWater",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "ClearNeighbourNonFloodingStates",
+        "DirtyCompanyInfrastructureWindows",
+        "DoClearSquare",
+        "FindClearedObject",
+        "GB",
+        "Get",
+        "GetIfValid",
+        "GetTileOwner",
+        "GetTileType",
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "IsBuoyTile",
+        "IsCanal",
+        "IsCoastTile",
+        "IsTileOnWater",
+        "IsValidID",
+        "IsWaterTile",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 688,
+      "name": "CmdLandscapeClear",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicleAbove",
+        "CreateOrthoDiagonalArea",
+        "Do",
+        "GB",
+        "GetAvailableMoneyForCommand",
+        "GetIfValid",
+        "Size",
+        "TileX",
+        "TileY",
+        "move",
+        "operator*",
+        "operator++",
+        "operator-=",
+        "operator<",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>",
+        "operator>="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 749,
+      "name": "CmdClearArea",
+      "storage": null,
+      "type": "std::tuple<CommandCost, Money> (DoCommandFlags, TileIndex, TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "GetTileType",
+        "LogX",
+        "LogY",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 805,
+      "name": "RunTileLoop",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClearBridgeMiddle",
+        "MakeClear",
+        "MakeVoid",
+        "MaxX",
+        "MaxY",
+        "SetTileHeight",
+        "SetTropicZone",
+        "SizeX",
+        "SizeY",
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 845,
+      "name": "InitializeLandscape",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "GB",
+        "GetSprite",
+        "LogX",
+        "MaxX",
+        "MaxY",
+        "NOT_REACHED",
+        "Random",
+        "SetTileHeight",
+        "Size",
+        "SizeX",
+        "SizeY",
+        "TileDiffXY",
+        "TileHeight",
+        "TileXY",
+        "UserErrorI",
+        "compile_string_to_view",
+        "current",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator+=",
+        "operator-=",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 863,
+      "name": "GenerateTerrain",
+      "storage": "static",
+      "type": "void (int, uint)"
+    },
+    {
+      "calls": [
+        "AddTileIndexDiffCWrap",
+        "IncreaseGeneratingWorldProgress",
+        "IsClearGround",
+        "IsTileType",
+        "IsValidTile",
+        "Iterate",
+        "RunTileLoop",
+        "SetTropicZone",
+        "Size",
+        "TileHeight",
+        "all_of",
+        "begin",
+        "end",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/landscape.cpp",
+      "kind": "FunctionDecl",
+      "line": 985,
+      "name": "CreateDesertOrRainForest",
+      "storage": "static",
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "GetTileMaxZ",
+        "GetTropicZone",
+        "IsTileFlat",
+        "IsValidTile",
+        "IsWaterTile",
+        "TileAddByDiagDir",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1029,
+      "name": "FindSpring",
+      "storage": "static",
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone",
+        "IsTileFlat",
+        "IsValidTile",
+        "TileHeight"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/landscape.cpp",
+      "kind": "FunctionDecl",
+      "line": 1071,
+      "name": "IsValidRiverTerminusTile",
+      "storage": "static",
+      "type": "bool (TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "IsValidRiverTerminusTile",
+        "IsWaterTile",
+        "MakeRiverAndModifyDesertZoneAround",
+        "RandomRange",
+        "TileOffsByDiagDir",
+        "current",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1084,
+      "name": "MakeLake",
+      "storage": "static",
+      "type": "void (TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "DistanceSquare",
+        "IsTileType",
+        "IsValidRiverTerminusTile",
+        "MakeRiverAndModifyDesertZoneAround",
+        "PlaceTree",
+        "Random",
+        "SetClearGroundDensity",
+        "current",
+        "max",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1110,
+      "name": "MakeWetlands",
+      "storage": "static",
+      "type": "void (TileIndex, uint, uint)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "DistanceManhattan",
+        "GetTropicZone",
+        "IsTileFlat",
+        "IsValidTile",
+        "MakeLake",
+        "MakeWetlands",
+        "TileHeight",
+        "current",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1147,
+      "name": "TryMakeRiverTerminus",
+      "storage": "static",
+      "type": "bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeDiagDir",
+        "ComplementSlope",
+        "Do",
+        "GetInclinedSlopeDirection",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "GetTileZ",
+        "IsInclinedSlope",
+        "IsRiver",
+        "IsSlopeWithOneCornerRaised",
+        "IsSlopeWithThreeCornersRaised",
+        "IsSteepSlope",
+        "IsTileFlat",
+        "IsValidTile",
+        "IsWaterTile",
+        "MakeRiverAndModifyDesertZoneAround",
+        "ReverseDiagDir",
+        "TileAddByDiagDir",
+        "operator&",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator^"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1182,
+      "name": "RiverMakeWider",
+      "storage": null,
+      "type": "void (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileSlopeZ",
+        "IsInclinedSlope",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1323,
+      "name": "RiverFlowsDown",
+      "storage": null,
+      "type": "bool (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "CountConnectedSeaTiles",
+        "DistanceFromEdge",
+        "GetWaterClass",
+        "IsTileFlat",
+        "IsValidTile",
+        "IsWaterTile",
+        "TileOffsByDiagDir",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1351,
+      "name": "CountConnectedSeaTiles",
+      "storage": "static",
+      "type": "bool (TileIndex, std::unordered_set<TileIndex> &, const uint)"
+    },
+    {
+      "calls": [
+        "ComplementSlope",
+        "CountConnectedSeaTiles",
+        "DistanceManhattan",
+        "Do",
+        "FlowRiver",
+        "GetTileSlope",
+        "GetTileZ",
+        "GetWaterClass",
+        "IsTileFlat",
+        "IsValidTile",
+        "IsWaterTile",
+        "RandomRange",
+        "RiverFlowsDown",
+        "SizeX",
+        "SizeY",
+        "TileHeight",
+        "TileOffsByDiagDir",
+        "TryMakeRiverTerminus",
+        "YapfBuildRiver",
+        "current",
+        "min",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]",
+        "sqrt",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1384,
+      "name": "FlowRiver",
+      "storage": "static",
+      "type": "std::tuple<bool, bool> (TileIndex, TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "ConvertGroundTilesIntoWaterTiles",
+        "FindSpring",
+        "FlowRiver",
+        "IncreaseGeneratingWorldProgress",
+        "Random",
+        "RandomTileSeed",
+        "RunTileLoop",
+        "ScaleBySize",
+        "SetGeneratingWorldProgress",
+        "current",
+        "get",
+        "max",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/landscape.cpp",
+      "kind": "FunctionDecl",
+      "line": 1467,
+      "name": "CreateRivers",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AddTileIndexDiffCWrap",
+        "IsValidTile",
+        "Iterate",
+        "Size",
+        "TileHeight",
+        "TileIndexDiffCByDiagDir",
+        "abs",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1533,
+      "name": "CalculateCoverageLine",
+      "storage": "static",
+      "type": "uint (uint, uint)"
+    },
+    {
+      "calls": [
+        "CalculateCoverageLine",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1602,
+      "name": "CalculateSnowLine",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CalculateCoverageLine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1612,
+      "name": "CalculateDesertLine",
+      "storage": "static",
+      "type": "uint8_t ()"
+    },
+    {
+      "calls": [
+        "CalculateDesertLine",
+        "CalculateSnowLine",
+        "Clamp",
+        "ConvertGroundTilesIntoWaterTiles",
+        "CreateDesertOrRainForest",
+        "CreateRivers",
+        "FixSlopes",
+        "GB",
+        "GenerateTerrain",
+        "GenerateTerrainPerlin",
+        "IncreaseGeneratingWorldProgress",
+        "LoadHeightmap",
+        "MakeVoid",
+        "MarkWholeScreenDirty",
+        "Random",
+        "ScaleBySize",
+        "SetGeneratingWorldProgress",
+        "SizeX",
+        "SizeY",
+        "TileXY",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1618,
+      "name": "GenerateLandscape",
+      "storage": null,
+      "type": "bool (uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1721,
+      "name": "OnTick_Town",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1722,
+      "name": "OnTick_Trees",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1723,
+      "name": "OnTick_Station",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1724,
+      "name": "OnTick_Industry",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1726,
+      "name": "OnTick_Companies",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1727,
+      "name": "OnTick_LinkGraph",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "OnTick_Companies",
+        "OnTick_Industry",
+        "OnTick_LinkGraph",
+        "OnTick_Station",
+        "OnTick_Town",
+        "OnTick_Trees"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1729,
+      "name": "CallLandscapeTick",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": []
+}

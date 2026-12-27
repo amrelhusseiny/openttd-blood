@@ -1,0 +1,662 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/depot_gui.cpp",
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "_nested_train_depot_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 91,
+      "name": "_train_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "362",
+        "123",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 99,
+      "name": "_road_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "316",
+        "97",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 107,
+      "name": "_ship_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "306",
+        "99",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 115,
+      "name": "_aircraft_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "332",
+        "99",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 156,
+      "name": "_base_block_sizes_depot",
+      "storage": "static",
+      "type": "VehicleTypeIndexArray<VehicleCellSize>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 157,
+      "name": "_base_block_sizes_purchase",
+      "storage": "static",
+      "type": "VehicleTypeIndexArray<VehicleCellSize>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 158,
+      "name": "_consistent_train_width",
+      "storage": "static",
+      "type": "uint"
+    }
+  ],
+  "enums": [],
+  "file": "src/depot_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "DepotSortList",
+      "storage": "extern",
+      "type": "void (VehicleList *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "ShowVehicleViewWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 129,
+      "name": "CcCloneVehicle",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, VehicleID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "TrainDepotMoveVehicle",
+      "storage": "static",
+      "type": "void (const Vehicle *, VehicleID, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "current",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "GetVehicleImageCellSize",
+      "storage": null,
+      "type": "VehicleCellSize (VehicleType, EngineImageType)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetAircraftSpriteSize",
+        "GetRoadVehSpriteSize",
+        "GetShipSpriteSize",
+        "GetTrainSpriteSize",
+        "GetVehicleHeight",
+        "IterateType",
+        "NOT_REACHED",
+        "ScaleSpriteTrad",
+        "current",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "InitBlocksizeForVehicles",
+      "storage": "static",
+      "type": "void (VehicleType, EngineImageType)"
+    },
+    {
+      "calls": [
+        "InitBlocksizeForVehicles",
+        "IsCustomVehicleSpriteNum",
+        "IterateType",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/depot_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "InitDepotWindowBlockSizes",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 263,
+      "name": "DepotSellAllConfirmationCallback",
+      "storage": "static",
+      "type": "void (Window *, bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "GetAircraftSprite",
+      "storage": null,
+      "type": "const Sprite *(EngineID)"
+    },
+    {
+      "calls": [
+        "GetCmdSellAllVehMsg",
+        "Post"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/depot_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 1173,
+      "name": "DepotSellAllConfirmationCallback",
+      "storage": "static",
+      "type": "void (Window *, bool)"
+    },
+    {
+      "calls": [
+        "BringWindowToFrontById",
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1188,
+      "name": "ShowDepotWindow",
+      "storage": null,
+      "type": "void (TileIndex, VehicleType)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "ResetObjectToPlace",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1205,
+      "name": "DeleteDepotHighlightOfVehicle",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "sel",
+          "type": "VehicleID"
+        },
+        {
+          "bits": null,
+          "name": "vehicle_over",
+          "type": "VehicleID"
+        },
+        {
+          "bits": null,
+          "name": "type",
+          "type": "VehicleType"
+        },
+        {
+          "bits": null,
+          "name": "generate_list",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "check_unitnumber_digits",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "hovered_widget",
+          "type": "WidgetID"
+        },
+        {
+          "bits": null,
+          "name": "vehicle_list",
+          "type": "VehicleList"
+        },
+        {
+          "bits": null,
+          "name": "wagon_list",
+          "type": "VehicleList"
+        },
+        {
+          "bits": null,
+          "name": "unitnumber_digits",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "num_columns",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "hscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "count_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "header_width",
+          "type": "uint"
+        },
+        {
+          "bits": null,
+          "name": "flag_size",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "cell_size",
+          "type": "VehicleCellSize"
+        },
+        {
+          "bits": null,
+          "name": "last_overlay_state",
+          "type": "bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 266,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById",
+            "GetWindowClassForVehicleType",
+            "Reset"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "Invalid",
+            "operator=="
+          ],
+          "name": "CountDraggedLength",
+          "type": "uint (const Train *) const"
+        },
+        {
+          "calls": [
+            "CeilDiv",
+            "DrawAircraftImage",
+            "DrawRoadVehImage",
+            "DrawShipImage",
+            "DrawSpriteIgnorePadding",
+            "DrawString",
+            "DrawTrainImage",
+            "From",
+            "GetCharacterHeight",
+            "GetString",
+            "NOT_REACHED",
+            "ScaleSpriteTrad",
+            "current",
+            "operator-",
+            "operator<=>",
+            "operator=",
+            "operator>="
+          ],
+          "name": "DrawVehicleInDepot",
+          "type": "void (const Vehicle *, const Rect &) const"
+        },
+        {
+          "calls": [
+            "GetColourGradient",
+            "GfxDrawLine",
+            "ScaleGUITrad",
+            "ScaleSpriteTrad",
+            "min",
+            "operator=",
+            "operator[]"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "From",
+            "GetCharacterHeight",
+            "NOT_REACHED",
+            "ScaleSpriteTrad",
+            "current",
+            "operator[]"
+          ],
+          "name": "GetVehicleFromDepotWndPt",
+          "type": "DepotActionResult (int, int)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "NOT_REACHED",
+            "SetMouseCursorVehicle",
+            "SetObjectToPlaceWnd",
+            "ShowVehicleViewWindow",
+            "StartStopVehicle",
+            "TrainDepotMoveVehicle",
+            "VehicleClicked",
+            "current",
+            "operator=",
+            "operator=="
+          ],
+          "name": "DepotClick",
+          "type": "void (int, int)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED",
+            "current",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "SetupWidgetData",
+          "type": "void (VehicleType)"
+        },
+        {
+          "calls": [
+            "GetScaledSpriteSize",
+            "GetVehicleImageCellSize",
+            "maxdim",
+            "operator="
+          ],
+          "name": "OnInit",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "GetParamMaxDigits",
+            "GetParamMaxValue",
+            "GetString",
+            "GetStringBoundingBox",
+            "ScaleSpriteTrad",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [
+            "BuildDepotVehicleList",
+            "DepotSortList"
+          ],
+          "name": "RefreshVehicleList",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "CeilDiv",
+            "From",
+            "GetUnitNumberDigits",
+            "IsTileOwner",
+            "ScaleSpriteTrad",
+            "max",
+            "operator[]"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "DepotSellAllConfirmationCallback",
+            "GetByTile",
+            "GetCmdAutoreplaceVehMsg",
+            "GetEncodedString",
+            "GetString",
+            "GetTileOwner",
+            "Post",
+            "ResetObjectToPlace",
+            "ScrollMainWindowToTile",
+            "SetObjectToPlaceWnd",
+            "ShowBuildVehicleWindow",
+            "ShowExtraViewportWindow",
+            "ShowQuery",
+            "ShowQueryString",
+            "ShowVehicleListWindow",
+            "SndClickBeep",
+            "operator[]"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "Post",
+            "operator*"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [
+            "AppendStringWithArgsInPlace",
+            "GetEncodedString",
+            "GuiShowTooltips",
+            "MakeParameters",
+            "operator*",
+            "operator++",
+            "operator==",
+            "operator[]"
+          ],
+          "name": "OnRightClick",
+          "type": "bool (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "CcCloneVehicle",
+            "Post",
+            "ResetObjectToPlace",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "OnVehicleSelect",
+          "type": "bool (const Vehicle *)"
+        },
+        {
+          "calls": [
+            "AllEqual",
+            "GetEncodedString",
+            "Invalid",
+            "ShowErrorMessage",
+            "VehiclesHaveSameEngineList",
+            "VehiclesHaveSameOrderList",
+            "operator*",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "OnVehicleSelect",
+          "type": "bool (VehicleList::const_iterator, VehicleList::const_iterator)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "operator="
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "ShowCargoIconOverlay"
+          ],
+          "name": "OnMouseLoop",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnMouseDrag",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetCmdSellVehMsg",
+            "Invalid",
+            "Post",
+            "ShowVehicleViewWindow",
+            "TrainDepotMoveVehicle",
+            "operator=",
+            "operator=="
+          ],
+          "name": "OnDragDrop",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnTimeout",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "operator=="
+          ],
+          "name": "OnCTRLStateChange",
+          "type": "EventState ()"
+        },
+        {
+          "calls": [
+            "GetDepotDestinationIndex"
+          ],
+          "name": "GetDestinationIndex",
+          "type": "DestinationID () const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DepotWindow &(const DepotWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DepotWindow &(DepotWindow &&)"
+        }
+      ],
+      "name": "DepotWindow",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,1165 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx.cpp",
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_dirkeys",
+      "storage": null,
+      "type": "DirectionKeys"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_fullscreen",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_support8bpp",
+      "storage": null,
+      "type": "Support8bpp"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "_cursor",
+      "storage": null,
+      "type": "CursorVars"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_ctrl_pressed",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "_shift_pressed",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_game_speed",
+      "storage": null,
+      "type": "uint16_t",
+      "values": [
+        "100"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_left_button_down",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 42,
+      "name": "_left_button_clicked",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 43,
+      "name": "_right_button_down",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "_right_button_clicked",
+      "storage": null,
+      "type": "bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_screen",
+      "storage": null,
+      "type": "DrawPixelInfo"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_screen_disable_anim",
+      "storage": null,
+      "type": "bool",
+      "values": [
+        false
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_exit_game",
+      "storage": null,
+      "type": "std::atomic<bool>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 48,
+      "name": "_game_mode",
+      "storage": null,
+      "type": "GameMode"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "_switch_mode",
+      "storage": null,
+      "type": "SwitchMode"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 50,
+      "name": "_pause_mode",
+      "storage": null,
+      "type": "PauseModes"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "_game_session_stats",
+      "storage": null,
+      "type": "GameSessionStats"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 53,
+      "name": "_stringwidth_table",
+      "storage": "static",
+      "type": "EnumIndexArray<std::array<uint8_t, 244>, FontSize, FontSize::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_cur_dpi",
+      "storage": null,
+      "type": "DrawPixelInfo *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_cursor_backup",
+      "storage": "static",
+      "type": "ReusableBuffer<uint8_t>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_gui_zoom",
+      "storage": null,
+      "type": "ZoomLevel"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_font_zoom",
+      "storage": null,
+      "type": "ZoomLevel"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "_gui_scale",
+      "storage": null,
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 64,
+      "name": "_gui_scale_cfg",
+      "storage": null,
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 73,
+      "name": "_invalid_rect",
+      "storage": "static",
+      "type": "Rect"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "_colour_remap_ptr",
+      "storage": "static",
+      "type": "const uint8_t *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 75,
+      "name": "_string_colourremap",
+      "storage": "static",
+      "type": "uint8_t[3]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 77,
+      "name": "DIRTY_BLOCK_HEIGHT",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "8"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "DIRTY_BLOCK_WIDTH",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "64"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 80,
+      "name": "_dirty_blocks_per_row",
+      "storage": "static",
+      "type": "size_t",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 81,
+      "name": "_dirty_blocks_per_column",
+      "storage": "static",
+      "type": "size_t",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 82,
+      "name": "_dirty_blocks",
+      "storage": "static",
+      "type": "std::vector<uint8_t>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 83,
+      "name": "_dirty_block_colour",
+      "storage": "extern",
+      "type": "uint"
+    }
+  ],
+  "enums": [],
+  "file": "src/gfx.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "GfxMainBlitterViewport",
+      "storage": "static",
+      "type": "void (const Sprite *, int, int, BlitterMode, const SubSprite *, SpriteID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "GfxMainBlitter",
+      "storage": "static",
+      "type": "void (const Sprite *, int, int, BlitterMode, const SubSprite *, SpriteID, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "GetInstance",
+        "NetworkUndrawChatMessage",
+        "UndrawMouseCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "GfxScroll",
+      "storage": null,
+      "type": "void (int, int, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetCurrentBlitter",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "GfxFillRect",
+      "storage": null,
+      "type": "void (int, int, int, int, const std::variant<PixelColour, PaletteID> &, FillRectMode)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 173,
+      "name": "MakePolygonSegments",
+      "storage": "static",
+      "type": "std::vector<LineSegment> (std::span<const Point>, Point)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetCurrentBlitter",
+        "MakePolygonSegments",
+        "get",
+        "max",
+        "min",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator==",
+        "operator[]",
+        "remove_if",
+        "sort"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx.cpp",
+      "kind": "FunctionDecl",
+      "line": 212,
+      "name": "GfxFillPolygon",
+      "storage": null,
+      "type": "void (std::span<const Point>, const std::variant<PixelColour, PaletteID> &, FillRectMode)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "GetCurrentBlitter",
+        "abs",
+        "max"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx.cpp",
+      "kind": "FunctionDecl",
+      "line": 317,
+      "name": "GfxDoDrawLine",
+      "storage": "static",
+      "type": "void (void *, int, int, int, int, int, int, PixelColour, int, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "GfxPreprocessLine",
+      "storage": "static",
+      "type": "bool (DrawPixelInfo *, int &, int &, int &, int &, int)"
+    },
+    {
+      "calls": [
+        "GfxDoDrawLine",
+        "GfxPreprocessLine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 393,
+      "name": "GfxDrawLine",
+      "storage": null,
+      "type": "void (int, int, int, int, PixelColour, int, int)"
+    },
+    {
+      "calls": [
+        "GfxDoDrawLine",
+        "GfxPreprocessLine",
+        "UnScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 401,
+      "name": "GfxDrawLineUnscaled",
+      "storage": null,
+      "type": "void (int, int, int, int, PixelColour)"
+    },
+    {
+      "calls": [
+        "GfxDrawLineUnscaled"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 425,
+      "name": "DrawBox",
+      "storage": null,
+      "type": "void (int, int, int, int, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GfxDrawLine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 463,
+      "name": "DrawRectOutline",
+      "storage": null,
+      "type": "void (const Rect &, PixelColour, int, int)"
+    },
+    {
+      "calls": [
+        "operator==",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 475,
+      "name": "SetColourRemap",
+      "storage": "static",
+      "type": "void (ExtendedTextColour)"
+    },
+    {
+      "calls": [
+        "GetEllipsis",
+        "GfxFillRect",
+        "GfxMainBlitter",
+        "NOT_REACHED",
+        "RoundDivSU",
+        "ScaleGUITrad",
+        "SetColourRemap",
+        "current",
+        "operator()",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 505,
+      "name": "DrawLayoutLine",
+      "storage": "static",
+      "type": "int (const ParagraphLayouter::Line &, int, int, int, Alignment, bool, bool, ExtendedTextColour)"
+    },
+    {
+      "calls": [
+        "DrawLayoutLine",
+        "GetCharacterHeight",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 667,
+      "name": "DrawString",
+      "storage": null,
+      "type": "int (int, int, int, std::string_view, ExtendedTextColour, Alignment, bool, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 703,
+      "name": "DrawString",
+      "storage": null,
+      "type": "int (int, int, int, StringID, ExtendedTextColour, Alignment, bool, FontSize)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 715,
+      "name": "GetStringHeight",
+      "storage": null,
+      "type": "int (std::string_view, int, FontSize)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "GetStringHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 728,
+      "name": "GetStringHeight",
+      "storage": null,
+      "type": "int (StringID, int)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 739,
+      "name": "GetStringLineCount",
+      "storage": null,
+      "type": "int (std::string_view, int)"
+    },
+    {
+      "calls": [
+        "GetStringHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 751,
+      "name": "GetStringMultiLineBoundingBox",
+      "storage": null,
+      "type": "Dimension (StringID, const Dimension &)"
+    },
+    {
+      "calls": [
+        "GetStringHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 764,
+      "name": "GetStringMultiLineBoundingBox",
+      "storage": null,
+      "type": "Dimension (std::string_view, const Dimension &, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawLayoutLine",
+        "NOT_REACHED",
+        "RoundDivSU",
+        "current",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 786,
+      "name": "DrawStringMultiLine",
+      "storage": null,
+      "type": "int (int, int, int, int, std::string_view, ExtendedTextColour, Alignment, bool, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawStringMultiLine",
+        "GetString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 848,
+      "name": "DrawStringMultiLine",
+      "storage": null,
+      "type": "int (int, int, int, int, StringID, ExtendedTextColour, Alignment, bool, FontSize)"
+    },
+    {
+      "calls": [
+        "DrawStringMultiLine",
+        "GetCharacterHeight",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 871,
+      "name": "DrawStringMultiLineWithClipping",
+      "storage": null,
+      "type": "bool (int, int, int, int, std::string_view, ExtendedTextColour, Alignment, bool, FontSize)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 898,
+      "name": "GetStringBoundingBox",
+      "storage": null,
+      "type": "Dimension (std::string_view, FontSize)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "GetStringBoundingBox"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 911,
+      "name": "GetStringBoundingBox",
+      "storage": null,
+      "type": "Dimension (StringID, FontSize)"
+    },
+    {
+      "calls": [
+        "GetStringBoundingBox",
+        "max",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 922,
+      "name": "GetStringListWidth",
+      "storage": null,
+      "type": "uint (std::span<const StringID>, FontSize)"
+    },
+    {
+      "calls": [
+        "GetStringBoundingBox",
+        "maxdim",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 937,
+      "name": "GetStringListBoundingBox",
+      "storage": null,
+      "type": "Dimension (std::span<const StringID>, FontSize)"
+    },
+    {
+      "calls": [
+        "CentreBounds",
+        "GetCharacterHeight",
+        "GetCharacterWidth",
+        "GetGlyph",
+        "GfxMainBlitter",
+        "SetColourRemap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 953,
+      "name": "DrawCharCentered",
+      "storage": null,
+      "type": "void (char32_t, const Rect &, TextColour)"
+    },
+    {
+      "calls": [
+        "GetSprite",
+        "UnScaleByZoom",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 970,
+      "name": "GetSpriteSize",
+      "storage": null,
+      "type": "Dimension (SpriteID, Point *, ZoomLevel)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 990,
+      "name": "GetBlitterMode",
+      "storage": "static",
+      "type": "BlitterMode (PaletteID)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetBlitterMode",
+        "GetNonSprite",
+        "GetSprite",
+        "GfxMainBlitterViewport",
+        "HasBit",
+        "SetColourRemap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1008,
+      "name": "DrawSpriteViewport",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, int, int, const SubSprite *)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetBlitterMode",
+        "GetNonSprite",
+        "GetSprite",
+        "GfxMainBlitter",
+        "HasBit",
+        "SetColourRemap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1036,
+      "name": "DrawSprite",
+      "storage": null,
+      "type": "void (SpriteID, PaletteID, int, int, const SubSprite *, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetCurrentBlitter",
+        "GetSprite",
+        "GetSpriteSize",
+        "GfxBlitter",
+        "current",
+        "make_unique",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1193,
+      "name": "DrawSpriteToRgbaBuffer",
+      "storage": null,
+      "type": "std::unique_ptr<uint32_t[]> (SpriteID, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "GfxBlitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1245,
+      "name": "GfxMainBlitterViewport",
+      "storage": "static",
+      "type": "void (const Sprite *, int, int, BlitterMode, const SubSprite *, SpriteID)"
+    },
+    {
+      "calls": [
+        "GfxBlitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1250,
+      "name": "GfxMainBlitter",
+      "storage": "static",
+      "type": "void (const Sprite *, int, int, BlitterMode, const SubSprite *, SpriteID, ZoomLevel)"
+    },
+    {
+      "calls": [
+        "ClearFontCaches",
+        "GetGlyphWidth",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1259,
+      "name": "LoadStringWidthTable",
+      "storage": null,
+      "type": "void (FontSizes)"
+    },
+    {
+      "calls": [
+        "GetGlyphWidth",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1276,
+      "name": "GetCharacterWidth",
+      "storage": null,
+      "type": "uint8_t (FontSize, char32_t)"
+    },
+    {
+      "calls": [
+        "GetCharacterWidth",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1289,
+      "name": "GetDigitWidth",
+      "storage": null,
+      "type": "uint8_t (FontSize)"
+    },
+    {
+      "calls": [
+        "GetCharacterWidth"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1305,
+      "name": "GetBroadestDigit",
+      "storage": null,
+      "type": "std::pair<uint8_t, uint8_t> (FontSize)"
+    },
+    {
+      "calls": [
+        "AdjustGUIZoom",
+        "CeilDiv",
+        "GetInstance",
+        "ReInitAllWindows"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1321,
+      "name": "ScreenSizeChanged",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter",
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1339,
+      "name": "UndrawMouseCursor",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DrawSprite",
+        "GetCurrentBlitter",
+        "GetInstance",
+        "UndrawMouseCursor",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1355,
+      "name": "DrawMouseCursor",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "DrawOverlappedWindowForAll",
+        "GetInstance",
+        "NetworkUndrawChatMessage",
+        "UndrawMouseCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1429,
+      "name": "RedrawScreenRect",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "RedrawScreenRect",
+        "fill_n",
+        "find_if_not",
+        "max",
+        "min",
+        "operator()",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator+=",
+        "operator-",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1455,
+      "name": "DrawDirtyBlocks",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "fill_n",
+        "max",
+        "min",
+        "operator+"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx.cpp",
+      "kind": "FunctionDecl",
+      "line": 1519,
+      "name": "AddDirtyBlock",
+      "storage": null,
+      "type": "void (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "AddDirtyBlock"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1552,
+      "name": "MarkWholeScreenDirty",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetCurrentBlitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1571,
+      "name": "FillDrawPixelInfo",
+      "storage": null,
+      "type": "bool (DrawPixelInfo *, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetMaxSpriteID",
+        "GetSprite",
+        "UnScaleGUI",
+        "max",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1621,
+      "name": "UpdateCursorSize",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "UpdateCursorSize",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1659,
+      "name": "SetCursorSprite",
+      "storage": "static",
+      "type": "void (CursorID, PaletteID)"
+    },
+    {
+      "calls": [
+        "SetCursorSprite",
+        "begin",
+        "end",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx.cpp",
+      "kind": "FunctionDecl",
+      "line": 1669,
+      "name": "SwitchAnimatedCursor",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "SwitchAnimatedCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1682,
+      "name": "CursorTick",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "SetMouseCursor",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1693,
+      "name": "SetMouseCursorBusy",
+      "storage": null,
+      "type": "void (bool)"
+    },
+    {
+      "calls": [
+        "SetCursorSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1709,
+      "name": "SetMouseCursor",
+      "storage": null,
+      "type": "void (CursorID, PaletteID)"
+    },
+    {
+      "calls": [
+        "SwitchAnimatedCursor",
+        "end",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1722,
+      "name": "SetAnimatedMouseCursor",
+      "storage": null,
+      "type": "void (std::span<const AnimCursor>)"
+    },
+    {
+      "calls": [
+        "SetAnimatedMouseCursor",
+        "SetMouseCursor"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1736,
+      "name": "SetCursor",
+      "storage": null,
+      "type": "void (CursorID, PaletteID)"
+    },
+    {
+      "calls": [
+        "GetInstance"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1781,
+      "name": "ChangeResInGame",
+      "storage": null,
+      "type": "bool (int, int)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetInstance",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1786,
+      "name": "ToggleFullScreen",
+      "storage": null,
+      "type": "bool (bool)"
+    },
+    {
+      "calls": [
+        "sort",
+        "unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1795,
+      "name": "SortResolutions",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ScaleGUITrad",
+        "min"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfx.cpp",
+      "kind": "FunctionDecl",
+      "line": 1807,
+      "name": "UpdateGUIZoom",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ClearFontCaches",
+        "GetInstance",
+        "GfxClearFontSpriteCache",
+        "LoadStringWidthTable",
+        "SetupWidgetDimensions",
+        "UpdateAllVirtCoords",
+        "UpdateCursorSize",
+        "UpdateGUIZoom",
+        "operator*",
+        "operator++",
+        "operator-",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1835,
+      "name": "AdjustGUIZoom",
+      "storage": null,
+      "type": "bool (bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1875,
+      "name": "ChangeGameSpeed",
+      "storage": null,
+      "type": "void (bool)"
+    }
+  ],
+  "types": []
+}

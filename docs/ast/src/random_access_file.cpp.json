@@ -1,0 +1,111 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/random_access_file.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "GetFilename",
+      "storage": null,
+      "type": "const std::string &(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "GetSimplifiedFilename",
+      "storage": null,
+      "type": "const std::string &(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "GetPos",
+      "storage": null,
+      "type": "size_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "AtEndOfFile",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "fseek",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "SeekTo",
+      "storage": null,
+      "type": "void (size_t, int)"
+    },
+    {
+      "calls": [
+        "fread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "ReadByte",
+      "storage": null,
+      "type": "uint8_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "ReadWord",
+      "storage": null,
+      "type": "uint16_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "ReadDword",
+      "storage": null,
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [
+        "copy_n",
+        "fread",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "ReadBlock",
+      "storage": null,
+      "type": "void (void *, size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "SkipBytes",
+      "storage": null,
+      "type": "void (size_t)"
+    }
+  ],
+  "types": []
+}

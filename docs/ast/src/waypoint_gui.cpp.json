@@ -1,0 +1,186 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 197,
+      "name": "_nested_waypoint_view_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "-125",
+        "14",
+        "3",
+        "14",
+        "14",
+        "0",
+        "-125",
+        "14",
+        "2",
+        "16",
+        "14",
+        "17",
+        "14",
+        "18",
+        "14",
+        "1",
+        "14",
+        "2",
+        "14",
+        "2",
+        "2",
+        "2",
+        "2",
+        "31",
+        "14",
+        "1",
+        "256",
+        "88",
+        "1",
+        "1",
+        "24",
+        "6",
+        "14",
+        "5",
+        "50",
+        "12",
+        "1",
+        "0",
+        "1",
+        "1",
+        "-122",
+        "14",
+        "4",
+        "19",
+        "14"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 220,
+      "name": "_waypoint_view_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "260",
+        "118",
+        "49",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/waypoint_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "ShowWaypointWindow",
+      "storage": null,
+      "type": "void (const Waypoint *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "vt",
+          "type": "VehicleType"
+        },
+        {
+          "bits": false,
+          "name": "wp",
+          "type": "Waypoint *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 34,
+      "methods": [
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "GetCenterTile",
+          "type": "TileIndex (void) const"
+        },
+        {
+          "calls": [
+            "CloseWindowById",
+            "Get",
+            "GetWindowClassForVehicleType",
+            "SetViewportCatchmentWaypoint"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "FindWindowByClass",
+            "Get",
+            "GetString",
+            "ScrollMainWindowToTile",
+            "SetViewportCatchmentWaypoint",
+            "SetViewportStationRect",
+            "SetViewportWaypointRect",
+            "ShowExtraViewportWindow",
+            "ShowQueryString",
+            "ShowVehicleListWindow"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "ScrollWindowToTile"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "ScrollWindowToTile"
+          ],
+          "name": "OnResize",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        }
+      ],
+      "name": "WaypointWindow",
+      "tag": "struct"
+    }
+  ]
+}

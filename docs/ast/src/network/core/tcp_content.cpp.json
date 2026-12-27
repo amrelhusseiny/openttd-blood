@@ -1,0 +1,158 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/tcp_content.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "IsSelected",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "IsValid",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "FindGRFConfig",
+        "FindScenario",
+        "GetAvailableSets",
+        "GetContentInfoSubDir",
+        "GetScannerInfo",
+        "GetScannerLibrary",
+        "GetTextfile",
+        "NOT_REACHED",
+        "TryGetBaseSetFile",
+        "UnflattenNewGRFLabel",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "GetTextfile",
+      "storage": null,
+      "type": "std::optional<std::string> (TextfileType) const"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 105,
+      "name": "HandlePacket",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "ReceivePackets",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "ReceiveInvalidPacket",
+      "storage": null,
+      "type": "_Bool (PacketContentType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "ReceiveClientInfoList",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 173,
+      "name": "ReceiveClientInfoID",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 174,
+      "name": "ReceiveClientInfoExternalID",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "ReceiveClientInfoExternalIDMD5",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "ReceiveServerInfo",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "ReceiveClientContent",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "ReceiveServerContent",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "GetContentInfoSubDir",
+      "storage": null,
+      "type": "Subdirectory (ContentType)"
+    }
+  ],
+  "types": []
+}

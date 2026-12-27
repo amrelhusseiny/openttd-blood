@@ -1,0 +1,345 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/goal_gui.cpp",
+      "kind": "VarDecl",
+      "line": 277,
+      "name": "_nested_goals_list_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "50",
+        "0",
+        "50",
+        "0",
+        "1",
+        "1",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 300,
+      "name": "_goals_list_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "500",
+        "127",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 425,
+      "name": "_nested_goal_question_widgets_question",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 426,
+      "name": "_nested_goal_question_widgets_info",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 427,
+      "name": "_nested_goal_question_widgets_warning",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 428,
+      "name": "_nested_goal_question_widgets_error",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 431,
+      "name": "_goal_question_list_desc",
+      "storage": "static",
+      "type": "EnumIndexArray<WindowDesc, GoalQuestionType, GoalQuestionType::End>",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}",
+        "0",
+        "0",
+        "{&unnamed-global-constant}",
+        "0",
+        "0",
+        "{&unnamed-global-constant}",
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "GC_GOAL",
+          "value": "0"
+        },
+        {
+          "name": "GC_PROGRESS",
+          "value": null
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/goal_gui.cpp",
+      "kind": "EnumDecl",
+      "line": 34,
+      "name": "GoalColumn",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/goal_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AllocateWindowDescFront",
+        "Invalid",
+        "IsValidID",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 311,
+      "name": "ShowGoalsList",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 465,
+      "name": "ShowGoalQuestion",
+      "storage": null,
+      "type": "void (uint16_t, GoalQuestionType, GoalQuestionButtons, const EncodedString &)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 40,
+      "methods": [
+        {
+          "calls": [
+            "GetString",
+            "Invalid",
+            "operator=="
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "Iterate",
+            "ShowGoalsList",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "Get",
+            "Invalid",
+            "IsValidID",
+            "IsValidTile",
+            "NOT_REACHED",
+            "ScrollMainWindowToTile",
+            "ShowCompany",
+            "ShowExtraViewportWindow",
+            "ShowStoryBook",
+            "current",
+            "operator=",
+            "operator=="
+          ],
+          "name": "HandleClick",
+          "type": "void (const Goal *)"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "CountLines",
+          "type": "uint ()"
+        },
+        {
+          "calls": [
+            "GetStringBoundingBox",
+            "maxdim",
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetString",
+            "IsInsideMM",
+            "Iterate",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "DrawListColumn",
+          "type": "void (GoalColumn, NWidgetBase *, uint) const"
+        },
+        {
+          "calls": [
+            "GetString",
+            "GetStringBoundingBox",
+            "Iterate",
+            "min",
+            "operator*",
+            "operator++",
+            "operator=="
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator=="
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, bool)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GoalListWindow &(const GoalListWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GoalListWindow &(GoalListWindow &&)"
+        }
+      ],
+      "name": "GoalListWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "question",
+          "type": "EncodedString"
+        },
+        {
+          "bits": null,
+          "name": "buttons",
+          "type": "GoalQuestionButtons"
+        },
+        {
+          "bits": null,
+          "name": "colour",
+          "type": "TextColour"
+        },
+        {
+          "bits": null,
+          "name": "type",
+          "type": "GoalQuestionType"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 319,
+      "methods": [
+        {
+          "calls": [
+            "GetString",
+            "operator+",
+            "to_underlying"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "GetStringHeight"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawStringMultiLine"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GoalQuestionWindow &(const GoalQuestionWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GoalQuestionWindow &(GoalQuestionWindow &&)"
+        }
+      ],
+      "name": "GoalQuestionWindow",
+      "tag": "struct"
+    }
+  ]
+}

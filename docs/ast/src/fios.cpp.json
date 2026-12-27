@@ -1,0 +1,502 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fios.cpp",
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_fios_path",
+      "storage": "static",
+      "type": "std::string *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 677,
+      "name": "_scanner",
+      "storage": "static",
+      "type": "ScenarioScanner"
+    }
+  ],
+  "enums": [],
+  "file": "src/fios.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "FiosIsRoot",
+      "storage": "extern",
+      "type": "bool (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "FiosIsHiddenFile",
+      "storage": "extern",
+      "type": "bool (const std::filesystem::path &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "FiosGetDrives",
+      "storage": "extern",
+      "type": "void (FileList &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "GetOldSaveGameName",
+      "storage": "extern",
+      "type": "std::string (std::string_view)"
+    },
+    {
+      "calls": [
+        "StrNaturalCompare"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "FiosItemNameSorter",
+      "storage": null,
+      "type": "bool (const FiosItem &, const FiosItem &)"
+    },
+    {
+      "calls": [
+        "FiosItemNameSorter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "FiosItemModificationDateSorter",
+      "storage": null,
+      "type": "bool (const FiosItem &, const FiosItem &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "FiosGetCurrentPath",
+      "storage": null,
+      "type": "std::string ()"
+    },
+    {
+      "calls": [
+        "OTTD2FS",
+        "create_directory",
+        "format",
+        "is_directory",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "FiosCreateDirectory",
+      "storage": null,
+      "type": "DirectoryCreateResult (std::string_view)"
+    },
+    {
+      "calls": [
+        "operator+=",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "FiosBrowseTo",
+      "storage": null,
+      "type": "bool (const FiosItem *)"
+    },
+    {
+      "calls": [
+        "StrEqualsIgnoreCase",
+        "format",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "FiosMakeFilename",
+      "storage": "static",
+      "type": "std::string (const std::string *, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "FiosMakeFilename"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "FiosMakeSavegameName",
+      "storage": null,
+      "type": "std::string (std::string_view)"
+    },
+    {
+      "calls": [
+        "FiosMakeFilename",
+        "GetCurrentScreenshotExtension",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 251,
+      "name": "FiosMakeHeightmapName",
+      "storage": null,
+      "type": "std::string (std::string_view)"
+    },
+    {
+      "calls": [
+        "FS2OTTD",
+        "FiosGetDrives",
+        "FiosIsHiddenFile",
+        "FiosIsRoot",
+        "FiosItemNameSorter",
+        "FiosItemSorter",
+        "GetEncodedString",
+        "OTTD2FS",
+        "begin",
+        "end",
+        "operator\"\"sv",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=",
+        "operator==",
+        "sort"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fios.cpp",
+      "kind": "FunctionDecl",
+      "line": 330,
+      "name": "FiosGetFileList",
+      "storage": "static",
+      "type": "void (SaveLoadOperation, bool, FiosGetTypeAndNameProc *, Subdirectory, FileList &)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "FioFOpenFile",
+        "StrMakeValid",
+        "format",
+        "fread",
+        "operator*"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/fios.cpp",
+      "kind": "FunctionDecl",
+      "line": 390,
+      "name": "GetFileTitle",
+      "storage": "static",
+      "type": "std::string (std::string_view, Subdirectory)"
+    },
+    {
+      "calls": [
+        "GetFileTitle",
+        "GetOldSaveGameName",
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 412,
+      "name": "FiosGetSavegameListCallback",
+      "storage": null,
+      "type": "std::tuple<FiosType, std::string> (SaveLoadOperation, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "FioFindDirectory",
+        "FiosGetFileList",
+        "FiosGetSavegameListCallback",
+        "operator*",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 441,
+      "name": "FiosGetSavegameList",
+      "storage": null,
+      "type": "void (SaveLoadOperation, bool, FileList &)"
+    },
+    {
+      "calls": [
+        "GetFileTitle",
+        "GetOldSaveGameName",
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 461,
+      "name": "FiosGetScenarioListCallback",
+      "storage": null,
+      "type": "std::tuple<FiosType, std::string> (SaveLoadOperation, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "FioFindDirectory",
+        "FiosGetFileList",
+        "FiosGetScenarioListCallback",
+        "operator*",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 488,
+      "name": "FiosGetScenarioList",
+      "storage": null,
+      "type": "void (SaveLoadOperation, bool, FileList &)"
+    },
+    {
+      "calls": [
+        "FioGetDirectory",
+        "GetFileTitle",
+        "StrEqualsIgnoreCase",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 502,
+      "name": "FiosGetHeightmapListCallback",
+      "storage": null,
+      "type": "std::tuple<FiosType, std::string> (SaveLoadOperation, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "FioFindDirectory",
+        "FiosGetFileList",
+        "FiosGetHeightmapListCallback",
+        "operator*",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 548,
+      "name": "FiosGetHeightmapList",
+      "storage": null,
+      "type": "void (SaveLoadOperation, bool, FileList &)"
+    },
+    {
+      "calls": [
+        "GetFileTitle",
+        "StrEqualsIgnoreCase"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 568,
+      "name": "FiosGetTownDataListCallback",
+      "storage": "static",
+      "type": "std::tuple<FiosType, std::string> (SaveLoadOperation, std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "FioFindDirectory",
+        "FiosGetFileList",
+        "FiosGetTownDataListCallback",
+        "operator*",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 585,
+      "name": "FiosGetTownDataList",
+      "storage": null,
+      "type": "void (SaveLoadOperation, bool, FileList &)"
+    },
+    {
+      "calls": [
+        "FioFindDirectory",
+        "operator*",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 602,
+      "name": "FiosGetScreenshotDir",
+      "storage": null,
+      "type": "std::string_view ()"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 685,
+      "name": "FindScenario",
+      "storage": null,
+      "type": "std::optional<std::string_view> (const ContentInfo &, bool)"
+    },
+    {
+      "calls": [
+        "FindScenario"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 705,
+      "name": "HasScenario",
+      "storage": null,
+      "type": "bool (const ContentInfo &, bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 713,
+      "name": "ScanScenarios",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "FileScanner"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "fop",
+          "type": "SaveLoadOperation"
+        },
+        {
+          "bits": null,
+          "name": "callback_proc",
+          "type": "FiosGetTypeAndNameProc *"
+        },
+        {
+          "bits": null,
+          "name": "file_list",
+          "type": "FileList &"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 261,
+      "methods": [
+        {
+          "calls": [],
+          "name": "AddFile",
+          "type": "bool (const std::string &, size_t, const std::string &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FiosFileScanner &(const FiosFileScanner &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FiosFileScanner &(FiosFileScanner &&)"
+        }
+      ],
+      "name": "FiosFileScanner",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "scenid",
+          "type": "uint32_t"
+        },
+        {
+          "bits": null,
+          "name": "md5sum",
+          "type": "MD5Hash"
+        },
+        {
+          "bits": null,
+          "name": "filename",
+          "type": "std::string"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 612,
+      "methods": [
+        {
+          "calls": [
+            "operator=="
+          ],
+          "name": "operator==",
+          "type": "bool (const ScenarioIdentifier &) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ScenarioIdentifier &(const ScenarioIdentifier &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ScenarioIdentifier &(ScenarioIdentifier &&)"
+        }
+      ],
+      "name": "ScenarioIdentifier",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "FileScanner",
+        "std::vector<ScenarioIdentifier>"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "scanned",
+          "type": "bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 626,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Scan",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [
+            "FioFOpenFile",
+            "fread",
+            "fscanf",
+            "include",
+            "operator*",
+            "operator="
+          ],
+          "name": "AddFile",
+          "type": "bool (const std::string &, size_t, const std::string &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ScenarioScanner &(const ScenarioScanner &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ScenarioScanner &(ScenarioScanner &&)"
+        }
+      ],
+      "name": "ScenarioScanner",
+      "tag": "class"
+    }
+  ]
+}

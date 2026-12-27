@@ -1,0 +1,270 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "README_FILENAME",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "CHANGELOG_FILENAME",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "KNOWN_BUGS_FILENAME",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "LICENSE_FILENAME",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "FONTS_FILENAME",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "WEBSITE_LINK",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "WIKI_LINK",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "BUGTRACKER_LINK",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "COMMUNITY_LINK",
+      "storage": "static",
+      "type": "const std::string"
+    },
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/help_gui.cpp",
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "CHANGELOG_VERSIONS_LIMIT",
+      "storage": "static",
+      "type": "const size_t",
+      "values": [
+        "20"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 177,
+      "name": "_nested_helpwin_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "0",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0",
+        "128",
+        "12",
+        "1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 204,
+      "name": "_helpwin_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/help_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FioCheckFileExists",
+        "FioGetDirectory"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "FindGameManualFilePath",
+      "storage": "static",
+      "type": "std::optional<std::string> (std::string_view, Subdirectory)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 211,
+      "name": "ShowHelpWindow",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "TextfileWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 62,
+      "methods": [
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "operator=="
+          ],
+          "name": "AfterLoadText",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "AfterLoadChangelog",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GameManualTextfileWindow &(const GameManualTextfileWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GameManualTextfileWindow &(GameManualTextfileWindow &&)"
+        }
+      ],
+      "name": "GameManualTextfileWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 124,
+      "methods": [
+        {
+          "calls": [
+            "OpenBrowser"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "FindGameManualFilePath"
+          ],
+          "name": "EnableTextfileButton",
+          "type": "void (std::string_view, Subdirectory, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HelpWindow &(const HelpWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HelpWindow &(HelpWindow &&)"
+        }
+      ],
+      "name": "HelpWindow",
+      "tag": "struct"
+    }
+  ]
+}

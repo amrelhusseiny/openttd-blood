@@ -1,0 +1,239 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 89,
+      "name": "_gcl",
+      "storage": "static",
+      "type": "EnumIndexArray<GenericCallbackList, GrfSpecFeature, GrfSpecFeature::End>"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_generic.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "ResetGenericCallbacks",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator[]",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "AddGenericCallback",
+      "storage": null,
+      "type": "void (GrfSpecFeature, const GRFFile *, const SpriteGroup *)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "GetGenericCallbackResult",
+      "storage": "static",
+      "type": "std::pair<const GRFFile *, uint16_t> (GrfSpecFeature, ResolverObject &, uint32_t, uint32_t, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetGenericCallbackResult",
+        "GetIndustrySpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "GetAiPurchaseCallbackResult",
+      "storage": null,
+      "type": "std::pair<const GRFFile *, uint16_t> (GrfSpecFeature, CargoType, uint8_t, IndustryType, IndustryType, uint8_t, AIConstructionEvent, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "Chance16R",
+        "Clamp",
+        "GB",
+        "GetGenericCallbackResult",
+        "GetTerrainType",
+        "GetTileType",
+        "GetTileZ",
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "PlayTileSound",
+        "TileHeight",
+        "current",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 239,
+      "name": "AmbientSoundEffectCallback",
+      "storage": null,
+      "type": "void (TileIndex)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ScopeResolver"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "cargo_type",
+          "type": "CargoType"
+        },
+        {
+          "bits": null,
+          "name": "default_selection",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "src_industry",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "dst_industry",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "distance",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "event",
+          "type": "AIConstructionEvent"
+        },
+        {
+          "bits": null,
+          "name": "count",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "station_size",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "feature",
+          "type": "GrfSpecFeature"
+        },
+        {
+          "bits": null,
+          "name": "ai_callback",
+          "type": "bool"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_generic.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 21,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVariable",
+          "type": "uint32_t (uint8_t, uint32_t, bool &) const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GenericScopeResolver &(const GenericScopeResolver &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GenericScopeResolver &(GenericScopeResolver &&)"
+        }
+      ],
+      "name": "GenericScopeResolver",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ResolverObject"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "generic_scope",
+          "type": "GenericScopeResolver"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 52,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetScope",
+          "type": "ScopeResolver *(VarSpriteGroupScope, uint8_t)"
+        },
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature () const"
+        },
+        {
+          "calls": [],
+          "name": "GetDebugID",
+          "type": "uint32_t () const"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GenericResolverObject &(const GenericResolverObject &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "GenericResolverObject &(GenericResolverObject &&)"
+        }
+      ],
+      "name": "GenericResolverObject",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "file",
+          "type": "const GRFFile *"
+        },
+        {
+          "bits": null,
+          "name": "group",
+          "type": "const SpriteGroup *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 76,
+      "name": "GenericCallback",
+      "tag": "struct"
+    }
+  ]
+}

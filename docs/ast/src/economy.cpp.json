@@ -1,0 +1,899 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "VarDecl",
+      "line": 70,
+      "name": "_cargo_payment_pool",
+      "storage": null,
+      "type": "CargoPaymentPool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 94,
+      "name": "_score_info",
+      "storage": null,
+      "type": "const EnumIndexArray<ScoreInfo, ScoreID, ScoreID::End>",
+      "values": [
+        "100",
+        "120",
+        "100",
+        "80",
+        "100",
+        "10000",
+        "50",
+        "50000",
+        "100",
+        "100000",
+        "400",
+        "40000",
+        "50",
+        "8",
+        "50",
+        "10000000",
+        "50",
+        "250000",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 107,
+      "name": "_score_part",
+      "storage": null,
+      "type": "TypedIndexContainer<std::array<EnumIndexArray<int64_t, ScoreID, ScoreID::End>, MAX_COMPANIES>, CompanyID>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 108,
+      "name": "_economy",
+      "storage": null,
+      "type": "Economy"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 109,
+      "name": "_price",
+      "storage": null,
+      "type": "Prices"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 110,
+      "name": "_price_base_multiplier",
+      "storage": "static",
+      "type": "PriceMultipliers"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1022,
+      "name": "_cargo_delivery_destinations",
+      "storage": "static",
+      "type": "SmallIndustryList"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1968,
+      "name": "_calendar_inflation_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>",
+      "values": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1979,
+      "name": "_economy_companies_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>"
+    }
+  ],
+  "enums": [],
+  "file": "src/economy.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "BigMulS",
+      "storage": "static",
+      "type": "int32_t (const int32_t, const int32_t, const uint8_t)"
+    },
+    {
+      "calls": [
+        "From",
+        "Iterate",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator==",
+        "operator>>",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "CalculateCompanyAssetValue",
+      "storage": "static",
+      "type": "Money (const Company *)"
+    },
+    {
+      "calls": [
+        "CalculateCompanyAssetValue",
+        "max",
+        "operator+=",
+        "operator-="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 153,
+      "name": "CalculateCompanyValue",
+      "storage": null,
+      "type": "Money (const Company *, bool)"
+    },
+    {
+      "calls": [
+        "CalculateCompanyAssetValue",
+        "max",
+        "operator*",
+        "operator+",
+        "operator+=",
+        "operator-",
+        "operator<",
+        "operator<=>",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 180,
+      "name": "CalculateHostileTakeoverValue",
+      "storage": null,
+      "type": "Money (const Company *)"
+    },
+    {
+      "calls": [
+        "CalculateCompanyValue",
+        "Clamp",
+        "IsCompanyBuildableVehicleType",
+        "Iterate",
+        "SetWindowDirty",
+        "UpdateCompanyHQ",
+        "min",
+        "operator()",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator+=",
+        "operator-",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>",
+        "operator>>=",
+        "operator[]",
+        "operator|"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "UpdateCompanyRatingAndValue",
+      "storage": null,
+      "type": "int (Company *, bool)"
+    },
+    {
+      "calls": [
+        "AddTrackToSignalBuffer",
+        "ChangeTileOwner",
+        "ChangeWindowOwner",
+        "ClearCargoDeliveryMonitoring",
+        "ClearCargoPickupMonitoring",
+        "CompanyServiceInterval",
+        "CountEngine",
+        "CountVehicle",
+        "Do",
+        "Get",
+        "GetTrackBits",
+        "HasSignals",
+        "Invalid",
+        "IsCompanyBuildableVehicleType",
+        "IsLevelCrossingTile",
+        "IsSignalPresent",
+        "IsTileOwner",
+        "IsTileType",
+        "Iterate",
+        "MarkWholeScreenDirty",
+        "NetworkClientsToSpectators",
+        "RebuildSubsidisedSourceAndDestinationCache",
+        "RemoveAllEngineReplacementForCompany",
+        "RemoveAllGroupsForCompany",
+        "SetLocalCompany",
+        "SignalOnTrack",
+        "UpdateAutoreplace",
+        "UpdateLevelCrossing",
+        "UpdateSignalsInBuffer",
+        "current",
+        "max",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "FunctionDecl",
+      "line": 325,
+      "name": "ChangeOwnershipOfCompanyItems",
+      "storage": null,
+      "type": "void (Owner, Owner)"
+    },
+    {
+      "calls": [
+        "AddCompanyNewsItem",
+        "BroadcastNewEvent",
+        "CalculateCompanyValue",
+        "CeilDiv",
+        "CompanyAdminUpdate",
+        "GetEncodedString",
+        "Invalid",
+        "NewEvent",
+        "Post",
+        "make_unique",
+        "move",
+        "operator-",
+        "operator->",
+        "operator<=>",
+        "operator=",
+        "operator==",
+        "operator>="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "FunctionDecl",
+      "line": 551,
+      "name": "CompanyCheckBankrupt",
+      "storage": "static",
+      "type": "void (Company *)"
+    },
+    {
+      "calls": [
+        "AirportMaintenanceCost",
+        "CanalMaintenanceCost",
+        "CompanyCheckBankrupt",
+        "HasBit",
+        "Iterate",
+        "RailMaintenanceCost",
+        "RoadMaintenanceCost",
+        "RoadTypeIsRoad",
+        "SetWindowDirty",
+        "SignalMaintenanceCost",
+        "StationMaintenanceCost",
+        "SubtractMoneyFromCompany",
+        "UpdateCompanyRatingAndValue",
+        "copy_backward",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 642,
+      "name": "CompaniesGenStatistics",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator<",
+        "operator<=>",
+        "operator>="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 700,
+      "name": "AddInflation",
+      "storage": null,
+      "type": "bool (bool)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "InvalidateWindowData",
+        "Iterate",
+        "NOT_REACHED",
+        "SetWindowClassesDirty",
+        "current",
+        "operator*",
+        "operator*=",
+        "operator++",
+        "operator<<=",
+        "operator=",
+        "operator==",
+        "operator>>=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 738,
+      "name": "RecomputePrices",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetAvailableMoney",
+        "Iterate",
+        "SubtractMoneyFromCompany",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator-",
+        "operator/",
+        "operator<",
+        "operator<=>",
+        "operator==",
+        "operator>>",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 805,
+      "name": "CompaniesPayInterest",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "EconomyIsInRecession",
+        "GB",
+        "GetEncodedString",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 836,
+      "name": "HandleEconomyFluctuations",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "FunctionDecl",
+      "line": 862,
+      "name": "ResetPriceBaseMultipliers",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 874,
+      "name": "SetPriceBaseMultiplier",
+      "storage": null,
+      "type": "void (Price, int)"
+    },
+    {
+      "calls": [
+        "LogX",
+        "LogY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 884,
+      "name": "StartupIndustryDailyChanges",
+      "storage": null,
+      "type": "void (bool)"
+    },
+    {
+      "calls": [
+        "AddInflation",
+        "GB",
+        "Random",
+        "RecomputePrices",
+        "StartupIndustryDailyChanges",
+        "current",
+        "max",
+        "min",
+        "operator-"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 901,
+      "name": "StartupEconomy",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClearCargoDeliveryMonitoring",
+        "ClearCargoPickupMonitoring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 926,
+      "name": "InitializeEconomy",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator<<=",
+        "operator>>=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 941,
+      "name": "GetPrice",
+      "storage": null,
+      "type": "Money (Price, uint, const GRFFile *, int)"
+    },
+    {
+      "calls": [
+        "BigMulS",
+        "ClampTo",
+        "GB",
+        "Get",
+        "GetCargoCallback",
+        "HasBit",
+        "ScaleByPercentage",
+        "max",
+        "operator*",
+        "operator/"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 957,
+      "name": "GetTransportedGoodsIncome",
+      "storage": null,
+      "type": "Money (uint, uint, uint16_t, CargoType)"
+    },
+    {
+      "calls": [
+        "AddCargoDelivery",
+        "IndustryTemporarilyRefusesCargo",
+        "end",
+        "include",
+        "min",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1034,
+      "name": "DeliverGoodsToIndustry",
+      "storage": "static",
+      "type": "uint (const Station *, CargoType, uint, IndustryID, CompanyID)"
+    },
+    {
+      "calls": [
+        "AddCargoDelivery",
+        "CheckSubsidised",
+        "DeliverGoodsToIndustry",
+        "Get",
+        "GetTransportedGoodsIncome",
+        "Invalid",
+        "operator*=",
+        "operator+=",
+        "operator>>",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1089,
+      "name": "DeliverGoods",
+      "storage": "static",
+      "type": "Money (int, CargoType, StationID, uint, uint16_t, Company *, Source)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "GetIndustrySpec",
+        "IndustryProductionCallback",
+        "IsValidCargoType",
+        "SetWindowDirty",
+        "TriggerIndustryAnimation",
+        "TriggerIndustryRandomisation",
+        "begin",
+        "end",
+        "operator++",
+        "operator-",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1141,
+      "name": "TriggerIndustryProduction",
+      "storage": "static",
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "Create",
+        "Get",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1256,
+      "name": "PrepareUnload",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "ErrorUnknownCallbackResult",
+        "From",
+        "GB",
+        "Get",
+        "GetVehicleCallback",
+        "GetVehicleProperty",
+        "max"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "FunctionDecl",
+      "line": 1299,
+      "name": "GetLoadAmount",
+      "storage": "static",
+      "type": "uint (Vehicle *)"
+    },
+    {
+      "calls": [
+        "Do",
+        "ExtractCommandCost",
+        "Invalid",
+        "IterateVehicleParts",
+        "get",
+        "operator*",
+        "operator++",
+        "operator-=",
+        "operator<<",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1476,
+      "name": "HandleStationRefit",
+      "storage": "static",
+      "type": "void (Vehicle *, CargoArray &, Station *, std::span<const StationID>, CargoType)"
+    },
+    {
+      "calls": [
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1534,
+      "name": "MayLoadUnderExclusiveRights",
+      "storage": "static",
+      "type": "bool (const Station *, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "From",
+        "IterateVehicleParts",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1566,
+      "name": "ReserveConsist",
+      "storage": "static",
+      "type": "void (Station *, Vehicle *, CargoArray *, std::span<const StationID>)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1596,
+      "name": "UpdateLoadUnloadTicks",
+      "storage": "static",
+      "type": "void (Vehicle *, const Station *, int)"
+    },
+    {
+      "calls": [
+        "CalcPercentVehicleFilled",
+        "ClampTo",
+        "From",
+        "Get",
+        "GetLoadAmount",
+        "GetStationIndex",
+        "GetWindowClassForVehicleType",
+        "HandleStationRefit",
+        "Invalid",
+        "IsCargoInClass",
+        "IsTileType",
+        "MayLoadUnderExclusiveRights",
+        "NOT_REACHED",
+        "ReserveConsist",
+        "Run",
+        "SetWindowDirty",
+        "ShowFillingPercent",
+        "TriggerAirportAnimation",
+        "TriggerRoadStopAnimation",
+        "TriggerRoadStopRandomisation",
+        "TriggerStationAnimation",
+        "TriggerStationRandomisation",
+        "TriggerVehicleRandomisation",
+        "UpdateFillingPercent",
+        "UpdateLoadUnloadTicks",
+        "current",
+        "max",
+        "min",
+        "operator-",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1614,
+      "name": "LoadUnloadVehicle",
+      "storage": "static",
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "LoadUnloadVehicle",
+        "TriggerIndustryProduction",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/economy.cpp",
+      "kind": "FunctionDecl",
+      "line": 1929,
+      "name": "LoadUnloadStation",
+      "storage": null,
+      "type": "void (Station *)"
+    },
+    {
+      "calls": [
+        "AddCompanyNewsItem",
+        "BroadcastNewEvent",
+        "ChangeOwnershipOfCompanyItems",
+        "CloseCompanyWindows",
+        "Get",
+        "GetEncodedString",
+        "Invalid",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "NewEvent",
+        "Stop",
+        "make_unique",
+        "move",
+        "operator->"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1986,
+      "name": "DoAcquireCompany",
+      "storage": "static",
+      "type": "void (Company *, bool)"
+    },
+    {
+      "calls": [
+        "CalculateHostileTakeoverValue",
+        "CheckTakeoverVehicleLimit",
+        "DoAcquireCompany",
+        "GetIfValid",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2022,
+      "name": "CmdBuyCompany",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, CompanyID, bool)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1361,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator()",
+          "type": "bool (const Vehicle *)"
+        }
+      ],
+      "name": "IsEmptyAction",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "consist_capleft",
+          "type": "CargoArray &"
+        },
+        {
+          "bits": null,
+          "name": "refit_mask",
+          "type": "CargoTypes &"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1377,
+      "methods": [
+        {
+          "calls": [
+            "EngInfo",
+            "operator[]"
+          ],
+          "name": "operator()",
+          "type": "bool (const Vehicle *)"
+        }
+      ],
+      "name": "PrepareRefitAction",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "st",
+          "type": "Station *"
+        },
+        {
+          "bits": null,
+          "name": "next_hop",
+          "type": "StationID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1407,
+      "methods": [
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "operator()",
+          "type": "bool (Vehicle *)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ReturnCargoAction &(const ReturnCargoAction &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ReturnCargoAction &(ReturnCargoAction &&)"
+        }
+      ],
+      "name": "ReturnCargoAction",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "consist_capleft",
+          "type": "CargoArray &"
+        },
+        {
+          "bits": null,
+          "name": "st",
+          "type": "Station *"
+        },
+        {
+          "bits": null,
+          "name": "next_station",
+          "type": "std::span<const StationID>"
+        },
+        {
+          "bits": null,
+          "name": "do_reserve",
+          "type": "bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1434,
+      "methods": [
+        {
+          "calls": [
+            "operator[]"
+          ],
+          "name": "operator()",
+          "type": "bool (Vehicle *)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FinalizeRefitAction &(const FinalizeRefitAction &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "FinalizeRefitAction &(FinalizeRefitAction &&)"
+        }
+      ],
+      "name": "FinalizeRefitAction",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "st",
+          "type": "Station *"
+        },
+        {
+          "bits": null,
+          "name": "next_station",
+          "type": "std::span<const StationID>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1539,
+      "methods": [
+        {
+          "calls": [
+            "MayLoadUnderExclusiveRights",
+            "operator[]"
+          ],
+          "name": "operator()",
+          "type": "bool (Vehicle *)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ReserveCargoAction &(const ReserveCargoAction &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "ReserveCargoAction &(ReserveCargoAction &&)"
+        }
+      ],
+      "name": "ReserveCargoAction",
+      "tag": "struct"
+    }
+  ]
+}

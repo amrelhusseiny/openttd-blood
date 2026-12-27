@@ -1,0 +1,344 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "frame_counter",
+      "storage": null,
+      "type": "uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "scanner_info",
+      "storage": null,
+      "type": "std::unique_ptr<AIScannerInfo>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "scanner_library",
+      "storage": null,
+      "type": "std::unique_ptr<AIScannerLibrary>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/ai/ai_core.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "CanStartNew",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetConfig",
+        "InvalidateWindowClassesData",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "StartNew",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "GetAIPerformanceElement",
+      "storage": "static",
+      "type": "PerformanceElement (CompanyID)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetAIPerformanceElement",
+        "Iterate",
+        "SetInactive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "GameLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "GetTick",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetAIPerformanceElement",
+        "InvalidateWindowClassesData",
+        "SetInactive"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "Stop",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "Pause",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 139,
+      "name": "Unpause",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "IsPaused",
+      "storage": null,
+      "type": "_Bool (CompanyID)"
+    },
+    {
+      "calls": [
+        "GetPoolSize",
+        "Iterate",
+        "Stop"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 151,
+      "name": "KillAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoScan",
+        "Uninitialize",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "KillAll",
+        "Rescan"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "Uninitialize",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "DebugPrint",
+        "Get",
+        "IsValidAiID",
+        "IsVisibleSeverity",
+        "StartNew",
+        "Stop",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 194,
+      "name": "ResetConfig",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidAiID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "NewEvent",
+      "storage": null,
+      "type": "void (CompanyID, ScriptEvent *)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "Invalid",
+        "NewEvent"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "BroadcastNewEvent",
+      "storage": null,
+      "type": "void (ScriptEvent *, CompanyID)"
+    },
+    {
+      "calls": [
+        "GetIfValid",
+        "SaveEmpty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "Save",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 282,
+      "name": "GetConsoleList",
+      "storage": null,
+      "type": "void (std::back_insert_iterator<std::string> &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "GetConsoleLibraryList",
+      "storage": null,
+      "type": "void (std::back_insert_iterator<std::string> &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 292,
+      "name": "GetInfoList",
+      "storage": null,
+      "type": "const ScriptInfoList *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 297,
+      "name": "GetUniqueInfoList",
+      "storage": null,
+      "type": "const ScriptInfoList *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 302,
+      "name": "FindInfo",
+      "storage": null,
+      "type": "AIInfo *(const std::string &, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 307,
+      "name": "FindLibrary",
+      "storage": null,
+      "type": "AILibrary *(const std::string &, int)"
+    },
+    {
+      "calls": [
+        "DoScan",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "ResetConfig",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 312,
+      "name": "Rescan",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 331,
+      "name": "HasAI",
+      "storage": null,
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 342,
+      "name": "HasAILibrary",
+      "storage": null,
+      "type": "_Bool (const ContentInfo &, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 351,
+      "name": "GetScannerInfo",
+      "storage": null,
+      "type": "AIScannerInfo *(void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 360,
+      "name": "GetScannerLibrary",
+      "storage": null,
+      "type": "AIScannerLibrary *(void)"
+    }
+  ],
+  "types": []
+}

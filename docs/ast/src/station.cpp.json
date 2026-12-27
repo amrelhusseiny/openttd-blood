@@ -1,0 +1,248 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_station_pool",
+      "storage": null,
+      "type": "StationPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 40,
+      "name": "_station_kdtree",
+      "storage": null,
+      "type": "StationKdtree",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/station.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "RebuildStationKdtree",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "PostDestructor",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "SetRoadStopTileData",
+      "storage": null,
+      "type": "_Bool (TileIndex, uint8_t, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 194,
+      "name": "RemoveRoadStopTileData",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "HasTileAnyRoadType",
+        "IsBayRoadStopTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 210,
+      "name": "GetPrimaryRoadStop",
+      "storage": null,
+      "type": "RoadStop *(const RoadVehicle *) const"
+    },
+    {
+      "calls": [
+        "Random",
+        "SetWindowClassesDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "AddFacility",
+      "storage": null,
+      "type": "void (StationFacility, TileIndex)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 250,
+      "name": "MarkTilesDirty",
+      "storage": null,
+      "type": "void (_Bool) const"
+    },
+    {
+      "calls": [
+        "GetRailStationAxis",
+        "IsCompatibleTrainStationTile",
+        "TileOffsByAxis"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "GetPlatformLength",
+      "storage": null,
+      "type": "uint (TileIndex) const"
+    },
+    {
+      "calls": [
+        "IsCompatibleTrainStationTile",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 292,
+      "name": "GetPlatformLength",
+      "storage": null,
+      "type": "uint (TileIndex, DiagDirection) const"
+    },
+    {
+      "calls": [
+        "GetStationType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 314,
+      "name": "GetTileCatchmentRadius",
+      "storage": "static",
+      "type": "uint (TileIndex, const Station *)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 346,
+      "name": "GetCatchmentRadius",
+      "storage": null,
+      "type": "uint (void) const"
+    },
+    {
+      "calls": [
+        "DistanceMax",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 371,
+      "name": "AddIndustryToDeliver",
+      "storage": null,
+      "type": "void (Industry *, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 397,
+      "name": "RemoveIndustryToDeliver",
+      "storage": null,
+      "type": "void (Industry *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetIndustryIndex",
+        "GetTileType",
+        "GetTownIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 409,
+      "name": "RemoveFromAllNearbyLists",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetTownIndex",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 434,
+      "name": "CatchmentCoversTown",
+      "storage": null,
+      "type": "_Bool (TownID) const"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetIndustryIndex",
+        "GetStationIndex",
+        "GetTileCatchmentRadius",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 447,
+      "name": "RecomputeCatchment",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 513,
+      "name": "RecomputeCatchmentForAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "IsValidTile",
+        "TileAddWrap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 526,
+      "name": "CheckStationSpread",
+      "storage": null,
+      "type": "CommandCost (TileArea, const TileArea &)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 548,
+      "name": "AirportMaintenanceCost",
+      "storage": null,
+      "type": "Money (Owner)"
+    }
+  ],
+  "types": []
+}

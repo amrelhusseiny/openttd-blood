@@ -1,0 +1,1110 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 266,
+      "name": "my_client",
+      "storage": null,
+      "type": "ClientNetworkGameSocketHandler *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 269,
+      "name": "last_ack_frame",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 272,
+      "name": "_network_server_max_companies",
+      "storage": "static",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 274,
+      "name": "_network_server_name",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 277,
+      "name": "_network_join",
+      "storage": null,
+      "type": "NetworkJoinInfo",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_client.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DoAutoOrNetsave"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "ClientNetworkEmergencySave",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CSleep",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (NetworkRecvStatus)"
+    },
+    {
+      "calls": [
+        "ClientNetworkEmergencySave",
+        "CloseWindowById",
+        "SendError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 146,
+      "name": "ClientError",
+      "storage": null,
+      "type": "void (NetworkRecvStatus)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "Receive",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "Send",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkExecuteLocalCommandQueue",
+        "SendAck",
+        "ShowNetworkError",
+        "StateGameLoop",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 223,
+      "name": "GameLoop",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetNetworkRevisionString",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "SendJoin",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 309,
+      "name": "SendIdentify",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "SendNewGRFsOk",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "SendAuthResponse",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "SendGetMap",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 368,
+      "name": "SendMapOk",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 384,
+      "name": "SendAck",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 401,
+      "name": "SendCommand",
+      "storage": null,
+      "type": "NetworkRecvStatus (const CommandPacket &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 421,
+      "name": "SendChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (NetworkAction, NetworkChatDestinationType, int, std::string_view, int64_t)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 442,
+      "name": "SendError",
+      "storage": null,
+      "type": "NetworkRecvStatus (NetworkErrorCode)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 458,
+      "name": "SendSetName",
+      "storage": null,
+      "type": "NetworkRecvStatus (const std::string &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 473,
+      "name": "SendQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 489,
+      "name": "SendRCon",
+      "storage": null,
+      "type": "NetworkRecvStatus (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 505,
+      "name": "SendMove",
+      "storage": null,
+      "type": "NetworkRecvStatus (CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 519,
+      "name": "IsConnected",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 530,
+      "name": "SafeLoad",
+      "storage": "extern",
+      "type": "_Bool (const std::string &, SaveLoadOperation, DetailedFileType, GameMode, Subdirectory, std::shared_ptr<LoadFilter>)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 532,
+      "name": "ReceiveServerFull",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 542,
+      "name": "ReceiveServerBanned",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "DebugPrint",
+        "GetByClientID",
+        "InvalidateWindowData",
+        "IsValidID",
+        "IsVisibleSeverity",
+        "NetworkIsValidClientName",
+        "NetworkTextMessage",
+        "SetLocalCompany",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 555,
+      "name": "ReceiveServerClientInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 622,
+      "name": "GetLongNetworkErrorString",
+      "storage": "static",
+      "type": "StringID (NetworkErrorCode)"
+    },
+    {
+      "calls": [
+        "ClientNetworkEmergencySave",
+        "DebugPrint",
+        "GetEncodedString",
+        "GetLongNetworkErrorString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 656,
+      "name": "ReceiveServerError",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DeserializeGRFIdentifier",
+        "FindGRFConfig",
+        "FormatArrayAsHex",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "SendNewGRFsOk",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 677,
+      "name": "ReceiveServerCheckNewGRFs",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SendAuthResponse",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_shared"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 723,
+      "name": "ReceiveServerAuthenticationRequest",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 748,
+      "name": "ReceiveServerEnableEncryption",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SendGetMap",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 766,
+      "name": "ReceiveServerWelcome",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 780,
+      "name": "ReceiveServerWaitForMap",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_shared"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 796,
+      "name": "ReceiveServerMapBegin",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 820,
+      "name": "ReceiveServerMapSize",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 833,
+      "name": "ReceiveServerMapData",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "ClearErrorMessages",
+        "DebugPrint",
+        "EventEnterMultiplayer",
+        "GetEncodedString",
+        "Invalid",
+        "IsValidID",
+        "IsVisibleSeverity",
+        "Post",
+        "SafeLoad",
+        "SendMapOk",
+        "SetLocalCompany",
+        "SetWindowDirty",
+        "ShowClientList",
+        "ShowErrorMessage",
+        "ShowJoinStatusWindow",
+        "SizeX",
+        "SizeY",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 847,
+      "name": "ReceiveServerMapDone",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SendAck",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 911,
+      "name": "ReceiveServerFrame",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 946,
+      "name": "ReceiveServerSync",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IConsolePrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 961,
+      "name": "ReceiveServerCommand",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetByClientID",
+        "GetDrawStringCompanyColour",
+        "GetString",
+        "IsValidID",
+        "IsVisibleSeverity",
+        "NetworkTextMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 982,
+      "name": "ReceiveServerChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FromNetwork",
+        "IsValidConsoleColour",
+        "IsVisibleSeverity",
+        "NetworkTextMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1032,
+      "name": "ReceiveServerExternalChat",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetByClientID",
+        "GetNetworkErrorMsg",
+        "InvalidateWindowData",
+        "IsVisibleSeverity",
+        "NetworkTextMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1050,
+      "name": "ReceiveServerErrorQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetByClientID",
+        "InvalidateWindowData",
+        "IsVisibleSeverity",
+        "NetworkTextMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1069,
+      "name": "ReceiveServerQuit",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetByClientID",
+        "InvalidateWindowData",
+        "IsVisibleSeverity",
+        "NetworkTextMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1091,
+      "name": "ReceiveServerClientJoined",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "ClientNetworkEmergencySave",
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1109,
+      "name": "ReceiveServerShutdown",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "ClientNetworkEmergencySave",
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1124,
+      "name": "ReceiveServerNewGame",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "FromNetwork",
+        "IConsolePrint",
+        "IsValidConsoleColour",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1143,
+      "name": "ReceiveServerRemoteConsoleCommand",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetByClientID",
+        "IsValidID",
+        "IsVisibleSeverity",
+        "SetLocalCompany",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1159,
+      "name": "ReceiveServerMove",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "InvalidateWindowData",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1189,
+      "name": "ReceiveServerConfigurationUpdate",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "ShowErrorMessage",
+        "duration_cast",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1206,
+      "name": "CheckConnection",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SendJoin",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1235,
+      "name": "NetworkClient_Connected",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SendRCon"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1253,
+      "name": "NetworkClientSendRcon",
+      "storage": null,
+      "type": "void (std::string_view, std::string_view)"
+    },
+    {
+      "calls": [
+        "SendMove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1262,
+      "name": "NetworkClientRequestMove",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "NetworkTextMessage",
+        "SetLocalCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1271,
+      "name": "NetworkClientsToSpectators",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1291,
+      "name": "NetworkIsValidClientName",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetEncodedString",
+        "NetworkIsValidClientName",
+        "ShowErrorMessage",
+        "StrTrimInPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1313,
+      "name": "NetworkValidateClientName",
+      "storage": null,
+      "type": "_Bool (std::string &)"
+    },
+    {
+      "calls": [
+        "NetworkValidateClientName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1329,
+      "name": "NetworkValidateOurClientName",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "GetByClientID",
+        "InvalidateWindowData",
+        "NetworkMakeClientNameUnique",
+        "NetworkTextMessage",
+        "NetworkUpdateClientInfo",
+        "SendSetName",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1338,
+      "name": "NetworkUpdateClientName",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "SendChat"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1368,
+      "name": "NetworkClientSendChat",
+      "storage": null,
+      "type": "void (NetworkAction, NetworkChatDestinationType, int, std::string_view, int64_t)"
+    },
+    {
+      "calls": [
+        "IsValidID",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1378,
+      "name": "NetworkClientPreferTeamChat",
+      "storage": null,
+      "type": "_Bool (const NetworkClientInfo *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1394,
+      "name": "NetworkMaxCompaniesAllowed",
+      "storage": null,
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "GetNumItems",
+        "NetworkMaxCompaniesAllowed"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1403,
+      "name": "NetworkMaxCompaniesReached",
+      "storage": null,
+      "type": "_Bool (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "LoadFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "buffer",
+          "type": "Buffer"
+        },
+        {
+          "bits": false,
+          "name": "iterator",
+          "type": "Buffer::const_iterator"
+        },
+        {
+          "bits": false,
+          "name": "read_bytes",
+          "type": "size_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 43,
+      "methods": [
+        {
+          "calls": [
+            "back_inserter"
+          ],
+          "name": "AddPacket",
+          "type": "void (Packet &)"
+        },
+        {
+          "calls": [
+            "advance",
+            "copy_n",
+            "min"
+          ],
+          "name": "Read",
+          "type": "size_t (uint8_t *, size_t)"
+        },
+        {
+          "calls": [],
+          "name": "Reset",
+          "type": "void (void)"
+        }
+      ],
+      "name": "PacketReader",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "NetworkAuthenticationPasswordRequestHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 711,
+      "methods": [
+        {
+          "calls": [
+            "SendAuthResponse"
+          ],
+          "name": "SendResponse",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ShowNetworkNeedPassword",
+            "move"
+          ],
+          "name": "AskUserForPassword",
+          "type": "void (std::shared_ptr<NetworkAuthenticationPasswordRequest>)"
+        }
+      ],
+      "name": "ClientGamePasswordRequestHandler",
+      "tag": "class"
+    }
+  ]
+}

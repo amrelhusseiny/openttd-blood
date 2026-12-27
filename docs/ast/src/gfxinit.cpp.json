@@ -1,0 +1,234 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfxinit.cpp",
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_landscape_spriteindexes",
+      "storage": "static",
+      "type": "const std::span<const std::pair<SpriteID, SpriteID>>[3]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 471,
+      "name": "_graphics_file_names",
+      "storage": "static",
+      "type": "const std::string_view[6]"
+    }
+  ],
+  "enums": [],
+  "file": "src/gfxinit.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "LoadNextSprite",
+        "OpenCachedSpriteFile",
+        "ReadGRFSpriteOffsets",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "LoadGrfFile",
+      "storage": "static",
+      "type": "uint (const std::string &, SpriteID, bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "LoadNextSprite",
+        "OpenCachedSpriteFile",
+        "ReadGRFSpriteOffsets",
+        "UserErrorI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "LoadGrfFileIndexed",
+      "storage": "static",
+      "type": "void (const std::string &, std::span<const std::pair<SpriteID, SpriteID>>, bool)"
+    },
+    {
+      "calls": [
+        "CheckMD5",
+        "DebugPrint",
+        "GetUsedSet",
+        "IsVisibleSeverity",
+        "ShowInfoI",
+        "back_inserter",
+        "compile_string_to_view",
+        "format",
+        "format_to",
+        "ignore_unused",
+        "operator()",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "CheckExternalFiles",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "FillGRFDetails",
+        "make_unique",
+        "operator*",
+        "operator->"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "GetDefaultExtraGRFConfig",
+      "storage": "static",
+      "type": "std::unique_ptr<GRFConfig> ()"
+    },
+    {
+      "calls": [
+        "GetUsedSet",
+        "make_unique",
+        "operator->"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "GetBasesetExtraGRFConfig",
+      "storage": "static",
+      "type": "std::unique_ptr<GRFConfig> ()"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetBasesetExtraGRFConfig",
+        "GetDefaultExtraGRFConfig",
+        "GetSpriteCountForFile",
+        "GetUsedSet",
+        "InitializeUnicodeGlyphMap",
+        "IsVisibleSeverity",
+        "LoadGrfFile",
+        "LoadGrfFileIndexed",
+        "LoadNewGRF",
+        "begin",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move",
+        "next",
+        "operator()",
+        "operator->",
+        "operator[]",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "LoadSpriteTables",
+      "storage": "static",
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClearFontCaches",
+        "DebugPrint",
+        "GetCurrentBlitter",
+        "GetInstance",
+        "GfxClearSpriteCache",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "ReInitAllWindows",
+        "SelectBlitter",
+        "UserErrorI",
+        "compile_string_to_view",
+        "current",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/gfxinit.cpp",
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "RealChangeBlitter",
+      "storage": "static",
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetBlitterFactory",
+        "GetCurrentBlitter",
+        "GetFontAAState",
+        "GetInstance",
+        "GetUsedSet",
+        "IsInsideMM",
+        "RealChangeBlitter",
+        "bind",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "SwitchNewGRFBlitter",
+      "storage": "static",
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "ClearFontCaches",
+        "GfxClearSpriteCache",
+        "ReInitAllWindows",
+        "SwitchNewGRFBlitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 325,
+      "name": "CheckBlitter",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "ClearFontCaches",
+        "DebugPrint",
+        "GetInstance",
+        "GfxInitPalettes",
+        "GfxInitSpriteMem",
+        "IsVisibleSeverity",
+        "LoadSpriteTables",
+        "SwitchNewGRFBlitter",
+        "UpdateCursorSize",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 335,
+      "name": "GfxLoadSprites",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": []
+}

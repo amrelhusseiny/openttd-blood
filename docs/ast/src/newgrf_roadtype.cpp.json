@@ -1,0 +1,172 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 222,
+      "name": "_roadtype_list",
+      "storage": null,
+      "type": "std::vector<LabelObject<RoadTypeLabel> >",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_roadtype.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetReverseRailTypeTranslation",
+        "GetReverseRoadTypeTranslation",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTileRailType",
+        "MayHaveRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "GetTrackTypes",
+      "storage": null,
+      "type": "uint32_t (TileIndex, const GRFFile *)"
+    },
+    {
+      "calls": [
+        "CountBits",
+        "GB",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "GetRandomBits",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "GetByTile",
+        "GetReverseRoadTypeTranslation",
+        "GetTerrainType",
+        "GetTownRadiusGroup",
+        "GetTrackTypes",
+        "IsCrossingBarred",
+        "IsLevelCrossingTile",
+        "IsRoadDepotTile",
+        "RoadTypeIsRoad",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetVariable",
+      "storage": null,
+      "type": "uint32_t (uint8_t, uint32_t, _Bool &) const"
+    },
+    {
+      "calls": [
+        "GetRoadTramType",
+        "GetRoadTypeByLabel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "GetFeature",
+      "storage": null,
+      "type": "GrfSpecFeature (void) const"
+    },
+    {
+      "calls": [
+        "FlattenNewGRFLabel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "GetDebugID",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 152,
+      "name": "GetCustomRoadSprite",
+      "storage": null,
+      "type": "SpriteID (const RoadTypeInfo *, TileIndex, RoadSpriteType, TileContext, uint *)"
+    },
+    {
+      "calls": [
+        "GetRoadTramType",
+        "GetRoadTypeByLabel"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 174,
+      "name": "GetRoadTypeTranslation",
+      "storage": null,
+      "type": "RoadType (RoadTramType, uint8_t, const GRFFile *)"
+    },
+    {
+      "calls": [
+        "GetRoadTypeInfo",
+        "RoadTypeIsRoad",
+        "find_index"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 204,
+      "name": "GetReverseRoadTypeTranslation",
+      "storage": null,
+      "type": "uint8_t (RoadType, const GRFFile *)"
+    },
+    {
+      "calls": [
+        "GetRoadTramType",
+        "GetRoadTypeByLabel",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetTileType",
+        "GetTunnelBridgeTransportType",
+        "IsAnyRoadStop",
+        "Iterate",
+        "SetRoadTypeRoad",
+        "SetRoadTypeTram",
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "ConvertRoadTypes",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetRoadTramType",
+        "GetRoadTypeInfo",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 273,
+      "name": "SetCurrentRoadTypeLabelList",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 281,
+      "name": "ClearRoadTypeLabelList",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

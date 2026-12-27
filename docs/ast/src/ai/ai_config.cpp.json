@@ -1,0 +1,51 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/ai/ai_config.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetIfValid",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 20,
+      "name": "GetConfig",
+      "storage": null,
+      "type": "AIConfig *(CompanyID, ScriptSettingSource)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "GetInfo",
+      "storage": null,
+      "type": "class AIInfo *(void) const"
+    },
+    {
+      "calls": [
+        "FindInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "FindInfo",
+      "storage": null,
+      "type": "ScriptInfo *(const std::string &, int, _Bool)"
+    },
+    {
+      "calls": [
+        "FindInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "ResetInfo",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    }
+  ],
+  "types": []
+}

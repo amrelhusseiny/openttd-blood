@@ -1,0 +1,1418 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 43,
+      "name": "_smallmap_industry_count",
+      "storage": "static",
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "_smallmap_company_count",
+      "storage": "static",
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 45,
+      "name": "_smallmap_cargo_count",
+      "storage": "static",
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_linkstat_colours_in_legenda",
+      "storage": "static",
+      "type": "const uint8_t[7]",
+      "values": [
+        "0",
+        "1",
+        "3",
+        "5",
+        "7",
+        "9",
+        "11"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 63,
+      "name": "NUM_NO_COMPANY_ENTRIES",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 66,
+      "name": "_legend_land_contours",
+      "storage": "static",
+      "type": "LegendAndColour[18]",
+      "values": [
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 91,
+      "name": "_legend_vehicles",
+      "storage": "static",
+      "type": "const LegendAndColour[7]",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 102,
+      "name": "_legend_routes",
+      "storage": "static",
+      "type": "const LegendAndColour[9]",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 115,
+      "name": "_legend_vegetation",
+      "storage": "static",
+      "type": "const LegendAndColour[13]",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 132,
+      "name": "_legend_land_owners",
+      "storage": "static",
+      "type": "LegendAndColour[20]",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 142,
+      "name": "_legend_linkstats",
+      "storage": "static",
+      "type": "LegendAndColour[72]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 147,
+      "name": "_legend_from_industries",
+      "storage": "static",
+      "type": "LegendAndColour[241]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 149,
+      "name": "_industry_to_list_pos",
+      "storage": "static",
+      "type": "uint[240]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 151,
+      "name": "_industry_to_name_string_width",
+      "storage": "static",
+      "type": "uint16_t[240]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 153,
+      "name": "_smallmap_show_heightmap",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 155,
+      "name": "_smallmap_industry_highlight",
+      "storage": "static",
+      "type": "IndustryType",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 157,
+      "name": "_smallmap_industry_highlight_state",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 159,
+      "name": "_company_to_list_pos",
+      "storage": "static",
+      "type": "TypedIndexContainer<std::array<uint32_t, MAX_COMPANIES>, CompanyID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 237,
+      "name": "_legend_table",
+      "storage": "static",
+      "type": "const EnumIndexArray<std::span<const LegendAndColour>, SmallMapType, SmallMapType::End>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 269,
+      "name": "_heightmap_schemes",
+      "storage": "static",
+      "type": "SmallMapColourScheme[3]",
+      "values": [
+        "16843009",
+        "84",
+        "16843009",
+        "98",
+        "16843009",
+        "129"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 369,
+      "name": "_smallmap_contours_andor",
+      "storage": "static",
+      "type": "const EnumIndexArray<AndOr, TileType, TileType::MaxSize>",
+      "values": [
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "16843009",
+        "16843009",
+        "0",
+        "16843009",
+        "16843009",
+        "0",
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "16843009",
+        "16843009",
+        "0",
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "65792",
+        "16777217",
+        "255"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 384,
+      "name": "_smallmap_vehicles_andor",
+      "storage": "static",
+      "type": "const EnumIndexArray<AndOr, TileType, TileType::MaxSize>",
+      "values": [
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "65792",
+        "16777217",
+        "255",
+        "16843009",
+        "16843009",
+        "0",
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "16843009",
+        "16843009",
+        "0",
+        "16843009",
+        "0",
+        "16843009",
+        "255",
+        "65792",
+        "16777217",
+        "255"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 399,
+      "name": "_tiletype_importance",
+      "storage": "static",
+      "type": "const EnumIndexArray<uint8_t, TileType, TileType::MaxSize>",
+      "values": [
+        "2",
+        "8",
+        "7",
+        "5",
+        "2",
+        "9",
+        "2",
+        "1",
+        "6",
+        "8",
+        "2"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 542,
+      "name": "_vegetation_clear_bits",
+      "storage": "static",
+      "type": "const EnumIndexArray<uint32_t, ClearGround, ClearGround::MaxSize>",
+      "values": [
+        "16843009",
+        "16843009",
+        "16843009",
+        "16843009",
+        "16843009",
+        "16843009",
+        "16843009",
+        "16843009"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 628,
+      "name": "_vehicle_type_colours",
+      "storage": "static",
+      "type": "const VehicleTypeIndexArray<PixelColour, VehicleType::End>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1907,
+      "name": "map_type",
+      "storage": null,
+      "type": "SmallMapType",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1908,
+      "name": "show_towns",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1909,
+      "name": "show_ind_names",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1910,
+      "name": "map_height_limit",
+      "storage": null,
+      "type": "int",
+      "values": [
+        "-1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2087,
+      "name": "_nested_smallmap_display",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "1",
+        "13",
+        "1",
+        "2",
+        "13",
+        "2",
+        "1",
+        "1",
+        "1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2097,
+      "name": "_nested_smallmap_bar",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "13",
+        "3",
+        "1",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2111,
+      "name": "_nested_smallmap_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "13",
+        "14",
+        "13",
+        "0",
+        "16",
+        "13",
+        "17",
+        "13",
+        "18",
+        "13",
+        "24",
+        "29",
+        "-1",
+        "16",
+        "24",
+        "-122",
+        "13",
+        "17",
+        "-122",
+        "13",
+        "18",
+        "6",
+        "13",
+        "19",
+        "29",
+        "-1",
+        "21",
+        "6",
+        "13",
+        "20",
+        "1",
+        "13",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "13",
+        "1",
+        "0",
+        "1",
+        "0",
+        "19",
+        "13"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2144,
+      "name": "_smallmap_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "8",
+        "0"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Contour",
+          "value": "0"
+        },
+        {
+          "name": "Vehicles",
+          "value": "1"
+        },
+        {
+          "name": "Industries",
+          "value": "2"
+        },
+        {
+          "name": "LinkStats",
+          "value": "3"
+        },
+        {
+          "name": "Routes",
+          "value": "4"
+        },
+        {
+          "name": "Vegetation",
+          "value": "5"
+        },
+        {
+          "name": "Owners",
+          "value": "6"
+        },
+        {
+          "name": "End",
+          "value": "7"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 225,
+      "name": "SmallMapType",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/smallmap_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetIndustrySpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "BuildIndustriesLegend",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "begin",
+        "end",
+        "fill"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 194,
+      "name": "BuildLinkStatsLegend",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "CeilDiv"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 278,
+      "name": "BuildLandLegend",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetColourGradient",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "BuildOwnerLegend",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "ApplyMask",
+      "storage": "static",
+      "type": "uint32_t (uint32_t, const AndOr &)"
+    },
+    {
+      "calls": [
+        "GetTileSlope",
+        "IsCoastTile",
+        "IsSlopeWithOneCornerRaised"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 418,
+      "name": "IsDryCoast",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsDryCoast"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 430,
+      "name": "GetMaskPixelsForTileType",
+      "storage": "static",
+      "type": "const AndOr &(TileIndex, TileType, const EnumIndexArray<AndOr, TileType, TileType::MaxSize> &)"
+    },
+    {
+      "calls": [
+        "ApplyMask",
+        "GetMaskPixelsForTileType",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 442,
+      "name": "GetSmallMapContoursPixels",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, TileType)"
+    },
+    {
+      "calls": [
+        "ApplyMask",
+        "GetMaskPixelsForTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 454,
+      "name": "GetSmallMapVehiclesPixels",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, TileType)"
+    },
+    {
+      "calls": [
+        "ApplyMask",
+        "GetMaskPixelsForTileType",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "GetSmallMapIndustriesPixels",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, TileType)"
+    },
+    {
+      "calls": [
+        "ApplyMask",
+        "GetMaskPixelsForTileType",
+        "GetRailType",
+        "GetRailTypeInfo",
+        "GetRoadTypeInfo",
+        "GetRoadTypeRoad",
+        "GetRoadTypeTram",
+        "GetStationType",
+        "TO_LE32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 480,
+      "name": "GetSmallMapRoutesPixels",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, TileType)"
+    },
+    {
+      "calls": [
+        "GetSmallMapContoursPixels",
+        "GetSmallMapRoutesPixels"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 536,
+      "name": "GetSmallMapLinkStatsPixels",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, TileType)"
+    },
+    {
+      "calls": [
+        "ApplyMask",
+        "GetClearDensity",
+        "GetClearGround",
+        "GetMaskPixelsForTileType",
+        "GetTreeGround",
+        "GetTropicZone",
+        "IsClearGround",
+        "IsDryCoast",
+        "IsSnowTile",
+        "IsTileForestIndustry",
+        "TO_LE32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 560,
+      "name": "GetSmallMapVegetationPixels",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, TileType)"
+    },
+    {
+      "calls": [
+        "GetRoadOwner",
+        "GetTileOwner",
+        "HasRoadTypeRoad",
+        "IsDryCoast",
+        "TO_LE32",
+        "TileHeight"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 598,
+      "name": "GetSmallMapOwnerPixels",
+      "storage": null,
+      "type": "uint32_t (TileIndex, TileType, IncludeHeightmap)"
+    },
+    {
+      "calls": [
+        "MakeNWidgets",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2102,
+      "name": "SmallMapDisplay",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AllocateWindowDescFront"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2154,
+      "name": "ShowSmallMap",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "GetMainWindow",
+        "ScrollWindowTo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2167,
+      "name": "ScrollMainWindowTo",
+      "storage": null,
+      "type": "_Bool (int, int, int, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2189,
+      "name": "GetSmallMapStationMiddle",
+      "storage": null,
+      "type": "Point (const Window *, const Station *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "legend",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "colour",
+          "type": "PixelColour"
+        },
+        {
+          "bits": false,
+          "name": "industry_type",
+          "type": "IndustryType"
+        },
+        {
+          "bits": false,
+          "name": "cargo_type",
+          "type": "CargoType"
+        },
+        {
+          "bits": false,
+          "name": "height",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "company",
+          "type": "CompanyID"
+        },
+        {
+          "bits": false,
+          "name": "show_on_map",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "end",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "col_break",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 48,
+      "name": "LegendAndColour",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "height_colours",
+          "type": "std::array<uint32_t, MAX_TILE_HEIGHT + 1>"
+        },
+        {
+          "bits": false,
+          "name": "height_colours_base",
+          "type": "std::span<const uint32_t>"
+        },
+        {
+          "bits": false,
+          "name": "default_colour",
+          "type": "uint32_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 262,
+      "name": "SmallMapColourScheme",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "mor",
+          "type": "uint32_t"
+        },
+        {
+          "bits": false,
+          "name": "mand",
+          "type": "uint32_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 351,
+      "name": "AndOr",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "min_number_of_columns",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "min_number_of_fixed_rows",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "column_width",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "legend_width",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "scroll_x",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "scroll_y",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "subscroll",
+          "type": "int32_t"
+        },
+        {
+          "bits": false,
+          "name": "zoom",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "overlay",
+          "type": "std::unique_ptr<LinkGraphOverlay>"
+        },
+        {
+          "bits": false,
+          "name": "blink_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        },
+        {
+          "bits": false,
+          "name": "refresh_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 633,
+      "methods": [
+        {
+          "calls": [
+            "InvalidateWindowClassesData"
+          ],
+          "name": "BreakIndustryChainLink",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "SmallmapRemapCoords",
+          "type": "Point (int, int)"
+        },
+        {
+          "calls": [
+            "GfxFillRect"
+          ],
+          "name": "DrawVertMapIndicator",
+          "type": "void (int, int, int)"
+        },
+        {
+          "calls": [
+            "GfxFillRect"
+          ],
+          "name": "DrawHorizMapIndicator",
+          "type": "void (int, int, int)"
+        },
+        {
+          "calls": [],
+          "name": "GetMinLegendWidth",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetNumberColumnsLegend",
+          "type": "uint (uint) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight"
+          ],
+          "name": "GetLegendHeight",
+          "type": "uint (uint) const"
+        },
+        {
+          "calls": [
+            "IsValidID"
+          ],
+          "name": "GetOverlayCompanyMask",
+          "type": "CompanyMask (void) const"
+        },
+        {
+          "calls": [
+            "BuildLandLegend"
+          ],
+          "name": "RebuildColourIndexIfNecessary",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "CeilDiv",
+            "max"
+          ],
+          "name": "GetNumberRowsLegend",
+          "type": "uint (uint) const"
+        },
+        {
+          "calls": [],
+          "name": "SelectLegendItem",
+          "type": "void (int, LegendAndColour *, int, int)"
+        },
+        {
+          "calls": [
+            "to_underlying"
+          ],
+          "name": "SwitchMapType",
+          "type": "void (SmallMapType)"
+        },
+        {
+          "calls": [
+            "InverseRemapCoords",
+            "MaxX",
+            "MaxY"
+          ],
+          "name": "SetNewScroll",
+          "type": "void (int, int, int)"
+        },
+        {
+          "calls": [
+            "DrawHorizMapIndicator",
+            "DrawVertMapIndicator",
+            "GetMainWindow",
+            "InverseRemapCoords2"
+          ],
+          "name": "DrawMapIndicators",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "MaxX",
+            "MaxY",
+            "TileXY",
+            "max"
+          ],
+          "name": "DrawSmallMapColumn",
+          "type": "void (void *, uint, uint, int, int, int, int, Blitter *) const"
+        },
+        {
+          "calls": [
+            "IsInsideMM",
+            "Iterate"
+          ],
+          "name": "DrawVehicles",
+          "type": "void (const DrawPixelInfo *, Blitter *) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetString",
+            "Iterate",
+            "TileX",
+            "TileY"
+          ],
+          "name": "DrawTowns",
+          "type": "void (const DrawPixelInfo *, const int) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GetCharacterHeight",
+            "GetStringBoundingBox",
+            "Iterate",
+            "TileX",
+            "TileY"
+          ],
+          "name": "DrawIndustryNames",
+          "type": "void (const DrawPixelInfo *, const int) const"
+        },
+        {
+          "calls": [
+            "GetCurrentBlitter",
+            "GfxFillRect",
+            "ScaleGUITrad",
+            "min"
+          ],
+          "name": "DrawSmallMap",
+          "type": "void (DrawPixelInfo *) const"
+        },
+        {
+          "calls": [
+            "SmallmapRemapCoords"
+          ],
+          "name": "RemapTile",
+          "type": "Point (int, int) const"
+        },
+        {
+          "calls": [],
+          "name": "PixelToTile",
+          "type": "Point (int, int, int *, _Bool) const"
+        },
+        {
+          "calls": [],
+          "name": "ComputeScroll",
+          "type": "Point (int, int, int, int, int *) const"
+        },
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "Clamp",
+            "NOT_REACHED"
+          ],
+          "name": "SetZoomLevel",
+          "type": "void (ZoomLevelChange, const Point *)"
+        },
+        {
+          "calls": [],
+          "name": "SetOverlayCargoMask",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "SetupWidgetData",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetByTile",
+            "GetIndustrySpec",
+            "GetSmallMapContoursPixels",
+            "GetSmallMapIndustriesPixels",
+            "GetSmallMapLinkStatsPixels",
+            "GetSmallMapOwnerPixels",
+            "GetSmallMapRoutesPixels",
+            "GetSmallMapVegetationPixels",
+            "GetSmallMapVehiclesPixels",
+            "GetTileType",
+            "GetTunnelBridgeTransportType",
+            "IsTileOnWater",
+            "NOT_REACHED",
+            "TO_LE32"
+          ],
+          "name": "GetTileColours",
+          "type": "uint32_t (const TileArea &) const"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight"
+          ],
+          "name": "GetPositionOnLegend",
+          "type": "int (Point)"
+        },
+        {
+          "calls": [],
+          "name": "UpdateLinks",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Blink",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "ForceRefresh",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetMainWindow",
+            "InverseRemapCoords2",
+            "max"
+          ],
+          "name": "SmallMapCenterOnCurrentPos",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "TileX",
+            "TileY"
+          ],
+          "name": "GetStationMiddle",
+          "type": "Point (const Station *) const"
+        },
+        {
+          "calls": [],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "GetString",
+            "to_underlying"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "BuildOwnerLegend",
+            "GetCharacterHeight",
+            "GetString",
+            "GetStringBoundingBox",
+            "Invalid",
+            "IsValidID",
+            "begin",
+            "end",
+            "fill",
+            "max"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "BuildOwnerLegend",
+            "Invalid",
+            "IsValidID"
+          ],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "GfxFillRect"
+          ],
+          "name": "DrawLegend",
+          "type": "void (const Rect &, const Rect &, _Bool, std::string_view) const"
+        },
+        {
+          "calls": [
+            "DrawString",
+            "FillDrawPixelInfo",
+            "GetCharacterHeight",
+            "GetIndustryTypeCount",
+            "GetString",
+            "GfxFillRect",
+            "Invalid",
+            "ScaleGUITrad"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "GetMainWindow",
+            "NOT_REACHED",
+            "ScrollWindowTo",
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [],
+          "name": "OnRightClick",
+          "type": "_Bool (Point, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseWheel",
+          "type": "void (int, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnScroll",
+          "type": "void (Point)"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseOver",
+          "type": "void (Point, WidgetID)"
+        }
+      ],
+      "name": "SmallMapWindow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NWidgetContainer"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "num_buttons",
+          "type": "uint"
+        },
+        {
+          "bits": false,
+          "name": "button",
+          "type": "Dimension"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1916,
+      "methods": [
+        {
+          "calls": [
+            "CeilDiv",
+            "max"
+          ],
+          "name": "SetupSmallestSize",
+          "type": "void (Window *)"
+        },
+        {
+          "calls": [],
+          "name": "GetPreferredSizeForSize",
+          "type": "std::pair<uint, uint> (uint, uint)"
+        },
+        {
+          "calls": [
+            "CeilDiv"
+          ],
+          "name": "AssignSizePosition",
+          "type": "void (SizingType, int, int, uint, uint, _Bool)"
+        },
+        {
+          "calls": [
+            "make_unique"
+          ],
+          "name": "Make",
+          "type": "std::unique_ptr<NWidgetBase> (void)"
+        }
+      ],
+      "name": "NWidgetSmallmapButtons",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NWidgetContainer"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "smallmap_window",
+          "type": "const SmallMapWindow *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2035,
+      "methods": [
+        {
+          "calls": [
+            "max",
+            "min"
+          ],
+          "name": "SetupSmallestSize",
+          "type": "void (Window *)"
+        },
+        {
+          "calls": [
+            "max"
+          ],
+          "name": "AssignSizePosition",
+          "type": "void (SizingType, int, int, uint, uint, _Bool)"
+        }
+      ],
+      "name": "NWidgetSmallmapDisplay",
+      "tag": "class"
+    }
+  ]
+}

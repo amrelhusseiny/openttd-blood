@@ -1,0 +1,713 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 102,
+      "name": "_config_file",
+      "storage": "extern",
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 104,
+      "name": "_save_config",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 105,
+      "name": "_request_newgrf_scan",
+      "storage": null,
+      "type": "_Bool",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 106,
+      "name": "_request_newgrf_scan_callback",
+      "storage": null,
+      "type": "NewGRFScanCallback *",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1277,
+      "name": "_autosave_interval",
+      "storage": "static",
+      "type": "IntervalTimer<TimerGameRealtime>",
+      "values": [
+        "2"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/openttd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "CallLandscapeTick",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "DoPaletteAnimations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "MusicLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "CallWindowGameTickEvent",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "HandleBootstrap",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "CheckCaches",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "DoStartupNewCompany",
+      "storage": "extern",
+      "type": "Company *(_Bool, CompanyID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "OSOpenBrowser",
+      "storage": "extern",
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "ShowOSErrorBox",
+      "storage": "extern",
+      "type": "void (std::string_view, _Bool)"
+    },
+    {
+      "calls": [
+        "GetInstance",
+        "ShowOSErrorBox",
+        "_Exit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "UserErrorI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "GetInstance",
+        "SetErrorMessage",
+        "ShowOSErrorBox",
+        "abort"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "FatalErrorI",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "DumpDebugFacilityNames",
+        "GetBlittersInfo",
+        "GetConsoleList",
+        "GetDriversInfo",
+        "GetSetsList",
+        "Initialize",
+        "Uninitialize",
+        "back_inserter",
+        "format_to",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "ShowHelp",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "format_append",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "WriteSavegameInfo",
+      "storage": "static",
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "ShowInfoI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "ParseResolution",
+      "storage": "static",
+      "type": "void (Dimension &, std::string_view)"
+    },
+    {
+      "calls": [
+        "Clean",
+        "Clear",
+        "IConsoleFree",
+        "NetworkShutDown",
+        "Shutdown",
+        "ShutdownDrivers",
+        "UnInitWindowSystem",
+        "Uninitialize",
+        "UninitializeFontCaches"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "ShutdownGame",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "CheckForMissingGlyphs",
+        "FixTitleGameZoom",
+        "GenerateWorld",
+        "MusicLoop",
+        "ResetGRFConfig",
+        "ResetWindowSystem",
+        "SaveOrLoad",
+        "SetLocalCompany",
+        "SetupColoursAndInitialWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 312,
+      "name": "LoadIntroGame",
+      "storage": "static",
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Begin"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 339,
+      "name": "MakeNewgameSettingsLive",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "OSOpenBrowser"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "OpenBrowser",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "SaveHotkeysToConfig",
+        "SaveToConfig",
+        "SaveToHighScore",
+        "ShutdownGame",
+        "WaitTillSaved"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 439,
+      "name": "PostMainLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 456,
+      "name": "DedicatedFork",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 464,
+      "name": "CreateOptions",
+      "storage": "static",
+      "type": "std::vector<OptionData> (void)"
+    },
+    {
+      "calls": [
+        "CreateOptions",
+        "DebugPrint",
+        "DedicatedFork",
+        "DeterminePaths",
+        "DoScan",
+        "FS2OTTD",
+        "FindSets",
+        "FiosGetHeightmapListCallback",
+        "FiosGetSavegameListCallback",
+        "FiosGetScenarioListCallback",
+        "GenerateWorld",
+        "GetEncodedString",
+        "GetInstance",
+        "GetString",
+        "GetUsedSet",
+        "GfxInitPalettes",
+        "HandleBootstrap",
+        "Init",
+        "InitWindowSystem",
+        "Initialize",
+        "InitializeLanguagePacks",
+        "InitializeSpriteSorter",
+        "InteractiveRandom",
+        "IsVisibleSeverity",
+        "LoadFontCaches",
+        "LoadFromConfig",
+        "LoadIntroGame",
+        "NetworkStartUp",
+        "OTTD2FS",
+        "ParseFullConnectionString",
+        "ParseInteger",
+        "ParseResolution",
+        "PostMainLoop",
+        "RequestNewGRFScan",
+        "SaveOrLoad",
+        "ScheduleErrorMessage",
+        "SelectBlitter",
+        "SelectDriver",
+        "SetDebugString",
+        "SetSet",
+        "SetSetByName",
+        "SetSetByShortname",
+        "ShowHelp",
+        "ShowInfoI",
+        "ShutdownGame",
+        "UpdateGUIZoom",
+        "UserErrorI",
+        "WriteSavegameInfo",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "min",
+        "now",
+        "print",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "openttd_main",
+      "storage": null,
+      "type": "int (std::span<std::string_view>)"
+    },
+    {
+      "calls": [
+        "AskExitGame",
+        "DoExitSave"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 805,
+      "name": "HandleExitGameRequest",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "ResetToCurrentNewGRFConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 821,
+      "name": "OnStartScenario",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetFirstPlayableCompanyID",
+        "IConsoleCmdExec",
+        "NetworkOnGameStart",
+        "SetLocalCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 836,
+      "name": "OnStartGame",
+      "storage": "static",
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Begin",
+        "CheckEngines",
+        "CheckIndustries",
+        "DoStartupNewCompany",
+        "Get",
+        "GetInstance",
+        "InitializeSignalGui",
+        "MarkWholeScreenDirty",
+        "OnStartGame",
+        "Post",
+        "SettingsDisableElrail"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 848,
+      "name": "MakeNewGameDone",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GenerateWorld",
+        "GenerateWorldSetCallback",
+        "MakeNewGameDone",
+        "ResetGRFConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 887,
+      "name": "MakeNewGame",
+      "storage": "static",
+      "type": "void (_Bool, _Bool)"
+    },
+    {
+      "calls": [
+        "SetLocalCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 901,
+      "name": "MakeNewEditorWorldDone",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GenerateWorld",
+        "GenerateWorldSetCallback",
+        "MakeNewEditorWorldDone",
+        "ResetGRFConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 906,
+      "name": "MakeNewEditorWorld",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "LoadIntroGame",
+        "LoadWithFilter",
+        "MakeNewEditorWorld",
+        "MakeNewGame",
+        "NetworkDisconnect",
+        "SaveOrLoad",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 930,
+      "name": "SafeLoad",
+      "storage": null,
+      "type": "_Bool (const std::string &, SaveLoadOperation, DetailedFileType, GameMode, Subdirectory, std::shared_ptr<LoadFilter>)"
+    },
+    {
+      "calls": [
+        "EventEnterMainMenu",
+        "EventEnterMultiplayer",
+        "EventEnterScenarioEditor",
+        "EventEnterSingleplayer",
+        "SizeX",
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 985,
+      "name": "UpdateSocialIntegration",
+      "storage": "static",
+      "type": "void (GameMode)"
+    },
+    {
+      "calls": [
+        "ChangeAutosaveFrequency",
+        "CloseWindowById",
+        "EventJoiningMultiplayer",
+        "GenerateSavegameId",
+        "GenerateWorld",
+        "GetEncodedString",
+        "GetInstance",
+        "GetSaveLoadErrorMessage",
+        "GetSaveLoadErrorType",
+        "GetUsedSet",
+        "KillAll",
+        "LoadFromConfig",
+        "LoadIntroGame",
+        "MakeHeightmapScreenshot",
+        "MakeNewEditorWorld",
+        "MakeNewGame",
+        "MakeNewgameSettingsLive",
+        "MarkWholeScreenDirty",
+        "NOT_REACHED",
+        "NetworkClientJoinGame",
+        "NetworkDisconnect",
+        "NetworkReboot",
+        "NetworkServerStart",
+        "OnStartGame",
+        "OnStartScenario",
+        "Post",
+        "ResetGRFConfig",
+        "ResetWindowSystem",
+        "SafeLoad",
+        "SaveOrLoad",
+        "SetLocalCompany",
+        "ShowErrorMessage",
+        "ShowNetworkAskSurvey",
+        "SwitchToMode",
+        "UpdateSocialIntegration",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1007,
+      "name": "SwitchToMode",
+      "storage": null,
+      "type": "void (SwitchMode)"
+    },
+    {
+      "calls": [
+        "AnimateAnimatedTiles",
+        "CallLandscapeTick",
+        "CallVehicleTicks",
+        "CallWindowGameTickEvent",
+        "CheckCaches",
+        "Elapsed",
+        "GameLoop",
+        "HasModalProgress",
+        "IsVisibleSeverity",
+        "NewsLoop",
+        "Paused",
+        "Reset",
+        "RunTileLoop",
+        "RunVehicleCalendarDayProc",
+        "SaveOrLoad",
+        "StateGameLoop_LinkGraphPauseControl",
+        "SwitchMode",
+        "UpdateLandscapingLimits",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1199,
+      "name": "StateGameLoop",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1302,
+      "name": "ChangeAutosaveFrequency",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1315,
+      "name": "RequestNewGRFScan",
+      "storage": null,
+      "type": "_Bool (NewGRFScanCallback *)"
+    },
+    {
+      "calls": [
+        "AdvanceFrame",
+        "DebugSendRemoteMessages",
+        "DoPaletteAnimations",
+        "Elapsed",
+        "GetInstance",
+        "HasModalProgress",
+        "IncreaseSpriteLRU",
+        "IsActive",
+        "MusicLoop",
+        "NetworkBackgroundLoop",
+        "NetworkClientConnectGame",
+        "NetworkGameLoop",
+        "ProcessAsyncSaveFinish",
+        "RunCallbacks",
+        "ScanNewGRFFiles",
+        "StateGameLoop",
+        "SwitchToMode",
+        "duration_cast",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1324,
+      "name": "GameLoop",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "NewGRFScanCallback"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "startyear",
+          "type": "TimerGameCalendar::Year"
+        },
+        {
+          "bits": false,
+          "name": "generation_seed",
+          "type": "uint32_t"
+        },
+        {
+          "bits": false,
+          "name": "dedicated_host",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "dedicated_port",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "connection_string",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "join_server_password",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "save_config",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 361,
+      "methods": [
+        {
+          "calls": [
+            "DoScan",
+            "GetInstance",
+            "IConsoleCmdExec",
+            "IConsoleInit",
+            "IConsoleSetSetting",
+            "Initialize",
+            "InitializeGUI",
+            "LoadFromConfig",
+            "LoadFromHighScore",
+            "LoadHotkeysFromConfig",
+            "LoadIntroGame",
+            "MakeNewgameSettingsLive",
+            "NetworkClientConnectGame",
+            "ResetGRFConfig",
+            "SetEffectVolume",
+            "Uninitialize",
+            "UpdateNewGRFConfigPalette"
+          ],
+          "name": "OnNewGRFsScanned",
+          "type": "void (void)"
+        }
+      ],
+      "name": "AfterNewGRFScan",
+      "tag": "struct"
+    }
+  ]
+}

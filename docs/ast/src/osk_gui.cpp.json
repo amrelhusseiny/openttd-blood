@@ -1,0 +1,366 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_keyboard_opt",
+      "storage": null,
+      "type": "std::string[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_keyboard",
+      "storage": "static",
+      "type": "char32_t[2][50]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 216,
+      "name": "HALF_KEY_WIDTH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "7"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 217,
+      "name": "INTER_KEY_SPACE",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 219,
+      "name": "TOP_KEY_PADDING",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 220,
+      "name": "KEY_PADDING",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "6"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 328,
+      "name": "_nested_osk_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "14",
+        "14",
+        "0",
+        "12",
+        "1",
+        "14",
+        "22",
+        "14",
+        "1",
+        "252",
+        "0",
+        "2",
+        "2",
+        "2",
+        "2",
+        "1",
+        "14",
+        "26",
+        "3",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 346,
+      "name": "_osk_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "2",
+        "0",
+        "0",
+        "17",
+        "0"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Shift",
+          "value": "0"
+        },
+        {
+          "name": "Capslock",
+          "value": "1"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 32,
+      "name": "KeyState",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/osk_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 232,
+      "name": "AddKey",
+      "storage": "static",
+      "type": "void (std::unique_ptr<NWidgetHorizontal> &, int, int, WidgetType, WidgetID, const WidgetData &)"
+    },
+    {
+      "calls": [
+        "AddKey",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 249,
+      "name": "MakeTopKeys",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AddKey",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 261,
+      "name": "MakeNumberKeys",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AddKey",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 273,
+      "name": "MakeQwertyKeys",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AddKey",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "MakeAsdfgKeys",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AddKey",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 300,
+      "name": "MakeZxcvbKeys",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "AddKey",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 314,
+      "name": "MakeSpacebarKeys",
+      "storage": "static",
+      "type": "std::unique_ptr<NWidgetBase> (void)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsPrintable",
+        "ShowInfoI",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 357,
+      "name": "GetKeyboardLayout",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "GetKeyboardLayout"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 396,
+      "name": "ShowOnScreenKeyboard",
+      "storage": null,
+      "type": "void (Window *, WidgetID)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 411,
+      "name": "UpdateOSKOriginalText",
+      "storage": null,
+      "type": "void (const Window *, WidgetID)"
+    },
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "IsOSKOpenedFor",
+      "storage": null,
+      "type": "_Bool (const Window *, WidgetID)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "caption",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "qs",
+          "type": "QueryString *"
+        },
+        {
+          "bits": false,
+          "name": "text_btn",
+          "type": "WidgetID"
+        },
+        {
+          "bits": false,
+          "name": "text",
+          "type": "Textbuf *"
+        },
+        {
+          "bits": false,
+          "name": "orig_str",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "shift",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 39,
+      "methods": [
+        {
+          "calls": [
+            "IsValidChar"
+          ],
+          "name": "UpdateOskState",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "DrawCharCentered"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "IsValidChar"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnEditboxChanged",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "GetInstance"
+          ],
+          "name": "OnFocusLost",
+          "type": "void (_Bool)"
+        }
+      ],
+      "name": "OskWindow",
+      "tag": "struct"
+    }
+  ]
+}

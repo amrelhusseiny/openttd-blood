@@ -1,0 +1,159 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/currency.cpp",
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_origin_currency_specs",
+      "storage": "static",
+      "type": "const EnumIndexArray<CurrencySpec, Currency, Currency::End>",
+      "values": [
+        "1",
+        "2",
+        "2",
+        "220",
+        "27",
+        "2002",
+        "81",
+        "2002",
+        "2",
+        "41",
+        "4",
+        "2002",
+        "11",
+        "333",
+        "2002",
+        "12",
+        "2002",
+        "13",
+        "2002",
+        "681",
+        "2002",
+        "378",
+        "130",
+        "3873",
+        "2002",
+        "4",
+        "2002",
+        "12",
+        "6",
+        "5",
+        "50",
+        "479",
+        "2007",
+        "13",
+        "3",
+        "60",
+        "2009",
+        "4",
+        "31",
+        "2011",
+        "4",
+        "2015",
+        "1850",
+        "13",
+        "1",
+        "3",
+        "4901",
+        "80",
+        "24",
+        "40",
+        "8",
+        "10",
+        "90",
+        "19",
+        "5",
+        "1",
+        "2014",
+        "400",
+        "2002",
+        "50",
+        "35000"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "_currency_specs",
+      "storage": null,
+      "type": "EnumIndexArray<CurrencySpec, Currency, Currency::End>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "_ttdpatch_to_ottd_currency",
+      "storage": null,
+      "type": "const Currency[19]"
+    },
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/currency.cpp",
+      "kind": "VarDecl",
+      "line": 145,
+      "name": "_check_switch_to_euro",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>",
+      "values": [
+        "{}",
+        "0",
+        "{}",
+        "0",
+        "{}",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/currency.cpp",
+  "functions": [
+    {
+      "calls": [
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "GetNewgrfCurrencyIdConverted",
+      "storage": null,
+      "type": "Currency (uint8_t)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator<",
+        "operator<=>",
+        "operator==",
+        "operator>=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "GetMaskOfAllowedCurrencies",
+      "storage": null,
+      "type": "Currencies ()"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "ResetCurrencies",
+      "storage": null,
+      "type": "void (bool)"
+    }
+  ],
+  "types": []
+}

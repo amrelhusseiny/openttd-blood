@@ -1,0 +1,44 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/vehiclelist.cpp",
+  "functions": [
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "ToWindowNumber",
+      "storage": null,
+      "type": "WindowNumber (void) const"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "BuildDepotVehicleList",
+      "storage": null,
+      "type": "void (VehicleType, TileIndex, VehicleList *, VehicleList *, _Bool)"
+    },
+    {
+      "calls": [
+        "FindVehiclesWithOrder",
+        "GetIfValid",
+        "GroupIsInGroup",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "GenerateVehicleSortList",
+      "storage": null,
+      "type": "_Bool (VehicleList *, const VehicleListIdentifier &)"
+    }
+  ],
+  "types": []
+}

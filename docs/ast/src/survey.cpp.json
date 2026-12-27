@@ -1,0 +1,200 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 105,
+      "name": "_vehicle_type_to_string",
+      "storage": "static",
+      "type": "const VehicleTypeIndexArray<std::string_view>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/survey.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "GenericSettingTables",
+      "storage": "static",
+      "type": "const SettingTable &(void)[12]"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "SlIsObjectCurrentlyValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "SurveySettingsTable",
+      "storage": "static",
+      "type": "void (nlohmann::json &, const SettingTable &, void *, _Bool)"
+    },
+    {
+      "calls": [
+        "GenericSettingTables",
+        "GetCustomCurrency",
+        "SurveySettingsTable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 169,
+      "name": "SurveySettings",
+      "storage": null,
+      "type": "void (nlohmann::json &, _Bool)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "SurveyCompiler",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "SurveyOpenTTD",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "duration_cast",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 241,
+      "name": "SurveyGameSession",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "FS2OTTD",
+        "GetCurrentBlitter",
+        "GetInstance",
+        "GetUsedSet",
+        "format",
+        "join"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 255,
+      "name": "SurveyConfiguration",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "SurveyFont",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 311,
+      "name": "SurveyCompanies",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "ConvertDateToYMD",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 342,
+      "name": "SurveyTimers",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "format",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 358,
+      "name": "SurveyGrfs",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "GetInfo",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 385,
+      "name": "SurveyGameScript",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "lzma_version_string",
+        "png_get_libpng_ver",
+        "zlibVersion"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 397,
+      "name": "SurveyLibraries",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "GetPlugins"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 464,
+      "name": "SurveyPlugins",
+      "storage": null,
+      "type": "void (nlohmann::json &)"
+    },
+    {
+      "calls": [
+        "Ceil",
+        "CeilDiv",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "SurveyMemoryToText",
+      "storage": null,
+      "type": "std::string (uint64_t)"
+    }
+  ],
+  "types": []
+}

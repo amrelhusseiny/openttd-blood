@@ -1,0 +1,78 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/animated_tile.cpp",
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "_animated_tiles",
+      "storage": null,
+      "type": "std::vector<TileIndex>"
+    }
+  ],
+  "enums": [],
+  "file": "src/animated_tile.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetAnimatedTileState",
+        "SetAnimatedTileState",
+        "end",
+        "next",
+        "operator()",
+        "operator*",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "DeleteAnimatedTile",
+      "storage": null,
+      "type": "void (TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "GetAnimatedTileState",
+        "MarkTileDirtyByTile",
+        "SetAnimatedTileState"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/animated_tile.cpp",
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "AddAnimatedTile",
+      "storage": null,
+      "type": "void (TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "AnimateTile",
+        "GetAnimatedTileState",
+        "SetAnimatedTileState",
+        "begin",
+        "end",
+        "next",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "AnimateAnimatedTiles",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "InitializeAnimatedTiles",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": []
+}

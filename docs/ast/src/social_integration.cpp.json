@@ -1,0 +1,197 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 50,
+      "name": "_plugins",
+      "storage": "static",
+      "type": "std::vector<std::unique_ptr<InternalSocialIntegrationPlugin> >",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "_loaded_social_platform",
+      "storage": "static",
+      "type": "std::set<std::string>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/social_integration.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "GetPlugins",
+      "storage": null,
+      "type": "std::vector<SocialIntegrationPlugin *> (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "Initialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "PluginCall"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "Shutdown",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "PluginCall",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "RunCallbacks",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "PluginCall"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "EventEnterMainMenu",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "PluginCall"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 221,
+      "name": "EventEnterScenarioEditor",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [
+        "PluginCall"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 228,
+      "name": "EventEnterSingleplayer",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [
+        "PluginCall"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 235,
+      "name": "EventEnterMultiplayer",
+      "storage": null,
+      "type": "void (uint, uint)"
+    },
+    {
+      "calls": [
+        "PluginCall"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "EventJoiningMultiplayer",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "plugin_info",
+          "type": "OpenTTD_SocialIntegration_v1_PluginInfo"
+        },
+        {
+          "bits": false,
+          "name": "plugin_api",
+          "type": "OpenTTD_SocialIntegration_v1_PluginApi"
+        },
+        {
+          "bits": false,
+          "name": "openttd_info",
+          "type": "OpenTTD_SocialIntegration_v1_OpenTTDInfo"
+        },
+        {
+          "bits": false,
+          "name": "library",
+          "type": "std::unique_ptr<LibraryLoader>"
+        },
+        {
+          "bits": false,
+          "name": "external",
+          "type": "SocialIntegrationPlugin"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 27,
+      "name": "InternalSocialIntegrationPlugin",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "FileScanner"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 54,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Scan",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "NOT_REACHED",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "make_unique",
+            "move",
+            "strtolower"
+          ],
+          "name": "AddFile",
+          "type": "_Bool (const std::string &, size_t, const std::string &)"
+        }
+      ],
+      "name": "SocialIntegrationFileScanner",
+      "tag": "class"
+    }
+  ]
+}

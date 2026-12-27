@@ -1,0 +1,160 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console.cpp",
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "ICON_MAX_RECURSE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "10"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 39,
+      "name": "_iconsole_output_file",
+      "storage": null,
+      "type": "std::optional<FileHandle>"
+    }
+  ],
+  "enums": [],
+  "file": "src/console.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IConsoleGUIInit",
+        "IConsoleStdLibRegister",
+        "Invalid",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "IConsoleInit",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetLogPrefix",
+        "IConsolePrint",
+        "operator*",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "IConsoleWriteToLogFile",
+      "storage": "static",
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "IConsolePrint"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console.cpp",
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "CloseConsoleLogIfActive",
+      "storage": null,
+      "type": "bool ()"
+    },
+    {
+      "calls": [
+        "CloseConsoleLogIfActive",
+        "IConsoleGUIFree"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "IConsoleFree",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetLogPrefix",
+        "IConsoleGUIPrint",
+        "IConsoleWriteToLogFile",
+        "Invalid",
+        "NetworkAdminConsole",
+        "NetworkServerSendAdminRcon",
+        "NetworkServerSendRcon",
+        "StrMakeValid",
+        "fflush",
+        "operator==",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "IConsolePrint",
+      "storage": null,
+      "type": "void (ExtendedTextColour, const std::string &)"
+    },
+    {
+      "calls": [
+        "remove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "RemoveUnderscores",
+      "storage": "static",
+      "type": "std::string (std::string)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IConsoleCmdExec",
+        "IConsolePrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "operator()",
+        "operator*",
+        "operator+=",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 186,
+      "name": "IConsoleAliasExec",
+      "storage": "static",
+      "type": "void (const IConsoleAlias *, std::span<std::string>, uint)"
+    },
+    {
+      "calls": [
+        "AliasGet",
+        "CmdGet",
+        "DebugPrint",
+        "IConsoleAliasExec",
+        "IConsolePrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move",
+        "operator()",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/console.cpp",
+      "kind": "FunctionDecl",
+      "line": 272,
+      "name": "IConsoleCmdExec",
+      "storage": null,
+      "type": "void (std::string_view, const uint)"
+    }
+  ],
+  "types": []
+}

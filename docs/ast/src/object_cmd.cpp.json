@@ -1,0 +1,606 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "_object_pool",
+      "storage": null,
+      "type": "ObjectPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "counts",
+      "storage": null,
+      "type": "std::array<uint16_t, NUM_OBJECTS>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 527,
+      "name": "_cleared_object_areas",
+      "storage": null,
+      "type": "std::vector<ClearedObjectArea>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1034,
+      "name": "_tile_type_object_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/object_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get",
+        "GetObjectIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "GetByTile",
+      "storage": null,
+      "type": "Object *(TileIndex)"
+    },
+    {
+      "calls": [
+        "GetByTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "GetObjectType",
+      "storage": null,
+      "type": "ObjectType (Tile)"
+    },
+    {
+      "calls": [
+        "ResetTypeCounts"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "InitializeObjects",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CalcClosestTownFromTile",
+        "ClearNeighbourNonFloodingStates",
+        "Create",
+        "DirtyCompanyInfrastructureWindows",
+        "ErrorUnknownCallbackResult",
+        "GB",
+        "Get",
+        "GetObjectCallback",
+        "GetWaterClass",
+        "HasBit",
+        "HasTileWaterGround",
+        "IncTypeCount",
+        "InvalidateWaterRegion",
+        "IsDockingTile",
+        "IsTileOwner",
+        "IsWaterTile",
+        "MakeObject",
+        "MarkTileDirtyByTile",
+        "Random",
+        "RemoveDockingTile",
+        "TriggerObjectAnimation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "BuildObject",
+      "storage": null,
+      "type": "void (ObjectType, TileIndex, CompanyID, Town *, uint8_t)"
+    },
+    {
+      "calls": [
+        "GetAnimationFrame",
+        "GetByTile",
+        "MarkTileDirtyByTile",
+        "SetAnimationFrame"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "IncreaseCompanyHQSize",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetAnimationFrame"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "GetCompanyHQSize",
+      "storage": "static",
+      "type": "uint8_t (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCompanyHQSize",
+        "IncreaseCompanyHQSize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 168,
+      "name": "UpdateCompanyHQ",
+      "storage": null,
+      "type": "void (TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetTileOwner",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "UpdateObjectColours",
+      "storage": null,
+      "type": "void (const Company *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "CheckBuildableTile",
+      "storage": "extern",
+      "type": "CommandCost (TileIndex, DiagDirections, int &, _Bool, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "ClearTile_Object",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "BuildObject",
+        "CanAllocateItem",
+        "CheckBuildableTile",
+        "CheckOwnership",
+        "ClearTile_Object",
+        "CommandCostWithParam",
+        "Count",
+        "Do",
+        "EnsureNoVehicleOnGround",
+        "GB",
+        "Get",
+        "GetBridgeHeight",
+        "GetErrorMessageFromLocationCallbackResult",
+        "GetIfValid",
+        "GetNumItems",
+        "GetObjectCallback",
+        "GetSouthernBridgeEnd",
+        "GetTileMaxZ",
+        "GetTileOwner",
+        "GetTileSlope",
+        "GetTileSlopeZ",
+        "HasBit",
+        "HasTileWaterGround",
+        "IsBridgeAbove",
+        "IsInsideMM",
+        "IsObjectType",
+        "IsTileFlat",
+        "IsTileOwner",
+        "IsTileType",
+        "IsValidTile",
+        "IsWaterTile",
+        "MaxX",
+        "MaxY",
+        "SetWindowDirty",
+        "TileX",
+        "TileY",
+        "ToggleBit",
+        "UpdateCompanyHQ",
+        "UpdateCompanyRatingAndValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 213,
+      "name": "CmdBuildObject",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, ObjectType, uint8_t)"
+    },
+    {
+      "calls": [
+        "Count",
+        "CreateOrthoDiagonalArea",
+        "Do",
+        "GB",
+        "Get",
+        "GetAvailableMoneyForCommand",
+        "GetIfValid",
+        "Size",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 401,
+      "name": "CmdBuildObjectArea",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, ObjectType, uint8_t, _Bool)"
+    },
+    {
+      "calls": [
+        "FlatteningFoundation",
+        "Get",
+        "GetObjectType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "GetFoundation_Object",
+      "storage": "static",
+      "type": "Foundation (TileIndex, Slope)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "DrawBridgeMiddle",
+        "DrawClearLandTile",
+        "DrawFoundation",
+        "DrawGroundSprite",
+        "DrawNewObjectTile",
+        "Get",
+        "GetByTile",
+        "GetCompanyHQSize",
+        "GetCompanyPalette",
+        "GetFoundation_Object",
+        "GetObjectType",
+        "GetTileOwner",
+        "IsInvisibilitySet",
+        "IsTransparencySet",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "DrawTile_Object",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "GetPartialPixelZ",
+        "GetTileMaxPixelZ",
+        "GetTilePixelSlope",
+        "IsObjectType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 501,
+      "name": "GetSlopePixelZ_Object",
+      "storage": "static",
+      "type": "int (TileIndex, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "DecTypeCount",
+        "DeleteNewGRFInspectWindow",
+        "GetTileOwner",
+        "MakeWaterKeepingClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 516,
+      "name": "ReallyClearObjectTile",
+      "storage": "static",
+      "type": "void (Object *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 534,
+      "name": "FindClearedObject",
+      "storage": null,
+      "type": "ClearedObjectArea *(TileIndex)"
+    },
+    {
+      "calls": [
+        "CalculateCompanyValue",
+        "CheckTileOwnership",
+        "Get",
+        "GetByTile",
+        "GetTileOwner",
+        "InvalidateAllFrom",
+        "IsTileOnWater",
+        "ReallyClearObjectTile",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 546,
+      "name": "ClearTile_Object",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "GetCargoTypeByLabel",
+        "GetCompanyHQSize",
+        "IsObjectType",
+        "IsValidCargoType",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 626,
+      "name": "AddAcceptedCargo_Object",
+      "storage": "static",
+      "type": "void (TileIndex, CargoArray &, CargoTypes &)"
+    },
+    {
+      "calls": [
+        "GetCargoTypeByLabel",
+        "IsObjectType",
+        "IsValidCargoType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 656,
+      "name": "AddProducedCargo_Object",
+      "storage": "static",
+      "type": "void (TileIndex, CargoArray &)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetGRFConfig",
+        "GetTileOwner"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 668,
+      "name": "GetTileDesc_Object",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "EconomyIsInRecession",
+        "GB",
+        "GetByTile",
+        "GetCargoTypeByLabel",
+        "GetCompanyHQSize",
+        "GetTileOwner",
+        "IsObjectType",
+        "IsTileOnWater",
+        "IsValidCargoType",
+        "MoveGoodsToStation",
+        "Random",
+        "ScaleByCargoScale",
+        "TileLoop_Water",
+        "TriggerObjectAnimation",
+        "TriggerObjectTileAnimation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 681,
+      "name": "TileLoop_Object",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileOwner",
+        "IsObjectType",
+        "ShowCompany"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 737,
+      "name": "ClickTile_Object",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "BuildObject",
+        "CanAllocateItem",
+        "GB",
+        "GenerateRocks",
+        "GetWaterTileType",
+        "IsBridgeAbove",
+        "IsCoastTile",
+        "IsObjectTypeTile",
+        "IsTileFlat",
+        "IsTileType",
+        "IsValidTile",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 750,
+      "name": "TryBuildLighthouseNearTile",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileZ",
+        "IsValidTile",
+        "RandomRange",
+        "TileAddWrap",
+        "TryBuildLighthouseNearTile",
+        "sqrt",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 788,
+      "name": "TryBuildTownLighthouse",
+      "storage": "static",
+      "type": "void (Town *)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "TryBuildTownLighthouse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 813,
+      "name": "BuildTownLighthouses",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "GB",
+        "IsValidTile",
+        "MaxX",
+        "MaxY",
+        "Random",
+        "TileOffsByDiagDir",
+        "TileXY",
+        "TryBuildLighthouseNearTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 824,
+      "name": "TryBuildCoastLighthouse",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "TryBuildCoastLighthouse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 859,
+      "name": "BuildCoastLighthouses",
+      "storage": "static",
+      "type": "void (uint16_t)"
+    },
+    {
+      "calls": [
+        "BuildObject",
+        "IsBridgeAbove",
+        "IsObjectTypeTile",
+        "IsTileFlat",
+        "IsTileType",
+        "Random",
+        "RandomTileSeed"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 870,
+      "name": "TryBuildTransmitter",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "BuildCoastLighthouses",
+        "BuildTownLighthouses",
+        "CanAllocateItem",
+        "CmdBuildObject",
+        "Count",
+        "IncreaseGeneratingWorldProgress",
+        "IsTileType",
+        "MaxX",
+        "MaxY",
+        "Random",
+        "RandomRange",
+        "RandomTileSeed",
+        "ScaleBySize",
+        "ScaleBySize1D",
+        "SetGeneratingWorldProgress",
+        "Specs",
+        "TileXY",
+        "TryBuildTransmitter"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 887,
+      "name": "GenerateObjects",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ChangeTileOwner",
+        "Get",
+        "GetByTile",
+        "GetObjectType",
+        "GetWaterClass",
+        "IsTileOwner",
+        "ReallyClearObjectTile",
+        "SetTileOwner",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 950,
+      "name": "ChangeTileOwner_Object",
+      "storage": "static",
+      "type": "void (TileIndex, Owner, Owner)"
+    },
+    {
+      "calls": [
+        "AutoslopeEnabled",
+        "CheckTileOwnership",
+        "ConvertBooleanCallback",
+        "Do",
+        "Get",
+        "GetByTile",
+        "GetObjectCallback",
+        "GetObjectType",
+        "GetSlopeMaxZ",
+        "GetTileMaxZ",
+        "GetTileSlope",
+        "IsSteepSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 987,
+      "name": "TerraformTile_Object",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, int, Slope)"
+    },
+    {
+      "calls": [
+        "CommandCostWithParam",
+        "Do",
+        "GetByTile",
+        "GetTileMaxZ"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1023,
+      "name": "CheckBuildAbove_Object",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags, Axis, int)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,1805 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 72,
+      "name": "GEN_HASHX_BITS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 73,
+      "name": "GEN_HASHY_BITS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "GEN_HASHX_BUCKET_BITS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "7"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 79,
+      "name": "GEN_HASHY_BUCKET_BITS",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 100,
+      "name": "GEN_HASHX_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 101,
+      "name": "GEN_HASHY_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 106,
+      "name": "GEN_HASHX_INC",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 107,
+      "name": "GEN_HASHY_INC",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 112,
+      "name": "GEN_HASHX_MASK",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 113,
+      "name": "GEN_HASHY_MASK",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 117,
+      "name": "_vehicle_pool",
+      "storage": null,
+      "type": "VehiclePool",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 400,
+      "name": "TILE_HASH_BITS",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "7"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 401,
+      "name": "TILE_HASH_SIZE",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 402,
+      "name": "TILE_HASH_MASK",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 403,
+      "name": "TOTAL_TILE_HASH_SIZE",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 410,
+      "name": "TILE_HASH_RES",
+      "storage": null,
+      "type": "const uint",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 454,
+      "name": "_vehicle_tile_hash",
+      "storage": "static",
+      "type": "std::array<Vehicle *, TOTAL_TILE_HASH_SIZE>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 655,
+      "name": "_vehicle_viewport_hash",
+      "storage": "static",
+      "type": "std::array<Vehicle *, 1 << (GEN_HASHX_BITS + GEN_HASHY_BITS)>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 698,
+      "name": "_vehicles_to_autoreplace",
+      "storage": "static",
+      "type": "AutoreplaceMap",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1305,
+      "name": "_breakdown_chance",
+      "storage": "static",
+      "type": "const uint8_t[64]",
+      "values": [
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "4",
+        "4",
+        "5",
+        "5",
+        "6",
+        "6",
+        "7",
+        "7",
+        "8",
+        "8",
+        "9",
+        "9",
+        "10",
+        "10",
+        "11",
+        "11",
+        "12",
+        "13",
+        "13",
+        "13",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "19",
+        "21",
+        "25",
+        "28",
+        "31",
+        "34",
+        "37",
+        "40",
+        "44",
+        "48",
+        "52",
+        "56",
+        "60",
+        "64",
+        "68",
+        "72",
+        "80",
+        "90",
+        "100",
+        "110",
+        "120",
+        "130",
+        "140",
+        "150",
+        "170",
+        "190",
+        "210",
+        "230",
+        "250",
+        "250",
+        "250"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1829,
+      "name": "_new_direction_table",
+      "storage": "static",
+      "type": "const Direction[9]",
+      "values": [
+        "0",
+        "7",
+        "6",
+        "1",
+        "3",
+        "5",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2743,
+      "name": "_vehicle_smoke_pos",
+      "storage": "static",
+      "type": "const DirectionIndexArray<int8_t>",
+      "values": [
+        "1",
+        "1",
+        "1",
+        "0",
+        "-1",
+        "-1",
+        "-1",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3079,
+      "name": "_economy_vehicles_yearly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "4",
+        "8"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 3360,
+      "name": "_vehicle_subcoord",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<TrackIndexArray<VehicleSubcoordData> >",
+      "values": [
+        "15",
+        "8",
+        "1",
+        "15",
+        "8",
+        "2",
+        "15",
+        "7",
+        "0",
+        "8",
+        "0",
+        "3",
+        "7",
+        "0",
+        "2",
+        "8",
+        "0",
+        "4",
+        "0",
+        "8",
+        "5",
+        "0",
+        "7",
+        "6",
+        "0",
+        "8",
+        "4",
+        "8",
+        "15",
+        "7",
+        "8",
+        "15",
+        "6",
+        "7",
+        "15",
+        "0"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "0"
+        },
+        {
+          "name": "Steam",
+          "value": "1"
+        },
+        {
+          "name": "Diesel",
+          "value": "2"
+        },
+        {
+          "name": "Electric",
+          "value": "3"
+        },
+        {
+          "name": "End",
+          "value": "4"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 2823,
+      "name": "VisualEffectSpawnModel",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/vehicle.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "GetViewportHashX",
+      "storage": "static",
+      "type": "uint (int)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "GetViewportHashY",
+      "storage": "static",
+      "type": "uint (int)"
+    },
+    {
+      "calls": [
+        "GetViewportHashX",
+        "GetViewportHashY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "GetViewportHash",
+      "storage": "static",
+      "type": "uint (int, int)"
+    },
+    {
+      "calls": [
+        "GetSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "GetBounds",
+      "storage": null,
+      "type": "void (Rect *) const"
+    },
+    {
+      "calls": [
+        "DrawSprite"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 153,
+      "name": "Draw",
+      "storage": null,
+      "type": "void (int, int, PaletteID, _Bool) const"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "NeedsAutorenewing",
+      "storage": null,
+      "type": "_Bool (const Company *, _Bool) const"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "VehicleServiceInDepot",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "EngineReplacementForCompany",
+        "From",
+        "Get",
+        "GetArticulatedRefitMasks",
+        "GetAvailableMoney",
+        "GetCargoTypesOfArticulatedParts",
+        "GetCargoTypesOfArticulatedVehicle",
+        "HasAtMostOneBit",
+        "Invalid",
+        "IsValidCargoType",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 212,
+      "name": "NeedsServicing",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 294,
+      "name": "NeedsAutomaticServicing",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowClassesData",
+        "IsCargoInClass",
+        "RandomRange",
+        "SetWindowDirty",
+        "SetWindowWidgetDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 302,
+      "name": "Crash",
+      "storage": null,
+      "type": "uint (_Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "Do",
+        "Get",
+        "GetEncodedString",
+        "GetGRFConfig",
+        "GetString",
+        "IsVisibleSeverity",
+        "ShowErrorMessage",
+        "StrMakeValid",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 339,
+      "name": "ShowNewGrfVehicleError",
+      "storage": null,
+      "type": "void (EngineID, StringID, StringID, GRFBug, _Bool)"
+    },
+    {
+      "calls": [
+        "GetGRFConfig",
+        "ShowNewGrfVehicleError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 365,
+      "name": "VehicleLengthChanged",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 417,
+      "name": "GetTileHash1D",
+      "storage": "static",
+      "type": "uint (uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "IncTileHash1D",
+      "storage": "static",
+      "type": "uint (uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 438,
+      "name": "ComposeTileHash",
+      "storage": "static",
+      "type": "uint (uint, uint)"
+    },
+    {
+      "calls": [
+        "ComposeTileHash",
+        "GetTileHash1D"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 449,
+      "name": "GetTileHash",
+      "storage": "static",
+      "type": "uint (uint, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "Increment",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ComposeTileHash",
+        "IncTileHash1D"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 503,
+      "name": "SkipEmptyBuckets",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 521,
+      "name": "SkipFalseMatches",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 541,
+      "name": "Increment",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 549,
+      "name": "SkipFalseMatches",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetTileMaxPixelZ",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 559,
+      "name": "EnsureNoVehicleOnGround",
+      "storage": null,
+      "type": "CommandCost (TileIndex)"
+    },
+    {
+      "calls": [
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 583,
+      "name": "TunnelBridgeIsFree",
+      "storage": null,
+      "type": "CommandCost (TileIndex, TileIndex, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "From",
+        "TracksOverlap",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 607,
+      "name": "EnsureNoTrainOnTrackBits",
+      "storage": null,
+      "type": "CommandCost (TileIndex, TrackBits)"
+    },
+    {
+      "calls": [
+        "GetTileHash",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 624,
+      "name": "UpdateVehicleTileHash",
+      "storage": "static",
+      "type": "void (Vehicle *, _Bool)"
+    },
+    {
+      "calls": [
+        "GetViewportHash"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 657,
+      "name": "UpdateVehicleViewportHash",
+      "storage": "static",
+      "type": "void (Vehicle *, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 681,
+      "name": "ResetVehicleHash",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 688,
+      "name": "ResetVehicleColourMap",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ResetVehicleHash"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 700,
+      "name": "InitializeVehicles",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 706,
+      "name": "CountVehiclesInChain",
+      "storage": null,
+      "type": "uint (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 717,
+      "name": "IsEngineCountable",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 734,
+      "name": "HasEngineType",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 750,
+      "name": "GetEngine",
+      "storage": null,
+      "type": "const Engine *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 760,
+      "name": "GetGRF",
+      "storage": null,
+      "type": "const GRFFile *(void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 770,
+      "name": "GetGRFID",
+      "storage": null,
+      "type": "GrfID (void) const"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 780,
+      "name": "ShiftDates",
+      "storage": null,
+      "type": "void (TimerGameEconomy::Date)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "DeleteVehicleNews",
+        "GetEncodedString",
+        "GetWindowClassForVehicleType",
+        "InvalidateWindowClassesData",
+        "NewEvent",
+        "SetWindowWidgetDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 794,
+      "name": "HandlePathfindingResult",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "CleaningPool",
+        "ClearVehicle",
+        "CloseWindowById",
+        "CountEngine",
+        "CountVehicle",
+        "DeleteDepotHighlightOfVehicle",
+        "DeleteGroupHighlightOfVehicle",
+        "DeleteVehicleOrders",
+        "From",
+        "Get",
+        "GetByTile",
+        "GetRoadStopType",
+        "GetTargetAirportIfValid",
+        "GetWindowClassForVehicleType",
+        "HideFillingPercent",
+        "Invalid",
+        "InvalidateAutoreplaceWindow",
+        "InvalidateWindowClassesData",
+        "InvalidateWindowData",
+        "IsInsideMM",
+        "IsValidID",
+        "ReleaseDisasterVehicle",
+        "SetWindowDirty",
+        "StopGlobalFollowVehicle",
+        "UpdateAutoreplace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 828,
+      "name": "PreDestructor",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 923,
+      "name": "VehicleEnteredDepotThisTick",
+      "storage": "static",
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetPoolSize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 939,
+      "name": "RunVehicleCalendarDayProc",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "Get",
+        "GetPoolSize",
+        "GetVehicleCallback",
+        "HasBit",
+        "TriggerVehicleRandomisation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 956,
+      "name": "RunEconomyVehicleDayProc",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "Do",
+        "From",
+        "GB",
+        "Get",
+        "GetEncodedString",
+        "IsLocalCompany",
+        "Iterate",
+        "LoadUnloadStation",
+        "PlayVehicleSound",
+        "Reset",
+        "RunEconomyVehicleDayProc",
+        "ShowCostOrIncomeAnimation",
+        "SubtractMoneyFromCompany",
+        "min",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 986,
+      "name": "CallVehicleTicks",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "EndSpriteCombine",
+        "From",
+        "GetVehiclePalette",
+        "IsInvisibilitySet",
+        "IsTransparencySet",
+        "StartSpriteCombine"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1121,
+      "name": "DoDrawVehicle",
+      "storage": "static",
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "DoDrawVehicle",
+        "GetViewportHashX",
+        "GetViewportHashY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1150,
+      "name": "ViewportAddVehicles",
+      "storage": null,
+      "type": "void (DrawPixelInfo *)"
+    },
+    {
+      "calls": [
+        "GetViewportHashX",
+        "GetViewportHashY",
+        "IsInsideMM",
+        "ScaleByZoom",
+        "abs",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1244,
+      "name": "CheckClickOnVehicle",
+      "storage": null,
+      "type": "Vehicle *(const Viewport &, int, int)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1299,
+      "name": "DecreaseVehicleValue",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "Chance16I",
+        "Clamp",
+        "ClampTo",
+        "GB",
+        "Get",
+        "Random",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1320,
+      "name": "CheckVehicleBreakdown",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "CreateEffectVehicleRel",
+        "EngInfo",
+        "PlayVehicleSound",
+        "SetWindowDirty",
+        "SndPlayVehicleFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1376,
+      "name": "HandleBreakdown",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "VehicleReachedMinAge"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1442,
+      "name": "EconomyAgeVehicle",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "DateAtStartOfYear",
+        "EngineHasReplacementForCompany",
+        "From",
+        "Get",
+        "GetEncodedString",
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1454,
+      "name": "AgeVehicle",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "CeilDiv",
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1505,
+      "name": "CalcPercentVehicleFilled",
+      "storage": null,
+      "type": "uint8_t (const Vehicle *, StringID *)"
+    },
+    {
+      "calls": [
+        "AddVehicleAdviceNewsItem",
+        "Clamp",
+        "ClampTo",
+        "Do",
+        "ExtractCommandCost",
+        "From",
+        "GetEncodedString",
+        "GetStationIndex",
+        "HandleAircraftEnterHangar",
+        "Invalid",
+        "InvalidateWindowData",
+        "MarkTileDirtyByTile",
+        "NOT_REACHED",
+        "NewEvent",
+        "SetDepotReservation",
+        "SetWindowClassesDirty",
+        "SetWindowDirty",
+        "ShowCostOrIncomeAnimation",
+        "TriggerVehicleRandomisation",
+        "UpdateSignalsOnSegment",
+        "UpdateVehicleTimetable",
+        "VehicleEnteredDepotThisTick",
+        "VehicleServiceInDepot",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1564,
+      "name": "VehicleEnterDepot",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "UpdateVehicleTileHash"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1701,
+      "name": "UpdatePosition",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "RemapCoords",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1710,
+      "name": "UpdateBoundingBoxCoordinates",
+      "storage": null,
+      "type": "void (_Bool) const"
+    },
+    {
+      "calls": [
+        "MarkAllViewportsDirty",
+        "UpdateVehicleViewportHash",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1755,
+      "name": "UpdateViewport",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1784,
+      "name": "UpdatePositionAndViewport",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "MarkAllViewportsDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1794,
+      "name": "MarkAllViewportsDirty",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1804,
+      "name": "GetNewVehiclePos",
+      "storage": null,
+      "type": "GetNewVehiclePosResult (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "DirDifference",
+        "LimitDirDiff"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1835,
+      "name": "GetDirectionTowards",
+      "storage": null,
+      "type": "Direction (const Vehicle *, int, int)"
+    },
+    {
+      "calls": [
+        "GetTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1865,
+      "name": "VehicleEnterTile",
+      "storage": null,
+      "type": "VehicleEnterTileStates (Vehicle *, TileIndex, int, int)"
+    },
+    {
+      "calls": [
+        "FindFirstBit",
+        "begin",
+        "distance",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1875,
+      "name": "NextID",
+      "storage": null,
+      "type": "UnitID (void) const"
+    },
+    {
+      "calls": [
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1890,
+      "name": "UseID",
+      "storage": null,
+      "type": "UnitID (UnitID)"
+    },
+    {
+      "calls": [
+        "ClrBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1907,
+      "name": "ReleaseID",
+      "storage": null,
+      "type": "void (UnitID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1922,
+      "name": "GetFreeUnitNumber",
+      "storage": null,
+      "type": "UnitID (VehicleType)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetRoadTramType",
+        "HasAnyRailTypesAvail",
+        "HasAnyRoadTypesAvail",
+        "IsValidID",
+        "Iterate",
+        "IterateType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1950,
+      "name": "CanBuildVehicleInfrastructure",
+      "storage": null,
+      "type": "_Bool (VehicleType, RoadTramType)"
+    },
+    {
+      "calls": [
+        "EngInfo",
+        "Get",
+        "GetCargoTypeByLabel",
+        "Invalid",
+        "IsCargoInClass",
+        "IsValidCargoType",
+        "NOT_REACHED",
+        "RailVehInfo",
+        "UsesWagonOverride"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1998,
+      "name": "GetEngineLiveryScheme",
+      "storage": null,
+      "type": "LiveryScheme (EngineID, EngineID, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetEngineLiveryScheme",
+        "GetIfValid",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2092,
+      "name": "GetEngineLivery",
+      "storage": null,
+      "type": "const Livery *(EngineID, CompanyID, EngineID, const Vehicle *, uint8_t)"
+    },
+    {
+      "calls": [
+        "GB",
+        "Get",
+        "GetEngineLivery",
+        "GetVehicleCallback",
+        "HasBit",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2121,
+      "name": "GetEngineColourMap",
+      "storage": "static",
+      "type": "PaletteID (EngineID, CompanyID, EngineID, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "GetEngineColourMap",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2169,
+      "name": "GetEnginePalette",
+      "storage": null,
+      "type": "PaletteID (EngineID, CompanyID)"
+    },
+    {
+      "calls": [
+        "GetEngineColourMap",
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2179,
+      "name": "GetVehiclePalette",
+      "storage": null,
+      "type": "PaletteID (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "DeleteOrder",
+        "InvalidateVehicleOrder"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2191,
+      "name": "DeleteUnreachedImplicitOrders",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "DeleteOrder",
+        "Get",
+        "GetWindowClassForVehicleType",
+        "IncreaseStats",
+        "InsertOrder",
+        "Invalid",
+        "InvalidateVehicleOrder",
+        "PrepareUnload",
+        "SetWindowDirty",
+        "SetWindowWidgetDirty",
+        "UpdateVehicleTimetable",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2229,
+      "name": "BeginLoading",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2357,
+      "name": "CancelReservation",
+      "storage": null,
+      "type": "void (StationID, Station *)"
+    },
+    {
+      "calls": [
+        "CalcPercentVehicleFilled",
+        "From",
+        "Get",
+        "HideFillingPercent",
+        "Invalid",
+        "IsStationRoadStopTile",
+        "IsTileType",
+        "Run",
+        "TriggerRoadStopAnimation",
+        "TriggerRoadStopRandomisation",
+        "TriggerStationAnimation",
+        "TriggerStationRandomisation",
+        "UpdateVehicleTimetable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2373,
+      "name": "LeaveStation",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2435,
+      "name": "ResetRefitCaps",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2443,
+      "name": "ReleaseUnitNumber",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2454,
+      "name": "HandleLoading",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2489,
+      "name": "HasFullLoadOrder",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2500,
+      "name": "HasConditionalOrder",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2509,
+      "name": "HasUnbunchingOrder",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2521,
+      "name": "PreviousOrderIsUnbunching",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "PreviousOrderIsUnbunching",
+        "SetWindowDirty",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2534,
+      "name": "LeaveUnbunchingDepot",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "PreviousOrderIsUnbunching"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2581,
+      "name": "IsWaitingForUnbunching",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [
+        "AircraftNextAirportPos_and_Order",
+        "CheckOwnership",
+        "Do",
+        "From",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2603,
+      "name": "SendToDepot",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, DepotCommandFlags)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GB",
+        "GetVehicleCallback",
+        "HasBit",
+        "IsInsideMM",
+        "SB",
+        "SetBit",
+        "ShowNewGrfVehicleError",
+        "ToggleBit",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2682,
+      "name": "UpdateVisualEffect",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "ChangeDir",
+        "CreateEffectVehicleRel",
+        "From",
+        "GB",
+        "GetVehicleCallback",
+        "HasBit",
+        "Random",
+        "ReverseDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2751,
+      "name": "SpawnAdvancedVisualEffect",
+      "storage": "static",
+      "type": "void (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "IsBridgeAbove",
+        "IsBridgeTile",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2810,
+      "name": "IsBridgeAboveVehicle",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *)"
+    },
+    {
+      "calls": [
+        "Chance16",
+        "ChangeDir",
+        "CreateEffectVehicleRel",
+        "From",
+        "GB",
+        "GetStationIndex",
+        "GetTileRailType",
+        "HasBit",
+        "HasPowerOnRail",
+        "IsBridgeAboveVehicle",
+        "IsDepotTile",
+        "IsRailStationTile",
+        "IsTunnelTile",
+        "NOT_REACHED",
+        "PlayVehicleSound",
+        "SpawnAdvancedVisualEffect",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2836,
+      "name": "ShowVisualEffect",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2988,
+      "name": "SetNext",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "Create"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3024,
+      "name": "AddToShared",
+      "storage": null,
+      "type": "void (Vehicle *)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "GetWindowClassForVehicleType",
+        "InvalidateVehicleOrder",
+        "InvalidateWindowData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3047,
+      "name": "RemoveFromShared",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetIfValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3115,
+      "name": "CanVehicleUseStation",
+      "storage": null,
+      "type": "_Bool (EngineID, const Station *)"
+    },
+    {
+      "calls": [
+        "CanVehicleUseStation",
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3148,
+      "name": "CanVehicleUseStation",
+      "storage": null,
+      "type": "_Bool (const Vehicle *, const Station *)"
+    },
+    {
+      "calls": [
+        "From",
+        "HasTileAnyRoadType",
+        "IsBayRoadStopTile",
+        "RoadTypeIsRoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3161,
+      "name": "GetVehicleCannotUseStationReason",
+      "storage": null,
+      "type": "StringID (const Vehicle *, const Station *)"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3212,
+      "name": "GetGroundVehicleCache",
+      "storage": null,
+      "type": "GroundVehicleCache *(void)"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3227,
+      "name": "GetGroundVehicleCache",
+      "storage": null,
+      "type": "const GroundVehicleCache *(void) const"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3242,
+      "name": "GetGroundVehicleFlags",
+      "storage": null,
+      "type": "GroundVehicleFlags &(void)"
+    },
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3257,
+      "name": "GetGroundVehicleFlags",
+      "storage": null,
+      "type": "const GroundVehicleFlags &(void) const"
+    },
+    {
+      "calls": [
+        "From",
+        "include"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3275,
+      "name": "GetVehicleSet",
+      "storage": null,
+      "type": "void (VehicleSet &, Vehicle *, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3301,
+      "name": "GetDisplayMaxWeight",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3316,
+      "name": "GetDisplayMinPowerToWeight",
+      "storage": null,
+      "type": "uint32_t (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3329,
+      "name": "VehiclesHaveSameEngineList",
+      "storage": null,
+      "type": "_Bool (const Vehicle *, const Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3346,
+      "name": "VehiclesHaveSameOrderList",
+      "storage": null,
+      "type": "_Bool (const Vehicle *, const Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3402,
+      "name": "VehicleEnterTileCoordinates",
+      "storage": null,
+      "type": "Direction (GetNewVehiclePosResult &, DiagDirection, Track)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Coord2D<uint8_t>"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "dir",
+          "type": "Direction"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 3352,
+      "name": "VehicleSubcoordData",
+      "tag": "struct"
+    }
+  ]
+}

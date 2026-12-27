@@ -1,0 +1,248 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 224,
+      "name": "_nested_highscore_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 229,
+      "name": "_highscore_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 237,
+      "name": "_endgame_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 272,
+      "name": "_check_end_game",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>",
+      "values": [
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/highscore_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 251,
+      "name": "ShowHighscoreTable",
+      "storage": null,
+      "type": "void (int, int8_t)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "HideVitalWindows",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 261,
+      "name": "ShowEndGameChart",
+      "storage": null,
+      "type": "void ()"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "background_img",
+          "type": "SpriteID"
+        },
+        {
+          "bits": null,
+          "name": "rank",
+          "type": "int8_t"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/highscore_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 33,
+      "methods": [
+        {
+          "calls": [
+            "DrawSprite",
+            "GetSpriteSize",
+            "GfxFillRect",
+            "ResizeWindow"
+          ],
+          "name": "SetupHighScoreEndWindow",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "max"
+          ],
+          "name": "GetTopLeft",
+          "type": "Point (int, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "IsQuitKey"
+          ],
+          "name": "OnKeyPress",
+          "type": "EventState (char32_t, uint16_t)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "EndGameHighScoreBaseWindow &(const EndGameHighScoreBaseWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "EndGameHighScoreBaseWindow &(EndGameHighScoreBaseWindow &&)"
+        }
+      ],
+      "name": "EndGameHighScoreBaseWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "EndGameHighScoreBaseWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 111,
+      "methods": [
+        {
+          "calls": [
+            "Post",
+            "ShowHighscoreTable"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "DrawStringMultiLine",
+            "EndGameGetPerformanceTitleFromValue",
+            "GetIfValid",
+            "GetString",
+            "ScaleSpriteTrad",
+            "operator[]"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "EndGameWindow &(const EndGameWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "EndGameWindow &(EndGameWindow &&)"
+        }
+      ],
+      "name": "EndGameWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "EndGameHighScoreBaseWindow"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "game_paused_by_player",
+          "type": "bool"
+        }
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/highscore_gui.cpp",
+      "kind": "CXXRecordDecl",
+      "line": 170,
+      "methods": [
+        {
+          "calls": [
+            "Post",
+            "ShowVitalWindows"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "ClampTo",
+            "DrawString",
+            "DrawStringMultiLine",
+            "GetCharacterHeight",
+            "GetString",
+            "ScaleSpriteTrad",
+            "operator[]"
+          ],
+          "name": "OnPaint",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HighScoreWindow &(const HighScoreWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "HighScoreWindow &(HighScoreWindow &&)"
+        }
+      ],
+      "name": "HighScoreWindow",
+      "tag": "struct"
+    }
+  ]
+}

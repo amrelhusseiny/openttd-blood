@@ -1,0 +1,944 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_station_load_types",
+      "storage": "static",
+      "type": "const StringID[2][5][5]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 118,
+      "name": "_order_non_stop_dropdown",
+      "storage": "static",
+      "type": "const StringID[4]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 125,
+      "name": "_order_full_load_dropdown",
+      "storage": "static",
+      "type": "const StringID[5]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 133,
+      "name": "_order_unload_dropdown",
+      "storage": "static",
+      "type": "const StringID[5]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 141,
+      "name": "_order_goto_dropdown",
+      "storage": "static",
+      "type": "const StringID[4]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 148,
+      "name": "_order_goto_dropdown_aircraft",
+      "storage": "static",
+      "type": "const StringID[4]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 156,
+      "name": "_order_conditional_variable",
+      "storage": "static",
+      "type": "const OrderConditionVariable[9]",
+      "values": [
+        "0",
+        "1",
+        "7",
+        "2",
+        "3",
+        "6",
+        "4",
+        "8",
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 168,
+      "name": "_order_conditional_condition",
+      "storage": "static",
+      "type": "const StringID[8]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 182,
+      "name": "_order_depot_action_dropdown",
+      "storage": "static",
+      "type": "const StringID[4]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 197,
+      "name": "_order_refit_action_dropdown",
+      "storage": "static",
+      "type": "const StringID[2]",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1576,
+      "name": "_nested_orders_train_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "0",
+        "-122",
+        "14",
+        "1",
+        "16",
+        "14",
+        "17",
+        "14",
+        "18",
+        "14",
+        "24",
+        "1",
+        "14",
+        "2",
+        "1",
+        "1",
+        "3",
+        "34",
+        "14",
+        "3",
+        "24",
+        "29",
+        "-1",
+        "21",
+        "24",
+        "32",
+        "14",
+        "7",
+        "1",
+        "0",
+        "1",
+        "0",
+        "29",
+        "-1",
+        "18",
+        "32",
+        "14",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "29",
+        "-1",
+        "19",
+        "32",
+        "14",
+        "11",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "13",
+        "1",
+        "0",
+        "1",
+        "0",
+        "29",
+        "-1",
+        "20",
+        "1",
+        "14",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "14",
+        "1",
+        "0",
+        "1",
+        "0",
+        "24",
+        "21",
+        "14",
+        "15",
+        "1",
+        "0",
+        "1",
+        "0",
+        "21",
+        "14",
+        "16",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "17",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-125",
+        "14",
+        "24",
+        "1",
+        "24",
+        "24",
+        "-122",
+        "14",
+        "4",
+        "1",
+        "0",
+        "1",
+        "0",
+        "29",
+        "-1",
+        "23",
+        "-122",
+        "14",
+        "5",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "6",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "9",
+        "1",
+        "0",
+        "1",
+        "0",
+        "19",
+        "14"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1647,
+      "name": "_orders_train_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "384",
+        "100",
+        "25",
+        "46",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1656,
+      "name": "_nested_orders_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "0",
+        "-122",
+        "14",
+        "1",
+        "16",
+        "14",
+        "17",
+        "14",
+        "18",
+        "14",
+        "24",
+        "1",
+        "14",
+        "2",
+        "1",
+        "1",
+        "3",
+        "34",
+        "14",
+        "3",
+        "24",
+        "29",
+        "-1",
+        "22",
+        "24",
+        "32",
+        "14",
+        "10",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "11",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "14",
+        "1",
+        "0",
+        "1",
+        "0",
+        "24",
+        "-122",
+        "14",
+        "12",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "13",
+        "1",
+        "0",
+        "1",
+        "0",
+        "24",
+        "21",
+        "14",
+        "15",
+        "1",
+        "0",
+        "1",
+        "0",
+        "21",
+        "14",
+        "16",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "17",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-125",
+        "14",
+        "24",
+        "1",
+        "24",
+        "-122",
+        "14",
+        "4",
+        "1",
+        "0",
+        "1",
+        "0",
+        "29",
+        "-1",
+        "23",
+        "-122",
+        "14",
+        "5",
+        "1",
+        "0",
+        "1",
+        "0",
+        "-122",
+        "14",
+        "6",
+        "1",
+        "0",
+        "1",
+        "0",
+        "32",
+        "14",
+        "9",
+        "1",
+        "0",
+        "1",
+        "0",
+        "19",
+        "14"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1722,
+      "name": "_orders_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "384",
+        "100",
+        "25",
+        "46",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1731,
+      "name": "_nested_other_orders_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "14",
+        "14",
+        "14",
+        "0",
+        "-122",
+        "14",
+        "1",
+        "16",
+        "14",
+        "17",
+        "14",
+        "18",
+        "14",
+        "24",
+        "1",
+        "14",
+        "2",
+        "1",
+        "1",
+        "3",
+        "26",
+        "34",
+        "14",
+        "3",
+        "19",
+        "14"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1751,
+      "name": "_other_orders_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "384",
+        "86",
+        "25",
+        "46",
+        "0"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "OHK_SKIP",
+          "value": "0"
+        },
+        {
+          "name": "OHK_DELETE",
+          "value": "1"
+        },
+        {
+          "name": "OHK_GOTO",
+          "value": "2"
+        },
+        {
+          "name": "OHK_NONSTOP",
+          "value": "3"
+        },
+        {
+          "name": "OHK_FULLLOAD",
+          "value": "4"
+        },
+        {
+          "name": "OHK_UNLOAD",
+          "value": "5"
+        },
+        {
+          "name": "OHK_NEAREST_DEPOT",
+          "value": "6"
+        },
+        {
+          "name": "OHK_ALWAYS_SERVICE",
+          "value": "7"
+        },
+        {
+          "name": "OHK_TRANSFER",
+          "value": "8"
+        },
+        {
+          "name": "OHK_NO_UNLOAD",
+          "value": "9"
+        },
+        {
+          "name": "OHK_NO_LOAD",
+          "value": "10"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 444,
+      "name": "OrderHotKeys",
+      "underlying": "int32_t"
+    }
+  ],
+  "file": "src/order_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "ConvertSpeedToDisplaySpeed",
+      "storage": "extern",
+      "type": "uint (uint, VehicleType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 180,
+      "name": "ConvertDisplaySpeedToSpeed",
+      "storage": "extern",
+      "type": "uint (uint, VehicleType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "DepotActionStringIndex",
+      "storage": "static",
+      "type": "OrderDepotAction (const Order *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "GetOrderGoToString",
+      "storage": "static",
+      "type": "StringID (const Order &)"
+    },
+    {
+      "calls": [
+        "CanVehicleUseStation",
+        "ConvertSpeedToDisplaySpeed",
+        "DrawSprite",
+        "DrawString",
+        "From",
+        "Get",
+        "GetCharacterHeight",
+        "GetOrderDistance",
+        "GetOrderGoToString",
+        "GetSpriteSize",
+        "GetString",
+        "GetTimetableParameters",
+        "NOT_REACHED",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 223,
+      "name": "DrawOrderString",
+      "storage": null,
+      "type": "void (const Vehicle *, const Order *, VehicleOrderID, int, _Bool, _Bool, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetDepotDestinationIndex",
+        "GetStationIndex",
+        "IsBuoyTile",
+        "IsDepotTypeTile",
+        "IsRailWaypointTile",
+        "IsRoadWaypointTile",
+        "IsTileOwner",
+        "IsTileType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 367,
+      "name": "GetOrderCmdFromTile",
+      "storage": "static",
+      "type": "Order (const Vehicle *, TileIndex)"
+    },
+    {
+      "calls": [
+        "BringWindowToFrontById",
+        "CloseWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1759,
+      "name": "ShowOrdersWindow",
+      "storage": null,
+      "type": "void (const Vehicle *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "selected_order",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "order_over",
+          "type": "VehicleOrderID"
+        },
+        {
+          "bits": false,
+          "name": "goto_type",
+          "type": "OrderPlaceObjectState"
+        },
+        {
+          "bits": false,
+          "name": "vehicle",
+          "type": "const Vehicle *"
+        },
+        {
+          "bits": false,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": false,
+          "name": "can_do_refit",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "can_do_autorefit",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 498,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OrderGetSel",
+          "type": "VehicleOrderID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetOrderFromPt",
+          "type": "VehicleOrderID (int)"
+        },
+        {
+          "calls": [
+            "SetObjectToPlaceWnd"
+          ],
+          "name": "OrderClick_Goto",
+          "type": "void (OrderPlaceObjectState)"
+        },
+        {
+          "calls": [
+            "Post",
+            "to_underlying"
+          ],
+          "name": "OrderClick_FullLoad",
+          "type": "void (OrderLoadType, _Bool)"
+        },
+        {
+          "calls": [
+            "Post",
+            "to_underlying"
+          ],
+          "name": "OrderClick_Service",
+          "type": "void (std::optional<OrderDepotAction>)"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "Post"
+          ],
+          "name": "OrderClick_NearestDepot",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Post",
+            "to_underlying"
+          ],
+          "name": "OrderClick_Unload",
+          "type": "void (OrderUnloadType, _Bool)"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OrderClick_Nonstop",
+          "type": "void (std::optional<OrderNonStopFlags>)"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OrderClick_Skip",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OrderClick_Delete",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Post"
+          ],
+          "name": "OrderClick_StopSharing",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Post",
+            "ShowVehicleRefitWindow"
+          ],
+          "name": "OrderClick_Refit",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "Get",
+            "IsEngineRefittable"
+          ],
+          "name": "UpdateAutoRefitState",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight",
+            "GetStringBoundingBox",
+            "GetStringListBoundingBox",
+            "maxdim",
+            "to_underlying"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GB",
+            "Get"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "to_underlying"
+          ],
+          "name": "UpdateButtonState",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DrawOrderString",
+            "DrawString",
+            "GetColourGradient",
+            "GetParamMaxValue",
+            "GetSpriteSize",
+            "GetString",
+            "GetStringBoundingBox",
+            "GfxFillRect",
+            "max",
+            "min"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "ConvertSpeedToDisplaySpeed",
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "ConvertSpeedToDisplaySpeed",
+            "DepotActionStringIndex",
+            "GetString",
+            "MakeDropDownListStringItem",
+            "NOT_REACHED",
+            "Post",
+            "ResetObjectToPlace",
+            "ScrollMainWindowToTile",
+            "SetObjectToPlaceWnd",
+            "ShowDropDownList",
+            "ShowDropDownMenu",
+            "ShowQueryString",
+            "ShowTimetableWindow",
+            "ShowVehicleListWindow",
+            "move",
+            "to_underlying"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "Clamp",
+            "ConvertDisplaySpeedToSpeed",
+            "ParseInteger",
+            "Post"
+          ],
+          "name": "OnQueryTextFinished",
+          "type": "void (std::optional<std::string>)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED",
+            "Post"
+          ],
+          "name": "OnDropdownSelect",
+          "type": "void (WidgetID, int, int)"
+        },
+        {
+          "calls": [
+            "Post",
+            "ResetObjectToPlace"
+          ],
+          "name": "OnDragDrop",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "GetOrderCmdFromTile",
+            "Post",
+            "ResetObjectToPlace"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "Post",
+            "ResetObjectToPlace"
+          ],
+          "name": "OnVehicleSelect",
+          "type": "_Bool (const Vehicle *)"
+        },
+        {
+          "calls": [
+            "AllEqual",
+            "GetEncodedString",
+            "ShowErrorMessage",
+            "VehiclesHaveSameOrderList"
+          ],
+          "name": "OnVehicleSelect",
+          "type": "_Bool (VehicleList::const_iterator, VehicleList::const_iterator)"
+        },
+        {
+          "calls": [],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseDrag",
+          "type": "void (Point, WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void (void)"
+        }
+      ],
+      "name": "OrdersWindow",
+      "tag": "struct"
+    }
+  ]
+}

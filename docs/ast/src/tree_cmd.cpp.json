@@ -1,0 +1,596 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 47,
+      "name": "_trees_tick_ctr",
+      "storage": null,
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 49,
+      "name": "DEFAULT_TREE_STEPS",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "1000"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 50,
+      "name": "DEFAULT_RAINFOREST_TREE_STEPS",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "15000"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "EDITOR_TREE_DIV",
+      "storage": "static",
+      "type": "const uint16_t",
+      "values": [
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1034,
+      "name": "_tile_type_trees_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "ETP_NO_SPREAD",
+          "value": "0"
+        },
+        {
+          "name": "ETP_SPREAD_RAINFOREST",
+          "value": "1"
+        },
+        {
+          "name": "ETP_SPREAD_ALL",
+          "value": "2"
+        },
+        {
+          "name": "ETP_NO_GROWTH_NO_SPREAD",
+          "value": "3"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 39,
+      "name": "ExtraTreePlacement",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/tree_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetTileSlope",
+        "GetTileType",
+        "GetWaterTileType",
+        "IsBridgeAbove",
+        "IsClearGround",
+        "IsSlopeWithOneCornerRaised"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "CanPlantTreesOnTile",
+      "storage": "static",
+      "type": "_Bool (TileIndex, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "TreeGroundFromClearGround",
+      "storage": "static",
+      "type": "TreeGround (ClearGround)"
+    },
+    {
+      "calls": [
+        "ClearNeighbourNonFloodingStates",
+        "GetClearDensity",
+        "GetClearGround",
+        "GetTileType",
+        "IsSnowTile",
+        "MakeTree",
+        "NOT_REACHED",
+        "TreeGroundFromClearGround"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "PlantTreesOnTile",
+      "storage": "static",
+      "type": "void (TileIndex, TreeType, uint, TreeGrowthStage)"
+    },
+    {
+      "calls": [
+        "GetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "GetRandomTreeType",
+      "storage": "static",
+      "type": "TreeType (TileIndex, uint)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetRandomTreeType",
+        "GetTreeGround",
+        "MarkTileDirtyByTile",
+        "PlantTreesOnTile",
+        "SetTreeGroundDensity",
+        "min",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 174,
+      "name": "PlaceTree",
+      "storage": null,
+      "type": "void (TileIndex, uint32_t, _Bool)"
+    },
+    {
+      "calls": [
+        "accumulate",
+        "begin",
+        "cosf",
+        "end",
+        "sinf",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "CreateStarShapedPolygon",
+      "storage": "static",
+      "type": "void (int, std::span<const BlobHarmonic>, std::span<Point>)"
+    },
+    {
+      "calls": [
+        "CreateStarShapedPolygon",
+        "Random"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 237,
+      "name": "CreateRandomStarShapedPolygon",
+      "storage": "static",
+      "type": "void (int, std::span<Point>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 265,
+      "name": "IsPointInTriangle",
+      "storage": "static",
+      "type": "_Bool (int, int, const Point &, const Point &, const Point &)"
+    },
+    {
+      "calls": [
+        "IsPointInTriangle",
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "IsPointInStarShapedPolygon",
+      "storage": "static",
+      "type": "_Bool (int, int, std::span<Point>)"
+    },
+    {
+      "calls": [
+        "CanPlantTreesOnTile",
+        "CreateRandomStarShapedPolygon",
+        "GB",
+        "IncreaseGeneratingWorldProgress",
+        "IsPointInStarShapedPolygon",
+        "PlaceTree",
+        "Random",
+        "RandomTileSeed",
+        "TileAddWrap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 303,
+      "name": "PlaceTreeGroups",
+      "storage": "static",
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "CanPlantTreesOnTile",
+        "Delta",
+        "GB",
+        "GetTileZ",
+        "PlaceTree",
+        "Random",
+        "TileAddWrap",
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 343,
+      "name": "PlaceTreeAtSameHeight",
+      "storage": "static",
+      "type": "void (TileIndex, int)"
+    },
+    {
+      "calls": [
+        "CanPlantTreesOnTile",
+        "GetSnowLine",
+        "GetTileZ",
+        "GetTropicZone",
+        "IncreaseGeneratingWorldProgress",
+        "PlaceTree",
+        "PlaceTreeAtSameHeight",
+        "Random",
+        "RandomTileSeed",
+        "ScaleBySize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 372,
+      "name": "PlaceTreesRandomly",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddTreeCount",
+        "CanPlantTreesOnTile",
+        "DistanceSquare",
+        "GB",
+        "GetTileType",
+        "GetTreeCount",
+        "InteractiveRandom",
+        "IsInsideMM",
+        "IsTileType",
+        "MarkTileDirtyByTile",
+        "PlantTreesOnTile",
+        "SetTreeGrowth",
+        "SetTropicZone",
+        "TileAddWrap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 435,
+      "name": "PlaceTreeGroupAroundTile",
+      "storage": null,
+      "type": "uint (TileIndex, TreeType, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "GB",
+        "NOT_REACHED",
+        "PlaceTreeGroups",
+        "PlaceTreesRandomly",
+        "Random",
+        "ScaleBySize",
+        "SetGeneratingWorldProgress"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 482,
+      "name": "GenerateTrees",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AddTreeCount",
+        "ChangeTownRating",
+        "ClosestTownFromTile",
+        "CreateOrthoDiagonalArea",
+        "Do",
+        "GB",
+        "GetClearGround",
+        "GetIfValid",
+        "GetRandomTreeType",
+        "GetTileSlope",
+        "GetTileType",
+        "GetTreeCount",
+        "GetTropicZone",
+        "GetWaterTileType",
+        "IsBridgeAbove",
+        "IsCoast",
+        "IsInsideBS",
+        "IsInsideMM",
+        "IsSlopeWithOneCornerRaised",
+        "IsValidID",
+        "MarkTileDirtyByTile",
+        "PlantTreesOnTile",
+        "Random",
+        "SetTropicZone",
+        "Size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 517,
+      "name": "CmdPlantTree",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, TileIndex, TileIndex, uint8_t, _Bool)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "CountBits",
+        "DrawClearLandTile",
+        "DrawGroundSprite",
+        "DrawRoughLandTile",
+        "DrawShoreTile",
+        "EndSpriteCombine",
+        "GB",
+        "GetSlopeMaxPixelZ",
+        "GetTreeCount",
+        "GetTreeDensity",
+        "GetTreeGround",
+        "GetTreeGrowth",
+        "GetTreeType",
+        "IsInsideMM",
+        "IsInvisibilitySet",
+        "IsTransparencySet",
+        "SlopeToSpriteOffset",
+        "StartSpriteCombine",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 652,
+      "name": "DrawTile_Trees",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "GetPartialPixelZ",
+        "GetTilePixelSlope"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 725,
+      "name": "GetSlopePixelZ_Trees",
+      "storage": "static",
+      "type": "int (TileIndex, uint, uint, _Bool)"
+    },
+    {
+      "calls": [
+        "ChangeTownRating",
+        "ClosestTownFromTile",
+        "DoClearSquare",
+        "GetTreeCount",
+        "GetTreeType",
+        "IsInsideMM",
+        "IsValidID",
+        "MakeClear"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 733,
+      "name": "ClearTile_Trees",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "GetTileOwner",
+        "GetTreeType",
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 754,
+      "name": "GetTileDesc_Trees",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "Chance16I",
+        "GB",
+        "GetTreeGround",
+        "GetTropicZone",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetTreeGroundDensity",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 767,
+      "name": "TileLoopTreesDesert",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "Chance16I",
+        "GetSnowLine",
+        "GetTileZ",
+        "GetTreeDensity",
+        "GetTreeGround",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetTreeGroundDensity",
+        "SndPlayTileFx",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 794,
+      "name": "TileLoopTreesAlps",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 831,
+      "name": "TreesOnTileCanSpread",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddTreeCount",
+        "AddTreeGrowth",
+        "AmbientSoundEffect",
+        "CanPlantTreesOnTile",
+        "GB",
+        "GetClearDensity",
+        "GetClearGround",
+        "GetTreeCount",
+        "GetTreeDensity",
+        "GetTreeGround",
+        "GetTreeGrowth",
+        "GetTreeType",
+        "GetTropicZone",
+        "IsSnowTile",
+        "IsTileType",
+        "MakeClear",
+        "MakeShore",
+        "MakeSnow",
+        "MarkTileDirtyByTile",
+        "PlantTreesOnTile",
+        "Random",
+        "RandomRange",
+        "SetTreeGroundDensity",
+        "SetTreeGrowth",
+        "TileLoopTreesAlps",
+        "TileLoopTreesDesert",
+        "TileLoop_Water",
+        "TileOffsByDir",
+        "TileX",
+        "TileY",
+        "TreesOnTileCanSpread"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 850,
+      "name": "TileLoop_Trees",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ScaleBySize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 974,
+      "name": "DecrementTreeCounter",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "CanPlantTreesOnTile",
+        "GB",
+        "GetRandomTreeType",
+        "GetTropicZone",
+        "PlantTreesOnTile",
+        "Random",
+        "RandomTileSeed"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 989,
+      "name": "PlantRandomTree",
+      "storage": "static",
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "DecrementTreeCounter",
+        "PlantRandomTree",
+        "ScaleBySize"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1003,
+      "name": "OnTick_Trees",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1027,
+      "name": "InitializeTrees",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "amplitude",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "phase",
+          "type": "float"
+        },
+        {
+          "bits": false,
+          "name": "frequency",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 193,
+      "name": "BlobHarmonic",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PalSpriteID",
+        "Coord2D<int8_t>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 649,
+      "name": "TreeListEnt",
+      "tag": "struct"
+    }
+  ]
+}

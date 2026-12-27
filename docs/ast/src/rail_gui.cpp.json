@@ -1,0 +1,1870 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 57,
+      "name": "_cur_railtype",
+      "storage": "static",
+      "type": "RailType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "_remove_button_clicked",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 59,
+      "name": "_build_depot_direction",
+      "storage": "static",
+      "type": "DiagDirection"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 60,
+      "name": "_convert_signal_button",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 61,
+      "name": "_cur_signal_variant",
+      "storage": "static",
+      "type": "SignalVariant"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_cur_signal_type",
+      "storage": "static",
+      "type": "SignalType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "_waypoint_gui",
+      "storage": "static",
+      "type": "WaypointPickerSelection",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 75,
+      "name": "_station_gui",
+      "storage": "static",
+      "type": "StationPickerSelection",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 132,
+      "name": "_place_depot_extra_track",
+      "storage": "static",
+      "type": "const std::array<DiagDirectionIndexArray<Track>, 3>",
+      "values": [
+        "4",
+        "2",
+        "2",
+        "5",
+        "0",
+        "1",
+        "0",
+        "1",
+        "3",
+        "4",
+        "5",
+        "3"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 139,
+      "name": "_place_depot_extra_dir",
+      "storage": "static",
+      "type": "const std::array<DiagDirectionIndexArray<DiagDirection>, 3>",
+      "values": [
+        "1",
+        "2",
+        "1",
+        "2",
+        "2",
+        "3",
+        "0",
+        "1",
+        "3",
+        "0",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 916,
+      "name": "_nested_build_rail_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "12",
+        "18",
+        "7",
+        "24",
+        "3",
+        "7",
+        "1",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "2",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "3",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "4",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "5",
+        "0",
+        "1",
+        "1",
+        "1",
+        "7",
+        "3",
+        "7",
+        "6",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "7",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "8",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "9",
+        "0",
+        "1",
+        "2",
+        "3",
+        "7",
+        "10",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "11",
+        "0",
+        "1",
+        "2",
+        "3",
+        "7",
+        "12",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "13",
+        "0",
+        "1",
+        "1",
+        "3",
+        "7",
+        "14",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 958,
+      "name": "_build_rail_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "3",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1113,
+      "name": "instance",
+      "storage": null,
+      "type": "StationPickerCallbacks",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1450,
+      "name": "_nested_station_builder_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "16",
+        "7",
+        "17",
+        "7",
+        "24",
+        "26",
+        "1",
+        "7",
+        "26",
+        "0",
+        "0",
+        "10",
+        "-1",
+        "144",
+        "11",
+        "1",
+        "0",
+        "24",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "14",
+        "0",
+        "0",
+        "0",
+        "1",
+        "14",
+        "1",
+        "0",
+        "0",
+        "10",
+        "-1",
+        "144",
+        "11",
+        "1",
+        "0",
+        "24",
+        "1",
+        "0",
+        "1",
+        "6",
+        "14",
+        "2",
+        "6",
+        "14",
+        "3",
+        "6",
+        "14",
+        "4",
+        "6",
+        "14",
+        "5",
+        "6",
+        "14",
+        "6",
+        "6",
+        "14",
+        "7",
+        "6",
+        "14",
+        "8",
+        "10",
+        "-1",
+        "144",
+        "11",
+        "1",
+        "0",
+        "24",
+        "1",
+        "0",
+        "1",
+        "6",
+        "14",
+        "9",
+        "6",
+        "14",
+        "10",
+        "6",
+        "14",
+        "11",
+        "6",
+        "14",
+        "12",
+        "6",
+        "14",
+        "13",
+        "6",
+        "14",
+        "14",
+        "6",
+        "14",
+        "15",
+        "24",
+        "1",
+        "0",
+        "1",
+        "6",
+        "14",
+        "16",
+        "75",
+        "12",
+        "10",
+        "-1",
+        "1",
+        "0",
+        "24",
+        "1",
+        "0",
+        "1",
+        "6",
+        "14",
+        "17",
+        "60",
+        "12",
+        "6",
+        "14",
+        "18",
+        "60",
+        "12",
+        "0",
+        "-1",
+        "19",
+        "1",
+        "1",
+        "1",
+        "0",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1504,
+      "name": "_station_builder_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "56",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1695,
+      "name": "_nested_signal_builder_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "0",
+        "24",
+        "29",
+        "-1",
+        "17",
+        "26",
+        "0",
+        "24",
+        "0",
+        "1",
+        "7",
+        "1",
+        "1",
+        "1",
+        "7",
+        "2",
+        "1",
+        "1",
+        "7",
+        "3",
+        "1",
+        "1",
+        "7",
+        "4",
+        "1",
+        "24",
+        "0",
+        "1",
+        "7",
+        "7",
+        "1",
+        "1",
+        "7",
+        "8",
+        "1",
+        "1",
+        "7",
+        "9",
+        "1",
+        "1",
+        "7",
+        "10",
+        "1",
+        "29",
+        "-1",
+        "18",
+        "1",
+        "7",
+        "0",
+        "0",
+        "26",
+        "0",
+        "24",
+        "0",
+        "1",
+        "7",
+        "5",
+        "1",
+        "1",
+        "7",
+        "6",
+        "1",
+        "24",
+        "0",
+        "1",
+        "7",
+        "11",
+        "1",
+        "1",
+        "7",
+        "12",
+        "1",
+        "26",
+        "0",
+        "3",
+        "7",
+        "13",
+        "0",
+        "1",
+        "1",
+        "7",
+        "0",
+        "1",
+        "26",
+        "2",
+        "1",
+        "0",
+        "1",
+        "10",
+        "-1",
+        "14",
+        "6",
+        "1",
+        "1",
+        "24",
+        "1",
+        "0",
+        "1",
+        "-123",
+        "14",
+        "15",
+        "9",
+        "12",
+        "0",
+        "-123",
+        "14",
+        "16",
+        "9",
+        "12",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1760,
+      "name": "_signal_builder_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "7",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1823,
+      "name": "_nested_build_depot_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "1",
+        "7",
+        "25",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "26",
+        "0",
+        "0",
+        "6",
+        "14",
+        "3",
+        "6",
+        "14",
+        "2",
+        "26",
+        "0",
+        "0",
+        "6",
+        "14",
+        "0",
+        "6",
+        "14",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1843,
+      "name": "_build_depot_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "59",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1936,
+      "name": "instance",
+      "storage": null,
+      "type": "WaypointPickerCallbacks",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1950,
+      "name": "_nested_build_waypoint_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "24",
+        "20",
+        "7",
+        "14",
+        "7",
+        "16",
+        "7",
+        "17",
+        "7",
+        "24"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1964,
+      "name": "_build_waypoint_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "1",
+        "0",
+        "0",
+        "60",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2061,
+      "name": "_check_reset_signal",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameCalendar>",
+      "values": [
+        "4",
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/rail_gui.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "HandleStationPlacement",
+      "storage": "static",
+      "type": "void (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "ShowBuildTrainDepotPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "ShowBuildWaypointPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "ShowStationBuilder",
+      "storage": "static",
+      "type": "Window *(Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 82,
+      "name": "ShowSignalBuilder",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "Convert8bitBooleanCallback",
+        "GetStationCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "IsStationAvailable",
+      "storage": "static",
+      "type": "_Bool (const StationSpec *)"
+    },
+    {
+      "calls": [
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "CcPlaySound_CONSTRUCTION_RAIL",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "CcPlaySound_CONSTRUCTION_RAIL",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "GenericPlaceRail",
+      "storage": "static",
+      "type": "void (TileIndex, Track)"
+    },
+    {
+      "calls": [
+        "DiagdirReachesTracks",
+        "GetRailTileType",
+        "GetTrackBits",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "PlaceExtraDepotRail",
+      "storage": "static",
+      "type": "void (TileIndex, DiagDirection, Track)"
+    },
+    {
+      "calls": [
+        "IsRailDepotTile",
+        "IsTileType",
+        "IsValidTile",
+        "PlaceExtraDepotRail",
+        "ResetObjectToPlace",
+        "SndPlayTileFx",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "CcRailDepot",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex, RailType, DiagDirection)"
+    },
+    {
+      "calls": [
+        "GetAxisForNewRailWaypoint",
+        "Invalid",
+        "IsValidAxis",
+        "Post",
+        "VpSetPlaceSizingLimit",
+        "VpStartPlaceSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "PlaceRail_Waypoint",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "CcStation",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "CcStation",
+        "CommandFlagsToDCFlags",
+        "Do",
+        "GetCommandFlags",
+        "Invalid",
+        "Post",
+        "ShowSelectStationIfNeeded",
+        "VpSetPlaceSizingLimit",
+        "VpStartPlaceSizing",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "PlaceRail_Station",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "CcPlaySound_CONSTRUCTION_RAIL",
+        "FindFirstTrack",
+        "FindWindowById",
+        "GetSignalType",
+        "GetTileTrackStatus",
+        "HasSignalOnTrack",
+        "IsPlainRailTile",
+        "IsValidTrack",
+        "Post",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "GenericPlaceSignals",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetOtherTunnelBridgeEnd",
+        "IsBridgeTile",
+        "VpStartPlaceSizing"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 296,
+      "name": "PlaceRail_Bridge",
+      "storage": "static",
+      "type": "void (TileIndex, Window *)"
+    },
+    {
+      "calls": [
+        "ResetObjectToPlace",
+        "SetRedErrorSquare",
+        "SndPlayTileFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 312,
+      "name": "CcBuildRailTunnel",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, TileIndex)"
+    },
+    {
+      "calls": [
+        "CloseWindowById",
+        "SetSelectionRed"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 326,
+      "name": "ToggleRailButton_Remove",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "ToggleRailButton_Remove"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 340,
+      "name": "RailToolbar_CtrlChanged",
+      "storage": "static",
+      "type": "_Bool (Window *)"
+    },
+    {
+      "calls": [
+        "SetTileSelectSize",
+        "SndClickBeep",
+        "ToggleRailButton_Remove",
+        "VpSetPlaceSizingLimit",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "BuildRailClick_Remove",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [
+        "CcPlaySound_CONSTRUCTION_RAIL",
+        "Post",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 390,
+      "name": "DoRailroadTrack",
+      "storage": "static",
+      "type": "void (Track)"
+    },
+    {
+      "calls": [
+        "DoRailroadTrack",
+        "GenericPlaceRail",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 401,
+      "name": "HandleAutodirPlacement",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CcPlaySound_CONSTRUCTION_RAIL",
+        "FindWindowById",
+        "GenericPlaceSignals",
+        "Post",
+        "TileVirtXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 419,
+      "name": "HandleAutoSignalPlacement",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "BringWindowToFrontById",
+        "CloseWindowByClass",
+        "IsValidID",
+        "ValParamRailType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 975,
+      "name": "ShowBuildRailToolbar",
+      "storage": null,
+      "type": "Window *(RailType)"
+    },
+    {
+      "calls": [
+        "CcStation",
+        "CommandFlagsToDCFlags",
+        "Do",
+        "GetCommandFlags",
+        "Invalid",
+        "Post",
+        "ShowSelectStationIfNeeded",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 995,
+      "name": "HandleStationPlacement",
+      "storage": "static",
+      "type": "void (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "GetCustomStationSpecIndex",
+        "HasStationRail"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1023,
+      "name": "StationUsesDefaultType",
+      "storage": "static",
+      "type": "_Bool (const BaseStation *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1517,
+      "name": "ShowStationBuilder",
+      "storage": "static",
+      "type": "Window *(Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1771,
+      "name": "ShowSignalBuilder",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1850,
+      "name": "ShowBuildTrainDepotPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1972,
+      "name": "ShowBuildWaypointPicker",
+      "storage": "static",
+      "type": "void (Window *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1981,
+      "name": "InitializeRailGui",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "MarkWholeScreenDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1994,
+      "name": "ReinitGuiAfterToggleElrail",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "HasRailTypeAvail",
+        "IsValidID",
+        "NOT_REACHED",
+        "begin",
+        "distance",
+        "find_if"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2005,
+      "name": "SetDefaultRailGui",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FindWindowById",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2046,
+      "name": "ResetSignalVariant",
+      "storage": null,
+      "type": "void (int32_t)"
+    },
+    {
+      "calls": [
+        "ResetSignalVariant"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2071,
+      "name": "InitializeSignalGui",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetCompanyRailTypes",
+        "GetRailTypeInfo",
+        "GetRailTypes",
+        "GetSpriteSize",
+        "GetString",
+        "MakeDropDownListBadgeIconItem",
+        "MakeDropDownListBadgeItem",
+        "MakeDropDownListStringItem",
+        "RailBuildCost",
+        "make_shared",
+        "maxdim",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2084,
+      "name": "GetRailTypeDropDownList",
+      "storage": null,
+      "type": "DropDownList (_Bool, _Bool)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "sel_class",
+          "type": "StationClassID"
+        },
+        {
+          "bits": false,
+          "name": "sel_type",
+          "type": "uint16_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 64,
+      "name": "WaypointPickerSelection",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "sel_class",
+          "type": "StationClassID"
+        },
+        {
+          "bits": false,
+          "name": "sel_type",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "axis",
+          "type": "Axis"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 70,
+      "name": "StationPickerSelection",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "railtype",
+          "type": "RailType"
+        },
+        {
+          "bits": false,
+          "name": "last_user_action",
+          "type": "WidgetID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 444,
+      "methods": [
+        {
+          "calls": [
+            "CloseWindowById",
+            "SetViewportCatchmentStation",
+            "SetViewportCatchmentWaypoint"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "CanBuildVehicleInfrastructure",
+            "CloseWindowById",
+            "SetCursor",
+            "SetWindowDirty",
+            "ValParamRailType"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "CanBuildVehicleInfrastructure",
+            "GetEncodedString",
+            "GuiShowTooltips",
+            "end"
+          ],
+          "name": "OnTooltip",
+          "type": "_Bool (Point, WidgetID, TooltipCloseCondition)"
+        },
+        {
+          "calls": [
+            "GetRailTypeInfo"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "ModifyRailType",
+          "type": "void (RailType)"
+        },
+        {
+          "calls": [],
+          "name": "UpdateRemoveWidgetStatus",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [
+            "GetRailTypeInfo",
+            "GetString",
+            "PackVelocity"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetRailTypeInfo",
+            "NOT_REACHED"
+          ],
+          "name": "GetCursorForWidget",
+          "type": "CursorID (WidgetID)"
+        },
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "GetHighLightStyleForWidget",
+          "type": "HighLightStyle (WidgetID)"
+        },
+        {
+          "calls": [
+            "BuildRailClick_Remove",
+            "HandlePlacePushButton",
+            "RailToolbar_CtrlChanged",
+            "ShowBuildTrainDepotPicker",
+            "ShowBuildWaypointPicker",
+            "ShowSignalBuilder",
+            "ShowStationBuilder"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "IsSpecialHotkey",
+            "MarkTileDirtyByTile",
+            "TileVirtXY"
+          ],
+          "name": "OnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "CcBuildRailTunnel",
+            "CcRailDepot",
+            "NOT_REACHED",
+            "PlaceProc_DemolishArea",
+            "PlaceRail_Bridge",
+            "PlaceRail_Station",
+            "PlaceRail_Waypoint",
+            "Post",
+            "VpStartPlaceSizing"
+          ],
+          "name": "OnPlaceObject",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "FindWindowById",
+            "VpSelectTilesWithMethod"
+          ],
+          "name": "OnPlaceDrag",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point)"
+        },
+        {
+          "calls": [
+            "AlignInitialConstructionToolbar"
+          ],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "CcPlaySound_CONSTRUCTION_RAIL",
+            "CommandFlagsToDCFlags",
+            "Do",
+            "GUIPlaceProcDragXY",
+            "GetCommandFlags",
+            "HandleAutoSignalPlacement",
+            "HandleAutodirPlacement",
+            "HandleStationPlacement",
+            "Invalid",
+            "NOT_REACHED",
+            "Post",
+            "ResetObjectToPlace",
+            "ShowBuildBridgeWindow",
+            "ShowSelectRailWaypointIfNeeded"
+          ],
+          "name": "OnPlaceMouseUp",
+          "type": "void (ViewportPlaceMethod, ViewportDragDropSelectionProcess, Point, TileIndex, TileIndex)"
+        },
+        {
+          "calls": [
+            "CloseWindowByClass",
+            "CloseWindowById",
+            "SetViewportCatchmentStation",
+            "SetViewportCatchmentWaypoint"
+          ],
+          "name": "OnPlaceObjectAbort",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "Do",
+            "VpSetPresizeRange"
+          ],
+          "name": "OnPlacePresize",
+          "type": "void (Point, TileIndex)"
+        },
+        {
+          "calls": [
+            "RailToolbar_CtrlChanged"
+          ],
+          "name": "OnCTRLStateChange",
+          "type": "EventState (void)"
+        },
+        {
+          "calls": [
+            "CheckRedrawRailWaypointCoverage"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "GetListIndexStep",
+            "HasRailTypeAvail",
+            "SetCursor",
+            "SetWindowDirty"
+          ],
+          "name": "ChangeRailTypeOnHotkey",
+          "type": "EventState (int)"
+        },
+        {
+          "calls": [
+            "ShowBuildRailToolbar"
+          ],
+          "name": "RailToolbarGlobalHotkeys",
+          "type": "EventState (int)"
+        }
+      ],
+      "name": "BuildRailToolbarWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerCallbacksNewGRFClass<StationClass>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1031,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetClassTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetCollectionTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [
+            "Classes",
+            "IsWaypointClass"
+          ],
+          "name": "IsActive",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "Classes"
+          ],
+          "name": "HasClassChoice",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedClass",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedClass",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [
+            "IsWaypointClass"
+          ],
+          "name": "GetClassName",
+          "type": "StringID (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedType",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedType",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeName",
+          "type": "StringID (int, int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeBadges",
+          "type": "std::span<const BadgeID> (int, int) const"
+        },
+        {
+          "calls": [
+            "IsStationAvailable"
+          ],
+          "name": "IsTypeAvailable",
+          "type": "_Bool (int, int) const"
+        },
+        {
+          "calls": [
+            "DrawStationTile",
+            "StationPickerDrawSprite",
+            "to_underlying"
+          ],
+          "name": "DrawType",
+          "type": "void (int, int, int, int) const"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "StationUsesDefaultType"
+          ],
+          "name": "FillUsedItems",
+          "type": "void (std::set<PickerItem> &)"
+        }
+      ],
+      "name": "StationPickerCallbacks",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "PickerWindow"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "coverage_height",
+          "type": "uint"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1115,
+      "methods": [
+        {
+          "calls": [
+            "HasBit"
+          ],
+          "name": "CheckSelectedSize",
+          "type": "void (const StationSpec *)"
+        },
+        {
+          "calls": [
+            "to_underlying"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "CloseWindowById"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "Get"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        },
+        {
+          "calls": [
+            "DrawBadgeNameList",
+            "DrawStationCoverageAreaText",
+            "Get",
+            "HasBit",
+            "SetTileSelectBigSize",
+            "SetTileSelectSize",
+            "swap"
+          ],
+          "name": "OnPaint",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawStationTile",
+            "FillDrawPixelInfo",
+            "ScaleSpriteTrad",
+            "StationPickerDrawSprite"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "CloseWindowById",
+            "Get",
+            "HasBit",
+            "SetViewportCatchmentStation",
+            "SndClickBeep",
+            "to_underlying"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "CheckRedrawStationCoverage"
+          ],
+          "name": "OnRealtimeTick",
+          "type": "void (uint)"
+        },
+        {
+          "calls": [
+            "FindWindowById",
+            "ShowStationBuilder"
+          ],
+          "name": "BuildRailStationGlobalHotkeys",
+          "type": "EventState (int)"
+        }
+      ],
+      "name": "BuildRailStationWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindowBase"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "sig_sprite_size",
+          "type": "Dimension"
+        },
+        {
+          "bits": false,
+          "name": "sig_sprite_bottom_offset",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1522,
+      "methods": [
+        {
+          "calls": [
+            "CentreBounds",
+            "DrawSprite",
+            "GetSpriteSize"
+          ],
+          "name": "DrawSignalSprite",
+          "type": "void (const Rect &, SpriteID) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSignalUIMode",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [
+            "GetRailTypeInfo",
+            "GetSpriteSize",
+            "max"
+          ],
+          "name": "OnInit",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetDigitWidth",
+            "IsInsideMM",
+            "max"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "GetString"
+          ],
+          "name": "GetWidgetString",
+          "type": "std::string (WidgetID, StringID) const"
+        },
+        {
+          "calls": [
+            "GetRailTypeInfo",
+            "IsInsideMM",
+            "to_underlying"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "FindWindowById",
+            "SndClickBeep",
+            "ToggleRailButton_Remove",
+            "to_underlying"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [
+            "to_underlying"
+          ],
+          "name": "OnInvalidateData",
+          "type": "void (int, _Bool)"
+        }
+      ],
+      "name": "BuildSignalWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerWindowBase"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1776,
+      "methods": [
+        {
+          "calls": [
+            "IsInsideMM",
+            "ScaleGUITrad"
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [
+            "DrawTrainDepotSprite",
+            "FillDrawPixelInfo",
+            "IsInsideMM",
+            "ScaleSpriteTrad",
+            "to_underlying"
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [
+            "SndClickBeep"
+          ],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        }
+      ],
+      "name": "BuildRailDepotWindow",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PickerCallbacksNewGRFClass<StationClass>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1855,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetFeature",
+          "type": "GrfSpecFeature (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetClassTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetCollectionTooltip",
+          "type": "StringID (void) const"
+        },
+        {
+          "calls": [
+            "Classes",
+            "IsWaypointClass"
+          ],
+          "name": "IsActive",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "Classes"
+          ],
+          "name": "HasClassChoice",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "ResetObjectToPlace"
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedClass",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedClass",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [
+            "IsWaypointClass"
+          ],
+          "name": "GetClassName",
+          "type": "StringID (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetSelectedType",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "SetSelectedType",
+          "type": "void (int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeName",
+          "type": "StringID (int, int) const"
+        },
+        {
+          "calls": [],
+          "name": "GetTypeBadges",
+          "type": "std::span<const BadgeID> (int, int) const"
+        },
+        {
+          "calls": [
+            "IsStationAvailable"
+          ],
+          "name": "IsTypeAvailable",
+          "type": "_Bool (int, int) const"
+        },
+        {
+          "calls": [
+            "DrawWaypointSprite"
+          ],
+          "name": "DrawType",
+          "type": "void (int, int, int, int) const"
+        },
+        {
+          "calls": [
+            "HasBit",
+            "Iterate",
+            "StationUsesDefaultType"
+          ],
+          "name": "FillUsedItems",
+          "type": "void (std::set<PickerItem> &)"
+        }
+      ],
+      "name": "WaypointPickerCallbacks",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "PickerWindow"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1938,
+      "name": "BuildRailWaypointWindow",
+      "tag": "struct"
+    }
+  ]
+}

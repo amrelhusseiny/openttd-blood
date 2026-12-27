@@ -1,0 +1,102 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/tile_map.cpp",
+  "functions": [
+    {
+      "calls": [
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "GetTileSlopeGivenHeight",
+      "storage": "static",
+      "type": "std::tuple<Slope, int> (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetTileSlopeGivenHeight",
+        "MaxX",
+        "MaxY",
+        "TileHeight",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "GetTileSlopeZ",
+      "storage": null,
+      "type": "std::tuple<Slope, int> (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileSlopeGivenHeight",
+        "TileHeightOutsideMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "GetTilePixelSlopeOutsideMap",
+      "storage": null,
+      "type": "std::tuple<Slope, int> (int, int)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "MaxY",
+        "TileHeight",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "IsTileFlat",
+      "storage": null,
+      "type": "_Bool (TileIndex, int *)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "MaxY",
+        "TileHeight",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "GetTileZ",
+      "storage": null,
+      "type": "int (TileIndex)"
+    },
+    {
+      "calls": [
+        "MaxX",
+        "MaxY",
+        "TileHeight",
+        "TileX",
+        "TileXY",
+        "TileY",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "GetTileMaxZ",
+      "storage": null,
+      "type": "int (TileIndex)"
+    }
+  ],
+  "types": []
+}

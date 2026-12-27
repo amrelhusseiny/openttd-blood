@@ -1,0 +1,229 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/linkgraph/mcf.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "IsBetter",
+      "storage": null,
+      "type": "_Bool (const DistanceAnnotation *, uint, int, uint) const"
+    },
+    {
+      "calls": [
+        "GetCapacityRatio",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 241,
+      "name": "IsBetter",
+      "storage": null,
+      "type": "_Bool (const CapacityAnnotation *, uint, int, uint) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 320,
+      "name": "CleanupPaths",
+      "storage": null,
+      "type": "void (NodeID, PathVector &)"
+    },
+    {
+      "calls": [
+        "Clamp"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 353,
+      "name": "PushFlow",
+      "storage": null,
+      "type": "uint (Node &, NodeID, Path *, uint, uint)"
+    },
+    {
+      "calls": [
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 369,
+      "name": "FindCycleFlow",
+      "storage": null,
+      "type": "uint (const PathVector &, const Path *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 386,
+      "name": "EliminateCycle",
+      "storage": null,
+      "type": "void (PathVector &, Path *, uint)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 417,
+      "name": "EliminateCycles",
+      "storage": null,
+      "type": "_Bool (PathVector &, NodeID, NodeID)"
+    },
+    {
+      "calls": [
+        "fill"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 490,
+      "name": "EliminateCycles",
+      "storage": null,
+      "type": "_Bool (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Path"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 24,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsBetter",
+          "type": "_Bool (const DistanceAnnotation *, uint, int, uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetAnnotation",
+          "type": "uint (void) const"
+        },
+        {
+          "calls": [],
+          "name": "UpdateAnnotation",
+          "type": "void (void)"
+        }
+      ],
+      "name": "DistanceAnnotation",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "Path"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "cached_annotation",
+          "type": "int"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 61,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsBetter",
+          "type": "_Bool (const CapacityAnnotation *, uint, int, uint) const"
+        },
+        {
+          "calls": [],
+          "name": "GetAnnotation",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "UpdateAnnotation",
+          "type": "void (void)"
+        }
+      ],
+      "name": "CapacityAnnotation",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "job",
+          "type": "LinkGraphJob &"
+        },
+        {
+          "bits": false,
+          "name": "i",
+          "type": "std::vector<LinkGraphJob::EdgeAnnotation>::const_iterator"
+        },
+        {
+          "bits": false,
+          "name": "end",
+          "type": "std::vector<LinkGraphJob::EdgeAnnotation>::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 101,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetNode",
+          "type": "void (NodeID, NodeID)"
+        },
+        {
+          "calls": [],
+          "name": "Next",
+          "type": "NodeID (void)"
+        }
+      ],
+      "name": "GraphEdgeIterator",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "job",
+          "type": "LinkGraphJob &"
+        },
+        {
+          "bits": false,
+          "name": "station_to_node",
+          "type": "TypedIndexContainer<std::vector<NodeID>, StationID>"
+        },
+        {
+          "bits": false,
+          "name": "it",
+          "type": "FlowStat::SharesMap::const_iterator"
+        },
+        {
+          "bits": false,
+          "name": "end",
+          "type": "FlowStat::SharesMap::const_iterator"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 139,
+      "methods": [
+        {
+          "calls": [],
+          "name": "SetNode",
+          "type": "void (NodeID, NodeID)"
+        },
+        {
+          "calls": [],
+          "name": "Next",
+          "type": "NodeID (void)"
+        }
+      ],
+      "name": "FlowEdgeIterator",
+      "tag": "class"
+    }
+  ]
+}

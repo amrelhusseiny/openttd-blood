@@ -1,0 +1,111 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/bmp.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/bmp.cpp",
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "BmpRead1",
+      "storage": "static",
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "GB",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "BmpRead4",
+      "storage": "static",
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "GB",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 71,
+      "name": "BmpRead4Rle",
+      "storage": "static",
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "GB",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "BmpRead8",
+      "storage": "static",
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "BmpRead8Rle",
+      "storage": "static",
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "GB",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 217,
+      "name": "BmpRead24",
+      "storage": "static",
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "BmpReadHeader",
+      "storage": null,
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    },
+    {
+      "calls": [
+        "BmpRead1",
+        "BmpRead24",
+        "BmpRead4",
+        "BmpRead4Rle",
+        "BmpRead8",
+        "BmpRead8Rle",
+        "NOT_REACHED",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 313,
+      "name": "BmpReadBitmap",
+      "storage": null,
+      "type": "bool (RandomAccessFile &, BmpInfo &, BmpData &)"
+    }
+  ],
+  "types": []
+}

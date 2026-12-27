@@ -1,0 +1,360 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "SIG_TBU_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "64"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "SIG_TBD_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "256"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "SIG_GLOB_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "128"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "SIG_GLOB_UPDATE",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "64"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_enterdir_to_trackbits",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<TrackBits>",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 41,
+      "name": "_enterdir_to_trackdirbits",
+      "storage": "static",
+      "type": "const DiagDirectionIndexArray<TrackdirBits>",
+      "values": [
+        "8",
+        "10",
+        "5",
+        "9",
+        "11",
+        "13",
+        "0",
+        "3",
+        "12",
+        "1",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 190,
+      "name": "_tbuset",
+      "storage": "static",
+      "type": "SmallSet<Trackdir, SIG_TBU_SIZE>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 191,
+      "name": "_tbdset",
+      "storage": "static",
+      "type": "SmallSet<DiagDirection, SIG_TBD_SIZE>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 192,
+      "name": "_globset",
+      "storage": "static",
+      "type": "SmallSet<DiagDirection, SIG_GLOB_SIZE>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 574,
+      "name": "_last_owner",
+      "storage": "static",
+      "type": "Owner",
+      "values": []
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Train",
+          "value": "0"
+        },
+        {
+          "name": "Exit",
+          "value": "1"
+        },
+        {
+          "name": "MultiExit",
+          "value": "2"
+        },
+        {
+          "name": "Green",
+          "value": "3"
+        },
+        {
+          "name": "MultiGreen",
+          "value": "4"
+        },
+        {
+          "name": "Full",
+          "value": "5"
+        },
+        {
+          "name": "Pbs",
+          "value": "6"
+        },
+        {
+          "name": "Split",
+          "value": "7"
+        },
+        {
+          "name": "Enter",
+          "value": "8"
+        },
+        {
+          "name": "MultiEnter",
+          "value": "9"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 252,
+      "name": "SigFlag",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/signal.cpp",
+  "functions": [
+    {
+      "calls": [
+        "From"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 200,
+      "name": "IsTrainAndNotInDepot",
+      "storage": "static",
+      "type": "_Bool (const Vehicle *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 219,
+      "name": "CheckAddToTodoSet",
+      "storage": "static",
+      "type": "_Bool (TileIndex, DiagDirection, TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "CheckAddToTodoSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 243,
+      "name": "MaybeAddToTodoSet",
+      "storage": "static",
+      "type": "_Bool (TileIndex, DiagDirection, TileIndex, DiagDirection)"
+    },
+    {
+      "calls": [
+        "DiagDirToAxis",
+        "EnsureNoTrainOnTrackBits",
+        "GetCrossingRoadAxis",
+        "GetOtherTunnelBridgeEnd",
+        "GetRailDepotDirection",
+        "GetRailStationAxis",
+        "GetSignalStateByTrackdir",
+        "GetSignalType",
+        "GetTileOwner",
+        "GetTileType",
+        "GetTrackBits",
+        "GetTunnelBridgeDirection",
+        "GetTunnelBridgeTransportType",
+        "HasSignalOnTrack",
+        "HasSignalOnTrackdir",
+        "HasSignals",
+        "HasStationRail",
+        "HasVehicleOnTile",
+        "IsLevelCrossing",
+        "IsOnewaySignal",
+        "IsPbsSignal",
+        "IsPresignalExit",
+        "IsRailDepot",
+        "IsStationTileBlocked",
+        "IsTrainAndNotInDepot",
+        "MaybeAddToTodoSet",
+        "ReverseDiagDir",
+        "ReverseTrackdir",
+        "TileOffsByDiagDir",
+        "TrackBitsToTrack",
+        "TrackBitsToTrackdirBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 274,
+      "name": "ExploreSegment",
+      "storage": "static",
+      "type": "SigFlags (Owner)"
+    },
+    {
+      "calls": [
+        "GetRailReservationTrackBits",
+        "GetSignalStateByTrackdir",
+        "GetSignalType",
+        "HasSignalOnTrackdir",
+        "IsPbsSignal",
+        "IsPresignalEntry",
+        "IsPresignalExit",
+        "MarkTileDirtyByTile",
+        "ReverseTrackdir",
+        "SetSignalStateByTrackdir",
+        "TrackdirToExitdir",
+        "TrackdirToTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 418,
+      "name": "UpdateSignalsAroundSegment",
+      "storage": "static",
+      "type": "void (SigFlags)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 472,
+      "name": "ResetSets",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ExploreSegment",
+        "GetOtherTunnelBridgeEnd",
+        "GetTileTrackStatus",
+        "GetTileType",
+        "IsRailDepot",
+        "ResetSets",
+        "ReverseDiagDir",
+        "TileOffsByDiagDir",
+        "TrackdirBitsToTrackBits",
+        "UpdateSignalsAroundSegment"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 487,
+      "name": "UpdateSignalsInBuffer",
+      "storage": "static",
+      "type": "SigSegState (Owner)"
+    },
+    {
+      "calls": [
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "UpdateSignalsInBuffer",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "UpdateSignalsInBuffer",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 597,
+      "name": "AddTrackToSignalBuffer",
+      "storage": null,
+      "type": "void (TileIndex, Track, Owner)"
+    },
+    {
+      "calls": [
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 629,
+      "name": "AddSideToSignalBuffer",
+      "storage": null,
+      "type": "void (TileIndex, DiagDirection, Owner)"
+    },
+    {
+      "calls": [
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 655,
+      "name": "UpdateSignalsOnSegment",
+      "storage": null,
+      "type": "SigSegState (TileIndex, DiagDirection, Owner)"
+    },
+    {
+      "calls": [
+        "AddTrackToSignalBuffer",
+        "UpdateSignalsInBuffer"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "SetSignalsOnBothDir",
+      "storage": null,
+      "type": "void (TileIndex, Track, Owner)"
+    }
+  ],
+  "types": []
+}

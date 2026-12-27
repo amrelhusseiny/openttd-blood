@@ -1,0 +1,298 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_gui.cpp",
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "MAX_BADGE_HEIGHT",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "12"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "MAX_BADGE_WIDTH",
+      "storage": "static",
+      "type": "const uint",
+      "values": [
+        "2"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "BADGE_CLICK_NONE",
+          "value": null
+        },
+        {
+          "name": "BADGE_CLICK_MOVE_UP",
+          "value": null
+        },
+        {
+          "name": "BADGE_CLICK_MOVE_DOWN",
+          "value": null
+        },
+        {
+          "name": "BADGE_CLICK_TOGGLE_ICON",
+          "value": null
+        },
+        {
+          "name": "BADGE_CLICK_TOGGLE_FILTER",
+          "value": null
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 344,
+      "name": "BadgeClick",
+      "underlying": "int"
+    }
+  ],
+  "file": "src/newgrf_badge_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetBadgeSprite",
+        "GetBadges",
+        "GetSprite",
+        "UnScaleByZoom",
+        "max",
+        "min",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "GetBadgeMaximalDimension",
+      "storage": "static",
+      "type": "Dimension (BadgeClassID, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "operator<",
+        "operator<=>"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "operator<",
+      "storage": "static",
+      "type": "bool (const GUIBadgeClasses::Element &, const GUIBadgeClasses::Element &)"
+    },
+    {
+      "calls": [
+        "AppendStringInPlace",
+        "DrawStringMultiLine",
+        "GetBadge",
+        "GetClassBadge",
+        "GetListSeparator",
+        "GetString",
+        "move",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "DrawBadgeNameList",
+      "storage": null,
+      "type": "int (Rect, std::span<const BadgeID>, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "DrawSpriteIgnorePadding",
+        "GetBadge",
+        "GetBadgeSprite",
+        "ScaleGUITrad",
+        "operator*",
+        "operator++",
+        "operator=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "DrawBadgeColumn",
+      "storage": null,
+      "type": "void (Rect, int, const GUIBadgeClasses &, std::span<const BadgeID>, GrfSpecFeature, std::optional<TimerGameCalendar::Date>, PaletteID)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 269,
+      "name": "MakeDropDownListBadgeItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (const std::shared_ptr<GUIBadgeClasses> &, std::span<const BadgeID>, GrfSpecFeature, std::optional<TimerGameCalendar::Date>, std::string &&, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 274,
+      "name": "MakeDropDownListBadgeItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (const std::shared_ptr<GUIBadgeClasses> &, std::span<const BadgeID>, GrfSpecFeature, std::optional<TimerGameCalendar::Date>, Money, std::string &&, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 279,
+      "name": "MakeDropDownListBadgeIconItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (const std::shared_ptr<GUIBadgeClasses> &, std::span<const BadgeID>, GrfSpecFeature, std::optional<TimerGameCalendar::Date>, Money, const Dimension &, SpriteID, PaletteID, std::string &&, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetBadgeClassConfigItem",
+        "GetClassBadge",
+        "GetString",
+        "MakeDropDownListDividerItem",
+        "MakeDropDownListStringItem",
+        "get",
+        "make_unique",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "BuildBadgeClassConfigurationList",
+      "storage": null,
+      "type": "DropDownList (const GUIBadgeClasses &, uint, std::span<const StringID>, Colours)"
+    },
+    {
+      "calls": [
+        "GetBadgeClassConfiguration",
+        "ResetBadgeFilter",
+        "end",
+        "operator()",
+        "operator->",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 404,
+      "name": "BadgeClassToggleVisibility",
+      "storage": "static",
+      "type": "void (GrfSpecFeature, Badge &, int, BadgeFilterChoices &)"
+    },
+    {
+      "calls": [
+        "GetBadgeClassConfiguration",
+        "begin",
+        "end",
+        "next",
+        "operator()",
+        "operator->",
+        "operator==",
+        "prev",
+        "rotate"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "BadgeClassMovePrevious",
+      "storage": "static",
+      "type": "void (GrfSpecFeature, Badge &)"
+    },
+    {
+      "calls": [
+        "GetBadgeClassConfiguration",
+        "end",
+        "next",
+        "operator()",
+        "operator->",
+        "operator==",
+        "rotate"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_badge_gui.cpp",
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "BadgeClassMoveNext",
+      "storage": "static",
+      "type": "void (GrfSpecFeature, Badge &, uint)"
+    },
+    {
+      "calls": [
+        "BadgeClassMoveNext",
+        "BadgeClassMovePrevious",
+        "BadgeClassToggleVisibility",
+        "GetClassBadge",
+        "ResetBadgeClassConfiguration"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 485,
+      "name": "HandleBadgeConfigurationDropDownClick",
+      "storage": null,
+      "type": "bool (GrfSpecFeature, uint, int, int, BadgeFilterChoices &)"
+    },
+    {
+      "calls": [
+        "GetBadgeClassConfigItem",
+        "GetClassBadge",
+        "get",
+        "make_unique",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 581,
+      "name": "AddBadgeDropdownFilters",
+      "storage": null,
+      "type": "std::pair<WidgetID, WidgetID> (Window *, WidgetID, WidgetID, Colours, GrfSpecFeature)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 606,
+      "name": "ResetBadgeFilter",
+      "storage": null,
+      "type": "void (BadgeFilterChoices &, BadgeClassID)"
+    },
+    {
+      "calls": [
+        "GetBadge",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 617,
+      "name": "SetBadgeFilter",
+      "storage": null,
+      "type": "void (BadgeFilterChoices &, BadgeID)"
+    }
+  ],
+  "types": []
+}

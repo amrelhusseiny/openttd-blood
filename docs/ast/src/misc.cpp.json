@@ -1,0 +1,250 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/misc.cpp",
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_cur_tileloop_tile",
+      "storage": "extern",
+      "type": "TileIndex"
+    }
+  ],
+  "enums": [],
+  "file": "src/misc.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "MakeNewgameSettingsLive",
+      "storage": "extern",
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "InitializeSound",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "InitializeMusic",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "InitializeVehicles",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "InitializeRailGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "InitializeRoadGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "InitializeAirportGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "InitializeDockGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "InitializeGraphGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "InitializeObjectGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "InitializeTownGui",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "InitializeIndustries",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "InitializeObjects",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "InitializeTrees",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "InitializeCompanies",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "InitializeCheats",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "InitializeOldNames",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "RandomBytesWithFallback",
+        "crypto_blake2b_final",
+        "crypto_blake2b_init",
+        "crypto_blake2b_update",
+        "duration_cast",
+        "format",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GenerateUid",
+      "storage": null,
+      "type": "std::string (std::string_view)"
+    },
+    {
+      "calls": [
+        "GenerateUid",
+        "IsActive",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "GenerateSavegameId",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "Allocate",
+        "Clean",
+        "Clear",
+        "ConvertYMDToDate",
+        "InitNewsItemStructs",
+        "InitTextEffects",
+        "Initialize",
+        "InitializeAirportGui",
+        "InitializeAnimatedTiles",
+        "InitializeCheats",
+        "InitializeCompanies",
+        "InitializeDockGui",
+        "InitializeEconomy",
+        "InitializeGraphGui",
+        "InitializeIndustries",
+        "InitializeLandscape",
+        "InitializeMusic",
+        "InitializeObjectGui",
+        "InitializeObjects",
+        "InitializeOldNames",
+        "InitializeRailGui",
+        "InitializeRoadGui",
+        "InitializeScriptGui",
+        "InitializeSound",
+        "InitializeTownGui",
+        "InitializeTrees",
+        "InitializeVehicles",
+        "MakeNewgameSettingsLive",
+        "NetworkInitChatMessage",
+        "RebuildStationKdtree",
+        "RebuildTownKdtree",
+        "RebuildViewportKdtree",
+        "ResetObjectToPlace",
+        "ResetPersistentNewGRFData",
+        "SetDate",
+        "UnInitWindowSystem",
+        "UsingWallclockUnits",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 97,
+      "name": "InitializeGame",
+      "storage": null,
+      "type": "void (uint, uint, bool, bool)"
+    }
+  ],
+  "types": []
+}

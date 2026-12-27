@@ -1,0 +1,526 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_original_sounds",
+      "storage": "static",
+      "type": "std::array<SoundEntry, ORIGINAL_SAMPLE_COUNT>",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 124,
+      "name": "_vol_factor_by_zoom",
+      "storage": "static",
+      "type": "const EnumIndexArray<uint8_t, ZoomLevel, ZoomLevel::End>",
+      "values": [
+        "255",
+        "255",
+        "255",
+        "190",
+        "134",
+        "87"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 128,
+      "name": "_sound_base_vol",
+      "storage": "static",
+      "type": "const uint8_t[73]",
+      "values": [
+        "128",
+        "90",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "90",
+        "90",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "80",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "90",
+        "90",
+        "90",
+        "128",
+        "90",
+        "128",
+        "128",
+        "90",
+        "128",
+        "128",
+        "128",
+        "90",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "90",
+        "128",
+        "128",
+        "128",
+        "128",
+        "90",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "128",
+        "90",
+        "90",
+        "90",
+        "128",
+        "128",
+        "128",
+        "90"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 141,
+      "name": "_sound_idx",
+      "storage": "static",
+      "type": "const uint8_t[73]",
+      "values": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "0",
+        "1",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70",
+        "71",
+        "72"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 266,
+      "name": "_sound_file_names",
+      "storage": "static",
+      "type": "const std::string_view[1]",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/sound.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ClrBit",
+        "DebugPrint",
+        "GB",
+        "HasBit",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "OpenBankFile",
+      "storage": "static",
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "LoadSound",
+        "MxSetChannelRawSrc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "SetBankSource",
+      "storage": "static",
+      "type": "_Bool (MixerChannel *, SoundEntry *, SoundID)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetUsedSet",
+        "IsVisibleSeverity",
+        "OpenBankFile",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "InitializeSound",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetSound",
+        "MxActivateChannel",
+        "MxAllocateChannel",
+        "MxSetChannelVolume",
+        "SetBankSource"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "StartSound",
+      "storage": "static",
+      "type": "void (SoundID, float, uint)"
+    },
+    {
+      "calls": [
+        "AllocateSound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 154,
+      "name": "SndCopyToPool",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetIndexOfUsedSet",
+        "GetSet",
+        "GetSound",
+        "InitializeSound",
+        "InvalidateWindowData",
+        "MxCloseAllChannels",
+        "SetSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "ChangeSoundSet",
+      "storage": null,
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "StartSound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "SndPlayScreenCoordFx",
+      "storage": "static",
+      "type": "void (SoundID, int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetSlopePixelZ",
+        "MaxX",
+        "MaxY",
+        "RemapCoords",
+        "SndPlayScreenCoordFx",
+        "TileX",
+        "TileY",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 224,
+      "name": "SndPlayTileFx",
+      "storage": null,
+      "type": "void (SoundID, TileIndex)"
+    },
+    {
+      "calls": [
+        "SndPlayScreenCoordFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "SndPlayVehicleFx",
+      "storage": null,
+      "type": "void (SoundID, const Vehicle *)"
+    },
+    {
+      "calls": [
+        "StartSound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 244,
+      "name": "SndPlayFx",
+      "storage": null,
+      "type": "void (SoundID)"
+    },
+    {
+      "calls": [
+        "SndPlayFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 252,
+      "name": "SndClickBeep",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SndPlayFx"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "SndConfirmBeep",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "GetFilenames",
+      "storage": null,
+      "type": "std::span<const std::string_view> (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "GetExtension",
+      "storage": null,
+      "type": "std::string_view (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "DetermineBestSet",
+      "storage": null,
+      "type": "_Bool (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "FileScanner"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 306,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "end",
+            "format",
+            "ignore_unused",
+            "join",
+            "make_unique",
+            "move"
+          ],
+          "name": "AddFile",
+          "type": "_Bool (const std::string &, size_t, const std::string &)"
+        },
+        {
+          "calls": [],
+          "name": "GetExtension",
+          "type": "std::string_view (void)"
+        },
+        {
+          "calls": [],
+          "name": "GetDuplicateSets",
+          "type": "std::span<const std::unique_ptr<struct SoundsSet> > (void)"
+        },
+        {
+          "calls": [],
+          "name": "DetermineBestSet",
+          "type": "_Bool (void)"
+        },
+        {
+          "calls": [
+            "GetExtension"
+          ],
+          "name": "FindSets",
+          "type": "uint (void)"
+        },
+        {
+          "calls": [],
+          "name": "GetAvailableSets",
+          "type": "std::span<const std::unique_ptr<struct SoundsSet> > (void)"
+        },
+        {
+          "calls": [
+            "CheckExternalFiles",
+            "DetermineBestSet"
+          ],
+          "name": "SetSet",
+          "type": "_Bool (const struct SoundsSet *)"
+        },
+        {
+          "calls": [
+            "SetSet"
+          ],
+          "name": "SetSetByName",
+          "type": "_Bool (const std::string &)"
+        },
+        {
+          "calls": [
+            "SetSet"
+          ],
+          "name": "SetSetByShortname",
+          "type": "_Bool (uint32_t)"
+        },
+        {
+          "calls": [
+            "format_to"
+          ],
+          "name": "GetSetsList",
+          "type": "void (std::back_insert_iterator<std::string> &)"
+        },
+        {
+          "calls": [
+            "GetAvailableSets"
+          ],
+          "name": "GetNumSets",
+          "type": "int (void)"
+        },
+        {
+          "calls": [],
+          "name": "GetIndexOfUsedSet",
+          "type": "int (void)"
+        },
+        {
+          "calls": [
+            "FatalErrorI",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "GetSet",
+          "type": "const struct SoundsSet *(int)"
+        },
+        {
+          "calls": [],
+          "name": "GetUsedSet",
+          "type": "const struct SoundsSet *(void)"
+        },
+        {
+          "calls": [
+            "GetAvailableSets",
+            "GetDuplicateSets",
+            "TryGetBaseSetFile"
+          ],
+          "name": "HasSet",
+          "type": "_Bool (const ContentInfo &, _Bool)"
+        }
+      ],
+      "name": "BaseMedia",
+      "tag": "class"
+    }
+  ]
+}

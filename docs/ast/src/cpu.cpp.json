@@ -1,0 +1,33 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/cpu.cpp",
+  "functions": [
+    {
+      "calls": [
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "CPUID",
+      "storage": "static",
+      "type": "CPUIDArray (int)"
+    },
+    {
+      "calls": [
+        "CPUID",
+        "HasBit",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "HasCPUIDFlag",
+      "storage": null,
+      "type": "bool (uint, uint, uint)"
+    }
+  ],
+  "types": []
+}

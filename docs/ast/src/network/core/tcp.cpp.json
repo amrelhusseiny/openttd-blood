@@ -1,0 +1,84 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/tcp.cpp",
+  "functions": [
+    {
+      "calls": [
+        "close"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "CloseSocket",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (_Bool)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "SendPacket",
+      "storage": null,
+      "type": "void (std::unique_ptr<Packet> &&)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "SendPackets",
+      "storage": null,
+      "type": "SendPacketsState (_Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetLast",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "ReceivePacket",
+      "storage": null,
+      "type": "std::unique_ptr<Packet> (void)"
+    },
+    {
+      "calls": [
+        "select"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "CanSendReceive",
+      "storage": null,
+      "type": "_Bool (void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,207 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "WHITESPACE_NO_NEWLINE",
+      "storage": null,
+      "type": "const std::string_view",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "WHITESPACE_OR_NEWLINE",
+      "storage": null,
+      "type": "const std::string_view",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/core/string_consumer.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "LogError",
+      "storage": null,
+      "type": "void (std::string &&)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "PeekUint8",
+      "storage": null,
+      "type": "std::optional<uint8_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "PeekUint16LE",
+      "storage": null,
+      "type": "std::optional<uint16_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "PeekUint32LE",
+      "storage": null,
+      "type": "std::optional<uint32_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "PeekUint64LE",
+      "storage": null,
+      "type": "std::optional<uint64_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "PeekChar",
+      "storage": null,
+      "type": "std::optional<char> (void) const"
+    },
+    {
+      "calls": [
+        "DecodeUtf8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "PeekUtf8",
+      "storage": null,
+      "type": "std::pair<StringConsumer::size_type, char32_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "Peek",
+      "storage": null,
+      "type": "std::string_view (size_type) const"
+    },
+    {
+      "calls": [
+        "LogError",
+        "format"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "Skip",
+      "storage": null,
+      "type": "void (size_type)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "Find",
+      "storage": null,
+      "type": "StringConsumer::size_type (std::string_view) const"
+    },
+    {
+      "calls": [
+        "EncodeUtf8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "FindUtf8",
+      "storage": null,
+      "type": "StringConsumer::size_type (char32_t) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "FindCharIn",
+      "storage": null,
+      "type": "StringConsumer::size_type (std::string_view) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 130,
+      "name": "FindCharNotIn",
+      "storage": null,
+      "type": "StringConsumer::size_type (std::string_view) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "PeekUntil",
+      "storage": null,
+      "type": "std::string_view (std::string_view, SeparatorUsage) const"
+    },
+    {
+      "calls": [
+        "EncodeUtf8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "PeekUntilUtf8",
+      "storage": null,
+      "type": "std::string_view (char32_t, SeparatorUsage) const"
+    },
+    {
+      "calls": [
+        "EncodeUtf8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "ReadUntilUtf8",
+      "storage": null,
+      "type": "std::string_view (char32_t, SeparatorUsage)"
+    },
+    {
+      "calls": [
+        "EncodeUtf8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 169,
+      "name": "SkipUntilUtf8",
+      "storage": null,
+      "type": "void (char32_t, SeparatorUsage)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "SkipIntegerBase",
+      "storage": null,
+      "type": "void (int)"
+    }
+  ],
+  "types": []
+}

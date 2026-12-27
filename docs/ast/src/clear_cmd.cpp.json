@@ -1,0 +1,338 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 494,
+      "name": "_tile_type_clear_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs"
+    }
+  ],
+  "enums": [],
+  "file": "src/clear_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DoClearSquare",
+        "GetClearDensity",
+        "GetClearGround",
+        "IsSnowTile",
+        "MakeClear",
+        "abs",
+        "operator-",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/clear_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "ClearTile_Clear",
+      "storage": "static",
+      "type": "CommandCost (TileIndex, DoCommandFlags)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "SlopeToSpriteOffset"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/clear_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "DrawClearLandTile",
+      "storage": null,
+      "type": "void (const TileInfo *, uint8_t)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "GB",
+        "SlopeToSpriteOffset",
+        "TileHash"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "DrawRoughLandTile",
+      "storage": null,
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "AddSortableSpriteToDraw",
+        "EndSpriteCombine",
+        "GetFence",
+        "GetSlopeMaxPixelZ",
+        "GetSlopePixelZInCorner",
+        "StartSpriteCombine",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 92,
+      "name": "DrawClearLandFence",
+      "storage": "static",
+      "type": "void (const TileInfo *)"
+    },
+    {
+      "calls": [
+        "DrawBridgeMiddle",
+        "DrawClearLandFence",
+        "DrawClearLandTile",
+        "DrawGroundSprite",
+        "DrawRoughLandTile",
+        "GetClearDensity",
+        "GetClearGround",
+        "GetFieldType",
+        "GetTropicZone",
+        "HasGrfMiscBit",
+        "IsSnowTile",
+        "NOT_REACHED",
+        "SlopeToSpriteOffset",
+        "TileHash",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "DrawTile_Clear",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "GetPartialPixelZ",
+        "GetTilePixelSlope",
+        "get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 190,
+      "name": "GetSlopePixelZ_Clear",
+      "storage": "static",
+      "type": "int (TileIndex, uint, uint, bool)"
+    },
+    {
+      "calls": [
+        "GetFence",
+        "IsClearGround",
+        "IsTileType",
+        "MarkTileDirtyByTile",
+        "SetFence",
+        "TileOffsByDiagDir",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 197,
+      "name": "UpdateFences",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddClearDensity",
+        "ClearSnow",
+        "GetClearDensity",
+        "GetSnowLine",
+        "GetTileZ",
+        "IsSnowTile",
+        "MakeSnow",
+        "MarkTileDirtyByTile",
+        "min"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/clear_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 218,
+      "name": "TileLoopClearAlps",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTropicZone",
+        "GetWaterClass",
+        "HasTileWaterClass",
+        "IsValidTile",
+        "TileOffsByDiagDir",
+        "operator*",
+        "operator+",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 253,
+      "name": "NeighbourIsNormal",
+      "storage": "static",
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetClearDensity",
+        "GetClearGround",
+        "GetTropicZone",
+        "MarkTileDirtyByTile",
+        "NeighbourIsNormal",
+        "SetClearGroundDensity"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "TileLoopClearDesert",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddClearCounter",
+        "AddClearDensity",
+        "AmbientSoundEffect",
+        "GB",
+        "GetClearCounter",
+        "GetClearDensity",
+        "GetClearGround",
+        "GetFieldType",
+        "GetIndustryIndexOfField",
+        "Invalid",
+        "IsSnowTile",
+        "MakeClear",
+        "MarkTileDirtyByTile",
+        "Random",
+        "SetClearCounter",
+        "SetClearGroundDensity",
+        "SetFieldType",
+        "TileLoopClearAlps",
+        "TileLoopClearDesert",
+        "UpdateFences",
+        "current",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/clear_cmd.cpp",
+      "kind": "FunctionDecl",
+      "line": 293,
+      "name": "TileLoop_Clear",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "IsCoast",
+        "IsRiver",
+        "IsSea",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 357,
+      "name": "TileMayHaveRocks",
+      "storage": "static",
+      "type": "bool (TileIndex, bool)"
+    },
+    {
+      "calls": [
+        "GetTileType",
+        "IsCoast",
+        "IsRiver",
+        "SetClearGroundDensity",
+        "SetWaterTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 371,
+      "name": "TileMakeRocks",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyByTile",
+        "RandomRange",
+        "TileMakeRocks",
+        "TileMayHaveRocks",
+        "TileOffsByDiagDir",
+        "current",
+        "operator+",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 394,
+      "name": "GenerateRocks",
+      "storage": null,
+      "type": "void (TileIndex, uint32_t)"
+    },
+    {
+      "calls": [
+        "IsClearGround",
+        "IsTileType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "TileMayHaveRough",
+      "storage": "static",
+      "type": "bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "MarkTileDirtyByTile",
+        "RandomRange",
+        "SetClearGroundDensity",
+        "TileMayHaveRough",
+        "TileOffsByDiagDir",
+        "current",
+        "operator+",
+        "operator="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 426,
+      "name": "GenerateRough",
+      "storage": "static",
+      "type": "void (TileIndex, uint32_t)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GenerateRocks",
+        "GenerateRough",
+        "IncreaseGeneratingWorldProgress",
+        "Random",
+        "RandomTileSeed",
+        "ScaleBySize",
+        "SetGeneratingWorldProgress",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "GenerateClearTile",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "GetClearDensity",
+        "GetClearGround",
+        "GetTileOwner",
+        "IsClearGround",
+        "IsSnowTile",
+        "get",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 470,
+      "name": "GetTileDesc_Clear",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    }
+  ],
+  "types": []
+}

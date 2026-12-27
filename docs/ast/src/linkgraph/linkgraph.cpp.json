@@ -1,0 +1,123 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 17,
+      "name": "_link_graph_pool",
+      "storage": null,
+      "type": "LinkGraphPool",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/linkgraph/linkgraph.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "ShiftDates",
+      "storage": null,
+      "type": "void (TimerGameEconomy::Date)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "Compress",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Get",
+        "Scale"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Merge",
+      "storage": null,
+      "type": "void (LinkGraph *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "equal_range"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "RemoveNode",
+      "storage": null,
+      "type": "void (NodeID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "AddNode",
+      "storage": null,
+      "type": "NodeID (const Station *)"
+    },
+    {
+      "calls": [
+        "upper_bound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 169,
+      "name": "AddEdge",
+      "storage": null,
+      "type": "void (NodeID, uint, uint, uint32_t, EdgeUpdateModes)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 189,
+      "name": "UpdateEdge",
+      "storage": null,
+      "type": "void (NodeID, uint, uint, uint32_t, EdgeUpdateModes)"
+    },
+    {
+      "calls": [
+        "equal_range"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 204,
+      "name": "RemoveEdge",
+      "storage": null,
+      "type": "void (NodeID)"
+    },
+    {
+      "calls": [
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "Update",
+      "storage": null,
+      "type": "void (uint, uint, uint32_t, EdgeUpdateModes)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 254,
+      "name": "Init",
+      "storage": null,
+      "type": "void (uint)"
+    }
+  ],
+  "types": []
+}

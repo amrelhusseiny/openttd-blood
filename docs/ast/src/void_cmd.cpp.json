@@ -1,0 +1,63 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 57,
+      "name": "_tile_type_void_procs",
+      "storage": "extern",
+      "type": "const TileTypeProcs",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/void_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "SlopeToSpriteOffset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "DrawTile_Void",
+      "storage": "static",
+      "type": "void (TileInfo *)"
+    },
+    {
+      "calls": [
+        "GetPartialPixelZ",
+        "GetTilePixelSlopeOutsideMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "GetSlopePixelZ_Void",
+      "storage": "static",
+      "type": "int (TileIndex, uint, uint, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "GetTileDesc_Void",
+      "storage": "static",
+      "type": "void (TileIndex, TileDesc &)"
+    },
+    {
+      "calls": [
+        "TileLoop_Water"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "TileLoop_Void",
+      "storage": "static",
+      "type": "void (TileIndex)"
+    }
+  ],
+  "types": []
+}

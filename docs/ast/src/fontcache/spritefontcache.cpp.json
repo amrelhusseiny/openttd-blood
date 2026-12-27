@@ -1,0 +1,182 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "ASCII_LETTERSTART",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "32"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_char_maps",
+      "storage": "static",
+      "type": "EnumIndexArray<std::unordered_map<char32_t, SpriteID>, FontSize, FontSize::End>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 178,
+      "name": "instance",
+      "storage": null,
+      "type": "SpriteFontCacheFactory",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/fontcache/spritefontcache.cpp",
+  "functions": [
+    {
+      "calls": [
+        "UnScaleByZoom"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "ScaleFontTrad",
+      "storage": "static",
+      "type": "int (int)"
+    },
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "GetUnicodeGlyph",
+      "storage": "static",
+      "type": "SpriteID (FontSize, char32_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "SetUnicodeGlyph",
+      "storage": null,
+      "type": "void (FontSize, char32_t, SpriteID)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SetUnicodeGlyph",
+        "SpriteExists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "InitializeUnicodeGlyphMap",
+      "storage": null,
+      "type": "void (FontSize)"
+    },
+    {
+      "calls": [
+        "InitializeUnicodeGlyphMap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "InitializeUnicodeGlyphMap",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetDefaultFontHeight",
+        "ResetFontCache",
+        "ScaleFontTrad",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "ClearFontCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetSprite",
+        "GetUnicodeGlyph"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "GetGlyph",
+      "storage": null,
+      "type": "const Sprite *(GlyphID)"
+    },
+    {
+      "calls": [
+        "GetSprite",
+        "GetUnicodeGlyph",
+        "ScaleFontTrad",
+        "SpriteExists"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "GetGlyphWidth",
+      "storage": null,
+      "type": "uint (GlyphID)"
+    },
+    {
+      "calls": [
+        "GetUnicodeGlyph"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "MapCharToGlyph",
+      "storage": null,
+      "type": "GlyphID (char32_t, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 153,
+      "name": "GetDrawGlyphShadow",
+      "storage": null,
+      "type": "_Bool (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "FontCacheFactory"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 158,
+      "methods": [
+        {
+          "calls": [
+            "make_unique"
+          ],
+          "name": "LoadFont",
+          "type": "std::unique_ptr<FontCache> (FontSize, FontType, _Bool, const std::string &, const std::any &) const"
+        },
+        {
+          "calls": [],
+          "name": "FindFallbackFont",
+          "type": "_Bool (const std::string &, class MissingGlyphSearcher *) const"
+        }
+      ],
+      "name": "SpriteFontCacheFactory",
+      "tag": "class"
+    }
+  ]
+}

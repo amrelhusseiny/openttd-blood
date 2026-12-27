@@ -1,0 +1,185 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industries.cpp",
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_industry_mngr",
+      "storage": null,
+      "type": "IndustryOverrideManager"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_industile_mngr",
+      "storage": null,
+      "type": "IndustryTileOverrideManager"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_industries.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "MapNewGRFIndustryType",
+      "storage": null,
+      "type": "IndustryType (IndustryType, GrfID)"
+    },
+    {
+      "calls": [
+        "GetCleanIndustryGfx",
+        "GetIndustryTileSpec",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "GetIndustryIDAtOffset",
+      "storage": null,
+      "type": "uint32_t (TileIndex, const Industry *, GrfID)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Get",
+        "min",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "GetClosestIndustry",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, IndustryType, const Industry *)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "DistanceManhattan",
+        "FlattenNewGRFLabel",
+        "GB",
+        "Get",
+        "GetClosestIndustry",
+        "GetIndustrySpec",
+        "GetIndustryTypeCount",
+        "MapNewGRFIndustryType",
+        "SetBit",
+        "UnflattenNewGRFLabel",
+        "min",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "GetCountAndDistanceOfClosestInstance",
+      "storage": "static",
+      "type": "uint32_t (const ResolverObject &, uint8_t, uint8_t, bool, const Industry *)"
+    },
+    {
+      "calls": [
+        "GetIndustrySpec"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industries.cpp",
+      "kind": "FunctionDecl",
+      "line": 462,
+      "name": "GetGrffile",
+      "storage": "static",
+      "type": "const GRFFile *(IndustryType)"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industries.cpp",
+      "kind": "FunctionDecl",
+      "line": 528,
+      "name": "GetIndustryCallback",
+      "storage": null,
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, Industry *, IndustryType, TileIndex, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "ClosestTownFromTile",
+        "GetErrorMessageFromLocationCallbackResult",
+        "GetIndustrySpec",
+        "Invalid",
+        "operator=",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 545,
+      "name": "CheckIfCallBackAllowsCreation",
+      "storage": null,
+      "type": "CommandCost (TileIndex, IndustryType, size_t, uint32_t, uint16_t, Owner, IndustryAvailabilityCallType)"
+    },
+    {
+      "calls": [
+        "ErrorUnknownCallbackResult",
+        "GetIndustryCallback",
+        "GetIndustrySpec",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 577,
+      "name": "GetIndustryProbabilityCallback",
+      "storage": null,
+      "type": "uint32_t (IndustryType, IndustryAvailabilityCallType, uint32_t)"
+    },
+    {
+      "calls": [
+        "ClampTo",
+        "GetEncodedString",
+        "GetIndustrySpec",
+        "Invalid",
+        "IsValidCargoType",
+        "Random",
+        "SB",
+        "SetWindowDirty",
+        "ShowErrorMessage",
+        "current",
+        "end",
+        "max",
+        "operator()",
+        "operator->",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 605,
+      "name": "IndustryProductionCallback",
+      "storage": null,
+      "type": "void (Industry *, int)"
+    },
+    {
+      "calls": [
+        "ConvertBooleanCallback",
+        "GetIndustryCallback",
+        "GetIndustrySpec",
+        "operator[]"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_industries.cpp",
+      "kind": "FunctionDecl",
+      "line": 687,
+      "name": "IndustryTemporarilyRefusesCargo",
+      "storage": null,
+      "type": "bool (Industry *, CargoType)"
+    }
+  ],
+  "types": []
+}

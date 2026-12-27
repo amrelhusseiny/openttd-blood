@@ -1,0 +1,200 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "tiles",
+      "storage": null,
+      "type": "AirportTileSpec[256]"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_airporttile_mngr",
+      "storage": null,
+      "type": "AirportTileOverrideManager"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf_airporttiles.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_airporttiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "GetRelativePosition",
+      "storage": "extern",
+      "type": "uint32_t (TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "GetTranslatedAirportTileID",
+      "storage": null,
+      "type": "StationGfx (StationGfx)"
+    },
+    {
+      "calls": [
+        "GetNearbyTile",
+        "GetNearbyTileInformation",
+        "GetStationIndex",
+        "IsAirport",
+        "IsTileType",
+        "operator=",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "GetNearbyAirportTileInformation",
+      "storage": "static",
+      "type": "uint32_t (uint8_t, TileIndex, StationID, bool)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetAirportGfx",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "GetAirportTileIDAtOffset",
+      "storage": "static",
+      "type": "uint32_t (TileIndex, const Station *, GrfID)"
+    },
+    {
+      "calls": [],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_airporttiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "GetAirportTileCallback",
+      "storage": "static",
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const AirportTileSpec *, Station *, TileIndex, std::span<int32_t>)"
+    },
+    {
+      "calls": [
+        "DrawGroundSprite",
+        "DrawNewGRFTileSeq",
+        "DrawWaterClassGround",
+        "GB",
+        "GetColourPalette",
+        "GroundSpritePaletteTransform",
+        "IsTileOnWater"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 242,
+      "name": "AirportDrawTileLayout",
+      "storage": "static",
+      "type": "void (const TileInfo *, const DrawTileSpriteSpan &, Colours)"
+    },
+    {
+      "calls": [
+        "AirportDrawTileLayout",
+        "ConvertBooleanCallback",
+        "DrawFoundation",
+        "Get",
+        "GetAirportTileCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 258,
+      "name": "DrawNewAirportTile",
+      "storage": null,
+      "type": "bool (TileInfo *, Station *, const AirportTileSpec *)"
+    },
+    {
+      "calls": [
+        "GetAirportTileCallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "GetSimpleAirportTileCallback",
+      "storage": "static",
+      "type": "uint16_t (CallbackID, uint32_t, uint32_t, const AirportTileSpec *, Station *, TileIndex, int)"
+    },
+    {
+      "calls": [
+        "AnimateTile",
+        "GetByTile",
+        "HasBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 298,
+      "name": "AnimateAirportTile",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "ChangeAnimationFrame",
+        "GetByTile",
+        "to_underlying"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/newgrf_airporttiles.cpp",
+      "kind": "FunctionDecl",
+      "line": 306,
+      "name": "DoTriggerAirportTileAnimation",
+      "storage": "static",
+      "type": "bool (Station *, TileIndex, AirportAnimationTrigger, uint32_t, uint32_t)"
+    },
+    {
+      "calls": [
+        "DoTriggerAirportTileAnimation",
+        "Random",
+        "current"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 315,
+      "name": "TriggerAirportTileAnimation",
+      "storage": null,
+      "type": "bool (Station *, TileIndex, AirportAnimationTrigger)"
+    },
+    {
+      "calls": [
+        "DoTriggerAirportTileAnimation",
+        "GetByTile",
+        "IsValidCargoType",
+        "Random",
+        "SB",
+        "current",
+        "operator*",
+        "operator++",
+        "operator==",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 320,
+      "name": "TriggerAirportAnimation",
+      "storage": null,
+      "type": "bool (Station *, AirportAnimationTrigger, CargoType)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "AnimationBase<AirportTileAnimationBase, AirportTileSpec, Station, int, GetSimpleAirportTileCallback, TileAnimationFrameAnimationHelper<Station>>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 290,
+      "name": "AirportTileAnimationBase",
+      "tag": "struct"
+    }
+  ]
+}

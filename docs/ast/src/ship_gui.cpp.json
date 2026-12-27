@@ -1,0 +1,39 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/ship_gui.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CentreBounds",
+        "DrawCargoIconOverlay",
+        "DrawFrameRect",
+        "GetVehiclePalette",
+        "ScaleSpriteTrad",
+        "UnScaleGUI"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "DrawShipImage",
+      "storage": null,
+      "type": "void (const Vehicle *, const Rect &, VehicleID, EngineImageType)"
+    },
+    {
+      "calls": [
+        "DrawString",
+        "GetCargoSubtypeText",
+        "GetCharacterHeight",
+        "GetString",
+        "PackEngineNameDParam"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "DrawShipDetails",
+      "storage": null,
+      "type": "void (const Vehicle *, const Rect &)"
+    }
+  ],
+  "types": []
+}

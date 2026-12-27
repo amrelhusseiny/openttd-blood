@@ -1,0 +1,190 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": "/workspace/openttd-blood/oracle/openttd/src/hotkeys.cpp",
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "_hotkeys_file",
+      "storage": null,
+      "type": "std::string"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_hotkey_lists",
+      "storage": "static",
+      "type": "std::vector<HotkeyList *> *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_keycode_to_name",
+      "storage": "static",
+      "type": "const std::initializer_list<KeycodeNames>"
+    }
+  ],
+  "enums": [],
+  "file": "src/hotkeys.cpp",
+  "functions": [
+    {
+      "calls": [
+        "StrEqualsIgnoreCase",
+        "StrTrimView",
+        "operator=",
+        "operator[]"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "ParseCode",
+      "storage": "static",
+      "type": "std::optional<uint16_t> (std::string_view)"
+    },
+    {
+      "calls": [
+        "ParseCode",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "ParseKeycode",
+      "storage": "static",
+      "type": "std::optional<uint16_t> (std::string_view)"
+    },
+    {
+      "calls": [
+        "ParseKeycode",
+        "operator*"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 147,
+      "name": "ParseHotkeys",
+      "storage": "static",
+      "type": "void (Hotkey &, std::string_view)"
+    },
+    {
+      "calls": [
+        "operator+="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "KeycodeToString",
+      "storage": "static",
+      "type": "std::string (uint16_t)"
+    },
+    {
+      "calls": [
+        "KeycodeToString",
+        "operator*",
+        "operator++",
+        "operator+=",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/hotkeys.cpp",
+      "kind": "FunctionDecl",
+      "line": 206,
+      "name": "SaveKeycodes",
+      "storage": null,
+      "type": "std::string (const Hotkey &)"
+    },
+    {
+      "calls": [
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 316,
+      "name": "SaveLoadHotkeys",
+      "storage": "static",
+      "type": "void (bool)"
+    },
+    {
+      "calls": [
+        "SaveLoadHotkeys"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 334,
+      "name": "LoadHotkeysFromConfig",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [
+        "SaveLoadHotkeys"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 340,
+      "name": "SaveHotkeysToConfig",
+      "storage": null,
+      "type": "void ()"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 352,
+      "name": "HandleGlobalHotkey",
+      "storage": "static",
+      "type": "EventState (HotkeyList::GlobalHotkeyHandlerFunc, int)"
+    },
+    {
+      "calls": [
+        "HandleGlobalHotkey",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/hotkeys.cpp",
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "HandleGlobalHotkeys",
+      "storage": null,
+      "type": "void (char32_t, uint16_t)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": null,
+          "name": "name",
+          "type": "const std::string_view"
+        },
+        {
+          "bits": null,
+          "name": "keycode",
+          "type": "WindowKeyCodes"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 30,
+      "methods": [
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "KeycodeNames &(const KeycodeNames &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "KeycodeNames &(KeycodeNames &&)"
+        }
+      ],
+      "name": "KeycodeNames",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_caret_timer",
+      "storage": null,
+      "type": "int"
+    }
+  ],
+  "enums": [],
+  "file": "src/textbuf.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "GetClipboardContents",
+      "storage": null,
+      "type": "std::optional<std::string> (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "CanDelChar",
+      "storage": null,
+      "type": "_Bool (_Bool)"
+    },
+    {
+      "calls": [
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "DeleteChar",
+      "storage": null,
+      "type": "_Bool (uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 111,
+      "name": "DeleteAll",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "EncodeUtf8"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "InsertChar",
+      "storage": null,
+      "type": "_Bool (char32_t)"
+    },
+    {
+      "calls": [
+        "IsValidChar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "InsertString",
+      "storage": null,
+      "type": "_Bool (std::string_view, _Bool, std::optional<size_t>, std::optional<size_t>, std::optional<size_t>)"
+    },
+    {
+      "calls": [
+        "GetClipboardContents"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 222,
+      "name": "InsertClipboard",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "DeleteText",
+      "storage": null,
+      "type": "void (uint16_t, uint16_t, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "DiscardMarkedText",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 283,
+      "name": "GetText",
+      "storage": null,
+      "type": "std::string_view (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 289,
+      "name": "UpdateStringIter",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetStringBoundingBox"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 297,
+      "name": "UpdateWidth",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetCharPosInString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 303,
+      "name": "UpdateCaretPosition",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetCharPosInString",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 310,
+      "name": "UpdateMarkedText",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 327,
+      "name": "MovePrev",
+      "storage": null,
+      "type": "_Bool (StringIterator::IterType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 344,
+      "name": "MoveNext",
+      "storage": null,
+      "type": "_Bool (StringIterator::IterType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "MovePos",
+      "storage": null,
+      "type": "_Bool (uint16_t)"
+    },
+    {
+      "calls": [
+        "StrMakeValid",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 419,
+      "name": "Assign",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 444,
+      "name": "UpdateSize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 462,
+      "name": "HandleCaret",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "IsValidChar"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 474,
+      "name": "HandleKeyPress",
+      "storage": null,
+      "type": "HandleKeyPressResult (char32_t, uint16_t)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,53 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "SLIDER_WIDTH",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "3"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/slider.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Clamp",
+        "DrawFrameRect",
+        "DrawString",
+        "GetCharacterHeight",
+        "GetColourGradient",
+        "GetStringBoundingBox",
+        "GfxDrawLine",
+        "GfxFillPolygon",
+        "ScaleGUITrad",
+        "swap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "DrawSliderWidget",
+      "storage": null,
+      "type": "void (Rect, Colours, Colours, TextColour, int, int, int, int, SliderMarkFunc *)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ScaleGUITrad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "ClickSliderWidget",
+      "storage": null,
+      "type": "_Bool (Rect, Point, int, int, int, int &)"
+    }
+  ],
+  "types": []
+}

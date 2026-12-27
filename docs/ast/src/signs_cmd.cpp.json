@@ -1,0 +1,81 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/signs_cmd.cpp",
+  "functions": [
+    {
+      "calls": [
+        "CanAllocateItem",
+        "Create",
+        "GetSlopePixelZ",
+        "Invalid",
+        "InvalidateWindowData",
+        "TileX",
+        "TileY",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "CmdPlaceSign",
+      "storage": null,
+      "type": "std::tuple<CommandCost, SignID> (DoCommandFlags, TileIndex, const std::string &)"
+    },
+    {
+      "calls": [
+        "CompanyCanEditSign",
+        "GetIfValid",
+        "InvalidateWindowData",
+        "MakeSign",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "CmdRenameSign",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, SignID, const std::string &, Colours)"
+    },
+    {
+      "calls": [
+        "CompanyCanEditSign",
+        "GetIfValid",
+        "GetSlopePixelZ",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "CmdMoveSign",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, SignID, TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "ResetObjectToPlace",
+        "ShowRenameSignWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "CcPlaceSign",
+      "storage": null,
+      "type": "void (Commands, const CommandCost &, SignID)"
+    },
+    {
+      "calls": [
+        "CcPlaceSign",
+        "Post"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "PlaceProc_Sign",
+      "storage": null,
+      "type": "void (TileIndex)"
+    }
+  ],
+  "types": []
+}

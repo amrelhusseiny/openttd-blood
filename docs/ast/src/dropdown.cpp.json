@@ -1,0 +1,420 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 99,
+      "name": "_nested_dropdown_menu_widgets",
+      "storage": "static",
+      "type": "const std::initializer_list<NWidgetPart>",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 117,
+      "name": "_dropdown_desc",
+      "storage": "static",
+      "type": "WindowDesc",
+      "values": [
+        "0",
+        "0",
+        "{&unnamed-global-constant}"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/dropdown.cpp",
+  "functions": [
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dropdown.cpp",
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "MakeDropDownListDividerItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> ()"
+    },
+    {
+      "calls": [
+        "GetString",
+        "MakeDropDownListStringItem"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "MakeDropDownListStringItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (StringID, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "MakeDropDownListStringItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (std::string &&, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "MakeDropDownListIconItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (SpriteID, PaletteID, StringID, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "MakeDropDownListIconItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (const Dimension &, SpriteID, PaletteID, StringID, int, bool, bool)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "MakeDropDownListCheckedItem",
+      "storage": null,
+      "type": "std::unique_ptr<DropDownListItem> (bool, StringID, int, bool, bool, uint)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": "/workspace/openttd-blood/oracle/openttd/src/dropdown.cpp",
+      "kind": "FunctionDecl",
+      "line": 540,
+      "name": "ReplaceDropDownList",
+      "storage": null,
+      "type": "void (Window *, DropDownList &&, std::optional<int>)"
+    },
+    {
+      "calls": [
+        "max",
+        "operator*",
+        "operator++",
+        "operator->",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 551,
+      "name": "GetDropDownListDimension",
+      "storage": null,
+      "type": "Dimension (const DropDownList &)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 574,
+      "name": "ShowDropDownListAt",
+      "storage": null,
+      "type": "void (Window *, DropDownList &&, int, WidgetID, Rect, Colours, DropDownOptions, std::string *const)"
+    },
+    {
+      "calls": [
+        "ScaleGUITrad",
+        "ShowDropDownListAt",
+        "SndClickBeep",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 591,
+      "name": "ShowDropDownList",
+      "storage": null,
+      "type": "void (Window *, DropDownList &&, int, WidgetID, uint, DropDownOptions, std::string *const)"
+    },
+    {
+      "calls": [
+        "HasBit",
+        "MakeDropDownListStringItem",
+        "ShowDropDownList",
+        "move",
+        "operator*",
+        "operator++",
+        "operator=="
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 633,
+      "name": "ShowDropDownMenu",
+      "storage": null,
+      "type": "void (Window *, std::span<const StringID>, int, WidgetID, uint32_t, uint32_t, uint, DropDownOptions, std::string *const)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "Window"
+      ],
+      "fields": [
+        {
+          "bits": null,
+          "name": "parent_button",
+          "type": "WidgetID"
+        },
+        {
+          "bits": null,
+          "name": "wi_rect",
+          "type": "Rect"
+        },
+        {
+          "bits": null,
+          "name": "list",
+          "type": "DropDownList"
+        },
+        {
+          "bits": null,
+          "name": "selected_result",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "selected_click_result",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "click_delay",
+          "type": "uint8_t"
+        },
+        {
+          "bits": null,
+          "name": "drag_mode",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "above",
+          "type": "bool"
+        },
+        {
+          "bits": null,
+          "name": "options",
+          "type": "DropDownOptions"
+        },
+        {
+          "bits": null,
+          "name": "scrolling",
+          "type": "int"
+        },
+        {
+          "bits": null,
+          "name": "position",
+          "type": "Point"
+        },
+        {
+          "bits": null,
+          "name": "vscroll",
+          "type": "Scrollbar *"
+        },
+        {
+          "bits": null,
+          "name": "persistent_filter_text",
+          "type": "std::string *const"
+        },
+        {
+          "bits": null,
+          "name": "initial_dim",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "items_dim",
+          "type": "Dimension"
+        },
+        {
+          "bits": null,
+          "name": "string_filter",
+          "type": "StringFilter"
+        },
+        {
+          "bits": null,
+          "name": "editbox",
+          "type": "QueryString"
+        },
+        {
+          "bits": null,
+          "name": "scroll_interval",
+          "type": "const IntervalTimer<TimerWindow>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 125,
+      "methods": [
+        {
+          "calls": [
+            "operator="
+          ],
+          "name": "Close",
+          "type": "void (int)"
+        },
+        {
+          "calls": [],
+          "name": "OnFocusLost",
+          "type": "void (bool)"
+        },
+        {
+          "calls": [
+            "GetCharacterHeight"
+          ],
+          "name": "GetFilterBoxHeight",
+          "type": "uint () const"
+        },
+        {
+          "calls": [
+            "GetVerticalDimension",
+            "max"
+          ],
+          "name": "FitAvailableHeight",
+          "type": "void (Dimension &, const Dimension &, uint)"
+        },
+        {
+          "calls": [
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator=="
+          ],
+          "name": "GetVisibleHeight",
+          "type": "uint () const"
+        },
+        {
+          "calls": [
+            "GetDropDownListDimension",
+            "GetMainViewBottom",
+            "GetMainViewTop",
+            "GetVerticalDimension",
+            "max",
+            "operator="
+          ],
+          "name": "UpdateSizeAndPosition",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "operator="
+          ],
+          "name": "UpdateWidgetSize",
+          "type": "void (WidgetID, Dimension &, const Dimension &, Dimension &, Dimension &)"
+        },
+        {
+          "calls": [],
+          "name": "OnInitialPosition",
+          "type": "Point (int16_t, int16_t, int)"
+        },
+        {
+          "calls": [
+            "GetWidgetFromPos",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator=="
+          ],
+          "name": "GetDropDownItem",
+          "type": "bool (int &, int &)"
+        },
+        {
+          "calls": [],
+          "name": "FilterByText",
+          "type": "bool (const DropDownListItem &) const"
+        },
+        {
+          "calls": [
+            "FillDrawPixelInfo",
+            "GfxFillRect",
+            "operator*",
+            "operator++",
+            "operator->",
+            "operator=="
+          ],
+          "name": "DrawWidget",
+          "type": "void (const Rect &, WidgetID) const"
+        },
+        {
+          "calls": [],
+          "name": "OnClick",
+          "type": "void (Point, WidgetID, int)"
+        },
+        {
+          "calls": [],
+          "name": "OnMouseLoop",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "move",
+            "operator*",
+            "operator->",
+            "operator="
+          ],
+          "name": "ReplaceList",
+          "type": "void (DropDownList &&, std::optional<int>)"
+        },
+        {
+          "calls": [],
+          "name": "OnResize",
+          "type": "void ()"
+        },
+        {
+          "calls": [
+            "min"
+          ],
+          "name": "UpdateFilter",
+          "type": "void ()"
+        },
+        {
+          "calls": [],
+          "name": "OnEditboxChanged",
+          "type": "void (WidgetID)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DropdownWindow &(const DropdownWindow &)"
+        },
+        {
+          "calls": [],
+          "name": "operator=",
+          "type": "DropdownWindow &(DropdownWindow &&)"
+        }
+      ],
+      "name": "DropdownWindow",
+      "tag": "struct"
+    }
+  ]
+}

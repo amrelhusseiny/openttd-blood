@@ -1,0 +1,47 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/core/host.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "NetworkFindBroadcastIPsInternal",
+      "storage": "static",
+      "type": "void (NetworkAddressList *)"
+    },
+    {
+      "calls": [
+        "freeifaddrs",
+        "getifaddrs",
+        "move",
+        "none_of"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 62,
+      "name": "NetworkFindBroadcastIPsInternal",
+      "storage": "static",
+      "type": "void (NetworkAddressList *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkFindBroadcastIPsInternal",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "NetworkFindBroadcastIPs",
+      "storage": null,
+      "type": "void (NetworkAddressList *)"
+    }
+  ],
+  "types": []
+}

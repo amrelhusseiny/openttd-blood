@@ -1,0 +1,258 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_subsidy_pool",
+      "storage": null,
+      "type": "SubsidyPool",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 418,
+      "name": "_economy_subsidies_monthly",
+      "storage": "static",
+      "type": "const IntervalTimer<TimerGameEconomy>",
+      "values": [
+        "2",
+        "6"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/subsidy.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "GetNewsReference",
+      "storage": null,
+      "type": "NewsReference (void) const"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 56,
+      "name": "GetFormat",
+      "storage": null,
+      "type": "StringID (void) const"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "BroadcastNewEvent",
+        "Get",
+        "GetEncodedString",
+        "GetString",
+        "InvalidateWindowData",
+        "NewEvent",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "AwardTo",
+      "storage": null,
+      "type": "void (CompanyID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "SetPartOfSubsidyFlag",
+      "storage": "static",
+      "type": "void (Source, PartOfSubsidy)"
+    },
+    {
+      "calls": [
+        "Iterate",
+        "SetPartOfSubsidyFlag"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "RebuildSubsidisedSourceAndDestinationCache",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "Iterate",
+        "RebuildSubsidisedSourceAndDestinationCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "DeleteSubsidyWith",
+      "storage": null,
+      "type": "void (Source)"
+    },
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "CheckSubsidyDuplicate",
+      "storage": "static",
+      "type": "_Bool (CargoType, Source, Source)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 159,
+      "name": "CheckSubsidyDistance",
+      "storage": "static",
+      "type": "_Bool (Source, Source)"
+    },
+    {
+      "calls": [
+        "AddNewsItem",
+        "BroadcastNewEvent",
+        "Create",
+        "Get",
+        "GetEncodedString",
+        "InvalidateWindowData",
+        "NewEvent",
+        "SetPartOfSubsidyFlag",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 173,
+      "name": "CreateSubsidy",
+      "storage": null,
+      "type": "void (CargoType, Source, Source)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CreateSubsidy",
+        "Get",
+        "IsValidID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 196,
+      "name": "CmdCreateSubsidy",
+      "storage": null,
+      "type": "CommandCost (DoCommandFlags, CargoType, Source, Source)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "CheckSubsidyDuplicate",
+        "CreateSubsidy",
+        "DistanceManhattan",
+        "GetRandom",
+        "RandomRange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "FindSubsidyPassengerRoute",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 263,
+      "name": "FindSubsidyCargoDestination",
+      "storage": null,
+      "type": "_Bool (CargoType, Source)"
+    },
+    {
+      "calls": [
+        "AddProducedCargo",
+        "CanAllocateItem",
+        "FindSubsidyCargoDestination",
+        "Get",
+        "GetRandom",
+        "IsTileType",
+        "RandomRange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "FindSubsidyTownCargoRoute",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "CanAllocateItem",
+        "FindSubsidyCargoDestination",
+        "GetRandom",
+        "IsValidCargoType",
+        "RandomRange",
+        "begin",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 320,
+      "name": "FindSubsidyIndustryCargoRoute",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "AddAcceptedCargo",
+        "Chance16",
+        "CheckSubsidyDistance",
+        "CheckSubsidyDuplicate",
+        "CreateSubsidy",
+        "GetRandom",
+        "IsTileType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "FindSubsidyCargoDestination",
+      "storage": null,
+      "type": "_Bool (CargoType, Source)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetByTile",
+        "IsTileType",
+        "Iterate",
+        "NOT_REACHED",
+        "include"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "CheckSubsidised",
+      "storage": null,
+      "type": "_Bool (CargoType, CompanyID, Source, const Station *)"
+    }
+  ],
+  "types": []
+}
