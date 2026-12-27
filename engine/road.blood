@@ -256,6 +256,16 @@ pub fn get_tile_track_status_road(map: GameMap, tile: u32, rtt: u8, side: u8) ->
     ]
     let trackdirs: u16 = 0u16
     let red_signals: u16 = 0u16
+    if is_tile_type(map, tile, TILE_TUNNELBRIDGE) {
+        if get_tunnel_bridge_transport_type(map, tile) != 1u8 || !has_tile_road_type(map, tile, rtt) {
+            return TrackStatus { trackdirs: trackdirs, signals: red_signals }
+        }
+        let dir = get_tunnel_bridge_direction(map, tile)
+        if side != 0xFFu8 && side != reverse_diag_dir(dir) {
+            return TrackStatus { trackdirs: trackdirs, signals: red_signals }
+        }
+        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(diag_dir_to_diag_track(dir)), signals: red_signals }
+    }
     if !has_tile_road_type(map, tile, rtt) { return TrackStatus { trackdirs: trackdirs, signals: red_signals } }
     let rtt_type = get_road_tile_type(map, tile)
     if rtt_type == ROADTILE_NORMAL {
@@ -690,7 +700,9 @@ fn calc_closest_town_engine(st: CommandState, tile: u32) -> Option<u16> {
         let ty = tile_y(st.map, st.towns[i].xy).to_i64()
         let dx = x - tx
         let dy = y - ty
-        let d = dx * dx + dy * dy
+        let adx = if dx < 0i64 { -dx } else { dx }
+        let ady = if dy < 0i64 { -dy } else { dy }
+        let d = adx + ady
         if best_d < 0i64 || d < best_d { best_d = d; best = i }
         i += 1u64
     }
@@ -1683,10 +1695,61 @@ fn has_tile_any_road_type(map: GameMap, tile: u32, compat: u64) -> bool {
     return false
 }
 
+fn road_enter_tile_tunnel(mut st: CommandState, v_id: u32, tile: u32, x: i32, y: i32) -> bool fails { std.Malformed } {
+    let v = st.vehicles[v_id.to_u64()]
+    if !is_tunnel(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
+    let z = get_slope_pixel_z_rail(st, x, y)? - v.z_pos
+    let az = if z < 0i32 { -z } else { z }
+    if az > 2i32 { fail std.Malformed { at: tile.to_u64() } }
+    let dir = get_tunnel_bridge_direction(st.map, tile)
+    let vdir = dir_to_diag_dir(vehicle_moving_direction(st, v))
+    let pos = if diag_dir_to_axis(vdir) == AXIS_X { x & 15i32 } else { y & 15i32 }
+    let frame = if vdir == DIAGDIR_NE || vdir == DIAGDIR_NW { 15i32 - pos } else { pos }
+    let vis: Vec<i32> = [12i32, 8i32, 8i32, 12i32]
+    let visf = vis[dir.to_u64()]
+    if v.road_state != 0xFFu8 && dir == vdir {
+        if frame == visf {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.tile = tile
+            mv.road_state = 0xFFu8
+            mv.vehstatus = mv.vehstatus | VEHSTATE_HIDDEN
+            st.vehicles[v_id.to_u64()] = mv
+            return true
+        }
+        return false
+    }
+    if dir == reverse_diag_dir(vdir) && frame == 16i32 - visf && z == 0i32 {
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.tile = tile
+        mv.road_state = diag_dir_to_diag_trackdir(vdir)
+        mv.road_frame = frame.to_u8()
+        mv.vehstatus = mv.vehstatus & (~VEHSTATE_HIDDEN)
+        st.vehicles[v_id.to_u64()] = mv
+        return true
+    }
+    return false
+}
+
 fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
     let v = st.vehicles[v_id.to_u64()]
     if v.road_state == 0xFEu8 { return true }
-    if v.road_state == 0x40u8 { fail std.Malformed { at: v_id.to_u64() } }
+    if v.road_state == 0xFFu8 {
+        let gp = get_new_vehicle_pos(st, v)
+        if is_tile_type(st.map, gp.new_tile, TILE_TUNNELBRIDGE) &&
+            road_enter_tile_tunnel(mut st, v_id, gp.new_tile, gp.x, gp.y)? {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.x_pos = gp.x
+            mv.y_pos = gp.y
+            mv.z_pos = get_slope_pixel_z_rail(st, gp.x, gp.y)?
+            st.vehicles[v_id.to_u64()] = mv
+            return true
+        }
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.x_pos = gp.x
+        mv.y_pos = gp.y
+        st.vehicles[v_id.to_u64()] = mv
+        return true
+    }
     let idx = ((v.road_state & 0x0Fu8) + 16u8) ^ v.overtaking
     let rd = road_drive_entry(false, idx, v.road_frame + 1u8)
     if (rd.0 & 0x80u8) != 0u8 {
@@ -1723,14 +1786,19 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let y = (tile_y(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
         let new_dir = road_get_sliding_direction(v, x, y)
         if road_veh_find_close_to(st, v) { return false }
+        let entered = if is_tile_type(st.map, mut_tile, TILE_TUNNELBRIDGE) {
+            road_enter_tile_tunnel(mut st, v_id, mut_tile, x, y)?
+        } else { false }
         let mv = st.vehicles[v_id.to_u64()]
-        mv.tile = mut_tile
-        mv.road_state = dir
-        mv.road_frame = mut_start_frame
+        if !entered {
+            mv.tile = mut_tile
+            mv.road_state = dir
+            mv.road_frame = mut_start_frame
+        }
         if new_dir != mv.direction { mv.direction = new_dir }
         mv.x_pos = x
         mv.y_pos = y
-        mv.z_pos = get_tile_max_z(st.map, mut_tile) * TILE_HEIGHT
+        mv.z_pos = get_slope_pixel_z_rail(st, x, y)?
         st.vehicles[v_id.to_u64()] = mv
         return true
     }
@@ -1767,6 +1835,16 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         st.vehicles[v_id.to_u64()] = mv
         return true
     }
+    if is_tile_type(st.map, v.tile, TILE_TUNNELBRIDGE) {
+        if road_enter_tile_tunnel(mut st, v_id, v.tile, x, y)? {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.x_pos = x
+            mv.y_pos = y
+            mv.z_pos = get_slope_pixel_z_rail(st, x, y)?
+            st.vehicles[v_id.to_u64()] = mv
+            return true
+        }
+    }
     if is_road_depot_tile(st.map, v.tile) && v.road_frame == 11u8 {
         let enter_dirs: Vec<u8> = [8u8, 9u8, 0u8, 1u8]
         let ddir = get_road_depot_direction(st.map, v.tile)
@@ -1790,7 +1868,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
     mv.road_frame = std.u8.wrapping_add(mv.road_frame, 1u8)
     mv.x_pos = x
     mv.y_pos = y
-    mv.z_pos = get_tile_max_z(st.map, mv.tile) * TILE_HEIGHT
+    mv.z_pos = get_slope_pixel_z_rail(st, x, y)?
     st.vehicles[v_id.to_u64()] = mv
     return true
 }
