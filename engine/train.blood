@@ -1171,7 +1171,7 @@ pub fn cmd_change_service_interval(
     if vopt is .None { return cmd_error() }
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
-    if v.vtype != VEHICLE_TYPE_TRAIN || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if (v.vtype != VEHICLE_TYPE_TRAIN && v.vtype != VEHICLE_TYPE_ROAD) || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
     // Default company settings: servint_ispercent = false.
     let is_percent = if is_custom { is_percent_in } else { false }

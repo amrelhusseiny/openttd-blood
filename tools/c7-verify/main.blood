@@ -1189,7 +1189,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_cache" {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_after.cache", "${tag} after", false) { return false }
     }
-    if prefix == "c8_rv_build_vehicle" || prefix == "c8_rv_start_stop" || prefix == "c8_rv_sell" {
+    if prefix == "c8_rv_build_vehicle" || prefix == "c8_rv_start_stop" || prefix == "c8_rv_sell" || prefix == "c8_rv_service" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_after.vehicles", "${tag} after", false) { return false }
     }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
@@ -1243,5 +1243,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_build_vehicle", "C8 RV BUILD VEHICLE", 3u64) { return 1u8 }
     if !verify_case(root, "c8_rv_start_stop", "C8 RV START STOP", 5u64) { return 1u8 }
     if !verify_case(root, "c8_rv_sell", "C8 RV SELL", 4u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_service", "C8 RV SERVICE", 5u64) { return 1u8 }
     return 0u8
 }
