@@ -1,0 +1,325 @@
+// Runtime full-game tick harness for non-vehicle corpus save state checks.
+namespace game_run
+
+priv fn parse_prices(text: str) -> Vec<i64> {
+    let out: Vec<i64> = []
+    let lines = text.lines()
+    let i = 0u64
+    while i < lines.len() {
+        let p = lines[i].split(" ")
+        if p.len() >= 3u64 && p[0] == "price" {
+            let idx = std.num.parse_u64(p[1].trim()) catch { _ => 0u64 }
+            let v = std.num.parse_i64(p[2].trim()) catch { _ => 0i64 }
+            while out.len() <= idx { out.push(0i64) }
+            out[idx] = v
+        }
+        i += 1u64
+    }
+    return out
+}
+
+priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
+    let tiles: Vec<engine.Tile> = []
+    let i = 0u64
+    while i < sm.tiles.len() {
+        let t = sm.tiles[i]
+        tiles.push(engine.Tile.new(t.tile_type, t.height, t.m1, t.m2, t.m3, t.m4, t.m5, t.m6, t.m7, t.m8))
+        i += 1u64
+    }
+    return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
+}
+
+priv fn to_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry {
+    let ind = engine.Industry.new(id, s.location_tile)
+    ind.location_w = s.location_w
+    ind.location_h = s.location_h
+    ind.town = s.town.to_u16()
+    ind.neutral_station = s.neutral_station.to_u16()
+    ind.valid_history = s.valid_history
+    ind.prod_level = s.prod_level
+    ind.counter = s.counter
+    ind.itype = s.itype
+    ind.owner = s.owner
+    ind.random_colour = s.random_colour
+    ind.last_prod_year = s.last_prod_year
+    ind.was_cargo_delivered = s.was_cargo_delivered
+    ind.ctlflags = s.ctlflags
+    ind.founder = s.founder
+    ind.construction_date = s.construction_date
+    ind.construction_type = s.construction_type
+    ind.selected_layout = s.selected_layout
+    ind.exclusive_supplier = s.exclusive_supplier
+    ind.exclusive_consumer = s.exclusive_consumer
+    ind.text = engine.EncodedString.from_raw(s.text.clone())
+    ind.random = s.random
+    ind.psa = s.psa
+    let ai = 0u64
+    while ai < s.accepted.len() {
+        let a = s.accepted[ai]
+        let hist: Vec<engine.IndustryAcceptedHistory> = []
+        let hi = 0u64
+        while hi < a.history.len() {
+            let h = a.history[hi]
+            hist.push(engine.IndustryAcceptedHistory { accepted: h.accepted, waiting: h.waiting })
+            hi += 1u64
+        }
+        ind.accepted.push(engine.IndustryAcceptedCargo {
+            cargo: a.cargo, waiting: a.waiting, last_accepted: a.last_accepted,
+            accumulated_waiting: a.accumulated_waiting, history: hist,
+        })
+        ai += 1u64
+    }
+    let pi = 0u64
+    while pi < s.produced.len() {
+        let p = s.produced[pi]
+        let hist: Vec<engine.IndustryProducedHistory> = []
+        let hi = 0u64
+        while hi < p.history.len() {
+            let h = p.history[hi]
+            hist.push(engine.IndustryProducedHistory { production: h.production, transported: h.transported })
+            hi += 1u64
+        }
+        ind.produced.push(engine.IndustryProducedCargo {
+            cargo: p.cargo, waiting: p.waiting, rate: p.rate, history: hist,
+        })
+        pi += 1u64
+    }
+    return ind
+}
+
+priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys.Fs } fails { std.Malformed, std.sys.IoError } {
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav")?
+    let d = saveload.read_save_date(save.view_of())?
+    let sm = saveload.read_save_map(save.view_of())?
+    let st = engine.CommandState.new(engine.GameMode.Normal)
+    st.set_map(build_map(sm))
+    let ts = engine.TerrainSettings.defaults()
+    ts.set_map_height_limit(30u8)
+    ts.set_max_bridge_height(12u8)
+    ts.set_freeform_edges(true)
+    ts.set_extra_dynamite(true)
+    ts.set_extra_tree_placement(2u8)
+    ts.set_build_on_slopes(true)
+    ts.set_autoslope(true)
+    ts.set_landscape(0u8)
+    ts.set_snow_line_height(15u8)
+    ts.set_dist_local_authority(20u8)
+    st.set_terrain(ts)
+    let cfg_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_before.c4settings")?
+    st.set_prices(parse_prices(cfg_text))
+    st.set_random(d.random_state0, d.random_state1)
+    st.set_tick(d.tick_counter)
+    st.set_year(1950i32)
+    st.set_month(0u8)
+    st.set_calendar_date(d.date)
+    st.set_trees_tick_ctr(d.trees_tick_counter)
+    st.add_company(0u8, 100000i64, 1950i32, false)
+    st.set_current_company(0u8)
+    st.set_local_company(0u8)
+
+    let stowns = saveload.read_save_towns(save.view_of())?
+    let houses_text = std.sys.Fs.read_text("${root}/content/base/houses.txt")?
+    let houses = engine.parse_houses_text(houses_text)?
+    let cargoes_text = std.sys.Fs.read_text("${root}/content/base/cargoes.txt")?
+    let cargoes = engine.parse_cargoes_text(cargoes_text)?
+    let towns: Vec<engine.Town> = []
+    let wi = 0u64
+    while wi < stowns.len() {
+        let sw = stowns[wi]
+        let t = engine.Town.new(towns.len().to_u16(), sw.xy)
+        t.townnamegrfid = sw.townnamegrfid
+        t.townnametype = sw.townnametype
+        t.townnameparts = sw.townnameparts
+        t.name = sw.name.clone()
+        t.flags = sw.flags
+        t.statues = sw.statues
+        t.have_ratings = sw.have_ratings
+        t.ratings = sw.ratings.clone()
+        t.unwanted = sw.unwanted.clone()
+        t.goal = sw.goal.clone()
+        t.text = sw.text.clone()
+        t.time_until_rebuild = sw.time_until_rebuild
+        t.grow_counter = sw.grow_counter
+        t.growth_rate = sw.growth_rate
+        t.fund_buildings_months = sw.fund_buildings_months
+        t.road_build_months = sw.road_build_months
+        t.exclusivity = sw.exclusivity
+        t.exclusive_counter = sw.exclusive_counter
+        t.larger_town = sw.larger_town
+        t.layout = sw.layout
+        t.valid_history = sw.valid_history
+        towns.push(t)
+        wi += 1u64
+    }
+    let sm2 = saveload.read_save_map(save.view_of())?
+    let gm2 = build_map(sm2)
+    engine.rebuild_town_caches(mut towns, gm2, houses)
+    st.set_houses(houses)
+    st.set_towns(towns)
+    st.set_cargoes(cargoes)
+
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt")?
+    st.set_industries_pack(engine.parse_industries_text(industries_text)?)
+    let sinds = saveload.read_save_industries(save.view_of())?
+    let industries: Vec<engine.Industry> = []
+    let ii = 0u64
+    while ii < sinds.len() {
+        industries.push(to_industry(ii.to_u16(), sinds[ii]))
+        ii += 1u64
+    }
+    st.set_industries(industries)
+    let sveh = saveload.read_save_vehicles(save.view_of())?
+    st.apply_save_vehicles(sveh)
+    let anim = saveload.read_save_animated_tiles(save.view_of())?
+    st.set_animated_tiles(anim)
+    return st
+}
+
+priv fn map_checksum(st: engine.CommandState) -> str {
+    let bytes: Vec<u8> = []
+    let i = 0u64
+    while i < st.tile_count() {
+        let t = st.tile_at(i.to_u32())
+        bytes.push(t.tile_type)
+        bytes.push(t.height)
+        bytes.push(t.m1)
+        bytes.push((t.m2 & 0xFFu16).to_u8())
+        bytes.push((t.m2 >> 8u16).to_u8())
+        bytes.push(t.m3)
+        bytes.push(t.m4)
+        bytes.push(t.m5)
+        bytes.push(t.m6)
+        bytes.push(t.m7)
+        bytes.push((t.m8 & 0xFFu16).to_u8())
+        bytes.push((t.m8 >> 8u16).to_u8())
+        i += 1u64
+    }
+    return engine.content_fnv_hex(engine.content_fnv1a64(bytes.view_of()))
+}
+
+priv fn ignore_timer(_cb: u64, _count: u32) {}
+
+priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let st = build_state(root, name) catch { _ => return 2u8 }
+    let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
+    let d = saveload.read_save_date(save.view_of()) catch { _ => return 2u8 }
+    let et = engine.EconomyTimer.new(d.date, d.date_fract)
+    let ct = engine.CalendarTimer.new(d.date, d.date_fract)
+    let em = engine.TimerManager.new()
+    let cm = engine.TimerManager.new()
+    let mut_cur_tile = d.cur_tileloop_tile
+    engine.startup_company_rng(mut st)
+    let target = et.date + days
+    let guard = 0u64
+    while ((ticks_limit != 0u64 && guard < ticks_limit) || (ticks_limit == 0u64 && et.date < target)) && guard < 1000000u64 {
+        engine.animate_animated_tiles(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("GAME-RUN FAIL animate tick=${st.tick()}\n") catch { _ => () }
+                return 3u8
+            }
+        }
+        let _ = ct.calendar_timer_elapsed(12u16, mut cm, ignore_timer)
+        let _ = et.economy_timer_elapsed(mut em, ignore_timer)
+        st.set_calendar_date(ct.date)
+        st.set_economy_date(et.year, et.month, et.days_since_last_month)
+        st.set_tick(st.tick() + 1u64)
+        mut_cur_tile = engine.run_tile_loop_once(mut st, mut_cur_tile) catch {
+            _ => {
+                std.sys.Stdio.write_out("GAME-RUN FAIL tileloop tick=${st.tick()} tile=${mut_cur_tile}\n") catch { _ => () }
+                return 3u8
+            }
+        }
+        engine.call_vehicle_ticks_once(mut st) catch { _ => return 3u8 }
+        engine.on_tick_town(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("GAME-RUN FAIL town tick=${st.tick()}\n") catch { _ => () }
+                return 3u8
+            }
+        }
+        engine.on_tick_trees(mut st)
+        engine.on_tick_industry(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("GAME-RUN FAIL industry tick=${st.tick()}\n") catch { _ => () }
+                return 3u8
+            }
+        }
+        guard += 1u64
+    }
+    std.sys.Stdio.write_out("OTTD-STATE 1\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("tick ${st.tick()}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("date ${et.date}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("date_fract ${et.date_fract}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("year ${et.year}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("month ${et.month}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("calendar_date ${ct.date}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("calendar_date_fract ${ct.date_fract}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("calendar_year ${ct.year}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("calendar_month ${ct.month}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("rng ${st.random_state0()} ${st.random_state1()}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("companies ${st.companies.len()}\n") catch { _ => return 2u8 }
+    let ci = 0u64
+    while ci < st.companies.len() {
+        let c = st.companies[ci]
+        std.sys.Stdio.write_out("company ${c.id} money ${c.money} inaugurated ${c.inaugurated} ai 0\n") catch { _ => return 2u8 }
+        ci += 1u64
+    }
+    std.sys.Stdio.write_out("vehicles ${st.vehicles.len()}\n") catch { _ => return 2u8 }
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active {
+            std.sys.Stdio.write_out("vehicle ${v.index} type ${v.vtype} tile ${v.tile} dest ${v.dest_tile} speed ${v.cur_speed} dir ${v.direction} owner ${v.owner} cargo_type ${v.cargo_type} cargo ${engine.vehicle_cargo_count(st, v.index)} cargo_cap ${v.cargo_cap} profit ${v.profit_this_year}\n") catch { _ => return 2u8 }
+        }
+        vi += 1u64
+    }
+    std.sys.Stdio.write_out("towns ${st.towns.len()}\n") catch { _ => return 2u8 }
+    let ti = 0u64
+    while ti < st.towns.len() {
+        let t = st.towns[ti]
+        std.sys.Stdio.write_out("town ${t.id} xy ${t.xy} population ${t.population} houses ${t.num_houses}\n") catch { _ => return 2u8 }
+        ti += 1u64
+    }
+    std.sys.Stdio.write_out("industries ${st.industries.len()}\n") catch { _ => return 2u8 }
+    let ii = 0u64
+    while ii < st.industries.len() {
+        let ind = st.industries[ii]
+        std.sys.Stdio.write_out("industry ${ind.id} type ${ind.itype} tile ${ind.location_tile} prod ${ind.prod_level} counter ${ind.counter}\n") catch { _ => return 2u8 }
+        ii += 1u64
+    }
+    std.sys.Stdio.write_out("stations ${st.stations.len()}\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("cargo_packets 0\n") catch { _ => return 2u8 }
+    std.sys.Stdio.write_out("map_checksum ${map_checksum(st)}\n") catch { _ => return 2u8 }
+    if map_path != "" {
+        let out = std.bytes.Bytes.new()
+        out.push_str("OTTD-MAP 1\nsize_x ")
+        out.push_u64(st.map_width().to_u64())
+        out.push_str("\nsize_y ")
+        out.push_u64(st.map_height().to_u64())
+        out.push_str("\ntiles ")
+        out.push_u64(st.tile_count())
+        out.push_str("\n")
+        let mi = 0u64
+        while mi < st.tile_count() {
+            let t = st.tile_at(mi.to_u32())
+            out.push_u64(mi); out.push_str(" "); out.push_u64(t.tile_type.to_u64()); out.push_str(" "); out.push_u64(t.height.to_u64()); out.push_str(" "); out.push_u64(t.m1.to_u64()); out.push_str(" "); out.push_u64(t.m2.to_u64()); out.push_str(" "); out.push_u64(t.m3.to_u64()); out.push_str(" "); out.push_u64(t.m4.to_u64()); out.push_str(" "); out.push_u64(t.m5.to_u64()); out.push_str(" "); out.push_u64(t.m6.to_u64()); out.push_str(" "); out.push_u64(t.m7.to_u64()); out.push_str(" "); out.push_u64(t.m8.to_u64()); out.push_str("\n")
+            mi += 1u64
+        }
+        let bytes = std.bytes.Bytes.into_vec(move out)
+        let _ = std.sys.Fs.write(map_path, bytes.clone()) catch { _ => () }
+    }
+    return 0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() < 3u64 {
+            std.sys.Stdio.write_out("usage: game-run ROOT SAVE DAYS\n") catch { _ => return 2u8 }
+            return 2u8
+        }
+        let days64 = std.num.parse_i64(args[2].trim()) catch { _ => 1i64 }
+        let ticks_limit = if args.len() > 3u64 { std.num.parse_u64(args[3].trim()) catch { _ => 0u64 } } else { 0u64 }
+        let map_path = if args.len() > 4u64 { args[4].clone() } else { "".clone() }
+        return run(args[0], args[1], days64.to_i32(), ticks_limit, map_path)
+    }
+}

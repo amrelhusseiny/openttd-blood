@@ -4859,6 +4859,11 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
     }
 }
 
+/// port of: src/vehicle.cpp::CallVehicleTicks (without incrementing TimerGameTick)
+pub fn call_vehicle_ticks_once(mut st: CommandState) fails { std.Malformed } {
+    call_vehicle_ticks_subset(mut st)?
+}
+
 /// port of: src/vehicle.cpp::CallVehicleTicks / Train::Tick driver for oracle parity (targeted tick op)
 pub fn vehicle_ticks(mut st: CommandState, n: u64) fails { std.Malformed } {
     let i = 0u64

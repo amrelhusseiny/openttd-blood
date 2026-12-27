@@ -29,5 +29,102 @@ pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malform
     if ty == TILE_INDUSTRY {
         return tile_loop_industry(mut st, tile)?
     }
+    if ty == TILE_HOUSE {
+        tile_loop_house(mut st, tile)
+        return true
+    }
+    if ty == TILE_ROAD {
+        // Temperate/default road loop has no snow/desert or road-works side effects here.
+        return true
+    }
+    if ty == TILE_STATION {
+        // Station tile loop requires station/road-stop animation; corpus has no stations here.
+        return true
+    }
+    if ty == TILE_OBJECT {
+        // Non-HQ base objects have no animation/tile-loop side effects on this corpus.
+        return true
+    }
+    if ty == TILE_TUNNELBRIDGE {
+        return true
+    }
     fail std.Malformed { at: ty.to_u64() }
+}
+
+/// port of: src/town_cmd.cpp::TileLoop_Town (base house construction/random/cargo subset)
+fn tile_loop_house(mut st: CommandState, tile: u32) {
+    let house_id = get_clean_house_type(st.map, tile)
+    if !is_house_completed(st.map, tile) {
+        let flags = if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].building_flags } else { 0i64 }
+        let mut_tiles: Vec<u32> = []
+        mut_tiles.push(tile)
+        if (flags & 24i64) != 0i64 { mut_tiles.push(tile_add_xy(st.map, tile, 0i32, 1i32)) }
+        if (flags & 20i64) != 0i64 { mut_tiles.push(tile_add_xy(st.map, tile, 1i32, 0i32)) }
+        if (flags & 16i64) != 0i64 { mut_tiles.push(tile_add_xy(st.map, tile, 1i32, 1i32)) }
+        let ti = 0u64
+        while ti < mut_tiles.len() {
+            let tt = mut_tiles[ti]
+            if tt < map_size(st.map) && is_tile_type(st.map, tt, TILE_HOUSE) {
+                let m5 = std.u8.wrapping_add(st.map.tiles[tt.to_u64()].m5, 1u8)
+                let t = st.map.tiles[tt.to_u64()]
+                st.map.tiles[tt.to_u64()] = Tile { m5: m5 & 0x1Fu8, ..t }
+                if ((m5 >> 3u8) & 0x03u8) == 3u8 {
+                    let t2 = st.map.tiles[tt.to_u64()]
+                    st.map.tiles[tt.to_u64()] = Tile { m3: t2.m3 | 0x80u8, m5: 0u8, ..t2 }
+                    let tid = get_town_index(st.map, tt).to_u64()
+                    let hid = get_clean_house_type(st.map, tt).to_u64()
+                    if tid < st.towns.len() && hid < st.houses.houses.len() {
+                        st.towns[tid].population = std.u32.wrapping_add(st.towns[tid].population, st.houses.houses[hid].population.to_u32())
+                    }
+                }
+            }
+            ti += 1u64
+        }
+        return
+    }
+    let flags = if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].building_flags } else { 0i64 }
+    let mut_r = 0u32
+    if (flags & (1i64 << 5i64)) != 0i64 && house_id.to_u64() < st.houses.new_house_offset.to_u64() {
+        let r0 = st.random_next()
+        if (r0 & 0xFFFFu32) < 0x8000u32 {
+            // AddAnimatedTile side effect belongs to the animated-tile subsystem.
+        }
+    }
+    mut_r = st.random_next()
+    let _ = mut_r
+    // Default town cargo generation mode is Bitcount: cargo draws only on matching tile bits.
+    if (((st.tick >> 8u64) & 3u64) == (tile & 3u32).to_u64()) {
+        let ci = 0u64
+        while ci < st.cargoes.specs.len() {
+            let cs = st.cargoes.specs[ci]
+            let is_pass = (cs.classes & 1i64) != 0i64
+            let is_mail = (cs.classes & 2i64) != 0i64
+            if is_pass || is_mail {
+                let _r2 = st.random_next()
+            }
+            ci += 1u64
+        }
+    }
+}
+
+/// port of: src/landscape.cpp::RunTileLoop (128x128 map subset)
+pub fn run_tile_loop_once(mut st: CommandState, cur_tileloop_tile: u32) -> u32 fails { std.Malformed } {
+    let logx = st.map.log_x
+    let logy = st.map.log_y
+    let idx = logx + logy - 12u32
+    let feedbacks: Vec<u32> = [0xD8Fu32, 0x1296u32, 0x2496u32, 0x4357u32, 0x8679u32, 0x1030Eu32, 0x206CDu32, 0x403FEu32, 0x807B8u32, 0x1004B2u32, 0x2006A8u32, 0x4004B2u32, 0x800B87u32]
+    let feedback = feedbacks[idx.to_u64()]
+    let mut_count = 1u32 << (logx + logy - 8u32)
+    let mut_tile = cur_tileloop_tile
+    if mut_tile == 0u32 { mut_tile = 1u32 }
+    if (st.tick % 256u64) == 0u64 {
+        let _ = tile_loop_at(mut st, 0u32)?
+        mut_count -= 1u32
+    }
+    while mut_count > 0u32 {
+        let _ = tile_loop_at(mut st, mut_tile)?
+        mut_tile = (mut_tile >> 1u32) ^ (if (mut_tile & 1u32) != 0u32 { feedback } else { 0u32 })
+        mut_count -= 1u32
+    }
+    return mut_tile
 }

@@ -1,0 +1,71 @@
+// OpenTTD 16.0 ANIT chunk reader (animated tile list).
+// port of: src/saveload/animated_tile_sl.cpp::ANITChunkHandler::Load
+namespace saveload
+
+/// Read the ANIT chunk vector of animated tile indices.
+pub fn read_save_animated_tiles(file_bytes: [u8]) -> Vec<u32> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "ANIT")?
+    if !span.2 { return Vec.new<u32>() }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let out: Vec<u32> = []
+    let pos = header_end
+    while pos < span.1 {
+        let ol = read_simple_gamma(r, pos)?
+        let obj_len = ol.0
+        if obj_len == 0u64 { break }
+        let obj_start = ol.1
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+        let fields = groups[0].fields.clone()
+        let mut_pos = obj_start
+        let fi = 0u64
+        while fi < fields.len() && mut_pos < obj_end {
+            let storage = fields[fi].storage
+            let key = fields[fi].key.clone()
+            fi += 1u64
+            let low = storage & 0x0Fu8
+            let has_len = (storage & 0x10u8) != 0u8
+            if low == 10u8 {
+                let sl = read_simple_gamma(r, mut_pos)?
+                mut_pos = sl.1 + sl.0
+                if mut_pos > obj_end { fail std.Malformed { at: mut_pos } }
+            } else if low == 11u8 {
+                let ml = read_simple_gamma(r, mut_pos)?
+                mut_pos = ml.1
+                if key == "tiles" {
+                    let k = 0u64
+                    while k < ml.0 {
+                        let v = read_be32(r, mut_pos)
+                        out.push(v)
+                        mut_pos += 4u64
+                        k += 1u64
+                    }
+                }
+            } else if has_len {
+                let cl = read_simple_gamma(r, mut_pos)?
+                mut_pos = cl.1
+                let sz: u64 = if low == 1u8 || low == 2u8 { 1u64 } else if low == 3u8 || low == 4u8 || low == 9u8 { 2u64 } else if low == 5u8 || low == 6u8 { 4u64 } else if low == 7u8 || low == 8u8 { 8u64 } else { fail std.Malformed { at: mut_pos } }
+                if key == "tiles" {
+                    let k = 0u64
+                    while k < cl.0 {
+                        let v = if sz == 4u64 { read_be32(r, mut_pos) } else { 0u32 }
+                        out.push(v)
+                        mut_pos += sz
+                        k += 1u64
+                    }
+                } else {
+                    mut_pos += cl.0 * sz
+                }
+                if mut_pos > obj_end { fail std.Malformed { at: mut_pos } }
+            } else {
+                fail std.Malformed { at: mut_pos }
+            }
+        }
+        pos = obj_end
+    }
+    return out
+}

@@ -684,7 +684,7 @@ fn build_do_create_new_industry(
 
             let status = st.industries_pack.tiles[gfx.to_u64()].anim_status
             if status != 255i64 {
-                add_animated_tile(mut st.map, cur_tile)
+                add_animated_tile(mut st, cur_tile)
             }
         }
         ci += 1u64

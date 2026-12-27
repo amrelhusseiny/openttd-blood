@@ -486,6 +486,7 @@ pub struct CommandState {
     pf_wait_twoway: u8,
     pf_wait_for_pbs: u8,
     pf_path_backoff: u8,
+    animated_tiles: Vec<u32>,
 }
 
 pub fn CommandState.new(game_mode: GameMode) -> CommandState {
@@ -560,7 +561,26 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         pf_wait_twoway: 41u8,
         pf_wait_for_pbs: 30u8,
         pf_path_backoff: 20u8,
+        animated_tiles: Vec.new<u32>(),
     }
+}
+
+pub fn CommandState.set_animated_tiles(mut st: CommandState, tiles: Vec<u32>) {
+    st.animated_tiles = tiles.clone()
+}
+/// port of: src/company_cmd.cpp::GenerateCompanyColour / RandomiseCompanyManagerFace / GeneratePresidentName (RNG draw subset)
+pub fn startup_company_rng(mut st: CommandState) {
+    // GenerateCompanyColour: 100 random swaps.
+    let i = 0u64
+    while i < 100u64 {
+        let _ = st.random_next()
+        i += 1u64
+    }
+    // RandomiseCompanyManagerFace: style draw + face bits draw.
+    let _ = st.random_next()
+    let _ = st.random_next()
+    // GeneratePresidentName: seed draw.
+    let _ = st.random_next()
 }
 
 pub fn Company.id(c: Company) -> u8 { return c.id }
