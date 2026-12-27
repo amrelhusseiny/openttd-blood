@@ -3928,8 +3928,180 @@ fn vehicle_handle_breakdown(mut st: CommandState, v_id: u32) -> bool fails { std
     fail std.Malformed { at: v.index.to_u64() }
 }
 
+/// port of: src/cargo_type.h::IsCargoInClass (Passengers class)
+fn train_cargo_is_passengers(st: CommandState, cargo_type: u8) -> bool {
+    let i = 0u64
+    while i < st.cargoes.specs.len() {
+        let sp = st.cargoes.specs[i]
+        if sp.id.to_u64() == cargo_type.to_u64() {
+            return (sp.classes & 1i64) != 0i64
+        }
+        i += 1u64
+    }
+    return false
+}
+
+/// port of: src/train_cmd.cpp::Train::ReserveTrackUnderConsist
+fn train_reserve_track_under_consist(mut st: CommandState, consist_id: u32) -> bool fails { std.Malformed } {
+    let cur = consist_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let u = st.vehicles[cur.to_u64()]
+        if u.track == TRACKBITS_WORMHOLE {
+            let _ = try_reserve_rail_track(mut st, u.tile,
+                diag_dir_to_diag_track(get_tunnel_bridge_direction(st.map, u.tile)))?
+        } else if u.track != TRACKBITS_DEPOT {
+            let _ = try_reserve_rail_track(mut st, u.tile, find_first_track(u.track))?
+        }
+        cur = u.next
+        guard += 1u64
+    }
+    return true
+}
+
+/// port of: src/ground_vehicle.cpp::GroundVehicle::IsChainInDepot
+fn train_is_chain_in_depot(st: CommandState, consist_id: u32) -> bool {
+    let v = st.vehicles[consist_id.to_u64()]
+    if !is_rail_depot_tile(st.map, v.tile) || v.cur_speed != 0u16 { return false }
+    let cur = consist_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let u = st.vehicles[cur.to_u64()]
+        if u.track != TRACKBITS_DEPOT || u.tile != v.tile { return false }
+        cur = u.next
+        guard += 1u64
+    }
+    return true
+}
+
+/// port of: src/train_cmd.cpp::DetermineNextTrainForceProceeding
+fn determine_next_train_force_proceeding(st: CommandState, t: Vehicle) -> u8 {
+    if (t.vehstatus & VEHSTATE_CRASHED) != 0u8 || t.force_proceed == TFP_SIGNAL { return TFP_NONE }
+    if (t.rail_flags & RAIL_FLAG_STUCK) == 0u16 {
+        return if train_is_chain_in_depot(st, t.index) { TFP_STUCK } else { TFP_SIGNAL }
+    }
+    let mf_id = vehicle_moving_front_id(st, t)
+    let mf = st.vehicles[mf_id.to_u64()]
+    let exitdir = trackdir_to_exitdir(train_get_vehicle_trackdir(st, mf))
+    let next_tile = tile_add_by_diag_dir(st.map, mf.tile, exitdir)
+    if next_tile == INVALID_TILE || !is_tile_type(st.map, next_tile, TILE_RAILWAY) ||
+        !has_signals(st.map, next_tile) {
+        return TFP_STUCK
+    }
+    let new_tracks = diagdir_reaches_tracks(exitdir) & get_track_bits(st.map, next_tile)
+    if new_tracks != 0u8 && has_signal_on_track(st.map, next_tile, find_first_track(new_tracks)) {
+        return TFP_SIGNAL
+    }
+    return TFP_STUCK
+}
+
+/// port of: src/train_cmd.cpp::CmdForceTrainProceed
+fn cmd_force_train_proceed(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN { return cmd_error() }
+    if !train_is_front_engine(v) { return cmd_error() }
+    if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if flags.test(DoCommandFlag.Execute) {
+        let next_fp = determine_next_train_force_proceeding(st, v)
+        let mv = st.vehicles[veh_id.to_u64()]
+        mv.force_proceed = next_fp
+        st.vehicles[veh_id.to_u64()] = mv
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/vehicle.cpp::Vehicle::Crash (train chain subset)
+fn train_vehicle_crash(mut st: CommandState, consist_id: u32) -> u32 {
+    let head = st.vehicles[consist_id.to_u64()]
+    if train_is_front_engine(head) {
+        let mh = st.vehicles[consist_id.to_u64()]
+        mh.vehstatus = mh.vehstatus | VEHSTATE_STOPPED
+        st.vehicles[consist_id.to_u64()] = mh
+    }
+    let pass = 0u32
+    let cur = consist_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let v = st.vehicles[cur.to_u64()]
+        if train_cargo_is_passengers(st, v.cargo_type) { pass = pass + v.cargo_count }
+        v.vehstatus = v.vehstatus | VEHSTATE_CRASHED
+        st.vehicles[cur.to_u64()] = v
+        cur = v.next
+        guard += 1u64
+    }
+    // Randomise deceased passengers (RandomRange(pass + 1)).
+    return st.random_next_range(pass + 1u32)
+}
+
+/// port of: src/train_cmd.cpp::Train::Crash
+fn train_crash(mut st: CommandState, consist_id: u32, flooded: bool) -> u32 fails { std.Malformed } {
+    let victims = 0u32
+    let t0 = st.vehicles[consist_id.to_u64()]
+    if train_is_front_engine(t0) {
+        victims = victims + 2u32
+        if (t0.rail_flags & RAIL_FLAG_STUCK) == 0u16 {
+            free_train_track_reservation(mut st, consist_id)?
+        }
+        let cur = consist_id
+        let guard = 0u64
+        while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+            let v = st.vehicles[cur.to_u64()]
+            train_clear_path_reservation(mut st, v.tile, train_get_vehicle_trackdir(st, v), cur)?
+            if is_tile_type(st.map, v.tile, TILE_TUNNELBRIDGE) {
+                let other = get_other_tunnel_bridge_end(st.map, v.tile)
+                set_tunnel_bridge_reservation(mut st.map, other, false)
+            }
+            cur = v.next
+            guard += 1u64
+        }
+        let mf_id = vehicle_moving_front_id(st, st.vehicles[consist_id.to_u64()])
+        let crossing = train_approaching_crossing_tile(st, st.vehicles[mf_id.to_u64()])?
+        if crossing != INVALID_TILE {
+            update_level_crossing(mut st, crossing, false, false)?
+        }
+        // HideFillingPercent: station loading UI, not modelled (C11).
+    }
+    // GroundVehicle::Crash: crashed vehicles aren't going up or down.
+    let cur2 = consist_id
+    let guard2 = 0u64
+    while cur2 != INVALID_VEHICLE_ID && guard2 < 100000u64 {
+        let u = st.vehicles[cur2.to_u64()]
+        u.gv_flags = u.gv_flags & (~(GVFLAG_GOING_UP | GVFLAG_GOING_DOWN))
+        st.vehicles[cur2.to_u64()] = u
+        cur2 = u.next
+        guard2 += 1u64
+    }
+    let victims2 = victims + train_vehicle_crash(mut st, consist_id)
+    let mc = st.vehicles[consist_id.to_u64()]
+    mc.crash_anim_pos = if flooded { 4000u16 } else { 1u16 }
+    st.vehicles[consist_id.to_u64()] = mc
+    return victims2
+}
+
+/// port of: src/train_cmd.cpp::TrainCrashed
+fn train_crashed(mut st: CommandState, consist_id: u32) -> u32 fails { std.Malformed } {
+    let v = st.vehicles[consist_id.to_u64()]
+    if (v.vehstatus & VEHSTATE_CRASHED) != 0u8 { return 0u32 }
+    let victims = train_crash(mut st, consist_id, false)?
+    // AI::NewEvent / Game::NewEvent ScriptEventVehicleCrashed: script subsystem not ported.
+    return victims
+}
+
+/// port of: src/train_cmd.cpp::TrainsCrashed
+fn trains_crashed(mut st: CommandState, v_id: u32, u_id: u32) -> u32 fails { std.Malformed } {
+    let victims = train_crashed(mut st, v_id)?
+    let victims2 = victims + train_crashed(mut st, u_id)?
+    train_reserve_track_under_consist(mut st, v_id)?
+    train_reserve_track_under_consist(mut st, u_id)?
+    return victims2
+}
+
 /// port of: src/train_cmd.cpp::CheckTrainCollision (single vehicle pair)
-fn check_train_collision_pair(st: CommandState, mf: Vehicle, u: Vehicle, idx: u64) -> bool fails { std.Malformed } {
+fn check_train_collision_pair(mut st: CommandState, mf: Vehicle, u: Vehicle, idx: u64) -> bool fails { std.Malformed } {
     // Make sure we are a train, and are not in a depot.
     if u.vtype != VEHICLE_TYPE_TRAIN { return false }
     if u.track == TRACKBITS_DEPOT { return false }
@@ -3948,8 +4120,12 @@ fn check_train_collision_pair(st: CommandState, mf: Vehicle, u: Vehicle, idx: u6
     let zd = u.z_pos - mf.z_pos
     let az = if zd < 0i32 { -zd } else { zd }
     if az > 5i32 { return false }
-    // TrainsCrashed/effect/news/station rating path not ported yet.
-    fail std.Malformed { at: idx }
+    let victims = trains_crashed(mut st, mf.first, u.first)?
+    let _ = idx
+    if victims > 0u32 {
+        // AddTileNewsItem / ModifyStationRatingAround / collision sound are UI/news/station side effects.
+        return true
+    }
     return false
 }
 
@@ -3964,7 +4140,7 @@ fn check_train_collision(mut st: CommandState, mf_id: u32) -> bool fails { std.M
         while i < st.vehicles.len() {
             let u = st.vehicles[i]
             if u.active && u.tile == tile {
-                if check_train_collision_pair(st, mf, u, i)? { return true }
+                if check_train_collision_pair(mut st, mf, u, i)? { return true }
             }
             i += 1u64
         }
@@ -3972,7 +4148,7 @@ fn check_train_collision(mut st: CommandState, mf_id: u32) -> bool fails { std.M
         while j < st.vehicles.len() {
             let u = st.vehicles[j]
             if u.active && u.tile == end_tile {
-                if check_train_collision_pair(st, mf, u, j)? { return true }
+                if check_train_collision_pair(mut st, mf, u, j)? { return true }
             }
             j += 1u64
         }
@@ -3982,7 +4158,7 @@ fn check_train_collision(mut st: CommandState, mf_id: u32) -> bool fails { std.M
     while i < st.vehicles.len() {
         let u = st.vehicles[i]
         if u.active {
-            if check_train_collision_pair(st, mf, u, i)? { return true }
+            if check_train_collision_pair(mut st, mf, u, i)? { return true }
         }
         i += 1u64
     }

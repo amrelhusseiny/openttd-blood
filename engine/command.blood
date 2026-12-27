@@ -924,6 +924,7 @@ pub enum CommandArgs {
     MoveRailVehicle { src_veh: u32, dest_veh: u32, move_chain: bool },
     RefitVehicle { veh_id: u32, cargo: u8, subtype: u8, auto_refit: bool, only_this: bool, num_vehicles: u8 },
     StartStopVehicle { veh_id: u32, evaluate_startstop_cb: bool },
+    ForceTrainProceed { veh_id: u32 },
     ChangeServiceInterval { veh_id: u32, serv_int: u16, is_custom: bool, is_percent: bool },
     BuildIndustry { itype: u8, first_layout: u32, fund: bool, seed: u32 },
     IndustrySetFlags { ind_id: u16, ctlflags: u8 },
@@ -1152,6 +1153,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 121u64 { // Commands::StartStopVehicle
         if args is CommandArgs.StartStopVehicle { veh_id, evaluate_startstop_cb } {
             return cmd_start_stop_vehicle(mut st, flags, veh_id, evaluate_startstop_cb)?
+        }
+    } else if cmd == 40u64 { // Commands::ForceTrainProceed
+        if args is CommandArgs.ForceTrainProceed { veh_id } {
+            return cmd_force_train_proceed(mut st, flags, veh_id)?
         }
     } else if cmd == 47u64 { // Commands::ChangeServiceInterval
         if args is CommandArgs.ChangeServiceInterval { veh_id, serv_int, is_custom, is_percent } {

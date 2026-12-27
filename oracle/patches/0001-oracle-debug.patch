@@ -1006,10 +1006,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..5874371
+index 0000000..192ebc0
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,572 @@
+@@ -0,0 +1,579 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1540,6 +1540,13 @@ index 0000000..5874371
 +		Vehicle *v = Vehicle::GetIfValid(veh_id);
 +		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
 +		(void)Command<Commands::StartStopVehicle>::Post(STR_ERROR_CAN_T_START_AND_END_ON, location, veh_id, eval_cb);
++		return true;
++	}
++	if (name == "force-train-proceed") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		Vehicle *v = Vehicle::GetIfValid(veh_id);
++		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
++		(void)Command<Commands::ForceTrainProceed>::Post(STR_ERROR_CAN_T_MAKE_TRAIN_PASS_SIGNAL, location, veh_id);
 +		return true;
 +	}
 +	if (name == "refit-vehicle-post") {
