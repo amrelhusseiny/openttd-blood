@@ -1587,10 +1587,163 @@ fn road_get_sliding_direction(v: Vehicle, x: i32, y: i32) -> u8 {
     return change_dir(old_dir, limited)
 }
 
-fn road_veh_find_close_to(st: CommandState, v: Vehicle) -> bool {
-    let _ = st
-    let _ = v
+fn road_is_straight_trackdir(td: u8) -> bool {
+    return (td & 0x06u8) == 0u8
+}
+
+fn road_is_one_way_road_tile(map: GameMap, tile: u32) -> bool {
+    return is_normal_road_tile(map, tile) && get_disallowed_road_directions(map, tile) != 0u8
+}
+
+/// port of: src/roadveh_cmd.cpp::FindClosestBlockingRoadVeh
+fn road_find_closest_blocking_veh(
+    st: CommandState, rvf_v_id: u32, x: i32, y: i32, dir: u8,
+    best_id: u32, best_diff: u32,
+) -> (u32, u32) {
+    let mut_best = best_id
+    let mut_best_diff = best_diff
+    let dist_x: Vec<i32> = [-4i32, -8i32, -4i32, -1i32, 4i32, 8i32, 4i32, 1i32]
+    let dist_y: Vec<i32> = [-4i32, -1i32, 4i32, 8i32, 4i32, 1i32, -4i32, -8i32]
+    let rvf_veh = st.vehicles[rvf_v_id.to_u64()]
+    let rvf_first = vehicle_first(st, rvf_veh).index
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let u = st.vehicles[i]
+        if u.active && u.vtype == VEHICLE_TYPE_ROAD && u.road_state != 0xFEu8 &&
+            vehicle_first(st, u).index != rvf_first {
+            let dz = u.z_pos - rvf_veh.z_pos
+            let adz = if dz < 0i32 { -dz } else { dz }
+            if adz < 6i32 && u.direction == dir {
+                let xd = u.x_pos - x
+                let yd = u.y_pos - y
+                let ax = if xd < 0i32 { -xd } else { xd }
+                let ay = if yd < 0i32 { -yd } else { yd }
+                let diff = (ax + ay).to_u32()
+                let mut_skip = diff > mut_best_diff
+                if !mut_skip && diff == mut_best_diff {
+                    if mut_best == INVALID_VEHICLE_ID || u.index > mut_best { mut_skip = true }
+                }
+                if !mut_skip {
+                    let dxi = dist_x[u.direction.to_u64()]
+                    let dyi = dist_y[u.direction.to_u64()]
+                    let close_x = if dxi < 0i32 { xd > dxi && xd <= 0i32 } else { xd < dxi && xd >= 0i32 }
+                    let close_y = if dyi < 0i32 { yd > dyi && yd <= 0i32 } else { yd < dyi && yd >= 0i32 }
+                    if close_x && close_y {
+                        mut_best = u.index
+                        mut_best_diff = diff
+                    }
+                }
+            }
+        }
+        i += 1u64
+    }
+    return (mut_best, mut_best_diff)
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehFindCloseTo
+fn road_veh_find_close_to(
+    mut st: CommandState, v_id: u32, x: i32, y: i32, dir: u8, update_blocked_ctr: bool,
+) -> Option<u32> {
+    let v = st.vehicles[v_id.to_u64()]
+    let front = vehicle_first(st, v)
+    if front.reverse_ctr != 0u8 { return .None }
+    let mut_best = INVALID_VEHICLE_ID
+    let mut_best_diff = 0xFFFFFFFFu32
+    if front.road_state == 0xFFu8 {
+        let other = if is_tile_type(st.map, v.tile, TILE_TUNNELBRIDGE) {
+            get_other_tunnel_bridge_end(st.map, v.tile)
+        } else { INVALID_TILE }
+        let i = 0u64
+        while i < st.vehicles.len() {
+            let u = st.vehicles[i]
+            if u.active && (u.tile == v.tile || (other != INVALID_TILE && u.tile == other)) {
+                let r = road_find_closest_blocking_veh(st, v_id, x, y, dir, mut_best, mut_best_diff)
+                mut_best = r.0
+                mut_best_diff = r.1
+            }
+            i += 1u64
+        }
+    } else {
+        let xmin = if x - 8i32 < 0i32 { 0i32 } else { x - 8i32 }
+        let xmax = if x + 8i32 < 0i32 { 0i32 } else { x + 8i32 }
+        let ymin = if y - 8i32 < 0i32 { 0i32 } else { y - 8i32 }
+        let ymax = if y + 8i32 < 0i32 { 0i32 } else { y + 8i32 }
+        let i = 0u64
+        while i < st.vehicles.len() {
+            let u = st.vehicles[i]
+            if u.active && u.x_pos >= xmin && u.x_pos <= xmax && u.y_pos >= ymin && u.y_pos <= ymax {
+                let r = road_find_closest_blocking_veh(st, v_id, x, y, dir, mut_best, mut_best_diff)
+                mut_best = r.0
+                mut_best_diff = r.1
+            }
+            i += 1u64
+        }
+    }
+    if mut_best_diff == 0xFFFFFFFFu32 {
+        let f = vehicle_first(st, st.vehicles[v_id.to_u64()])
+        let mf = st.vehicles[f.index.to_u64()]
+        mf.blocked_ctr = 0u16
+        st.vehicles[f.index.to_u64()] = mf
+        return .None
+    }
+    if update_blocked_ctr {
+        let f = vehicle_first(st, st.vehicles[v_id.to_u64()])
+        let mf = st.vehicles[f.index.to_u64()]
+        let nctr = mf.blocked_ctr + 1u16
+        mf.blocked_ctr = nctr
+        st.vehicles[f.index.to_u64()] = mf
+        if nctr > 1480u16 { return .None }
+    }
+    return .Some(mut_best)
+}
+
+/// port of: src/roadveh_cmd.cpp::CheckRoadBlockedForOvertaking
+fn road_check_blocked_for_overtaking(
+    st: CommandState, v_id: u32, u_id: u32, tile: u32,
+) -> bool {
+    let v = st.vehicles[v_id.to_u64()]
+    let compat = if v.road_type == ROADTYPE_TRAM { 2u64 } else { 1u64 }
+    if !has_tile_any_road_type(st.map, tile, compat) { return true }
+    let rtt = if v.road_type == ROADTYPE_TRAM { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD }
+    let ts = get_tile_track_status_road(st.map, tile, rtt, 0xFFu8)
+    let trackbits = trackdir_bits_to_track_bits(ts.trackdirs)
+    let next_tile = tile_add_by_diag_dir(st.map, tile, dir_to_diag_dir(v.direction))
+    let trackdir = diag_dir_to_diag_trackdir(dir_to_diag_dir(v.direction))
+    if (ts.trackdirs & (1u16 << trackdir.to_u16())) == 0u16 { return true }
+    let curved = (trackbits & ((1u8 << TRACK_UPPER) | (1u8 << TRACK_LOWER) | (1u8 << TRACK_LEFT) | (1u8 << TRACK_RIGHT))) != 0u8
+    if (curved || ts.signals != 0u16) && !road_is_one_way_road_tile(st.map, next_tile) { return true }
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let u = st.vehicles[i]
+        if u.active && u.vtype == VEHICLE_TYPE_ROAD && u.tile == tile &&
+            (u.subtype & GVSF_FRONT) != 0u8 && u.index == u.first &&
+            u.index != u_id && u.index != v_id {
+            return true
+        }
+        i += 1u64
+    }
     return false
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehCheckOvertake
+fn road_veh_check_overtake(mut st: CommandState, v_id: u32, u_id: u32) {
+    let v = st.vehicles[v_id.to_u64()]
+    let u = st.vehicles[u_id.to_u64()]
+    if v.road_type == ROADTYPE_TRAM { return }
+    if is_tile_type(st.map, v.tile, TILE_STATION) || is_tile_type(st.map, u.tile, TILE_STATION) { return }
+    if v.next != INVALID_VEHICLE_ID { return }
+    if v.direction != u.direction || !is_diagonal_direction(v.direction) { return }
+    if v.road_state >= 0x20u8 || !road_is_straight_trackdir(v.road_state & 0x0Fu8) { return }
+    let u_speed = road_get_current_max_speed(st, u)
+    let v_speed = road_get_current_max_speed(st, v)
+    if u_speed >= v_speed && (u.vehstatus & VEHSTATE_STOPPED) == 0u8 && u.cur_speed != 0u16 { return }
+    if road_check_blocked_for_overtaking(st, v_id, u_id, v.tile) { return }
+    let next_tile = tile_add_by_diag_dir(st.map, v.tile, dir_to_diag_dir(v.direction))
+    if road_check_blocked_for_overtaking(st, v_id, u_id, next_tile) { return }
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.overtaking_ctr = if u.cur_speed == 0u16 || (u.vehstatus & VEHSTATE_STOPPED) != 0u8 { 17u8 } else { 0u8 }
+    mv.overtaking = 16u8
+    st.vehicles[v_id.to_u64()] = mv
 }
 
 fn trackdir_nth_set_bit(bits: u16, n: u32) -> u8 {
@@ -1664,7 +1817,7 @@ fn road_veh_leave_depot(mut st: CommandState, v_id: u32) -> bool fails { std.Mal
     let rdp = road_drive_entry(false, idx, 6u8)
     let x = (tile_x(st.map, v0.tile) * TILE_SIZE).to_i32() + (rdp.0 & 0x0Fu8).to_i32()
     let y = (tile_y(st.map, v0.tile) * TILE_SIZE).to_i32() + (rdp.1 & 0x0Fu8).to_i32()
-    if road_veh_find_close_to(st, v0) { return true }
+    if road_veh_find_close_to(mut st, v_id, x, y, v0.direction, false) is .Some(_) { return true }
     vehicle_service_in_depot(mut st, v_id)
     let mv = st.vehicles[v_id.to_u64()]
     mv.cur_speed = 0u16
@@ -1795,10 +1948,38 @@ fn road_enter_tile_tunnel(mut st: CommandState, v_id: u32, tile: u32, x: i32, y:
 }
 
 fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    if v0.overtaking != 0u8 {
+        if is_tile_type(st.map, v0.tile, TILE_STATION) {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.overtaking = 0u8
+            st.vehicles[v_id.to_u64()] = mv
+        } else {
+            let nctr = v0.overtaking_ctr + 1u8
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.overtaking_ctr = nctr
+            st.vehicles[v_id.to_u64()] = mv
+            if nctr >= 35u8 && v0.road_state < 0x20u8 &&
+                road_is_straight_trackdir(v0.road_state & 0x0Fu8) {
+                let mv2 = st.vehicles[v_id.to_u64()]
+                mv2.overtaking = 0u8
+                st.vehicles[v_id.to_u64()] = mv2
+            }
+        }
+    }
     let v = st.vehicles[v_id.to_u64()]
     if v.road_state == 0xFEu8 { return true }
     if v.road_state == 0xFFu8 {
         let gp = get_new_vehicle_pos(st, v)
+        if (v.subtype & GVSF_FRONT) != 0u8 {
+            if road_veh_find_close_to(mut st, v_id, gp.x, gp.y, v.direction, true) is .Some(uid) {
+                let u = vehicle_first(st, st.vehicles[uid.to_u64()])
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = u.cur_speed
+                st.vehicles[v_id.to_u64()] = mv
+                return false
+            }
+        }
         if is_tile_type(st.map, gp.new_tile, TILE_TUNNELBRIDGE) &&
             road_enter_tile_tunnel(mut st, v_id, gp.new_tile, gp.x, gp.y)? {
             let mv = st.vehicles[v_id.to_u64()]
@@ -1849,7 +2030,15 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let x = (tile_x(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()
         let y = (tile_y(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
         let new_dir = road_get_sliding_direction(v, x, y)
-        if road_veh_find_close_to(st, v) { return false }
+        if (v.subtype & GVSF_FRONT) != 0u8 {
+            if road_veh_find_close_to(mut st, v_id, x, y, new_dir, true) is .Some(uid) {
+                let u = vehicle_first(st, st.vehicles[uid.to_u64()])
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = u.cur_speed
+                st.vehicles[v_id.to_u64()] = mv
+                return false
+            }
+        }
         let entered = if is_tile_type(st.map, mut_tile, TILE_TUNNELBRIDGE) {
             road_enter_tile_tunnel(mut st, v_id, mut_tile, x, y)?
         } else { false }
@@ -1878,7 +2067,15 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let x = (tile_x(st.map, v.tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()
         let y = (tile_y(st.map, v.tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
         let new_dir = road_get_sliding_direction(v, x, y)
-        if road_veh_find_close_to(st, v) { return false }
+        if (v.subtype & GVSF_FRONT) != 0u8 {
+            if road_veh_find_close_to(mut st, v_id, x, y, new_dir, true) is .Some(uid) {
+                let u = vehicle_first(st, st.vehicles[uid.to_u64()])
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = u.cur_speed
+                st.vehicles[v_id.to_u64()] = mv
+                return false
+            }
+        }
         if is_road_depot_tile(st.map, v.tile) { fail std.Malformed { at: v.tile.to_u64() } }
         let mv = st.vehicles[v_id.to_u64()]
         mv.road_state = turn_dir
@@ -1893,6 +2090,22 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
     let x = (v.x_pos & (~15i32)) + (rd.0 & 0x0Fu8).to_i32()
     let y = (v.y_pos & (~15i32)) + (rd.1 & 0x0Fu8).to_i32()
     let new_dir = road_get_sliding_direction(v, x, y)
+    if (v.subtype & GVSF_FRONT) != 0u8 && (v.road_state < 0x20u8 || v.road_state >= 0x30u8) {
+        if road_veh_find_close_to(mut st, v_id, x, y, new_dir, true) is .Some(uid) {
+            let ufirst = vehicle_first(st, st.vehicles[uid.to_u64()])
+            let vv = st.vehicles[v_id.to_u64()]
+            if vv.overtaking == 0u8 {
+                road_veh_check_overtake(mut st, v_id, ufirst.index)
+            }
+            let vv2 = st.vehicles[v_id.to_u64()]
+            if vv2.overtaking == 0u8 {
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = ufirst.cur_speed
+                st.vehicles[v_id.to_u64()] = mv
+            }
+            return false
+        }
+    }
     if new_dir != v.direction {
         let mv = st.vehicles[v_id.to_u64()]
         mv.direction = new_dir
