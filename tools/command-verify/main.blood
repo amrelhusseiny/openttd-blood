@@ -519,7 +519,15 @@ priv fn run_verify() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
         std.sys.Stdio.write_out("CMD FAIL pause gating checks ${gates}/4\n") catch { _ => () }
         return 1u8
     }
-    std.sys.Stdio.write_out("CMD OK table=${table_count} record=${checks} gates=${gates} snapshots=${dumps}\n") catch { _ => return 2u8 }
+    // Command tile bounds rejection gate (post_command rejects out-of-map tile before proc).
+    let oob_tile = st.map_width() * st.map_height()
+    let oob = engine.post_command(mut st, pack, 87u64, 0u32, engine.CommandFlags.empty(), oob_tile, engine.CommandArgs.Money(1i64)) catch { _ => return 2u8 }
+    if !oob.rejected_before || oob.rejection_message != engine.INVALID_STRING_ID {
+        std.sys.Stdio.write_out("CMD FAIL tile bounds rejection\n") catch { _ => () }
+        return 1u8
+    }
+    let bounds = 1u64
+    std.sys.Stdio.write_out("CMD OK table=${table_count} record=${checks} gates=${gates} snapshots=${dumps} bounds=${bounds}\n") catch { _ => return 2u8 }
     return 0u8
 }
 

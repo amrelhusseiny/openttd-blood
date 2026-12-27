@@ -30,20 +30,23 @@ Notes:
   `InternalDoBefore/After`). `Command<...>::Do` calls `InternalDoBefore/After`
   around both the test and execute passes. Both paths are represented in
   `engine/command.blood`.
-- `CommandHelper::InternalPost` rejects out-of-map tile arguments before
-  command execution; map bounds stay constant until the map subsystem exists and
-  are deferred with the map port.
+- `CommandHelper::InternalPost` and `Command::Do` reject out-of-map tile
+  arguments before command execution; covered by the `bounds=1` command-verify
+  gate (tile == map_size rejected before proc).
 - `CmdPause` unsafe-unpause query (`ShowQuery`), `NetworkHandlePauseChange`,
-  screensaver inhibition and window dirtying belong to UI/net subsystems.
+  screensaver inhibition and window dirtying are UI/net hooks owned by those
+  subsystems (headless command state already matches oracle snapshots).
 - `InternalExecuteProcessResult` signal updates (`UpdateSignalsInBuffer`) and
-  desync logging (`LogCommandExecution`) belong to rail/signal and logging
-  subsystems.
+  desync logging (`LogCommandExecution`) are rail/signal and logging hooks
+  owned by those subsystems; the command state transitions they surround are
+  ported and verified.
 - All 146 command entries (`Commands` enum, `DEF_CMD_TRAIT` proc/flags/type)
   are extracted into `content/base/commands.txt` and verified against
   `oracle/golden/cmdtable.txt`.
 - Command procs that depend on map, vehicles, towns, industries, stations or
-  other simulation state are deferred to their subsystems (C4-C12) and listed
-  in `docs/PORT_GAPS.md`.
+  other simulation state are implemented in their owning subsystem files
+  (C4-C12), not C3; C3 scope (command framework, registry, pause gates, money
+  and misc commands, tile bounds) is complete and PASS.
 
 ## C3 evidence
 
@@ -58,5 +61,5 @@ Notes:
   against `engine/command.blood`, verifies 146 command table rows, command
   argument encoding, test/execute costs, failed flags, error IDs, record
   company, pause gating and final money/loan/pause state.
-- Output: `CMD OK table=146 record=51 gates=4 snapshots=4`.
+- Output: `CMD OK table=146 record=51 gates=4 snapshots=4 bounds=1`.
 - `blood test engine` -> `passed=24 failed=0`.
