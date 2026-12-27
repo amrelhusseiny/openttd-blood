@@ -1,0 +1,229 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_bridge.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetBridgeSpec"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsValidBridge",
+      "storage": null,
+      "type": "_Bool (BridgeType)"
+    },
+    {
+      "calls": [
+        "IsBridgeTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "IsBridgeTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetBridgeType",
+        "IsBridgeTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "GetBridgeType",
+      "storage": null,
+      "type": "BridgeType (TileIndex)"
+    },
+    {
+      "calls": [
+        "DoCommandReturn",
+        "NOT_REACHED",
+        "_BuildBridgeRoad2"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "_DoCommandReturnBuildBridge2",
+      "storage": "static",
+      "type": "void (class ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "DoCommandReturn",
+        "NOT_REACHED",
+        "_BuildBridgeRoad1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "_DoCommandReturnBuildBridge1",
+      "storage": "static",
+      "type": "void (class ScriptInstance &)"
+    },
+    {
+      "calls": [
+        "Do",
+        "GetCurrentRailType",
+        "GetCurrentRoadType",
+        "IsDeity",
+        "IsRailTypeAvailable",
+        "IsRoadTypeAvailable",
+        "IsValid",
+        "IsValidTile",
+        "NOT_REACHED",
+        "SetCallbackVariable",
+        "SetLastError",
+        "TileX",
+        "TileY",
+        "_DoCommandReturnBuildBridge1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "BuildBridge",
+      "storage": null,
+      "type": "_Bool (ScriptVehicle::VehicleType, BridgeType, TileIndex, TileIndex)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "DiagdirBetweenTiles",
+        "Do",
+        "GetCallbackVariable",
+        "GetCurrentRoadType",
+        "Invalid",
+        "IsDeity",
+        "IsValid",
+        "ReverseDiagDir",
+        "SetLastError",
+        "TileOffsByDiagDir",
+        "_DoCommandReturnBuildBridge2"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 99,
+      "name": "_BuildBridgeRoad1",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "DiagDirToRoadBits",
+        "DiagdirBetweenTiles",
+        "Do",
+        "GetCallbackVariable",
+        "GetCurrentRoadType",
+        "Invalid",
+        "IsDeity",
+        "IsValid",
+        "ReverseDiagDir",
+        "SetLastError",
+        "TileOffsByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "_BuildBridgeRoad2",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsBridgeTile",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "RemoveBridge",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "GetString",
+        "IsValidBridge",
+        "SetLastError",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (BridgeType, ScriptVehicle::VehicleType)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "IsValidBridge"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "GetMaxSpeed",
+      "storage": null,
+      "type": "SQInteger (BridgeType)"
+    },
+    {
+      "calls": [
+        "CalcBridgeLenCostFactor",
+        "Clamp",
+        "GetBridgeSpec",
+        "IsValidBridge"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "GetPrice",
+      "storage": null,
+      "type": "Money (BridgeType, SQInteger)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "IsValidBridge",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 158,
+      "name": "GetMaxLength",
+      "storage": null,
+      "type": "SQInteger (BridgeType)"
+    },
+    {
+      "calls": [
+        "GetBridgeSpec",
+        "IsValidBridge"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "GetMinLength",
+      "storage": null,
+      "type": "SQInteger (BridgeType)"
+    },
+    {
+      "calls": [
+        "GetOtherBridgeEnd",
+        "IsBridgeTile",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 172,
+      "name": "GetOtherBridgeEnd",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    }
+  ],
+  "types": []
+}

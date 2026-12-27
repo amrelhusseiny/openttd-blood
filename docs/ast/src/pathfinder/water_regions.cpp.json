@@ -1,0 +1,447 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "FIRST_REGION_LABEL",
+      "storage": null,
+      "type": "const WaterRegionPatchLabel",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 224,
+      "name": "_water_region_data",
+      "storage": null,
+      "type": "TypedIndexContainer<std::vector<WaterRegionData>, WaterRegionIndex>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 225,
+      "name": "_is_water_region_valid",
+      "storage": null,
+      "type": "TypedIndexContainer<std::vector<_Bool>, WaterRegionIndex>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/pathfinder/water_regions.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetTileTrackStatus",
+        "TrackdirBitsToTrackBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GetWaterTracks",
+      "storage": "static",
+      "type": "TrackBits (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetTunnelBridgeTransportType",
+        "IsBridgeTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "IsAqueductTile",
+      "storage": "static",
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "TileX"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "GetWaterRegionX",
+      "storage": "static",
+      "type": "int (TileIndex)"
+    },
+    {
+      "calls": [
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "GetWaterRegionY",
+      "storage": "static",
+      "type": "int (TileIndex)"
+    },
+    {
+      "calls": [
+        "SizeX"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "GetWaterRegionMapSizeX",
+      "storage": "static",
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "SizeY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "GetWaterRegionMapSizeY",
+      "storage": "static",
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "GetWaterRegionMapSizeX"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "GetWaterRegionIndex",
+      "storage": "static",
+      "type": "WaterRegionIndex (int, int)"
+    },
+    {
+      "calls": [
+        "GetWaterRegionIndex",
+        "GetWaterRegionX",
+        "GetWaterRegionY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "GetWaterRegionIndex",
+      "storage": "static",
+      "type": "WaterRegionIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 227,
+      "name": "GetTileIndexFromLocalCoordinate",
+      "storage": "static",
+      "type": "TileIndex (int, int, int, int)"
+    },
+    {
+      "calls": [
+        "GetTileIndexFromLocalCoordinate",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "GetEdgeTileCoordinate",
+      "storage": "static",
+      "type": "TileIndex (int, int, DiagDirection, int)"
+    },
+    {
+      "calls": [
+        "GetWaterRegionIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 246,
+      "name": "GetUpdatedWaterRegion",
+      "storage": "static",
+      "type": "WaterRegion (uint16_t, uint16_t)"
+    },
+    {
+      "calls": [
+        "GetUpdatedWaterRegion",
+        "GetWaterRegionX",
+        "GetWaterRegionY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "GetUpdatedWaterRegion",
+      "storage": "static",
+      "type": "WaterRegion (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetWaterRegionIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "GetWaterRegionIndex",
+      "storage": "static",
+      "type": "WaterRegionIndex (const WaterRegionDesc &)"
+    },
+    {
+      "calls": [
+        "GetWaterRegionIndex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 277,
+      "name": "CalculateWaterRegionPatchHash",
+      "storage": null,
+      "type": "int (const WaterRegionPatchDesc &)"
+    },
+    {
+      "calls": [
+        "TileXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "GetWaterRegionCenterTile",
+      "storage": null,
+      "type": "TileIndex (const WaterRegionDesc &)"
+    },
+    {
+      "calls": [
+        "GetWaterRegionX",
+        "GetWaterRegionY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 297,
+      "name": "GetWaterRegionInfo",
+      "storage": null,
+      "type": "WaterRegionDesc (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetUpdatedWaterRegion",
+        "GetWaterRegionX",
+        "GetWaterRegionY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 307,
+      "name": "GetWaterRegionPatchInfo",
+      "storage": null,
+      "type": "WaterRegionPatchDesc (TileIndex)"
+    },
+    {
+      "calls": [
+        "AddTileIndexDiffCWrap",
+        "DebugPrint",
+        "GetWaterRegionIndex",
+        "GetWaterRegionX",
+        "GetWaterRegionY",
+        "IsValidTile",
+        "IsVisibleSeverity",
+        "TileIndexDiffCByDiagDir",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 317,
+      "name": "InvalidateWaterRegion",
+      "storage": null,
+      "type": "void (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetEdgeTileCoordinate",
+        "GetUpdatedWaterRegion",
+        "GetWaterRegionMapSizeX",
+        "GetWaterRegionMapSizeY",
+        "HasBit",
+        "ReverseDiagDir",
+        "TileIndexDiffCByDiagDir"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 346,
+      "name": "VisitAdjacentWaterRegionPatchNeighbours",
+      "storage": "static",
+      "type": "void (const WaterRegionPatchDesc &, DiagDirection, VisitWaterRegionPatchCallback &)"
+    },
+    {
+      "calls": [
+        "GetOtherBridgeEnd",
+        "GetUpdatedWaterRegion",
+        "GetWaterRegionIndex",
+        "GetWaterRegionPatchInfo",
+        "IsAqueductTile",
+        "VisitAdjacentWaterRegionPatchNeighbours"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 395,
+      "name": "VisitWaterRegionPatchNeighbours",
+      "storage": null,
+      "type": "void (const WaterRegionPatchDesc &, VisitWaterRegionPatchCallback &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetWaterRegionMapSizeX",
+        "GetWaterRegionMapSizeY",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 418,
+      "name": "AllocateWaterRegions",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetUpdatedWaterRegion"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 432,
+      "name": "PrintWaterRegionDebugInfo",
+      "storage": null,
+      "type": "void (TileIndex)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "edge_traversability_bits",
+          "type": "DiagDirectionIndexArray<WaterRegionTraversabilityBits>"
+        },
+        {
+          "bits": false,
+          "name": "tile_patch_labels",
+          "type": "std::unique_ptr<WaterRegionPatchLabelArray>"
+        },
+        {
+          "bits": false,
+          "name": "has_cross_region_aqueducts",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "number_of_patches",
+          "type": "WaterRegionPatchLabel::BaseType"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 48,
+      "name": "WaterRegionData",
+      "tag": "class"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "data",
+          "type": "WaterRegionData &"
+        },
+        {
+          "bits": false,
+          "name": "tile_area",
+          "type": "const OrthogonalTileArea"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 63,
+      "methods": [
+        {
+          "calls": [
+            "TileX",
+            "TileY"
+          ],
+          "name": "GetLocalIndex",
+          "type": "int (TileIndex) const"
+        },
+        {
+          "calls": [],
+          "name": "begin",
+          "type": "iterator (void) const"
+        },
+        {
+          "calls": [],
+          "name": "end",
+          "type": "std::default_sentinel_t (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetEdgeTraversabilityBits",
+          "type": "WaterRegionTraversabilityBits (DiagDirection) const"
+        },
+        {
+          "calls": [],
+          "name": "NumberOfPatches",
+          "type": "int (void) const"
+        },
+        {
+          "calls": [],
+          "name": "HasCrossRegionAqueducts",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [],
+          "name": "GetLabel",
+          "type": "WaterRegionPatchLabel (TileIndex) const"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "DiagDirToAxis",
+            "DiagdirBetweenTiles",
+            "GetWaterRegionX",
+            "GetWaterRegionY",
+            "GetWaterTracks",
+            "IsVisibleSeverity",
+            "SetBit",
+            "TileX",
+            "TileY",
+            "TrackBitsToTrackdirBits",
+            "all_of",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "make_unique"
+          ],
+          "name": "ForceUpdate",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "GB",
+            "GetWaterRegionX",
+            "GetWaterRegionY",
+            "IsVisibleSeverity",
+            "TileAddXY",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "join"
+          ],
+          "name": "PrintDebugInfo",
+          "type": "void (void)"
+        }
+      ],
+      "name": "WaterRegion",
+      "tag": "class"
+    }
+  ]
+}

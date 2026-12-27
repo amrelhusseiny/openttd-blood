@@ -1,0 +1,106 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/os/unix/unix.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "FiosIsRoot",
+      "storage": null,
+      "type": "_Bool (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "FiosGetDrives",
+      "storage": null,
+      "type": "void (FileList &)"
+    },
+    {
+      "calls": [
+        "statvfs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "FiosGetDiskFreeSpace",
+      "storage": null,
+      "type": "std::optional<uint64_t> (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "FiosIsHiddenFile",
+      "storage": null,
+      "type": "_Bool (const std::filesystem::path &)"
+    },
+    {
+      "calls": [
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "ShowInfoI",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "fileno",
+        "isatty",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "ShowOSErrorBox",
+      "storage": null,
+      "type": "void (std::string_view, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "GetClipboardContents",
+      "storage": null,
+      "type": "std::optional<std::string> (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "execvp",
+        "exit",
+        "fork",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 230,
+      "name": "OSOpenBrowser",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "SetCurrentThreadName",
+      "storage": null,
+      "type": "void (const std::string &)"
+    }
+  ],
+  "types": []
+}

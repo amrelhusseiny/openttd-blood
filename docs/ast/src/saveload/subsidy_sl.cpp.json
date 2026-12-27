@@ -1,0 +1,95 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "_subsidies_desc",
+      "storage": "static",
+      "type": "const SaveLoad[10]",
+      "values": [
+        "0",
+        "292",
+        "292",
+        "125",
+        "125",
+        "125",
+        "0",
+        "5",
+        "5",
+        "0",
+        "5",
+        "5"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 57,
+      "name": "SUBS",
+      "storage": "static",
+      "type": "const SUBSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 58,
+      "name": "subsidy_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 62,
+      "name": "_subsidy_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/subsidy_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 32,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "SUBSChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

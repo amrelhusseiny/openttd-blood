@@ -1,0 +1,431 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/network_crypto.cpp",
+  "functions": [
+    {
+      "calls": [
+        "crypto_wipe"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "crypto_wipe",
+      "storage": "static",
+      "type": "void (std::span<uint8_t>)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "ClientToServer",
+      "storage": null,
+      "type": "std::span<const uint8_t> (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "ServerToClient",
+      "storage": null,
+      "type": "std::span<const uint8_t> (void) const"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "all_of",
+        "crypto_blake2b_final",
+        "crypto_blake2b_init",
+        "crypto_blake2b_update",
+        "crypto_x25519"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "Exchange",
+      "storage": null,
+      "type": "_Bool (const X25519PublicKey &, X25519KeyExchangeSide, const X25519SecretKey &, const X25519PublicKey &, std::string_view)"
+    },
+    {
+      "calls": [
+        "RandomBytesWithFallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "CreateRandom",
+      "storage": null,
+      "type": "X25519SecretKey (void)"
+    },
+    {
+      "calls": [
+        "crypto_x25519_public_key"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 156,
+      "name": "CreatePublicKey",
+      "storage": null,
+      "type": "X25519PublicKey (void) const"
+    },
+    {
+      "calls": [
+        "RandomBytesWithFallback"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 167,
+      "name": "CreateRandom",
+      "storage": null,
+      "type": "X25519Nonce (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 191,
+      "name": "SendRequest",
+      "storage": null,
+      "type": "void (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "ReceiveRequest",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "RandomBytesWithFallback",
+        "compile_string_to_view",
+        "crypto_aead_lock",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "SendResponse",
+      "storage": null,
+      "type": "_Bool (Packet &, std::string_view)"
+    },
+    {
+      "calls": [
+        "FormatArrayAsHex"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "GetPeerPublicKey",
+      "storage": null,
+      "type": "std::string (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 254,
+      "name": "SendEnableEncryption",
+      "storage": null,
+      "type": "void (struct Packet &) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 264,
+      "name": "ReceiveEnableEncryption",
+      "storage": null,
+      "type": "_Bool (struct Packet &)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 270,
+      "name": "CreateClientToServerEncryptionHandler",
+      "storage": null,
+      "type": "std::unique_ptr<NetworkEncryptionHandler> (void) const"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "CreateServerToClientEncryptionHandler",
+      "storage": null,
+      "type": "std::unique_ptr<NetworkEncryptionHandler> (void) const"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "crypto_aead_unlock",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 288,
+      "name": "ReceiveResponse",
+      "storage": null,
+      "type": "NetworkAuthenticationServerHandler::ResponseResult (Packet &, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 321,
+      "name": "ReceiveRequest",
+      "storage": null,
+      "type": "NetworkAuthenticationClientHandler::RequestResult (struct Packet &)"
+    },
+    {
+      "calls": [
+        "ConvertHexToBytes",
+        "CreateRandom",
+        "DebugPrint",
+        "FormatArrayAsHex",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "GetValidSecretKeyAndUpdatePublicKey",
+      "storage": null,
+      "type": "X25519SecretKey (std::string &, std::string &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 354,
+      "name": "ReceiveResponse",
+      "storage": null,
+      "type": "NetworkAuthenticationServerHandler::ResponseResult (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 364,
+      "name": "ReceiveRequest",
+      "storage": null,
+      "type": "NetworkAuthenticationClientHandler::RequestResult (struct Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "SendResponse",
+      "storage": null,
+      "type": "_Bool (struct Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 385,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::string_view (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 390,
+      "name": "GetAuthenticationMethod",
+      "storage": null,
+      "type": "NetworkAuthenticationMethod (void) const"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 400,
+      "name": "Add",
+      "storage": null,
+      "type": "void (CombinedAuthenticationServerHandler::Handler &&)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 408,
+      "name": "SendRequest",
+      "storage": null,
+      "type": "void (struct Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 416,
+      "name": "ReceiveResponse",
+      "storage": null,
+      "type": "NetworkAuthenticationServerHandler::ResponseResult (struct Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::string_view (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 432,
+      "name": "GetAuthenticationMethod",
+      "storage": null,
+      "type": "NetworkAuthenticationMethod (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 437,
+      "name": "CanBeUsed",
+      "storage": null,
+      "type": "_Bool (void) const"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 443,
+      "name": "Reply",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "GetValidSecretKeyAndUpdatePublicKey"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 454,
+      "name": "EnsureValidSecretKeyAndUpdatePublicKey",
+      "storage": null,
+      "type": "void (std::string &, std::string &)"
+    },
+    {
+      "calls": [
+        "GetValidSecretKeyAndUpdatePublicKey",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 466,
+      "name": "Create",
+      "storage": null,
+      "type": "std::unique_ptr<NetworkAuthenticationClientHandler> (std::shared_ptr<NetworkAuthenticationPasswordRequestHandler>, std::string &, std::string &)"
+    },
+    {
+      "calls": [
+        "CreateRandom",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 483,
+      "name": "Create",
+      "storage": null,
+      "type": "std::unique_ptr<NetworkAuthenticationServerHandler> (const NetworkAuthenticationPasswordProvider *, const NetworkAuthenticationAuthorizedKeyHandler *, NetworkAuthenticationMethodMask)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "NetworkEncryptionHandler"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "context",
+          "type": "crypto_aead_ctx"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 97,
+      "methods": [
+        {
+          "calls": [],
+          "name": "MACSize",
+          "type": "size_t (void) const"
+        },
+        {
+          "calls": [
+            "crypto_aead_read"
+          ],
+          "name": "Decrypt",
+          "type": "_Bool (std::span<std::uint8_t>, std::span<std::uint8_t>)"
+        },
+        {
+          "calls": [
+            "crypto_aead_write"
+          ],
+          "name": "Encrypt",
+          "type": "void (std::span<std::uint8_t>, std::span<std::uint8_t>)"
+        }
+      ],
+      "name": "X25519EncryptionHandler",
+      "tag": "class"
+    }
+  ]
+}

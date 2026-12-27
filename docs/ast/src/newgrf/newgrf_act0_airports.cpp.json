@@ -1,0 +1,99 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_airports.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "ValidateAirportLayout",
+      "storage": "static",
+      "type": "_Bool (const AirportTileLayout &)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping",
+        "Clamp",
+        "GB",
+        "GetWithoutOverride",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "ValidateAirportLayout",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "max",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "AirportChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "AirportTilesChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 322,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "AirportChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 324,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 327,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "AirportTilesChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

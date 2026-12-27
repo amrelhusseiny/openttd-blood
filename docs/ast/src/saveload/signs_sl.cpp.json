@@ -1,0 +1,99 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "_sign_desc",
+      "storage": "static",
+      "type": "const SaveLoad[10]",
+      "values": [
+        "0",
+        "84",
+        "2",
+        "84",
+        "0",
+        "5",
+        "0",
+        "5",
+        "5",
+        "5",
+        "6",
+        "0",
+        "164",
+        "164",
+        "363"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 73,
+      "name": "SIGN",
+      "storage": "static",
+      "type": "const SIGNChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 74,
+      "name": "sign_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "_sign_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/signs_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 34,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "SIGNChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

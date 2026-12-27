@@ -1,0 +1,470 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 494,
+      "name": "_company_desc",
+      "storage": "static",
+      "type": "const SaveLoad[44]",
+      "values": [
+        "2",
+        "84",
+        "2",
+        "84",
+        "335",
+        "341",
+        "341",
+        "355",
+        "0",
+        "1",
+        "1",
+        "0",
+        "65",
+        "65",
+        "330",
+        "0",
+        "6",
+        "6",
+        "0",
+        "6",
+        "6",
+        "0",
+        "31",
+        "31",
+        "349",
+        "0",
+        "293",
+        "0",
+        "104",
+        "104",
+        "0",
+        "65",
+        "65",
+        "0",
+        "2",
+        "2",
+        "2",
+        "156",
+        "156",
+        "175",
+        "0",
+        "107",
+        "34"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 622,
+      "name": "PLYR",
+      "storage": "static",
+      "type": "const PLYRChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 623,
+      "name": "company_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 627,
+      "name": "_company_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/company_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "FindFaceVar",
+      "storage": "static",
+      "type": "const FaceVar *(FaceVars, FaceVarType, StringID)"
+    },
+    {
+      "calls": [
+        "ClampU",
+        "FindFaceVar",
+        "GB",
+        "GetCompanyManagerFaceSpec",
+        "HasBit",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "ConvertFromOldCompanyManagerFace",
+      "storage": null,
+      "type": "CompanyManagerFace (uint32_t)"
+    },
+    {
+      "calls": [
+        "CountBits",
+        "Get",
+        "GetIfValid",
+        "GetLockPart",
+        "GetOtherTunnelBridgeEnd",
+        "GetPresentSignals",
+        "GetRailType",
+        "GetRoadBits",
+        "GetRoadOwner",
+        "GetRoadType",
+        "GetStationType",
+        "GetTileOwner",
+        "GetTileType",
+        "GetTrackBits",
+        "GetTunnelBridgeLength",
+        "GetTunnelBridgeTransportType",
+        "GetWaterClass",
+        "HasSignals",
+        "IsBuoy",
+        "IsLevelCrossing",
+        "IsLock",
+        "IsNormalRoad",
+        "IsPlainRail",
+        "IsRoadDepot",
+        "IsShipDepot",
+        "IsStationTileBlocked",
+        "IsValidID",
+        "Iterate",
+        "TracksOverlap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 128,
+      "name": "AfterLoadCompanyStats",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "num_build_rec",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 275,
+      "name": "CompanyOldAI",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlCompanyOldAIBuildRec, CompanyOldAI>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 279,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetDescription",
+          "type": "SaveLoadTable (void) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (CompanyOldAI *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyOldAI *) const"
+        }
+      ],
+      "name": "SlCompanyOldAIBuildRec",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlCompanyOldAI, CompanyProperties>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 296,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyProperties *) const"
+        }
+      ],
+      "name": "SlCompanyOldAI",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlCompanySettings, CompanyProperties>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 315,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyProperties *) const"
+        }
+      ],
+      "name": "SlCompanySettings",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlCompanyEconomy, CompanyProperties>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 352,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyProperties *) const"
+        }
+      ],
+      "name": "SlCompanyEconomy",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "SlCompanyEconomy"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 387,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlErrorCorrupt",
+            "SlGetStructListLength",
+            "SlObject",
+            "size"
+          ],
+          "name": "Load",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyProperties *) const"
+        }
+      ],
+      "name": "SlCompanyOldEconomy",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlCompanyLiveries, CompanyProperties>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 412,
+      "methods": [
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength",
+            "to_underlying"
+          ],
+          "name": "GetNumLiveries",
+          "type": "size_t (void) const"
+        },
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength",
+            "to_underlying"
+          ],
+          "name": "Save",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlObject",
+            "begin",
+            "end",
+            "move_backward",
+            "to_underlying"
+          ],
+          "name": "Load",
+          "type": "void (CompanyProperties *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyProperties *) const"
+        }
+      ],
+      "name": "SlCompanyLiveries",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlAllowListData, CompanyProperties, std::string>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 477,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<std::string> &(CompanyProperties *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (CompanyProperties *) const"
+        }
+      ],
+      "name": "SlAllowListData",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 555,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetStringTab",
+            "IsInsideMM",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject",
+            "make_unique",
+            "move"
+          ],
+          "name": "LoadCheck",
+          "type": "void (size_t) const"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "PLYRChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

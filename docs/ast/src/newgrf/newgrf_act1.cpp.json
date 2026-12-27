@@ -1,0 +1,105 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act1.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "LoadNextSprite",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "NewSpriteSet",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 66,
+      "name": "SkipAct1",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct1"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "NewSpriteSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 95,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

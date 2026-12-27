@@ -1,0 +1,150 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "_railtype_list",
+      "storage": "extern",
+      "type": "std::vector<LabelObject<RailTypeLabel> >"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "_roadtype_list",
+      "storage": "extern",
+      "type": "std::vector<LabelObject<RoadTypeLabel> >"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 111,
+      "name": "RAIL",
+      "storage": "static",
+      "type": "const RAILChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 112,
+      "name": "ROTT",
+      "storage": "static",
+      "type": "const ROTTChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 114,
+      "name": "labelmaps_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 119,
+      "name": "_labelmaps_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/labelmaps_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ConvertRailTypes",
+        "ConvertRoadTypes",
+        "SetCurrentRailTypeLabelList",
+        "SetCurrentRoadTypeLabelList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "AfterLoadLabelMaps",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 36,
+      "methods": [
+        {
+          "calls": [
+            "GetRailTypeInfo",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "RAILChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 72,
+      "methods": [
+        {
+          "calls": [
+            "GetRoadTramType",
+            "GetRoadTypeInfo",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader",
+            "to_underlying"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ROTTChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

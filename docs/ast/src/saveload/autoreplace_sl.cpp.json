@@ -1,0 +1,94 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "_engine_renew_desc",
+      "storage": "static",
+      "type": "const SaveLoad[5]",
+      "values": [
+        "60",
+        "175"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "ERNW",
+      "storage": "static",
+      "type": "const ERNWChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 69,
+      "name": "autoreplace_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 73,
+      "name": "_autoreplace_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/autoreplace_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 28,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ERNWChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

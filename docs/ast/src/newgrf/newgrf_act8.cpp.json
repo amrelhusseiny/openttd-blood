@@ -1,0 +1,106 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act8.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "DebugPrint",
+        "FormatArrayAsHex",
+        "IsVisibleSeverity",
+        "StrMakeValid",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 22,
+      "name": "ScanInfo",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DisableGrf",
+        "FormatArrayAsHex",
+        "IsVisibleSeverity",
+        "StrMakeValid",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 50,
+      "name": "GRFInfo",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "ScanInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 81,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 85,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 87,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 89,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

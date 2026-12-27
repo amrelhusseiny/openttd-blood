@@ -1,0 +1,349 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_num_nodes",
+      "storage": "static",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_linkgraph",
+      "storage": "static",
+      "type": "LinkGraph *"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_linkgraph_from",
+      "storage": "static",
+      "type": "NodeID"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 344,
+      "name": "LGRP",
+      "storage": "static",
+      "type": "const LGRPChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 345,
+      "name": "LGRJ",
+      "storage": "static",
+      "type": "const LGRJChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 346,
+      "name": "LGRS",
+      "storage": "static",
+      "type": "const LGRSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 347,
+      "name": "linkgraph_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[3]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 353,
+      "name": "_linkgraph_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/linkgraph_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "StructList",
+        "Variable",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 137,
+      "name": "GetLinkGraphDesc",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    },
+    {
+      "calls": [
+        "GetSaveLoadFromSettingTable",
+        "Struct",
+        "Variable",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 181,
+      "name": "GetLinkGraphJobDesc",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    },
+    {
+      "calls": [
+        "ReferenceList",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 220,
+      "name": "GetLinkGraphScheduleDesc",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    },
+    {
+      "calls": [
+        "AfterLoad_LinkGraphPauseControl",
+        "GetIfValid",
+        "IsSavegameVersionBefore",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 233,
+      "name": "AfterLoadLinkGraphs",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlLinkgraphEdge, Node>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 32,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (Node *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlErrorCorrupt",
+            "SlGetStructListLength",
+            "SlObject",
+            "sort"
+          ],
+          "name": "Load",
+          "type": "void (Node *) const"
+        }
+      ],
+      "name": "SlLinkgraphEdge",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlLinkgraphNode, LinkGraph>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 97,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (LinkGraph *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LinkGraph *) const"
+        }
+      ],
+      "name": "SlLinkgraphNode",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlLinkgraphJobProxy, LinkGraphJob>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 155,
+      "methods": [
+        {
+          "calls": [
+            "GetLinkGraphDesc"
+          ],
+          "name": "GetDescription",
+          "type": "SaveLoadTable (void) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LinkGraphJob *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LinkGraphJob *) const"
+        }
+      ],
+      "name": "SlLinkgraphJobProxy",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 262,
+      "methods": [
+        {
+          "calls": [
+            "GetLinkGraphDesc",
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "GetLinkGraphDesc",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "LGRPChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 290,
+      "methods": [
+        {
+          "calls": [
+            "GetLinkGraphJobDesc",
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "GetLinkGraphJobDesc",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "LGRJChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 318,
+      "methods": [
+        {
+          "calls": [
+            "GetLinkGraphScheduleDesc",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetLinkGraphScheduleDesc",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetLinkGraphScheduleDesc",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "LGRSChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

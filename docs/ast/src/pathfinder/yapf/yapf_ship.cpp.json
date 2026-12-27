@@ -1,0 +1,82 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "NUMBER_OR_WATER_REGIONS_LOOKAHEAD",
+      "storage": null,
+      "type": "const int",
+      "values": [
+        "4"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "MAX_SHIP_PF_NODES",
+      "storage": null,
+      "type": "const int",
+      "values": [
+        "1",
+        "4"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "SHIP_LOST_PATH_LENGTH",
+      "storage": null,
+      "type": "const int",
+      "values": [
+        "8"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/pathfinder/yapf/yapf_ship.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ChooseShipTrack",
+        "TrackdirToTrack",
+        "TrackdirToTrackdirBits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 437,
+      "name": "YapfShipChooseTrack",
+      "storage": null,
+      "type": "Track (const Ship *, TileIndex, _Bool &, ShipPathCache &)"
+    },
+    {
+      "calls": [
+        "CheckShipReverse"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "YapfShipCheckReverse",
+      "storage": null,
+      "type": "_Bool (const Ship *, Trackdir *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "CYapfT<CYapfShip_TypesT<CYapfShip> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 433,
+      "name": "CYapfShip",
+      "tag": "struct"
+    }
+  ]
+}

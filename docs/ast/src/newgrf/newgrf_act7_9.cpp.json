@@ -1,0 +1,206 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_ttdpatch_flags",
+      "storage": "static",
+      "type": "std::array<uint32_t, 8>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act7_9.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "IsSignalSideOnTrafficSide",
+      "storage": "static",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [
+        "IsSignalSideOnTrafficSide"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "InitializePatchFlags",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetGlobalVariable",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "SetBit",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 132,
+      "name": "GetParamVal",
+      "storage": null,
+      "type": "uint32_t (uint8_t, uint32_t *)"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "DisableStaticNewGRFInfluencingNonStaticNewGRFs",
+        "FormatArrayAsHex",
+        "GetCargoTypeByLabel",
+        "GetGRFConfig",
+        "GetParamVal",
+        "GetRailTypeByLabel",
+        "GetRoadTypeByLabel",
+        "GrfMsgI",
+        "IsValidCargoType",
+        "IsVisibleSeverity",
+        "RoadTypeIsRoad",
+        "RoadTypeIsTram",
+        "UnflattenNewGRFLabel",
+        "byteswap",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "SkipIf",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 359,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 365,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipIf"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 367,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipIf"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 369,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 372,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 374,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 376,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipIf"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 378,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipIf"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 380,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipIf"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 382,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

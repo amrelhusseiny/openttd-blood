@@ -1,0 +1,89 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_actf.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AddGRFString",
+        "AddGRFTownName",
+        "ClrBit",
+        "DelGRFTownName",
+        "DisableGrf",
+        "GB",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "TranslateTTDPatchCodes",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "FeatureTownName",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFUnsafe"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "FeatureTownName"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 110,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

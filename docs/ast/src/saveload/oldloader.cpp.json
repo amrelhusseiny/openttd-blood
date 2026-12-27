@@ -1,0 +1,213 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "TTO_HEADER_SIZE",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "41"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "TTD_HEADER_SIZE",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "49"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "HEADER_CHECKSUM_SIZE",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_bump_assert_value",
+      "storage": null,
+      "type": "uint32_t"
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/oldloader.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetOldChunkType",
+      "storage": "static",
+      "type": "OldChunkType (OldChunkType)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GetOldChunkVarType",
+      "storage": "static",
+      "type": "OldChunkType (OldChunkType)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "GetOldChunkFileType",
+      "storage": "static",
+      "type": "OldChunkType (OldChunkType)"
+    },
+    {
+      "calls": [
+        "GetOldChunkVarType",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "CalcOldVarLen",
+      "storage": "static",
+      "type": "uint8_t (OldChunkType)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "fread",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 59,
+      "name": "ReadByteFromFile",
+      "storage": "static",
+      "type": "uint8_t (LoadgameState &)"
+    },
+    {
+      "calls": [
+        "ReadByteFromFile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "ReadByte",
+      "storage": null,
+      "type": "uint8_t (LoadgameState &)"
+    },
+    {
+      "calls": [
+        "CalcOldVarLen",
+        "DebugPrint",
+        "GB",
+        "GetOldChunkFileType",
+        "GetOldChunkType",
+        "GetOldChunkVarType",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "ReadByte",
+        "ReadUint16",
+        "ReadUint32",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 122,
+      "name": "LoadChunk",
+      "storage": null,
+      "type": "_Bool (LoadgameState &, void *, const OldChunks *)"
+    },
+    {
+      "calls": [
+        "SB",
+        "rotl"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "VerifyOldNameChecksum",
+      "storage": "static",
+      "type": "_Bool (char *, uint)"
+    },
+    {
+      "calls": [
+        "ArraySizeHelper",
+        "StrMakeValid",
+        "VerifyOldNameChecksum",
+        "fread",
+        "fseek",
+        "ftell",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 215,
+      "name": "DetermineOldSavegameTypeAndName",
+      "storage": "static",
+      "type": "std::tuple<SavegameType, std::string> (FileHandle &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DetermineOldSavegameTypeAndName",
+        "FioFOpenFile",
+        "IsVisibleSeverity",
+        "LoadTTDMain",
+        "LoadTTOMain",
+        "SetSaveLoadError",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "LoadOldSaveGame",
+      "storage": null,
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "DetermineOldSavegameTypeAndName",
+        "FioFOpenFile",
+        "tie"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 287,
+      "name": "GetOldSaveGameName",
+      "storage": null,
+      "type": "std::string (std::string_view)"
+    }
+  ],
+  "types": []
+}

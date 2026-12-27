@@ -1,0 +1,138 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_origin_industry_specs",
+      "storage": "extern",
+      "type": "const IndustrySpec[37]"
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_industries.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 34,
+      "name": "IgnoreIndustryTileProperty",
+      "storage": "static",
+      "type": "ChangeInfoResult (int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "DisableGrf",
+        "GB",
+        "GetCargoTranslation",
+        "GrfMsgI",
+        "IgnoreIndustryTileProperty",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "IndustrytilesChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipBadgeList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 210,
+      "name": "IgnoreIndustryProperty",
+      "storage": "static",
+      "type": "ChangeInfoResult (int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 304,
+      "name": "ValidateIndustryLayout",
+      "storage": "static",
+      "type": "_Bool (const IndustryTileLayout &)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping",
+        "ArraySizeHelper",
+        "DisableGrf",
+        "GB",
+        "GetCargoTranslation",
+        "GrfMsgI",
+        "IgnoreIndustryProperty",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "SB",
+        "ValidateIndustryLayout",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move",
+        "size",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 337,
+      "name": "IndustriesChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 711,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "IndustrytilesChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 713,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 716,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "IndustriesChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 718,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,145 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "_league_table_elements_desc",
+      "storage": "static",
+      "type": "const SaveLoad[8]",
+      "values": [
+        "0",
+        "304",
+        "304",
+        "2",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_league_tables_desc",
+      "storage": "static",
+      "type": "const SaveLoad[3]",
+      "values": [
+        "2",
+        "2",
+        "2"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 85,
+      "name": "LEAE",
+      "storage": "static",
+      "type": "const LEAEChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 86,
+      "name": "LEAT",
+      "storage": "static",
+      "type": "const LEATChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "league_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 92,
+      "name": "_league_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/league_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 29,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlIterateArray",
+            "SlObject",
+            "SlTableHeader"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "LEAEChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 60,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlIterateArray",
+            "SlObject",
+            "SlTableHeader"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "LEATChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_ships.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AlterVehicleListOrder",
+        "CommonVehicleChangeInfo",
+        "GetCargoTranslation",
+        "GetNewEngine",
+        "GetNewGRFSoundID",
+        "GrfMsgI",
+        "IsValidCargoType",
+        "IsValidNewGRFImageIndex",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "SB",
+        "TranslateRefitMask",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "ShipVehicleChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 225,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "ShipVehicleChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 227,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

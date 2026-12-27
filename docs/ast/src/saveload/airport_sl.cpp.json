@@ -1,0 +1,71 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "ATID",
+      "storage": "static",
+      "type": "const ATIDChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "APID",
+      "storage": "static",
+      "type": "const APIDChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "airport_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_airport_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/airport_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "NewGRFMappingChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 17,
+      "name": "APIDChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "NewGRFMappingChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 21,
+      "name": "ATIDChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

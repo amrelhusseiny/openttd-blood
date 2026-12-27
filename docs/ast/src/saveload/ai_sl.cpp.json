@@ -1,0 +1,166 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_ai_saveload_name",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_ai_saveload_version",
+      "storage": "static",
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 28,
+      "name": "_ai_saveload_settings",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_ai_saveload_is_random",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_ai_company_desc",
+      "storage": "static",
+      "type": "const SaveLoad[4]",
+      "values": [
+        "108",
+        "136",
+        "332"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_ai_running_desc",
+      "storage": "static",
+      "type": "const SaveLoad[3]",
+      "values": [
+        "332",
+        "332",
+        "332"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 170,
+      "name": "AIPL",
+      "storage": "static",
+      "type": "const AIPLChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 171,
+      "name": "ai_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 175,
+      "name": "_ai_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/ai_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetConfig",
+        "IsValidAiID",
+        "Save",
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "SaveReal_AIPL",
+      "storage": "static",
+      "type": "void (int)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 75,
+      "methods": [
+        {
+          "calls": [
+            "Begin",
+            "DebugPrint",
+            "Get",
+            "GetConfig",
+            "IsValidAiID",
+            "IsVisibleSeverity",
+            "Load",
+            "LoadEmpty",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "make_unique"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Begin",
+            "SaveReal_AIPL",
+            "SlAutolength",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "AIPLChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

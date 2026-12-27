@@ -1,0 +1,87 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "_cheats_desc",
+      "storage": "static",
+      "type": "const SaveLoad[18]",
+      "values": [
+        "320",
+        "320"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 80,
+      "name": "CHTS",
+      "storage": "static",
+      "type": "const CHTSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 81,
+      "name": "cheat_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 85,
+      "name": "_cheat_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/cheat_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 42,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlGetFieldLength",
+            "SlIterateArray",
+            "SlObject",
+            "move"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "CHTSChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

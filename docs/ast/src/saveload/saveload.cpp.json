@@ -1,0 +1,2223 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 78,
+      "name": "SAVEGAME_VERSION",
+      "storage": "extern",
+      "type": "const SaveLoadVersion",
+      "values": [
+        "369",
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 80,
+      "name": "_savegame_type",
+      "storage": null,
+      "type": "SavegameType"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 81,
+      "name": "_file_to_saveload",
+      "storage": null,
+      "type": "FileToSaveLoad",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 83,
+      "name": "_ttdp_version",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 84,
+      "name": "_sl_version",
+      "storage": null,
+      "type": "SaveLoadVersion"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 85,
+      "name": "_sl_minor_version",
+      "storage": null,
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 86,
+      "name": "_savegame_format",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "_do_autosave",
+      "storage": null,
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 105,
+      "name": "MEMORY_CHUNK_SIZE",
+      "storage": "static",
+      "type": "const size_t",
+      "values": [
+        "128",
+        "1024"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 221,
+      "name": "_sl",
+      "storage": "static",
+      "type": "SaveLoadParams",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 379,
+      "name": "_async_save_finish",
+      "storage": "static",
+      "type": "std::atomic<AsyncSaveFinishProc>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 380,
+      "name": "_save_thread",
+      "storage": "static",
+      "type": "std::thread",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 742,
+      "name": "_next_offs",
+      "storage": "static",
+      "type": "size_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2734,
+      "name": "_lzma_init",
+      "storage": "static",
+      "type": "const lzma_stream",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2860,
+      "name": "SAVEGAME_TAG_LZO",
+      "storage": "static",
+      "type": "const SaveLoadFormatTag",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2861,
+      "name": "SAVEGAME_TAG_NONE",
+      "storage": "static",
+      "type": "const SaveLoadFormatTag",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2862,
+      "name": "SAVEGAME_TAG_ZLIB",
+      "storage": "static",
+      "type": "const SaveLoadFormatTag",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2863,
+      "name": "SAVEGAME_TAG_LZMA",
+      "storage": "static",
+      "type": "const SaveLoadFormatTag",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 2866,
+      "name": "_saveload_formats",
+      "storage": "static",
+      "type": "const SaveLoadFormat[4]",
+      "values": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "6",
+        "9",
+        "0",
+        "2",
+        "9"
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "constants": [
+        {
+          "name": "Load",
+          "value": "0"
+        },
+        {
+          "name": "Save",
+          "value": "1"
+        },
+        {
+          "name": "Ptrs",
+          "value": "2"
+        },
+        {
+          "name": "Null",
+          "value": "3"
+        },
+        {
+          "name": "LoadCheck",
+          "value": "4"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 90,
+      "name": "SaveLoadAction",
+      "underlying": "uint8_t"
+    },
+    {
+      "constants": [
+        {
+          "name": "None",
+          "value": "0"
+        },
+        {
+          "name": "WantLength",
+          "value": "1"
+        },
+        {
+          "name": "CalcLength",
+          "value": "2"
+        }
+      ],
+      "file": null,
+      "kind": "EnumDecl",
+      "line": 98,
+      "name": "NeedLength",
+      "underlying": "uint8_t"
+    }
+  ],
+  "file": "src/saveload/saveload.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 223,
+      "name": "ChunkHandlers",
+      "storage": "static",
+      "type": "const std::vector<ChunkHandlerRef> &(void)"
+    },
+    {
+      "calls": [
+        "ChunkHandlers",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 317,
+      "name": "SlNullPointers",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SlNullPointers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 342,
+      "name": "SlError",
+      "storage": null,
+      "type": "void (StringID, const std::string &)"
+    },
+    {
+      "calls": [
+        "SlError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 372,
+      "name": "SlErrorCorrupt",
+      "storage": null,
+      "type": "void (const std::string &)"
+    },
+    {
+      "calls": [
+        "CSleep"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 386,
+      "name": "SetAsyncSaveFinish",
+      "storage": "static",
+      "type": "void (AsyncSaveFinishProc)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 397,
+      "name": "ProcessAsyncSaveFinish",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 413,
+      "name": "SlReadByte",
+      "storage": null,
+      "type": "uint8_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "SlWriteByte",
+      "storage": null,
+      "type": "void (uint8_t)"
+    },
+    {
+      "calls": [
+        "SlReadByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 427,
+      "name": "SlReadUint16",
+      "storage": "static",
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "SlReadUint16"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 433,
+      "name": "SlReadUint32",
+      "storage": "static",
+      "type": "uint32_t (void)"
+    },
+    {
+      "calls": [
+        "SlReadUint32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 439,
+      "name": "SlReadUint64",
+      "storage": "static",
+      "type": "uint64_t (void)"
+    },
+    {
+      "calls": [
+        "GB",
+        "SlWriteByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 446,
+      "name": "SlWriteUint16",
+      "storage": "static",
+      "type": "void (uint16_t)"
+    },
+    {
+      "calls": [
+        "GB",
+        "SlWriteUint16"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 452,
+      "name": "SlWriteUint32",
+      "storage": "static",
+      "type": "void (uint32_t)"
+    },
+    {
+      "calls": [
+        "SlWriteUint32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 458,
+      "name": "SlWriteUint64",
+      "storage": "static",
+      "type": "void (uint64_t)"
+    },
+    {
+      "calls": [
+        "SlReadByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 468,
+      "name": "SlReadChunkId",
+      "storage": "static",
+      "type": "ChunkId (void)"
+    },
+    {
+      "calls": [
+        "HasBit",
+        "SlErrorCorrupt",
+        "SlReadByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 484,
+      "name": "SlReadSimpleGamma",
+      "storage": "static",
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "SlWriteByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 526,
+      "name": "SlWriteSimpleGamma",
+      "storage": "static",
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 555,
+      "name": "SlGetGammaLength",
+      "storage": "static",
+      "type": "uint (size_t)"
+    },
+    {
+      "calls": [
+        "SlReadSimpleGamma"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 560,
+      "name": "SlReadSparseIndex",
+      "storage": "static",
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "SlWriteSimpleGamma"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 565,
+      "name": "SlWriteSparseIndex",
+      "storage": "static",
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "SlReadSimpleGamma"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 570,
+      "name": "SlReadArrayLength",
+      "storage": "static",
+      "type": "uint (void)"
+    },
+    {
+      "calls": [
+        "SlWriteSimpleGamma"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 575,
+      "name": "SlWriteArrayLength",
+      "storage": "static",
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [
+        "SlGetGammaLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 580,
+      "name": "SlGetArrayLength",
+      "storage": "static",
+      "type": "uint (size_t)"
+    },
+    {
+      "calls": [
+        "IsSavegameVersionBefore",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 640,
+      "name": "GetSavegameFileType",
+      "storage": "static",
+      "type": "SavegameFileType (const SaveLoad &)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlReadArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 675,
+      "name": "SlCalcConvMemLen",
+      "storage": "static",
+      "type": "uint (VarMemType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlReadArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 705,
+      "name": "SlCalcConvFileLen",
+      "storage": "static",
+      "type": "uint8_t (VarType)"
+    },
+    {
+      "calls": [
+        "IsSavegameVersionBefore"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 731,
+      "name": "SlCalcRefLen",
+      "storage": "static",
+      "type": "size_t (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 736,
+      "name": "SlSetArrayIndex",
+      "storage": null,
+      "type": "void (uint)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SlErrorCorruptFmt",
+        "SlReadArrayLength",
+        "SlReadSparseIndex",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 748,
+      "name": "SlIterateArray",
+      "storage": null,
+      "type": "int (void)"
+    },
+    {
+      "calls": [
+        "SlIterateArray",
+        "SlSkipBytes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 790,
+      "name": "SlSkipArray",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlGetArrayLength",
+        "SlWriteArrayLength",
+        "SlWriteSparseIndex",
+        "SlWriteUint32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 802,
+      "name": "SlSetLength",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlReadByte",
+        "SlWriteByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 854,
+      "name": "SlCopyBytes",
+      "storage": "static",
+      "type": "void (void *, size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 874,
+      "name": "SlGetFieldLength",
+      "storage": null,
+      "type": "size_t (void)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 886,
+      "name": "ReadValue",
+      "storage": null,
+      "type": "int64_t (const void *, VarMemType)"
+    },
+    {
+      "calls": [
+        "CopyFromOldName",
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 910,
+      "name": "WriteValue",
+      "storage": null,
+      "type": "void (void *, VarMemType, int64_t)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "ReadValue",
+        "RemapOldStringID",
+        "SlReadByte",
+        "SlReadUint16",
+        "SlReadUint32",
+        "SlReadUint64",
+        "SlWriteByte",
+        "SlWriteUint16",
+        "SlWriteUint32",
+        "SlWriteUint64",
+        "WriteValue"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 936,
+      "name": "SlSaveLoadConv",
+      "storage": "static",
+      "type": "void (void *, VarType)"
+    },
+    {
+      "calls": [
+        "SlGetArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1031,
+      "name": "SlCalcStdStringLen",
+      "storage": "static",
+      "type": "size_t (const void *)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1048,
+      "name": "FixSCCEncoded",
+      "storage": null,
+      "type": "void (std::string &, _Bool)"
+    },
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1115,
+      "name": "FixSCCEncodedNegative",
+      "storage": null,
+      "type": "void (std::string &)"
+    },
+    {
+      "calls": [
+        "SlCopyBytes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1154,
+      "name": "SlReadString",
+      "storage": null,
+      "type": "void (std::string &, size_t)"
+    },
+    {
+      "calls": [
+        "FixSCCEncoded",
+        "FixSCCEncodedNegative",
+        "IsSavegameVersionBefore",
+        "NOT_REACHED",
+        "SlCopyBytes",
+        "SlReadArrayLength",
+        "SlReadString",
+        "SlSkipBytes",
+        "SlWriteArrayLength",
+        "StrMakeValidInPlace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1165,
+      "name": "SlStdString",
+      "storage": "static",
+      "type": "void (void *, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcConvFileLen",
+        "SlCalcConvMemLen",
+        "SlCopyBytes",
+        "SlReadUint32",
+        "SlSaveLoadConv",
+        "SlSkipBytes",
+        "byteswap"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1210,
+      "name": "SlCopyInternal",
+      "storage": "static",
+      "type": "void (void *, size_t, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcConvFileLen",
+        "SlCopyInternal",
+        "SlSetLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1259,
+      "name": "SlCopy",
+      "storage": null,
+      "type": "void (void *, size_t, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcConvFileLen",
+        "SlGetArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1280,
+      "name": "SlCalcArrayLen",
+      "storage": "static",
+      "type": "size_t (size_t, VarType)"
+    },
+    {
+      "calls": [
+        "IsSavegameVersionBefore",
+        "NOT_REACHED",
+        "SlCopyInternal",
+        "SlErrorCorrupt",
+        "SlReadArrayLength",
+        "SlWriteArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1291,
+      "name": "SlArray",
+      "storage": "static",
+      "type": "void (void *, size_t, VarType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1337,
+      "name": "ReferenceToInt",
+      "storage": "static",
+      "type": "uint32_t (const void *, SLRefType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsSavegameVersionBefore",
+        "IsValidID",
+        "NOT_REACHED",
+        "SlErrorCorrupt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1369,
+      "name": "IntToReference",
+      "storage": "static",
+      "type": "void *(size_t, SLRefType)"
+    },
+    {
+      "calls": [
+        "IntToReference",
+        "IsSavegameVersionBefore",
+        "NOT_REACHED",
+        "ReferenceToInt",
+        "SlReadUint16",
+        "SlReadUint32",
+        "SlWriteUint32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1439,
+      "name": "SlSaveLoadRef",
+      "storage": null,
+      "type": "void (void *, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcLen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1560,
+      "name": "SlCalcRefListLen",
+      "storage": "static",
+      "type": "size_t (const void *, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcRefListLen",
+        "SlSaveLoad",
+        "SlSetLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1570,
+      "name": "SlRefList",
+      "storage": "static",
+      "type": "void (void *, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcLen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1588,
+      "name": "SlCalcRefVectorLen",
+      "storage": "static",
+      "type": "size_t (const void *, VarType)"
+    },
+    {
+      "calls": [
+        "SlCalcRefVectorLen",
+        "SlSaveLoad",
+        "SlSetLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1598,
+      "name": "SlRefVector",
+      "storage": "static",
+      "type": "void (void *, VarType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlCalcLen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1616,
+      "name": "SlCalcVectorLen",
+      "storage": "static",
+      "type": "size_t (const void *, VarType)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlSaveLoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1643,
+      "name": "SlVector",
+      "storage": "static",
+      "type": "void (void *, VarType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1674,
+      "name": "SlIsObjectValidInSavegame",
+      "storage": "static",
+      "type": "_Bool (const SaveLoad &)"
+    },
+    {
+      "calls": [
+        "SlCalcConvFileLen",
+        "SlCalcStdStringLen",
+        "SlCalcTableHeader",
+        "SlIsObjectValidInSavegame"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1684,
+      "name": "SlCalcTableHeader",
+      "storage": "static",
+      "type": "size_t (const SaveLoadTable &)"
+    },
+    {
+      "calls": [
+        "SlCalcObjMemberLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1713,
+      "name": "SlCalcObjLength",
+      "storage": null,
+      "type": "size_t (const void *, const SaveLoadTable &)"
+    },
+    {
+      "calls": [
+        "GetVariableAddress",
+        "NOT_REACHED",
+        "SlCalcArrayLen",
+        "SlCalcConvFileLen",
+        "SlCalcRefLen",
+        "SlCalcRefListLen",
+        "SlCalcRefVectorLen",
+        "SlCalcStdStringLen",
+        "SlCalcVectorLen",
+        "SlGetArrayLength",
+        "SlIsObjectValidInSavegame"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1724,
+      "name": "SlCalcObjMemberLength",
+      "storage": null,
+      "type": "size_t (const void *, const SaveLoad &)"
+    },
+    {
+      "calls": [
+        "GetVariableAddress",
+        "IsSavegameVersionBefore",
+        "NOT_REACHED",
+        "SlArray",
+        "SlCalcConvFileLen",
+        "SlCalcObjMemberLength",
+        "SlGetArrayLength",
+        "SlGetStructListLength",
+        "SlIsObjectValidInSavegame",
+        "SlRefList",
+        "SlRefVector",
+        "SlSaveLoadConv",
+        "SlSaveLoadRef",
+        "SlSetStructListLength",
+        "SlSkipBytes",
+        "SlStdString",
+        "SlVector",
+        "SlWriteByte"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1770,
+      "name": "SlObjectMember",
+      "storage": "static",
+      "type": "_Bool (void *, const SaveLoad &)"
+    },
+    {
+      "calls": [
+        "SlGetArrayLength",
+        "SlSetLength",
+        "SlWriteArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1874,
+      "name": "SlSetStructListLength",
+      "storage": null,
+      "type": "void (size_t)"
+    },
+    {
+      "calls": [
+        "SlErrorCorrupt",
+        "SlReadArrayLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1890,
+      "name": "SlGetStructListLength",
+      "storage": null,
+      "type": "size_t (size_t)"
+    },
+    {
+      "calls": [
+        "SlCalcObjLength",
+        "SlObjectMember",
+        "SlSetLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1903,
+      "name": "SlObject",
+      "storage": null,
+      "type": "void (void *, const SaveLoadTable &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetSavegameFileType",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "SlCalcTableHeader",
+        "SlErrorCorrupt",
+        "SlIsObjectValidInSavegame",
+        "SlSaveLoadConv",
+        "SlSetLength",
+        "SlStdString",
+        "SlTableHeader",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_shared",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 1956,
+      "name": "SlTableHeader",
+      "storage": null,
+      "type": "std::vector<SaveLoad> (const SaveLoadTable &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SlCompatTableHeader",
+        "SlErrorCorrupt",
+        "SlIsObjectValidInSavegame",
+        "SlTableHeader",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2092,
+      "name": "SlCompatTableHeader",
+      "storage": null,
+      "type": "std::vector<SaveLoad> (const SaveLoadTable &, const SaveLoadCompatTable &)"
+    },
+    {
+      "calls": [
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2146,
+      "name": "SlGlobList",
+      "storage": null,
+      "type": "void (const SaveLoadTable &)"
+    },
+    {
+      "calls": [
+        "SlErrorCorruptFmt",
+        "SlSetLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2156,
+      "name": "SlAutolength",
+      "storage": null,
+      "type": "void (AutolengthProc *, int)"
+    },
+    {
+      "calls": [
+        "NOT_REACHED",
+        "SlSkipArray",
+        "SlSkipBytes",
+        "SlTableHeader"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2180,
+      "name": "LoadCheck",
+      "storage": null,
+      "type": "void (size_t) const"
+    },
+    {
+      "calls": [
+        "SlErrorCorrupt",
+        "SlErrorCorruptFmt",
+        "SlIterateArray",
+        "SlReadByte",
+        "SlReadUint16",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2203,
+      "name": "SlLoadChunk",
+      "storage": "static",
+      "type": "void (const ChunkHandler &)"
+    },
+    {
+      "calls": [
+        "SlErrorCorrupt",
+        "SlErrorCorruptFmt",
+        "SlIterateArray",
+        "SlReadByte",
+        "SlReadUint16",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2256,
+      "name": "SlLoadCheckChunk",
+      "storage": "static",
+      "type": "void (const ChunkHandler &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "SlErrorCorrupt",
+        "SlWriteArrayLength",
+        "SlWriteByte",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2307,
+      "name": "SlSaveChunk",
+      "storage": "static",
+      "type": "void (const ChunkHandler &)"
+    },
+    {
+      "calls": [
+        "ChunkHandlers",
+        "SlSaveChunk",
+        "SlWriteUint32"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2343,
+      "name": "SlSaveChunks",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ChunkHandlers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2359,
+      "name": "SlFindChunkHandler",
+      "storage": "static",
+      "type": "const ChunkHandler *(ChunkId)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SlErrorCorrupt",
+        "SlFindChunkHandler",
+        "SlLoadChunk",
+        "SlReadChunkId",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2366,
+      "name": "SlLoadChunks",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SlErrorCorrupt",
+        "SlFindChunkHandler",
+        "SlLoadCheckChunk",
+        "SlReadChunkId",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2378,
+      "name": "SlLoadCheckChunks",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ChunkHandlers",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2390,
+      "name": "SlFixPointers",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetEncodedString",
+        "ParseInteger",
+        "ShowErrorMessage",
+        "SlError",
+        "find_if",
+        "rbegin",
+        "rend"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2901,
+      "name": "GetSavegameFormat",
+      "storage": "static",
+      "type": "std::pair<const SaveLoadFormat &, uint8_t> (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2944,
+      "name": "InitializeGame",
+      "storage": null,
+      "type": "void (uint, uint, _Bool, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2945,
+      "name": "AfterLoadGame",
+      "storage": "extern",
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2946,
+      "name": "LoadOldSaveGame",
+      "storage": "extern",
+      "type": "_Bool (std::string_view)"
+    },
+    {
+      "calls": [
+        "GetSaveLoadSettingTable",
+        "GetSettingDesc"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2953,
+      "name": "ResetSettings",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2964,
+      "name": "ClearOldOrders",
+      "storage": "extern",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ClearOldOrders",
+        "ClearRailTypeLabelList",
+        "ClearRoadTypeLabelList",
+        "ResetOldWaypoints",
+        "ResetSettings",
+        "ResetTempEngineData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2969,
+      "name": "ResetSaveloadData",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2982,
+      "name": "ClearSaveLoadState",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "SetMouseCursorBusy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 2991,
+      "name": "SaveFileStart",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "InvalidateWindowData",
+        "SetMouseCursorBusy"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3000,
+      "name": "SaveFileDone",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3016,
+      "name": "SetSaveLoadError",
+      "storage": null,
+      "type": "void (StringID)"
+    },
+    {
+      "calls": [
+        "GetEncodedString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3025,
+      "name": "GetSaveLoadErrorType",
+      "storage": null,
+      "type": "EncodedString (void)"
+    },
+    {
+      "calls": [
+        "GetEncodedString"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3034,
+      "name": "GetSaveLoadErrorMessage",
+      "storage": null,
+      "type": "EncodedString (void)"
+    },
+    {
+      "calls": [
+        "GetSaveLoadErrorMessage",
+        "GetSaveLoadErrorType",
+        "SaveFileDone",
+        "ShowErrorMessage"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3040,
+      "name": "SaveFileError",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ClearSaveLoadState",
+        "DebugPrint",
+        "GetSaveLoadErrorMessage",
+        "GetSaveLoadErrorType",
+        "GetSavegameFormat",
+        "IsVisibleSeverity",
+        "SaveFileDone",
+        "SaveFileError",
+        "SetAsyncSaveFinish",
+        "TO_BE32",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3052,
+      "name": "SaveFileToDisk",
+      "storage": "static",
+      "type": "SaveLoadResult (_Bool)"
+    },
+    {
+      "calls": [
+        "ProcessAsyncSaveFinish"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3092,
+      "name": "WaitTillSaved",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SaveFileDone",
+        "SaveFileStart",
+        "SaveFileToDisk",
+        "SaveViewportBeforeSaveGame",
+        "SlSaveChunks",
+        "StartNewThread",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3110,
+      "name": "DoSave",
+      "storage": "static",
+      "type": "SaveLoadResult (std::shared_ptr<SaveFilter>, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearSaveLoadState",
+        "DoSave",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3142,
+      "name": "SaveWithFilter",
+      "storage": null,
+      "type": "SaveLoadResult (std::shared_ptr<SaveFilter>, _Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "SlError",
+        "TO_BE32",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3161,
+      "name": "DetermineSaveLoadFormat",
+      "storage": "static",
+      "type": "const SaveLoadFormat *(SaveLoadFormatTag, uint32_t)"
+    },
+    {
+      "calls": [
+        "AfterLoadGame",
+        "ClearGRFConfigList",
+        "ClearSaveLoadState",
+        "DetermineSaveLoadFormat",
+        "InitializeGame",
+        "IsGoodGRFConfigList",
+        "IsSavegameVersionBefore",
+        "ResetSaveloadData",
+        "SlError",
+        "SlFixPointers",
+        "SlLoadCheckChunks",
+        "SlLoadChunks",
+        "format",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3202,
+      "name": "DoLoad",
+      "storage": "static",
+      "type": "SaveLoadResult (std::shared_ptr<LoadFilter>, _Bool)"
+    },
+    {
+      "calls": [
+        "ClearSaveLoadState",
+        "DoLoad",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3305,
+      "name": "LoadWithFilter",
+      "storage": null,
+      "type": "SaveLoadResult (std::shared_ptr<LoadFilter>)"
+    },
+    {
+      "calls": [
+        "AfterLoadGame",
+        "ClearGRFConfigList",
+        "ClearSaveLoadState",
+        "DebugPrint",
+        "DoLoad",
+        "DoSave",
+        "FioFOpenFile",
+        "GetEncodedString",
+        "GetSaveLoadErrorMessage",
+        "GetSaveLoadErrorType",
+        "InitializeGame",
+        "IsVisibleSeverity",
+        "LoadOldSaveGame",
+        "NOT_REACHED",
+        "ResetSaveloadData",
+        "ShowErrorMessage",
+        "SlError",
+        "WaitTillSaved",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_shared",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3326,
+      "name": "SaveOrLoad",
+      "storage": null,
+      "type": "SaveLoadResult (std::string_view, SaveLoadOperation, DetailedFileType, Subdirectory, _Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GenerateDefaultSaveName",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "SaveOrLoad",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3415,
+      "name": "DoAutoOrNetsave",
+      "storage": null,
+      "type": "void (FiosNumberedSaveName &)"
+    },
+    {
+      "calls": [
+        "SaveOrLoad"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3433,
+      "name": "DoExitSave",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetStringWithArgs",
+        "IsValidID",
+        "Iterate",
+        "NOT_REACHED",
+        "SanitizeFilename",
+        "UsingWallclockUnits"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3442,
+      "name": "GenerateDefaultSaveName",
+      "storage": null,
+      "type": "std::string (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3488,
+      "name": "SetMode",
+      "storage": null,
+      "type": "void (const FiosType &, SaveLoadOperation)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3504,
+      "name": "Set",
+      "storage": null,
+      "type": "void (const FiosItem &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 3511,
+      "name": "GetLoadDescription",
+      "storage": null,
+      "type": "SaveLoadTable (void) const"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "buf",
+          "type": "uint8_t[131072]"
+        },
+        {
+          "bits": false,
+          "name": "bufp",
+          "type": "uint8_t *"
+        },
+        {
+          "bits": false,
+          "name": "bufe",
+          "type": "uint8_t *"
+        },
+        {
+          "bits": false,
+          "name": "reader",
+          "type": "std::shared_ptr<LoadFilter>"
+        },
+        {
+          "bits": false,
+          "name": "read",
+          "type": "size_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 108,
+      "methods": [
+        {
+          "calls": [
+            "ArraySizeHelper",
+            "SlErrorCorrupt"
+          ],
+          "name": "ReadByte",
+          "type": "uint8_t (void)"
+        },
+        {
+          "calls": [],
+          "name": "GetSize",
+          "type": "size_t (void) const"
+        }
+      ],
+      "name": "ReadBuffer",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "blocks",
+          "type": "std::vector<std::unique_ptr<uint8_t[]> >"
+        },
+        {
+          "bits": false,
+          "name": "buf",
+          "type": "uint8_t *"
+        },
+        {
+          "bits": false,
+          "name": "bufe",
+          "type": "uint8_t *"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 149,
+      "methods": [
+        {
+          "calls": [
+            "make_unique"
+          ],
+          "name": "WriteByte",
+          "type": "void (uint8_t)"
+        },
+        {
+          "calls": [
+            "min"
+          ],
+          "name": "Flush",
+          "type": "void (std::shared_ptr<SaveFilter>)"
+        },
+        {
+          "calls": [],
+          "name": "GetSize",
+          "type": "size_t (void) const"
+        }
+      ],
+      "name": "MemoryDumper",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "action",
+          "type": "SaveLoadAction"
+        },
+        {
+          "bits": false,
+          "name": "need_length",
+          "type": "NeedLength"
+        },
+        {
+          "bits": false,
+          "name": "chunk_type",
+          "type": "ChunkType"
+        },
+        {
+          "bits": false,
+          "name": "error",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "obj_len",
+          "type": "size_t"
+        },
+        {
+          "bits": false,
+          "name": "array_index",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "last_array_index",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "expect_table_header",
+          "type": "_Bool"
+        },
+        {
+          "bits": false,
+          "name": "dumper",
+          "type": "std::unique_ptr<MemoryDumper>"
+        },
+        {
+          "bits": false,
+          "name": "sf",
+          "type": "std::shared_ptr<SaveFilter>"
+        },
+        {
+          "bits": false,
+          "name": "reader",
+          "type": "std::unique_ptr<ReadBuffer>"
+        },
+        {
+          "bits": false,
+          "name": "lf",
+          "type": "std::shared_ptr<LoadFilter>"
+        },
+        {
+          "bits": false,
+          "name": "error_str",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "extra_msg",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "saveinprogress",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 199,
+      "name": "SaveLoadParams",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "storage",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 589,
+      "methods": [
+        {
+          "calls": [],
+          "name": "IsEnd",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "HasBit"
+          ],
+          "name": "HasFieldLength",
+          "type": "_Bool (void) const"
+        },
+        {
+          "calls": [
+            "GB"
+          ],
+          "name": "Type",
+          "type": "VarFileType (void) const"
+        }
+      ],
+      "name": "SavegameFileType",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "SaveLoadHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1920,
+      "methods": [
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "Save",
+          "type": "void (void *) const"
+        },
+        {
+          "calls": [
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (void *) const"
+        },
+        {
+          "calls": [],
+          "name": "GetDescription",
+          "type": "SaveLoadTable (void) const"
+        },
+        {
+          "calls": [
+            "NOT_REACHED"
+          ],
+          "name": "GetCompatDescription",
+          "type": "SaveLoadCompatTable (void) const"
+        }
+      ],
+      "name": "SlSkipHandler",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "LoadFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "file",
+          "type": "std::optional<FileHandle>"
+        },
+        {
+          "bits": false,
+          "name": "begin",
+          "type": "long"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2404,
+      "methods": [
+        {
+          "calls": [
+            "fread"
+          ],
+          "name": "Read",
+          "type": "size_t (uint8_t *, size_t)"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "clearerr",
+            "compile_string_to_view",
+            "format",
+            "fseek",
+            "ignore_unused"
+          ],
+          "name": "Reset",
+          "type": "void (void)"
+        }
+      ],
+      "name": "FileReader",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "SaveFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "file",
+          "type": "std::optional<FileHandle>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2442,
+      "methods": [
+        {
+          "calls": [
+            "SlError",
+            "fwrite"
+          ],
+          "name": "Write",
+          "type": "void (const uint8_t *, size_t)"
+        },
+        {
+          "calls": [
+            "ftell"
+          ],
+          "name": "Finish",
+          "type": "void (void)"
+        }
+      ],
+      "name": "FileWriter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "LoadFilter"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2573,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Read",
+          "type": "size_t (uint8_t *, size_t)"
+        }
+      ],
+      "name": "NoCompLoadFilter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "SaveFilter"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2589,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Write",
+          "type": "void (const uint8_t *, size_t)"
+        }
+      ],
+      "name": "NoCompSaveFilter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "LoadFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "z",
+          "type": "z_stream"
+        },
+        {
+          "bits": false,
+          "name": "fread_buf",
+          "type": "uint8_t[131072]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2611,
+      "methods": [
+        {
+          "calls": [
+            "SlError",
+            "inflate"
+          ],
+          "name": "Read",
+          "type": "size_t (uint8_t *, size_t)"
+        }
+      ],
+      "name": "ZlibLoadFilter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "SaveFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "z",
+          "type": "z_stream"
+        },
+        {
+          "bits": false,
+          "name": "fwrite_buf",
+          "type": "uint8_t[131072]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2654,
+      "methods": [
+        {
+          "calls": [
+            "SlError",
+            "deflate"
+          ],
+          "name": "WriteLoop",
+          "type": "void (const uint8_t *, size_t, int)"
+        },
+        {
+          "calls": [],
+          "name": "Write",
+          "type": "void (const uint8_t *, size_t)"
+        },
+        {
+          "calls": [],
+          "name": "Finish",
+          "type": "void (void)"
+        }
+      ],
+      "name": "ZlibSaveFilter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "LoadFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "lzma",
+          "type": "lzma_stream"
+        },
+        {
+          "bits": false,
+          "name": "fread_buf",
+          "type": "uint8_t[131072]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2737,
+      "methods": [
+        {
+          "calls": [
+            "SlError",
+            "lzma_code"
+          ],
+          "name": "Read",
+          "type": "size_t (uint8_t *, size_t)"
+        }
+      ],
+      "name": "LZMALoadFilter",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "SaveFilter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "lzma",
+          "type": "lzma_stream"
+        },
+        {
+          "bits": false,
+          "name": "fwrite_buf",
+          "type": "uint8_t[131072]"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2780,
+      "methods": [
+        {
+          "calls": [
+            "SlError",
+            "lzma_code"
+          ],
+          "name": "WriteLoop",
+          "type": "void (const uint8_t *, size_t, lzma_action)"
+        },
+        {
+          "calls": [],
+          "name": "Write",
+          "type": "void (const uint8_t *, size_t)"
+        },
+        {
+          "calls": [],
+          "name": "Finish",
+          "type": "void (void)"
+        }
+      ],
+      "name": "LZMASaveFilter",
+      "tag": "struct"
+    },
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "init_load",
+          "type": "std::shared_ptr<LoadFilter> (*)(std::shared_ptr<LoadFilter>)"
+        },
+        {
+          "bits": false,
+          "name": "init_write",
+          "type": "std::shared_ptr<SaveFilter> (*)(std::shared_ptr<SaveFilter>, uint8_t)"
+        },
+        {
+          "bits": false,
+          "name": "name",
+          "type": "std::string_view"
+        },
+        {
+          "bits": false,
+          "name": "tag",
+          "type": "SaveLoadFormatTag"
+        },
+        {
+          "bits": false,
+          "name": "min_compression",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "default_compression",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "max_compression",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 2848,
+      "name": "SaveLoadFormat",
+      "tag": "struct"
+    }
+  ]
+}

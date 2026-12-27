@@ -1,0 +1,292 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_cur_tileloop_tile",
+      "storage": "extern",
+      "type": "TileIndex"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_disaster_delay",
+      "storage": "extern",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_trees_tick_ctr",
+      "storage": "extern",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 36,
+      "name": "_saved_scrollpos_x",
+      "storage": null,
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 37,
+      "name": "_saved_scrollpos_y",
+      "storage": null,
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 38,
+      "name": "_saved_scrollpos_zoom",
+      "storage": null,
+      "type": "ZoomLevel"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 84,
+      "name": "_age_cargo_skip_counter",
+      "storage": null,
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 85,
+      "name": "_new_competitor_timeout",
+      "storage": "extern",
+      "type": "TimeoutTimer<TimerGameTick>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 87,
+      "name": "_date_desc",
+      "storage": "static",
+      "type": "const SaveLoad[24]",
+      "values": [
+        "0",
+        "31",
+        "31",
+        "0",
+        "300",
+        "300",
+        "326",
+        "326",
+        "357",
+        "328",
+        "0",
+        "162",
+        "0",
+        "6",
+        "6",
+        "4",
+        "313",
+        "0",
+        "109",
+        "109",
+        "309",
+        "309",
+        "309",
+        "309"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 115,
+      "name": "_date_check_desc",
+      "storage": "static",
+      "type": "const SaveLoad[2]",
+      "values": [
+        "0",
+        "31",
+        "31"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 160,
+      "name": "_view_desc",
+      "storage": "static",
+      "type": "const SaveLoad[5]",
+      "values": [
+        "0",
+        "6",
+        "6",
+        "0",
+        "6",
+        "6"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 189,
+      "name": "DATE",
+      "storage": "static",
+      "type": "const DATEChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 190,
+      "name": "VIEW",
+      "storage": "static",
+      "type": "const VIEWChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 191,
+      "name": "misc_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 196,
+      "name": "_misc_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/misc_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FindWindowById"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 41,
+      "name": "SaveViewportBeforeSaveGame",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoZoomInOutWindow",
+        "GetMainWindow",
+        "MarkWholeScreenDirty",
+        "ScaleByZoom",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 57,
+      "name": "ResetViewportAfterLoadGame",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 124,
+      "methods": [
+        {
+          "calls": [
+            "SlGlobList",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlGlobList",
+            "SlIterateArray"
+          ],
+          "name": "LoadCommon",
+          "type": "void (const SaveLoadTable &, const SaveLoadCompatTable &) const"
+        },
+        {
+          "calls": [],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore"
+          ],
+          "name": "LoadCheck",
+          "type": "void (size_t) const"
+        }
+      ],
+      "name": "DATEChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 168,
+      "methods": [
+        {
+          "calls": [
+            "SlGlobList",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlGlobList",
+            "SlIterateArray"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "VIEWChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

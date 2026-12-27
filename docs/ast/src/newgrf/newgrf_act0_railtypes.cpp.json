@@ -1,0 +1,69 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_railtypes.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AddStringForMapping",
+        "Clamp",
+        "GetRailTypeByLabel",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "RailTypeChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "AllocateRailType",
+        "GetRailTypeByLabel",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "SkipBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "RailTypeReserveInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "RailTypeReserveInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 245,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "RailTypeChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 247,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

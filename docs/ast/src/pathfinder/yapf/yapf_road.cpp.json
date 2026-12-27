@@ -1,0 +1,55 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/pathfinder/yapf/yapf_road.cpp",
+  "functions": [
+    {
+      "calls": [
+        "stChooseRoadTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 458,
+      "name": "YapfRoadVehicleChooseTrack",
+      "storage": null,
+      "type": "Trackdir (const RoadVehicle *, TileIndex, DiagDirection, TrackdirBits, _Bool &, RoadVehPathCache &)"
+    },
+    {
+      "calls": [
+        "GetRoadTramType",
+        "GetTrackdirBitsForRoad",
+        "stFindNearestDepot"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 465,
+      "name": "YapfRoadVehicleFindNearestDepot",
+      "storage": null,
+      "type": "FindDepotData (const RoadVehicle *, int)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "CYapfT<CYapfRoad_TypesT<CYapfRoad, CYapfDestinationTileRoadT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 454,
+      "name": "CYapfRoad",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfT<CYapfRoad_TypesT<CYapfRoadAnyDepot, CYapfDestinationAnyDepotRoadT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 456,
+      "name": "CYapfRoadAnyDepot",
+      "tag": "struct"
+    }
+  ]
+}

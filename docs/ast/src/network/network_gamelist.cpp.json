@@ -1,0 +1,84 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "_network_game_list",
+      "storage": null,
+      "type": "std::vector<std::unique_ptr<NetworkGame> >",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "_network_game_list_version",
+      "storage": null,
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_gamelist.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Parse",
+        "UpdateNetworkGameWindow",
+        "end",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "NetworkGameListAddItem",
+      "storage": null,
+      "type": "NetworkGame *(std::string_view)"
+    },
+    {
+      "calls": [
+        "NetworkRebuildHostList",
+        "UpdateNetworkGameWindow",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "NetworkGameListRemoveItem",
+      "storage": null,
+      "type": "void (NetworkGame *)"
+    },
+    {
+      "calls": [
+        "UpdateNetworkGameWindow",
+        "begin",
+        "end",
+        "remove_if"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "NetworkGameListRemoveExpired",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "FindGRFConfig",
+        "InvalidateWindowClassesData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 77,
+      "name": "NetworkAfterNewGRFScan",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,153 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 34,
+      "name": "_signals_to_handle",
+      "storage": "static",
+      "type": "const int[6]",
+      "values": [
+        "11",
+        "6",
+        "8",
+        "7",
+        "4",
+        "3"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 126,
+      "name": "current",
+      "storage": null,
+      "type": "CrashLogUnix *",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/os/unix/crashlog_unix.cpp",
+  "functions": [
+    {
+      "calls": [
+        "sigaction",
+        "sigaddset",
+        "sigemptyset"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "SetSignals",
+      "storage": "static",
+      "type": "sigset_t (void (*)(int))"
+    },
+    {
+      "calls": [
+        "_Exit",
+        "longjmp",
+        "print"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 161,
+      "name": "HandleInternalCrash",
+      "storage": "static",
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "AfterCrashLogCleanup",
+        "HandleInternalCrash",
+        "SaveloadCrashWithMissingNewGRFs",
+        "SetSignals",
+        "_Exit",
+        "print",
+        "sigprocmask"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 176,
+      "name": "HandleCrash",
+      "storage": "static",
+      "type": "void (int)"
+    },
+    {
+      "calls": [
+        "HandleCrash",
+        "SetSignals"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "InitialiseCrashLog",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "InitThread",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "CrashLog"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "signum",
+          "type": "int"
+        },
+        {
+          "bits": false,
+          "name": "internal_fault_jmp_buf",
+          "type": "jmp_buf"
+        },
+        {
+          "bits": false,
+          "name": "try_execute_active",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 39,
+      "methods": [
+        {
+          "calls": [
+            "strsignal"
+          ],
+          "name": "SurveyCrash",
+          "type": "void (nlohmann::json &) const"
+        },
+        {
+          "calls": [],
+          "name": "SurveyStacktrace",
+          "type": "void (nlohmann::json &) const"
+        },
+        {
+          "calls": [
+            "print",
+            "setjmp",
+            "sigaddset",
+            "sigemptyset",
+            "sigprocmask"
+          ],
+          "name": "TryExecute",
+          "type": "_Bool (std::string_view, std::function<_Bool (void)> &&)"
+        }
+      ],
+      "name": "CrashLogUnix",
+      "tag": "class"
+    }
+  ]
+}

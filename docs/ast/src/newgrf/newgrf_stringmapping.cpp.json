@@ -1,0 +1,105 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 33,
+      "name": "_string_to_grf_mapping",
+      "storage": "static",
+      "type": "std::vector<StringIDMapping>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_stringmapping.cpp",
+  "functions": [
+    {
+      "calls": [
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "AddStringForMapping",
+      "storage": null,
+      "type": "void (GRFStringID, std::function<void (StringID)> &&)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "AddStringForMapping",
+      "storage": null,
+      "type": "void (GRFStringID, StringID *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "TTDPStringIDToOTTDStringIDMapping",
+      "storage": "static",
+      "type": "StringID (GRFStringID)"
+    },
+    {
+      "calls": [
+        "GetGRFStringID",
+        "IsInsideMM",
+        "TTDPStringIDToOTTDStringIDMapping"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "MapGRFStringID",
+      "storage": null,
+      "type": "StringID (GrfID, GRFStringID)"
+    },
+    {
+      "calls": [
+        "MapGRFStringID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 157,
+      "name": "FinaliseStringMapping",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "grfid",
+          "type": "GrfID"
+        },
+        {
+          "bits": false,
+          "name": "source",
+          "type": "GRFStringID"
+        },
+        {
+          "bits": false,
+          "name": "func",
+          "type": "std::function<void (StringID)>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 26,
+      "name": "StringIDMapping",
+      "tag": "struct"
+    }
+  ]
+}

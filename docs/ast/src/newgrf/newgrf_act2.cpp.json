@@ -1,0 +1,349 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "GROUPID_CALLBACK_FAILED",
+      "storage": null,
+      "type": "const uint16_t",
+      "values": [
+        "32767"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "GROUPID_CALCULATED_RESULT",
+      "storage": null,
+      "type": "const uint16_t",
+      "values": [
+        "32766"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 265,
+      "name": "_cached_callback_groups",
+      "storage": "static",
+      "type": "std::vector<CachedCallback>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act2.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ClrBit",
+        "HasBit",
+        "SetBit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 32,
+      "name": "MapSpriteMappingRecolour",
+      "storage": null,
+      "type": "void (PalSpriteID *)"
+    },
+    {
+      "calls": [
+        "ClrBit",
+        "DisableGrf",
+        "GB",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "MapSpriteMappingRecolour",
+        "SB",
+        "SetBit",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 63,
+      "name": "ReadSpriteLayoutSprite",
+      "storage": null,
+      "type": "TileLayoutFlags (ByteReader &, _Bool, _Bool, _Bool, GrfSpecFeature, PalSpriteID *, uint16_t *, uint16_t *)"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 121,
+      "name": "ReadSpriteLayoutRegisters",
+      "storage": "static",
+      "type": "void (ByteReader &, TileLayoutFlags, _Bool, NewGRFSpriteLayout *, uint)"
+    },
+    {
+      "calls": [
+        "ClrBit",
+        "DisableGrf",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "ReadSpriteLayoutRegisters",
+        "ReadSpriteLayoutSprite",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 174,
+      "name": "ReadSpriteLayout",
+      "storage": null,
+      "type": "_Bool (ByteReader &, uint, _Bool, GrfSpecFeature, _Bool, _Bool, NewGRFSpriteLayout *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "ResetCallbacks",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "Create",
+        "GB",
+        "Get",
+        "end"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 273,
+      "name": "GetCallbackResultGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(uint16_t)"
+    },
+    {
+      "calls": [
+        "GetCallbackResultGroup",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 296,
+      "name": "GetGroupFromGroupID",
+      "storage": "static",
+      "type": "const SpriteGroup *(uint8_t, uint8_t, uint16_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "GetCallbackResultGroup",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 317,
+      "name": "CreateGroupFromGroupID",
+      "storage": "static",
+      "type": "const SpriteGroup *(GrfSpecFeature, uint8_t, uint8_t, uint16_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "GB",
+        "GetGroupFromGroupID",
+        "HasBit",
+        "IsInsideMM",
+        "NOT_REACHED",
+        "sort",
+        "unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 343,
+      "name": "ReadDeterministicSpriteGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(ByteReader &, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "GB",
+        "GetGroupFromGroupID",
+        "GrfMsgI",
+        "HasBit",
+        "HasExactlyOneBit",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 469,
+      "name": "ReadRandomizedSpriteGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(ByteReader &, GrfSpecFeature, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "CreateGroupFromGroupID",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "adjacent_find",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 507,
+      "name": "ReadRealSpriteGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(ByteReader &, GrfSpecFeature, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "ReadSpriteLayout",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 582,
+      "name": "ReadTileLayoutSpriteGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(ByteReader &, GrfSpecFeature, uint8_t)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DisableGrf",
+        "GetCargoTranslation",
+        "GrfMsgI",
+        "IsValidCargoType",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 602,
+      "name": "ReadIndustryProductionSpriteGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(ByteReader &, uint8_t)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "ReadDeterministicSpriteGroup",
+        "ReadIndustryProductionSpriteGroup",
+        "ReadRandomizedSpriteGroup",
+        "ReadRealSpriteGroup",
+        "ReadTileLayoutSpriteGroup",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 693,
+      "name": "ReadSpriteGroup",
+      "storage": "static",
+      "type": "const SpriteGroup *(ByteReader &, GrfSpecFeature, uint8_t, uint8_t)"
+    },
+    {
+      "calls": [
+        "ReadSpriteGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 759,
+      "name": "NewSpriteGroup",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 779,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 781,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 783,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 785,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 787,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "NewSpriteGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 789,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

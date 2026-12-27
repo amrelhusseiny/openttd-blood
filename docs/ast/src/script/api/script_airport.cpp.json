@@ -1,0 +1,253 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_airport.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "IsValidAirportType",
+      "storage": null,
+      "type": "_Bool (AirportType)"
+    },
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsAirportInformationAvailable",
+      "storage": null,
+      "type": "_Bool (AirportType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidAirportType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "GetPrice",
+      "storage": null,
+      "type": "Money (AirportType)"
+    },
+    {
+      "calls": [
+        "IsHangar",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "IsHangarTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "IsAirport",
+        "IsTileType",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 46,
+      "name": "IsAirportTile",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "GetAirportWidth",
+      "storage": null,
+      "type": "SQInteger (AirportType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "GetAirportHeight",
+      "storage": null,
+      "type": "SQInteger (AirportType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 67,
+      "name": "GetAirportCoverageRadius",
+      "storage": null,
+      "type": "SQInteger (AirportType)"
+    },
+    {
+      "calls": [
+        "Do",
+        "Invalid",
+        "IsValid",
+        "IsValidAirportType",
+        "IsValidStation",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "BuildAirport",
+      "storage": null,
+      "type": "_Bool (TileIndex, AirportType, StationID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsAirportTile",
+        "IsHangarTile",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 84,
+      "name": "RemoveAirport",
+      "storage": null,
+      "type": "_Bool (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetCompany",
+        "IsDeity",
+        "IsTileType",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "GetNumHangars",
+      "storage": null,
+      "type": "SQInteger (TileIndex)"
+    },
+    {
+      "calls": [
+        "GetByTile",
+        "GetCompany",
+        "GetNumHangars",
+        "IsDeity",
+        "IsTileType",
+        "IsValid",
+        "IsValidTile",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "GetHangarOfAirport",
+      "storage": null,
+      "type": "TileIndex (TileIndex)"
+    },
+    {
+      "calls": [
+        "Get",
+        "GetStationIndex",
+        "HasStationType",
+        "IsStationTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 120,
+      "name": "GetAirportType",
+      "storage": null,
+      "type": "ScriptAirport::AirportType (TileIndex)"
+    },
+    {
+      "calls": [
+        "AirportGetNearestTown",
+        "Get",
+        "GetAirportNoiseLevelForDistance",
+        "IsAirportInformationAvailable",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 132,
+      "name": "GetNoiseLevelIncrease",
+      "storage": null,
+      "type": "SQInteger (TileIndex, AirportType)"
+    },
+    {
+      "calls": [
+        "AirportGetNearestTown",
+        "Get",
+        "Invalid",
+        "IsAirportInformationAvailable",
+        "IsValidTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "GetNearestTown",
+      "storage": null,
+      "type": "TownID (TileIndex, AirportType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "GetMaintenanceCostFactor",
+      "storage": null,
+      "type": "SQInteger (AirportType)"
+    },
+    {
+      "calls": [
+        "GetMaintenanceCostFactor",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 170,
+      "name": "GetMonthlyMaintenanceCost",
+      "storage": null,
+      "type": "Money (AirportType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsAirportInformationAvailable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "GetAirportNumHelipads",
+      "storage": null,
+      "type": "SQInteger (AirportType)"
+    }
+  ],
+  "types": []
+}

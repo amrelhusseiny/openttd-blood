@@ -1,0 +1,153 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 691,
+      "name": "s_rail_change_counter",
+      "storage": null,
+      "type": "int",
+      "values": [
+        "0"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/pathfinder/yapf/yapf_rail.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FindFirstTrack",
+        "TrackdirToTrack",
+        "stChooseRailTrack"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 597,
+      "name": "YapfTrainChooseTrack",
+      "storage": null,
+      "type": "Track (const Train *, TileIndex, DiagDirection, TrackBits, _Bool &, _Bool, PBSTileInfo *, TileIndex *)"
+    },
+    {
+      "calls": [
+        "DistanceManhattan",
+        "GetOtherTunnelBridgeEnd",
+        "GetTunnelBridgeDirection",
+        "ReverseTrackdir",
+        "TileVirtXY",
+        "TrackdirToExitdir",
+        "stCheckReverseTrain"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 606,
+      "name": "YapfTrainCheckReverse",
+      "storage": null,
+      "type": "_Bool (const Train *)"
+    },
+    {
+      "calls": [
+        "FollowTrainReservation",
+        "ReverseTrackdir",
+        "stFindNearestDepotTwoWay"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 670,
+      "name": "YapfTrainFindNearestDepot",
+      "storage": null,
+      "type": "FindDepotData (const Train *, int)"
+    },
+    {
+      "calls": [
+        "stFindNearestSafeTile"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 683,
+      "name": "YapfTrainFindNearestSafeTile",
+      "storage": null,
+      "type": "_Bool (const Train *, TileIndex, Trackdir, _Bool)"
+    },
+    {
+      "calls": [
+        "NotifyTrackLayoutChange"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 693,
+      "name": "YapfNotifyTrackLayoutChange",
+      "storage": null,
+      "type": "void (TileIndex, Track)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "CYapfRailBase<CYapfRail_TypesT<CYapfRail, CFollowTrackRail, CYapfDestinationTileOrStationRailT, CYapfFollowRailT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 587,
+      "name": "CYapfRail",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfRailBase<CYapfRail_TypesT<CYapfRailNo90, CFollowTrackRailNo90, CYapfDestinationTileOrStationRailT, CYapfFollowRailT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 588,
+      "name": "CYapfRailNo90",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfRailBase<CYapfRail_TypesT<CYapfAnyDepotRail, CFollowTrackRail, CYapfDestinationAnyDepotRailT, CYapfFollowAnyDepotRailT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 590,
+      "name": "CYapfAnyDepotRail",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfRailBase<CYapfRail_TypesT<CYapfAnyDepotRailNo90, CFollowTrackRailNo90, CYapfDestinationAnyDepotRailT, CYapfFollowAnyDepotRailT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 591,
+      "name": "CYapfAnyDepotRailNo90",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfRailBase<CYapfRail_TypesT<CYapfAnySafeTileRail, CFollowTrackFreeRail, CYapfDestinationAnySafeTileRailT, CYapfFollowAnySafeTileRailT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 593,
+      "name": "CYapfAnySafeTileRail",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfRailBase<CYapfRail_TypesT<CYapfAnySafeTileRailNo90, CFollowTrackFreeRailNo90, CYapfDestinationAnySafeTileRailT, CYapfFollowAnySafeTileRailT> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 594,
+      "name": "CYapfAnySafeTileRailNo90",
+      "tag": "struct"
+    }
+  ]
+}

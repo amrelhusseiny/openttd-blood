@@ -1,0 +1,420 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 132,
+      "name": "_cur_parameter",
+      "storage": "static",
+      "type": "GRFParameterInfo *"
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 303,
+      "name": "_tags_parameters",
+      "storage": "static",
+      "type": "const AllowedSubtags[7]",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 347,
+      "name": "_tags_info",
+      "storage": "static",
+      "type": "const AllowedSubtags[9]",
+      "values": []
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 360,
+      "name": "_tags_root",
+      "storage": "static",
+      "type": "const AllowedSubtags[1]",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act14.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AddGRFTextToList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 19,
+      "name": "ChangeGRFName",
+      "storage": "static",
+      "type": "_Bool (GRFLanguage, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "ChangeGRFDescription",
+      "storage": "static",
+      "type": "_Bool (GRFLanguage, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "ChangeGRFURL",
+      "storage": "static",
+      "type": "_Bool (GRFLanguage, std::string_view)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "ChangeGRFNumUsedParams",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "ChangeGRFPalette",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 78,
+      "name": "ChangeGRFBlitter",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "ChangeGRFVersion",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "ChangeGRFMinVersion",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "ChangeGRFParamName",
+      "storage": "static",
+      "type": "_Bool (GRFLanguage, std::string_view)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 142,
+      "name": "ChangeGRFParamDescription",
+      "storage": "static",
+      "type": "_Bool (GRFLanguage, std::string_view)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "ChangeGRFParamType",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 171,
+      "name": "ChangeGRFParamLimits",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "ChangeGRFParamMask",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 214,
+      "name": "ChangeGRFParamDefault",
+      "storage": "static",
+      "type": "_Bool (size_t, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 266,
+      "name": "SkipUnknownInfo",
+      "storage": "static",
+      "type": "_Bool (ByteReader &, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 267,
+      "name": "HandleNodes",
+      "storage": "static",
+      "type": "_Bool (ByteReader &, std::span<const AllowedSubtags>)"
+    },
+    {
+      "calls": [
+        "AddGRFTextToList",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "SkipUnknownInfo",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 276,
+      "name": "ChangeGRFParamValueNames",
+      "storage": "static",
+      "type": "_Bool (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "HandleNodes",
+        "IsVisibleSeverity",
+        "SkipUnknownInfo",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 320,
+      "name": "HandleParameterInfo",
+      "storage": "static",
+      "type": "_Bool (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipUnknownInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 371,
+      "name": "SkipUnknownInfo",
+      "storage": "static",
+      "type": "_Bool (ByteReader &, uint8_t)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "HandleNodes",
+        "IsVisibleSeverity",
+        "SkipUnknownInfo",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "visit"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 411,
+      "name": "HandleNode",
+      "storage": "static",
+      "type": "_Bool (uint8_t, NodeID, ByteReader &, std::span<const AllowedSubtags>)"
+    },
+    {
+      "calls": [
+        "HandleNode"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 464,
+      "name": "HandleNodes",
+      "storage": "static",
+      "type": "_Bool (ByteReader &, std::span<const AllowedSubtags>)"
+    },
+    {
+      "calls": [
+        "HandleNodes"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 479,
+      "name": "StaticGRFInfo",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "StaticGRFInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 486,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 488,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 490,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 492,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 494,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 496,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "id",
+          "type": "NodeID"
+        },
+        {
+          "bits": false,
+          "name": "handler",
+          "type": "std::variant<DataHandler, TextHandler, BranchHandler, Span>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 258,
+      "name": "AllowedSubtags",
+      "tag": "struct"
+    }
+  ]
+}

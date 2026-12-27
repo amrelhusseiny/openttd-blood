@@ -1,0 +1,230 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "_engine_desc",
+      "storage": "static",
+      "type": "const SaveLoad[20]",
+      "values": [
+        "0",
+        "31",
+        "31",
+        "0",
+        "31",
+        "31",
+        "179",
+        "179",
+        "0",
+        "104",
+        "104",
+        "193",
+        "84"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 44,
+      "name": "_temp_engine",
+      "storage": "static",
+      "type": "TypedIndexContainer<std::vector<Engine>, EngineID>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 157,
+      "name": "_engine_id_mapping_desc",
+      "storage": "static",
+      "type": "const SaveLoad[4]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 208,
+      "name": "EIDS",
+      "storage": "static",
+      "type": "const EIDSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 209,
+      "name": "ENGN",
+      "storage": "static",
+      "type": "const ENGNChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 210,
+      "name": "ENGS",
+      "storage": "static",
+      "type": "const ENGSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 211,
+      "name": "engine_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[3]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 217,
+      "name": "_engine_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/engine_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NOT_REACHED"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 53,
+      "name": "GetTempDataEngine",
+      "storage": null,
+      "type": "Engine *(EngineID, VehicleType, uint16_t)"
+    },
+    {
+      "calls": [
+        "GetTempDataEngine",
+        "Iterate",
+        "ResetTempEngineData"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 103,
+      "name": "CopyTempEngineData",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 131,
+      "name": "ResetTempEngineData",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 64,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetTempDataEngine",
+            "Invalid",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ENGNChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 137,
+      "methods": [
+        {
+          "calls": [
+            "Begin",
+            "CopyFromOldName",
+            "GetTempDataEngine",
+            "SlCopy",
+            "size"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ENGSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 164,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader",
+            "begin",
+            "end",
+            "size"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "EIDSChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

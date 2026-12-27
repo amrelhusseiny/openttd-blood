@@ -1,0 +1,108 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 17,
+      "name": "_grm_sprites",
+      "storage": null,
+      "type": "std::map<GRFLocation, std::pair<SpriteID, uint16_t> >",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 18,
+      "name": "_grf_line_to_action6_sprite_override",
+      "storage": null,
+      "type": "GRFLineToSpriteOverride",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act6.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GB",
+        "GetParamVal",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "CfgApply",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 111,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "CfgApply"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "CfgApply"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "CfgApply"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 119,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

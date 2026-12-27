@@ -1,0 +1,59 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_cargo.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCargoTranslationTable"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "MaybeInstallFallbackCargoLabel",
+      "storage": "static",
+      "type": "void (uint, uint, CargoLabel)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping",
+        "BuildCargoLabelMap",
+        "Get",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "MaybeInstallFallbackCargoLabel",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 51,
+      "name": "CargoReserveInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "CargoReserveInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 202,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 204,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

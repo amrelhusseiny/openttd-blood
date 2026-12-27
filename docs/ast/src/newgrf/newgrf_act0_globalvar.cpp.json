@@ -1,0 +1,125 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_globalvar.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetOrCreateBadge",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "LoadBadgeTranslationTable",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, ByteReader &, std::vector<BadgeID> &, std::string_view)"
+    },
+    {
+      "calls": [
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 93,
+      "name": "ReadDWordAsString",
+      "storage": "static",
+      "type": "std::string (ByteReader &)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping",
+        "DecodeUtf8",
+        "GB",
+        "GetLanguage",
+        "GetNewgrfCurrencyIdConverted",
+        "GrfMsgI",
+        "HasBit",
+        "IsSnowLineSet",
+        "IsVisibleSeverity",
+        "LoadBadgeTranslationTable",
+        "LoadTranslationTable",
+        "ReadDWordAsString",
+        "SetSnowLine",
+        "StrMakeValid",
+        "StrMakeValidInPlace",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "max",
+        "min",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "GlobalVarChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "LoadBadgeTranslationTable",
+        "LoadTranslationTable",
+        "SetNewGRFOverride"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 336,
+      "name": "GlobalVarReserveInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "ConvertDateToYMD",
+        "ConvertYMDToDate",
+        "GB",
+        "GetGRFConfig",
+        "GetRailTypeInfo",
+        "GetSnowLine",
+        "IsLeapYear",
+        "SB",
+        "max",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 422,
+      "name": "GetGlobalVariable",
+      "storage": null,
+      "type": "_Bool (uint8_t, uint32_t *, const GRFFile *)"
+    },
+    {
+      "calls": [
+        "GlobalVarReserveInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 557,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "GlobalVarChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 559,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

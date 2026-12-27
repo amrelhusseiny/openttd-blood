@@ -1,0 +1,90 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_basestation.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCompany",
+        "GetIfValid",
+        "IsDeity",
+        "IsValid",
+        "SetLastError"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "IsValidBaseStation",
+      "storage": null,
+      "type": "_Bool (StationID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidBaseStation",
+        "ToScriptCompanyID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetOwner",
+      "storage": null,
+      "type": "ScriptCompany::CompanyID (StationID)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidBaseStation",
+        "IsValidID",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (StationID)"
+    },
+    {
+      "calls": [
+        "Do",
+        "IsValid",
+        "IsValidBaseStation",
+        "IsValidID",
+        "SetLastError",
+        "Utf8StringLength"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 43,
+      "name": "SetName",
+      "storage": null,
+      "type": "_Bool (StationID, Text *)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidBaseStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "GetLocation",
+      "storage": null,
+      "type": "TileIndex (StationID)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidBaseStation"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "GetConstructionDate",
+      "storage": null,
+      "type": "ScriptDate::Date (StationID)"
+    }
+  ],
+  "types": []
+}

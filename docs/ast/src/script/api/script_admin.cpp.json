@@ -1,0 +1,47 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_admin.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Error",
+        "ScriptAdminMakeJSON",
+        "array",
+        "move",
+        "object",
+        "sq_getbool",
+        "sq_getinteger",
+        "sq_getstring",
+        "sq_gettype",
+        "sq_next",
+        "sq_pop",
+        "sq_pushnull",
+        "sq_tostring"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "ScriptAdminMakeJSON",
+      "storage": null,
+      "type": "_Bool (nlohmann::json &, HSQUIRRELVM, SQInteger, int)"
+    },
+    {
+      "calls": [
+        "NetworkAdminGameScript",
+        "ScriptAdminMakeJSON",
+        "sq_gettop",
+        "sq_gettype",
+        "sq_pushinteger",
+        "sq_throwerror"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 118,
+      "name": "Send",
+      "storage": null,
+      "type": "SQInteger (HSQUIRRELVM)"
+    }
+  ],
+  "types": []
+}

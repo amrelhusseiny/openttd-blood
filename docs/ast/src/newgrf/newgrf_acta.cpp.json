@@ -1,0 +1,116 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_acta.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 26,
+      "name": "IsGRMReservedSprite",
+      "storage": "static",
+      "type": "_Bool (SpriteID, uint16_t)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsGRMReservedSprite",
+        "IsInsideMM",
+        "IsVisibleSeverity",
+        "LoadNextSprite",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "SpriteReplace",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "SkipActA",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipActA"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 98,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipActA"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 100,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipActA"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 102,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipActA"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipActA"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 106,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SpriteReplace"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,113 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/network/network_stun.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Create",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkStunConnectionString",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 75,
+      "name": "Connect",
+      "storage": null,
+      "type": "void (std::string_view, uint8_t)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "Stun",
+      "storage": null,
+      "type": "std::unique_ptr<ClientNetworkStunSocketHandler> (std::string_view, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 108,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 134,
+      "name": "SendReceive",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "TCPConnecter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "stun_handler",
+          "type": "ClientNetworkStunSocketHandler *"
+        },
+        {
+          "bits": false,
+          "name": "token",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "family",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 19,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "DebugPrint",
+            "GetSockAddress",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "NetworkStunConnecter",
+      "tag": "class"
+    }
+  ]
+}

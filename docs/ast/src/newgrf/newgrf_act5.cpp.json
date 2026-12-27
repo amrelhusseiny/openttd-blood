@@ -1,0 +1,219 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 52,
+      "name": "_action5_types",
+      "storage": "static",
+      "type": "const array<remove_cv_t<struct Action5Type>, 28UL>",
+      "values": [
+        "2",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "75",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "133",
+        "0",
+        "0",
+        "16",
+        "2",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act5.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "max"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "SanitizeSpriteOffset",
+      "storage": "static",
+      "type": "uint16_t (uint16_t &, uint16_t, int, std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "GetAction5Types",
+      "storage": null,
+      "type": "std::span<const Action5Type> (void)"
+    },
+    {
+      "calls": [
+        "ClrBit",
+        "DupSprite",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "LoadNextSprite",
+        "SanitizeSpriteOffset",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 94,
+      "name": "GraphicsNew",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 187,
+      "name": "SkipAct5",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct5"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct5"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct5"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 203,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct5"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 205,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct5"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 207,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GraphicsNew"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 209,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,180 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_grm_engines",
+      "storage": "static",
+      "type": "std::array<GrfID, 256>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 35,
+      "name": "_grm_cargoes",
+      "storage": "static",
+      "type": "std::array<GrfID, NUM_CARGO * 2>",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/newgrf/newgrf_actd.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "ResetGRM",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GRFUnsafe"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 44,
+      "name": "SafeParamSet",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "LogX",
+        "LogY",
+        "SetBit",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "max",
+        "min"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "GetPatchVariable",
+      "storage": "static",
+      "type": "uint32_t (uint8_t)"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "FlattenNewGRFLabel",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 144,
+      "name": "PerformGRM",
+      "storage": "static",
+      "type": "uint32_t (std::span<GrfID>, uint16_t, uint8_t, uint8_t, std::string_view)"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "DisableStaticNewGRFInfluencingNonStaticNewGRFs",
+        "GB",
+        "GetFileByGRFID",
+        "GetGRFConfig",
+        "GetOriginalEngineCount",
+        "GetOriginalEngineOffset",
+        "GetParamVal",
+        "GetPatchVariable",
+        "GetVehicleType",
+        "GrfMsgI",
+        "HasBit",
+        "IsVisibleSeverity",
+        "PerformGRM",
+        "UnflattenNewGRFLabel",
+        "begin",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_pair",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 198,
+      "name": "ParamSet",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 504,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SafeParamSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 506,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 508,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "ParamSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 510,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "ParamSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 512,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "ParamSet"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 514,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

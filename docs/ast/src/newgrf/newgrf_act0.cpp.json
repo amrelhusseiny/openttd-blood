@@ -1,0 +1,186 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "CommonVehicleChangeInfo",
+      "storage": null,
+      "type": "ChangeInfoResult (EngineInfo *, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "SkipBadgeList",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "MarkBadgeSeen",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "ReadBadgeList",
+      "storage": null,
+      "type": "std::vector<BadgeID> (ByteReader &, GrfSpecFeature)"
+    },
+    {
+      "calls": [
+        "DisableGrf",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "NOT_REACHED",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "HandleChangeInfoResult",
+      "storage": null,
+      "type": "_Bool (std::string_view, ChangeInfoResult, GrfSpecFeature, uint8_t)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "HandleChangeInfoResult",
+        "Invoke",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 195,
+      "name": "FeatureChangeInfo",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFUnsafe",
+        "GetGRFConfig"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 241,
+      "name": "SafeChangeInfo",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "HandleChangeInfoResult",
+        "Invoke",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 275,
+      "name": "ReserveChangeInfo",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 300,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SafeChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 302,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 304,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 306,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "ReserveChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 308,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "FeatureChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 310,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 142,
+      "methods": [
+        {
+          "calls": [
+            "size",
+            "to_underlying"
+          ],
+          "name": "Invoke",
+          "type": "ChangeInfoResult (GrfSpecFeature, uint, uint, int, ByteReader &, GrfLoadingStage)"
+        }
+      ],
+      "name": "InvokeGrfChangeInfoHandler",
+      "tag": "struct"
+    }
+  ]
+}

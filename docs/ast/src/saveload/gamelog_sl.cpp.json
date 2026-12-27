@@ -1,0 +1,524 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 263,
+      "name": "_is_emergency_save",
+      "storage": "static",
+      "type": "_Bool",
+      "values": [
+        "1"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 369,
+      "name": "_gamelog_desc",
+      "storage": "static",
+      "type": "const SaveLoad[4]",
+      "values": [
+        "294",
+        "0",
+        "300",
+        "300"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 425,
+      "name": "GLOG",
+      "storage": "static",
+      "type": "const GLOGChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 426,
+      "name": "gamelog_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 430,
+      "name": "_gamelog_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/gamelog_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SlErrorCorrupt",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 291,
+      "name": "MakeLoggedChange",
+      "storage": "static",
+      "type": "std::unique_ptr<LoggedChange> (GamelogChangeType)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogMode, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 23,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogMode",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogRevision, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 46,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlObject",
+            "StrMakeValid",
+            "begin",
+            "end"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogRevision",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogOldver, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 79,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogOldver",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogSetting, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 102,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogSetting",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogGrfadd, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 126,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogGrfadd",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogGrfrem, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 149,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogGrfrem",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogGrfcompat, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 171,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogGrfcompat",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogGrfparam, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 194,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogGrfparam",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogGrfmove, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 216,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogGrfmove",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogGrfbug, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 239,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogGrfbug",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogEmergency, LoggedChange>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 265,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LoggedChange *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedChange *) const"
+        }
+      ],
+      "name": "SlGamelogEmergency",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGamelogAction, LoggedAction>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 312,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (LoggedAction *) const"
+        },
+        {
+          "calls": [
+            "MakeLoggedChange",
+            "SlObject",
+            "move"
+          ],
+          "name": "LoadChange",
+          "type": "void (LoggedAction *, GamelogChangeType) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlErrorCorrupt",
+            "SlGetStructListLength",
+            "SlReadByte"
+          ],
+          "name": "Load",
+          "type": "void (LoggedAction *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (LoggedAction *) const"
+        }
+      ],
+      "name": "SlGamelogAction",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 376,
+      "methods": [
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject",
+            "SlReadByte"
+          ],
+          "name": "LoadCommon",
+          "type": "void (Gamelog &) const"
+        },
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (size_t) const"
+        }
+      ],
+      "name": "GLOGChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

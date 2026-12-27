@@ -1,0 +1,160 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_cargomonitor_pair_desc",
+      "storage": "static",
+      "type": "const SaveLoad[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 133,
+      "name": "CMDL",
+      "storage": "static",
+      "type": "const CMDLChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 134,
+      "name": "CMPU",
+      "storage": "static",
+      "type": "const CMPUChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 135,
+      "name": "cargomonitor_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 140,
+      "name": "_cargomonitor_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/cargomonitor_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "ClrBit",
+        "GB",
+        "SB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 31,
+      "name": "FixupCargoMonitor",
+      "storage": "static",
+      "type": "CargoMonitorID (CargoMonitorID)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "number",
+          "type": "CargoMonitorID"
+        },
+        {
+          "bits": false,
+          "name": "amount",
+          "type": "uint32_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 20,
+      "name": "TempStorage",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 47,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "ClearCargoDeliveryMonitoring",
+            "FixupCargoMonitor",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "CMDLChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 90,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "ClearCargoPickupMonitoring",
+            "FixupCargoMonitor",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "CMPUChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

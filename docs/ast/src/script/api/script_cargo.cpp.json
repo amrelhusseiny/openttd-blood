@@ -1,0 +1,127 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/script/api/script_cargo.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 20,
+      "name": "IsValidCargo",
+      "storage": null,
+      "type": "_Bool (CargoType)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "IsValidTownEffect",
+      "storage": null,
+      "type": "_Bool (TownEffect)"
+    },
+    {
+      "calls": [
+        "GetString",
+        "IsValidCargo",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 30,
+      "name": "GetName",
+      "storage": null,
+      "type": "std::optional<std::string> (CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "GetCargoLabel",
+      "storage": null,
+      "type": "std::optional<std::string> (CargoType)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 45,
+      "name": "IsFreight",
+      "storage": null,
+      "type": "_Bool (CargoType)"
+    },
+    {
+      "calls": [
+        "IsCargoInClass",
+        "IsValidCargo",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "HasCargoClass",
+      "storage": null,
+      "type": "_Bool (CargoType, CargoClass)"
+    },
+    {
+      "calls": [
+        "Get",
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 58,
+      "name": "GetTownEffect",
+      "storage": null,
+      "type": "ScriptCargo::TownEffect (CargoType)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "GetTransportedGoodsIncome",
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 65,
+      "name": "GetCargoIncome",
+      "storage": null,
+      "type": "Money (CargoType, SQInteger, SQInteger)"
+    },
+    {
+      "calls": [
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "GetDistributionType",
+      "storage": null,
+      "type": "ScriptCargo::DistributionType (CargoType)"
+    },
+    {
+      "calls": [
+        "Clamp",
+        "Get",
+        "IsValidCargo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 80,
+      "name": "GetWeight",
+      "storage": null,
+      "type": "SQInteger (CargoType, SQInteger)"
+    }
+  ],
+  "types": []
+}

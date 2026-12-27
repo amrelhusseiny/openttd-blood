@@ -1,0 +1,247 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 46,
+      "name": "_old_waypoints",
+      "storage": "static",
+      "type": "std::vector<OldWaypoint>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 170,
+      "name": "_old_waypoint_desc",
+      "storage": "static",
+      "type": "const SaveLoad[14]",
+      "values": [
+        "0",
+        "6",
+        "6",
+        "12",
+        "122",
+        "122",
+        "12",
+        "89",
+        "89",
+        "0",
+        "84",
+        "84",
+        "3",
+        "31",
+        "31",
+        "3",
+        "17",
+        "101"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 234,
+      "name": "CHKP",
+      "storage": "static",
+      "type": "const CHKPChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 235,
+      "name": "waypoint_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 239,
+      "name": "_waypoint_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/waypoint_sl.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 52,
+      "name": "UpdateWaypointOrder",
+      "storage": "static",
+      "type": "void (Order &)"
+    },
+    {
+      "calls": [
+        "AllocateSpecToStation",
+        "AssignSpecToStation",
+        "CanAllocateItem",
+        "Create",
+        "DebugPrint",
+        "GB",
+        "Get",
+        "GetRailTileType",
+        "GetRailType",
+        "GetTileOwner",
+        "HasBit",
+        "IsSavegameVersionBefore",
+        "IsTileType",
+        "IsVisibleSeverity",
+        "Iterate",
+        "MakeRailWaypoint",
+        "ResetOldWaypoints",
+        "SetCustomStationSpecIndex",
+        "SetRailStationReservation",
+        "SlError",
+        "SlErrorCorrupt",
+        "UpdateWaypointOrder",
+        "compile_string_to_view",
+        "end",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 68,
+      "name": "MoveWaypointsToBaseStations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 164,
+      "name": "ResetOldWaypoints",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "index",
+          "type": "OldWaypointID"
+        },
+        {
+          "bits": false,
+          "name": "xy",
+          "type": "TileIndex"
+        },
+        {
+          "bits": false,
+          "name": "town_index",
+          "type": "TownID"
+        },
+        {
+          "bits": false,
+          "name": "town",
+          "type": "Town *"
+        },
+        {
+          "bits": false,
+          "name": "town_cn",
+          "type": "uint16_t"
+        },
+        {
+          "bits": false,
+          "name": "string_id",
+          "type": "StringID"
+        },
+        {
+          "bits": false,
+          "name": "name",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "delete_ctr",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "build_date",
+          "type": "TimerGameCalendar::Date"
+        },
+        {
+          "bits": false,
+          "name": "localidx",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "grfid",
+          "type": "GrfID"
+        },
+        {
+          "bits": false,
+          "name": "spec",
+          "type": "const StationSpec *"
+        },
+        {
+          "bits": false,
+          "name": "owner",
+          "type": "Owner"
+        },
+        {
+          "bits": false,
+          "name": "new_index",
+          "type": "StationID"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 27,
+      "name": "OldWaypoint",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 188,
+      "methods": [
+        {
+          "calls": [
+            "ResetOldWaypoints",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "ClosestTownFromTile",
+            "CopyFromOldName",
+            "Get",
+            "IsSavegameVersionBefore",
+            "IsValidID",
+            "SlErrorCorrupt",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "CHKPChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

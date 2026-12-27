@@ -1,0 +1,256 @@
+{
+  "constants": [
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "DIRECT_NEIGHBOUR_COST",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "100"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 20,
+      "name": "NODES_PER_REGION",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "4"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "MAX_NUMBER_OF_NODES",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "65536"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "NODE_LIST_HASH_BITS_OPEN",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "12"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 24,
+      "name": "NODE_LIST_HASH_BITS_CLOSED",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "12"
+      ]
+    }
+  ],
+  "enums": [],
+  "file": "src/pathfinder/yapf/yapf_ship_regions.cpp",
+  "functions": [
+    {
+      "calls": [
+        "abs"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "ManhattanDistance",
+      "storage": null,
+      "type": "uint (const WaterRegionPatchKey &, const WaterRegionPatchKey &)"
+    },
+    {
+      "calls": [
+        "FindWaterRegionPath"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "YapfShipFindWaterRegionPath",
+      "storage": null,
+      "type": "std::vector<WaterRegionPatchDesc> (const Ship *, TileIndex, int)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "water_region_patch",
+          "type": "WaterRegionPatchDesc"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 27,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Set",
+          "type": "void (const WaterRegionPatchDesc &)"
+        },
+        {
+          "calls": [
+            "CalculateWaterRegionPatchHash"
+          ],
+          "name": "CalcHash",
+          "type": "int (void) const"
+        }
+      ],
+      "name": "WaterRegionPatchKey",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfNodeT<WaterRegionPatchKey, WaterRegionNode>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 45,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Set",
+          "type": "void (Node *, const WaterRegionPatchDesc &)"
+        },
+        {
+          "calls": [],
+          "name": "Set",
+          "type": "void (Node *, const Key &)"
+        },
+        {
+          "calls": [],
+          "name": "GetDiagDirFromParent",
+          "type": "DiagDirection (void) const"
+        }
+      ],
+      "name": "WaterRegionNode",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CFollowTrackWater"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 79,
+      "name": "WaterRegionFollower",
+      "tag": "struct"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 84,
+      "name": "WaterRegionTypes",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfBaseT<WaterRegionTypes>",
+        "CYapfSegmentCostCacheNoneT<WaterRegionTypes>"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "origin_keys",
+          "type": "std::vector<WaterRegionPatchKey>"
+        },
+        {
+          "bits": false,
+          "name": "dest",
+          "type": "WaterRegionPatchKey"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 92,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Yapf",
+          "type": "YapfShipRegions &(void)"
+        },
+        {
+          "calls": [],
+          "name": "AddOrigin",
+          "type": "void (const WaterRegionPatchDesc &)"
+        },
+        {
+          "calls": [],
+          "name": "HasOrigin",
+          "type": "_Bool (const WaterRegionPatchDesc &)"
+        },
+        {
+          "calls": [],
+          "name": "SetDestination",
+          "type": "void (const WaterRegionPatchDesc &)"
+        },
+        {
+          "calls": [
+            "VisitWaterRegionPatchNeighbours"
+          ],
+          "name": "PfFollowNode",
+          "type": "void (Node &)"
+        },
+        {
+          "calls": [],
+          "name": "PfDetectDestination",
+          "type": "_Bool (Node &) const"
+        },
+        {
+          "calls": [
+            "DiagDirDifference",
+            "ManhattanDistance"
+          ],
+          "name": "PfCalcCost",
+          "type": "_Bool (Node &, const TrackFollower *)"
+        },
+        {
+          "calls": [
+            "ManhattanDistance"
+          ],
+          "name": "PfCalcEstimate",
+          "type": "_Bool (Node &)"
+        },
+        {
+          "calls": [],
+          "name": "TransportTypeChar",
+          "type": "char (void) const"
+        },
+        {
+          "calls": [
+            "Get",
+            "GetWaterRegionPatchInfo",
+            "IsDockingTile",
+            "IsShipDestinationTile",
+            "Size",
+            "min"
+          ],
+          "name": "FindWaterRegionPath",
+          "type": "std::vector<WaterRegionPatchDesc> (const Ship *, TileIndex, int)"
+        }
+      ],
+      "name": "YapfShipRegions",
+      "tag": "class"
+    }
+  ]
+}

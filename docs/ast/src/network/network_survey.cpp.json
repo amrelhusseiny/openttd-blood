@@ -1,0 +1,95 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_survey",
+      "storage": null,
+      "type": "NetworkSurveyHandler",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_survey.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SurveyCompanies",
+        "SurveyCompiler",
+        "SurveyConfiguration",
+        "SurveyFont",
+        "SurveyGameScript",
+        "SurveyGameSession",
+        "SurveyGrfs",
+        "SurveyLibraries",
+        "SurveyOS",
+        "SurveyOpenTTD",
+        "SurveyPlugins",
+        "SurveySettings",
+        "SurveyTimers",
+        "format",
+        "gmtime",
+        "time"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 40,
+      "name": "CreatePayload",
+      "storage": null,
+      "type": "std::string (Reason, _Bool)"
+    },
+    {
+      "calls": [
+        "Connect",
+        "DebugPrint",
+        "IsSurveyPossible",
+        "IsVisibleSeverity",
+        "NetworkBackgroundLoop",
+        "NetworkSurveyUriString",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 88,
+      "name": "Transmit",
+      "storage": null,
+      "type": "void (Reason, _Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 116,
+      "name": "OnFailure",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 123,
+      "name": "OnReceiveData",
+      "storage": null,
+      "type": "void (std::unique_ptr<char[]>, size_t)"
+    }
+  ],
+  "types": []
+}

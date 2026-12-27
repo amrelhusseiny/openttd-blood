@@ -1,0 +1,43 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/os/unix/library_loader_unix.cpp",
+  "functions": [
+    {
+      "calls": [
+        "dlerror",
+        "dlopen"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 39,
+      "name": "OpenLibrary",
+      "storage": null,
+      "type": "void *(const std::string &)"
+    },
+    {
+      "calls": [
+        "dlclose"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 49,
+      "name": "CloseLibrary",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "dlerror",
+        "dlsym"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 54,
+      "name": "GetSymbol",
+      "storage": null,
+      "type": "void *(const std::string &)"
+    }
+  ],
+  "types": []
+}

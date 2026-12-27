@@ -1,0 +1,174 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 182,
+      "name": "OPTS",
+      "storage": "static",
+      "type": "const OPTSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 183,
+      "name": "PATS",
+      "storage": "static",
+      "type": "const PATSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 184,
+      "name": "setting_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 189,
+      "name": "_setting_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/settings_sl.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "PrepareOldDiffCustom",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetSettingFromName",
+        "IsSavegameVersionBefore"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 38,
+      "name": "HandleOldDiffCustom",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "IsSavegameVersionBefore"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "GetSettingsDesc",
+      "storage": "static",
+      "type": "std::vector<SaveLoad> (const SettingTable &, _Bool)"
+    },
+    {
+      "calls": [
+        "GetSettingDesc",
+        "GetSettingsDesc",
+        "IsSavegameVersionBefore",
+        "SlCompatTableHeader",
+        "SlErrorCorrupt",
+        "SlIsObjectCurrentlyValid",
+        "SlIterateArray",
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 107,
+      "name": "LoadSettings",
+      "storage": "static",
+      "type": "void (const SettingTable &, void *, const SaveLoadCompatTable &)"
+    },
+    {
+      "calls": [
+        "GetSettingsDesc",
+        "SlObject",
+        "SlSetArrayIndex",
+        "SlTableHeader"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 135,
+      "name": "SaveSettings",
+      "storage": "static",
+      "type": "void (const SettingTable &, void *)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 145,
+      "methods": [
+        {
+          "calls": [
+            "HandleOldDiffCustom",
+            "LoadSettings",
+            "PrepareOldDiffCustom"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "OPTSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 159,
+      "methods": [
+        {
+          "calls": [
+            "GetSaveLoadSettingTable",
+            "LoadSettings"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetSaveLoadSettingTable",
+            "LoadSettings"
+          ],
+          "name": "LoadCheck",
+          "type": "void (size_t) const"
+        },
+        {
+          "calls": [
+            "GetSaveLoadSettingTable",
+            "SaveSettings"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "PATSChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

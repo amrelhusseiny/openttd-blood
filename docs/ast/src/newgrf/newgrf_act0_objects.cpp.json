@@ -1,0 +1,61 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_objects.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SkipBadgeList"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "IgnoreObjectProperty",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, ByteReader &)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping",
+        "Allocate",
+        "GB",
+        "Get",
+        "GrfMsgI",
+        "IgnoreObjectProperty",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 76,
+      "name": "ObjectChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 199,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "ObjectChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 201,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,161 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 19,
+      "name": "queries",
+      "storage": null,
+      "type": "std::vector<std::unique_ptr<QueryNetworkGameSocketHandler> >",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_query.cpp",
+  "functions": [
+    {
+      "calls": [
+        "NetworkGameListAddItem",
+        "UpdateNetworkGameWindow"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 21,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (NetworkRecvStatus)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 42,
+      "name": "CheckConnection",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 61,
+      "name": "Receive",
+      "storage": null,
+      "type": "_Bool (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 74,
+      "name": "Send",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 83,
+      "name": "SendGameInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "UpdateNetworkGameWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 91,
+      "name": "ReceiveServerFull",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "UpdateNetworkGameWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 104,
+      "name": "ReceiveServerBanned",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "CheckGameCompatibility",
+        "ClearGRFConfigList",
+        "DebugPrint",
+        "DeserializeNetworkGameInfo",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "UpdateNetworkGameWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 117,
+      "name": "ReceiveServerGameInfo",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "UpdateNetworkGameWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "ReceiveServerError",
+      "storage": null,
+      "type": "NetworkRecvStatus (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 165,
+      "name": "SendReceive",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": []
+}

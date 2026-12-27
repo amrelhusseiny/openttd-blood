@@ -1,0 +1,92 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_roadtypes.cpp",
+  "functions": [
+    {
+      "calls": [
+        "AddStringForMapping",
+        "GetRoadTramType",
+        "GetRoadTypeByLabel",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 28,
+      "name": "RoadTypeChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &, RoadTramType)"
+    },
+    {
+      "calls": [
+        "AllocateRoadType",
+        "GetRoadTramType",
+        "GetRoadTypeByLabel",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "SkipBadgeList",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 148,
+      "name": "RoadTypeReserveInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &, RoadTramType)"
+    },
+    {
+      "calls": [
+        "RoadTypeReserveInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 229,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "RoadTypeChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 231,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "RoadTypeReserveInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 234,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "RoadTypeChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 236,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,599 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 254,
+      "name": "_age_cargo_skip_counter",
+      "storage": "extern",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 648,
+      "name": "_cargo_periods",
+      "storage": "static",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 649,
+      "name": "_cargo_source",
+      "storage": "static",
+      "type": "StationID",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 650,
+      "name": "_cargo_source_xy",
+      "storage": "static",
+      "type": "TileIndex",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 651,
+      "name": "_cargo_count",
+      "storage": "static",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 652,
+      "name": "_cargo_paid_for",
+      "storage": "static",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 653,
+      "name": "_cargo_feeder_share",
+      "storage": "static",
+      "type": "Money",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1108,
+      "name": "_vehicle_desc",
+      "storage": "static",
+      "type": "const SaveLoad[7]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1190,
+      "name": "VEHS",
+      "storage": "static",
+      "type": "const VEHSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1191,
+      "name": "veh_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 1195,
+      "name": "_veh_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/vehicle_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 36,
+      "name": "ConnectMultiheadedTrains",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "ClrBit",
+        "HasBit",
+        "Iterate",
+        "RailVehInfo",
+        "SetBit",
+        "SlErrorCorrupt"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 114,
+      "name": "ConvertOldMultiheadToNew",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "AircraftLeaveHangar",
+        "AircraftNextAirportPos_and_Order",
+        "GetAircraftFlightLevel",
+        "GetAircraftFlightLevelBounds",
+        "GetNewVehiclePos",
+        "Iterate",
+        "SetAircraftPosition",
+        "UpdateAircraftCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 166,
+      "name": "UpdateOldAircraft",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GetPoolSize",
+        "Invalid",
+        "Iterate",
+        "IterateType"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 226,
+      "name": "CheckValidVehicles",
+      "storage": "static",
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "CheckValidVehicles",
+        "CompanyServiceInterval",
+        "Create",
+        "Get",
+        "GetOldOrder",
+        "GetStartTickFromDate",
+        "Invalid",
+        "IsSavegameVersionBefore",
+        "Iterate",
+        "SlErrorCorrupt",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "AfterLoadVehiclesPhase1",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [
+        "CalcPercentVehicleFilled",
+        "From",
+        "Get",
+        "GetIfValid",
+        "GetRoadTramType",
+        "GetRoadType",
+        "GetRoadTypeInfo",
+        "GetRotorImage",
+        "Invalid",
+        "IsSavegameVersionBefore",
+        "Iterate",
+        "RoadVehUpdateCache",
+        "SlErrorCorrupt",
+        "UpdateAircraftCache"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 435,
+      "name": "AfterLoadVehiclesPhase2",
+      "storage": null,
+      "type": "void (_Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 564,
+      "name": "TrainController",
+      "storage": null,
+      "type": "_Bool (Train *, Vehicle *, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 565,
+      "name": "ReverseTrainSwapVehicles",
+      "storage": null,
+      "type": "void (Train *)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetRailDepotTrack",
+        "Iterate",
+        "ReverseTrainSwapVehicles",
+        "TicksToLeaveDepot",
+        "TrainController"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 568,
+      "name": "FixupTrainLengths",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleCommon, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 655,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleCommon",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleTrain, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 806,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleTrain",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlVehicleRoadVehPath, RoadVehicle, RoadVehPathElement>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 840,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<RoadVehPathElement> &(RoadVehicle *) const"
+        }
+      ],
+      "name": "SlVehicleRoadVehPath",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleRoadVeh, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 851,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "IsVisibleSeverity",
+            "begin",
+            "compile_string_to_view",
+            "end",
+            "format",
+            "ignore_unused",
+            "min",
+            "reverse"
+          ],
+          "name": "ConvertPathCache",
+          "type": "void (RoadVehicle &)"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "ConvertPathCache",
+            "IsSavegameVersionBefore",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleRoadVeh",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlVehicleShipPath, Ship, ShipPathElement>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 916,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<ShipPathElement> &(Ship *) const"
+        }
+      ],
+      "name": "SlVehicleShipPath",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleShip, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 926,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlObject",
+            "back_inserter",
+            "rbegin",
+            "rend",
+            "transform"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleShip",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleAircraft, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 965,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleAircraft",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleEffect, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1005,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleEffect",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlVehicleDisaster, Vehicle>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1050,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Vehicle *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (Vehicle *) const"
+        }
+      ],
+      "name": "SlVehicleDisaster",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 1118,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CanAllocateItem",
+            "Create",
+            "CreateAtIndex",
+            "GB",
+            "Invalid",
+            "IsCompanyBuildableVehicleType",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject",
+            "SlReadByte"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "VEHSChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

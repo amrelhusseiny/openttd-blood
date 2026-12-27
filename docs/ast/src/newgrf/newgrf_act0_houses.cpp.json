@@ -1,0 +1,70 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act0_houses.cpp",
+  "functions": [
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "IgnoreTownHouseProperty",
+      "storage": "static",
+      "type": "ChangeInfoResult (int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "AddStringForMapping",
+        "AllocateHouseClassID",
+        "ArraySizeHelper",
+        "Clamp",
+        "DisableGrf",
+        "GB",
+        "Get",
+        "GetCargoTranslation",
+        "GetCargoTypeByLabel",
+        "GrfMsgI",
+        "HasBit",
+        "IgnoreTownHouseProperty",
+        "IsValidCargoType",
+        "IsVisibleSeverity",
+        "ReadBadgeList",
+        "SB",
+        "abs",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "min",
+        "size"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "TownHouseChangeInfo",
+      "storage": "static",
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 359,
+      "name": "Reserve",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    },
+    {
+      "calls": [
+        "TownHouseChangeInfo"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 361,
+      "name": "Activation",
+      "storage": null,
+      "type": "ChangeInfoResult (uint, uint, int, ByteReader &)"
+    }
+  ],
+  "types": []
+}

@@ -1,0 +1,139 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act11.cpp",
+  "functions": [
+    {
+      "calls": [
+        "FormatArrayAsHex",
+        "GetFileByGRFID",
+        "GetSound",
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "UnflattenNewGRFLabel",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 25,
+      "name": "ImportGRFSound",
+      "storage": "static",
+      "type": "void (SoundEntry *)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 55,
+      "name": "LoadGRFSound",
+      "storage": "static",
+      "type": "void (size_t, SoundEntry *)"
+    },
+    {
+      "calls": [
+        "AllocateSound",
+        "GetGRFSpriteOffset",
+        "GetNumSounds",
+        "GetSound",
+        "GrfMsgI",
+        "ImportGRFSound",
+        "IsVisibleSeverity",
+        "LoadGRFSound",
+        "SkipSpriteData",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 70,
+      "name": "GRFSound",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 163,
+      "name": "SkipAct11",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct11"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 175,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFUnsafe"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 177,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct11"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 179,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFSound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 181,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "SkipAct11"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 183,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFSound"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 185,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": []
+}

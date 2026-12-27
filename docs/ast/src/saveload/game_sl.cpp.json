@@ -1,0 +1,248 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_game_saveload_name",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_game_saveload_version",
+      "storage": "static",
+      "type": "int"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_game_saveload_settings",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "_game_script_desc",
+      "storage": "static",
+      "type": "const SaveLoad[3]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 116,
+      "name": "_current_gamestrings_data",
+      "storage": "extern",
+      "type": "std::shared_ptr<GameStrings>"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 118,
+      "name": "_game_saveload_string",
+      "storage": "static",
+      "type": "std::string",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 119,
+      "name": "_game_saveload_strings",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 149,
+      "name": "_game_language_desc",
+      "storage": "static",
+      "type": "const SaveLoad[3]",
+      "values": [
+        "0",
+        "293"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 193,
+      "name": "GSTR",
+      "storage": "static",
+      "type": "const GSTRChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 194,
+      "name": "GSDT",
+      "storage": "static",
+      "type": "const GSDTChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 195,
+      "name": "game_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 200,
+      "name": "_game_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/game_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetConfig",
+        "Save",
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 35,
+      "name": "SaveReal_GSDT",
+      "storage": "static",
+      "type": "void (int)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 54,
+      "methods": [
+        {
+          "calls": [
+            "DebugPrint",
+            "GetConfig",
+            "IsVisibleSeverity",
+            "Load",
+            "LoadEmpty",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "SaveReal_GSDT",
+            "SlAutolength",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "GSDTChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlGameLanguageString, LanguageStrings>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 121,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (LanguageStrings *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (LanguageStrings *) const"
+        }
+      ],
+      "name": "SlGameLanguageString",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 155,
+      "methods": [
+        {
+          "calls": [
+            "ReconsiderGameScriptLanguage",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject",
+            "make_shared",
+            "move"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "GSTRChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

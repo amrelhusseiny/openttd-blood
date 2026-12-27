@@ -1,0 +1,127 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/pathfinder/yapf/yapf_river_builder.cpp",
+  "functions": [
+    {
+      "calls": [
+        "BuildRiver"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 150,
+      "name": "YapfBuildRiver",
+      "storage": null,
+      "type": "void (TileIndex, TileIndex, TileIndex, _Bool)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "CYapfNodeT<CYapfNodeKeyTrackDir, YapfRiverBuilderNode>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 20,
+      "name": "YapfRiverBuilderNode",
+      "tag": "struct"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 26,
+      "name": "RiverBuilderFollower",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "Vehicle"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 29,
+      "name": "DummyVehicle",
+      "tag": "struct"
+    },
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 34,
+      "name": "RiverBuilderTypes",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CYapfBaseT<RiverBuilderTypes>",
+        "CYapfSegmentCostCacheNoneT<RiverBuilderTypes>"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "end_tile",
+          "type": "TileIndex"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 42,
+      "methods": [
+        {
+          "calls": [],
+          "name": "Yapf",
+          "type": "YapfRiverBuilder &(void)"
+        },
+        {
+          "calls": [],
+          "name": "PfDetectDestination",
+          "type": "_Bool (Node &) const"
+        },
+        {
+          "calls": [
+            "RandomRange"
+          ],
+          "name": "PfCalcCost",
+          "type": "_Bool (Node &, const RiverBuilderFollower *)"
+        },
+        {
+          "calls": [
+            "DistanceManhattan"
+          ],
+          "name": "PfCalcEstimate",
+          "type": "_Bool (Node &)"
+        },
+        {
+          "calls": [
+            "IsValidTile",
+            "RiverFlowsDown",
+            "TileOffsByDiagDir"
+          ],
+          "name": "PfFollowNode",
+          "type": "void (Node &)"
+        },
+        {
+          "calls": [],
+          "name": "TransportTypeChar",
+          "type": "char (void) const"
+        },
+        {
+          "calls": [
+            "DistanceManhattan",
+            "IsWaterTile",
+            "MakeRiverAndModifyDesertZoneAround",
+            "RiverMakeWider",
+            "min"
+          ],
+          "name": "BuildRiver",
+          "type": "void (TileIndex, TileIndex, TileIndex, _Bool)"
+        }
+      ],
+      "name": "YapfRiverBuilder",
+      "tag": "class"
+    }
+  ]
+}

@@ -1,0 +1,461 @@
+{
+  "constants": [],
+  "enums": [],
+  "file": "src/newgrf/newgrf_act3.cpp",
+  "functions": [
+    {
+      "calls": [
+        "GetCargoTranslationTable",
+        "GetCargoTypeByLabel",
+        "GrfMsgI",
+        "IsValidCargoType",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 37,
+      "name": "TranslateCargo",
+      "storage": "static",
+      "type": "CargoType (GrfSpecFeature, uint8_t)"
+    },
+    {
+      "calls": [
+        "GrfMsgI",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 69,
+      "name": "IsValidGroupID",
+      "storage": "static",
+      "type": "_Bool (uint16_t, std::string_view)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetNewEngine",
+        "GetVehicleType",
+        "GrfMsgI",
+        "HandleChangeInfoResult",
+        "HasBit",
+        "IsValidCargoType",
+        "IsValidGroupID",
+        "IsVisibleSeverity",
+        "SetCustomEngineSprites",
+        "SetEngineGRF",
+        "SetWagonOverrideSprites",
+        "TranslateCargo",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 79,
+      "name": "VehicleMapSpriteGroup",
+      "storage": "static",
+      "type": "void (ByteReader &, GrfSpecFeature, uint8_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 257,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct StationSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 260,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct HouseSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 263,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct IndustrySpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 266,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct IndustryTileSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 284,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct ObjectSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 326,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct AirportSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 329,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct AirportTileSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 332,
+      "name": "GetSpec",
+      "storage": null,
+      "type": "struct RoadStopSpec *(GRFFile *, uint16_t)"
+    },
+    {
+      "calls": [
+        "IsValidGroupID"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 363,
+      "name": "MapSpriteGroup",
+      "storage": "static",
+      "type": "void (ByteReader &, uint8_t, MapSpriteGroupHandler &&)"
+    },
+    {
+      "calls": [
+        "AddGenericCallback",
+        "GrfMsgI",
+        "IsValidGroupID",
+        "IsVisibleSeverity",
+        "MapSpriteGroup",
+        "VehicleMapSpriteGroup",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 392,
+      "name": "FeatureMapSpriteGroup",
+      "storage": "static",
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 461,
+      "name": "FileScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "GRFUnsafe"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 463,
+      "name": "SafetyScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 465,
+      "name": "LabelScan",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 467,
+      "name": "Init",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 469,
+      "name": "Reserve",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    },
+    {
+      "calls": [
+        "FeatureMapSpriteGroup"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 471,
+      "name": "Activation",
+      "storage": null,
+      "type": "void (ByteReader &)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 158,
+      "methods": [
+        {
+          "calls": [],
+          "name": "MapSpecific",
+          "type": "void (uint16_t, uint8_t, const SpriteGroup *)"
+        },
+        {
+          "calls": [],
+          "name": "MapDefault",
+          "type": "void (uint16_t, const SpriteGroup *)"
+        }
+      ],
+      "name": "MapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "MapSpriteGroupHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 242,
+      "methods": [
+        {
+          "calls": [],
+          "name": "MapSpecific",
+          "type": "void (uint16_t, uint8_t, const SpriteGroup *)"
+        },
+        {
+          "calls": [
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused",
+            "to_underlying"
+          ],
+          "name": "MapDefault",
+          "type": "void (uint16_t, const SpriteGroup *)"
+        }
+      ],
+      "name": "CanalMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CargoTypeMapSpriteGroupHandler<StationSpec, StationClass>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 258,
+      "name": "StationMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PurchaseDefaultMapSpriteGroupHandler<HouseSpec>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 261,
+      "name": "TownHouseMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PurchaseDefaultMapSpriteGroupHandler<IndustrySpec>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 264,
+      "name": "IndustryMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PurchaseDefaultMapSpriteGroupHandler<IndustryTileSpec>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 267,
+      "name": "IndustryTileMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "MapSpriteGroupHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 269,
+      "methods": [
+        {
+          "calls": [],
+          "name": "MapSpecific",
+          "type": "void (uint16_t, uint8_t, const SpriteGroup *)"
+        },
+        {
+          "calls": [
+            "Get",
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "MapDefault",
+          "type": "void (uint16_t, const SpriteGroup *)"
+        }
+      ],
+      "name": "CargoMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PurchaseDefaultMapSpriteGroupHandler<ObjectSpec>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 285,
+      "name": "ObjectMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "MapSpriteGroupHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 287,
+      "methods": [
+        {
+          "calls": [
+            "size"
+          ],
+          "name": "MapSpecific",
+          "type": "void (uint16_t, uint8_t, const SpriteGroup *)"
+        },
+        {
+          "calls": [],
+          "name": "MapDefault",
+          "type": "void (uint16_t, const SpriteGroup *)"
+        }
+      ],
+      "name": "RailTypeMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PurchaseDefaultMapSpriteGroupHandler<AirportSpec>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 327,
+      "name": "AirportMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "PurchaseDefaultMapSpriteGroupHandler<AirportTileSpec>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 330,
+      "name": "AirportTileMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "CargoTypeMapSpriteGroupHandler<RoadStopSpec, RoadStopClass>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 333,
+      "name": "RoadStopMapSpriteGroupHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "MapSpriteGroupHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 335,
+      "methods": [
+        {
+          "calls": [
+            "GetBadge",
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "end",
+            "format",
+            "ignore_unused",
+            "to_underlying"
+          ],
+          "name": "MapSpecific",
+          "type": "void (uint16_t, uint8_t, const SpriteGroup *)"
+        },
+        {
+          "calls": [
+            "GetBadge",
+            "GrfMsgI",
+            "IsVisibleSeverity",
+            "compile_string_to_view",
+            "end",
+            "format",
+            "ignore_unused"
+          ],
+          "name": "MapDefault",
+          "type": "void (uint16_t, const SpriteGroup *)"
+        }
+      ],
+      "name": "BadgeMapSpriteGroupHandler",
+      "tag": "struct"
+    }
+  ]
+}

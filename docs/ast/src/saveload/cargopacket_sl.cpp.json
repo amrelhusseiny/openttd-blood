@@ -1,0 +1,104 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 171,
+      "name": "CAPA",
+      "storage": "static",
+      "type": "const CAPAChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 172,
+      "name": "cargopacket_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 176,
+      "name": "_cargopacket_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/cargopacket_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get",
+        "Invalid",
+        "IsSavegameVersionBefore",
+        "IsValidID",
+        "Iterate",
+        "TileX",
+        "TileY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 23,
+      "name": "AfterLoad",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Variable",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 125,
+      "name": "GetCargoPacketDesc",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 145,
+      "methods": [
+        {
+          "calls": [
+            "GetCargoPacketDesc",
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "GetCargoPacketDesc",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "CAPAChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

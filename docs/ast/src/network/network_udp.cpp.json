@@ -1,0 +1,228 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 26,
+      "name": "_network_udp_server",
+      "storage": "static",
+      "type": "_Bool"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 27,
+      "name": "_network_udp_broadcast",
+      "storage": "static",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 54,
+      "name": "_udp_client",
+      "storage": "static",
+      "type": "UDPSocket",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 55,
+      "name": "_udp_server",
+      "storage": "static",
+      "type": "UDPSocket",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_udp.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 72,
+      "name": "ReceiveClientFindServer",
+      "storage": null,
+      "type": "void (Packet &, NetworkAddress &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkAddServer",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 90,
+      "name": "ReceiveServerResponse",
+      "storage": null,
+      "type": "void (Packet &, NetworkAddress &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "NetworkUDPBroadCast",
+      "storage": "static",
+      "type": "void (NetworkUDPSocketHandler &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "NetworkUDPBroadCast",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 112,
+      "name": "NetworkUDPSearchGame",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetBindAddresses",
+        "IsVisibleSeverity",
+        "NetworkUDPClose",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 124,
+      "name": "NetworkUDPInitialize",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 143,
+      "name": "NetworkUDPServerListen",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 149,
+      "name": "NetworkUDPClose",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 160,
+      "name": "NetworkBackgroundUDPLoop",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "name",
+          "type": "const std::string"
+        },
+        {
+          "bits": false,
+          "name": "socket",
+          "type": "std::unique_ptr<NetworkUDPSocketHandler>"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 30,
+      "methods": [
+        {
+          "calls": [],
+          "name": "CloseSocket",
+          "type": "void (void)"
+        },
+        {
+          "calls": [],
+          "name": "ReceivePackets",
+          "type": "void (void)"
+        }
+      ],
+      "name": "UDPSocket",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "NetworkUDPSocketHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 60,
+      "methods": [
+        {
+          "calls": [],
+          "name": "ReceiveClientFindServer",
+          "type": "void (Packet &, NetworkAddress &)"
+        }
+      ],
+      "name": "ServerNetworkUDPSocketHandler",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NetworkUDPSocketHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 83,
+      "methods": [
+        {
+          "calls": [],
+          "name": "ReceiveServerResponse",
+          "type": "void (Packet &, NetworkAddress &)"
+        }
+      ],
+      "name": "ClientNetworkUDPSocketHandler",
+      "tag": "class"
+    }
+  ]
+}

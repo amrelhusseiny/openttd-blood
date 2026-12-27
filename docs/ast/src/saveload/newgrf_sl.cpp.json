@@ -1,0 +1,153 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "_newgrf_mapping_desc",
+      "storage": "static",
+      "type": "const SaveLoad[5]",
+      "values": [
+        "0",
+        "311",
+        "311",
+        "0",
+        "311",
+        "311"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 146,
+      "name": "NGRF",
+      "storage": "static",
+      "type": "const NGRFChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 147,
+      "name": "newgrf_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 151,
+      "name": "_newgrf_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/newgrf_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "SlObject",
+        "SlSetArrayIndex",
+        "SlTableHeader"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "Save",
+      "storage": null,
+      "type": "void (void) const"
+    },
+    {
+      "calls": [
+        "SlCompatTableHeader",
+        "SlErrorCorrupt",
+        "SlIterateArray",
+        "SlObject"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 48,
+      "name": "Load",
+      "storage": null,
+      "type": "void (void) const"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 65,
+      "methods": [
+        {
+          "calls": [
+            "begin",
+            "copy",
+            "end",
+            "size"
+          ],
+          "name": "SaveParameters",
+          "type": "void (const GRFConfig &) const"
+        },
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "begin",
+            "min",
+            "size"
+          ],
+          "name": "LoadParameters",
+          "type": "void (GRFConfig &) const"
+        },
+        {
+          "calls": [
+            "AppendToGRFConfigList",
+            "ClearGRFConfigList",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject",
+            "make_unique",
+            "move"
+          ],
+          "name": "LoadCommon",
+          "type": "void (GRFConfigList &) const"
+        },
+        {
+          "calls": [
+            "AppendStaticGRFConfigs",
+            "ResetGRFConfig",
+            "SlErrorCorrupt"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (size_t) const"
+        }
+      ],
+      "name": "NGRFChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,768 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 161,
+      "name": "_roadstop_desc",
+      "storage": "static",
+      "type": "const SaveLoad[3]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 167,
+      "name": "_waiting_acceptance",
+      "storage": "static",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 168,
+      "name": "_old_num_flows",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 169,
+      "name": "_cargo_source",
+      "storage": "static",
+      "type": "uint16_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 170,
+      "name": "_cargo_source_xy",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 171,
+      "name": "_cargo_periods",
+      "storage": "static",
+      "type": "uint8_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 172,
+      "name": "_cargo_feeder_share",
+      "storage": "static",
+      "type": "Money",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 174,
+      "name": "_packets",
+      "storage": null,
+      "type": "std::list<CargoPacket *>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 175,
+      "name": "_old_num_dests",
+      "storage": null,
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 186,
+      "name": "_old_st_persistent_storage",
+      "storage": "static",
+      "type": "OldPersistentStorage",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 489,
+      "name": "_old_station_desc",
+      "storage": "static",
+      "type": "const SaveLoad[34]",
+      "values": [
+        "0",
+        "6",
+        "6",
+        "0",
+        "6",
+        "6",
+        "0",
+        "6",
+        "6",
+        "2",
+        "2",
+        "84",
+        "103",
+        "0",
+        "122",
+        "122",
+        "0",
+        "3",
+        "3",
+        "46",
+        "46",
+        "26",
+        "3",
+        "31",
+        "31",
+        "6",
+        "6",
+        "27",
+        "27",
+        "27",
+        "57",
+        "27"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 717,
+      "name": "_station_desc",
+      "storage": "static",
+      "type": "const SaveLoad[6]",
+      "values": [
+        "27",
+        "303",
+        "340"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 803,
+      "name": "STNS",
+      "storage": "static",
+      "type": "const STNSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 804,
+      "name": "STNN",
+      "storage": "static",
+      "type": "const STNNChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 805,
+      "name": "ROAD",
+      "storage": "static",
+      "type": "const ROADChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 806,
+      "name": "station_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[3]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 812,
+      "name": "_station_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/station_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 33,
+      "name": "UpdateWaypointOrder",
+      "storage": "static",
+      "type": "void (Order &)"
+    },
+    {
+      "calls": [
+        "CreateAtIndex",
+        "GetStationIndex",
+        "GetTileOwner",
+        "IsBuoyTile",
+        "IsInsideBS",
+        "IsTileType",
+        "Iterate",
+        "SB",
+        "UpdateWaypointOrder",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 47,
+      "name": "MoveBuoysToWaypoints",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "From",
+        "GetByGrf",
+        "GetStationSpec",
+        "GetStationSpecList",
+        "HasStationTileRail",
+        "IsExpected",
+        "Iterate",
+        "RoadStopUpdateCachedTriggers",
+        "SetRailStationTileFlags",
+        "StationUpdateCachedTriggers"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 113,
+      "name": "AfterLoadStations",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "IsDriveThroughStopTile",
+        "Iterate"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 146,
+      "name": "AfterLoadRoadStops",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "Invalid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 193,
+      "name": "SwapPackets",
+      "storage": "static",
+      "type": "void (GoodsEntry *)"
+    }
+  ],
+  "types": [
+    {
+      "fields": [
+        {
+          "bits": false,
+          "name": "source",
+          "type": "StationID"
+        },
+        {
+          "bits": false,
+          "name": "via",
+          "type": "StationID"
+        },
+        {
+          "bits": false,
+          "name": "share",
+          "type": "uint32_t"
+        },
+        {
+          "bits": false,
+          "name": "restricted",
+          "type": "_Bool"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 177,
+      "name": "FlowSaveLoad",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlStationSpecList<struct StationSpec>, BaseStation, SpecMapping<struct StationSpec> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 231,
+      "methods": [
+        {
+          "calls": [
+            "GetStationSpecList"
+          ],
+          "name": "GetVector",
+          "type": "std::vector<SpecMapping<struct StationSpec> > &(BaseStation *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength"
+          ],
+          "name": "GetLength",
+          "type": "size_t (void) const"
+        }
+      ],
+      "name": "SlStationSpecList",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlStationSpecList<struct RoadStopSpec>, BaseStation, SpecMapping<struct RoadStopSpec> >"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 232,
+      "methods": [
+        {
+          "calls": [
+            "GetStationSpecList"
+          ],
+          "name": "GetVector",
+          "type": "std::vector<SpecMapping<struct RoadStopSpec> > &(BaseStation *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength"
+          ],
+          "name": "GetLength",
+          "type": "size_t (void) const"
+        }
+      ],
+      "name": "SlStationSpecList",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationWaitingTriggers, BaseStation>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 234,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (BaseStation *) const"
+        }
+      ],
+      "name": "SlStationWaitingTriggers",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationCargo, GoodsEntry>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 265,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (GoodsEntry *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (GoodsEntry *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (GoodsEntry *) const"
+        }
+      ],
+      "name": "SlStationCargo",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationFlow, GoodsEntry>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 311,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (GoodsEntry *) const"
+        },
+        {
+          "calls": [
+            "Invalid",
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (GoodsEntry *) const"
+        }
+      ],
+      "name": "SlStationFlow",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationGoods, BaseStation>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 371,
+      "methods": [
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength"
+          ],
+          "name": "GetNumCargo",
+          "type": "size_t (void) const"
+        },
+        {
+          "calls": [
+            "From",
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "Create",
+            "From",
+            "GB",
+            "HasBit",
+            "Invalid",
+            "IsSavegameVersionBefore",
+            "SlObject",
+            "SwapPackets",
+            "begin",
+            "copy",
+            "end",
+            "min",
+            "next",
+            "size"
+          ],
+          "name": "Load",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "From",
+            "IsSavegameVersionBefore",
+            "SlObject",
+            "SwapPackets",
+            "begin",
+            "min",
+            "next",
+            "size"
+          ],
+          "name": "FixPointers",
+          "type": "void (BaseStation *) const"
+        }
+      ],
+      "name": "SlStationGoods",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 535,
+      "methods": [
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "STNSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlRoadStopTileData, BaseStation, RoadStopTileData>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 568,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<RoadStopTileData> &(BaseStation *) const"
+        }
+      ],
+      "name": "SlRoadStopTileData",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationBase, BaseStation>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 584,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (BaseStation *) const"
+        }
+      ],
+      "name": "SlStationBase",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationNormal, BaseStation>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 623,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (BaseStation *) const"
+        }
+      ],
+      "name": "SlStationNormal",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlStationWaypoint, BaseStation>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 682,
+      "methods": [
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Save",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (BaseStation *) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (BaseStation *) const"
+        }
+      ],
+      "name": "SlStationWaypoint",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 726,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject",
+            "SlReadByte"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "STNNChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 769,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ROADChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

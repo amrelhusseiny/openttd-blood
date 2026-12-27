@@ -1,0 +1,340 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 110,
+      "name": "_old_order_saveload_pool",
+      "storage": "static",
+      "type": "std::vector<OldOrderSaveLoadItem>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 373,
+      "name": "BKOR",
+      "storage": "static",
+      "type": "const BKORChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 374,
+      "name": "ORDR",
+      "storage": "static",
+      "type": "const ORDRChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 375,
+      "name": "ORDL",
+      "storage": "static",
+      "type": "const ORDLChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 376,
+      "name": "order_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[3]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 382,
+      "name": "_order_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/order_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsSavegameVersionBefore"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "ConvertFromOldSavegame",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "GB"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 86,
+      "name": "UnpackVersion4Order",
+      "storage": "static",
+      "type": "Order (uint16_t)"
+    },
+    {
+      "calls": [
+        "UnpackVersion4Order"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 96,
+      "name": "UnpackOldOrder",
+      "storage": null,
+      "type": "Order (uint16_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 115,
+      "name": "ClearOldOrders",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 126,
+      "name": "GetOldOrder",
+      "storage": null,
+      "type": "OldOrderSaveLoadItem *(size_t)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 138,
+      "name": "AllocateOldOrder",
+      "storage": null,
+      "type": "OldOrderSaveLoadItem &(size_t)"
+    },
+    {
+      "calls": [
+        "Variable",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 145,
+      "name": "GetOrderDescription",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    },
+    {
+      "calls": [
+        "StructList",
+        "Variable",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 241,
+      "name": "GetOrderListDescription",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    },
+    {
+      "calls": [
+        "Reference",
+        "String",
+        "StructList",
+        "Variable",
+        "addressof"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 297,
+      "name": "GetOrderBackupDescription",
+      "storage": null,
+      "type": "SaveLoadTable (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 162,
+      "methods": [
+        {
+          "calls": [
+            "AllocateOldOrder",
+            "GB",
+            "GetOldOrder",
+            "GetOrderDescription",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlCopy",
+            "SlGetFieldLength",
+            "SlIterateArray",
+            "SlObject",
+            "UnpackVersion4Order"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ORDRChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlOrders<struct OrderList>, struct OrderList, Order>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 238,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<Order> &(struct OrderList *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (struct OrderList *) const"
+        }
+      ],
+      "name": "SlOrders",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlOrders<struct OrderBackup>, struct OrderBackup, Order>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 239,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<Order> &(struct OrderBackup *) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadCheck",
+          "type": "void (struct OrderBackup *) const"
+        }
+      ],
+      "name": "SlOrders",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 252,
+      "methods": [
+        {
+          "calls": [
+            "GetOrderListDescription",
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "GetOrderListDescription",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetOldOrder",
+            "GetOrderListDescription",
+            "IsSavegameVersionBefore",
+            "Iterate",
+            "SlObject",
+            "move"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ORDLChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 323,
+      "methods": [
+        {
+          "calls": [
+            "GetOrderBackupDescription",
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "GetOrderBackupDescription",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "GetOldOrder",
+            "GetOrderBackupDescription",
+            "IsSavegameVersionBefore",
+            "Iterate",
+            "SlObject",
+            "move"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "BKORChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 294,
+      "name": "_old_pass_supplied",
+      "storage": "static",
+      "type": "std::array<Town::SuppliedHistory, 2>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 295,
+      "name": "_old_mail_supplied",
+      "storage": "static",
+      "type": "std::array<Town::SuppliedHistory, 2>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 297,
+      "name": "_town_desc",
+      "storage": "static",
+      "type": "const SaveLoad[57]",
+      "values": [
+        "0",
+        "6",
+        "6",
+        "66",
+        "2",
+        "84",
+        "0",
+        "104",
+        "104",
+        "0",
+        "104",
+        "104",
+        "0",
+        "104",
+        "104",
+        "4",
+        "104",
+        "104",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "9",
+        "9",
+        "165",
+        "0",
+        "165",
+        "0",
+        "165",
+        "0",
+        "165",
+        "0",
+        "165",
+        "165",
+        "2",
+        "168",
+        "0",
+        "54",
+        "54",
+        "0",
+        "54",
+        "54",
+        "0",
+        "54",
+        "54",
+        "165",
+        "165",
+        "2",
+        "2",
+        "56",
+        "113",
+        "358",
+        "161",
+        "165",
+        "358",
+        "358",
+        "165",
+        "166",
+        "219"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 428,
+      "name": "HIDS",
+      "storage": "static",
+      "type": "const HIDSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 429,
+      "name": "CITY",
+      "storage": "static",
+      "type": "const CITYChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 430,
+      "name": "town_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[2]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 435,
+      "name": "_town_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/town_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "Get",
+        "GetByTile",
+        "GetHouseNorthPart",
+        "GetHouseType",
+        "IncreaseBuildingCount",
+        "InitializeBuildingCounts",
+        "IsHouseCompleted",
+        "IsTileType",
+        "Iterate",
+        "RebuildTownKdtree",
+        "TileDiffXY",
+        "UpdateTownRadius"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 27,
+      "name": "RebuildTownCaches",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DoClearSquare",
+        "Get",
+        "GetCleanHouseType",
+        "GetHouseNorthPart",
+        "IsTileType",
+        "Iterate",
+        "RebuildTownCaches",
+        "SetHouseType",
+        "TileDiffXY"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 64,
+      "name": "UpdateHousesAndTowns",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlTownOldSupplied, Town>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 116,
+      "methods": [
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength"
+          ],
+          "name": "GetNumCargo",
+          "type": "size_t (void) const"
+        },
+        {
+          "calls": [
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Town *) const"
+        }
+      ],
+      "name": "SlTownOldSupplied",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlTownSuppliedHistory, Town::SuppliedCargo>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 157,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (Town::SuppliedCargo *) const"
+        },
+        {
+          "calls": [
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Town::SuppliedCargo *) const"
+        }
+      ],
+      "name": "SlTownSuppliedHistory",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlTownSupplied, Town, Town::SuppliedCargo>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 185,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<Town::SuppliedCargo> &(Town *) const"
+        }
+      ],
+      "name": "SlTownSupplied",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlTownAcceptedHistory, Town::AcceptedCargo>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 197,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (Town::AcceptedCargo *) const"
+        },
+        {
+          "calls": [
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Town::AcceptedCargo *) const"
+        }
+      ],
+      "name": "SlTownAcceptedHistory",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlTownAccepted, Town, Town::AcceptedCargo>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 227,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<Town::AcceptedCargo> &(Town *) const"
+        }
+      ],
+      "name": "SlTownAccepted",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlTownReceived, Town>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 240,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetStructListLength",
+            "size"
+          ],
+          "name": "Save",
+          "type": "void (Town *) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlGetStructListLength",
+            "SlObject",
+            "to_underlying"
+          ],
+          "name": "Load",
+          "type": "void (Town *) const"
+        }
+      ],
+      "name": "SlTownReceived",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlTownAcceptanceMatrix, Town>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 267,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSkipBytes"
+          ],
+          "name": "Load",
+          "type": "void (Town *) const"
+        }
+      ],
+      "name": "SlTownAcceptanceMatrix",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "NewGRFMappingChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 371,
+      "name": "HIDSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 375,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "CreateAtIndex",
+            "GetStringTab",
+            "IsInsideMM",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "CITYChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

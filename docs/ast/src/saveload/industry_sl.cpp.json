@@ -1,0 +1,431 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "_old_ind_persistent_storage",
+      "storage": "static",
+      "type": "OldPersistentStorage",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 156,
+      "name": "_industry_desc",
+      "storage": "static",
+      "type": "const SaveLoad[48]",
+      "values": [
+        "0",
+        "6",
+        "6",
+        "210",
+        "78",
+        "202",
+        "202",
+        "315",
+        "70",
+        "202",
+        "202",
+        "315",
+        "0",
+        "202",
+        "202",
+        "315",
+        "0",
+        "202",
+        "202",
+        "315",
+        "78",
+        "202",
+        "202",
+        "315",
+        "0",
+        "202",
+        "202",
+        "315",
+        "0",
+        "202",
+        "202",
+        "315",
+        "0",
+        "202",
+        "202",
+        "315",
+        "0",
+        "202",
+        "202",
+        "315",
+        "0",
+        "31",
+        "31",
+        "287",
+        "70",
+        "70",
+        "70",
+        "70",
+        "202",
+        "202",
+        "315",
+        "73",
+        "287",
+        "287",
+        "76",
+        "161",
+        "161",
+        "82",
+        "2",
+        "289",
+        "356",
+        "315",
+        "315"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 315,
+      "name": "_industry_builder_desc",
+      "storage": "static",
+      "type": "const SaveLoad[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 342,
+      "name": "_industrytype_builder_desc",
+      "storage": "static",
+      "type": "const SaveLoad[5]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 379,
+      "name": "INDY",
+      "storage": "static",
+      "type": "const INDYChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 380,
+      "name": "IIDS",
+      "storage": "static",
+      "type": "const IIDSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 381,
+      "name": "TIDS",
+      "storage": "static",
+      "type": "const TIDSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 382,
+      "name": "IBLD",
+      "storage": "static",
+      "type": "const IBLDChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 383,
+      "name": "ITBL",
+      "storage": "static",
+      "type": "const ITBLChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 384,
+      "name": "industry_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[5]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 392,
+      "name": "_industry_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/industry_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlIndustryAcceptedHistory, Industry::AcceptedCargo>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 23,
+      "methods": [
+        {
+          "calls": [
+            "IsValidCargoType",
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (Industry::AcceptedCargo *) const"
+        },
+        {
+          "calls": [
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Industry::AcceptedCargo *) const"
+        }
+      ],
+      "name": "SlIndustryAcceptedHistory",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlIndustryAccepted, Industry, Industry::AcceptedCargo, INDUSTRY_NUM_INPUTS>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 59,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<Industry::AcceptedCargo> &(Industry *) const"
+        },
+        {
+          "calls": [],
+          "name": "ResetOldStructure",
+          "type": "void (void)"
+        }
+      ],
+      "name": "SlIndustryAccepted",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "DefaultSaveLoadHandler<SlIndustryProducedHistory, Industry::ProducedCargo>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 87,
+      "methods": [
+        {
+          "calls": [
+            "IsValidCargoType",
+            "SlObject",
+            "SlSetStructListLength"
+          ],
+          "name": "Save",
+          "type": "void (Industry::ProducedCargo *) const"
+        },
+        {
+          "calls": [
+            "SlGetStructListLength",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (Industry::ProducedCargo *) const"
+        }
+      ],
+      "name": "SlIndustryProducedHistory",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "VectorSaveLoadHandler<SlIndustryProduced, Industry, Industry::ProducedCargo, INDUSTRY_NUM_OUTPUTS>"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 121,
+      "methods": [
+        {
+          "calls": [],
+          "name": "GetVector",
+          "type": "std::vector<Industry::ProducedCargo> &(Industry *) const"
+        },
+        {
+          "calls": [],
+          "name": "ResetOldStructure",
+          "type": "void (void)"
+        }
+      ],
+      "name": "SlIndustryProduced",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 214,
+      "methods": [
+        {
+          "calls": [
+            "Iterate",
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [],
+          "name": "LoadMoveAcceptsProduced",
+          "type": "void (Industry *, uint, uint) const"
+        },
+        {
+          "calls": [
+            "Create",
+            "CreateAtIndex",
+            "IsSavegameVersionBefore",
+            "IsValidCargoType",
+            "ResetOldStructure",
+            "SlCompatTableHeader",
+            "SlIterateArray",
+            "SlObject",
+            "begin",
+            "copy",
+            "end",
+            "max",
+            "size"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Iterate",
+            "SlObject"
+          ],
+          "name": "FixPointers",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "INDYChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "NewGRFMappingChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 306,
+      "name": "IIDSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "NewGRFMappingChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 310,
+      "name": "TIDSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 320,
+      "methods": [
+        {
+          "calls": [
+            "SlGlobList",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlGlobList",
+            "SlIterateArray"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "IBLDChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 351,
+      "methods": [
+        {
+          "calls": [
+            "SlObject",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlIterateArray",
+            "SlObject"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "ITBLChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

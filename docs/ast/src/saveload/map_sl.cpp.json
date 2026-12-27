@@ -1,0 +1,530 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "_map_dim_x",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 23,
+      "name": "_map_dim_y",
+      "storage": "static",
+      "type": "uint32_t"
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 25,
+      "name": "_map_desc",
+      "storage": "static",
+      "type": "const SaveLoad[2]",
+      "values": [
+        "6",
+        "6"
+      ]
+    },
+    {
+      "constexpr": true,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 68,
+      "name": "MAP_SL_BUF_SIZE",
+      "storage": "static",
+      "type": "const uint",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 357,
+      "name": "MAPS",
+      "storage": "static",
+      "type": "const MAPSChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 358,
+      "name": "MAPT",
+      "storage": "static",
+      "type": "const MAPTChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 359,
+      "name": "MAPH",
+      "storage": "static",
+      "type": "const MAPHChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 360,
+      "name": "MAPO",
+      "storage": "static",
+      "type": "const MAPOChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 361,
+      "name": "MAP2",
+      "storage": "static",
+      "type": "const MAP2ChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 362,
+      "name": "M3LO",
+      "storage": "static",
+      "type": "const M3LOChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 363,
+      "name": "M3HI",
+      "storage": "static",
+      "type": "const M3HIChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 364,
+      "name": "MAP5",
+      "storage": "static",
+      "type": "const MAP5ChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 365,
+      "name": "MAPE",
+      "storage": "static",
+      "type": "const MAPEChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 366,
+      "name": "MAP7",
+      "storage": "static",
+      "type": "const MAP7ChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 367,
+      "name": "MAP8",
+      "storage": "static",
+      "type": "const MAP8ChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 368,
+      "name": "map_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[11]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 382,
+      "name": "_map_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/map_sl.cpp",
+  "functions": [],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 30,
+      "methods": [
+        {
+          "calls": [
+            "SizeX",
+            "SizeY",
+            "SlGlobList",
+            "SlSetArrayIndex",
+            "SlTableHeader"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Allocate",
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlGlobList",
+            "SlIterateArray"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "SlCompatTableHeader",
+            "SlErrorCorrupt",
+            "SlGlobList",
+            "SlIterateArray"
+          ],
+          "name": "LoadCheck",
+          "type": "void (size_t) const"
+        }
+      ],
+      "name": "MAPSChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 70,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAPTChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 97,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAPHChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 124,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAPOChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 151,
+      "methods": [
+        {
+          "calls": [
+            "IsSavegameVersionBefore",
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAP2ChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 181,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "M3LOChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 208,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "M3HIChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 235,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAP5ChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 262,
+      "methods": [
+        {
+          "calls": [
+            "GB",
+            "IsSavegameVersionBefore",
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAPEChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 303,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAP7ChunkHandler",
+      "tag": "struct"
+    },
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 330,
+      "methods": [
+        {
+          "calls": [
+            "Size",
+            "SlCopy"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        },
+        {
+          "calls": [
+            "Size",
+            "SlCopy",
+            "SlSetLength"
+          ],
+          "name": "Save",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "MAP8ChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}

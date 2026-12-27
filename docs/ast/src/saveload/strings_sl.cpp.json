@@ -1,0 +1,143 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 21,
+      "name": "NUM_OLD_STRINGS",
+      "storage": "static",
+      "type": "const int",
+      "values": [
+        "512"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 22,
+      "name": "LEN_OLD_STRINGS",
+      "storage": "static",
+      "type": "const size_t",
+      "values": [
+        "32"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 51,
+      "name": "_old_name_array",
+      "storage": null,
+      "type": "std::unique_ptr<std::string[]>",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 131,
+      "name": "NAME",
+      "storage": "static",
+      "type": "const NAMEChunkHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 132,
+      "name": "name_chunk_handlers",
+      "storage": "static",
+      "type": "const ChunkHandlerRef[1]",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 136,
+      "name": "_name_chunk_handlers",
+      "storage": "extern",
+      "type": "const ChunkHandlerTable",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/saveload/strings_sl.cpp",
+  "functions": [
+    {
+      "calls": [
+        "IsInsideMM"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 29,
+      "name": "RemapOldStringID",
+      "storage": null,
+      "type": "StringID (StringID)"
+    },
+    {
+      "calls": [
+        "GB",
+        "GetStringTab",
+        "IsPrintable",
+        "IsSavegameVersionBefore",
+        "StrMakeValid"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 60,
+      "name": "CopyFromOldName",
+      "storage": null,
+      "type": "std::string (StringID)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 101,
+      "name": "ResetOldNames",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "make_unique"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 109,
+      "name": "InitializeOldNames",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "ChunkHandler"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 114,
+      "methods": [
+        {
+          "calls": [
+            "SlErrorCorrupt",
+            "SlGetFieldLength",
+            "SlIterateArray",
+            "SlReadString"
+          ],
+          "name": "Load",
+          "type": "void (void) const"
+        }
+      ],
+      "name": "NAMEChunkHandler",
+      "tag": "struct"
+    }
+  ]
+}
