@@ -1128,3 +1128,5 @@
 - **2026-12-27 M2 OTTN savegame writer foundation**: Added `write_savegame_none` (decompress OTTX chunk stream and emit an uncompressed OTTN container with the original version bytes) and `read_raw_chunks`; added `tools/save-rewrite`. Evidence: `/tmp/save_rewrite oracle/saves/flat.sav /tmp/flat_ottn.sav` -> `wrote OTTN 243485 chunks ...`; oracle `load-raw /tmp/flat_ottn.sav` + `dump-map` is byte-identical to `oracle/saves/flat.map` (`MAP_IDENTICAL`).
 
 - **2026-12-27 V1 fndiff harness**: Added `tools/fndiff` (C++ harness linked against `random_func.cpp.o` + Blood counterpart) comparing 10,000 Randomizer::Next/ScaleToLimit cases with edge limits 0/1/0xFFFFFFFF; output `FNDIFF OK case=rng lines=10000`. Added to `tools/check-all`.
+
+- **2026-12-27 M2 OTTN roundtrip all 11 corpus saves**: Added `tools/save-rewrite/verify.py`; all 11 OTTX corpus saves rewritten to OTTN by Blood and loaded by the oracle with byte-identical map dumps (`save-rewrite verified: 11/11`).
