@@ -2216,7 +2216,11 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let sid = get_station_index(st.map, v.tile)
         let is_bus = road_cargo_is_passengers(st, v.cargo_type)
         let stop_matches = (is_bus && is_bus_stop(st.map, v.tile)) || (!is_bus && is_truck_stop(st.map, v.tile))
-        if v.last_station_visited != sid && get_tile_owner(st.map, v.tile) == v.owner && stop_matches {
+        let cur_dest = if v.order_index == 0u8 { v.order_dest0 } else { v.order_dest1 }
+        let cur_nonstop = if v.order_index == 0u8 { v.order_nonstop0 } else { v.order_nonstop1 }
+        let is_dest_station = v.current_order_type == OT_GOTO_STATION && cur_dest == sid
+        let nonstop_blocks = if is_dest_station { (cur_nonstop & 0x02u8) != 0u8 } else { (cur_nonstop & 0x01u8) != 0u8 }
+        if !nonstop_blocks && v.last_station_visited != sid && get_tile_owner(st.map, v.tile) == v.owner && stop_matches {
             if (v.road_state & 0x04u8) == 0u8 {
                 let next_tile = tile_add_by_diag_dir(st.map, v.tile, dir_to_diag_dir(v.direction))
                 let compat = if v.road_type == ROADTYPE_TRAM { 2u64 } else { 1u64 }

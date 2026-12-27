@@ -611,11 +611,17 @@ pub fn cmd_insert_order(
     let _ = order_flags
     if flags.test(DoCommandFlag.Execute) {
         let mv = st.vehicles[veh_id.to_u64()]
+        let nonstop_bits = (order_type >> 6u8) & 0x03u8
         if sel_ord == 0u8 {
-            if mv.order_count >= 1u8 { mv.order_dest1 = mv.order_dest0 }
+            if mv.order_count >= 1u8 {
+                mv.order_dest1 = mv.order_dest0
+                mv.order_nonstop1 = mv.order_nonstop0
+            }
             mv.order_dest0 = dest
+            mv.order_nonstop0 = nonstop_bits
         } else {
             mv.order_dest1 = dest
+            mv.order_nonstop1 = nonstop_bits
         }
         mv.order_count = mv.order_count + 1u8
         mv.has_order = true
@@ -664,6 +670,7 @@ pub fn cmd_delete_order(
         let mv = st.vehicles[veh_id.to_u64()]
         if sel_ord == 0u8 {
             mv.order_dest0 = mv.order_dest1
+            mv.order_nonstop0 = mv.order_nonstop1
         }
         mv.order_count = mv.order_count - 1u8
         if mv.order_count == 0u8 {
@@ -673,6 +680,30 @@ pub fn cmd_delete_order(
             if sel_ord < mv.order_index { mv.order_index = mv.order_index - 1u8 }
             else if sel_ord == mv.order_index && mv.order_index >= mv.order_count { mv.order_index = 0u8 }
         }
+        st.vehicles[veh_id.to_u64()] = mv
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/order_cmd.cpp::CmdModifyOrder (MOF_NON_STOP two-order subset)
+pub fn cmd_modify_order(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
+    mof: u8, data: u16,
+) -> CommandCost fails { std.Malformed } {
+    if mof != 0u8 { return cmd_error() }
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return cmd_error() }
+    if sel_ord >= v.order_count { return cmd_error() }
+    if data > 3u16 { return cmd_error() }
+    let cur = if sel_ord == 0u8 { v.order_nonstop0 } else { v.order_nonstop1 }
+    if cur == data.to_u8() { return cmd_error() }
+    if flags.test(DoCommandFlag.Execute) {
+        let mv = st.vehicles[veh_id.to_u64()]
+        if sel_ord == 0u8 { mv.order_nonstop0 = data.to_u8() }
+        else { mv.order_nonstop1 = data.to_u8() }
         st.vehicles[veh_id.to_u64()] = mv
     }
     return CommandCost.new()
