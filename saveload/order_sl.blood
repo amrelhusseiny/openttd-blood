@@ -1,0 +1,132 @@
+// OpenTTD 16.0 ORDL chunk reader (order lists; ORDR is legacy read-only).
+// port of: src/saveload/order_sl.cpp::ORDLChunkHandler, SlOrders<OrderList>
+namespace saveload
+
+pub struct SaveOrder {
+    type: u8,
+    flags: u8,
+    dest: u16,
+    refit_cargo: u8,
+    wait_time: u16,
+    travel_time: u16,
+    max_speed: u16,
+}
+
+pub struct SaveOrderList {
+    index: u16,
+    orders: Vec<SaveOrder>,
+}
+
+pub fn SaveOrder.type(o: SaveOrder) -> u8 { return o.type }
+pub fn SaveOrder.flags(o: SaveOrder) -> u8 { return o.flags }
+pub fn SaveOrder.dest(o: SaveOrder) -> u16 { return o.dest }
+pub fn SaveOrder.refit_cargo(o: SaveOrder) -> u8 { return o.refit_cargo }
+pub fn SaveOrderList.orders(l: SaveOrderList) -> Vec<SaveOrder> { return l.orders.clone() }
+pub fn SaveOrderList.index(l: SaveOrderList) -> u16 { return l.index }
+
+fn order_read_be(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+fn parse_order_group(bytes: [u8], groups: Vec<TableGroup>, gi: u64, pos_in: u64, end: u64) -> (SaveOrder, u64) fails { std.Malformed } {
+    let fields = groups[gi].fields.clone()
+    let p = pos_in
+    let o = SaveOrder {
+        type: 0u8, flags: 0u8, dest: 0u16, refit_cargo: 0u8,
+        wait_time: 0u16, travel_time: 0u16, max_speed: 0u16,
+    }
+    let fi = 0u64
+    while fi < fields.len() && p < end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let sz = table_field_size(low)
+        if sz == 0u8 { fail std.Malformed { at: p } }
+        if p + sz.to_u64() > end { fail std.Malformed { at: p } }
+        let v = order_read_be(bytes, p, sz)
+        p = p + sz.to_u64()
+        if key == "type" { o.type = v.to_u8() }
+        else if key == "flags" { o.flags = v.to_u8() }
+        else if key == "dest" { o.dest = v.to_u16() }
+        else if key == "refit_cargo" { o.refit_cargo = v.to_u8() }
+        else if key == "wait_time" { o.wait_time = v.to_u16() }
+        else if key == "travel_time" { o.travel_time = v.to_u16() }
+        else if key == "max_speed" { o.max_speed = v.to_u16() }
+    }
+    return (o, p)
+}
+
+/// port of: src/saveload/order_sl.cpp::ORDLChunkHandler::Load
+pub fn read_save_order_lists(file_bytes: [u8]) -> Vec<SaveOrderList> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "ORDL")?
+    if !span.2 { return Vec.new<SaveOrderList>() }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let out: Vec<SaveOrderList> = []
+    let pos = header_end
+    let index = 0u16
+    while pos < span.1 {
+        let ol = read_simple_gamma(r, pos)?
+        let obj_len = ol.0
+        let obj_start = ol.1
+        if obj_len == 0u64 { break }
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+        let list = SaveOrderList { index: index, orders: Vec.new<SaveOrder>() }
+        let root_fields = groups[0].fields.clone()
+        let p = obj_start
+        let fi = 0u64
+        while fi < root_fields.len() && p < obj_end {
+            let storage = root_fields[fi].storage
+            let key = root_fields[fi].key.clone()
+            fi += 1u64
+            let low = storage & 0x0Fu8
+            if low == 11u8 {
+                let ml = read_simple_gamma(r, p)?
+                let count = ml.0
+                p = ml.1
+                let child = table_find_group(groups.clone(), 0i64, key)
+                if child is .Some(ci) {
+                    let k = 0u64
+                    while k < count {
+                        let pair = parse_order_group(r, groups.clone(), ci, p, obj_end)?
+                        list.orders.push(pair.0)
+                        p = pair.1
+                        k += 1u64
+                    }
+                }
+            } else if low == 10u8 {
+                let sl = read_simple_gamma(r, p)?
+                p = sl.1 + sl.0
+                if p > obj_end { fail std.Malformed { at: p } }
+            } else if (storage & 0x10u8) != 0u8 {
+                let cl = read_simple_gamma(r, p)?
+                p = cl.1
+                let sz = table_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                p = p + cl.0 * sz.to_u64()
+                if p > obj_end { fail std.Malformed { at: p } }
+            } else {
+                let sz = table_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                p = p + sz.to_u64()
+                if p > obj_end { fail std.Malformed { at: p } }
+            }
+        }
+        if p != obj_end { fail std.Malformed { at: p } }
+        out.push(list)
+        index = index + 1u16
+        pos = obj_end
+    }
+    return out
+}

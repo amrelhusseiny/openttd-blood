@@ -83,6 +83,45 @@ pub fn decompress_savegame(file_bytes: [u8]) -> Vec<u8> fails { std.Malformed } 
     return raw
 }
 
+/// Locate a chunk's payload span in a decompressed savegame stream.
+/// port of: src/saveload/saveload.cpp::SlLoadChunk (chunk span lookup)
+pub fn find_chunk_span(raw: [u8], want: str) -> (u64, u64, bool) fails { std.Malformed } {
+    let pos = 0u64
+    while pos + 4u64 <= raw.len() {
+        if raw[pos] == 0u8 && raw[pos + 1u64] == 0u8 && raw[pos + 2u64] == 0u8 && raw[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(raw[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        pos = pos + 4u64
+        if pos >= raw.len() { fail std.Malformed { at: pos } }
+        let m = raw[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > raw.len() { fail std.Malformed { at: pos } }
+            let b1 = raw[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (raw[pos + 1u64].to_u64() << 8u64) | raw[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > raw.len() { fail std.Malformed { at: pos } }
+            if tag == want { return (pos, pos + len, true) }
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            let first_start = pos
+            loop {
+                let pair = read_simple_gamma(raw, pos)?
+                let seg_len = pair.0
+                pos = pair.1
+                if seg_len == 0u64 { break }
+                if pos + seg_len - 1u64 > raw.len() { fail std.Malformed { at: pos } }
+                pos = pos + seg_len - 1u64
+            }
+            if tag == want { return (first_start, pos, true) }
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+    return (0u64, 0u64, false)
+}
+
 /// Write the raw decompressed chunk stream in an uncompressed OTTN container.
 /// port of: src/saveload/saveload.cpp::NoCompSaveFilter / SaveFileStart header
 pub fn write_savegame_none(file_bytes: [u8]) -> Vec<u8> fails { std.Malformed } {

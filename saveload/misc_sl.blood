@@ -1,0 +1,184 @@
+// OpenTTD 16.0 DATE/VIEW chunk readers.
+// port of: src/saveload/misc_sl.cpp::DATEChunkHandler, VIEWChunkHandler
+// port of: src/saveload/saveload.cpp::SlTableHeader, SlGlobList
+namespace saveload
+
+pub struct SaveDate {
+    date: i32,
+    date_fract: u16,
+    tick_counter: u64,
+    economy_date: i32,
+    economy_date_fract: u16,
+    days_since_last_month: u32,
+    calendar_sub_date_fract: u16,
+    cur_tileloop_tile: u32,
+    next_disaster_start: u16,
+    random_state0: u32,
+    random_state1: u32,
+    company_tick_counter: u8,
+    trees_tick_counter: u8,
+    pause_mode: u8,
+    id: str,
+    competitors_interval: u32,
+    competitors_interval_elapsed: u32,
+    competitors_interval_fired: bool,
+}
+
+pub struct SaveView {
+    x: i32,
+    y: i32,
+    zoom: u8,
+}
+
+fn misc_field_size(low: u8) -> u8 {
+    if low == 1u8 || low == 2u8 { return 1u8 }
+    if low == 3u8 || low == 4u8 || low == 9u8 { return 2u8 }
+    if low == 5u8 || low == 6u8 { return 4u8 }
+    if low == 7u8 || low == 8u8 { return 8u8 }
+    return 0u8
+}
+
+fn misc_read_be(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+fn misc_signed(v: u64, size: u8) -> i32 {
+    if size == 8u8 { return v.to_i64().to_i32() }
+    let bits = size.to_u64() * 8u64
+    let sign = 1u64 << (bits - 1u64)
+    if v >= sign { return (v.to_i64() - (1i64 << bits.to_i64())).to_i32() }
+    return v.to_i32()
+}
+
+fn parse_simple_table_header(bytes: [u8], start: u64, finish: u64) -> (Vec<HeaderField>, u64) fails { std.Malformed } {
+    let fields: Vec<HeaderField> = []
+    let hdr = read_simple_gamma(bytes, start)?
+    let header_len = hdr.0
+    let header_start = hdr.1
+    if header_len == 0u64 { fail std.Malformed { at: start } }
+    let header_end = header_start + header_len - 1u64
+    if header_end > finish || header_end > bytes.len() { fail std.Malformed { at: header_start } }
+    let hp = header_start
+    while hp < header_end {
+        let storage = bytes[hp]
+        hp = hp + 1u64
+        if storage == 0u8 { break }
+        if (storage & 0x0Fu8) == 11u8 { fail std.Malformed { at: hp } }
+        let kl = read_simple_gamma(bytes, hp)?
+        hp = kl.1
+        let klen = kl.0
+        if hp + klen > header_end { fail std.Malformed { at: hp } }
+        let key = std.text.from_utf8_slice(bytes[hp..hp + klen]) catch { _ => fail std.Malformed { at: hp } }
+        hp = hp + klen
+        fields.push(HeaderField { storage: storage, key: key })
+    }
+    return (fields, header_end)
+}
+
+/// port of: src/saveload/misc_sl.cpp::DATEChunkHandler::Load
+pub fn read_save_date(file_bytes: [u8]) -> SaveDate fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "DATE")?
+    if !span.2 { fail std.Malformed { at: 0 } }
+    let hdr = parse_simple_table_header(r, span.0, span.1)?
+    let fields = hdr.0
+    let mut_pos = hdr.1
+    let out = SaveDate {
+        date: 0i32, date_fract: 0u16, tick_counter: 0u64, economy_date: 0i32,
+        economy_date_fract: 0u16, days_since_last_month: 0u32,
+        calendar_sub_date_fract: 0u16, cur_tileloop_tile: 0u32,
+        next_disaster_start: 0u16, random_state0: 0u32, random_state1: 0u32,
+        company_tick_counter: 0u8, trees_tick_counter: 0u8, pause_mode: 0u8,
+        id: "".clone(), competitors_interval: 0u32,
+        competitors_interval_elapsed: 0u32, competitors_interval_fired: false,
+    }
+    let ol = read_simple_gamma(r, mut_pos)?
+    let obj_len = ol.0
+    let obj_start = ol.1
+    if obj_len == 0u64 { fail std.Malformed { at: mut_pos } }
+    let obj_end = obj_start + obj_len - 1u64
+    if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+    let p = obj_start
+    let fi = 0u64
+    while fi < fields.len() && p < obj_end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        if low == 10u8 {
+            let sl = read_simple_gamma(r, p)?
+            p = sl.1
+            let s_start = p
+            let s_len = sl.0
+            p = p + s_len
+            if p > obj_end { fail std.Malformed { at: s_start } }
+            let sv = std.text.from_utf8_slice(r[s_start..p]) catch { _ => "".clone() }
+            if key == "id" { out.id = sv }
+        } else {
+            let sz = misc_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            if p + sz.to_u64() > obj_end { fail std.Malformed { at: p } }
+            let v = misc_read_be(r, p, sz)
+            p = p + sz.to_u64()
+            if key == "date" { out.date = misc_signed(v, sz) }
+            else if key == "date_fract" { out.date_fract = v.to_u16() }
+            else if key == "tick_counter" { out.tick_counter = v }
+            else if key == "economy_date" { out.economy_date = misc_signed(v, sz) }
+            else if key == "economy_date_fract" { out.economy_date_fract = v.to_u16() }
+            else if key == "days_since_last_month" { out.days_since_last_month = v.to_u32() }
+            else if key == "calendar_sub_date_fract" { out.calendar_sub_date_fract = v.to_u16() }
+            else if key == "cur_tileloop_tile" { out.cur_tileloop_tile = v.to_u32() }
+            else if key == "next_disaster_start" { out.next_disaster_start = v.to_u16() }
+            else if key == "random_state[0]" { out.random_state0 = v.to_u32() }
+            else if key == "random_state[1]" { out.random_state1 = v.to_u32() }
+            else if key == "company_tick_counter" { out.company_tick_counter = v.to_u8() }
+            else if key == "trees_tick_counter" { out.trees_tick_counter = v.to_u8() }
+            else if key == "pause_mode" { out.pause_mode = v.to_u8() }
+            else if key == "competitors_interval" { out.competitors_interval = v.to_u32() }
+            else if key == "competitors_interval_elapsed" { out.competitors_interval_elapsed = v.to_u32() }
+            else if key == "competitors_interval_fired" { out.competitors_interval_fired = v != 0u64 }
+        }
+    }
+    return out
+}
+
+/// port of: src/saveload/misc_sl.cpp::VIEWChunkHandler::Load
+pub fn read_save_view(file_bytes: [u8]) -> SaveView fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "VIEW")?
+    if !span.2 { fail std.Malformed { at: 0 } }
+    let hdr = parse_simple_table_header(r, span.0, span.1)?
+    let fields = hdr.0
+    let ol = read_simple_gamma(r, hdr.1)?
+    let obj_len = ol.0
+    let obj_start = ol.1
+    if obj_len == 0u64 { fail std.Malformed { at: hdr.1 } }
+    let obj_end = obj_start + obj_len - 1u64
+    if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+    let out = SaveView { x: 0i32, y: 0i32, zoom: 0u8 }
+    let p = obj_start
+    let fi = 0u64
+    while fi < fields.len() && p < obj_end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let sz = misc_field_size(low)
+        if sz == 0u8 { fail std.Malformed { at: p } }
+        if p + sz.to_u64() > obj_end { fail std.Malformed { at: p } }
+        let v = misc_read_be(r, p, sz)
+        p = p + sz.to_u64()
+        if key == "x" { out.x = misc_signed(v, sz) }
+        else if key == "y" { out.y = misc_signed(v, sz) }
+        else if key == "zoom" { out.zoom = v.to_u8() }
+    }
+    return out
+}

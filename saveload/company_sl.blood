@@ -1,0 +1,158 @@
+// OpenTTD 16.0 PLYR chunk reader (company root scalar fields; nested structs skipped).
+// port of: src/saveload/company_sl.cpp::PLYRChunkHandler, _company_desc scalar prefix
+namespace saveload
+
+pub struct SaveCompany {
+    index: u16,
+    name_2: u32,
+    name_1: u16,
+    name: str,
+    face: u32,
+    money: i64,
+    current_loan: i64,
+    max_loan: i64,
+    colour: u8,
+    location_of_HQ: u32,
+    last_build_coordinate: u32,
+    inaugurated_year: i32,
+    inaugurated_year_calendar: i32,
+    months_of_bankruptcy: u8,
+    bankrupt_asked: u16,
+    bankrupt_timeout: i16,
+    bankrupt_value: i64,
+    is_ai: bool,
+    terraform_limit: u32,
+    clear_limit: u32,
+    tree_limit: u32,
+}
+
+pub fn SaveCompany.money(c: SaveCompany) -> i64 { return c.money }
+pub fn SaveCompany.current_loan(c: SaveCompany) -> i64 { return c.current_loan }
+pub fn SaveCompany.inaugurated_year(c: SaveCompany) -> i32 { return c.inaugurated_year }
+pub fn SaveCompany.is_ai(c: SaveCompany) -> bool { return c.is_ai }
+pub fn SaveCompany.index(c: SaveCompany) -> u16 { return c.index }
+pub fn SaveCompany.name(c: SaveCompany) -> str { return c.name.clone() }
+
+fn comp_signed(v: u64, size: u8) -> i64 {
+    if size == 8u8 { return v.to_i64() }
+    let bits = size.to_u64() * 8u64
+    let sign = 1u64 << (bits - 1u64)
+    if v >= sign { return (v.to_i64() - (1i64 << bits.to_i64())) }
+    return v.to_i64()
+}
+
+fn comp_read_be(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+fn parse_company_root(bytes: [u8], groups: Vec<TableGroup>, gi: u64, pos_in: u64, end: u64, mut c: SaveCompany) -> u64 fails { std.Malformed } {
+    let fields = groups[gi].fields.clone()
+    let p = pos_in
+    let fi = 0u64
+    while fi < fields.len() && p < end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let has_len = (storage & 0x10u8) != 0u8
+        if low == 10u8 {
+            let sl = read_simple_gamma(bytes, p)?
+            let s_start = sl.1
+            let s_len = sl.0
+            p = s_start + s_len
+            if p > end { fail std.Malformed { at: s_start } }
+            let sv = std.text.from_utf8_slice(bytes[s_start..p]) catch { _ => "".clone() }
+            if key == "name" { c.name = sv }
+            else if key == "president_name" { }
+            else if key == "face_style" { }
+        } else if low == 11u8 {
+            let ml = read_simple_gamma(bytes, p)?
+            let count = ml.0
+            p = ml.1
+            let child = table_find_group(groups.clone(), gi.to_i64(), key)
+            if child is .Some(ci) {
+                let k = 0u64
+                while k < count {
+                    p = skip_table_group(bytes, groups.clone(), ci, p, end)?
+                    k += 1u64
+                }
+            }
+        } else if has_len {
+            let cl = read_simple_gamma(bytes, p)?
+            p = cl.1
+            let sz = table_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            p = p + cl.0 * sz.to_u64()
+            if p > end { fail std.Malformed { at: p } }
+        } else {
+            let sz = table_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            if p + sz.to_u64() > end { fail std.Malformed { at: p } }
+            let v = comp_read_be(bytes, p, sz)
+            p = p + sz.to_u64()
+            if key == "name_2" { c.name_2 = v.to_u32() }
+            else if key == "name_1" { c.name_1 = v.to_u16() }
+            else if key == "face" { c.face = v.to_u32() }
+            else if key == "money" { c.money = comp_signed(v, sz) }
+            else if key == "current_loan" { c.current_loan = comp_signed(v, sz) }
+            else if key == "max_loan" { c.max_loan = comp_signed(v, sz) }
+            else if key == "colour" { c.colour = v.to_u8() }
+            else if key == "location_of_HQ" { c.location_of_HQ = v.to_u32() }
+            else if key == "last_build_coordinate" { c.last_build_coordinate = v.to_u32() }
+            else if key == "inaugurated_year" { c.inaugurated_year = comp_signed(v, sz).to_i32() }
+            else if key == "inaugurated_year_calendar" { c.inaugurated_year_calendar = comp_signed(v, sz).to_i32() }
+            else if key == "months_of_bankruptcy" { c.months_of_bankruptcy = v.to_u8() }
+            else if key == "bankrupt_asked" { c.bankrupt_asked = v.to_u16() }
+            else if key == "bankrupt_timeout" { c.bankrupt_timeout = comp_signed(v, sz).to_i16() }
+            else if key == "bankrupt_value" { c.bankrupt_value = comp_signed(v, sz) }
+            else if key == "is_ai" { c.is_ai = v != 0u64 }
+            else if key == "terraform_limit" { c.terraform_limit = v.to_u32() }
+            else if key == "clear_limit" { c.clear_limit = v.to_u32() }
+            else if key == "tree_limit" { c.tree_limit = v.to_u32() }
+        }
+    }
+    return p
+}
+
+/// port of: src/saveload/company_sl.cpp::PLYRChunkHandler::Load
+pub fn read_save_companies(file_bytes: [u8]) -> Vec<SaveCompany> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "PLYR")?
+    if !span.2 { fail std.Malformed { at: 0 } }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let out: Vec<SaveCompany> = []
+    let pos = header_end
+    let index = 0u16
+    while pos < span.1 {
+        let ol = read_simple_gamma(r, pos)?
+        let obj_len = ol.0
+        let obj_start = ol.1
+        if obj_len == 0u64 { break }
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+        let c = SaveCompany {
+            index: index, name_2: 0u32, name_1: 0u16, name: "".clone(), face: 0u32,
+            money: 0i64, current_loan: 0i64, max_loan: 0i64, colour: 0u8,
+            location_of_HQ: 0u32, last_build_coordinate: 0u32,
+            inaugurated_year: 0i32, inaugurated_year_calendar: 0i32,
+            months_of_bankruptcy: 0u8, bankrupt_asked: 0u16, bankrupt_timeout: 0i16,
+            bankrupt_value: 0i64, is_ai: false, terraform_limit: 0u32,
+            clear_limit: 0u32, tree_limit: 0u32,
+        }
+        let p = parse_company_root(r, groups.clone(), 0u64, obj_start, obj_end, mut c)?
+        if p != obj_end { fail std.Malformed { at: p } }
+        out.push(c)
+        index = index + 1u16
+        pos = obj_end
+    }
+    return out
+}

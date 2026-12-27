@@ -35,6 +35,7 @@ for tool in calendar-verify command-verify content-verify c4-verify c5-verify c6
 done
 
 run fndiff python3 tools/fndiff/run.py
+run savedump python3 tools/savedump/verify.py
 
 # Generated skeleton package must remain syntactically valid.
 if [ -f port/package.blood ]; then

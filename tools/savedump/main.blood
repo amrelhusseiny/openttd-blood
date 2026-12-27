@@ -1,0 +1,62 @@
+// Canonical Blood savegame state dump (currently DATE/VIEW chunks).
+namespace savedump
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() < 1u64 {
+            std.sys.Stdio.write_out("usage: savedump SAVE\n") catch { _ => return 2u8 }
+            return 2u8
+        }
+        let data = std.sys.Fs.read(args[0]) catch { _ => return 2u8 }
+        let d = saveload.read_save_date(data.view_of()) catch { _ => return 1u8 }
+        let v = saveload.read_save_view(data.view_of()) catch { _ => return 1u8 }
+        let comps = saveload.read_save_companies(data.view_of()) catch { _ => return 1u8 }
+        let stations = saveload.read_save_stations(data.view_of()) catch { _ => return 1u8 }
+        let order_lists = saveload.read_save_order_lists(data.view_of()) catch { _ => return 1u8 }
+        let ymd = engine.calendar_convert_date_to_ymd(d.date)
+        let eymd = engine.calendar_convert_date_to_ymd(d.economy_date)
+        std.sys.Stdio.write_out("OTTD-STATE 1\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("tick ${d.tick_counter}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("date ${d.economy_date}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("date_fract ${d.economy_date_fract}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("year ${eymd.year}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("month ${eymd.month}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("calendar_date ${d.date}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("calendar_date_fract ${d.date_fract}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("calendar_year ${ymd.year}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("calendar_month ${ymd.month}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("rng ${d.random_state0} ${d.random_state1}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("view ${v.x} ${v.y} ${v.zoom}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("companies ${comps.len()}\n") catch { _ => return 1u8 }
+        let ci = 0u64
+        while ci < comps.len() {
+            let c = comps[ci]
+            let ai = if c.is_ai() { 1u8 } else { 0u8 }
+            std.sys.Stdio.write_out("company ${c.index()} money ${c.money()} inaugurated ${c.inaugurated_year()} ai ${ai}\n") catch { _ => return 1u8 }
+            ci += 1u64
+        }
+        std.sys.Stdio.write_out("stations ${stations.len()}\n") catch { _ => return 1u8 }
+        let si = 0u64
+        while si < stations.len() {
+            let st = stations[si]
+            std.sys.Stdio.write_out("station ${st.index()} xy ${st.xy()} owner ${st.owner()} facilities ${st.facilities()} cargo 0\n") catch { _ => return 1u8 }
+            si += 1u64
+        }
+        std.sys.Stdio.write_out("orderlists ${order_lists.len()}\n") catch { _ => return 1u8 }
+        let oi = 0u64
+        while oi < order_lists.len() {
+            let ol = order_lists[oi]
+            let orders = ol.orders()
+            std.sys.Stdio.write_out("orderlist ${ol.index()} count ${orders.len()}\n") catch { _ => return 1u8 }
+            let k = 0u64
+            while k < orders.len() {
+                let o = orders[k]
+                std.sys.Stdio.write_out("order ${ol.index()} ${k} type ${o.type()} flags ${o.flags()} dest ${o.dest()} refit ${o.refit_cargo()}\n") catch { _ => return 1u8 }
+                k += 1u64
+            }
+            oi += 1u64
+        }
+        return 0u8
+    }
+}

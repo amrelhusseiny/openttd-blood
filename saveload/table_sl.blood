@@ -1,0 +1,116 @@
+// Generic OpenTTD savegame table header/body helpers.
+// port of: src/saveload/saveload.cpp::SlTableHeader, SlObject, SlGetStructListLength
+namespace saveload
+
+pub struct TableField {
+    storage: u8,
+    key: str,
+}
+
+pub struct TableGroup {
+    parent: i64,
+    name: str,
+    fields: Vec<TableField>,
+}
+
+fn table_field_size(low: u8) -> u8 {
+    if low == 1u8 || low == 2u8 { return 1u8 }
+    if low == 3u8 || low == 4u8 || low == 9u8 { return 2u8 }
+    if low == 5u8 || low == 6u8 { return 4u8 }
+    if low == 7u8 || low == 8u8 { return 8u8 }
+    return 0u8
+}
+
+/// port of: src/saveload/saveload.cpp::SlTableHeader (group tree in pre-order)
+pub fn parse_table_groups(bytes: [u8], start: u64, finish: u64) -> (u64, Vec<TableGroup>) fails { std.Malformed } {
+    let hdr = read_simple_gamma(bytes, start)?
+    let header_len = hdr.0
+    let header_start = hdr.1
+    if header_len == 0u64 { fail std.Malformed { at: start } }
+    let header_end = header_start + header_len - 1u64
+    if header_end > finish || header_end > bytes.len() { fail std.Malformed { at: header_start } }
+    let groups: Vec<TableGroup> = []
+    let pending: Vec<(i64, str)> = []
+    pending.push((-1i64, "root".clone()))
+    let p = header_start
+    while pending.len() != 0u64 {
+        let task = pending.pop() catch { _ => fail std.Malformed { at: p } }
+        let fields: Vec<TableField> = []
+        loop {
+            if p >= header_end { fail std.Malformed { at: p } }
+            let storage = bytes[p]
+            let p2 = p + 1u64
+            if storage == 0u8 { p = p2; break }
+            let kl = read_simple_gamma(bytes, p2)?
+            let klen = kl.0
+            let ks = kl.1
+            if ks + klen > header_end { fail std.Malformed { at: ks } }
+            let key = std.text.from_utf8_slice(bytes[ks..ks + klen]) catch { _ => fail std.Malformed { at: ks } }
+            p = ks + klen
+            fields.push(TableField { storage: storage, key: key })
+        }
+        let gi = groups.len().to_i64()
+        groups.push(TableGroup { parent: task.0, name: task.1.clone(), fields: fields.clone() })
+        let fi = fields.len()
+        while fi > 0u64 {
+            fi -= 1u64
+            if (fields[fi].storage & 0x0Fu8) == 11u8 {
+                pending.push((gi, fields[fi].key.clone()))
+            }
+        }
+    }
+    return (header_end, groups)
+}
+
+pub fn table_find_group(groups: Vec<TableGroup>, parent: i64, name: str) -> Option<u64> {
+    let i = 0u64
+    while i < groups.len() {
+        if groups[i].parent == parent && groups[i].name == name { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+/// Skip one table group body (used for nested Struct/StructList members).
+pub fn skip_table_group(bytes: [u8], groups: Vec<TableGroup>, gi: u64, pos_in: u64, end: u64) -> u64 fails { std.Malformed } {
+    let fields = groups[gi].fields.clone()
+    let p = pos_in
+    let fi = 0u64
+    while fi < fields.len() && p < end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let has_len = (storage & 0x10u8) != 0u8
+        if low == 10u8 {
+            let sl = read_simple_gamma(bytes, p)?
+            p = sl.1 + sl.0
+            if p > end { fail std.Malformed { at: p } }
+        } else if low == 11u8 {
+            let ml = read_simple_gamma(bytes, p)?
+            let count = ml.0
+            p = ml.1
+            let child = table_find_group(groups.clone(), gi.to_i64(), key)
+            if child is .Some(ci) {
+                let k = 0u64
+                while k < count {
+                    p = skip_table_group(bytes, groups.clone(), ci, p, end)?
+                    k += 1u64
+                }
+            }
+        } else if has_len {
+            let cl = read_simple_gamma(bytes, p)?
+            p = cl.1
+            let sz = table_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            p = p + cl.0 * sz.to_u64()
+            if p > end { fail std.Malformed { at: p } }
+        } else {
+            let sz = table_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            p = p + sz.to_u64()
+            if p > end { fail std.Malformed { at: p } }
+        }
+    }
+    return p
+}

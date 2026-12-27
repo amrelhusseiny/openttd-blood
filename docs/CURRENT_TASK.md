@@ -3,7 +3,7 @@
 ## Active milestone
 - M0 COMPLETE: all 482 runtime C++ files extracted (`docs/ast`), 483 compiling skeletons in `port/`, `docs/PORT_MAP.md` and `PROGRESS.md` generated, `tools/check-all` -> `CHECK-ALL OK`.
 - M1 real-structure migration substantially done: `Order`/`OrderList`, `GoodsEntry`, `StationCargoList`, `VehicleCargoList`, `CargoPacket`/`Source`, `RoadStop::Entry/Entries`, station acceptance status bits, `CargoPayment`; see `docs/AUDIT.md`.
-- M2 foundation: uncompressed OTTN savegame writer + raw chunk walker; all 11 corpus saves rewrite and oracle load with identical maps (`save-rewrite verified: 11/11`). Full chunk state decode/dump still pending.
+- M2 progress: OTTN writer + raw chunk walker (`save-rewrite verified: 11/11`); DATE/VIEW/PLYR/STNN/ORDL decoded into canonical `tools/savedump` and matched against oracle state for all 11 saves (`savedump verified: 11/11`), plus non-empty ORDL `orders.sav` (`SAVEDUMP ORDERS OK count=3`). Remaining chunks: DEPT/BKOR/STNN goods, ORDR legacy, VEHS nested orders/cargo, etc.
 - M3 start: `src/core/math_func.cpp` ported (`engine/math.blood`) and FUNCTION-VERIFIED via `tools/fndiff`; RNG/date fndiff cases also green.
 
 ## Blood files touched recently
@@ -19,7 +19,7 @@
 - Latest commits: `a7f8ff7` M0 tooling, `c953cdf` CargoPayment, `e103575` math_func fndiff; `tools/check-all` -> `CHECK-ALL OK`; `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0; `save-rewrite verified: 11/11`; `FNDIFF OK case=rng/date/math`.
 
 ## IN PROGRESS
-- M0 complete; proceed to M2 full non-map chunk decode/canonical savedump and M3 core file V1/V2 verification; C9-C14/D-G next.
+- M0 complete; M2 chunk decode continues (next: STNN goods/cargo, VEHS nested order/cargo refs, PLYR nested economy), then M3/C9-C14/D-G.
 - Next: finish M0 all-file AST/skeleton corpus; continue M2 full chunk reader/dump; M3 core files; C9-C14 and D-G per `/workspace/TARGET.md`.
 
 ## Exact next command
