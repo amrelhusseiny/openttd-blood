@@ -1,7 +1,7 @@
 # Current task
 
 ## Active sub-step
-- ID: C8.RV.16 DONE (road bridge wormhole movement t=0..800); next C8.RV.17 road station/road-stop entry, collision/overtaking, orders/YAPF.
+- ID: C8.RV.17 DONE (road moving stop/start t=0..250); next C8.RV.18 road station/road-stop entry (C11 dependency), collision/overtaking, orders/YAPF.
 - Goal: continue C8-C14 and phases D-G; C7 remaining gaps are YAPF (needs C11 orders/stations), station/order/loading (C11), `reverse_at_signals=true`, multi-track signals.
 
 ## Blood files touched
@@ -10,21 +10,21 @@
 - `engine/engines.blood`: EngineState.roadtype.
 - `engine/vehicle.blood`: road state/frame/type/compatible/overtake fields.
 - `engine/train.blood`: road branches for build/start-stop/sell/service/refit; vehicle_ticks calls road tick; road depot_unstop reset.
-- `tools/c7-verify/main.blood`: C8.RV.1-16 oracle cases.
+- `tools/c7-verify/main.blood`: C8.RV.1-17 oracle cases.
 - `oracle/scripts/make_c8_rv_*_golden.sh` and goldens.
 
 ## DONE and verified
 - C7 PBS/collision commits through `e58795a` (39 C7 cases).
-- C8.RV.1-9 through `9320eaa`; C8.RV.11 `e4cc2a9`; C8.RV.12 `2a5c3bc`; C8.RV.13 `46f4ff9`; C8.RV.14 `68c44b8`; C8.RV.15 `0d52963`.
-- C8.RV.16 full: `C8 RV BRIDGE OK record=12 ticks=800 map=ok money_ok`; `blood test` -> passed=63 failed=0; 59-file golden deterministic.
+- C8.RV.1-9 through `9320eaa`; C8.RV.11 `e4cc2a9`; C8.RV.12 `2a5c3bc`; C8.RV.13 `46f4ff9`; C8.RV.14 `68c44b8`; C8.RV.15 `0d52963`; C8.RV.16 `56f0633`.
+- C8.RV.17: `C8 RV STOP OK record=10 ticks=250 map=ok money_ok`; `blood test` -> passed=63 failed=0; 29-file golden deterministic.
 
 ## IN PROGRESS
-- C8.RV.17: road station/road-stop entry (C11 dependency), collision/overtaking, then road orders/YAPF.
+- C8.RV.18: road station/road-stop entry (C11 dependency), collision/overtaking, then road orders/YAPF.
 - Remaining C7: YAPF pathfinding/junction choices (C11 dependency), station/order/loading (C11), `reverse_at_signals=true`, multi-track signal semantics, station-tile crash wagon deletion.
 
 ## Exact next command
 `export PATH="$PWD/vendor/blood:$PATH" && blood build c7_verify.main -o /tmp/c7_verify && /tmp/c7_verify /workspace/openttd-blood && blood test`
 
 ## Last test output
-- `/tmp/c7_verify /workspace/openttd-blood`: exit=0; last line `C8 RV BRIDGE OK record=12 ticks=800 map=ok money_ok`
+- `/tmp/c7_verify /workspace/openttd-blood`: exit=0; last line `C8 RV STOP OK record=10 ticks=250 map=ok money_ok`
 - `blood test`: `passed=63 failed=0`
