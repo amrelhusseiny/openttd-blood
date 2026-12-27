@@ -520,7 +520,7 @@ priv fn compare_roadstop_state(st: engine.CommandState, path: str, tag: str) -> 
     let j = 0u64
     while j < ids.len() {
         let rs = st.road_stops[ids[j]]
-        got_lines.push("roadstop ${rs.station} ${rs.xy} ${rs.stop_type} ${rs.status} ${rs.east_len} ${rs.east_occ} ${rs.west_len} ${rs.west_occ}")
+        got_lines.push("roadstop ${rs.station} ${rs.xy} ${rs.stop_type} ${rs.status} ${rs.entries.east.length} ${rs.entries.east.occupied} ${rs.entries.west.length} ${rs.entries.west.occupied}")
         j += 1u64
     }
     if got_lines.len() != want_lines.len() {

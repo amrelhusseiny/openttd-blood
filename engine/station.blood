@@ -160,7 +160,19 @@ pub struct Station {
     last_vehicle_type: u8,
 }
 
-/// port of: src/roadstop_base.h::RoadStop (state subset)
+/// port of: src/roadstop_base.h::RoadStop::Entry / Entries
+@derive(Copy)
+pub struct RoadStopEntry {
+    length: u16,
+    occupied: u16,
+}
+@derive(Copy)
+pub struct RoadStopEntries {
+    east: RoadStopEntry,
+    west: RoadStopEntry,
+}
+
+/// port of: src/roadstop_base.h::RoadStop
 @derive(Copy)
 pub struct RoadStop {
     active: bool,
@@ -169,16 +181,16 @@ pub struct RoadStop {
     xy: u32,
     stop_type: u8,
     status: u8,
-    east_len: u16,
-    east_occ: u16,
-    west_len: u16,
-    west_occ: u16,
+    next: u32,
+    entries: RoadStopEntries,
 }
 
 pub fn RoadStop.new(index: u32, station: u16, xy: u32, stop_type: u8) -> RoadStop {
+    let entry = RoadStopEntry { length: 0u16, occupied: 0u16 }
     return RoadStop {
         active: true, index: index, station: station, xy: xy, stop_type: stop_type,
-        status: 3u8, east_len: 0u16, east_occ: 0u16, west_len: 0u16, west_occ: 0u16,
+        status: 3u8, next: 0xFFFFu32,
+        entries: RoadStopEntries { east: entry, west: entry },
     }
 }
 
@@ -196,8 +208,8 @@ pub fn find_road_stop_index(st: CommandState, tile: u32) -> Option<u64> {
 fn road_stop_make_drive_through(mut st: CommandState, idx: u64) {
     let rs = st.road_stops[idx]
     rs.status = rs.status | 0x40u8
-    rs.east_len = 16u16
-    rs.west_len = 16u16
+    rs.entries.east.length = 16u16
+    rs.entries.west.length = 16u16
     st.road_stops[idx] = rs
 }
 
@@ -206,8 +218,8 @@ pub fn road_stop_entry_enter(mut st: CommandState, tile: u32, diag_dir: u8, leng
     let idx = find_road_stop_index(st, tile)
     if idx is .Some(i) {
         let rs = st.road_stops[i]
-        if diag_dir >= 2u8 { rs.west_occ = rs.west_occ + length }
-        else { rs.east_occ = rs.east_occ + length }
+        if diag_dir >= 2u8 { rs.entries.west.occupied = rs.entries.west.occupied + length }
+        else { rs.entries.east.occupied = rs.entries.east.occupied + length }
         st.road_stops[i] = rs
     }
 }
@@ -216,9 +228,9 @@ pub fn road_stop_entry_leave(mut st: CommandState, tile: u32, diag_dir: u8, leng
     if idx is .Some(i) {
         let rs = st.road_stops[i]
         if diag_dir >= 2u8 {
-            if rs.west_occ >= length { rs.west_occ = rs.west_occ - length } else { rs.west_occ = 0u16 }
+            if rs.entries.west.occupied >= length { rs.entries.west.occupied = rs.entries.west.occupied - length } else { rs.entries.west.occupied = 0u16 }
         } else {
-            if rs.east_occ >= length { rs.east_occ = rs.east_occ - length } else { rs.east_occ = 0u16 }
+            if rs.entries.east.occupied >= length { rs.entries.east.occupied = rs.entries.east.occupied - length } else { rs.entries.east.occupied = 0u16 }
         }
         st.road_stops[i] = rs
     }
