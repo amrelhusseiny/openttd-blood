@@ -1173,10 +1173,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..57574cd
+index 0000000..2bd3235
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,686 @@
+@@ -0,0 +1,695 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1738,6 +1738,15 @@ index 0000000..57574cd
 +		s->dest_tile = INVALID_TILE;
 +		s->current_order.Free();
 +		s->UpdateCache();
++		return true;
++	}
++	if (name == "ship-dest") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		TileIndex dest = TileIndex(ArgU32(args, 3));
++		Ship *s = Ship::GetIfValid(veh_id);
++		if (s == nullptr) return false;
++		s->dest_tile = dest;
++		s->current_order.MakeGoToDepot(0, OrderDepotTypeFlag::Service);
 +		return true;
 +	}
 +	if (name == "set-vehicle-dest") {

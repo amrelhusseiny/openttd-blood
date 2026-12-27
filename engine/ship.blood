@@ -176,17 +176,33 @@ fn ship_reverse(mut st: CommandState, vid: u32) {
     st.vehicles[vid.to_u64()] = mv
 }
 
+fn ship_enter_depot(mut st: CommandState, vid: u32) fails { std.Malformed } {
+    let mv = st.vehicles[vid.to_u64()]
+    mv.track = 0x80u8
+    mv.vehstatus = mv.vehstatus | VEHSTATE_HIDDEN
+    mv.cur_speed = 0u16
+    st.vehicles[vid.to_u64()] = mv
+    vehicle_service_in_depot(mut st, vid)
+    // TriggerVehicleRandomisation(Depot): one Random() call for base single-unit ship.
+    let _ = st.random_next()
+    ship_update_cache(mut st, vid)?
+    let m2 = st.vehicles[vid.to_u64()]
+    m2.current_order.type = (m2.current_order.type & 0xF0u8) | OT_DUMMY
+    st.vehicles[vid.to_u64()] = m2
+}
+
 /// port of: src/ship_cmd.cpp::ShipController (open-water no-destination subset)
 pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malformed } {
     let v0 = st.vehicles[vid.to_u64()]
     let mv0 = st.vehicles[vid.to_u64()]
-    mv0.tick_counter = mv0.tick_counter + 1u8
+    mv0.tick_counter = std.u8.wrapping_add(mv0.tick_counter, 1u8)
     mv0.current_order_time = mv0.current_order_time + 1i32
     st.vehicles[vid.to_u64()] = mv0
     if v0.vehstatus & VEHSTATE_STOPPED != 0u8 { return true }
     // ProcessOrders with no order list: clears current order and dest_tile.
     let v1 = st.vehicles[vid.to_u64()]
-    if vehicle_order_count(st, vid) == 0u64 {
+    let keep_depot_order = Order.get_type(v1.current_order) == OT_GOTO_DEPOT && (v1.current_order.flags & 0x02u8) == 0u8
+    if vehicle_order_count(st, vid) == 0u64 && !keep_depot_order {
         let mv = st.vehicles[vid.to_u64()]
         mv.current_order = Order.empty()
         mv.dest_tile = INVALID_TILE
@@ -202,6 +218,12 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
         let v = st.vehicles[vid.to_u64()]
         let gp = get_new_vehicle_pos(st, v)
         if gp.old_tile == gp.new_tile {
+            let vv = st.vehicles[vid.to_u64()]
+            if vv.dest_tile != INVALID_TILE && Order.get_type(vv.current_order) == OT_GOTO_DEPOT &&
+                vv.tile == vv.dest_tile && (gp.x & 15i32) == 8i32 && (gp.y & 15i32) == 8i32 {
+                ship_enter_depot(mut st, vid)?
+                return true
+            }
             let mv = st.vehicles[vid.to_u64()]
             mv.x_pos = gp.x
             mv.y_pos = gp.y
@@ -211,10 +233,21 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
             let diagdir = diagdir_between_tiles(st.map, gp.old_tile, gp.new_tile)
             let tracks = ship_get_avail_tracks(st.map, gp.new_tile, diagdir)
             if tracks == 0u8 { ship_reverse(mut st, vid); return true }
-            let track = ship_choose_track_no_dest(st, v, tracks)
+            let mut_track = TRACK_INVALID
+            let mut_path_found = false
+            if v.dest_tile != INVALID_TILE {
+                let res = ship_choose_track_dest(mut st, v, tracks, v.dest_tile)?
+                mut_track = res.0
+                mut_path_found = res.1
+            } else {
+                mut_track = ship_choose_track_no_dest(st, v, tracks)
+                mut_path_found = false
+            }
+            let track = mut_track
             if track == TRACK_INVALID { ship_reverse(mut st, vid); return true }
             let mvpf = st.vehicles[vid.to_u64()]
-            mvpf.vehicle_flags = mvpf.vehicle_flags | (1u16 << 7u16)
+            if mut_path_found { mvpf.vehicle_flags = mvpf.vehicle_flags & (~(1u16 << 7u16)) }
+            else { mvpf.vehicle_flags = mvpf.vehicle_flags | (1u16 << 7u16) }
             st.vehicles[vid.to_u64()] = mvpf
             let sub = train_vehicle_subcoord(diagdir, track)?
             let gp2 = GpPos { x: (gp.x & (~TILE_UNIT_MASK.to_i32())) | sub.x, y: (gp.y & (~TILE_UNIT_MASK.to_i32())) | sub.y, old_tile: gp.old_tile, new_tile: gp.new_tile }
@@ -258,4 +291,163 @@ pub fn ship_place_test(mut st: CommandState, vid: u32, tile: u32, dir: u8, state
     mv.current_order = Order.empty()
     st.vehicles[vid.to_u64()] = mv
     ship_update_cache(mut st, vid)?
+}
+
+/// port of: src/table/track_data.h::_next_trackdir
+fn ship_next_trackdir(td: u8) -> u8 {
+    if td == TRACKDIR_X_NE { return TRACKDIR_X_NE }
+    if td == TRACKDIR_Y_SE { return TRACKDIR_Y_SE }
+    if td == TRACKDIR_UPPER_E { return TRACKDIR_LOWER_E }
+    if td == TRACKDIR_LOWER_E { return TRACKDIR_UPPER_E }
+    if td == TRACKDIR_LEFT_S { return TRACKDIR_RIGHT_S }
+    if td == TRACKDIR_RIGHT_S { return TRACKDIR_LEFT_S }
+    if td == TRACKDIR_X_SW { return TRACKDIR_X_SW }
+    if td == TRACKDIR_Y_NW { return TRACKDIR_Y_NW }
+    if td == TRACKDIR_UPPER_W { return TRACKDIR_LOWER_W }
+    if td == TRACKDIR_LOWER_W { return TRACKDIR_UPPER_W }
+    if td == TRACKDIR_LEFT_N { return TRACKDIR_RIGHT_N }
+    if td == TRACKDIR_RIGHT_N { return TRACKDIR_LEFT_N }
+    return TRACKDIR_INVALID
+}
+
+/// port of: src/pathfinder/yapf/yapf_common.hpp::OctileDistanceCost
+fn ship_octile_distance_cost(map: GameMap, tile: u32, td: u8, dest_tile: u32) -> i32 {
+    let exitdir = trackdir_to_exitdir(td)
+    let ox: i32 = if exitdir == 0u8 { -1i32 } else if exitdir == 1u8 { 0i32 } else if exitdir == 2u8 { 1i32 } else { 0i32 }
+    let oy: i32 = if exitdir == 0u8 { 0i32 } else if exitdir == 1u8 { 1i32 } else if exitdir == 2u8 { 0i32 } else { -1i32 }
+    let x1 = 2i32 * tile_x(map, tile).to_i32() + ox
+    let y1 = 2i32 * tile_y(map, tile).to_i32() + oy
+    let x2 = 2i32 * tile_x(map, dest_tile).to_i32()
+    let y2 = 2i32 * tile_y(map, dest_tile).to_i32()
+    let dx = if x1 > x2 { x1 - x2 } else { x2 - x1 }
+    let dy = if y1 > y2 { y1 - y2 } else { y2 - y1 }
+    let dmin = if dx < dy { dx } else { dy }
+    let dxy = if dx > dy { dx - dy } else { dy - dx }
+    return dmin * 71i32 + (dxy - 1i32) * 50i32
+}
+
+/// port of: src/pathfinder/yapf/yapf_ship.cpp::CYapfCostShipT::IsPreferredShipDirection
+fn ship_is_preferred_direction(map: GameMap, tile: u32, td: u8) -> bool {
+    let odd_x = (tile_x(map, tile) & 1u32) != 0u32
+    let odd_y = (tile_y(map, tile) & 1u32) != 0u32
+    if td == TRACKDIR_X_NE { return odd_y }
+    if td == TRACKDIR_X_SW { return !odd_y }
+    if td == TRACKDIR_Y_NW { return odd_x }
+    if td == TRACKDIR_Y_SE { return !odd_x }
+    let is_corner = td == TRACKDIR_RIGHT_N || td == TRACKDIR_LEFT_S || td == TRACKDIR_UPPER_W || td == TRACKDIR_LOWER_E
+    return (odd_x != odd_y) != is_corner
+}
+
+pub struct ShipPfNode {
+    tile: u32,
+    td: u8,
+    parent: i64,
+    cost: i32,
+    estimate: i32,
+    closed: bool,
+}
+
+fn ship_pf_find_key(nodes: Vec<ShipPfNode>, tile: u32, exitdir: u8) -> Option<u64> {
+    let i = 0u64
+    while i < nodes.len() {
+        if nodes[i].tile == tile && trackdir_to_exitdir(nodes[i].td) == exitdir { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+/// port of: src/pathfinder/yapf/yapf_ship.cpp::YapfShipChooseTrack (open-water low-level YAPF subset)
+fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool) fails { std.Malformed } {
+    let dest_status = get_tile_track_status_water(st.map, dest_tile, 0xFFu8)
+    let dest_td_bits = dest_status.trackdirs
+    let origin_td = ship_get_vehicle_trackdir(st, v)
+    let nodes: Vec<ShipPfNode> = []
+    nodes.push(ShipPfNode { tile: v.tile, td: origin_td, parent: -1i64, cost: 0i32, estimate: 0i32, closed: false })
+    let max_nodes = 10000u64
+    loop {
+        if nodes.len() > max_nodes { return (TRACK_INVALID, false) }
+        let mut_best: i64 = -1i64
+        let mut_best_est = 2147483647i32
+        let oi = 0u64
+        while oi < nodes.len() {
+            if !nodes[oi].closed && nodes[oi].estimate < mut_best_est {
+                mut_best_est = nodes[oi].estimate
+                mut_best = oi.to_i64()
+            }
+            oi += 1u64
+        }
+        if mut_best < 0i64 { return (TRACK_INVALID, false) }
+        let bi = mut_best.to_u64()
+        let bn = nodes[bi]
+        if bn.tile == dest_tile && (dest_td_bits & (1u16 << bn.td.to_u16())) != 0u16 {
+            let path_td = 0u8
+            let mut_cur = mut_best
+            let mut_result = bn.td
+            while mut_cur >= 0i64 {
+                let cn = nodes[mut_cur.to_u64()]
+                mut_result = cn.td
+                mut_cur = cn.parent
+            }
+            let _ = path_td
+            return (trackdir_to_track(mut_result), true)
+        }
+        let mb = st.vehicles[v.index.to_u64()]
+        let mbn = nodes[bi]
+        let mut_bn = mbn
+        mut_bn.closed = true
+        nodes[bi] = mut_bn
+        let exitdir = trackdir_to_exitdir(bn.td)
+        let new_tile = tile_add_by_diag_dir(st.map, bn.tile, exitdir)
+        if !is_valid_tile(st.map, new_tile) { continue }
+        let new_td_bits = get_tile_track_status_water(st.map, new_tile, 0xFFu8).trackdirs & diagdir_reaches_trackdirs(exitdir)
+        let bits = new_td_bits
+        let mut_bits = bits
+        while mut_bits != 0u16 {
+            let ntd = find_first_trackdir(mut_bits)
+            mut_bits = mut_bits & (~(1u16 << ntd.to_u16()))
+            let base_c: i32 = if is_diagonal_trackdir(ntd) { 100i32 } else { 71i32 }
+            let c = base_c
+            let cross = trackdir_crosses_trackdirs(bn.td)
+            if (cross & (1u16 << ntd.to_u16())) != 0u16 { c += 600i32 }
+            else if ntd != ship_next_trackdir(bn.td) { c += 100i32 }
+            if !ship_is_preferred_direction(st.map, new_tile, ntd) { c += 100i32 }
+            if v.engine_type < st.engines.len().to_u16() {
+                let e = st.engines[v.engine_type.to_u64()]
+                let wc = get_effective_water_class(st.map, new_tile)?
+                let frac = if wc == WATER_CLASS_SEA { e.ocean_speed_frac.to_u32() } else { e.canal_speed_frac.to_u32() }
+                if frac > 0u32 { c += 100i32 * (1i32 * frac.to_i32()) / (256i32 - frac.to_i32()) }
+            }
+            let ncost = bn.cost + c
+            let nest: i32 = if new_tile == dest_tile && (dest_td_bits & (1u16 << ntd.to_u16())) != 0u16 {
+                ncost
+            } else {
+                ncost + ship_octile_distance_cost(st.map, new_tile, ntd, dest_tile)
+            }
+            let nexd = trackdir_to_exitdir(ntd)
+            let found = ship_pf_find_key(nodes, new_tile, nexd)
+            if found is .Some(fi) {
+                if !nodes[fi].closed {
+                    if nest < nodes[fi].estimate {
+                        nodes[fi].td = ntd
+                        nodes[fi].parent = mut_best
+                        nodes[fi].cost = ncost
+                        nodes[fi].estimate = nest
+                    }
+                }
+            } else {
+                nodes.push(ShipPfNode { tile: new_tile, td: ntd, parent: mut_best, cost: ncost, estimate: nest, closed: false })
+            }
+        }
+        let _ = mb
+    }
+    return (TRACK_INVALID, false)
+}
+
+/// Test setup helper matching oracle `ship-dest` instrumentation.
+pub fn ship_set_dest_test(mut st: CommandState, vid: u32, dest: u32) {
+    let mv = st.vehicles[vid.to_u64()]
+    mv.dest_tile = dest
+    mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_GOTO_DEPOT
+    mv.current_order.flags = 0u8
+    st.vehicles[vid.to_u64()] = mv
 }

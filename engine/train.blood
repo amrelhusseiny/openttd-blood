@@ -4800,7 +4800,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
             } else if v0.vtype == VEHICLE_TYPE_SHIP {
                 if (v0.vehstatus & VEHSTATE_STOPPED) == 0u8 {
                     let mv = st.vehicles[idx]
-                    mv.running_ticks = mv.running_ticks + 1u8
+                    mv.running_ticks = std.u8.wrapping_add(mv.running_ticks, 1u8)
                     st.vehicles[idx] = mv
                 }
                 let _alive = ship_controller(mut st, idx.to_u32())?
