@@ -37,6 +37,11 @@ pub struct Station {
     loading_vehicles: Vec<u32>,
     goods_waiting: Vec<u32>,
     goods_meta: Vec<CargoMeta>,
+    goods_acceptance: u64,
+    spread_x: u32,
+    spread_y: u32,
+    spread_w: u32,
+    spread_h: u32,
 }
 
 /// port of: src/roadstop_base.h::RoadStop (state subset)
@@ -139,6 +144,7 @@ pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
         random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods, goods_meta: metas,
+        goods_acceptance: 0u64, spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
     }
 }
 
@@ -242,6 +248,150 @@ fn station_authority_allows(st: CommandState, tile: u32) -> bool {
         return rating > -200i32
     }
     return true
+}
+
+/// port of: src/station_base.h::Station::spread.Add(tile)
+pub fn station_spread_add(mut st: CommandState, sid: u16, tile: u32) {
+    if sid.to_u64() >= st.stations.len() { return }
+    let tx = tile_x(st.map, tile)
+    let ty = tile_y(st.map, tile)
+    let cur = st.stations[sid.to_u64()]
+    if cur.spread_w == 0u32 {
+        st.stations[sid.to_u64()].spread_x = tx
+        st.stations[sid.to_u64()].spread_y = ty
+        st.stations[sid.to_u64()].spread_w = 1u32
+        st.stations[sid.to_u64()].spread_h = 1u32
+        return
+    }
+    let mut_x = cur.spread_x
+    let mut_y = cur.spread_y
+    let mut_x2 = cur.spread_x + cur.spread_w
+    let mut_y2 = cur.spread_y + cur.spread_h
+    if tx < mut_x { mut_x = tx }
+    if ty < mut_y { mut_y = ty }
+    if tx + 1u32 > mut_x2 { mut_x2 = tx + 1u32 }
+    if ty + 1u32 > mut_y2 { mut_y2 = ty + 1u32 }
+    st.stations[sid.to_u64()].spread_x = mut_x
+    st.stations[sid.to_u64()].spread_y = mut_y
+    st.stations[sid.to_u64()].spread_w = mut_x2 - mut_x
+    st.stations[sid.to_u64()].spread_h = mut_y2 - mut_y
+}
+
+/// port of: src/station_cmd.cpp::GetTileCatchmentRadius
+fn tile_catchment_radius(st: CommandState, tile: u32) -> u32 {
+    let ty = get_station_type(st.map, tile)
+    if ty == STATION_TYPE_TRUCK || ty == STATION_TYPE_BUS { return 3u32 }
+    if ty == 0u8 { return 4u32 } // Rail
+    if ty == 8u8 { return 4u32 } // Airport/waypoint approximation for base station types
+    return 4u32
+}
+
+/// port of: src/town_cmd.cpp::AddAcceptedCargoOfHouse (base/default house subset)
+fn add_accepted_cargo_of_house(st: CommandState, tile: u32, mut acceptance: Vec<u32>) {
+    let hid = get_clean_house_type(st.map, tile)
+    if hid.to_u64() >= st.houses.houses.len() { return }
+    let hs = st.houses.houses[hid.to_u64()]
+    if hs.callback_mask != 0i64 { return } // NewGRF house callbacks not modeled yet
+    let i = 0u64
+    while i < hs.cargo_labels.len() && i < 3u64 && i < hs.cargo_acceptance.len() {
+        let label = hs.cargo_labels[i]
+        let amount = hs.cargo_acceptance[i]
+        if amount > 0i64 {
+            let ci = 0u64
+            while ci < st.cargoes.specs.len() {
+                if st.cargoes.specs[ci].label == label {
+                    acceptance[ci] = acceptance[ci] + amount.to_u32()
+                    break
+                }
+                ci += 1u64
+            }
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/station_cmd.cpp::GetAcceptanceAroundStation / UpdateStationAcceptance (base subset)
+pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
+    if sid.to_u64() >= st.stations.len() { return }
+    st.stations[sid.to_u64()].goods_acceptance = 0u64
+    let st0 = st.stations[sid.to_u64()]
+    if st0.spread_w == 0u32 || st0.spread_h == 0u32 { return }
+    let map_w = map_size_x(st.map)
+    let map_h = map_size_y(st.map)
+    let seen: Vec<u8> = []
+    let ti = 0u64
+    let tc = st.map.tiles.len()
+    while ti < tc {
+        seen.push(0u8)
+        ti += 1u64
+    }
+    let acceptance: Vec<u32> = []
+    let ci = 0u64
+    while ci < st.cargoes.specs.len() {
+        acceptance.push(0u32)
+        ci += 1u64
+    }
+    let sy = 0u32
+    while sy < st0.spread_h {
+        let sx = 0u32
+        while sx < st0.spread_w {
+            let tx = st0.spread_x + sx
+            let ty = st0.spread_y + sy
+            if tx < map_w && ty < map_h {
+                let tile = tile_xy(st.map, tx, ty)
+                if is_tile_type(st.map, tile, TILE_STATION) && get_station_index(st.map, tile) == sid {
+                    let r = tile_catchment_radius(st, tile)
+                    let y0 = if ty.to_i32() - r.to_i32() < 0i32 { 0u32 } else { ty - r }
+                    let y1 = if ty + r + 1u32 > map_h { map_h } else { ty + r + 1u32 }
+                    let x0 = if tx.to_i32() - r.to_i32() < 0i32 { 0u32 } else { tx - r }
+                    let x1 = if tx + r + 1u32 > map_w { map_w } else { tx + r + 1u32 }
+                    let yy = y0
+                    while yy < y1 {
+                        let xx = x0
+                        while xx < x1 {
+                            let t2 = tile_xy(st.map, xx, yy)
+                            if seen[t2.to_u64()] == 0u8 {
+                                seen[t2.to_u64()] = 1u8
+                                if is_tile_type(st.map, t2, TILE_HOUSE) {
+                                    add_accepted_cargo_of_house(st, t2, mut acceptance)
+                                }
+                            }
+                            xx += 1u32
+                        }
+                        yy += 1u32
+                    }
+                }
+            }
+            sx += 1u32
+        }
+        sy += 1u32
+    }
+    let fac = st.stations[sid.to_u64()].facilities
+    let mut_mask = 0u64
+    let c2 = 0u64
+    while c2 < st.cargoes.specs.len() && c2 < 64u64 {
+        let mut_amt = acceptance[c2]
+        let is_pass = (st.cargoes.specs[c2].classes & 1i64) != 0i64
+        if is_pass {
+            if (fac & ((1u8 << 0u8) | (1u8 << 2u8) | (1u8 << 3u8) | (1u8 << 4u8))) == 0u8 { mut_amt = 0u32 }
+        } else {
+            if (fac & ((1u8 << 0u8) | (1u8 << 1u8) | (1u8 << 3u8) | (1u8 << 4u8))) == 0u8 { mut_amt = 0u32 }
+        }
+        if mut_amt >= 8u32 { mut_mask = mut_mask | (1u64 << c2.to_u8()) }
+        c2 += 1u64
+    }
+    st.stations[sid.to_u64()].goods_acceptance = mut_mask
+}
+
+pub fn station_accepts_cargo(st: CommandState, sid: u16, cargo: u8) -> bool {
+    if sid.to_u64() < st.stations.len() && cargo < 64u8 {
+        return (st.stations[sid.to_u64()].goods_acceptance & (1u64 << cargo)) != 0u64
+    }
+    return false
+}
+pub fn station_goods_acceptance(st: CommandState, sid: u16) -> u64 {
+    if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].goods_acceptance }
+    return 0u64
 }
 
 /// port of: src/station_cmd.cpp::CmdBuildRoadStop (base class/spec, single-tile area subset)
@@ -405,6 +555,7 @@ pub fn cmd_build_road_stop(
                 if sid < st.stations.len() {
                     let fac = if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }
                     st.stations[sid].facilities = st.stations[sid].facilities | fac
+                    station_spread_add(mut st, mut_station_id, cur)
                 }
                 if find_road_stop_index(st, cur) is .Some(old_i) {
                     let old_rs = st.road_stops[old_i]
@@ -418,6 +569,9 @@ pub fn cmd_build_road_stop(
                 dy2 += 1u8
             }
             dx2 += 1u8
+        }
+        if mut_station_id.to_u64() < st.stations.len() {
+            update_station_acceptance(mut st, mut_station_id)
         }
     }
     return mut_cost

@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..e998f68
+index 0000000..b92d382
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,814 @@
+@@ -0,0 +1,828 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -797,6 +797,20 @@ index 0000000..e998f68
 +	out << "count " << rows.size() << "\n";
 +	for (const Row &r : rows) {
 +		out << "cargo " << r.station << " " << r.cargo << " " << r.waiting << "\n";
++	}
++}
++
++void DumpStationAcceptance(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-STATIONACCEPT 1\n";
++	for (const Station *st : Station::Iterate()) {
++		uint64_t mask = 0;
++		for (unsigned c = 0; c < NUM_CARGO && c < 64; c++) {
++			if (st->goods[c].status.Test(GoodsEntry::State::Acceptance)) mask |= (1ull << c);
++		}
++		out << "station " << st->index.base() << " " << mask << "\n";
 +	}
 +}
 +
@@ -1805,10 +1819,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..5da6c0b
+index 0000000..32c7492
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,721 @@
+@@ -0,0 +1,723 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1866,6 +1880,7 @@ index 0000000..5da6c0b
 +namespace Oracle {
 +void DumpStationCargoState(const std::string &path);
 +void DumpOrderState(const std::string &path);
++void DumpStationAcceptance(const std::string &path);
 +void DumpRoadStopState(const std::string &path); void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
 +extern void CallVehicleTicks();
 +
@@ -2478,7 +2493,8 @@ index 0000000..5da6c0b
 +			if (tok.size() > 1) Oracle::DumpTrainMotion(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
-+		} else if (op == "dump-order-state") {
++		} else if (op == "dump-station-acceptance") {
++			if (tok.size() > 1) Oracle::DumpStationAcceptance(tok[1]);		} else if (op == "dump-order-state") {
 +			if (tok.size() > 1) Oracle::DumpOrderState(tok[1]);		} else if (op == "dump-station-cargo") {
 +			if (tok.size() > 1) Oracle::DumpStationCargoState(tok[1]);
 +		} else if (op == "dump-roadstop-state") {

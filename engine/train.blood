@@ -4518,8 +4518,11 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                         if (lv.vehicle_flags & VEHICLE_FLAG_CARGO_UNLOADING) != 0u16 && unload_type != 4u8 {
                             let amount = if lv.cargo_count < 5u32 { lv.cargo_count } else { 5u32 }
                             let mut_unloaded = 0u32
-                            if amount > 0u32 && (unload_type == 1u8 || unload_type == 2u8) {
-                                // Station acceptance not modeled yet: Unload/Transfer move cargo to waiting.
+                            let accept = station_accepts_cargo(st, lv.last_station_visited, lv.cargo_type)
+                            let deliver = amount > 0u32 && accept && lv.cargo_first_station != lv.last_station_visited &&
+                                (unload_type == 0u8 || unload_type == 1u8)
+                            let transfer = amount > 0u32 && !deliver && (unload_type == 1u8 || unload_type == 2u8)
+                            if amount > 0u32 && (deliver || transfer) {
                                 let cur_tile = lv.tile
                                 let tx = (cur_tile & 0xFFu32).to_i32()
                                 let ty = ((cur_tile >> 8u8) & 0xFFu32).to_i32()
@@ -4540,19 +4543,27 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                     if dist_src < mut_dist { mut_dist = dist_src }
                                 }
                                 let feeder_part = if lv.cargo_count > 0u32 { (lv.cargo_feeder_share * amount.to_i64()) / lv.cargo_count.to_i64() } else { 0i64 }
-                                let share = cargo_pay_transfer(st, lv.cargo_type, amount, mut_dist, lv.cargo_periods, feeder_part)
-                                let mut_meta = CargoMeta.empty()
-                                mut_meta.first_station = lv.cargo_first_station
-                                mut_meta.source_xy = lv.cargo_source_xy
-                                mut_meta.travelled_x = lv.cargo_travelled_x - tx
-                                mut_meta.travelled_y = lv.cargo_travelled_y - ty
-                                mut_meta.periods = lv.cargo_periods
-                                mut_meta.feeder_share = lv.cargo_feeder_share + share
-                                station_add_cargo_packet(mut st, lv.last_station_visited, lv.cargo_type, amount, mut_meta)
-                                let mv_pay = st.vehicles[vid.to_u64()]
-                                mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
-                                mv_pay.cargo_feeder_share = mv_pay.cargo_feeder_share + share
-                                st.vehicles[vid.to_u64()] = mv_pay
+                                if deliver {
+                                    let profit = get_transported_goods_income(st, amount, mut_dist, lv.cargo_periods, lv.cargo_type)
+                                    let mv_pay = st.vehicles[vid.to_u64()]
+                                    mv_pay.cargo_payment_route_profit = mv_pay.cargo_payment_route_profit + profit
+                                    mv_pay.cargo_payment_visual_profit = mv_pay.cargo_payment_visual_profit + profit - feeder_part
+                                    st.vehicles[vid.to_u64()] = mv_pay
+                                } else {
+                                    let share = cargo_pay_transfer(st, lv.cargo_type, amount, mut_dist, lv.cargo_periods, feeder_part)
+                                    let mut_meta = CargoMeta.empty()
+                                    mut_meta.first_station = lv.cargo_first_station
+                                    mut_meta.source_xy = lv.cargo_source_xy
+                                    mut_meta.travelled_x = lv.cargo_travelled_x - tx
+                                    mut_meta.travelled_y = lv.cargo_travelled_y - ty
+                                    mut_meta.periods = lv.cargo_periods
+                                    mut_meta.feeder_share = lv.cargo_feeder_share + share
+                                    station_add_cargo_packet(mut st, lv.last_station_visited, lv.cargo_type, amount, mut_meta)
+                                    let mv_pay = st.vehicles[vid.to_u64()]
+                                    mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
+                                    mv_pay.cargo_feeder_share = mv_pay.cargo_feeder_share + share
+                                    st.vehicles[vid.to_u64()] = mv_pay
+                                }
                                 mut_unloaded = amount
                             }
                             let mv = st.vehicles[vid.to_u64()]
@@ -4580,8 +4591,13 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             }
                         }
                         let mv = st.vehicles[vid.to_u64()]
-                        if mv.cargo_payment_visual_transfer != 0i64 {
-                            mv.profit_this_year = mv.profit_this_year + (mv.cargo_payment_visual_transfer << 8i64)
+                        if mv.cargo_payment_route_profit != 0i64 || mv.cargo_payment_visual_profit != 0i64 || mv.cargo_payment_visual_transfer != 0i64 {
+                            if mv.cargo_payment_route_profit != 0i64 && mv.owner.to_u64() < st.companies.len() {
+                                st.companies[mv.owner.to_u64()].money = st.companies[mv.owner.to_u64()].money + mv.cargo_payment_route_profit
+                            }
+                            mv.profit_this_year = mv.profit_this_year + ((mv.cargo_payment_visual_profit + mv.cargo_payment_visual_transfer) << 8i64)
+                            mv.cargo_payment_route_profit = 0i64
+                            mv.cargo_payment_visual_profit = 0i64
                             mv.cargo_payment_visual_transfer = 0i64
                         }
                         mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_STOP_LOADING)
