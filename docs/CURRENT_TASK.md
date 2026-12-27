@@ -1,7 +1,7 @@
 # Current task
 
 ## Active sub-step
-- ID: C7.RS.1 DONE (reverse_at_signals=true golden); next multi-track signal semantics, road YAPF, C9-C14, phases D-G.
+- ID: C7.MT.1 DONE (parallel multi-track signal golden); next crossover/junction multi-track signal blocks, road YAPF, C9-C14, phases D-G.
 - Goal: continue C8-C14 and phases D-G; C7 remaining gaps are YAPF (needs C11 orders/stations), station/order/loading (C11), `reverse_at_signals=true`, multi-track signals.
 
 ## Blood files touched
