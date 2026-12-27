@@ -4545,7 +4545,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
     let j = 0u64
     while j < st.vehicles.len() {
         let v = st.vehicles[j]
-        if v.active && v.vtype == VEHICLE_TYPE_TRAIN && v.depot_unstop && v.first == v.index {
+        if v.active && (v.vtype == VEHICLE_TYPE_TRAIN || v.vtype == VEHICLE_TYPE_ROAD) && v.depot_unstop && v.first == v.index {
             let mv = st.vehicles[j]
             mv.vehstatus = mv.vehstatus & (~VEHSTATE_STOPPED)
             mv.depot_unstop = false
