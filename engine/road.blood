@@ -2187,7 +2187,9 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 mv2.current_order_type = OT_LOADING
                 mv2.cur_speed = 0u16
                 mv2.vehicle_flags = mv2.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
-                mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+                if mv2.order_index == 0u8 {
+                    mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+                }
                 mv2.current_order_time = 0i32
                 mv2.load_unload_ticks = 1u16
                 st.vehicles[v_id.to_u64()] = mv2
@@ -2236,7 +2238,9 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 mv.cur_speed = 0u16
                 mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
                 if v.current_order_type == OT_GOTO_STATION && v.order_dest == sid {
-                    mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+                    if mv.order_index == 0u8 {
+                        mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+                    }
                     mv.current_order_time = 0i32
                 }
                 mv.load_unload_ticks = 1u16
@@ -2608,8 +2612,11 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
             mv.current_order_type = OT_LEAVESTATION
             mv.refit_cap = mv.cargo_cap
             if mv.order_count > 0u8 {
-                let next_idx = mv.order_index + 1u8
-                mv.order_index = if next_idx >= mv.order_count { 0u8 } else { next_idx }
+                let cur_dest = if mv.order_index == 0u8 { mv.order_dest0 } else { mv.order_dest1 }
+                if cur_dest == mv.last_station_visited {
+                    let next_idx = mv.order_index + 1u8
+                    mv.order_index = if next_idx >= mv.order_count { 0u8 } else { next_idx }
+                }
             }
             st.vehicles[v_id.to_u64()] = mv
             let sid = c1.last_station_visited

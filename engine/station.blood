@@ -624,3 +624,28 @@ pub fn cmd_insert_order(
     }
     return CommandCost.new()
 }
+
+/// port of: src/order_cmd.cpp::CmdSkipToOrder (two-order subset)
+pub fn cmd_skip_to_order(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return cmd_error() }
+    if sel_ord == v.order_index || sel_ord >= v.order_count || v.order_count < 2u8 { return cmd_error() }
+    if flags.test(DoCommandFlag.Execute) {
+        if v.current_order_type == OT_LOADING {
+            station_remove_loading_vehicle(mut st, v.last_station_visited, veh_id)
+            let mv = st.vehicles[veh_id.to_u64()]
+            mv.current_order_type = OT_LEAVESTATION
+            mv.refit_cap = mv.cargo_cap
+            st.vehicles[veh_id.to_u64()] = mv
+        }
+        let mv2 = st.vehicles[veh_id.to_u64()]
+        mv2.order_index = sel_ord
+        st.vehicles[veh_id.to_u64()] = mv2
+    }
+    return CommandCost.new()
+}
