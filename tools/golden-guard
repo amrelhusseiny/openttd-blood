@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Fail check-all when new files under oracle/golden lack GOLDEN-APPROVED approval."""
+import subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+
+def main():
+    # Committed additions in HEAD must carry GOLDEN-APPROVED: in the commit message.
+    msg = git("log", "-1", "--pretty=%B").stdout
+    show = git("show", "--name-status", "--format=", "HEAD").stdout
+    new_committed = []
+    for line in show.splitlines():
+        p = line.split("\t")
+        if len(p) >= 2 and p[0].startswith("A") and p[1].startswith("oracle/golden/"):
+            new_committed.append(p[1])
+    if new_committed and "GOLDEN-APPROVED:" not in msg:
+        print("GOLDEN GUARD FAIL: HEAD added oracle/golden files without GOLDEN-APPROVED: " + ", ".join(new_committed))
+        return 1
+
+    # Untracked or staged new golden files are also unapproved until committed with the tag.
+    st = git("status", "--porcelain", "--", "oracle/golden").stdout
+    bad = []
+    for line in st.splitlines():
+        if len(line) < 4:
+            continue
+        code = line[:2]
+        path = line[3:]
+        if code == "??" or code.strip() == "A" or code == "A ":
+            bad.append(path)
+    if bad:
+        print("GOLDEN GUARD FAIL: uncommitted new oracle/golden files: " + ", ".join(bad))
+        return 1
+    print("GOLDEN GUARD OK")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

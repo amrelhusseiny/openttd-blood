@@ -35,6 +35,7 @@ for tool in calendar-verify command-verify content-verify c4-verify c5-verify c6
 done
 
 run fndiff python3 tools/fndiff/run.py
+run golden-guard python3 tools/golden-guard
 run savedump python3 tools/savedump/verify.py
 run game-run python3 tools/game-run/verify.py
 
