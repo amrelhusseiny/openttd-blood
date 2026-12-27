@@ -116,5 +116,21 @@ pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.
         }
         return
     }
+    if c == "overflowsafe" {
+        let edge: Vec<i64> = [std.i64.MIN, std.i64.MIN + 1i64, -1000000000000i64, -2i64, -1i64, 0i64, 1i64, 2i64, 1000000000000i64, std.i64.MAX - 1i64, std.i64.MAX]
+        let i = 0u64
+        while i < 10000u64 {
+            let a: i64 = if i < 11u64 { edge[i] } else { (std.u64.wrapping_mul(i, 11400714819323198485u64)).to_i64() }
+            let b: i64 = if i < 11u64 { edge[10u64 - i] } else { (std.u64.wrapping_mul(i * 37u64 + 11u64, 2654435761u64)).to_i64() }
+            let factor: i64 = ((i % 9u64).to_i64()) - 4i64
+            let x = engine.overflow_safe_add(a, b)
+            let y = engine.overflow_safe_sub(a, b)
+            let z = engine.overflow_safe_mul(a, factor)
+            let n = engine.overflow_safe_neg(a)
+            std.sys.Stdio.write_out("${x} ${y} ${z} ${n}\n")?
+            i += 1u64
+        }
+        return
+    }
     fail std.Malformed { at: 0 }
 }

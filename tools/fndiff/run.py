@@ -126,6 +126,22 @@ def main():
                 print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
         return 1
     print(f"FNDIFF OK case=history lines={len(cpp_h.splitlines())}")
+    oflags, oentry = flags_for("/command.cpp")
+    c7 = run(["clang++", "-std=c++20", "-O2", f"-I{ROOT}/oracle/openttd/src"] + oflags +
+             [str(ROOT / "tools/fndiff/overflowsafe.cpp"), "-o", "/tmp/fndiff_overflowsafe"],
+             cwd=oentry["directory"])
+    if c7.returncode != 0:
+        print(c7.stdout + c7.stderr, file=sys.stderr); return 1
+    cpp_o = run(["/tmp/fndiff_overflowsafe"]).stdout
+    blood_o = run(["/tmp/fndiff_blood", "overflowsafe"]).stdout
+    if cpp_o != blood_o:
+        print("FNDIFF FAIL overflowsafe")
+        a = cpp_o.splitlines(); b = blood_o.splitlines()
+        for i in range(min(len(a), len(b))):
+            if a[i] != b[i]:
+                print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
+        return 1
+    print(f"FNDIFF OK case=overflowsafe lines={len(cpp_o.splitlines())}")
     return 0
 
 if __name__ == "__main__":

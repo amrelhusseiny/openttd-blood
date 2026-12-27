@@ -1144,3 +1144,5 @@
 - **2026-12-27 M3 core/utf8.cpp port + V1**: Ported `EncodeUtf8`/`DecodeUtf8` to `engine/utf8.blood`; 10,000 codepoints + invalid-sequence fndiff cases pass (`FNDIFF OK case=utf8 lines=10010`).
 
 - **2026-12-27 M3 misc/history.cpp V1**: Added fndiff history case comparing `UpdateValidHistory`/`IsValidHistory` for 10,000 masks/month/age/range combinations against oracle `history.cpp.o`; `FNDIFF OK case=history lines=10000`.
+
+- **2026-12-27 V1 OverflowSafeInt fndiff case**: Compared Blood overflow_safe_add/sub/mul/neg against C++ `OverflowSafeInt<int64_t>` for 10,000 edge/random cases (`FNDIFF OK case=overflowsafe lines=10000`).
