@@ -50,3 +50,6 @@
 - `Train::Crash`: front engine victims (+2), frees reservation unless stuck, clears path reservation for each wagon and the other tunnel/bridge end reservation, updates approaching level crossing, then GroundVehicle::Crash clears `GoingUp/GoingDown`, Vehicle::Crash marks `Stopped` (primary) and `Crashed` on the chain, counts passengers via `CargoSpecData.classes & 1` and consumes `RandomRange(pass + 1)`, finally sets `crash_anim_pos` to 1 (or 4000 flooded).
 - `TrainCrashed`/`TrainsCrashed`: crash each chain once, then `ReserveTrackUnderConsist` for both (normal track first track bit, wormhole tunnel/bridge diag track, depot skipped).
 - `HandleCrashedTrain` smoke/explosion effects remain unported; collision golden stops at the crash tick (`crash_anim_pos == 1`) before effect creation.
+
+## Crash animation RNG and direction changes (C7.COL.2)
+- `HandleCrashedTrain`: increments `crash_anim_pos` each non-mode tick, consumes the exact `Chance16R(1,7,r)` random and possible second random for a small explosion (effect vehicle pool itself not modelled), and for `state <= 240` when `tick_counter & 3 == 0` calls `ChangeTrainDirRandomly` (per visible wagon: one `Random()`, low 2 bits select `DirDiff {Left45, Same, Same, Right45}`, direction changes and inclination/z update). Large/small effect vehicle creation and `DeleteLastWagon` at state >= 4440 remain unported.

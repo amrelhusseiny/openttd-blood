@@ -4165,12 +4165,75 @@ fn check_train_collision(mut st: CommandState, mf_id: u32) -> bool fails { std.M
     return false
 }
 
+/// port of: src/train_cmd.cpp::ChangeTrainDirRandomly
+fn train_change_dir_randomly(mut st: CommandState, consist_id: u32) -> bool fails { std.Malformed } {
+    let delta: Vec<u8> = [7u8, 0u8, 0u8, 1u8] // Left45, Same, Same, Right45
+    let cur = consist_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let v = st.vehicles[cur.to_u64()]
+        if (v.vehstatus & VEHSTATE_HIDDEN) == 0u8 {
+            let r = st.random_next()
+            let dsel = (r & 3u32).to_u64()
+            let mv = st.vehicles[cur.to_u64()]
+            mv.direction = change_dir(mv.direction, delta[dsel])
+            st.vehicles[cur.to_u64()] = mv
+            if mv.track != TRACKBITS_WORMHOLE {
+                let _ = train_update_z_position_and_inclination(mut st, cur)?
+            }
+        }
+        cur = st.vehicles[cur.to_u64()].next
+        guard += 1u64
+    }
+    return true
+}
+
+/// port of: src/train_cmd.cpp::HandleCrashedTrain
+fn train_handle_crashed_train(mut st: CommandState, consist_id: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[consist_id.to_u64()]
+    let state = v0.crash_anim_pos.to_i32() + 1i32
+    let mv0 = st.vehicles[consist_id.to_u64()]
+    mv0.crash_anim_pos = state.to_u16()
+    st.vehicles[consist_id.to_u64()] = mv0
+    // state == 4: CreateEffectVehicleRel large explosion (effect vehicle pool not modelled).
+    if state <= 200i32 {
+        // Chance16R(1, 7, r): r = Random(); Chance16I(1, 7, r)
+        let r = st.random_next()
+        let chance = ((std.u32.wrapping_add(std.u32.wrapping_mul(r & 0xFFFFu32, 7u32), 3u32) >> 16u32) < 1u32)
+        if chance {
+            let index = ((std.u32.wrapping_mul(r, 10u32)) >> 16u32).to_i32()
+            let cur = consist_id
+            let guard = 0u64
+            while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+                let idx = index - 1i32
+                index = idx
+                if idx < 0i32 {
+                    let _ = st.random_next()
+                    // CreateEffectVehicleRel small explosion at random offsets (effect pool not modelled).
+                    break
+                }
+                cur = st.vehicles[cur.to_u64()].next
+                guard += 1u64
+            }
+        }
+    }
+    let v1 = st.vehicles[consist_id.to_u64()]
+    if state <= 240i32 && (v1.tick_counter & 3u8) == 0u8 {
+        let _ = train_change_dir_randomly(mut st, consist_id)?
+    }
+    if state >= 4440i32 && (v1.tick_counter & 0x1Fu8) == 0u8 {
+        // DeleteLastWagon at end of crash animation is not ported yet (long animation gap).
+        fail std.Malformed { at: consist_id.to_u64() }
+    }
+    return true
+}
+
 /// port of: src/train_cmd.cpp::TrainLocoHandler (base non-collision/no-order subset)
 fn train_loco_handler(mut st: CommandState, consist_id: u32, mode: bool) -> bool fails { std.Malformed } {
     let c0 = st.vehicles[consist_id.to_u64()]
     if (c0.vehstatus & VEHSTATE_CRASHED) != 0u8 {
         if mode { return true }
-        fail std.Malformed { at: consist_id.to_u64() }
+        return train_handle_crashed_train(mut st, consist_id)?
     }
     if c0.force_proceed != TFP_NONE {
         let mv = st.vehicles[consist_id.to_u64()]
