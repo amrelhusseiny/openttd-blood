@@ -710,6 +710,28 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
     })
 }
 
+pub fn CommandState.add_loaded_company(mut st: CommandState, id: u8, money: i64, current_loan: i64, max_loan: i64, inaugurated: i32, is_ai: bool, colour: u8, face: u32, terraform_limit: u32, clear_limit: u32, tree_limit: u32) {
+    st.companies.push(Company {
+        id: id,
+        money: money,
+        money_fraction: 0u8,
+        current_loan: current_loan,
+        max_loan: max_loan,
+        inaugurated: inaugurated,
+        is_ai: is_ai,
+        colour: colour,
+        face: face,
+        face_style: 0u8,
+        president_name_2: 0u32,
+        name_1: 24577u16,
+        president_name_1: 28903u16,
+        terraform_limit: terraform_limit,
+        clear_limit: clear_limit,
+        tree_limit: tree_limit,
+        avail_railtypes: 0x01u64,
+    })
+}
+
 pub fn CommandState.pause_mode(st: CommandState) -> PauseModes { return st.pause_mode }
 pub fn CommandState.pause_mode_bits(st: CommandState) -> u8 { return st.pause_mode.bits }
 pub fn CommandState.set_pause_mode_bits(mut st: CommandState, bits: u8) { st.pause_mode = PauseModes.from_bits(bits) }

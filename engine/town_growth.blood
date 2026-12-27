@@ -459,7 +459,7 @@ fn build_town_house(mut st: CommandState, tid: u16, tile: u32, house: u16, rando
     update_town_growth_rate(mut st, tid)
 }
 
-fn get_town_radius_group(st: CommandState, tid: u16, tile: u32) -> u8 {
+pub fn get_town_radius_group(st: CommandState, tid: u16, tile: u32) -> u8 {
     let tx = tile_x(st.map, tile).to_i64()
     let ty = tile_y(st.map, tile).to_i64()
     let cx = tile_x(st.map, st.towns[tid.to_u64()].xy).to_i64()

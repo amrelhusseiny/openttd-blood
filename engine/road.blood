@@ -128,6 +128,98 @@ pub fn has_road_works(map: GameMap, tile: u32) -> bool {
     return get_roadside(map, tile) >= 6u8
 }
 
+/// port of: src/road_map.h::SetRoadside
+fn set_roadside(mut map: GameMap, tile: u32, s: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m6: (t.m6 & 0xC7u8) | ((s & 0x07u8) << 3u8), ..t }
+}
+
+/// port of: src/road_map.h::IncreaseRoadWorksCounter
+fn increase_road_works_counter(mut map: GameMap, tile: u32) -> bool {
+    let t = map.tiles[tile.to_u64()]
+    let c = ((t.m7 & 0x0Fu8) + 1u8) & 0x0Fu8
+    map.tiles[tile.to_u64()] = Tile { m7: (t.m7 & 0xF0u8) | c, ..t }
+    return c == 15u8
+}
+
+/// port of: src/road_map.h::StartRoadWorks
+fn start_road_works(mut map: GameMap, tile: u32) {
+    let rs = get_roadside(map, tile)
+    if rs == 0u8 || rs == 1u8 {
+        set_roadside(mut map, tile, 6u8)
+    } else {
+        set_roadside(mut map, tile, 7u8)
+    }
+}
+
+/// port of: src/road_map.h::TerminateRoadWorks
+fn terminate_road_works(mut map: GameMap, tile: u32) {
+    let rs = if get_roadside(map, tile) == 6u8 { 1u8 } else { 2u8 }
+    set_roadside(mut map, tile, rs)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m7: t.m7 & 0xF0u8, ..t }
+}
+
+/// port of: src/road_cmd.cpp::TileLoop_Road (temperate/toyland roadside subset)
+pub fn tile_loop_road(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    if is_road_depot(st.map, tile) { return true }
+    let tid_opt = calc_closest_town_engine(st, tile)
+    if !has_road_works(st.map, tile) {
+        let mut_grp = 0u8
+        if tid_opt is .Some(tid) {
+            mut_grp = get_town_radius_group(st, tid, tile)
+            let t = st.towns[tid.to_u64()]
+            let dist = distance_manhattan(st.map, t.xy, tile)
+            if t.road_build_months != 0u8 && (dist < 8u32 || mut_grp != 0u8) &&
+                is_normal_road(st.map, tile) {
+                let rb = get_road_bits(st.map, tile, ROADTRAMTYPE_ROAD)
+                let mut_cnt = 0u8
+                let bi = 0u8
+                while bi < 4u8 { if (rb & (1u8 << bi)) != 0u8 { mut_cnt += 1u8 }; bi += 1u8 }
+                if mut_cnt > 1u8 && get_tile_slope(st.map, tile) == SLOPE_FLAT &&
+                    ensure_no_vehicle_on_ground(mut st, tile).succeeded() {
+                    let r = st.random_next()
+                    let low = r & 0xFFFFu32
+                    if (((low * 40u32 + 20u32) >> 16u32) < 1u32) {
+                        start_road_works(mut st.map, tile)
+                        let _ = create_effect_vehicle_above(mut st,
+                            (tile_x(st.map, tile) * 16u32 + 7u32).to_i32(),
+                            (tile_y(st.map, tile) * 16u32 + 7u32).to_i32(), 0i32, 11u8)
+                        return true
+                    }
+                }
+            }
+        }
+        let new0 = if st.terrain.landscape == 3u8 {
+            if mut_grp == 0u8 { 1u8 } else if mut_grp == 1u8 { 2u8 } else if mut_grp == 2u8 { 3u8 } else if mut_grp == 3u8 { 3u8 } else { 3u8 }
+        } else {
+            if mut_grp == 0u8 { 1u8 } else if mut_grp == 1u8 { 2u8 } else if mut_grp == 2u8 { 2u8 } else if mut_grp == 3u8 { 5u8 } else { 3u8 }
+        }
+        let new1 = if st.terrain.landscape == 3u8 {
+            if mut_grp == 0u8 { 1u8 } else if mut_grp == 1u8 { 2u8 } else { 2u8 }
+        } else {
+            if mut_grp == 0u8 { 1u8 } else if mut_grp == 1u8 { 2u8 } else if mut_grp == 2u8 { 2u8 } else if mut_grp == 3u8 { 5u8 } else { 2u8 }
+        }
+        let mut_cur = get_roadside(st.map, tile)
+        if mut_cur == new0 { return true }
+        if mut_cur == new1 { mut_cur = new0 }
+        else if mut_cur == 0u8 { mut_cur = new1 }
+        else { mut_cur = 0u8 }
+        set_roadside(mut st.map, tile, mut_cur)
+        return true
+    }
+    if increase_road_works_counter(mut st.map, tile) {
+        terminate_road_works(mut st.map, tile)
+        if get_road_owner(st.map, tile, ROADTRAMTYPE_ROAD) == 0x0Fu8 {
+            let rt = ROADTYPE_ROAD
+            if rt != get_road_type_road(st.map, tile) {
+                set_road_type(mut st.map, tile, ROADTRAMTYPE_ROAD, rt)
+            }
+        }
+    }
+    return true
+}
+
 /// port of: src/road_map.h::GetRoadBits
 pub fn get_road_bits(map: GameMap, tile: u32, rtt: u8) -> u8 {
     let t = map.tiles[tile.to_u64()]

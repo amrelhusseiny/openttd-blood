@@ -34,8 +34,7 @@ pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malform
         return true
     }
     if ty == TILE_ROAD {
-        // Temperate/default road loop has no snow/desert or road-works side effects here.
-        return true
+        return tile_loop_road(mut st, tile)?
     }
     if ty == TILE_STATION {
         // Station tile loop requires station/road-stop animation; corpus has no stations here.

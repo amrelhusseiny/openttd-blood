@@ -116,7 +116,19 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
     st.set_trees_tick_ctr(d.trees_tick_counter)
     let ec = saveload.read_save_economy(save.view_of())?
     st.set_economy_fluct(ec.fluct)
-    st.add_company(0u8, 100000i64, 1950i32, false)
+    let scomps = saveload.read_save_companies(save.view_of())?
+    if scomps.len() == 0u64 {
+        st.add_company(0u8, 100000i64, 1950i32, false)
+    } else {
+        let sci = 0u64
+        while sci < scomps.len() {
+            let sc = scomps[sci]
+            st.add_loaded_company(sc.index().to_u8(), sc.money(), sc.current_loan(), sc.max_loan(),
+                sc.inaugurated_year(), sc.is_ai(), sc.colour(), sc.face(),
+                sc.terraform_limit(), sc.clear_limit(), sc.tree_limit())
+            sci += 1u64
+        }
+    }
     st.set_current_company(0u8)
     st.set_local_company(0u8)
 
@@ -422,7 +434,8 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
     let em = engine.TimerManager.new()
     let cm = engine.TimerManager.new()
     let mut_cur_tile = d.cur_tileloop_tile
-    engine.startup_company_rng(mut st)
+    let scomps0 = saveload.read_save_companies(save.view_of()) catch { _ => Vec.new<saveload.SaveCompany>() }
+    if scomps0.len() == 0u64 { engine.startup_company_rng(mut st) }
     let mut_company_tick = d.company_tick_counter
     let mut_comp_elapsed = d.competitors_interval_elapsed
     let mut_disaster = d.next_disaster_start

@@ -32,6 +32,12 @@ pub fn SaveCompany.inaugurated_year(c: SaveCompany) -> i32 { return c.inaugurate
 pub fn SaveCompany.is_ai(c: SaveCompany) -> bool { return c.is_ai }
 pub fn SaveCompany.index(c: SaveCompany) -> u16 { return c.index }
 pub fn SaveCompany.name(c: SaveCompany) -> str { return c.name.clone() }
+pub fn SaveCompany.max_loan(c: SaveCompany) -> i64 { return c.max_loan }
+pub fn SaveCompany.colour(c: SaveCompany) -> u8 { return c.colour }
+pub fn SaveCompany.face(c: SaveCompany) -> u32 { return c.face }
+pub fn SaveCompany.terraform_limit(c: SaveCompany) -> u32 { return c.terraform_limit }
+pub fn SaveCompany.clear_limit(c: SaveCompany) -> u32 { return c.clear_limit }
+pub fn SaveCompany.tree_limit(c: SaveCompany) -> u32 { return c.tree_limit }
 
 fn comp_signed(v: u64, size: u8) -> i64 {
     if size == 8u8 { return v.to_i64() }

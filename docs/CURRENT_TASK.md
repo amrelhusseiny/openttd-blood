@@ -1,21 +1,23 @@
 # Current task
 
 ## Active milestone
-- **M4** (TARGET v3 section 13): Vehicles/transport (train, roadveh, ship, aircraft, YAPF, orders, stations, cargo, linkgraph) using the V2 loop on vehicle saves: 30 days then 1 year identical on all 11 saves; recorded sessions replay identically. Unfreeze C9 here; C10 starts here. Replace invented structures (OrderList, cargo lists, GoodsEntry, RoadStop).
-- M3a/M3b/M3c/M3d DONE: all non-vehicle saves 30-day V2 parity; C3-C6 PASS; ADR 0003 V2 audit accepted; T1-T4 tooling complete; golden cache manifest in place.
+- **M4** (TARGET v3 section 13): Vehicles/transport using the V2 loop on vehicle saves (30 days then 1 year all 11 saves; recorded sessions replay identically); unfreeze C9, start C10; replace invented structures.
+- M3d DONE: C3-C6 PASS, T1-T4 done, golden manifest in place.
 
 ## Current divergence
-- Not yet measured for vehicle saves; next run V2 / bisect on vehicle corpus saves (`rail`, `road`, `ship`, `aircraft`).
+- `road` (and `ship` before company-load fix): state now matches through 1 day; next divergence `python3 tools/bisect road 1` -> tick 1354 chunk VEHS object 2 field <record> oracle=present blood=missing (VEHS writer only serializes effect vehicles; needs runtime road/ship/train/aircraft records).
+- `rail`: `GAME-RUN FAIL tileloop tick=1310 tile=9179` (rail tile loop not ported); `aircraft` had MAP7 divergence before company-load fix, re-measure next.
 
 ## C++ files/functions in scope
-- M4 vehicle transport files: `src/train_cmd.cpp`, `src/roadveh_cmd.cpp`, `src/ship_cmd.cpp`, `src/aircraft_cmd.cpp`, `src/vehicle.cpp`, `src/order_cmd.cpp`, `src/station_cmd.cpp`, cargo/linkgraph, YAPF; replace invented `OrderList`, cargo lists, `GoodsEntry`, `RoadStop`.
+- M4 vehicle save writer: `saveload/writer_sl.blood::write_vehs_effect_chunk` must serialize all active vehicle types from runtime `Vehicle` state (road/ship/train/aircraft + effect), replacing invented structures per TARGET M4.
+- Then rail tile loop (`src/rail_cmd.cpp::TileLoop_Rail`) and vehicle simulation divergences (train/road/ship/aircraft, YAPF, orders, stations, cargo, linkgraph).
 
 ## Blood files touched recently
-- Vehicle frozen paths now unfrozen at M4: `engine/ship.blood`, `engine/train.blood`, `engine/road.blood`, `engine/station.blood`, `engine/aircraft*.blood`, `tools/c7-verify/*`, `oracle/scripts/make_c7_*`..`make_c11_*`.
+- `tools/game-run/main.blood` (load existing PLYR companies instead of generating/startup RNG), `saveload/company_sl.blood` (accessors), `engine/command.blood` (`add_loaded_company`), `engine/road.blood` (`tile_loop_road` roadside subset + road works), `engine/town_growth.blood` (pub `get_town_radius_group`), `engine/tileloop.blood` (dispatch TILE_ROAD).
 
 ## DONE / IN PROGRESS
-- DONE: M3d milestone done; T1 V2 audit, T2 coverage (`STATE-VERIFIED=8/482`), T3 bisect, T4 golden storage, T5 C5+C6 PASS.
-- IN PROGRESS: M4 vehicle saves V2 30-day/1-year parity and recorded session replay.
+- DONE: M4 first increment: road/ship RNG divergence fixed by loading saved companies; road roadside tile-loop divergence fixed (road 1-day state/chunks match until VEHS writer); `sh tools/check-all` green.
+- IN PROGRESS: M4 vehicle save writer (VEHS all vehicle types).
 
 ## Exact next command
-`python3 tools/game-run/verify_save.py` (non-vehicle baseline); then run vehicle saves V2/bisect and inspect `docs/NEXT.md`.
+`python3 tools/bisect road 1`

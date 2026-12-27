@@ -354,7 +354,7 @@ Total files: **482**
 | 342 | `src/saveload/cargomonitor_sl.cpp` | SKELETON | skeleton generated |
 | 343 | `src/saveload/cargopacket_sl.cpp` | SKELETON | skeleton generated |
 | 344 | `src/saveload/cheat_sl.cpp` | SKELETON | skeleton generated |
-| 345 | `src/saveload/company_sl.cpp` | PORTED | engine port comments present; audit under M1 |
+| 345 | `src/saveload/company_sl.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 8 passing runs; see docs/COVERAGE.md |
 | 346 | `src/saveload/depot_sl.cpp` | PORTED | engine port comments present; audit under M1 |
 | 347 | `src/saveload/economy_sl.cpp` | PORTED | engine port comments present; audit under M1 |
 | 348 | `src/saveload/engine_sl.cpp` | PORTED | engine port comments present; audit under M1 |
