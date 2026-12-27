@@ -187,7 +187,12 @@ fn make_industry_tile_bigger(mut st: CommandState, tile: u32) fails { std.Malfor
     } else if gfx >= GFX_PLASTIC_FOUNTAIN_ANIMATED_1 && gfx <= GFX_PLASTIC_FOUNTAIN_ANIMATED_8 {
         add_animated_tile(mut st, tile)
     }
-    // GFX_POWERPLANT_CHIMNEY creates a smoke effect vehicle; effect-vehicle state is rendering-only.
+    if gfx == GFX_POWERPLANT_CHIMNEY {
+        let tx = tile_x(st.map, tile).to_i32()
+        let ty = tile_y(st.map, tile).to_i32()
+        let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT + 59i32
+        let _ = create_effect_vehicle(mut st, tx * 16i32 + 15i32, ty * 16i32 + 14i32, z, 0u8)
+    }
 }
 
 fn set_industry_gfx_low_high_check(st: CommandState, tile: u32) fails { std.Malformed } {
@@ -253,7 +258,9 @@ pub fn tile_loop_industry(mut st: CommandState, tile: u32) -> bool fails { std.M
     } else if gfx == GFX_POWERPLANT_SPARKS {
         if industry_tile_chance16(mut st, 1u32, 3u32) { add_animated_tile(mut st, tile) }
     } else if gfx == GFX_COPPER_MINE_CHIMNEY {
-        // CreateEffectVehicleAbove smoke effect is rendering-only.
+        let tx = tile_x(st.map, tile).to_i32()
+        let ty = tile_y(st.map, tile).to_i32()
+        let _ = create_effect_vehicle_above(mut st, tx * 16i32 + 6i32, ty * 16i32 + 6i32, 43i32, 11u8)
     } else if gfx == GFX_TOY_FACTORY {
         let idx = get_industry_index(st.map, tile).to_u64()
         if idx < st.industries.len() && st.industries[idx].was_cargo_delivered != 0u8 {
@@ -262,7 +269,18 @@ pub fn tile_loop_industry(mut st: CommandState, tile: u32) -> bool fails { std.M
             add_animated_tile(mut st, tile)
         }
     } else if gfx == GFX_BUBBLE_GENERATOR {
-        let _dir = st.random_next() & 3u32
+        let dir = st.random_next() & 3u32
+        let bx: Vec<i32> = [11i32, 0i32, -4i32, -14i32]
+        let by: Vec<i32> = [-4i32, -10i32, -4i32, 1i32]
+        let bz: Vec<i32> = [49i32, 59i32, 60i32, 65i32]
+        let tx = tile_x(st.map, tile).to_i32()
+        let ty = tile_y(st.map, tile).to_i32()
+        let vid = create_effect_vehicle_above(mut st, tx * 16i32 + bx[dir.to_u64()], ty * 16i32 + by[dir.to_u64()], bz[dir.to_u64()], 9u8)
+        if vid is .Some(id) {
+            let v = st.vehicles[id.to_u64()]
+            v.animation_substate = dir.to_u8()
+            st.vehicles[id.to_u64()] = v
+        }
     } else if gfx == GFX_TOFFEE_QUARRY {
         add_animated_tile(mut st, tile)
     } else if gfx == GFX_SUGAR_MINE_SIEVE {

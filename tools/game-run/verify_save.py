@@ -32,37 +32,39 @@ def main():
     oracle = ROOT / "oracle/build/openttd"
     oenv = os.environ.copy()
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
-    for days in (1, 30):
-        ost = f"/tmp/oracle_save_{days}.state"; osav = f"/tmp/oracle_save_{days}.sav"
-        script = f"/tmp/oracle_save_{days}.txt"
+    for save, days in [("temperate", 1), ("temperate", 30),
+                       ("arctic", 30), ("flat", 30), ("steep", 30),
+                       ("town_industry", 30), ("toyland", 30), ("tropic", 30)]:
+        ost = f"/tmp/oracle_save_{save}_{days}.state"; osav = f"/tmp/oracle_save_{save}_{days}.sav"
+        script = f"/tmp/oracle_save_{save}_{days}.txt"
         Path(script).write_text(f"run-days {days}\ndump-state {ost}\nsave {osav}\nquit\n")
         oenv["OTTD_ORACLE_SCRIPT"] = script
         o = subprocess.run([str(oracle), "-v", "oracle", "-s", "null", "-m", "null", "-b", "8bpp-simple",
-                            "-I", "OpenGFX", "-g", str(ROOT / "oracle/saves/temperate.sav")],
+                            "-I", "OpenGFX", "-g", str(ROOT / "oracle/saves" / f"{save}.sav")],
                            cwd=ROOT, env=oenv, capture_output=True, text=True)
         if o.returncode != 0:
-            print(f"V2 oracle failure days={days}"); return 1
-        bsave = f"/tmp/blood_save_{days}.sav"
-        br = subprocess.run(["/tmp/game_run", str(ROOT), "temperate", str(days), "0", "", bsave],
+            print(f"V2 oracle failure save={save} days={days}"); return 1
+        bsave = f"/tmp/blood_save_{save}_{days}.sav"
+        br = subprocess.run(["/tmp/game_run", str(ROOT), save, str(days), "0", "", bsave],
                             capture_output=True, text=True)
         if br.returncode != 0:
-            print(f"V2 blood failure days={days}: {br.stdout} {br.stderr}"); return 1
+            print(f"V2 blood failure save={save} days={days}: {br.stdout} {br.stderr}"); return 1
         a = parse_state(Path(ost).read_text(errors="ignore")); b = parse_state(br.stdout)
         bad = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
         if bad:
-            print(f"V2 STATE DIFF days={days}: " + ", ".join(bad[:8])); return 1
+            print(f"V2 STATE DIFF save={save} days={days}: " + ", ".join(bad[:8])); return 1
         od = subprocess.run(["/tmp/savedump", osav], capture_output=True, text=True)
         bd = subprocess.run(["/tmp/savedump", bsave], capture_output=True, text=True)
         if od.returncode != 0 or bd.returncode != 0:
-            print(f"V2 savedump failure days={days}"); return 1
+            print(f"V2 savedump failure save={save} days={days}"); return 1
         oc = chunk_lines(od.stdout); bc = chunk_lines(bd.stdout)
         if oc != bc:
             for i in range(max(len(oc), len(bc))):
                 x = oc[i] if i < len(oc) else "<missing>"; y = bc[i] if i < len(bc) else "<missing>"
                 if x != y:
-                    print(f"V2 CHUNK DIFF days={days} line {i}: got={y} want={x}"); break
+                    print(f"V2 CHUNK DIFF save={save} days={days} line {i}: got={y} want={x}"); break
             return 1
-        print(f"V2 SAVE OK save=temperate days={days} chunks={len(oc)} state=ok")
+        print(f"V2 SAVE OK save={save} days={days} chunks={len(oc)} state=ok")
     return 0
 
 if __name__ == "__main__":

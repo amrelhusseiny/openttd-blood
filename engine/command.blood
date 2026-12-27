@@ -606,30 +606,66 @@ pub fn startup_company_rng(mut st: CommandState) {
     let mut_colour = colours[0]
     if mut_colour >= 16u8 { mut_colour = 0u8 }
 
-    // RandomiseCompanyManagerFace: style + bits; scale style-3 (default/face3) variables.
+    // RandomiseCompanyManagerFace: style + bits; scale active face variables for the selected style.
     let style_raw = st.random_next()
     let style = scale_to_limit(style_raw, 4u32)
     let bits_raw = st.random_next()
     let mut_bits = bits_raw
-    if style == 2u32 {
-        let mut_active = (1u64 << 13u64) - 1u64
-        if ((bits_raw >> 3u32) & 1u32) != 0u32 { mut_active = mut_active & (~((1u64 << 6u64) | (1u64 << 7u64))) }
-        else { mut_active = mut_active & (~(1u64 << 5u64)) }
+    let offs: Vec<u8> = []
+    let lens: Vec<u8> = []
+    let vals: Vec<u32> = []
+    let mut_active = 0u64
+    if style == 0u32 {
+        // default/face1
+        let o: Vec<u8> = [3u8,4u8,5u8,0u8,7u8,9u8,13u8,13u8,17u8,20u8,26u8,24u8,28u8,31u8]
+        let l: Vec<u8> = [1u8,1u8,2u8,0u8,2u8,4u8,2u8,4u8,3u8,4u8,2u8,2u8,3u8,1u8]
+        let v: Vec<u32> = [2u32,2u32,3u32,1u32,4u32,12u32,3u32,12u32,8u32,9u32,4u32,3u32,6u32,2u32]
+        let i = 0u64
+        while i < o.len() { offs.push(o[i]); lens.push(l[i]); vals.push(v[i]); i += 1u64 }
+        mut_active = (1u64 << 14u64) - 1u64
+        if ((bits_raw >> 3u32) & 1u32) != 0u32 { mut_active = mut_active & (~((1u64 << 7u64) | (1u64 << 8u64))) } else { mut_active = mut_active & (~(1u64 << 6u64)) }
+        if ((bits_raw >> 4u32) & 1u32) != 0u32 { mut_active = mut_active & (~0u64) } else { mut_active = mut_active & (~(1u64 << 13u64)) }
+    } else if style == 1u32 {
+        // default/face2
+        let o: Vec<u8> = [3u8,4u8,5u8,0u8,0u8,9u8,13u8,17u8,20u8,26u8,24u8,28u8,31u8]
+        let l: Vec<u8> = [1u8,1u8,2u8,0u8,0u8,4u8,4u8,3u8,4u8,2u8,2u8,3u8,1u8]
+        let v: Vec<u32> = [2u32,2u32,3u32,1u32,1u32,16u32,10u32,4u32,5u32,4u32,3u32,3u32,2u32]
+        let i = 0u64
+        while i < o.len() { offs.push(o[i]); lens.push(l[i]); vals.push(v[i]); i += 1u64 }
+        mut_active = (1u64 << 13u64) - 1u64
+        if ((bits_raw >> 3u32) & 1u32) != 0u32 { mut_active = mut_active & (~0u64) } else { mut_active = mut_active & (~(1u64 << 11u64)) }
+        if ((bits_raw >> 4u32) & 1u32) != 0u32 { mut_active = mut_active & (~0u64) } else { mut_active = mut_active & (~(1u64 << 12u64)) }
+    } else if style == 2u32 {
+        // default/face3
+        let o: Vec<u8> = [3u8,4u8,0u8,7u8,9u8,13u8,13u8,17u8,20u8,26u8,24u8,28u8,31u8]
+        let l: Vec<u8> = [1u8,1u8,0u8,2u8,4u8,2u8,4u8,3u8,4u8,2u8,2u8,3u8,1u8]
+        let v: Vec<u32> = [2u32,2u32,1u32,2u32,11u32,3u32,9u32,4u32,5u32,4u32,3u32,6u32,2u32]
+        let i = 0u64
+        while i < o.len() { offs.push(o[i]); lens.push(l[i]); vals.push(v[i]); i += 1u64 }
+        mut_active = (1u64 << 13u64) - 1u64
+        if ((bits_raw >> 3u32) & 1u32) != 0u32 { mut_active = mut_active & (~((1u64 << 6u64) | (1u64 << 7u64))) } else { mut_active = mut_active & (~(1u64 << 5u64)) }
         if ((bits_raw >> 4u32) & 1u32) != 0u32 { mut_active = mut_active & (~(1u64 << 12u64)) }
-        let offs: Vec<u8> = [3u8,4u8,0u8,7u8,9u8,13u8,13u8,17u8,20u8,26u8,24u8,28u8,31u8]
-        let lens: Vec<u8> = [1u8,1u8,0u8,2u8,4u8,2u8,4u8,3u8,4u8,2u8,2u8,3u8,1u8]
-        let vals: Vec<u32> = [2u32,2u32,1u32,2u32,11u32,3u32,9u32,4u32,5u32,4u32,3u32,6u32,2u32]
-        let vi = 0u64
-        while vi < 13u64 {
-            if (mut_active & (1u64 << vi)) != 0u64 && lens[vi] > 0u8 {
-                let ln = lens[vi].to_u32()
-                let mask: u32 = ((1u32 << ln) - 1u32) << offs[vi].to_u32()
-                let raw = (mut_bits & mask) >> offs[vi].to_u32()
-                let scaled = raw % vals[vi]
-                mut_bits = (mut_bits & (~mask)) | (scaled << offs[vi].to_u32())
-            }
-            vi += 1u64
+    } else {
+        // default/face4
+        let o: Vec<u8> = [3u8,4u8,0u8,7u8,9u8,13u8,17u8,20u8,26u8,24u8,28u8,31u8]
+        let l: Vec<u8> = [1u8,1u8,0u8,2u8,4u8,4u8,3u8,4u8,2u8,2u8,3u8,1u8]
+        let v: Vec<u32> = [2u32,2u32,1u32,2u32,16u32,9u32,5u32,5u32,4u32,3u32,3u32,2u32]
+        let i = 0u64
+        while i < o.len() { offs.push(o[i]); lens.push(l[i]); vals.push(v[i]); i += 1u64 }
+        mut_active = (1u64 << 12u64) - 1u64
+        if ((bits_raw >> 3u32) & 1u32) != 0u32 { mut_active = mut_active & (~0u64) } else { mut_active = mut_active & (~(1u64 << 10u64)) }
+        if ((bits_raw >> 4u32) & 1u32) != 0u32 { mut_active = mut_active & (~0u64) } else { mut_active = mut_active & (~(1u64 << 11u64)) }
+    }
+    let vi = 0u64
+    while vi < offs.len() {
+        if (mut_active & (1u64 << vi)) != 0u64 && lens[vi] > 0u8 {
+            let ln = lens[vi].to_u32()
+            let mask: u32 = ((1u32 << ln) - 1u32) << offs[vi].to_u32()
+            let raw = (mut_bits & mask) >> offs[vi].to_u32()
+            let scaled = raw % vals[vi]
+            mut_bits = (mut_bits & (~mask)) | (scaled << offs[vi].to_u32())
         }
+        vi += 1u64
     }
     let pres_seed = st.random_next()
     if st.companies.len() > 0u64 {

@@ -57,7 +57,7 @@ fn tile_loop_house(mut st: CommandState, tile: u32) {
     if !is_house_completed(st.map, tile) {
         let flags = if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].building_flags } else { 0i64 }
         let mut_tiles: Vec<u32> = []
-        mut_tiles.push(tile)
+        if (flags & 29i64) != 0i64 { mut_tiles.push(tile) }
         if (flags & 24i64) != 0i64 { mut_tiles.push(tile_add_xy(st.map, tile, 0i32, 1i32)) }
         if (flags & 20i64) != 0i64 { mut_tiles.push(tile_add_xy(st.map, tile, 1i32, 0i32)) }
         if (flags & 16i64) != 0i64 { mut_tiles.push(tile_add_xy(st.map, tile, 1i32, 1i32)) }

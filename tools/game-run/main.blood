@@ -101,8 +101,9 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
     ts.set_extra_tree_placement(2u8)
     ts.set_build_on_slopes(true)
     ts.set_autoslope(true)
-    ts.set_landscape(0u8)
-    ts.set_snow_line_height(15u8)
+    let sv_settings = saveload.read_save_settings(save.view_of()) catch { _ => saveload.SaveSettings { landscape: 0u8, snow_line_height: 10u8, tree_placer: 2u8 } }
+    ts.set_landscape(sv_settings.landscape)
+    ts.set_snow_line_height(sv_settings.snow_line_height)
     ts.set_dist_local_authority(20u8)
     st.set_terrain(ts)
     let cfg_text = std.sys.Fs.read_text("${root}/oracle/golden/c4_before.c4settings")?
@@ -313,20 +314,25 @@ priv fn write_blood_save(
     let cpatch = saveload.patch_table_chunk(cch, 3u8, cp)?
     repls.push(saveload.ChunkReplacement { tag: "CITY".clone(), data: cpatch.0 })
 
-    // VEHS effect progress/sprite patches
-    let vp: Vec<saveload.FieldPatch> = []
+    // VEHS active effect vehicle records
+    let vrecs: Vec<saveload.EffectRecord> = []
     let vi = 0u64
     while vi < st.vehicles.len() {
         let v = st.vehicles[vi]
         if v.active && v.vtype == 4u8 {
-            vp.push(saveload.FieldPatch { record: v.index, path: "effect[0].progress".clone(), value: v.progress.to_u64() })
-            vp.push(saveload.FieldPatch { record: v.index, path: "effect[0].sprite_cache.sprite_seq.seq[0].sprite".clone(), value: v.sprite.to_u64() })
+            vrecs.push(saveload.EffectRecord {
+                index: v.index, subtype: v.subtype, tile: v.tile,
+                x_pos: v.x_pos, y_pos: v.y_pos, z_pos: v.z_pos,
+                sprite: v.sprite, progress: v.progress, vehstatus: v.vehstatus,
+                animation_state: v.animation_state, animation_substate: v.animation_substate,
+                spritenum: v.spritenum,
+            })
         }
         vi += 1u64
     }
     let vch = chunk_bytes(rv, spans.clone(), "VEHS")?
-    let vpatch = saveload.patch_table_chunk(vch, 4u8, vp)?
-    repls.push(saveload.ChunkReplacement { tag: "VEHS".clone(), data: vpatch.0 })
+    let vnew = saveload.write_vehs_effect_chunk(vch, vrecs)?
+    repls.push(saveload.ChunkReplacement { tag: "VEHS".clone(), data: vnew })
 
     // ANIT list
     let ach = chunk_bytes(rv, spans.clone(), "ANIT")?
@@ -469,7 +475,13 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         std.sys.Stdio.write_out("company ${c.id} money ${c.money} inaugurated ${c.inaugurated} ai 0\n") catch { _ => return 2u8 }
         ci += 1u64
     }
-    std.sys.Stdio.write_out("vehicles ${st.vehicles.len()}\n") catch { _ => return 2u8 }
+    let active_vehicles = 0u64
+    let avi = 0u64
+    while avi < st.vehicles.len() {
+        if st.vehicles[avi].active { active_vehicles += 1u64 }
+        avi += 1u64
+    }
+    std.sys.Stdio.write_out("vehicles ${active_vehicles}\n") catch { _ => return 2u8 }
     let vi = 0u64
     while vi < st.vehicles.len() {
         let v = st.vehicles[vi]

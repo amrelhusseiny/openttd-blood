@@ -1,0 +1,363 @@
+// Effect vehicle creation, tick and deletion (EV_CHIMNEY_SMOKE .. EV_COPPER_MINE_SMOKE).
+// port of: src/effectvehicle.cpp::CreateEffectVehicle/CreateEffectVehicleAbove/_effect_procs
+namespace engine
+
+@derive(Copy)
+struct BubbleMove {
+    x: i32,
+    y: i32,
+    z: i32,
+    image: u8,
+}
+
+fn bubble_float_sw() -> Vec<i32> { return [0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 1, 4, 0, 0] }
+fn bubble_float_ne() -> Vec<i32> { return [0, 0, 1, 0, -1, 0, 1, 1, 0, 0, 1, 0, -1, 0, 1, 2, 1, 4, 0, 0] }
+fn bubble_float_se() -> Vec<i32> { return [0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 2, 1, 4, 0, 0] }
+fn bubble_float_nw() -> Vec<i32> { return [0, 0, 1, 0, 0, -1, 1, 1, 0, 0, 1, 0, 0, -1, 1, 2, 1, 4, 0, 0] }
+fn bubble_burst() -> Vec<i32> { return [0, 0, 1, 2, 0, 0, 1, 7, 0, 0, 1, 8, 0, 0, 1, 9, 0, 4, 0, 0] }
+fn bubble_absorb() -> Vec<i32> { return [0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 2, 1, 3, 0, 1, 1, 3, 1, 2, 1, 3, 0, 1, 1, 3, 2, 2, 1, 3, 0, 1, 1, 3, 1, 2, 1, 3, 0, 1, 0, 1, 2, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 2, 4, 0, 0, 0, 0, 0, 10, 0, 0, 0, 11, 0, 0, 0, 12, 0, 0, 0, 13, 0, 0, 0, 14, 0, 4, 0, 0] }
+
+fn bubble_move_at(spritenum: u8, state: u64) -> BubbleMove {
+    let idx = state * 4u64
+    let table: Vec<i32> = if spritenum == 1u8 { bubble_float_sw() }
+        else if spritenum == 2u8 { bubble_float_ne() }
+        else if spritenum == 3u8 { bubble_float_se() }
+        else if spritenum == 4u8 { bubble_float_nw() }
+        else if spritenum == 5u8 { bubble_burst() }
+        else { bubble_absorb() }
+    return BubbleMove { x: table[idx], y: table[idx + 1u64], z: table[idx + 2u64], image: table[idx + 3u64].to_u8() }
+}
+
+/// port of: src/effectvehicle.cpp::CreateEffectVehicle
+pub fn create_effect_vehicle(mut st: CommandState, x: i32, y: i32, z: i32, subtype: u8) -> Option<u32> {
+    if !vehicle_can_allocate(st, 1u64) { return .None }
+    let idx = effect_allocate(mut st)
+    if idx is .Some(vid) {
+    let v = default_vehicle(vid, 4u8)
+    v.tile = 0u32
+    v.x_pos = x
+    v.y_pos = y
+    v.z_pos = z
+    v.vehstatus = 4u8
+    v.subtype = subtype
+    st.vehicles[vid.to_u64()] = v
+    effect_init(mut st, vid, subtype)
+    return .Some(vid)
+    }
+    return .None
+}
+
+fn effect_allocate(mut st: CommandState) -> Option<u32> {
+    let i = 0u64
+    while i < st.vehicles.len() {
+        if !st.vehicles[i].active {
+            st.vehicles[i] = default_vehicle(i.to_u32(), 4u8)
+            return .Some(i.to_u32())
+        }
+        i += 1u64
+    }
+    if st.vehicles.len() < VEHICLE_POOL_MAX.to_u64() {
+        let idx = st.vehicles.len().to_u32()
+        st.vehicles.push(default_vehicle(idx, 4u8))
+        return .Some(idx)
+    }
+    return .None
+}
+
+fn effect_init(mut st: CommandState, vid: u32, subtype: u8) {
+    let v = st.vehicles[vid.to_u64()]
+    if subtype == 0u8 {
+        let r = st.random_next()
+        v.sprite = (3701u32 + ((r >> 0u32) & 7u32)).to_u16()
+        v.progress = ((r >> 16u32) & 7u32).to_u8()
+    } else if subtype == 1u8 {
+        v.sprite = 3079u16
+        v.progress = 12u8
+    } else if subtype == 2u8 {
+        v.sprite = 3073u16
+        v.progress = 0u8
+    } else if subtype == 3u8 {
+        v.sprite = 3084u16
+        v.progress = 1u8
+    } else if subtype == 5u8 {
+        v.sprite = 3709u16
+        v.progress = 0u8
+    } else if subtype == 6u8 {
+        v.sprite = 3737u16
+        v.progress = 0u8
+    } else if subtype == 7u8 {
+        v.sprite = 3725u16
+        v.progress = 0u8
+    } else if subtype == 8u8 {
+        v.sprite = 1416u16
+        v.progress = 0u8
+        v.animation_state = 0u32
+        v.animation_substate = 0u8
+    } else if subtype == 9u8 {
+        v.sprite = 4751u16
+        v.spritenum = 0u8
+        v.progress = 0u8
+    } else {
+        v.sprite = 2040u16
+        v.progress = 12u8
+    }
+    st.vehicles[vid.to_u64()] = v
+}
+
+/// port of: src/effectvehicle.cpp::CreateEffectVehicleAbove (industry tile subset)
+pub fn create_effect_vehicle_above(mut st: CommandState, x: i32, y: i32, z: i32, subtype: u8) -> Option<u32> {
+    let mx = map_max_x(st.map) * 16u32
+    let my = map_max_y(st.map) * 16u32
+    let sx = if x < 0i32 { 0i32 } else if x > mx.to_i32() { mx.to_i32() } else { x }
+    let sy = if y < 0i32 { 0i32 } else if y > my.to_i32() { my.to_i32() } else { y }
+    let tile = tile_virt_xy(st.map, sx, sy)
+    let zz = get_tile_max_z(st.map, tile) * TILE_HEIGHT + z
+    return create_effect_vehicle(mut st, x, y, zz, subtype)
+}
+
+fn increment_effect_sprite(mut st: CommandState, vid: u32, last: u16) -> bool {
+    let v = st.vehicles[vid.to_u64()]
+    if v.sprite != last {
+        v.sprite = v.sprite + 1u16
+        st.vehicles[vid.to_u64()] = v
+        return true
+    }
+    return false
+}
+
+fn delete_effect_vehicle(mut st: CommandState, vid: u32) {
+    let v = st.vehicles[vid.to_u64()]
+    v.active = false
+    st.vehicles[vid.to_u64()] = v
+}
+
+/// port of: src/effectvehicle.cpp::EffectVehicle::Tick
+pub fn effect_vehicle_tick(mut st: CommandState, vid: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[vid.to_u64()]
+    let subtype = v0.subtype
+    if subtype == 0u8 {
+        let v = st.vehicles[vid.to_u64()]
+        if v.progress > 0u8 {
+            v.progress = v.progress - 1u8
+            st.vehicles[vid.to_u64()] = v
+        } else {
+            let tile = tile_virt_xy(st.map, v.x_pos, v.y_pos)
+            if !is_tile_type(st.map, tile, TILE_INDUSTRY) {
+                delete_effect_vehicle(mut st, vid)
+                return false
+            }
+            if !increment_effect_sprite(mut st, vid, 3708u16) {
+                let mv = st.vehicles[vid.to_u64()]
+                mv.sprite = 3701u16
+                st.vehicles[vid.to_u64()] = mv
+            }
+            let mv = st.vehicles[vid.to_u64()]
+            mv.progress = 7u8
+            st.vehicles[vid.to_u64()] = mv
+        }
+        return true
+    }
+    if subtype == 1u8 {
+        let v = st.vehicles[vid.to_u64()]
+        v.progress = std.u8.wrapping_add(v.progress, 1u8)
+        let p = v.progress
+        st.vehicles[vid.to_u64()] = v
+        if (p & 7u8) == 0u8 {
+            let mv = st.vehicles[vid.to_u64()]
+            mv.z_pos = mv.z_pos + 1i32
+            st.vehicles[vid.to_u64()] = mv
+        }
+        if (p & 0x0Fu8) == 4u8 {
+            if !increment_effect_sprite(mut st, vid, 3083u16) {
+                delete_effect_vehicle(mut st, vid)
+                return false
+            }
+        }
+        return true
+    }
+    if subtype == 2u8 {
+        let v = st.vehicles[vid.to_u64()]
+        v.progress = std.u8.wrapping_add(v.progress, 1u8)
+        let p = v.progress
+        st.vehicles[vid.to_u64()] = v
+        if (p & 3u8) == 0u8 {
+            let mv = st.vehicles[vid.to_u64()]
+            mv.z_pos = mv.z_pos + 1i32
+            st.vehicles[vid.to_u64()] = mv
+        } else if (p & 7u8) == 1u8 {
+            if !increment_effect_sprite(mut st, vid, 3078u16) {
+                delete_effect_vehicle(mut st, vid)
+                return false
+            }
+        }
+        return true
+    }
+    if subtype == 3u8 {
+        let v = st.vehicles[vid.to_u64()]
+        if v.progress < 2u8 {
+            v.progress = v.progress + 1u8
+            st.vehicles[vid.to_u64()] = v
+        } else {
+            v.progress = 0u8
+            st.vehicles[vid.to_u64()] = v
+            if !increment_effect_sprite(mut st, vid, 3089u16) {
+                delete_effect_vehicle(mut st, vid)
+                return false
+            }
+        }
+        return true
+    }
+    if subtype == 5u8 || subtype == 7u8 {
+        let last: u16 = if subtype == 5u8 { 3724u16 } else { 3736u16 }
+        let v = st.vehicles[vid.to_u64()]
+        v.progress = std.u8.wrapping_add(v.progress, 1u8)
+        let p = v.progress
+        st.vehicles[vid.to_u64()] = v
+        if (p & 3u8) == 0u8 {
+            if !increment_effect_sprite(mut st, vid, last) {
+                delete_effect_vehicle(mut st, vid)
+                return false
+            }
+        }
+        return true
+    }
+    if subtype == 6u8 {
+        let v = st.vehicles[vid.to_u64()]
+        v.progress = std.u8.wrapping_add(v.progress, 1u8)
+        let p = v.progress
+        st.vehicles[vid.to_u64()] = v
+        if (p & 7u8) == 0u8 {
+            if !increment_effect_sprite(mut st, vid, 3740u16) {
+                let mv = st.vehicles[vid.to_u64()]
+                mv.sprite = 3737u16
+                st.vehicles[vid.to_u64()] = mv
+            }
+        }
+        let mv2 = st.vehicles[vid.to_u64()]
+        mv2.animation_state = std.u32.wrapping_sub(mv2.animation_state, 1u32)
+        st.vehicles[vid.to_u64()] = mv2
+        if mv2.animation_state == 0u32 {
+            delete_effect_vehicle(mut st, vid)
+            return false
+        }
+        return true
+    }
+    if subtype == 8u8 {
+        let v = st.vehicles[vid.to_u64()]
+        v.progress = std.u8.wrapping_add(v.progress, 1u8)
+        let p = v.progress
+        st.vehicles[vid.to_u64()] = v
+        if (p & 7u8) == 0u8 {
+            let dirs: Vec<i32> = [0i32, 1i32, 2i32, 3i32]
+            let _ = dirs
+            let state = v.animation_state.to_u64()
+            let moves: Vec<i32> = [0i32,0i32,0i32,4i32, 3i32,3i32,4i32,3i32, 2i32,2i32,7i32,2i32, 0i32,2i32,7i32,2i32, 1i32,1i32,3i32,1i32, 2i32,2i32,7i32,2i32, 0i32,2i32,7i32,2i32, 1i32,1i32,3i32,1i32, 2i32,2i32,7i32,2i32, 0i32,2i32,7i32,2i32, 3i32,3i32,6i32,3i32, 2i32,2i32,6i32,2i32, 1i32,1i32,7i32,1i32, 3i32,1i32,7i32,1i32, 0i32,0i32,3i32,0i32, 1i32,1i32,7i32,1i32, 3i32,1i32,7i32,1i32, 0i32,0i32,3i32,0i32, 1i32,1i32,7i32,1i32, 3i32,1i32,7i32,1i32]
+            let base = state * 4u64
+            let dir = moves[base].to_u8()
+            let image = moves[base + 1u64].to_u8()
+            let dur = moves[base + 2u64].to_u8()
+            let mv = st.vehicles[vid.to_u64()]
+            mv.sprite = 1416u16 + image.to_u16()
+            if dir == 0u8 { mv.x_pos = mv.x_pos - 1i32 }
+            else if dir == 1u8 { mv.y_pos = mv.y_pos + 1i32 }
+            else if dir == 2u8 { mv.x_pos = mv.x_pos + 1i32 }
+            else { mv.y_pos = mv.y_pos - 1i32 }
+            mv.animation_substate = std.u8.wrapping_add(mv.animation_substate, 1u8)
+            if mv.animation_substate >= dur {
+                mv.animation_substate = 0u8
+                mv.animation_state = mv.animation_state + 1u32
+                st.vehicles[vid.to_u64()] = mv
+                if mv.animation_state == 20u32 {
+                    delete_effect_vehicle(mut st, vid)
+                    return false
+                }
+            } else {
+                st.vehicles[vid.to_u64()] = mv
+            }
+        }
+        return true
+    }
+    if subtype == 9u8 {
+        let v = st.vehicles[vid.to_u64()]
+        v.progress = std.u8.wrapping_add(v.progress, 1u8)
+        let p = v.progress
+        st.vehicles[vid.to_u64()] = v
+        if (p & 3u8) != 0u8 { return true }
+        let mut_anim_state: u32 = 0u32
+        if v.spritenum == 0u8 {
+            let mv = st.vehicles[vid.to_u64()]
+            mv.sprite = mv.sprite + 1u16
+            st.vehicles[vid.to_u64()] = mv
+            if mv.sprite < 4754u16 { return true }
+            if mv.animation_substate != 0u8 {
+                let r = st.random_next()
+                mv.spritenum = ((r & 3u32) + 1u32).to_u8()
+            } else {
+                mv.spritenum = 6u8
+            }
+            st.vehicles[vid.to_u64()] = mv
+            mut_anim_state = 0u32
+        } else {
+            mut_anim_state = v.animation_state + 1u32
+        }
+        let mut_spritenum = st.vehicles[vid.to_u64()].spritenum
+        let b = bubble_move_at(mut_spritenum, mut_anim_state.to_u64())
+        if b.y == 4i32 && b.x == 0i32 {
+            delete_effect_vehicle(mut st, vid)
+            return false
+        }
+        if b.y == 4i32 && b.x == 1i32 {
+            let mv = st.vehicles[vid.to_u64()]
+            let mut_hit = false
+            if mv.z_pos > 180i32 {
+                mut_hit = true
+            } else {
+                let r = st.random_next()
+                let low = (r & 0xFFFFu32).to_u64()
+                if (((low * 96u64 + 48u64) >> 16u64) < 1u64) { mut_hit = true }
+            }
+            if mut_hit {
+                let mv2 = st.vehicles[vid.to_u64()]
+                mv2.spritenum = 5u8
+                st.vehicles[vid.to_u64()] = mv2
+            }
+            mut_anim_state = 0u32
+        }
+        if b.y == 4i32 && b.x == 2i32 {
+            mut_anim_state = mut_anim_state + 1u32
+            let mv = st.vehicles[vid.to_u64()]
+            let tile = tile_virt_xy(st.map, mv.x_pos, mv.y_pos)
+            if is_tile_type(st.map, tile, TILE_INDUSTRY) && get_industry_gfx(st.map, tile) == GFX_BUBBLE_CATCHER {
+                add_animated_tile(mut st, tile)
+            }
+        }
+        let mv = st.vehicles[vid.to_u64()]
+        mv.animation_state = mut_anim_state
+        st.vehicles[vid.to_u64()] = mv
+        let b2 = bubble_move_at(mv.spritenum, mut_anim_state.to_u64())
+        let mv2 = st.vehicles[vid.to_u64()]
+        mv2.x_pos = mv2.x_pos + b2.x
+        mv2.y_pos = mv2.y_pos + b2.y
+        mv2.z_pos = mv2.z_pos + b2.z
+        mv2.sprite = 4748u16 + b2.image.to_u16()
+        st.vehicles[vid.to_u64()] = mv2
+        return true
+    }
+    // Subtypes 4, 10, 11 all use SmokeTick.
+    let v = st.vehicles[vid.to_u64()]
+    v.progress = std.u8.wrapping_add(v.progress, 1u8)
+    let p = v.progress
+    st.vehicles[vid.to_u64()] = v
+    if (p & 3u8) == 0u8 {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.z_pos = mv.z_pos + 1i32
+        st.vehicles[vid.to_u64()] = mv
+    }
+    if (p & 0x0Fu8) == 4u8 {
+        if !increment_effect_sprite(mut st, vid, 2044u16) {
+            delete_effect_vehicle(mut st, vid)
+            return false
+        }
+    }
+    return true
+}

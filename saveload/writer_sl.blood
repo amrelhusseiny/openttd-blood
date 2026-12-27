@@ -8,6 +8,21 @@ pub struct FieldPatch {
     value: u64,
 }
 
+pub struct EffectRecord {
+    index: u32,
+    subtype: u8,
+    tile: u32,
+    x_pos: i32,
+    y_pos: i32,
+    z_pos: i32,
+    sprite: u16,
+    progress: u8,
+    vehstatus: u8,
+    animation_state: u32,
+    animation_substate: u8,
+    spritenum: u8,
+}
+
 pub struct ChunkReplacement {
     tag: str,
     data: Vec<u8>,
@@ -408,6 +423,47 @@ pub fn write_glog_chunk(chunk_in: Vec<u8>, tick: u64) -> Vec<u8> fails { std.Mal
     write_simple_gamma(mut out, body.len() + 1u64)
     let bi = 0u64
     while bi < body.len() { out.push(body[bi]); bi += 1u64 }
+    out.push(0u8)
+    return out
+}
+
+/// Rewrite VEHS chunk from active effect vehicles (non-vehicle corpus saves).
+pub fn write_vehs_effect_chunk(chunk_in: Vec<u8>, vehicles: Vec<EffectRecord>) -> Vec<u8> fails { std.Malformed } {
+    let r = chunk_in.view_of()
+    let hdr = parse_table_groups(r, 5u64, chunk_in.len())?
+    let header_end = hdr.0
+    let out: Vec<u8> = []
+    let hi = 0u64
+    while hi < header_end { out.push(chunk_in[hi]); hi += 1u64 }
+    let vi = 0u64
+    while vi < vehicles.len() {
+        let v = vehicles[vi]
+        let body: Vec<u8> = []
+        push_be(mut body, 1u8, 4u64) // type = VEH_EFFECT
+        write_simple_gamma(mut body, 0u64) // train
+        write_simple_gamma(mut body, 0u64) // roadveh
+        write_simple_gamma(mut body, 0u64) // ship
+        write_simple_gamma(mut body, 0u64) // aircraft
+        write_simple_gamma(mut body, 1u64) // effect
+        push_be(mut body, 1u8, v.subtype.to_u64())
+        push_be(mut body, 4u8, v.tile.to_u64())
+        push_be(mut body, 4u8, v.x_pos.to_u64())
+        push_be(mut body, 4u8, v.y_pos.to_u64())
+        push_be(mut body, 4u8, v.z_pos.to_u64())
+        push_be(mut body, 2u8, v.sprite.to_u64())
+        push_be(mut body, 1u8, v.progress.to_u64())
+        push_be(mut body, 1u8, v.vehstatus.to_u64())
+        push_be(mut body, 2u8, v.animation_state.to_u64())
+        push_be(mut body, 1u8, v.animation_substate.to_u64())
+        push_be(mut body, 1u8, v.spritenum.to_u64())
+        write_simple_gamma(mut body, 0u64) // disaster
+        // SparseTable length includes object length + length-gamma + sparse index-gamma.
+        write_simple_gamma(mut out, body.len() + 2u64)
+        write_simple_gamma(mut out, v.index.to_u64())
+        let bi = 0u64
+        while bi < body.len() { out.push(body[bi]); bi += 1u64 }
+        vi += 1u64
+    }
     out.push(0u8)
     return out
 }

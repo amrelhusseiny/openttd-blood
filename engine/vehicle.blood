@@ -164,6 +164,8 @@ pub struct Vehicle {
     subspeed: u8,
     progress: u8,
     sprite: u16,
+    animation_state: u32,
+    animation_substate: u8,
     motion_counter: u32,
     tick_counter: u8,
     running_ticks: u8,
@@ -290,6 +292,8 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         subspeed: 0u8,
         progress: 0u8,
         sprite: 0u16,
+        animation_state: 0u32,
+        animation_substate: 0u8,
         motion_counter: 0u32,
         tick_counter: 0u8,
         running_ticks: 0u8,
@@ -766,6 +770,8 @@ pub fn CommandState.apply_save_vehicles(mut st: CommandState, list: Vec<saveload
         v.group_id = sv.group_id
         v.sprite = sv.effect_sprite
         v.progress = sv.effect_progress
+        v.animation_state = sv.effect_animation_state
+        v.animation_substate = sv.effect_animation_substate
         st.vehicles[sv.index.to_u64()] = v
         let clid = vehicle_cargo_list_id(mut st, sv.index)
         if sv.cargo_count > 0u32 && clid != INVALID_VEHICLE_CARGO_LIST_ID {
