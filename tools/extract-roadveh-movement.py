@@ -15,7 +15,7 @@ for name, body in re.findall(r'static const RoadDriveEntry (_roadveh_drive_data_
             if 'RDE_TURNED' in v: flags |= 0x40
             m = re.search(r'DiagDirection::(NW|NE|SE|SW)', v)
             if m:
-                d = {'NW': 0, 'NE': 1, 'SE': 2, 'SW': 3}[m.group(1)]
+                d = {'NE': 0, 'SE': 1, 'SW': 2, 'NW': 3}[m.group(1)]
                 return flags | d
             if flags:
                 return flags

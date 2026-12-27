@@ -184,6 +184,8 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             mut_e.weight = r.weight.to_u16()
             mut_e.power = r.power.to_u16()
             mut_e.roadtype = r.roadtype.to_u8()
+            mut_e.tractive_effort = r.tractive_effort.to_u8()
+            mut_e.air_drag = r.air_drag.to_u8()
         } else if vtype == VEHICLE_TYPE_SHIP && local.to_u64() < pack.ship.len() {
             let r = pack.ship[local.to_u64()]
             mut_e.image_index = r.image_index.to_u8()

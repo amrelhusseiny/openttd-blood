@@ -4501,7 +4501,9 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
     while idx < count {
         if st.vehicles[idx].active {
             let v0 = st.vehicles[idx]
-            if v0.vtype == VEHICLE_TYPE_TRAIN {
+            if v0.vtype == VEHICLE_TYPE_ROAD {
+                let _alive = road_vehicle_tick(mut st, idx.to_u32())?
+            } else if v0.vtype == VEHICLE_TYPE_TRAIN {
                 let alive = train_tick(mut st, idx.to_u32())?
                 if alive {
                     let v1 = st.vehicles[idx]

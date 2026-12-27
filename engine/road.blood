@@ -392,6 +392,28 @@ fn cmd_build_road_vehicle(
         mut_v.last_loading_station = 0xFFFFu16
         mut_v.engine_type = eid
         mut_v.road_state = 0xFEu8 // RVSB_IN_DEPOT
+        mut_v.road_type = rt
+        mut_v.compatible_roadtypes = if rt == ROADTYPE_TRAM { 2u64 } else { 1u64 }
+        mut_v.road_frame = 0u8
+        mut_v.cached_veh_length = 8u8
+        mut_v.cached_total_length = 8u16
+        mut_v.cached_cargo_age_period = e.cargo_age_period
+        mut_v.cached_max_speed = e.max_speed
+        mut_v.cached_max_track_speed = e.max_speed
+        let weight = if e.weight / 4u16 > 0u16 { e.weight / 4u16 } else { 1u16 }
+        mut_v.cached_weight = weight.to_u32()
+        mut_v.cached_slope_resistance = weight.to_u32() * 7u32 * 100u32
+        mut_v.cached_axle_resistance = (10u32 * weight.to_u32()).to_u16()
+        mut_v.cached_power = 10u32 * e.power.to_u32()
+        mut_v.cached_max_te = weight.to_u32() * e.tractive_effort.to_u32() * 9800u32 / 256u32
+        let display_max_speed = e.max_speed / 2u16
+        let air_drag = if e.air_drag == 0u8 {
+            if display_max_speed <= 10u16 { 192u8 } else {
+                let d = 2048u32 / display_max_speed.to_u32()
+                if d < 1u32 { 1u8 } else { d.to_u8() }
+            }
+        } else if e.air_drag == 1u8 { 0u8 } else { e.air_drag }
+        mut_v.cached_air_drag = air_drag.to_u32() + 3u32 * air_drag.to_u32() / 20u32
         mut_v.gcache_first_engine = 0xFFFFu16
         mut_v.reliability = e.reliability
         mut_v.reliability_spd_dec = e.reliability_spd_dec
@@ -1533,6 +1555,297 @@ pub fn cmd_build_tunnel(
     return cost
 }
 
+
+fn road_get_new_direction(v: Vehicle, x: i32, y: i32) -> u8 {
+    let table: Vec<u8> = [0u8, 7u8, 6u8, 255u8, 1u8, 0u8, 5u8, 255u8, 2u8, 3u8, 4u8, 0u8]
+    let dx = x - v.x_pos + 1i32
+    let dy = y - v.y_pos + 1i32
+    if dx < 0i32 || dx > 2i32 || dy < 0i32 || dy > 2i32 { return v.direction }
+    let val = table[(dy * 4i32 + dx).to_u64()]
+    if val == 0u8 && dy * 4i32 + dx == 11i32 { return v.direction }
+    return val
+}
+
+fn road_get_sliding_direction(v: Vehicle, x: i32, y: i32) -> u8 {
+    let new_dir = road_get_new_direction(v, x, y)
+    let old_dir = v.direction
+    if new_dir == old_dir || new_dir == 255u8 { return old_dir }
+    let diff = dir_difference(new_dir, old_dir)
+    let limited = if diff > 4u8 { 7u8 } else { 1u8 }
+    return change_dir(old_dir, limited)
+}
+
+fn road_veh_find_close_to(st: CommandState, v: Vehicle) -> bool {
+    let _ = st
+    let _ = v
+    return false
+}
+
+fn trackdir_nth_set_bit(bits: u16, n: u32) -> u8 {
+    let seen = 0u32
+    let i = 0u8
+    while i < 16u8 {
+        if (bits & (1u16 << i.to_u16())) != 0u16 {
+            if seen == n { return i }
+            seen += 1u32
+        }
+        i += 1u8
+    }
+    return 0xFFu8
+}
+
+fn road_find_path_to_dest(mut st: CommandState, v_id: u32, tile: u32, enterdir: u8) -> u8 fails { std.Malformed } {
+    let v = st.vehicles[v_id.to_u64()]
+    let rtt = if v.road_type == ROADTYPE_TRAM { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD }
+    let ts = get_tile_track_status_road(st.map, tile, rtt, 0xFFu8)
+    let mut_td_bits = ts.trackdirs
+    if is_road_depot_tile(st.map, tile) &&
+        (!is_tile_owner(st.map, tile, v.owner) || get_road_depot_direction(st.map, tile) == enterdir) {
+        mut_td_bits = 0u16
+    }
+    let mut_bits2 = 0u16
+    let i = 0u8
+    while i < 16u8 {
+        let bit = 1u16 << i.to_u16()
+        if (mut_td_bits & bit) != 0u16 && (ts.signals & bit) == 0u16 { mut_bits2 = mut_bits2 | bit }
+        i += 1u8
+    }
+    mut_td_bits = mut_bits2
+    if v.dest_tile == INVALID_TILE {
+        let count = count_bits16(mut_td_bits)
+        if count == 0u8 { return 0xFFu8 }
+        let n = st.random_next_range(count.to_u32())
+        return trackdir_nth_set_bit(mut_td_bits, n)
+    }
+    fail std.Malformed { at: tile.to_u64() }
+}
+
+fn road_veh_leave_depot(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    let cur = v_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let u = st.vehicles[cur.to_u64()]
+        if u.road_state != 0xFEu8 || u.tile != v0.tile { return false }
+        cur = u.next
+        guard += 1u64
+    }
+    let dir = get_road_depot_direction(st.map, v0.tile)
+    let tdir = diag_dir_to_diag_trackdir(dir)
+    let idx = 16u8 + tdir
+    let rdp = road_drive_entry(false, idx, 6u8)
+    let x = (tile_x(st.map, v0.tile) * TILE_SIZE).to_i32() + (rdp.0 & 0x0Fu8).to_i32()
+    let y = (tile_y(st.map, v0.tile) * TILE_SIZE).to_i32() + (rdp.1 & 0x0Fu8).to_i32()
+    if road_veh_find_close_to(st, v0) { return true }
+    vehicle_service_in_depot(mut st, v_id)
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.cur_speed = 0u16
+    mv.vehstatus = mv.vehstatus & (~VEHSTATE_HIDDEN)
+    mv.road_state = tdir
+    mv.road_frame = 6u8
+    mv.direction = diag_dir_to_dir(dir)
+    mv.x_pos = x
+    mv.y_pos = y
+    mv.z_pos = get_tile_max_z(st.map, mv.tile) * TILE_HEIGHT
+    st.vehicles[v_id.to_u64()] = mv
+    return true
+}
+
+fn has_tile_any_road_type(map: GameMap, tile: u32, compat: u64) -> bool {
+    let ty = get_tile_type(map, tile)
+    if ty != TILE_ROAD && ty != TILE_STATION && ty != TILE_TUNNELBRIDGE { return false }
+    let rt = get_road_type_road(map, tile)
+    if rt != INVALID_ROADTYPE && ((compat >> rt.to_u64()) & 1u64) != 0u64 { return true }
+    let tr = get_road_type_tram(map, tile)
+    if tr != INVALID_ROADTYPE && ((compat >> tr.to_u64()) & 1u64) != 0u64 { return true }
+    return false
+}
+
+fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v = st.vehicles[v_id.to_u64()]
+    if v.road_state == 0xFEu8 { return true }
+    if v.road_state == 0x40u8 { fail std.Malformed { at: v_id.to_u64() } }
+    let idx = ((v.road_state & 0x0Fu8) + 16u8) ^ v.overtaking
+    let rd = road_drive_entry(false, idx, v.road_frame + 1u8)
+    if (rd.0 & 0x80u8) != 0u8 {
+        let diagdir = rd.0 & 0x03u8
+        let tile = tile_add_by_diag_dir(st.map, v.tile, diagdir)
+        let compat = if v.road_type == ROADTYPE_TRAM { 2u64 } else { 1u64 }
+        let has_road = has_tile_any_road_type(st.map, tile, compat)
+        let dir = if has_road {
+            road_find_path_to_dest(mut st, v_id, tile, diagdir)?
+        } else {
+            let rev: Vec<u8> = [12u8, 13u8, 14u8, 15u8]
+            rev[diagdir.to_u64()]
+        }
+        if dir == 0xFFu8 {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.cur_speed = 0u16
+            st.vehicles[v_id.to_u64()] = mv
+            return false
+        }
+        if dir >= 12u8 { fail std.Malformed { at: tile.to_u64() } }
+        let rdp = road_drive_entry(false, dir + 16u8, 0u8)
+        let x = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()
+        let y = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
+        let new_dir = road_get_sliding_direction(v, x, y)
+        if road_veh_find_close_to(st, v) { return false }
+        if is_road_depot_tile(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.tile = tile
+        mv.road_state = dir
+        mv.road_frame = 0u8
+        if new_dir != mv.direction { mv.direction = new_dir }
+        mv.x_pos = x
+        mv.y_pos = y
+        mv.z_pos = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+        st.vehicles[v_id.to_u64()] = mv
+        return true
+    }
+    if (rd.0 & 0x40u8) != 0u8 { fail std.Malformed { at: v_id.to_u64() } }
+    let x = (v.x_pos & (~15i32)) + (rd.0 & 0x0Fu8).to_i32()
+    let y = (v.y_pos & (~15i32)) + (rd.1 & 0x0Fu8).to_i32()
+    let new_dir = road_get_sliding_direction(v, x, y)
+    if new_dir != v.direction {
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.direction = new_dir
+        st.vehicles[v_id.to_u64()] = mv
+        return true
+    }
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.road_frame = std.u8.wrapping_add(mv.road_frame, 1u8)
+    mv.x_pos = x
+    mv.y_pos = y
+    mv.z_pos = get_tile_max_z(st.map, mv.tile) * TILE_HEIGHT
+    st.vehicles[v_id.to_u64()] = mv
+    return true
+}
+
+fn road_get_current_max_speed(v: Vehicle) -> i32 {
+    let mut_max = v.cached_max_track_speed.to_i32()
+    if v.road_state <= 0x0Fu8 && v.road_state >= 12u8 {
+        mut_max = v.cached_max_track_speed.to_i32() / 2i32
+    } else if !is_diagonal_direction(v.direction) {
+        mut_max = v.cached_max_track_speed.to_i32() * 3i32 / 4i32
+    }
+    return mut_max
+}
+
+fn road_get_acceleration(st: CommandState, v: Vehicle) -> i32 {
+    let speed = (v.cur_speed / 2u16).to_i64()
+    let mass = v.cached_weight.to_i64()
+    let power = v.cached_power.to_i64() * 746i64
+    let mut_resistance = v.cached_axle_resistance.to_i64()
+    let coeff = if v.road_type == ROADTYPE_TRAM { 40i64 } else { 75i64 }
+    let rolling = coeff * (128i64 + speed) / 128i64
+    mut_resistance += mass * rolling
+    mut_resistance += 6i64 * v.cached_air_drag.to_i64() * speed * speed / 1000i64
+    mut_resistance += train_get_slope_resistance(st, v)
+    let brake = (v.vehstatus & VEHSTATE_STOPPED) != 0u8
+    let accel_mode = !brake
+    let max_te = v.cached_max_te.to_i64()
+    let mut_force: i64 = if speed > 0i64 {
+        let f = power * 18i64 / (speed * 5i64)
+        if accel_mode && f > max_te { max_te } else { f }
+    } else {
+        let base = if accel_mode { if max_te < power { max_te } else { power } } else { power }
+        let kick = mass * 8i64 + mut_resistance
+        if kick > base { kick } else { base }
+    }
+    if accel_mode {
+        if mut_force == mut_resistance { return 0i32 }
+        let accel = clamp_i32_i64((mut_force - mut_resistance) / (mass * 4i64))
+        if mut_force < mut_resistance {
+            let m = -1i32
+            return if accel < m { accel } else { m }
+        }
+        let m = 1i32
+        return if accel > m { accel } else { m }
+    }
+    let val = -mut_force - mut_resistance
+    let minval: i64 = if val < -10000i64 { val } else { -10000i64 }
+    return clamp_i32_i64(minval / mass)
+}
+
+fn road_update_speed(mut st: CommandState, v_id: u32) -> i32 {
+    let v = st.vehicles[v_id.to_u64()]
+    let accel = road_get_acceleration(st, v) + if v.overtaking != 0u8 { 256i32 } else { 0i32 }
+    let min_speed: i32 = if (v.vehstatus & VEHSTATE_STOPPED) != 0u8 { 0i32 } else { 4i32 }
+    let max_speed = road_get_current_max_speed(v)
+    return train_do_update_speed(mut st, v_id, accel, min_speed, max_speed)
+}
+
+fn road_advance_distance(v: Vehicle) -> i32 {
+    if is_diagonal_direction(v.direction) { return 192i32 }
+    return 128i32 * 2i32
+}
+
+fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    let mv0 = st.vehicles[v_id.to_u64()]
+    mv0.current_order_time = mv0.current_order_time + 1i32
+    st.vehicles[v_id.to_u64()] = mv0
+    if v0.reverse_ctr != 0u8 {
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.reverse_ctr = mv.reverse_ctr - 1u8
+        st.vehicles[v_id.to_u64()] = mv
+    }
+    let c0 = st.vehicles[v_id.to_u64()]
+    if (c0.vehstatus & VEHSTATE_CRASHED) != 0u8 { fail std.Malformed { at: v_id.to_u64() } }
+    if (c0.vehstatus & VEHSTATE_STOPPED) != 0u8 {
+        if c0.cur_speed != c0.cached_last_speed {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.cached_last_speed = mv.cur_speed
+            st.vehicles[v_id.to_u64()] = mv
+        }
+        return true
+    }
+    let c1 = st.vehicles[v_id.to_u64()]
+    if c1.road_state == 0xFEu8 {
+        if road_veh_leave_depot(mut st, v_id)? { return true }
+    }
+    let mut_j = road_update_speed(mut st, v_id)
+    let mut_adv = road_advance_distance(st.vehicles[v_id.to_u64()])
+    let mut_blocked = false
+    let guard = 0u64
+    while mut_j >= mut_adv && guard < 100000u64 {
+        mut_j = mut_j - mut_adv
+        if !individual_road_vehicle_controller(mut st, v_id)? {
+            mut_blocked = true
+            break
+        }
+        mut_adv = road_advance_distance(st.vehicles[v_id.to_u64()])
+    }
+    let c2 = st.vehicles[v_id.to_u64()]
+    if c2.cur_speed != c2.cached_last_speed {
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.cached_last_speed = mv.cur_speed
+        st.vehicles[v_id.to_u64()] = mv
+    }
+    let c3 = st.vehicles[v_id.to_u64()]
+    if c3.progress == 0u8 {
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.progress = if mut_blocked { (mut_adv - 1i32).to_u8() } else { mut_j.to_u8() }
+        st.vehicles[v_id.to_u64()] = mv
+    }
+    return true
+}
+
+fn road_vehicle_tick(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.tick_counter = std.u8.wrapping_add(v0.tick_counter, 1u8)
+    st.vehicles[v_id.to_u64()] = mv
+    if (v0.subtype & GVSF_FRONT) != 0u8 {
+        if (v0.vehstatus & VEHSTATE_STOPPED) == 0u8 {
+            let m1 = st.vehicles[v_id.to_u64()]
+            m1.running_ticks = std.u8.wrapping_add(m1.running_ticks, 1u8)
+            st.vehicles[v_id.to_u64()] = m1
+        }
+        return road_veh_controller(mut st, v_id)?
+    }
+    return true
+}
 
 test "road tile track status matches C++ road tables" {
     let map = GameMap.new(8u32, 8u32)
