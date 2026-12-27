@@ -2574,6 +2574,9 @@ fn road_process_orders(mut st: CommandState, v_id: u32) {
     mv.order_dest = mut_dest
     if mut_dest.to_u64() < st.stations.len() {
         mv.dest_tile = st.stations[mut_dest.to_u64()].xy
+        if mut_dest == mv.last_station_visited {
+            mv.last_station_visited = 0xFFFFu16
+        }
     }
     st.vehicles[v_id.to_u64()] = mv
 }

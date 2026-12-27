@@ -649,3 +649,31 @@ pub fn cmd_skip_to_order(
     }
     return CommandCost.new()
 }
+
+/// port of: src/order_cmd.cpp::CmdDeleteOrder (two-order subset)
+pub fn cmd_delete_order(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return cmd_error() }
+    if sel_ord >= v.order_count { return cmd_error() }
+    if flags.test(DoCommandFlag.Execute) {
+        let mv = st.vehicles[veh_id.to_u64()]
+        if sel_ord == 0u8 {
+            mv.order_dest0 = mv.order_dest1
+        }
+        mv.order_count = mv.order_count - 1u8
+        if mv.order_count == 0u8 {
+            mv.has_order = false
+            mv.order_index = 0u8
+        } else {
+            if sel_ord < mv.order_index { mv.order_index = mv.order_index - 1u8 }
+            else if sel_ord == mv.order_index && mv.order_index >= mv.order_count { mv.order_index = 0u8 }
+        }
+        st.vehicles[veh_id.to_u64()] = mv
+    }
+    return CommandCost.new()
+}

@@ -922,6 +922,7 @@ pub enum CommandArgs {
     RemoveRoadStop { width: u8, height: u8, stop_type: u8, remove_road: bool },
     InsertOrder { veh_id: u32, sel_ord: u8, order_type: u8, order_flags: u8, dest: u16, refit_cargo: u8, wait_time: u16, travel_time: u16, max_speed: u16 },
     SkipToOrder { veh_id: u32, sel_ord: u8 },
+    DeleteOrder { veh_id: u32, sel_ord: u8 },
     BuildSignal { track: u8, sigtype: u8, sigvar: u8, convert: bool, skip: bool, ctrl: bool, cycle_start: u8, cycle_stop: u8, num_dir_cycle: u8, signals_copy: u8 },
     RemoveSignal { track: u8 },
     ConvertRail { area_start: u32, totype: u8, diagonal: bool },
@@ -1121,6 +1122,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 23u64 { // Commands::RemoveRoadStop
         if args is CommandArgs.RemoveRoadStop { width, height, stop_type, remove_road } {
             return cmd_remove_road_stop(mut st, flags, tile, width, height, stop_type, remove_road)?
+        }
+    } else if cmd == 45u64 { // Commands::DeleteOrder
+        if args is CommandArgs.DeleteOrder { veh_id, sel_ord } {
+            return cmd_delete_order(mut st, flags, veh_id, sel_ord)?
         }
     } else if cmd == 44u64 { // Commands::SkipToOrder
         if args is CommandArgs.SkipToOrder { veh_id, sel_ord } {

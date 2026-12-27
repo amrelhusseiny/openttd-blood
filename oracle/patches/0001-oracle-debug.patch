@@ -1046,10 +1046,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..1a649ef
+index 0000000..89e1c85
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,617 @@
+@@ -0,0 +1,625 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1598,6 +1598,14 @@ index 0000000..1a649ef
 +		Vehicle *v = Vehicle::GetIfValid(veh_id);
 +		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
 +		(void)Command<Commands::ForceTrainProceed>::Post(STR_ERROR_CAN_T_MAKE_TRAIN_PASS_SIGNAL, location, veh_id);
++		return true;
++	}
++	if (name == "delete-order") {
++		VehicleID veh = VehicleID(ArgU32(args, 2));
++		VehicleOrderID sel_ord = static_cast<VehicleOrderID>(ArgU32(args, 3));
++		Vehicle *v = Vehicle::GetIfValid(veh);
++		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
++		Command<Commands::DeleteOrder>::Post(STR_ERROR_CAN_T_DELETE_THIS_ORDER, location, veh, sel_ord);
 +		return true;
 +	}
 +	if (name == "skip-to-order") {
