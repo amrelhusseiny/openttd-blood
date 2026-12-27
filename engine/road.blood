@@ -323,6 +323,7 @@ fn cmd_build_road_vehicle(
         mut_v.last_station_visited = 0xFFFFu16
         mut_v.last_loading_station = 0xFFFFu16
         mut_v.engine_type = eid
+        mut_v.road_state = 0xFEu8 // RVSB_IN_DEPOT
         mut_v.gcache_first_engine = 0xFFFFu16
         mut_v.reliability = e.reliability
         mut_v.reliability_spd_dec = e.reliability_spd_dec

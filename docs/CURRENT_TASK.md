@@ -1,30 +1,30 @@
 # Current task
 
 ## Active sub-step
-- ID: C8.RV.3 DONE (road start/stop); next C8.RV.4 road vehicle depot exit/tick movement (`RoadVehicle::Tick`, `CheckRoadVehStayInDepot`, road tile movement/track status).
+- ID: C8.RV.4 DONE (road vehicle sale); next C8.RV.5 road vehicle depot exit/tick movement (`RoadVehicle::Tick`, `CheckRoadVehStayInDepot`, road tile movement/track status).
 - Goal: continue C8-C14 and phases D-G; C7 remaining gaps are YAPF (needs C11 orders/stations), station/order/loading (C11), `reverse_at_signals=true`, multi-track signals.
 
 ## Blood files touched
 - `engine/road.blood`: road depot accessors/MakeRoadDepot/ValParamRoadType/CmdBuildRoadDepot/RemoveRoadDepot/ClearTile_Road depot branch/CmdBuildRoadVehicle/CmdBuildVehicle road branch.
 - `engine/engines.blood`: EngineState.roadtype.
-- `engine/train.blood`: CmdBuildVehicle road dispatch; CmdStartStopVehicle road branch.
+- `engine/vehicle.blood`: Vehicle.road_state.
+- `engine/train.blood`: CmdBuildVehicle road dispatch; CmdStartStopVehicle road branch; CmdSellVehicle non-train branch; vehicle_is_stopped_in_depot road branch.
 - `engine/command.blood`: command 27 dispatch.
-- `tools/c7-verify/main.blood`: cmd 27 decode + `c8_rv_build`, `c8_rv_build_vehicle`, `c8_rv_start_stop`.
+- `tools/c7-verify/main.blood`: cmd 27 decode + `c8_rv_build`, `c8_rv_build_vehicle`, `c8_rv_start_stop`, `c8_rv_sell`.
 - `oracle/scripts/make_c8_rv_*_golden.sh` and goldens.
 
 ## DONE and verified
 - C7 PBS/collision commits through `e58795a` (39 C7 cases).
-- Commit `8cc8cc8`: `C8 RV BUILD OK`.
-- Commit `74e6ece`: `C8 RV BUILD VEHICLE OK`.
-- C8.RV.3: `C8 RV START STOP OK record=5 map=ok money_ok`; `blood test` -> passed=60 failed=0; 9-file golden deterministic.
+- Commits `8cc8cc8`, `74e6ece`, `9731bbf`: C8.RV.1-3 goldens.
+- C8.RV.4: `C8 RV SELL OK record=4 map=ok money_ok`; `blood test` -> passed=60 failed=0; 9-file golden deterministic.
 
 ## IN PROGRESS
-- C8.RV.4: road vehicle tick/depot exit movement, road vehicle state fields (road state/roadtype/compatible_roadtypes), road map track status and movement; then road orders/YAPF/refit/sell.
+- C8.RV.5: road vehicle tick/depot exit movement, road vehicle state fields (roadtype/compatible_roadtypes), road map track status and movement; then road orders/YAPF/refit.
 - Remaining C7: YAPF pathfinding/junction choices (C11 dependency), station/order/loading (C11), `reverse_at_signals=true`, multi-track signal semantics, station-tile crash wagon deletion.
 
 ## Exact next command
 `export PATH="$PWD/vendor/blood:$PATH" && blood build c7_verify.main -o /tmp/c7_verify && /tmp/c7_verify /workspace/openttd-blood`
 
 ## Last test output
-- `/tmp/c7_verify /workspace/openttd-blood`: exit=0; last line `C8 RV START STOP OK record=5 map=ok money_ok`
+- `/tmp/c7_verify /workspace/openttd-blood`: exit=0; last line `C8 RV SELL OK record=4 map=ok money_ok`
 - `blood test`: `passed=60 failed=0 executed=31 cached=29`
