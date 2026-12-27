@@ -44,3 +44,37 @@ the oracle is the answer key (see `oracle/FORMAT.md`).
 - No floating point where C++ uses integers.
 - Oracle outputs must be byte-identical across two runs.
 - A diff is fixed in the port, never in the oracle or tolerance.
+
+
+## S0 hybrid decision (YES)
+
+Blood can call C functions and be called from C, natively and in WASM.
+Evidence from `tools/s0-spike` (Blood 0.0.23, clang 22):
+- native `blood build s0_spike.main` -> `5 20` (Blood calls C `c_add`, C calls
+  exported Blood `blood_mul`).
+- wasm `blood build s0_spike.main --target wasm32-unknown-unknown --emit cdylib`
+  -> Node instantiates the module with no imports; `spike_add(2,3) == 5`
+  (WASM -> C -> WASM) and `blood_mul(4,5) == 20` (WASM -> Blood).
+Decision: use hybrid mode as the migration target: the C++ oracle engine is
+the host, and ported Blood files replace C++ counterparts file by file behind
+explicit ABI boundaries.  The pure-Blood engine remains the long-term target
+and is verified against the same oracle; no C++ behavior is changed to
+accommodate Blood.
+
+
+## T1/T2/T3 tooling (M0)
+
+- `tools/cpp-ast/extract.py` invokes the Clang C++ AST helper
+  `tools/cpp-ast/ast_extract.cpp` using the oracle `compile_commands.json`
+  flags and writes compact per-file JSON under `docs/ast/src/<file>.cpp.json`
+  (structs with ordered fields/types, enums with values, constants/tables,
+  function signatures and call graph). `ast_filter.c` is the fallback
+  streaming filter for `clang -ast-dump=json`.
+- `tools/skelgen/skelgen.py` emits `port/src/<file>.blood` skeletons from
+  `docs/ast` (types, enums, constants, function stubs carrying
+  `// port of: src/...::Function` and `fail std.Malformed` todo bodies).
+  `blood check` in `port/` verifies the generated package.
+- `tools/port-map` generates `docs/PORT_MAP.md` in topological include order;
+  `tools/progress` updates the summary in `PROGRESS.md`; `tools/check-all`
+  runs workspace tests, all subsystem verifiers, `tools/fndiff`, and the
+  generated skeleton check.
