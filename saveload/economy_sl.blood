@@ -1,0 +1,75 @@
+// OpenTTD 16.0 ECMY chunk reader (economy scalar fields).
+// port of: src/saveload/economy_sl.cpp::ECMYChunkHandler::Load
+namespace saveload
+
+pub struct SaveEconomy {
+    inflation_prices: i64,
+    inflation_payment: i64,
+    fluct: i16,
+    interest_rate: u8,
+    infl_amount: u8,
+    infl_amount_pr: u8,
+    industry_daily_change_counter: u32,
+}
+
+fn econ_signed(v: u64, size: u8) -> i64 {
+    if size == 8u8 { return v.to_i64() }
+    let bits = size.to_u64() * 8u64
+    let sign = 1u64 << (bits - 1u64)
+    if v >= sign { return v.to_i64() - (1i64 << bits.to_i64()) }
+    return v.to_i64()
+}
+
+pub fn read_save_economy(file_bytes: [u8]) -> SaveEconomy fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "ECMY")?
+    if !span.2 { fail std.Malformed { at: 0 } }
+    let hdr = parse_table_groups(r, span.0, span.1)?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let pos = header_end
+    let ol = read_simple_gamma(r, pos)?
+    let obj_start = ol.1
+    let obj_end = obj_start + ol.0 - 1u64
+    let out = SaveEconomy { inflation_prices: 0i64, inflation_payment: 0i64, fluct: 0i16, interest_rate: 0u8, infl_amount: 0u8, infl_amount_pr: 0u8, industry_daily_change_counter: 0u32 }
+    let fields = groups[0].fields.clone()
+    let p = obj_start
+    let fi = 0u64
+    while fi < fields.len() && p < obj_end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let has_len = (storage & 0x10u8) != 0u8
+        if low == 10u8 {
+            let sl = read_simple_gamma(r, p)?
+            p = sl.1 + sl.0
+        } else if low == 11u8 {
+            let ml = read_simple_gamma(r, p)?
+            p = ml.1
+        } else if has_len {
+            let cl = read_simple_gamma(r, p)?
+            p = cl.1
+            let sz: u64 = if low == 1u8 || low == 2u8 { 1u64 } else if low == 3u8 || low == 4u8 || low == 9u8 { 2u64 } else if low == 5u8 || low == 6u8 { 4u64 } else if low == 7u8 || low == 8u8 { 8u64 } else { fail std.Malformed { at: p } }
+            p = p + cl.0 * sz
+        } else {
+            let sz: u8 = if low == 1u8 || low == 2u8 { 1u8 } else if low == 3u8 || low == 4u8 || low == 9u8 { 2u8 } else if low == 5u8 || low == 6u8 { 4u8 } else if low == 7u8 || low == 8u8 { 8u8 } else { fail std.Malformed { at: p } }
+            let v = 0u64
+            let i = 0u8
+            while i < sz {
+                v = (v << 8u64) | r[p + i.to_u64()].to_u64()
+                i += 1u8
+            }
+            p = p + sz.to_u64()
+            if key == "inflation_prices" { out.inflation_prices = econ_signed(v, sz) }
+            else if key == "inflation_payment" { out.inflation_payment = econ_signed(v, sz) }
+            else if key == "fluct" { out.fluct = econ_signed(v, sz).to_i16() }
+            else if key == "interest_rate" { out.interest_rate = v.to_u8() }
+            else if key == "infl_amount" { out.infl_amount = v.to_u8() }
+            else if key == "infl_amount_pr" { out.infl_amount_pr = v.to_u8() }
+            else if key == "industry_daily_change_counter" { out.industry_daily_change_counter = v.to_u32() }
+        }
+    }
+    return out
+}

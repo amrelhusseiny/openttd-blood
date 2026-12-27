@@ -113,6 +113,8 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
     st.set_month(0u8)
     st.set_calendar_date(d.date)
     st.set_trees_tick_ctr(d.trees_tick_counter)
+    let ec = saveload.read_save_economy(save.view_of())?
+    st.set_economy_fluct(ec.fluct)
     st.add_company(0u8, 100000i64, 1950i32, false)
     st.set_current_company(0u8)
     st.set_local_company(0u8)
@@ -148,6 +150,19 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
         t.larger_town = sw.larger_town
         t.layout = sw.layout
         t.valid_history = sw.valid_history
+        let si = 0u64
+        while si < sw.supplied.len() {
+            let ss = sw.supplied[si]
+            let hist: Vec<engine.TownSuppliedHistory> = []
+            let hi = 0u64
+            while hi < ss.history.len() {
+                let h = ss.history[hi]
+                hist.push(engine.TownSuppliedHistory { production: h.production, transported: h.transported })
+                hi += 1u64
+            }
+            t.supplied.push(engine.TownSuppliedCargo { cargo: ss.cargo, history: hist })
+            si += 1u64
+        }
         towns.push(t)
         wi += 1u64
     }
@@ -197,18 +212,192 @@ priv fn map_checksum(st: engine.CommandState) -> str {
     return engine.content_fnv_hex(engine.content_fnv1a64(bytes.view_of()))
 }
 
+priv fn log2u(v_in: u32) -> u32 {
+    let v = v_in
+    let r = 0u32
+    while v > 1u32 { v = v >> 1u32; r += 1u32 }
+    return r
+}
+
+priv fn find_span(spans: Vec<saveload.RawChunkSpan>, tag: str) -> Option<saveload.RawChunkSpan> {
+    let i = 0u64
+    while i < spans.len() {
+        if spans[i].tag == tag { return .Some(saveload.RawChunkSpan { tag: spans[i].tag.clone(), start: spans[i].start, finish: spans[i].finish, typ: spans[i].typ }) }
+        i += 1u64
+    }
+    return .None
+}
+
+priv fn chunk_bytes(raw: [u8], spans: Vec<saveload.RawChunkSpan>, tag: str) -> Vec<u8> fails { std.Malformed } {
+    if find_span(spans, tag) is .Some(sp) {
+        let out: Vec<u8> = []
+        let i = sp.start
+        while i < sp.finish { out.push(raw[i]); i += 1u64 }
+        return out
+    }
+    fail std.Malformed { at: 0 }
+}
+
+priv fn write_blood_save(
+    orig: Vec<u8>, st: engine.CommandState, et: engine.EconomyTimer, ct: engine.CalendarTimer,
+    cur_tile: u32, company_tick: u8, comp_elapsed: u32, disaster_delay: u16, ind_counter: u32,
+    load_tick: u64, save_path: str,
+) needs { std.sys.Fs } fails { std.Malformed } {
+    let raw = saveload.decompress_savegame(orig.view_of())?
+    let rv = raw.view_of()
+    let spans = saveload.read_chunk_spans(rv)?
+    let repls: Vec<saveload.ChunkReplacement> = []
+
+    // DATE patches
+    let dp: Vec<saveload.FieldPatch> = []
+    dp.push(saveload.FieldPatch { record: 0u32, path: "date".clone(), value: et.date.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "date_fract".clone(), value: et.date_fract.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "tick_counter".clone(), value: st.tick() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "economy_date".clone(), value: et.date.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "economy_date_fract".clone(), value: et.date_fract.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "days_since_last_month".clone(), value: et.days_since_last_month.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "cur_tileloop_tile".clone(), value: cur_tile.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "next_disaster_start".clone(), value: disaster_delay.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "random_state[0]".clone(), value: st.random_state0().to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "random_state[1]".clone(), value: st.random_state1().to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "company_tick_counter".clone(), value: company_tick.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "competitors_interval_elapsed".clone(), value: comp_elapsed.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "trees_tick_counter".clone(), value: st.trees_tick_ctr().to_u64() })
+    let dch = chunk_bytes(rv, spans.clone(), "DATE")?
+    let dpatch = saveload.patch_table_chunk(dch, 3u8, dp)?
+    repls.push(saveload.ChunkReplacement { tag: "DATE".clone(), data: dpatch.0 })
+
+    // ECMY patch
+    let ep: Vec<saveload.FieldPatch> = []
+    ep.push(saveload.FieldPatch { record: 0u32, path: "industry_daily_change_counter".clone(), value: ind_counter.to_u64() })
+    let ech = chunk_bytes(rv, spans.clone(), "ECMY")?
+    let epatch = saveload.patch_table_chunk(ech, 3u8, ep)?
+    repls.push(saveload.ChunkReplacement { tag: "ECMY".clone(), data: epatch.0 })
+
+    // INDY counter patches
+    let ip: Vec<saveload.FieldPatch> = []
+    let ii = 0u64
+    while ii < st.industries.len() {
+        ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "counter".clone(), value: st.industries[ii].counter.to_u64() })
+        let pi = 0u64
+        while pi < st.industries[ii].produced.len() {
+            let pp = st.industries[ii].produced[pi]
+            ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "produced[${pi}].waiting".clone(), value: pp.waiting.to_u64() })
+            if pp.history.len() > 0u64 {
+                ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "produced[${pi}].history[0].production".clone(), value: pp.history[0u64].production.to_u64() })
+                ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "produced[${pi}].history[0].transported".clone(), value: pp.history[0u64].transported.to_u64() })
+            }
+            pi += 1u64
+        }
+        ii += 1u64
+    }
+    let ich = chunk_bytes(rv, spans.clone(), "INDY")?
+    let ipatch = saveload.patch_table_chunk(ich, 3u8, ip)?
+    repls.push(saveload.ChunkReplacement { tag: "INDY".clone(), data: ipatch.0 })
+
+    // CITY supplied history production patches
+    let cp: Vec<saveload.FieldPatch> = []
+    let ti = 0u64
+    while ti < st.towns.len() {
+        let si = 0u64
+        while si < st.towns[ti].supplied.len() {
+            if st.towns[ti].supplied[si].history.len() > 0u64 {
+                let path = "supplied[${si}].history[0].production"
+                cp.push(saveload.FieldPatch { record: ti.to_u32(), path: path, value: st.towns[ti].supplied[si].history[0u64].production.to_u64() })
+            }
+            si += 1u64
+        }
+        ti += 1u64
+    }
+    let cch = chunk_bytes(rv, spans.clone(), "CITY")?
+    let cpatch = saveload.patch_table_chunk(cch, 3u8, cp)?
+    repls.push(saveload.ChunkReplacement { tag: "CITY".clone(), data: cpatch.0 })
+
+    // VEHS effect progress/sprite patches
+    let vp: Vec<saveload.FieldPatch> = []
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active && v.vtype == 4u8 {
+            vp.push(saveload.FieldPatch { record: v.index, path: "effect[0].progress".clone(), value: v.progress.to_u64() })
+            vp.push(saveload.FieldPatch { record: v.index, path: "effect[0].sprite_cache.sprite_seq.seq[0].sprite".clone(), value: v.sprite.to_u64() })
+        }
+        vi += 1u64
+    }
+    let vch = chunk_bytes(rv, spans.clone(), "VEHS")?
+    let vpatch = saveload.patch_table_chunk(vch, 4u8, vp)?
+    repls.push(saveload.ChunkReplacement { tag: "VEHS".clone(), data: vpatch.0 })
+
+    // ANIT list
+    let ach = chunk_bytes(rv, spans.clone(), "ANIT")?
+    let anit = saveload.write_anit_chunk(ach, st.animated_tiles.clone())?
+    repls.push(saveload.ChunkReplacement { tag: "ANIT".clone(), data: anit })
+
+    // Map RIFF chunks
+    let n = st.tile_count()
+    let mut_map_t: Vec<u8> = []
+    let mut_map_h: Vec<u8> = []
+    let mut_map_o: Vec<u8> = []
+    let mut_map_2: Vec<u8> = []
+    let mut_m3lo: Vec<u8> = []
+    let mut_m3hi: Vec<u8> = []
+    let mut_map5: Vec<u8> = []
+    let mut_mape: Vec<u8> = []
+    let mut_map7: Vec<u8> = []
+    let mut_map8: Vec<u8> = []
+    let mi = 0u64
+    while mi < n {
+        let t = st.tile_at(mi.to_u32())
+        mut_map_t.push(t.tile_type); mut_map_h.push(t.height); mut_map_o.push(t.m1)
+        mut_map_2.push((t.m2 >> 8u16).to_u8()); mut_map_2.push((t.m2 & 0xFFu16).to_u8())
+        mut_m3lo.push(t.m3); mut_m3hi.push(t.m4); mut_map5.push(t.m5); mut_mape.push(t.m6); mut_map7.push(t.m7)
+        mut_map8.push((t.m8 >> 8u16).to_u8()); mut_map8.push((t.m8 & 0xFFu16).to_u8())
+        mi += 1u64
+    }
+    let mtags: Vec<str> = ["MAPT".clone(),"MAPH".clone(),"MAPO".clone(),"MAP2".clone(),"M3LO".clone(),"M3HI".clone(),"MAP5".clone(),"MAPE".clone(),"MAP7".clone(),"MAP8".clone()]
+    let mpays: Vec<Vec<u8>> = [mut_map_t, mut_map_h, mut_map_o, mut_map_2, mut_m3lo, mut_m3hi, mut_map5, mut_mape, mut_map7, mut_map8]
+    let mj = 0u64
+    while mj < mtags.len() {
+        let mch = chunk_bytes(rv, spans.clone(), mtags[mj])?
+        let mr = saveload.make_riff_chunk(mch, mpays[mj].clone())
+        repls.push(saveload.ChunkReplacement { tag: mtags[mj].clone(), data: mr })
+        mj += 1u64
+    }
+
+    // PLYR startup company record
+    if st.companies.len() > 0u64 {
+        let c = st.companies[0u64]
+        let pch = chunk_bytes(rv, spans.clone(), "PLYR")?
+        let pnew = saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, c.face, c.face_style, c.president_name_2, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit)?
+        repls.push(saveload.ChunkReplacement { tag: "PLYR".clone(), data: pnew })
+    }
+    // GLOG Load action record
+    let gch = chunk_bytes(rv, spans.clone(), "GLOG")?
+    let gnew = saveload.write_glog_chunk(gch, load_tick)?
+    repls.push(saveload.ChunkReplacement { tag: "GLOG".clone(), data: gnew })
+
+    let out = saveload.assemble_ottn(orig.view_of(), repls)?
+    let _ = std.sys.Fs.write(save_path, out) catch { _ => fail std.Malformed { at: 0 } }
+}
+
 priv fn ignore_timer(_cb: u64, _count: u32) {}
 
-priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, save_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
     let st = build_state(root, name) catch { _ => return 2u8 }
     let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
     let d = saveload.read_save_date(save.view_of()) catch { _ => return 2u8 }
+    let ec0 = saveload.read_save_economy(save.view_of()) catch { _ => return 2u8 }
     let et = engine.EconomyTimer.new(d.date, d.date_fract)
     let ct = engine.CalendarTimer.new(d.date, d.date_fract)
     let em = engine.TimerManager.new()
     let cm = engine.TimerManager.new()
     let mut_cur_tile = d.cur_tileloop_tile
     engine.startup_company_rng(mut st)
+    let mut_company_tick = d.company_tick_counter
+    let mut_comp_elapsed = d.competitors_interval_elapsed
+    let mut_disaster = d.next_disaster_start
+    let mut_ind_counter = ec0.industry_daily_change_counter
+    let map_bits = log2u(st.map_width()) + log2u(st.map_height())
     let target = et.date + days
     let guard = 0u64
     while ((ticks_limit != 0u64 && guard < ticks_limit) || (ticks_limit == 0u64 && et.date < target)) && guard < 1000000u64 {
@@ -218,8 +407,20 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str) ->
                 return 3u8
             }
         }
+        let prev_edate = et.date
         let _ = ct.calendar_timer_elapsed(12u16, mut cm, ignore_timer)
         let _ = et.economy_timer_elapsed(mut em, ignore_timer)
+        if et.date != prev_edate {
+            if mut_disaster > 0u16 { mut_disaster -= 1u16 }
+            mut_ind_counter = std.u32.wrapping_add(mut_ind_counter, (1u32 << map_bits) / 31u32)
+            let change_loop = mut_ind_counter >> 16u32
+            mut_ind_counter = mut_ind_counter & 0xFFFFu32
+            if change_loop != 0u32 {
+                // industry daily builder not reached in M3a 1-day run
+            }
+        }
+        mut_company_tick = ((mut_company_tick.to_u32() + 1u32) % 15u32).to_u8()
+        mut_comp_elapsed += 1u32
         st.set_calendar_date(ct.date)
         st.set_economy_date(et.year, et.month, et.days_since_last_month)
         st.set_tick(st.tick() + 1u64)
@@ -244,6 +445,11 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str) ->
             }
         }
         guard += 1u64
+    }
+    if save_path != "" {
+        write_blood_save(save.clone(), st, et, ct, mut_cur_tile, mut_company_tick, mut_comp_elapsed, mut_disaster, mut_ind_counter, d.tick_counter, save_path) catch {
+            _ => { std.sys.Stdio.write_out("GAME-RUN FAIL write save\n") catch { _ => () }; return 3u8 }
+        }
     }
     std.sys.Stdio.write_out("OTTD-STATE 1\n") catch { _ => return 2u8 }
     std.sys.Stdio.write_out("tick ${st.tick()}\n") catch { _ => return 2u8 }
@@ -320,6 +526,7 @@ pub fn main() -> u8 {
         let days64 = std.num.parse_i64(args[2].trim()) catch { _ => 1i64 }
         let ticks_limit = if args.len() > 3u64 { std.num.parse_u64(args[3].trim()) catch { _ => 0u64 } } else { 0u64 }
         let map_path = if args.len() > 4u64 { args[4].clone() } else { "".clone() }
-        return run(args[0], args[1], days64.to_i32(), ticks_limit, map_path)
+        let save_path = if args.len() > 5u64 { args[5].clone() } else { "".clone() }
+        return run(args[0], args[1], days64.to_i32(), ticks_limit, map_path, save_path)
     }
 }

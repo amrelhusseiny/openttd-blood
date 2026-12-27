@@ -398,6 +398,12 @@ pub struct Company {
     max_loan: i64,
     inaugurated: i32,
     is_ai: bool,
+    colour: u8,
+    face: u32,
+    face_style: u8,
+    president_name_2: u32,
+    name_1: u16,
+    president_name_1: u16,
     terraform_limit: u32,
     clear_limit: u32,
     tree_limit: u32,
@@ -568,19 +574,72 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
 pub fn CommandState.set_animated_tiles(mut st: CommandState, tiles: Vec<u32>) {
     st.animated_tiles = tiles.clone()
 }
-/// port of: src/company_cmd.cpp::GenerateCompanyColour / RandomiseCompanyManagerFace / GeneratePresidentName (RNG draw subset)
+/// port of: src/company_cmd.cpp::GenerateCompanyColour / RandomiseCompanyManagerFace / GeneratePresidentName (startup subset)
 pub fn startup_company_rng(mut st: CommandState) {
-    // GenerateCompanyColour: 100 random swaps.
+    // GenerateCompanyColour: 100 random swaps + stable sort by _colour_sort weights.
+    let colours: Vec<u8> = []
+    let ci = 0u8
+    while ci < 16u8 { colours.push(ci); ci += 1u8 }
     let i = 0u64
     while i < 100u64 {
-        let _ = st.random_next()
+        let r = st.random_next()
+        let a = (r & 0x0Fu32).to_u64()
+        let b = ((r >> 4u8) & 0x0Fu32).to_u64()
+        let tmp = colours[a]
+        colours[a] = colours[b]
+        colours[b] = tmp
         i += 1u64
     }
-    // RandomiseCompanyManagerFace: style draw + face bits draw.
-    let _ = st.random_next()
-    let _ = st.random_next()
-    // GeneratePresidentName: seed draw.
-    let _ = st.random_next()
+    let weights: Vec<u8> = [2u8,2u8,3u8,2u8,3u8,2u8,3u8,2u8,3u8,2u8,2u8,2u8,3u8,1u8,1u8,1u8]
+    let si = 1u64
+    while si < 16u64 {
+        let key = colours[si]
+        let keyw = weights[key.to_u64()]
+        let mut_j = si
+        while mut_j > 0u64 && weights[colours[mut_j - 1u64].to_u64()] < keyw {
+            colours[mut_j] = colours[mut_j - 1u64]
+            mut_j -= 1u64
+        }
+        colours[mut_j] = key
+        si += 1u64
+    }
+    let mut_colour = colours[0]
+    if mut_colour >= 16u8 { mut_colour = 0u8 }
+
+    // RandomiseCompanyManagerFace: style + bits; scale style-3 (default/face3) variables.
+    let style_raw = st.random_next()
+    let style = scale_to_limit(style_raw, 4u32)
+    let bits_raw = st.random_next()
+    let mut_bits = bits_raw
+    if style == 2u32 {
+        let mut_active = (1u64 << 13u64) - 1u64
+        if ((bits_raw >> 3u32) & 1u32) != 0u32 { mut_active = mut_active & (~((1u64 << 6u64) | (1u64 << 7u64))) }
+        else { mut_active = mut_active & (~(1u64 << 5u64)) }
+        if ((bits_raw >> 4u32) & 1u32) != 0u32 { mut_active = mut_active & (~(1u64 << 12u64)) }
+        let offs: Vec<u8> = [3u8,4u8,0u8,7u8,9u8,13u8,13u8,17u8,20u8,26u8,24u8,28u8,31u8]
+        let lens: Vec<u8> = [1u8,1u8,0u8,2u8,4u8,2u8,4u8,3u8,4u8,2u8,2u8,3u8,1u8]
+        let vals: Vec<u32> = [2u32,2u32,1u32,2u32,11u32,3u32,9u32,4u32,5u32,4u32,3u32,6u32,2u32]
+        let vi = 0u64
+        while vi < 13u64 {
+            if (mut_active & (1u64 << vi)) != 0u64 && lens[vi] > 0u8 {
+                let ln = lens[vi].to_u32()
+                let mask: u32 = ((1u32 << ln) - 1u32) << offs[vi].to_u32()
+                let raw = (mut_bits & mask) >> offs[vi].to_u32()
+                let scaled = raw % vals[vi]
+                mut_bits = (mut_bits & (~mask)) | (scaled << offs[vi].to_u32())
+            }
+            vi += 1u64
+        }
+    }
+    let pres_seed = st.random_next()
+    if st.companies.len() > 0u64 {
+        st.companies[0u64].colour = mut_colour
+        st.companies[0u64].face = mut_bits
+        st.companies[0u64].face_style = style.to_u8()
+        st.companies[0u64].president_name_2 = pres_seed
+        st.companies[0u64].current_loan = 100000i64
+        st.companies[0u64].money = 100000i64
+    }
 }
 
 pub fn Company.id(c: Company) -> u8 { return c.id }
@@ -601,6 +660,12 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
         max_loan: COMPANY_MAX_LOAN_DEFAULT,
         inaugurated: inaugurated,
         is_ai: is_ai,
+        colour: 0u8,
+        face: 0u32,
+        face_style: 0u8,
+        president_name_2: 0u32,
+        name_1: 24577u16,
+        president_name_1: 28903u16,
         terraform_limit: 4096u32 << 16u32,
         clear_limit: 4096u32 << 16u32,
         tree_limit: 4096u32 << 16u32,

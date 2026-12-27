@@ -3,6 +3,17 @@
 // port of: src/saveload/town_sl.cpp::RebuildTownCaches
 namespace engine
 
+@derive(Copy)
+pub struct TownSuppliedHistory {
+    production: u32,
+    transported: u32,
+}
+
+pub struct TownSuppliedCargo {
+    cargo: u8,
+    history: Vec<TownSuppliedHistory>,
+}
+
 pub struct Town {
     id: u16,
     xy: u32,
@@ -31,6 +42,7 @@ pub struct Town {
     valid_history: u64,
     squared_town_zone_radius: Vec<u32>,
     building_id_count: Vec<u16>,
+    supplied: Vec<TownSuppliedCargo>,
 }
 
 pub fn Town.new(id: u16, xy: u32) -> Town {
@@ -45,6 +57,7 @@ pub fn Town.new(id: u16, xy: u32) -> Town {
         larger_town: false, layout: 0u8, valid_history: 0u64,
         squared_town_zone_radius: [0u32,0u32,0u32,0u32,0u32].clone(),
         building_id_count: Vec.new<u16>(),
+        supplied: Vec.new<TownSuppliedCargo>(),
     }
 }
 

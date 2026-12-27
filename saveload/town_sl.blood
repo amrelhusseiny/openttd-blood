@@ -8,6 +8,16 @@ pub struct HeaderField {
     key: str,
 }
 
+pub struct SaveTownSuppliedHistory {
+    production: u32,
+    transported: u32,
+}
+
+pub struct SaveTownSupplied {
+    cargo: u8,
+    history: Vec<SaveTownSuppliedHistory>,
+}
+
 pub struct SaveTown {
     xy: u32,
     townnamegrfid: u32,
@@ -31,6 +41,7 @@ pub struct SaveTown {
     larger_town: bool,
     layout: u8,
     valid_history: u64,
+    supplied: Vec<SaveTownSupplied>,
 }
 
 fn town_field_size(low: u8) -> u8 {
@@ -68,7 +79,6 @@ fn parse_city_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveTown> fails
         hp = hp + 1u64
         if storage == 0u8 { break }
         let low = storage & 0x0Fu8
-        if low == 11u8 { break } // Struct/StructList nested headers start here; not needed for scalar decode.
         let kl = read_simple_gamma(bytes, hp)?
         hp = kl.1
         let klen = kl.0
@@ -96,7 +106,7 @@ fn parse_city_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveTown> fails
             time_until_rebuild: 0u16, grow_counter: 0u16, growth_rate: 0u16,
             fund_buildings_months: 0u8, road_build_months: 0u8,
             exclusivity: 0u8, exclusive_counter: 0u8, larger_town: false,
-            layout: 0u8, valid_history: 0u64,
+            layout: 0u8, valid_history: 0u64, supplied: Vec.new<SaveTownSupplied>(),
         }
         let p = obj_start
         let fi = 0u64
@@ -115,6 +125,37 @@ fn parse_city_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveTown> fails
                 let sv = std.text.from_utf8_slice(bytes[s_start..p]) catch { _ => "".clone() }
                 if key == "name" { t.name = sv }
                 else if key == "text" { t.text = sv }
+            } else if low == 11u8 {
+                let ml = read_simple_gamma(bytes, p)?
+                let count = ml.0
+                p = ml.1
+                if key == "supplied" {
+                    let si = 0u64
+                    while si < count {
+                        if p + 1u64 > obj_end { fail std.Malformed { at: p } }
+                        let cargo = bytes[p]
+                        p = p + 1u64
+                        let hl = read_simple_gamma(bytes, p)?
+                        let hc = hl.0
+                        p = hl.1
+                        let hist: Vec<SaveTownSuppliedHistory> = []
+                        let hi = 0u64
+                        while hi < hc {
+                            if p + 8u64 > obj_end { fail std.Malformed { at: p } }
+                            let prod = read_be_var(bytes, p, 4u8).to_u32()
+                            let trans = read_be_var(bytes, p + 4u64, 4u8).to_u32()
+                            p = p + 8u64
+                            hist.push(SaveTownSuppliedHistory { production: prod, transported: trans })
+                            hi = hi + 1u64
+                        }
+                        t.supplied.push(SaveTownSupplied { cargo: cargo, history: hist })
+                        si = si + 1u64
+                    }
+                    break
+                } else {
+                    // Skip remaining nested struct lists (accepted/received) after supplied.
+                    break
+                }
             } else if has_len {
                 let cl = read_simple_gamma(bytes, p)?
                 p = cl.1
@@ -172,7 +213,7 @@ fn parse_city_chunk(bytes: [u8], start: u64, finish: u64) -> Vec<SaveTown> fails
                 else if key == "layout" { t.layout = v.to_u8() }
                 else if key == "valid_history" { t.valid_history = v }
             }
-            if key == "valid_history" { break }
+            // continue to supplied/remaining fields
         }
         towns.push(t)
         pos = obj_end

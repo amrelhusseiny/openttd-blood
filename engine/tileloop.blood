@@ -94,13 +94,52 @@ fn tile_loop_house(mut st: CommandState, tile: u32) {
     let _ = mut_r
     // Default town cargo generation mode is Bitcount: cargo draws only on matching tile bits.
     if (((st.tick >> 8u64) & 3u64) == (tile & 3u32).to_u64()) {
+        let tidx = get_town_index(st.map, tile).to_u64()
+        let mut_cargos: Vec<u8> = []
+        let mut_rates: Vec<u32> = []
         let ci = 0u64
         while ci < st.cargoes.specs.len() {
             let cs = st.cargoes.specs[ci]
             let is_pass = (cs.classes & 1i64) != 0i64
             let is_mail = (cs.classes & 2i64) != 0i64
             if is_pass || is_mail {
-                let _r2 = st.random_next()
+                let r2 = st.random_next()
+                let rate = if is_pass {
+                    if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].population.to_u32() } else { 0u32 }
+                } else {
+                    if house_id.to_u64() < st.houses.houses.len() { st.houses.houses[house_id.to_u64()].mail_generation.to_u32() } else { 0u32 }
+                }
+                let genmax = (rate + 7u32) / 8u32
+                let genmask: u32 = if genmax >= 32u32 { 0xFFFFFFFFu32 } else if genmax == 0u32 { 0u32 } else { (1u32 << genmax) - 1u32 }
+                let bits = r2 & genmask
+                let mut_cnt = 0u32
+                let mut_b = bits
+                while mut_b != 0u32 {
+                    mut_cnt += mut_b & 1u32
+                    mut_b = mut_b >> 1u32
+                }
+                let amt = mut_cnt * 256u32 / 256u32
+                if amt > 0u32 && tidx < st.towns.len() {
+                    let cargo = cs.id.to_u8()
+                    let mut_found = false
+                    let si = 0u64
+                    while si < st.towns[tidx].supplied.len() {
+                        if st.towns[tidx].supplied[si].cargo == cargo {
+                            if st.towns[tidx].supplied[si].history.len() > 0u64 {
+                                let old = st.towns[tidx].supplied[si].history[0u64].production
+                                st.towns[tidx].supplied[si].history[0u64].production = std.u32.wrapping_add(old, amt)
+                            }
+                            mut_found = true
+                            break
+                        }
+                        si += 1u64
+                    }
+                    if !mut_found {
+                        let hist: Vec<TownSuppliedHistory> = []
+                        hist.push(TownSuppliedHistory { production: amt, transported: 0u32 })
+                        st.towns[tidx].supplied.push(TownSuppliedCargo { cargo: cargo, history: hist })
+                    }
+                }
             }
             ci += 1u64
         }

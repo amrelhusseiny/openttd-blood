@@ -4798,7 +4798,19 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
     while idx < count {
         if st.vehicles[idx].active {
             let v0 = st.vehicles[idx]
-            if v0.vtype == VEHICLE_TYPE_ROAD {
+            if v0.vtype == 4u8 && v0.subtype == 0u8 {
+                // EffectVehicle ChimneySmokeTick
+                if v0.progress > 0u8 {
+                    let mv = st.vehicles[idx]
+                    mv.progress = mv.progress - 1u8
+                    st.vehicles[idx] = mv
+                } else {
+                    let mv = st.vehicles[idx]
+                    if mv.sprite != 3708u16 { mv.sprite = mv.sprite + 1u16 } else { mv.sprite = 3701u16 }
+                    mv.progress = 7u8
+                    st.vehicles[idx] = mv
+                }
+            } else if v0.vtype == VEHICLE_TYPE_ROAD {
                 let _alive = road_vehicle_tick(mut st, idx.to_u32())?
             } else if v0.vtype == VEHICLE_TYPE_SHIP {
                 if (v0.vehstatus & VEHSTATE_STOPPED) == 0u8 {

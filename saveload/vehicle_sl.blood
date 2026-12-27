@@ -42,6 +42,8 @@ pub struct SaveVehicle {
     random_bits: u16,
     group_id: u16,
     orders: u32,
+    effect_sprite: u16,
+    effect_progress: u8,
 }
 
 struct VehHeaderField {
@@ -94,6 +96,7 @@ priv fn save_vehicle_defaults() -> SaveVehicle {
         build_year: 0i32, vehicle_flags: 0u16,
         profit_this_year: 0i64, profit_last_year: 0i64, value: 0i64,
         random_bits: 0u16, group_id: 0xFFFEu16, orders: 0xFFFFFFFFu32,
+        effect_sprite: 0u16, effect_progress: 0u8,
     }
 }
 
@@ -220,6 +223,8 @@ priv fn parse_vehicle_body_group(bytes: [u8], start: u64, end: u64, group_idx: u
             else if key == "random_bits" { sv.random_bits = v.to_u16() }
             else if key == "group_id" { sv.group_id = v.to_u16() }
             else if key == "orders" { sv.orders = v.to_u32() }
+            else if key == "sprite_cache.sprite_seq.seq[0].sprite" { sv.effect_sprite = v.to_u16() }
+            else if key == "progress" { if groups[group_idx].name == "effect" { sv.effect_progress = v.to_u8() } }
         }
     }
     return p

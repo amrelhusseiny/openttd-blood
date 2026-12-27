@@ -75,6 +75,15 @@ pub fn read_be32(bytes: [u8], pos: u64) -> u32 {
 /// Read an OTTX savegame and return its raw decompressed chunk stream.
 pub fn decompress_savegame(file_bytes: [u8]) -> Vec<u8> fails { std.Malformed } {
     if file_bytes.len() < 8u64 { fail std.Malformed { at: 0 } }
+    if file_bytes[0] == 79u8 && file_bytes[1] == 84u8 && file_bytes[2] == 84u8 && file_bytes[3] == 78u8 {
+        let raw: Vec<u8> = []
+        let i = 8u64
+        while i < file_bytes.len() {
+            raw.push(file_bytes[i])
+            i += 1u64
+        }
+        return raw
+    }
     if !(file_bytes[0] == 79u8 && file_bytes[1] == 84u8 && file_bytes[2] == 84u8 && file_bytes[3] == 88u8) {
         fail std.Malformed { at: 0 }
     }
