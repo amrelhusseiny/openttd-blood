@@ -1173,10 +1173,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..2bd3235
+index 0000000..487ce59
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,695 @@
+@@ -0,0 +1,711 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1738,6 +1738,22 @@ index 0000000..2bd3235
 +		s->dest_tile = INVALID_TILE;
 +		s->current_order.Free();
 +		s->UpdateCache();
++		return true;
++	}
++	if (name == "ship-set-running-ticks") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		uint n = ArgU32(args, 3);
++		Ship *s = Ship::GetIfValid(veh_id);
++		if (s == nullptr) return false;
++		s->running_ticks = static_cast<uint16_t>(n);
++		return true;
++	}
++	if (name == "ship-economy-day") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		uint n = ArgU32(args, 3);
++		Ship *s = Ship::GetIfValid(veh_id);
++		if (s == nullptr) return false;
++		for (uint i = 0; i < n; i++) s->OnNewEconomyDay();
 +		return true;
 +	}
 +	if (name == "ship-dest") {

@@ -66,6 +66,8 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `set-vehicle-dest VEHICLE TILE` | Test setup: directly set a vehicle's `dest_tile` (used by ship movement experiments). |
 | `place-ship VEHICLE TILE DIR STATE` | Test setup: place a ship on a water tile with direction and TrackBits state (used by ship movement goldens). |
 | `ship-dest VEHICLE TILE` | Test setup: set a ship destination with a non-order-list depot order to exercise destination pathfinding. |
+| `ship-set-running-ticks VEHICLE N` | Test setup: set a ship `running_ticks` for running-cost tests. |
+| `ship-economy-day VEHICLE N` | Test call: invoke `Ship::OnNewEconomyDay()` N times. |
 
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
