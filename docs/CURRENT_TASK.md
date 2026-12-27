@@ -1,7 +1,7 @@
 # Current task
 
 ## Active sub-step
-- ID: M1 Order/OrderList migration DONE; next GoodsEntry/CargoPacket real structures, M0 tools/port map, then M2-M8.
+- ID: M1 Order/OrderList + GoodsEntry/CargoPacket/CargoList migration DONE; next RoadStop real fields, M0 tools/port map, then M2-M8.
 - Goal: continue C8-C14 and phases D-G; C7 remaining gaps are YAPF (needs C11 orders/stations), station/order/loading (C11), `reverse_at_signals=true`, multi-track signals.
 
 ## Blood files touched

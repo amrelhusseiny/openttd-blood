@@ -190,6 +190,7 @@ pub struct Vehicle {
     cur_real_order_index: u8,
     cur_implicit_order_index: u8,
     depot_unstop: bool,
+    cargo_list: u16,
     cargo_type: u8,
     cargo_subtype: u8,
     cargo_cap: u16,
@@ -304,6 +305,7 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         cur_real_order_index: 0u8,
         cur_implicit_order_index: 0u8,
         depot_unstop: false,
+        cargo_list: INVALID_VEHICLE_CARGO_LIST_ID,
         cargo_type: 0u8,
         cargo_subtype: 0u8,
         cargo_cap: 0u16,
@@ -482,8 +484,8 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
             st.vehicles[i] = default_vehicle(i.to_u32(), vtype)
             let olid = order_list_new(mut st)
             st.vehicles[i].orders = olid
-            while st.vehicle_cargo_packets.len() <= i { st.vehicle_cargo_packets.push(Vec.new<CargoPacket>()) }
-            st.vehicle_cargo_packets[i] = Vec.new<CargoPacket>()
+            let clid = vehicle_cargo_list_new(mut st)
+            st.vehicles[i].cargo_list = clid
             return .Some(i.to_u32())
         }
         i += 1u64
@@ -493,9 +495,8 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
         st.vehicles.push(default_vehicle(idx, vtype))
         let olid2 = order_list_new(mut st)
         st.vehicles[idx.to_u64()].orders = olid2
-        while st.vehicle_cargo_packets.len() < st.vehicles.len() {
-            st.vehicle_cargo_packets.push(Vec.new<CargoPacket>())
-        }
+        let clid2 = vehicle_cargo_list_new(mut st)
+        st.vehicles[idx.to_u64()].cargo_list = clid2
         return .Some(idx)
     }
     return .None
@@ -572,18 +573,34 @@ pub fn vehicle_order_clear(mut st: CommandState, vid: u32) {
     st.order_lists[id.to_u64()].num_manual_orders = 0u8
 }
 
-pub fn vehicle_cargo_packets_ensure(mut st: CommandState, vid: u32) {
-    while st.vehicle_cargo_packets.len() <= vid.to_u64() {
-        st.vehicle_cargo_packets.push(Vec.new<CargoPacket>())
+pub fn vehicle_cargo_list_new(mut st: CommandState) -> u16 {
+    st.vehicle_cargo_lists.push(VehicleCargoList.new())
+    return (st.vehicle_cargo_lists.len() - 1u64).to_u16()
+}
+pub fn vehicle_cargo_list_id(mut st: CommandState, vid: u32) -> u16 {
+    if vid.to_u64() >= st.vehicles.len() { return INVALID_VEHICLE_CARGO_LIST_ID }
+    let v = st.vehicles[vid.to_u64()]
+    if v.cargo_list != INVALID_VEHICLE_CARGO_LIST_ID && v.cargo_list.to_u64() < st.vehicle_cargo_lists.len() {
+        return v.cargo_list
     }
+    let id = vehicle_cargo_list_new(mut st)
+    st.vehicles[vid.to_u64()].cargo_list = id
+    return id
 }
 pub fn vehicle_cargo_packets_get(st: CommandState, vid: u32) -> Vec<CargoPacket> {
-    if vid.to_u64() < st.vehicle_cargo_packets.len() { return st.vehicle_cargo_packets[vid.to_u64()].clone() }
+    if vid.to_u64() < st.vehicles.len() {
+        let id = st.vehicles[vid.to_u64()].cargo_list
+        if id != INVALID_VEHICLE_CARGO_LIST_ID && id.to_u64() < st.vehicle_cargo_lists.len() {
+            return st.vehicle_cargo_lists[id.to_u64()].packets.clone()
+        }
+    }
     return Vec.new<CargoPacket>()
 }
 pub fn vehicle_cargo_packets_set(mut st: CommandState, vid: u32, list: Vec<CargoPacket>) {
-    vehicle_cargo_packets_ensure(mut st, vid)
-    st.vehicle_cargo_packets[vid.to_u64()] = list.clone()
+    let id = vehicle_cargo_list_id(mut st, vid)
+    if id != INVALID_VEHICLE_CARGO_LIST_ID && id.to_u64() < st.vehicle_cargo_lists.len() {
+        st.vehicle_cargo_lists[id.to_u64()].set_packets(list)
+    }
 }
 
 /// port of: src/vehicle.cpp::GetFreeUnitNumber (default limits subset)

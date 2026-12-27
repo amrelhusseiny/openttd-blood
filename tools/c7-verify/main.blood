@@ -701,8 +701,8 @@ priv fn compare_station_cargo(st: engine.CommandState, path: str, tag: str) -> b
     let si = 0u64
     while si < st.stations.len() {
         let c = 0u64
-        while c < st.stations[si].goods_waiting.len() {
-            if st.stations[si].goods_waiting[c] != 0u32 { count += 1u64 }
+        while c < st.stations[si].goods.len() {
+            if engine.station_cargo_waiting(st, si.to_u16(), c.to_u8()) != 0u32 { count += 1u64 }
             c += 1u64
         }
         si += 1u64
@@ -711,8 +711,8 @@ priv fn compare_station_cargo(st: engine.CommandState, path: str, tag: str) -> b
     let si2 = 0u64
     while si2 < st.stations.len() {
         let c2 = 0u64
-        while c2 < st.stations[si2].goods_waiting.len() {
-            let w = st.stations[si2].goods_waiting[c2]
+        while c2 < st.stations[si2].goods.len() {
+            let w = engine.station_cargo_waiting(st, si2.to_u16(), c2.to_u8())
             if w != 0u32 {
                 got_lines.push("cargo ${si2} ${c2} ${w}")
             }

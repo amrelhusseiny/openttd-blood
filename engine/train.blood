@@ -4571,15 +4571,15 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                     if !deliver && !transfer {
                                         kept.push(pk)
                                     } else {
-                                        let take = if pk.count < mut_remaining { pk.count } else { mut_remaining }
-                                        let rest = pk.count - take
+                                        let take = if pk.count.to_u32() < mut_remaining { pk.count.to_u32() } else { mut_remaining }
+                                        let rest = pk.count.to_u32() - take
                                         if rest > 0u32 {
                                             let rp = pk
-                                            rp.count = rest
+                                            rp.count = rest.to_u16()
                                             kept.push(rp)
                                         }
-                                        let local_x = pk.travelled_x - tx
-                                        let local_y = pk.travelled_y - ty
+                                        let local_x = pk.travelled_x.to_i32() - tx
+                                        let local_y = pk.travelled_y.to_i32() - ty
                                         let abs_x = if local_x < 0i32 { -local_x } else { local_x }
                                         let abs_y = if local_y < 0i32 { -local_y } else { local_y }
                                         let dist_travelled = abs_x + abs_y
@@ -4594,19 +4594,19 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                             let dist_src = (adx + ady).to_u32()
                                             if dist_src < mut_dist { mut_dist = dist_src }
                                         }
-                                        let feeder_part = if pk.count > 0u32 { (pk.feeder_share * take.to_i64()) / pk.count.to_i64() } else { 0i64 }
+                                        let feeder_part = if pk.count > 0u16 { (pk.feeder_share * take.to_i64()) / pk.count.to_i64() } else { 0i64 }
                                         if deliver {
-                                            let profit = deliver_goods(mut st, lv.cargo_type, take, lv.last_station_visited, mut_dist, pk.periods)
+                                            let profit = deliver_goods(mut st, lv.cargo_type, take, lv.last_station_visited, mut_dist, pk.periods_in_transit)
                                             let mv_pay = st.vehicles[vid.to_u64()]
                                             mv_pay.cargo_payment_route_profit = mv_pay.cargo_payment_route_profit + profit
                                             mv_pay.cargo_payment_visual_profit = mv_pay.cargo_payment_visual_profit + profit - feeder_part
                                             st.vehicles[vid.to_u64()] = mv_pay
                                         } else {
-                                            let share = cargo_pay_transfer(st, lv.cargo_type, take, mut_dist, pk.periods, feeder_part)
+                                            let share = cargo_pay_transfer(st, lv.cargo_type, take, mut_dist, pk.periods_in_transit, feeder_part)
                                             let cp2 = pk
-                                            cp2.count = take
-                                            cp2.travelled_x = pk.travelled_x - tx
-                                            cp2.travelled_y = pk.travelled_y - ty
+                                            cp2.count = take.to_u16()
+                                            cp2.travelled_x = (pk.travelled_x.to_i32() - tx).to_i16()
+                                            cp2.travelled_y = (pk.travelled_y.to_i32() - ty).to_i16()
                                             cp2.feeder_share = pk.feeder_share + share
                                             cp2.next_hop = 0xFFFFu16
                                             station_add_cargo_cp(mut st, lv.last_station_visited, lv.cargo_type, cp2)
@@ -4662,7 +4662,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                 mut_loaded_packets = station_take_cargo_packets(mut st, lv.last_station_visited, lv.cargo_type, amount, lv.tile)
                                 let lp = 0u64
                                 while lp < mut_loaded_packets.len() {
-                                    mut_loaded = mut_loaded + mut_loaded_packets[lp].count
+                                    mut_loaded = mut_loaded + mut_loaded_packets[lp].count.to_u32()
                                     lp += 1u64
                                 }
                             }

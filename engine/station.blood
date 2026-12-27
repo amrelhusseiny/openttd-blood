@@ -8,52 +8,51 @@ pub const ROADSTOP_BUS: u8 = 0u8
 pub const ROADSTOP_TRUCK: u8 = 1u8
 pub const GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET: u8 = 4u8
 
-/// port of: src/cargopacket.h::CargoPacket (metadata subset)
+/// port of: src/source_type.h::SourceType / Source
+pub const SOURCE_TYPE_INDUSTRY: u8 = 0u8
+pub const SOURCE_TYPE_TOWN: u8 = 1u8
+pub const SOURCE_TYPE_HEADQUARTERS: u8 = 2u8
+pub const SOURCE_INVALID: u16 = 0xFFFFu16
 @derive(Copy)
-pub struct CargoMeta {
-    first_station: u16,
-    source_xy: u32,
-    travelled_x: i32,
-    travelled_y: i32,
-    periods: u16,
-    feeder_share: i64,
+pub struct Source {
+    id: u16,
+    source_type: u8,
 }
+pub fn Source.invalid() -> Source { return Source { id: SOURCE_INVALID, source_type: SOURCE_TYPE_INDUSTRY } }
 
-pub fn CargoMeta.empty() -> CargoMeta {
-    return CargoMeta {
-        first_station: 0xFFFFu16, source_xy: 0xFFFFFFFFu32,
-        travelled_x: 0i32, travelled_y: 0i32, periods: 0u16, feeder_share: 0i64,
-    }
-}
 /// port of: src/cargopacket.h::CargoPacket
 @derive(Copy)
 pub struct CargoPacket {
-    count: u32,
-    first_station: u16,
-    source_xy: u32,
-    travelled_x: i32,
-    travelled_y: i32,
-    periods: u16,
+    count: u16,
+    periods_in_transit: u16,
     feeder_share: i64,
+    source_xy: u32,
+    travelled_x: i16,
+    travelled_y: i16,
+    source: Source,
+    first_station: u16,
     next_hop: u16,
 }
 
 pub fn CargoPacket.empty() -> CargoPacket {
     return CargoPacket {
-        count: 0u32, first_station: 0xFFFFu16, source_xy: 0xFFFFFFFFu32,
-        travelled_x: 0i32, travelled_y: 0i32, periods: 0u16, feeder_share: 0i64, next_hop: 0xFFFFu16,
+        count: 0u16, periods_in_transit: 0u16, feeder_share: 0i64,
+        source_xy: 0xFFFFFFFFu32, travelled_x: 0i16, travelled_y: 0i16,
+        source: Source.invalid(), first_station: 0xFFFFu16, next_hop: 0xFFFFu16,
     }
 }
 
 /// port of: src/cargopacket.h::CargoList::Append / TryMerge / AreMergable
 fn cargo_list_append(list_in: Vec<CargoPacket>, cp: CargoPacket) -> Vec<CargoPacket> {
     let list = list_in.clone()
-    if cp.count == 0u32 { return list }
+    if cp.count == 0u16 { return list }
     let i = 0u64
     while i < list.len() {
-        if list[i].source_xy == cp.source_xy && list[i].periods == cp.periods &&
-            list[i].first_station == cp.first_station && list[i].count + cp.count <= 65535u32 {
-            list[i].count = list[i].count + cp.count
+        if list[i].source_xy == cp.source_xy && list[i].periods_in_transit == cp.periods_in_transit &&
+            list[i].first_station == cp.first_station && list[i].source.id == cp.source.id &&
+            list[i].source.source_type == cp.source.source_type &&
+            list[i].count.to_u32() + cp.count.to_u32() <= 65535u32 {
+            list[i].count = (list[i].count.to_u32() + cp.count.to_u32()).to_u16()
             list[i].feeder_share = list[i].feeder_share + cp.feeder_share
             return list
         }
@@ -61,6 +60,75 @@ fn cargo_list_append(list_in: Vec<CargoPacket>, cp: CargoPacket) -> Vec<CargoPac
     }
     list.push(cp)
     return list
+}
+
+/// port of: src/cargopacket.h::StationCargoList
+pub struct StationCargoList {
+    count: u32,
+    cargo_periods_in_transit: u64,
+    packets: Vec<CargoPacket>,
+}
+pub fn StationCargoList.new() -> StationCargoList {
+    return StationCargoList { count: 0u32, cargo_periods_in_transit: 0u64, packets: Vec.new<CargoPacket>() }
+}
+pub fn StationCargoList.total_count(l: StationCargoList) -> u32 { return l.count }
+pub fn StationCargoList.empty(l: StationCargoList) -> bool { return l.count == 0u32 && l.packets.len() == 0u64 }
+pub fn StationCargoList.append(mut l: StationCargoList, cp: CargoPacket) {
+    if cp.count == 0u16 { return }
+    l.packets = cargo_list_append(l.packets, cp)
+    l.count = l.count + cp.count.to_u32()
+    l.cargo_periods_in_transit = l.cargo_periods_in_transit + cp.periods_in_transit.to_u64() * cp.count.to_u64()
+}
+
+/// port of: src/cargopacket.h::VehicleCargoList
+pub const INVALID_VEHICLE_CARGO_LIST_ID: u16 = 0xFFFFu16
+pub struct VehicleCargoList {
+    count: u32,
+    cargo_periods_in_transit: u64,
+    packets: Vec<CargoPacket>,
+}
+pub fn VehicleCargoList.new() -> VehicleCargoList {
+    return VehicleCargoList { count: 0u32, cargo_periods_in_transit: 0u64, packets: Vec.new<CargoPacket>() }
+}
+pub fn VehicleCargoList.set_packets(mut l: VehicleCargoList, packets: Vec<CargoPacket>) {
+    let total = 0u32
+    let periods = 0u64
+    let i = 0u64
+    while i < packets.len() {
+        total = total + packets[i].count.to_u32()
+        periods = periods + packets[i].periods_in_transit.to_u64() * packets[i].count.to_u64()
+        i += 1u64
+    }
+    l.packets = packets.clone()
+    l.count = total
+    l.cargo_periods_in_transit = periods
+}
+
+/// port of: src/station_base.h::GoodsEntry
+pub const GOODS_STATE_ACCEPTANCE: u8 = 1u8 << 0u8
+pub const GOODS_STATE_RATING: u8 = 1u8 << 1u8
+pub const GOODS_STATE_EVER_ACCEPTED: u8 = 1u8 << 2u8
+pub const GOODS_STATE_LAST_MONTH: u8 = 1u8 << 3u8
+pub const GOODS_STATE_CURRENT_MONTH: u8 = 1u8 << 4u8
+pub const GOODS_STATE_ACCEPTED_BIGTICK: u8 = 1u8 << 5u8
+pub struct GoodsEntry {
+    max_waiting_cargo: u32,
+    node: u32,
+    link_graph: u16,
+    status: u8,
+    time_since_pickup: u8,
+    rating: u8,
+    last_speed: u8,
+    last_age: u8,
+    amount_fract: u8,
+    cargo: StationCargoList,
+}
+pub fn GoodsEntry.new() -> GoodsEntry {
+    return GoodsEntry {
+        max_waiting_cargo: 0u32, node: 0xFFFFu32, link_graph: 0xFFFFu16, status: 0u8,
+        time_since_pickup: 255u8, rating: 175u8, last_speed: 0u8, last_age: 255u8,
+        amount_fract: 0u8, cargo: StationCargoList.new(),
+    }
 }
 
 @derive(Copy)
@@ -78,9 +146,7 @@ pub struct Station {
     facilities: u8,
     random_bits: u16,
     loading_vehicles: Vec<u32>,
-    goods_waiting: Vec<u32>,
-    goods_meta: Vec<CargoMeta>,
-    goods_packets: Vec<Vec<CargoPacket>>,
+    goods: Vec<GoodsEntry>,
     goods_acceptance: u64,
     always_accepted: u64,
     industries_near: Vec<StationIndustryNear>,
@@ -92,12 +158,6 @@ pub struct Station {
     time_since_load: u8,
     time_since_unload: u8,
     last_vehicle_type: u8,
-    goods_rating: Vec<u8>,
-    goods_pickup: Vec<u8>,
-    goods_last_speed: Vec<u8>,
-    goods_last_age: Vec<u8>,
-    goods_max_waiting: Vec<u32>,
-    goods_rating_flag: u64,
 }
 
 /// port of: src/roadstop_base.h::RoadStop (state subset)
@@ -189,34 +249,18 @@ pub fn road_stop_leave_bay(mut st: CommandState, tile: u32, bay1: bool) {
 }
 
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
-    let goods: Vec<u32> = []
-    let metas: Vec<CargoMeta> = []
-    let packets: Vec<Vec<CargoPacket>> = []
-    let ratings: Vec<u8> = []
-    let pickups: Vec<u8> = []
-    let speeds: Vec<u8> = []
-    let ages: Vec<u8> = []
-    let maxwaits: Vec<u32> = []
+    let goods: Vec<GoodsEntry> = []
     let gi = 0u64
     while gi < 64u64 {
-        goods.push(0u32)
-        metas.push(CargoMeta.empty())
-        packets.push(Vec.new<CargoPacket>())
-        ratings.push(175u8)
-        pickups.push(255u8)
-        speeds.push(0u8)
-        ages.push(255u8)
-        maxwaits.push(0u32)
+        goods.push(GoodsEntry.new())
         gi += 1u64
     }
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
-        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods, goods_meta: metas, goods_packets: packets,
+        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods: goods,
         goods_acceptance: 0u64, always_accepted: 0u64, industries_near: Vec.new<StationIndustryNear>(),
         spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
         delete_ctr: 0u8, time_since_load: 255u8, time_since_unload: 255u8, last_vehicle_type: 255u8,
-        goods_rating: ratings, goods_pickup: pickups, goods_last_speed: speeds, goods_last_age: ages,
-        goods_max_waiting: maxwaits, goods_rating_flag: 0u64,
     }
 }
 
@@ -654,54 +698,55 @@ pub fn station_last_vehicle_type(st: CommandState, sid: u16) -> u8 {
 }
 pub fn station_rating_flag(st: CommandState, sid: u16, cargo: u8) -> bool {
     if sid.to_u64() < st.stations.len() && cargo < 64u8 {
-        return (st.stations[sid.to_u64()].goods_rating_flag & (1u64 << cargo)) != 0u64
+        return (st.stations[sid.to_u64()].goods[cargo.to_u64()].status & GOODS_STATE_RATING) != 0u8
     }
     return false
 }
 pub fn station_goods_rating(st: CommandState, sid: u16, cargo: u8) -> u8 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_rating.len() {
-        return st.stations[sid.to_u64()].goods_rating[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return st.stations[sid.to_u64()].goods[cargo.to_u64()].rating
     }
     return 175u8
 }
 pub fn station_goods_pickup(st: CommandState, sid: u16, cargo: u8) -> u8 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_pickup.len() {
-        return st.stations[sid.to_u64()].goods_pickup[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return st.stations[sid.to_u64()].goods[cargo.to_u64()].time_since_pickup
     }
     return 255u8
 }
 pub fn station_goods_last_speed(st: CommandState, sid: u16, cargo: u8) -> u8 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_last_speed.len() {
-        return st.stations[sid.to_u64()].goods_last_speed[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return st.stations[sid.to_u64()].goods[cargo.to_u64()].last_speed
     }
     return 0u8
 }
 pub fn station_goods_last_age(st: CommandState, sid: u16, cargo: u8) -> u8 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_last_age.len() {
-        return st.stations[sid.to_u64()].goods_last_age[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return st.stations[sid.to_u64()].goods[cargo.to_u64()].last_age
     }
     return 255u8
 }
 pub fn station_goods_max_waiting(st: CommandState, sid: u16, cargo: u8) -> u32 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_max_waiting.len() {
-        return st.stations[sid.to_u64()].goods_max_waiting[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return st.stations[sid.to_u64()].goods[cargo.to_u64()].max_waiting_cargo
     }
     return 0u32
 }
 
 /// port of: src/station_cmd.cpp::LoadUnloadVehicle station goods stats updates
 pub fn station_set_loading_stats(mut st: CommandState, sid: u16, cargo: u8, speed: u8, age: u8, reset_pickup: bool) {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_rating.len() {
-        st.stations[sid.to_u64()].goods_last_speed[cargo.to_u64()] = speed
-        st.stations[sid.to_u64()].goods_last_age[cargo.to_u64()] = age
-        if reset_pickup { st.stations[sid.to_u64()].goods_pickup[cargo.to_u64()] = 0u8 }
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].last_speed = speed
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].last_age = age
+        if reset_pickup { st.stations[sid.to_u64()].goods[cargo.to_u64()].time_since_pickup = 0u8 }
     }
 }
 pub fn station_mark_cargo_rating(mut st: CommandState, sid: u16, cargo: u8) {
     if sid.to_u64() < st.stations.len() && cargo < 64u8 {
-        let had = (st.stations[sid.to_u64()].goods_rating_flag & (1u64 << cargo)) != 0u64
-        if !had { st.stations[sid.to_u64()].goods_pickup[cargo.to_u64()] = 0u8 }
-        st.stations[sid.to_u64()].goods_rating_flag = st.stations[sid.to_u64()].goods_rating_flag | (1u64 << cargo)
+        let had = (st.stations[sid.to_u64()].goods[cargo.to_u64()].status & GOODS_STATE_RATING) != 0u8
+        if !had { st.stations[sid.to_u64()].goods[cargo.to_u64()].time_since_pickup = 0u8 }
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].status =
+            st.stations[sid.to_u64()].goods[cargo.to_u64()].status | GOODS_STATE_RATING
     }
 }
 pub fn station_mark_loaded(mut st: CommandState, sid: u16, vtype: u8) {
@@ -726,58 +771,58 @@ fn station_update_rating(mut st: CommandState, sid: u16) {
     if sid.to_u64() >= st.stations.len() { return }
     st.stations[sid.to_u64()].time_since_load = station_sat_inc(st.stations[sid.to_u64()].time_since_load)
     st.stations[sid.to_u64()].time_since_unload = station_sat_inc(st.stations[sid.to_u64()].time_since_unload)
-    let st_idx = st.stations[sid.to_u64()].index
     let last_vtype = st.stations[sid.to_u64()].last_vehicle_type
-    let mut_waiting_changed = false
     let ci = 0u64
-    while ci < st.cargoes.specs.len() && ci < 64u64 {
+    while ci < st.cargoes.specs.len() && ci < 64u64 && ci < st.stations[sid.to_u64()].goods.len() {
         if st.cargoes.specs[ci].bitnum != 255i64 {
-            let flag = (st.stations[sid.to_u64()].goods_rating_flag & (1u64 << ci.to_u8())) != 0u64
+            let flag = (st.stations[sid.to_u64()].goods[ci].status & GOODS_STATE_RATING) != 0u8
             if !flag {
-                if st.stations[sid.to_u64()].goods_rating[ci] < 175u8 {
-                    st.stations[sid.to_u64()].goods_rating[ci] = st.stations[sid.to_u64()].goods_rating[ci] + 1u8
+                if st.stations[sid.to_u64()].goods[ci].rating < 175u8 {
+                    st.stations[sid.to_u64()].goods[ci].rating = st.stations[sid.to_u64()].goods[ci].rating + 1u8
                 }
             } else {
-                st.stations[sid.to_u64()].goods_pickup[ci] = station_sat_inc(st.stations[sid.to_u64()].goods_pickup[ci])
-                if st.stations[sid.to_u64()].goods_pickup[ci] == 255u8 {
+                st.stations[sid.to_u64()].goods[ci].time_since_pickup =
+                    station_sat_inc(st.stations[sid.to_u64()].goods[ci].time_since_pickup)
+                if st.stations[sid.to_u64()].goods[ci].time_since_pickup == 255u8 {
                     // selectgoods default true: drop rating and truncate waiting cargo.
-                    st.stations[sid.to_u64()].goods_rating_flag = st.stations[sid.to_u64()].goods_rating_flag & (~(1u64 << ci.to_u8()))
-                    st.stations[sid.to_u64()].goods_last_speed[ci] = 0u8
-                    st.stations[sid.to_u64()].goods_waiting[ci] = 0u32
-                    mut_waiting_changed = true
+                    st.stations[sid.to_u64()].goods[ci].status =
+                        st.stations[sid.to_u64()].goods[ci].status & (~GOODS_STATE_RATING)
+                    st.stations[sid.to_u64()].goods[ci].last_speed = 0u8
+                    st.stations[sid.to_u64()].goods[ci].cargo = StationCargoList.new()
                 } else {
-                    let waiting = st.stations[sid.to_u64()].goods_waiting[ci]
+                    let waiting = st.stations[sid.to_u64()].goods[ci].cargo.total_count()
                     let num_dests = if waiting > 0u32 { 1u32 } else { 0u32 }
                     let waiting_avg = waiting / (num_dests + 1u32)
                     let mut_rating = 0i32
-                    let b = st.stations[sid.to_u64()].goods_last_speed[ci].to_i32() - 85i32
+                    let b = st.stations[sid.to_u64()].goods[ci].last_speed.to_i32() - 85i32
                     if b >= 0i32 { mut_rating = mut_rating + (b >> 2i32) }
-                    let mut_waittime = st.stations[sid.to_u64()].goods_pickup[ci]
+                    let mut_waittime = st.stations[sid.to_u64()].goods[ci].time_since_pickup
                     if last_vtype == 2u8 { mut_waittime = mut_waittime >> 2u8 }
                     if mut_waittime <= 21u8 { mut_rating = mut_rating + 25i32 }
                     if mut_waittime <= 12u8 { mut_rating = mut_rating + 25i32 }
                     if mut_waittime <= 6u8 { mut_rating = mut_rating + 45i32 }
                     if mut_waittime <= 3u8 { mut_rating = mut_rating + 35i32 }
                     mut_rating = mut_rating - 90i32
-                    let maxw = st.stations[sid.to_u64()].goods_max_waiting[ci]
+                    let maxw = st.stations[sid.to_u64()].goods[ci].max_waiting_cargo
                     if maxw <= 1500u32 { mut_rating = mut_rating + 55i32 }
                     if maxw <= 1000u32 { mut_rating = mut_rating + 35i32 }
                     if maxw <= 600u32 { mut_rating = mut_rating + 10i32 }
                     if maxw <= 300u32 { mut_rating = mut_rating + 20i32 }
                     if maxw <= 100u32 { mut_rating = mut_rating + 10i32 }
-                    let age = st.stations[sid.to_u64()].goods_last_age[ci]
+                    let age = st.stations[sid.to_u64()].goods[ci].last_age
                     if age < 3u8 { mut_rating = mut_rating + 10i32 }
                     if age < 2u8 { mut_rating = mut_rating + 10i32 }
                     if age < 1u8 { mut_rating = mut_rating + 13i32 }
-                    let old_rating = st.stations[sid.to_u64()].goods_rating[ci].to_i32()
+                    let old_rating = st.stations[sid.to_u64()].goods[ci].rating.to_i32()
                     let mut_delta = mut_rating - old_rating
                     if mut_delta > 2i32 { mut_delta = 2i32 }
                     if mut_delta < -2i32 { mut_delta = -2i32 }
                     let mut_new = old_rating + mut_delta
                     if mut_new < 0i32 { mut_new = 0i32 }
                     if mut_new > 255i32 { mut_new = 255i32 }
-                    st.stations[sid.to_u64()].goods_rating[ci] = mut_new.to_u8()
+                    st.stations[sid.to_u64()].goods[ci].rating = mut_new.to_u8()
                     let mut_waiting = waiting
+                    let mut_waiting_changed = false
                     let new_rating = mut_new
                     if new_rating <= 64i32 && waiting_avg >= 100u32 {
                         let r = st.random_next()
@@ -804,18 +849,34 @@ fn station_update_rating(mut st: CommandState, sid: u16) {
                         mut_waiting_changed = true
                     }
                     if mut_waiting_changed && mut_waiting < waiting {
-                        st.stations[sid.to_u64()].goods_max_waiting[ci] = 0u32
-                        st.stations[sid.to_u64()].goods_waiting[ci] = mut_waiting
+                        st.stations[sid.to_u64()].goods[ci].max_waiting_cargo = 0u32
+                        // Truncate the StationCargoList to the new total count.
+                        let keep = mut_waiting
+                        let old_packets = st.stations[sid.to_u64()].goods[ci].cargo.packets
+                        let new_packets: Vec<CargoPacket> = []
+                        let rem = keep
+                        let pi = 0u64
+                        while pi < old_packets.len() && rem > 0u32 {
+                            let pk = old_packets[pi]
+                            let take = if pk.count.to_u32() < rem { pk.count.to_u32() } else { rem }
+                            if take > 0u32 {
+                                let np = pk
+                                np.count = take.to_u16()
+                                new_packets.push(np)
+                                rem = rem - take
+                            }
+                            pi += 1u64
+                        }
+                        st.stations[sid.to_u64()].goods[ci].cargo.packets = new_packets
+                        st.stations[sid.to_u64()].goods[ci].cargo.count = keep
                     } else {
-                        st.stations[sid.to_u64()].goods_max_waiting[ci] = waiting_avg
+                        st.stations[sid.to_u64()].goods[ci].max_waiting_cargo = waiting_avg
                     }
                 }
             }
         }
         ci += 1u64
     }
-    let _ = st_idx
-    let _ = mut_waiting_changed
 }
 
 /// port of: src/station_cmd.cpp::StationHandleSmallTick / OnTick_Station (rating + acceptance subset)
@@ -1402,58 +1463,31 @@ pub fn cmd_modify_order(
 }
 
 pub fn station_cargo_waiting(st: CommandState, sid: u16, cargo: u8) -> u32 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
-        return st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.total_count()
     }
     return 0u32
 }
 pub fn station_add_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() && amount > 0u32 {
         let cp = CargoPacket.empty()
-        cp.count = amount
+        cp.count = amount.to_u16()
         cp.first_station = sid
-        st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = cargo_list_append(st.stations[sid.to_u64()].goods_packets[cargo.to_u64()], cp)
-        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
-        if cur == 0u32 && amount > 0u32 {
-            let m = CargoMeta.empty()
-            m.first_station = sid
-            st.stations[sid.to_u64()].goods_meta[cargo.to_u64()] = m
-        }
-        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + amount
-    }
-}
-pub fn station_add_cargo_packet(mut st: CommandState, sid: u16, cargo: u8, amount: u32, meta: CargoMeta) {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
-        let cp = CargoPacket.empty()
-        cp.count = amount
-        cp.first_station = meta.first_station
-        cp.source_xy = meta.source_xy
-        cp.travelled_x = meta.travelled_x
-        cp.travelled_y = meta.travelled_y
-        cp.periods = meta.periods
-        cp.feeder_share = meta.feeder_share
-        st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = cargo_list_append(st.stations[sid.to_u64()].goods_packets[cargo.to_u64()], cp)
-        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
-        if cur == 0u32 && amount > 0u32 {
-            st.stations[sid.to_u64()].goods_meta[cargo.to_u64()] = meta
-        }
-        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + amount
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.append(cp)
     }
 }
 pub fn station_add_cargo_cp(mut st: CommandState, sid: u16, cargo: u8, cp_in: CargoPacket) {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
-        st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = cargo_list_append(st.stations[sid.to_u64()].goods_packets[cargo.to_u64()], cp_in)
-        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
-        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + cp_in.count
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.append(cp_in)
     }
 }
 
 /// port of: src/cargopacket.cpp::StationCargoList::Load / CargoLoad (direct load subset)
 pub fn station_take_cargo_packets(mut st: CommandState, sid: u16, cargo: u8, max_move: u32, tile: u32) -> Vec<CargoPacket> {
     let out: Vec<CargoPacket> = []
-    if sid.to_u64() >= st.stations.len() || cargo.to_u64() >= st.stations[sid.to_u64()].goods_waiting.len() { return out }
+    if sid.to_u64() >= st.stations.len() || cargo.to_u64() >= st.stations[sid.to_u64()].goods.len() { return out }
     let mut_remaining = max_move
-    let src = st.stations[sid.to_u64()].goods_packets[cargo.to_u64()]
+    let src = st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.packets
     let kept: Vec<CargoPacket> = []
     let i = 0u64
     while i < src.len() {
@@ -1461,17 +1495,17 @@ pub fn station_take_cargo_packets(mut st: CommandState, sid: u16, cargo: u8, max
         if mut_remaining == 0u32 {
             kept.push(p)
         } else {
-            let take = if p.count < mut_remaining { p.count } else { mut_remaining }
-            let rest = p.count - take
+            let take = if p.count.to_u32() < mut_remaining { p.count.to_u32() } else { mut_remaining }
+            let rest = p.count.to_u32() - take
             if rest > 0u32 {
                 let pk = p
-                pk.count = rest
+                pk.count = rest.to_u16()
                 kept.push(pk)
             }
             let loaded = p
-            loaded.count = take
-            let tx = tile_x(st.map, tile).to_i32()
-            let ty = tile_y(st.map, tile).to_i32()
+            loaded.count = take.to_u16()
+            let tx = tile_x(st.map, tile).to_i32().to_i16()
+            let ty = tile_y(st.map, tile).to_i32().to_i16()
             if loaded.source_xy == 0xFFFFFFFFu32 { loaded.source_xy = tile }
             loaded.travelled_x = loaded.travelled_x + tx
             loaded.travelled_y = loaded.travelled_y + ty
@@ -1480,24 +1514,21 @@ pub fn station_take_cargo_packets(mut st: CommandState, sid: u16, cargo: u8, max
         }
         i += 1u64
     }
-    st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = kept
-    let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+    st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.packets = kept
+    let cur = station_cargo_waiting(st, sid, cargo)
     let taken = max_move - mut_remaining
-    if cur >= taken { st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur - taken } else { st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = 0u32 }
+    if cur >= taken {
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.count = cur - taken
+    } else {
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.count = 0u32
+    }
     return out
 }
-
-pub fn station_cargo_meta(st: CommandState, sid: u16, cargo: u8) -> CargoMeta {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_meta.len() {
-        return st.stations[sid.to_u64()].goods_meta[cargo.to_u64()]
-    }
-    return CargoMeta.empty()
-}
 pub fn station_take_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) -> u32 {
-    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
-        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        let cur = station_cargo_waiting(st, sid, cargo)
         let take = if cur < amount { cur } else { amount }
-        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur - take
+        st.stations[sid.to_u64()].goods[cargo.to_u64()].cargo.count = cur - take
         return take
     }
     return 0u32
