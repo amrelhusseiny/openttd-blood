@@ -1173,10 +1173,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..21d7b74
+index 0000000..b753cc9
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,719 @@
+@@ -0,0 +1,729 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1746,6 +1746,16 @@ index 0000000..21d7b74
 +		Ship *s = Ship::GetIfValid(veh_id);
 +		if (s == nullptr) return false;
 +		s->running_ticks = static_cast<uint16_t>(n);
++		return true;
++	}
++	if (name == "ship-set-breakdown") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		uint ctr = ArgU32(args, 3);
++		uint delay = ArgU32(args, 4);
++		Ship *s = Ship::GetIfValid(veh_id);
++		if (s == nullptr) return false;
++		s->breakdown_ctr = static_cast<uint8_t>(ctr);
++		s->breakdown_delay = static_cast<uint8_t>(delay);
 +		return true;
 +	}
 +	if (name == "ship-calendar-day") {

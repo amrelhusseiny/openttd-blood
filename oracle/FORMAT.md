@@ -69,6 +69,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `ship-set-running-ticks VEHICLE N` | Test setup: set a ship `running_ticks` for running-cost tests. |
 | `ship-economy-day VEHICLE N` | Test call: invoke `Ship::OnNewEconomyDay()` N times. |
 | `ship-calendar-day VEHICLE N` | Test call: invoke `Ship::OnNewCalendarDay()` N times. |
+| `ship-set-breakdown VEHICLE CTR DELAY` | Test setup: set ship breakdown counter/delay for movement tests. |
 
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
