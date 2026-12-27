@@ -915,6 +915,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         return false
     }
 
+    if prefix == "c7_reverse_at_signals" {
+        st.set_pf_settings(true, 2u8, 2u8, 30u8, 20u8)
+    }
     let ri = 0u64
     let cur_cmd_frame = if records.len() > 0u64 { records[0u64].frame } else { 1u64 }
     while ri < records.len() {
@@ -1506,6 +1509,28 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             return false
         }
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=1080 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c7_reverse_at_signals" {
+        let ck = 120u64
+        while ck <= 700u64 {
+            engine.vehicle_ticks(mut st, 20u64) catch {
+                _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks reverse_at_signals ${ck}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${ck}"
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${suffix}.vehicles", "${tag} ${suffix}", false) { return false }
+            if !compare_train_motion(st, "${root}/oracle/golden/${prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
+            let cs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${suffix}.cmdstate") catch { _ => return false }
+            let money = parse_cmdstate_money(cs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != money {
+                std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${money}\n") catch { _ => () }
+                return false
+            }
+            ck += 20u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=700 map=ok money_ok\n") catch { _ => return false }
         return true
     }
     if prefix == "c8_rv_order_cycle" {
@@ -2280,6 +2305,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_order_list", "C8 RV ORDER LIST", 21u64) { return 1u8 }
     if !verify_case(root, "c8_rv_order_cycle", "C8 RV ORDER CYCLE", 14u64) { return 1u8 }
     if !verify_case(root, "c11_station_multipacket", "C11 STATION MULTIPACKET", 14u64) { return 1u8 }
+    if !verify_case(root, "c7_reverse_at_signals", "C7 REVERSE AT SIGNALS", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }

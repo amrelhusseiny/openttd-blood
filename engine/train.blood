@@ -3195,37 +3195,68 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                             c.subspeed = 0u8
                             c.progress = 255u8
                             st.vehicles[first_id.to_u64()] = c
-                            // Corpus setting pf.reverse_at_signals == false: stop and return.
-                            return false
+                            if !st.pf_reverse_at_signals {
+                                return false
+                            }
+                            let fpw = st.vehicles[first_id.to_u64()]
+                            fpw.wait_counter = std.u16.wrapping_add(fpw.wait_counter, 1u16)
+                            st.vehicles[first_id.to_u64()] = fpw
+                            let threshold = (st.pf_wait_oneway.to_u32() * 74u32 * 2u32).to_u16()
+                            if fpw.wait_counter < threshold { return false }
                         } else if has_signal_on_trackdir(st.map, gp.new_tile, i_td) {
                             let c = st.vehicles[first_id.to_u64()]
                             c.cur_speed = 0u16
                             c.subspeed = 0u8
                             c.progress = 255u8
                             st.vehicles[first_id.to_u64()] = c
-                            // reverse_at_signals == false: check if a train is waiting on the other side.
-                            let exitdir_r = trackdir_to_exitdir(i_td)
-                            let o_tile = tile_add_by_diag_dir(st.map, gp.new_tile, exitdir_r)
-                            let rev_exitdir = reverse_diag_dir(exitdir_r)
-                            let has_waiting = false
-                            let vi = 0u64
-                            while vi < st.vehicles.len() {
-                                let u = st.vehicles[vi]
-                                if u.active && u.tile == o_tile && u.vtype == VEHICLE_TYPE_TRAIN &&
-                                    (u.vehstatus & VEHSTATE_CRASHED) == 0u8 && train_is_front_engine(u) &&
-                                    u.track != TRACKBITS_WORMHOLE && u.track != TRACKBITS_DEPOT &&
-                                    u.cur_speed <= 5u16 &&
-                                    vehicle_exit_dir(vehicle_moving_direction(st, u), u.track) == rev_exitdir {
-                                    has_waiting = true
-                                    break
+                            if !st.pf_reverse_at_signals {
+                                let exitdir_r = trackdir_to_exitdir(i_td)
+                                let o_tile = tile_add_by_diag_dir(st.map, gp.new_tile, exitdir_r)
+                                let rev_exitdir = reverse_diag_dir(exitdir_r)
+                                let has_waiting = false
+                                let vi = 0u64
+                                while vi < st.vehicles.len() {
+                                    let u = st.vehicles[vi]
+                                    if u.active && u.tile == o_tile && u.vtype == VEHICLE_TYPE_TRAIN &&
+                                        (u.vehstatus & VEHSTATE_CRASHED) == 0u8 && train_is_front_engine(u) &&
+                                        u.track != TRACKBITS_WORMHOLE && u.track != TRACKBITS_DEPOT &&
+                                        u.cur_speed <= 5u16 &&
+                                        vehicle_exit_dir(vehicle_moving_direction(st, u), u.track) == rev_exitdir {
+                                        has_waiting = true
+                                        break
+                                    }
+                                    vi += 1u64
                                 }
-                                vi += 1u64
+                                if !has_waiting { return false }
+                            } else {
+                                let fpw = st.vehicles[first_id.to_u64()]
+                                fpw.wait_counter = std.u16.wrapping_add(fpw.wait_counter, 1u16)
+                                st.vehicles[first_id.to_u64()] = fpw
+                                let threshold = (st.pf_wait_twoway.to_u32() * 74u32 * 2u32).to_u16()
+                                if fpw.wait_counter < threshold {
+                                    let exitdir_r = trackdir_to_exitdir(i_td)
+                                    let o_tile = tile_add_by_diag_dir(st.map, gp.new_tile, exitdir_r)
+                                    let rev_exitdir = reverse_diag_dir(exitdir_r)
+                                    let has_waiting = false
+                                    let vi = 0u64
+                                    while vi < st.vehicles.len() {
+                                        let u = st.vehicles[vi]
+                                        if u.active && u.tile == o_tile && u.vtype == VEHICLE_TYPE_TRAIN &&
+                                            (u.vehstatus & VEHSTATE_CRASHED) == 0u8 && train_is_front_engine(u) &&
+                                            u.track != TRACKBITS_WORMHOLE && u.track != TRACKBITS_DEPOT &&
+                                            u.cur_speed <= 5u16 &&
+                                            vehicle_exit_dir(vehicle_moving_direction(st, u), u.track) == rev_exitdir {
+                                            has_waiting = true
+                                            break
+                                        }
+                                        vi += 1u64
+                                    }
+                                    if !has_waiting { return false }
+                                }
                             }
-                            if !has_waiting { return false }
-                            // reverse_at_signals=true waiting check is not used in corpus.
                         }
                         // If we would reverse but are in a PBS block and reversing stuck trains is disabled, don't reverse.
-                        if !has_oneway_signal_blocking_trackdir(st.map, gp.new_tile, i_td) &&
+                        if !st.pf_reverse_at_signals && !has_oneway_signal_blocking_trackdir(st.map, gp.new_tile, i_td) &&
                             update_signals_on_segment(mut st, v0.tile, enterdir, v0.owner)? == SEGSTATE_PATH {
                             let c = st.vehicles[first_id.to_u64()]
                             c.wait_counter = 0u16
@@ -4377,9 +4408,10 @@ fn train_loco_handler(mut st: CommandState, consist_id: u32, mode: bool) -> bool
         c3m.wait_counter = std.u16.wrapping_add(c3m.wait_counter, 1u16)
         st.vehicles[consist_id.to_u64()] = c3m
         let wait = c3m.wait_counter
-        // Corpus: wait_for_pbs_path=30, DAY_TICKS=74, path_backoff_interval=20, reverse_at_signals=false.
-        let turn_around = (wait % 2220u16) == 0u16 && false
-        if !turn_around && (wait % 20u16) != 0u16 && c3m.force_proceed == TFP_NONE { return true }
+        let pbs_ticks = (st.pf_wait_for_pbs.to_u32() * 74u32).to_u16()
+        let turn_around = pbs_ticks > 0u16 && (wait % pbs_ticks) == 0u16 && st.pf_reverse_at_signals
+        let backoff = if st.pf_path_backoff > 0u8 { st.pf_path_backoff.to_u16() } else { 1u16 }
+        if !turn_around && (wait % backoff) != 0u16 && c3m.force_proceed == TFP_NONE { return true }
         if !try_path_reserve(mut st, consist_id, false, false)? {
             if turn_around { reverse_train_direction(mut st, consist_id)? }
             let c4 = st.vehicles[consist_id.to_u64()]
