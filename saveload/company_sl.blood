@@ -7,6 +7,7 @@ pub struct SaveCompany {
     name_2: u32,
     name_1: u16,
     name: str,
+    face_style: str,
     face: u32,
     money: i64,
     current_loan: i64,
@@ -14,6 +15,8 @@ pub struct SaveCompany {
     colour: u8,
     location_of_HQ: u32,
     last_build_coordinate: u32,
+    president_name_1: u16,
+    president_name_2: u32,
     inaugurated_year: i32,
     inaugurated_year_calendar: i32,
     months_of_bankruptcy: u8,
@@ -35,6 +38,12 @@ pub fn SaveCompany.name(c: SaveCompany) -> str { return c.name.clone() }
 pub fn SaveCompany.max_loan(c: SaveCompany) -> i64 { return c.max_loan }
 pub fn SaveCompany.colour(c: SaveCompany) -> u8 { return c.colour }
 pub fn SaveCompany.face(c: SaveCompany) -> u32 { return c.face }
+pub fn SaveCompany.name_1(c: SaveCompany) -> u16 { return c.name_1 }
+pub fn SaveCompany.name_2(c: SaveCompany) -> u32 { return c.name_2 }
+pub fn SaveCompany.president_name_1(c: SaveCompany) -> u16 { return c.president_name_1 }
+pub fn SaveCompany.president_name_2(c: SaveCompany) -> u32 { return c.president_name_2 }
+pub fn SaveCompany.face_style(c: SaveCompany) -> str { return c.face_style.clone() }
+pub fn SaveCompany.last_build_coordinate(c: SaveCompany) -> u32 { return c.last_build_coordinate }
 pub fn SaveCompany.terraform_limit(c: SaveCompany) -> u32 { return c.terraform_limit }
 pub fn SaveCompany.clear_limit(c: SaveCompany) -> u32 { return c.clear_limit }
 pub fn SaveCompany.tree_limit(c: SaveCompany) -> u32 { return c.tree_limit }
@@ -76,7 +85,7 @@ fn parse_company_root(bytes: [u8], groups: Vec<TableGroup>, gi: u64, pos_in: u64
             let sv = std.text.from_utf8_slice(bytes[s_start..p]) catch { _ => "".clone() }
             if key == "name" { c.name = sv }
             else if key == "president_name" { }
-            else if key == "face_style" { }
+            else if key == "face_style" { c.face_style = sv }
         } else if low == 11u8 {
             let ml = read_simple_gamma(bytes, p)?
             let count = ml.0
@@ -104,6 +113,8 @@ fn parse_company_root(bytes: [u8], groups: Vec<TableGroup>, gi: u64, pos_in: u64
             p = p + sz.to_u64()
             if key == "name_2" { c.name_2 = v.to_u32() }
             else if key == "name_1" { c.name_1 = v.to_u16() }
+            else if key == "president_name_1" { c.president_name_1 = v.to_u16() }
+            else if key == "president_name_2" { c.president_name_2 = v.to_u32() }
             else if key == "face" { c.face = v.to_u32() }
             else if key == "money" { c.money = comp_signed(v, sz) }
             else if key == "current_loan" { c.current_loan = comp_signed(v, sz) }
@@ -146,9 +157,11 @@ pub fn read_save_companies(file_bytes: [u8]) -> Vec<SaveCompany> fails { std.Mal
         let obj_end = obj_start + obj_len - 1u64
         if obj_end > span.1 { fail std.Malformed { at: obj_start } }
         let c = SaveCompany {
-            index: index, name_2: 0u32, name_1: 0u16, name: "".clone(), face: 0u32,
+            index: index, name_2: 0u32, name_1: 0u16, name: "".clone(),
+            face_style: "".clone(), face: 0u32,
             money: 0i64, current_loan: 0i64, max_loan: 0i64, colour: 0u8,
             location_of_HQ: 0u32, last_build_coordinate: 0u32,
+            president_name_1: 0u16, president_name_2: 0u32,
             inaugurated_year: 0i32, inaugurated_year_calendar: 0i32,
             months_of_bankruptcy: 0u8, bankrupt_asked: 0u16, bankrupt_timeout: 0i16,
             bankrupt_value: 0i64, is_ai: false, terraform_limit: 0u32,

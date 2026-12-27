@@ -4583,7 +4583,87 @@ fn train_enter_depot(mut st: CommandState, consist_id: u32) fails { std.Malforme
 }
 
 /// port of: src/vehicle.cpp::CallVehicleTicks (train/vehicle tick + motion/cargo-age subset)
+fn vehicle_decrease_value(v: engine.Vehicle) -> i64 {
+    return v.value - (v.value >> 8i64)
+}
+
+fn vehicle_check_breakdown(mut st: CommandState, vid: u32) {
+    let v0 = st.vehicles[vid.to_u64()]
+    let max_rel = engine_reliability(st, v0.engine_type)
+    let mut_rel = if v0.reliability > v0.reliability_spd_dec { v0.reliability - v0.reliability_spd_dec } else { 0u16 }
+    if mut_rel > max_rel { mut_rel = max_rel }
+    let mv = st.vehicles[vid.to_u64()]
+    mv.reliability = mut_rel
+    st.vehicles[vid.to_u64()] = mv
+    if v0.breakdown_ctr != 0u8 || v0.cur_speed < 5u16 || (v0.vehstatus & VEHSTATE_STOPPED) != 0u8 { return }
+    // Moving-vehicle breakdown RNG path is added with vehicle movement increments.
+}
+
+fn on_new_economy_day_vehicle(mut st: CommandState, vid: u32) {
+    let v0 = st.vehicles[vid.to_u64()]
+    if v0.vtype == VEHICLE_TYPE_ROAD && (v0.subtype & GVSF_FRONT) == 0u8 { return }
+    let mv = st.vehicles[vid.to_u64()]
+    if mv.economy_age < 0x7FFFFFFFi32 { mv.economy_age = mv.economy_age + 1i32 }
+    let dc = std.u8.wrapping_add(mv.day_counter, 1u8)
+    mv.day_counter = dc
+    if (dc & 7u8) == 0u8 {
+        mv.value = vehicle_decrease_value(mv)
+    }
+    st.vehicles[vid.to_u64()] = mv
+    if v0.vtype == VEHICLE_TYPE_ROAD && v0.blocked_ctr != 0u16 { return }
+    vehicle_check_breakdown(mut st, vid)
+}
+
+/// port of: src/vehicle.cpp::RunEconomyVehicleDayProc (base road/ship day handlers)
+fn run_economy_vehicle_day_proc(mut st: CommandState) {
+    let start = st.economy_date_fract.to_u64()
+    let i = start
+    while i < st.vehicles.len() {
+        if st.vehicles[i].active && (st.vehicles[i].vtype == VEHICLE_TYPE_ROAD || st.vehicles[i].vtype == VEHICLE_TYPE_SHIP) {
+            on_new_economy_day_vehicle(mut st, i.to_u32())
+        }
+        i += 74u64
+    }
+}
+
+/// port of: src/vehicle.cpp::RunVehicleCalendarDayProc (base road/ship age)
+pub fn run_vehicle_calendar_day_proc(mut st: CommandState, date_fract: u16) {
+    let i = date_fract.to_u64()
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && (v.vtype == VEHICLE_TYPE_ROAD || v.vtype == VEHICLE_TYPE_SHIP) {
+            if v.vtype == VEHICLE_TYPE_ROAD && (v.subtype & GVSF_FRONT) == 0u8 {
+                i += 74u64
+                continue
+            }
+            if v.age < 0x7FFFFFFFi32 {
+                let mv = st.vehicles[i]
+                mv.age = mv.age + 1i32
+                st.vehicles[i] = mv
+            }
+        }
+        i += 74u64
+    }
+}
+
+/// port of: src/vehicle.cpp::CallVehicleTicks cargo aging (non-train branch)
+fn age_vehicle_cargo_once(mut st: CommandState, vid: u32) {
+    let r = st.vehicles[vid.to_u64()]
+    if r.cached_cargo_age_period != 0u16 {
+        let mut_c = r.cargo_age_counter
+        if mut_c > r.cached_cargo_age_period { mut_c = r.cached_cargo_age_period }
+        mut_c = std.u16.wrapping_sub(mut_c, 1u16)
+        if mut_c == 0u16 {
+            if vehicle_cargo_count(st, vid) != 0u32 { mut_c = r.cached_cargo_age_period } else { mut_c = r.cached_cargo_age_period }
+        }
+        let m = st.vehicles[vid.to_u64()]
+        m.cargo_age_counter = mut_c
+        st.vehicles[vid.to_u64()] = m
+    }
+}
+
 fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
+    run_economy_vehicle_day_proc(mut st)
     // CallVehicleTicks -> LoadUnloadStation: decrement active loading vehicle ticks.
     let si = 0u64
     while si < st.stations.len() {
@@ -4802,6 +4882,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                 let _effect_alive = effect_vehicle_tick(mut st, idx.to_u32())?
             } else if v0.vtype == VEHICLE_TYPE_ROAD {
                 let _alive = road_vehicle_tick(mut st, idx.to_u32())?
+                age_vehicle_cargo_once(mut st, idx.to_u32())
             } else if v0.vtype == VEHICLE_TYPE_SHIP {
                 if (v0.vehstatus & VEHSTATE_STOPPED) == 0u8 {
                     let mv = st.vehicles[idx]
@@ -4809,6 +4890,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                     st.vehicles[idx] = mv
                 }
                 let _alive = ship_controller(mut st, idx.to_u32())?
+                age_vehicle_cargo_once(mut st, idx.to_u32())
             } else if v0.vtype == VEHICLE_TYPE_TRAIN {
                 let alive = train_tick(mut st, idx.to_u32())?
                 if alive {

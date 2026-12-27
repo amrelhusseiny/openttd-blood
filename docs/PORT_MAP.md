@@ -48,7 +48,7 @@ Total files: **482**
 | 36 | `src/linkgraph/mcf.cpp` | SKELETON | skeleton generated |
 | 37 | `src/linkgraph/linkgraphschedule.cpp` | SKELETON | skeleton generated |
 | 38 | `src/linkgraph/linkgraphjob.cpp` | SKELETON | skeleton generated |
-| 39 | `src/timer/timer_game_calendar.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 39 | `src/timer/timer_game_calendar.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 40 | `src/newgrf_roadtype.cpp` | SKELETON | skeleton generated |
 | 41 | `src/newgrf_railtype.cpp` | SKELETON | skeleton generated |
 | 42 | `src/articulated_vehicles.cpp` | PORTED | engine port comments present; audit under M1 |
@@ -73,7 +73,7 @@ Total files: **482**
 | 61 | `src/newgrf_roadstop.cpp` | SKELETON | skeleton generated |
 | 62 | `src/rail_cmd.cpp` | PORTED | engine port comments present; audit under M1 |
 | 63 | `src/road_cmd.cpp` | PORTED | engine port comments present; audit under M1 |
-| 64 | `src/timer/timer_game_economy.cpp` | STATE-VERIFIED | V2 coverage 2/2 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 64 | `src/timer/timer_game_economy.cpp` | STATE-VERIFIED | V2 coverage 2/2 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 65 | `src/roadveh_cmd.cpp` | PORTED | engine port comments present; audit under M1 |
 | 66 | `src/script/api/script_cargo.cpp` | SKELETON | skeleton generated |
 | 67 | `src/script/api/script_engine.cpp` | SKELETON | skeleton generated |
@@ -161,7 +161,7 @@ Total files: **482**
 | 149 | `src/group_gui.cpp` | SKELETON | skeleton generated |
 | 150 | `src/news_gui.cpp` | SKELETON | skeleton generated |
 | 151 | `src/statusbar_gui.cpp` | SKELETON | skeleton generated |
-| 152 | `src/saveload/saveload.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 152 | `src/saveload/saveload.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 153 | `src/gamelog.cpp` | SKELETON | skeleton generated |
 | 154 | `src/crashlog.cpp` | SKELETON | skeleton generated |
 | 155 | `src/oracle.cpp` | SKELETON | skeleton generated |
@@ -210,7 +210,7 @@ Total files: **482**
 | 198 | `src/ai/ai_core.cpp` | SKELETON | skeleton generated |
 | 199 | `src/aircraft_gui.cpp` | SKELETON | skeleton generated |
 | 200 | `src/airport_gui.cpp` | SKELETON | skeleton generated |
-| 201 | `src/animated_tile.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 201 | `src/animated_tile.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 202 | `src/autoreplace.cpp` | SKELETON | skeleton generated |
 | 203 | `src/base_consist.cpp` | SKELETON | skeleton generated |
 | 204 | `src/blitter/8bpp_base.cpp` | SKELETON | skeleton generated |
@@ -245,7 +245,7 @@ Total files: **482**
 | 233 | `src/dropdown.cpp` | SKELETON | skeleton generated |
 | 234 | `src/ground_vehicle.cpp` | PORTED | engine port comments present; audit under M1 |
 | 235 | `src/economy.cpp` | PORTED | engine port comments present; audit under M1 |
-| 236 | `src/effectvehicle.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 236 | `src/effectvehicle.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 237 | `src/elrail.cpp` | SKELETON | skeleton generated |
 | 238 | `src/engine.cpp` | PORTED | engine port comments present; audit under M1 |
 | 239 | `src/error_gui.cpp` | SKELETON | skeleton generated |
@@ -354,7 +354,7 @@ Total files: **482**
 | 342 | `src/saveload/cargomonitor_sl.cpp` | SKELETON | skeleton generated |
 | 343 | `src/saveload/cargopacket_sl.cpp` | SKELETON | skeleton generated |
 | 344 | `src/saveload/cheat_sl.cpp` | SKELETON | skeleton generated |
-| 345 | `src/saveload/company_sl.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 345 | `src/saveload/company_sl.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 346 | `src/saveload/depot_sl.cpp` | PORTED | engine port comments present; audit under M1 |
 | 347 | `src/saveload/economy_sl.cpp` | PORTED | engine port comments present; audit under M1 |
 | 348 | `src/saveload/engine_sl.cpp` | PORTED | engine port comments present; audit under M1 |
@@ -362,7 +362,7 @@ Total files: **482**
 | 350 | `src/saveload/gamelog_sl.cpp` | SKELETON | skeleton generated |
 | 351 | `src/saveload/goal_sl.cpp` | SKELETON | skeleton generated |
 | 352 | `src/saveload/group_sl.cpp` | SKELETON | skeleton generated |
-| 353 | `src/saveload/industry_sl.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 353 | `src/saveload/industry_sl.cpp` | STATE-VERIFIED | V2 coverage 3/3 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 354 | `src/saveload/labelmaps_sl.cpp` | SKELETON | skeleton generated |
 | 355 | `src/saveload/league_sl.cpp` | SKELETON | skeleton generated |
 | 356 | `src/saveload/linkgraph_sl.cpp` | SKELETON | skeleton generated |
@@ -380,8 +380,8 @@ Total files: **482**
 | 368 | `src/saveload/story_sl.cpp` | SKELETON | skeleton generated |
 | 369 | `src/saveload/strings_sl.cpp` | SKELETON | skeleton generated |
 | 370 | `src/saveload/subsidy_sl.cpp` | SKELETON | skeleton generated |
-| 371 | `src/saveload/town_sl.cpp` | STATE-VERIFIED | V2 coverage 2/2 ported functions in 8 passing runs; see docs/COVERAGE.md |
-| 372 | `src/saveload/vehicle_sl.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 8 passing runs; see docs/COVERAGE.md |
+| 371 | `src/saveload/town_sl.cpp` | STATE-VERIFIED | V2 coverage 2/2 ported functions in 10 passing runs; see docs/COVERAGE.md |
+| 372 | `src/saveload/vehicle_sl.cpp` | STATE-VERIFIED | V2 coverage 1/1 ported functions in 10 passing runs; see docs/COVERAGE.md |
 | 373 | `src/saveload/water_regions_sl.cpp` | SKELETON | skeleton generated |
 | 374 | `src/saveload/waypoint_sl.cpp` | SKELETON | skeleton generated |
 | 375 | `src/screenshot_bmp.cpp` | SKELETON | skeleton generated |

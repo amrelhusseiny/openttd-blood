@@ -23,6 +23,22 @@ pub struct EffectRecord {
     spritenum: u8,
 }
 
+pub struct VehRecord {
+    index: u32,
+    vtype: u8,
+    subtype: u8,
+    tile: u32,
+    x_pos: i32,
+    y_pos: i32,
+    z_pos: i32,
+    sprite: u16,
+    progress: u8,
+    vehstatus: u8,
+    animation_state: u32,
+    animation_substate: u8,
+    spritenum: u8,
+}
+
 pub struct ChunkReplacement {
     tag: str,
     data: Vec<u8>,
@@ -318,15 +334,15 @@ fn push_str(mut out: Vec<u8>, s: str) {
 }
 
 /// Build a PLYR chunk with one startup company record from runtime company state.
-pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_loan: i64, colour: u8, face: u32, face_style_idx: u8, president_name_2: u32, inaugurated_year: i32, terraform_limit: u32, clear_limit: u32, tree_limit: u32) -> Vec<u8> fails { std.Malformed } {
+pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_loan: i64, colour: u8, face: u32, face_style_idx: u8, president_name_2: u32, name_1: u16, name_2: u32, president_name_1: u16, last_build_coordinate: u32, inaugurated_year: i32, terraform_limit: u32, clear_limit: u32, tree_limit: u32) -> Vec<u8> fails { std.Malformed } {
     let r = chunk_in.view_of()
     let hdr = parse_table_groups(r, 5u64, chunk_in.len())?
     let header_end = hdr.0
     let body: Vec<u8> = []
-    push_be(mut body, 4u8, 0u64) // name_2
-    push_be(mut body, 2u8, 24577u64) // name_1
+    push_be(mut body, 4u8, name_2.to_u64())
+    push_be(mut body, 2u8, name_1.to_u64())
     push_str(mut body, "")
-    push_be(mut body, 2u8, 28903u64) // president_name_1
+    push_be(mut body, 2u8, president_name_1.to_u64())
     push_be(mut body, 4u8, president_name_2.to_u64())
     push_str(mut body, "")
     write_simple_gamma(mut body, 0u64) // allow_list
@@ -341,7 +357,7 @@ pub fn write_plyr_chunk(chunk_in: Vec<u8>, money: i64, current_loan: i64, max_lo
     push_be(mut body, 1u8, 0u64) // money_fraction
     push_be(mut body, 1u8, 0u64) // block_preview
     push_be(mut body, 4u8, 0xFFFFFFFFu64) // location_of_HQ
-    push_be(mut body, 4u8, 0u64) // last_build_coordinate
+    push_be(mut body, 4u8, last_build_coordinate.to_u64())
     push_be(mut body, 4u8, inaugurated_year.to_u64())
     push_be(mut body, 4u8, inaugurated_year.to_u64())
     push_be(mut body, 1u8, 0u64) // months_of_bankruptcy
@@ -463,6 +479,87 @@ pub fn write_vehs_effect_chunk(chunk_in: Vec<u8>, vehicles: Vec<EffectRecord>) -
         let bi = 0u64
         while bi < body.len() { out.push(body[bi]); bi += 1u64 }
         vi += 1u64
+    }
+    out.push(0u8)
+    return out
+}
+
+/// Serialize all active VEHS records from runtime state: effect records are
+/// rebuilt from fields; other records use the input record body as schema
+/// template and patch every runtime scalar field via FieldPatch.
+pub fn write_vehs_chunk(chunk_in: Vec<u8>, active: Vec<VehRecord>, patches: Vec<FieldPatch>) -> Vec<u8> fails { std.Malformed } {
+    let r = chunk_in.view_of()
+    let hdr = parse_table_groups(r, 5u64, chunk_in.len())?
+    let header_end = hdr.0
+    let groups = hdr.1
+    let in_idx: Vec<u32> = []
+    let in_body: Vec<Vec<u8>> = []
+    let pos = header_end
+    while pos < chunk_in.len() {
+        let ol = read_simple_gamma(r, pos)?
+        let obj_len = ol.0
+        if obj_len == 0u64 { break }
+        let obj_start = ol.1
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > chunk_in.len() { fail std.Malformed { at: obj_start } }
+        let il = read_simple_gamma(r, obj_start)?
+        let index = il.0.to_u32()
+        let body_start = il.1
+        let body: Vec<u8> = []
+        let bi = body_start
+        while bi < obj_end { body.push(chunk_in[bi]); bi += 1u64 }
+        in_idx.push(index)
+        in_body.push(body)
+        pos = obj_end
+    }
+    let out: Vec<u8> = []
+    let hi = 0u64
+    while hi < header_end { out.push(chunk_in[hi]); hi += 1u64 }
+    let ai = 0u64
+    while ai < active.len() {
+        let v = active[ai]
+        ai += 1u64
+        let body: Vec<u8> = []
+        if v.vtype == 4u8 {
+            push_be(mut body, 1u8, 4u64)
+            write_simple_gamma(mut body, 0u64)
+            write_simple_gamma(mut body, 0u64)
+            write_simple_gamma(mut body, 0u64)
+            write_simple_gamma(mut body, 0u64)
+            write_simple_gamma(mut body, 1u64)
+            push_be(mut body, 1u8, v.subtype.to_u64())
+            push_be(mut body, 4u8, v.tile.to_u64())
+            push_be(mut body, 4u8, v.x_pos.to_u64())
+            push_be(mut body, 4u8, v.y_pos.to_u64())
+            push_be(mut body, 4u8, v.z_pos.to_u64())
+            push_be(mut body, 2u8, v.sprite.to_u64())
+            push_be(mut body, 1u8, v.progress.to_u64())
+            push_be(mut body, 1u8, v.vehstatus.to_u64())
+            push_be(mut body, 2u8, v.animation_state.to_u64())
+            push_be(mut body, 1u8, v.animation_substate.to_u64())
+            push_be(mut body, 1u8, v.spritenum.to_u64())
+            write_simple_gamma(mut body, 0u64)
+        } else {
+            let found = -1i64
+            let k = 0u64
+            while k < in_idx.len() {
+                if in_idx[k] == v.index { found = k.to_i64(); break }
+                k += 1u64
+            }
+            if found < 0i64 { fail std.Malformed { at: v.index.to_u64() } }
+            let src = in_body[found.to_u64()].clone()
+            let kk = 0u64
+            while kk < src.len() { body.push(src[kk]); kk += 1u64 }
+            let patched = walk_patch_group(mut body, src.view_of(), groups.clone(), 0u64, 0u64, body.len(), "", v.index, patches.clone())?
+            if patched.0 > body.len() { fail std.Malformed { at: patched.0 } }
+        }
+        let idxb: Vec<u8> = []
+        write_simple_gamma(mut idxb, v.index.to_u64())
+        write_simple_gamma(mut out, body.len() + idxb.len() + 1u64)
+        let ii = 0u64
+        while ii < idxb.len() { out.push(idxb[ii]); ii += 1u64 }
+        let bi = 0u64
+        while bi < body.len() { out.push(body[bi]); bi += 1u64 }
     }
     out.push(0u8)
     return out

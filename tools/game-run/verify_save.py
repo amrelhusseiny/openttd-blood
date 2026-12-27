@@ -45,7 +45,8 @@ def main():
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
     for save, days in [("temperate", 1), ("temperate", 30),
                        ("arctic", 30), ("flat", 30), ("steep", 30),
-                       ("town_industry", 30), ("toyland", 30), ("tropic", 30)]:
+                       ("town_industry", 30), ("toyland", 30), ("tropic", 30),
+                       ("road", 30), ("ship", 30)]:
         ost = f"/tmp/oracle_save_{save}_{days}.state"; osav = f"/tmp/oracle_save_{save}_{days}.sav"
         script = f"/tmp/oracle_save_{save}_{days}.txt"
         Path(script).write_text(f"run-days {days}\ndump-state {ost}\nsave {osav}\nquit\n")

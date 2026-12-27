@@ -403,7 +403,9 @@ pub struct Company {
     face_style: u8,
     president_name_2: u32,
     name_1: u16,
+    name_2: u32,
     president_name_1: u16,
+    last_build_coordinate: u32,
     terraform_limit: u32,
     clear_limit: u32,
     tree_limit: u32,
@@ -455,6 +457,8 @@ pub struct CommandState {
     calendar_date: i32,
     month: u8,
     days_since_last_month: u32,
+    economy_date_fract: u16,
+    calendar_date_fract: u16,
     economy_type: u8,
     industry_daily_change_counter: u32,
     industry_daily_increment: u32,
@@ -530,6 +534,8 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         calendar_date: 712223i32,
         month: 0u8,
         days_since_last_month: 0u32,
+        economy_date_fract: 0u16,
+        calendar_date_fract: 0u16,
         economy_type: 1u8, // EconomyType::Smooth (default corpus setting)
         industry_daily_change_counter: 0u32,
         industry_daily_increment: 0u32,
@@ -701,7 +707,9 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
         face_style: 0u8,
         president_name_2: 0u32,
         name_1: 24577u16,
+        name_2: 0u32,
         president_name_1: 28903u16,
+        last_build_coordinate: 0u32,
         terraform_limit: 4096u32 << 16u32,
         clear_limit: 4096u32 << 16u32,
         tree_limit: 4096u32 << 16u32,
@@ -710,7 +718,7 @@ pub fn CommandState.add_company(mut st: CommandState, id: u8, money: i64, inaugu
     })
 }
 
-pub fn CommandState.add_loaded_company(mut st: CommandState, id: u8, money: i64, current_loan: i64, max_loan: i64, inaugurated: i32, is_ai: bool, colour: u8, face: u32, terraform_limit: u32, clear_limit: u32, tree_limit: u32) {
+pub fn CommandState.add_loaded_company(mut st: CommandState, id: u8, money: i64, current_loan: i64, max_loan: i64, inaugurated: i32, is_ai: bool, colour: u8, face: u32, face_style: u8, president_name_2: u32, name_1: u16, name_2: u32, president_name_1: u16, last_build_coordinate: u32, terraform_limit: u32, clear_limit: u32, tree_limit: u32) {
     st.companies.push(Company {
         id: id,
         money: money,
@@ -721,15 +729,38 @@ pub fn CommandState.add_loaded_company(mut st: CommandState, id: u8, money: i64,
         is_ai: is_ai,
         colour: colour,
         face: face,
-        face_style: 0u8,
-        president_name_2: 0u32,
-        name_1: 24577u16,
-        president_name_1: 28903u16,
+        face_style: face_style,
+        president_name_2: president_name_2,
+        name_1: name_1,
+        name_2: name_2,
+        president_name_1: president_name_1,
+        last_build_coordinate: last_build_coordinate,
         terraform_limit: terraform_limit,
         clear_limit: clear_limit,
         tree_limit: tree_limit,
         avail_railtypes: 0x01u64,
     })
+}
+
+/// port of: src/company_cmd.cpp::OnTick_Companies (company name generation base subset)
+pub fn on_tick_companies(mut st: CommandState, tick_index: u8) {
+    let ci = 0u64
+    while ci < st.companies.len() {
+        if st.companies[ci].id == tick_index {
+            let c = st.companies[ci]
+            if c.name_1 == 0x6001u16 && c.last_build_coordinate != 0u32 {
+                if calc_closest_town_engine(st, c.last_build_coordinate) is .Some(tid) {
+                    let t = st.towns[tid.to_u64()]
+                    if t.name.len() == 0u64 && t.townnametype >= 0x20C0u16 && t.townnametype < 0x20C0u16 + 21u16 {
+                        st.companies[ci].name_1 = 0x70EAu16 + (t.townnametype - 0x20C0u16)
+                        st.companies[ci].name_2 = t.townnameparts
+                    }
+                }
+            }
+            return
+        }
+        ci += 1u64
+    }
 }
 
 pub fn CommandState.pause_mode(st: CommandState) -> PauseModes { return st.pause_mode }
@@ -779,6 +810,8 @@ pub fn CommandState.set_calendar_date(mut st: CommandState, date: i32) { st.cale
 pub fn CommandState.month(st: CommandState) -> u8 { return st.month }
 pub fn CommandState.set_month(mut st: CommandState, month: u8) { st.month = month }
 pub fn CommandState.days_since_last_month(st: CommandState) -> u32 { return st.days_since_last_month }
+pub fn CommandState.set_economy_date_fract(mut st: CommandState, f: u16) { st.economy_date_fract = f }
+pub fn CommandState.set_calendar_date_fract(mut st: CommandState, f: u16) { st.calendar_date_fract = f }
 pub fn CommandState.set_days_since_last_month(mut st: CommandState, days: u32) { st.days_since_last_month = days }
 pub fn CommandState.set_economy_date(mut st: CommandState, year: i32, month: u8, days: u32) {
     st.year = year

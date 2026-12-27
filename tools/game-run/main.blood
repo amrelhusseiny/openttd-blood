@@ -123,9 +123,12 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
         let sci = 0u64
         while sci < scomps.len() {
             let sc = scomps[sci]
+            let fs = sc.face_style()
+            let fs_idx: u8 = if fs == "default/face3" { 2u8 } else if fs == "default/face2" { 1u8 } else if fs == "default/face4" { 3u8 } else { 0u8 }
             st.add_loaded_company(sc.index().to_u8(), sc.money(), sc.current_loan(), sc.max_loan(),
-                sc.inaugurated_year(), sc.is_ai(), sc.colour(), sc.face(),
-                sc.terraform_limit(), sc.clear_limit(), sc.tree_limit())
+                sc.inaugurated_year(), sc.is_ai(), sc.colour(), sc.face(), fs_idx,
+                sc.president_name_2(), sc.name_1(), sc.name_2(), sc.president_name_1(),
+                sc.last_build_coordinate(), sc.terraform_limit(), sc.clear_limit(), sc.tree_limit())
             sci += 1u64
         }
     }
@@ -196,8 +199,23 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
         ii += 1u64
     }
     st.set_industries(industries)
+    let engines_text = std.sys.Fs.read_text("${root}/content/base/engines.txt")?
+    let engines_pack = engine.parse_engines_text(engines_text)?
+    let save_engines = saveload.read_save_engines(save.view_of())?
+    engine.setup_engine_states(mut st, engines_pack, save_engines)
     let sveh = saveload.read_save_vehicles(save.view_of())?
     st.apply_save_vehicles(sveh)
+    let vi0 = 0u64
+    while vi0 < st.vehicles.len() {
+        let vv = st.vehicles[vi0]
+        if vv.active && vv.vtype != 4u8 {
+            let per = engine.engine_cargo_age_period(st, vv.engine_type)
+            let mv = st.vehicles[vi0]
+            mv.cached_cargo_age_period = per
+            st.vehicles[vi0] = mv
+        }
+        vi0 += 1u64
+    }
     let anim = saveload.read_save_animated_tiles(save.view_of())?
     st.set_animated_tiles(anim)
     return st
@@ -338,24 +356,112 @@ priv fn write_blood_save(
     let cpatch = saveload.patch_table_chunk(cch, 3u8, cp)?
     repls.push(saveload.ChunkReplacement { tag: "CITY".clone(), data: cpatch.0 })
 
-    // VEHS active effect vehicle records
-    let vrecs: Vec<saveload.EffectRecord> = []
+    // VEHS active vehicle records + runtime scalar patches
+    let vrecs: Vec<saveload.VehRecord> = []
+    let vpatches: Vec<saveload.FieldPatch> = []
     let vi = 0u64
     while vi < st.vehicles.len() {
         let v = st.vehicles[vi]
-        if v.active && v.vtype == 4u8 {
-            vrecs.push(saveload.EffectRecord {
-                index: v.index, subtype: v.subtype, tile: v.tile,
+        if v.active {
+            vrecs.push(saveload.VehRecord {
+                index: v.index, vtype: v.vtype, subtype: v.subtype, tile: v.tile,
                 x_pos: v.x_pos, y_pos: v.y_pos, z_pos: v.z_pos,
                 sprite: perturb_u64("VEHS", v.sprite.to_u64()).to_u16(), progress: v.progress, vehstatus: v.vehstatus,
                 animation_state: v.animation_state, animation_substate: v.animation_substate,
                 spritenum: v.spritenum,
             })
+            if v.vtype != 4u8 {
+                let pre = if v.vtype == 0u8 { "train[0].common[0].".clone() }
+                    else if v.vtype == 1u8 { "roadveh[0].common[0].".clone() }
+                    else if v.vtype == 2u8 { "ship[0].common[0].".clone() }
+                    else { "aircraft[0].common[0].".clone() }
+                let rec = v.index
+                vpatches.push(saveload.FieldPatch { record: rec, path: "type".clone(), value: v.vtype.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}subtype".clone(), value: v.subtype.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}owner".clone(), value: v.owner.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}tile".clone(), value: v.tile.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}dest_tile".clone(), value: v.dest_tile.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}x_pos".clone(), value: v.x_pos.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}y_pos".clone(), value: v.y_pos.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}z_pos".clone(), value: v.z_pos.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}direction".clone(), value: v.direction.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}spritenum".clone(), value: v.spritenum.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}engine_type".clone(), value: v.engine_type.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}unitnumber".clone(), value: v.unitnumber.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cur_speed".clone(), value: v.cur_speed.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}subspeed".clone(), value: v.subspeed.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}acceleration".clone(), value: v.acceleration.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}motion_counter".clone(), value: v.motion_counter.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}progress".clone(), value: v.progress.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}vehstatus".clone(), value: v.vehstatus.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}last_station_visited".clone(), value: v.last_station_visited.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}last_loading_station".clone(), value: v.last_loading_station.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cargo_type".clone(), value: v.cargo_type.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cargo_subtype".clone(), value: v.cargo_subtype.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cargo_cap".clone(), value: v.cargo_cap.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}refit_cap".clone(), value: v.refit_cap.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cargo_age_counter".clone(), value: v.cargo_age_counter.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}day_counter".clone(), value: v.day_counter.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}tick_counter".clone(), value: v.tick_counter.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}running_ticks".clone(), value: v.running_ticks.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cur_implicit_order_index".clone(), value: v.cur_implicit_order_index.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}cur_real_order_index".clone(), value: v.cur_real_order_index.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.type".clone(), value: v.current_order.type.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.flags".clone(), value: v.current_order.flags.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.dest".clone(), value: v.current_order.dest.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.refit_cargo".clone(), value: v.current_order.refit_cargo.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.wait_time".clone(), value: v.current_order.wait_time.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.travel_time".clone(), value: v.current_order.travel_time.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order.max_speed".clone(), value: v.current_order.max_speed.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}age".clone(), value: v.age.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}economy_age".clone(), value: v.economy_age.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}max_age".clone(), value: v.max_age.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}date_of_last_service".clone(), value: v.date_of_last_service.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}date_of_last_service_newgrf".clone(), value: v.date_of_last_service_newgrf.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}service_interval".clone(), value: v.service_interval.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}reliability".clone(), value: v.reliability.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}reliability_spd_dec".clone(), value: v.reliability_spd_dec.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}breakdown_ctr".clone(), value: v.breakdown_ctr.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}breakdown_delay".clone(), value: v.breakdown_delay.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}breakdowns_since_last_service".clone(), value: v.breakdowns_since_last_service.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}breakdown_chance".clone(), value: v.breakdown_chance.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}build_year".clone(), value: v.build_year.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}load_unload_ticks".clone(), value: v.load_unload_ticks.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}vehicle_flags".clone(), value: v.vehicle_flags.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}profit_this_year".clone(), value: v.profit_this_year.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}profit_last_year".clone(), value: v.profit_last_year.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}value".clone(), value: v.value.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}random_bits".clone(), value: v.random_bits.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}group_id".clone(), value: v.group_id.to_u64() })
+                vpatches.push(saveload.FieldPatch { record: rec, path: "${pre}current_order_time".clone(), value: v.current_order_time.to_u64() })
+                if v.vtype == 1u8 {
+                    let rp = "roadveh[0].".clone()
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}state".clone(), value: v.road_state.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}frame".clone(), value: v.road_frame.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}blocked_ctr".clone(), value: v.blocked_ctr.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}overtaking".clone(), value: v.overtaking.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}overtaking_ctr".clone(), value: v.overtaking_ctr.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}crashed_ctr".clone(), value: v.road_crashed_ctr.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}reverse_ctr".clone(), value: v.reverse_ctr.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${rp}gv_flags".clone(), value: v.gv_flags.to_u64() })
+                } else if v.vtype == 0u8 {
+                    let tp = "train[0].".clone()
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${tp}crash_anim_pos".clone(), value: v.crash_anim_pos.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${tp}force_proceed".clone(), value: v.force_proceed.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${tp}track".clone(), value: v.track.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${tp}flags".clone(), value: v.rail_flags.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${tp}wait_counter".clone(), value: v.wait_counter.to_u64() })
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${tp}gv_flags".clone(), value: v.gv_flags.to_u64() })
+                } else if v.vtype == 2u8 {
+                    let sp = "ship[0].".clone()
+                    vpatches.push(saveload.FieldPatch { record: rec, path: "${sp}rotation".clone(), value: v.rotation.to_u64() })
+                }
+            }
         }
         vi += 1u64
     }
     let vch = chunk_bytes(rv, spans.clone(), "VEHS")?
-    let vnew = saveload.write_vehs_effect_chunk(vch, vrecs)?
+    let vnew = saveload.write_vehs_chunk(vch, vrecs, vpatches)?
     repls.push(saveload.ChunkReplacement { tag: "VEHS".clone(), data: vnew })
 
     // ANIT list
@@ -406,11 +512,31 @@ priv fn write_blood_save(
         mj += 1u64
     }
 
-    // PLYR startup company record
+    // PLYR company record: patch loaded records from runtime company state, else write startup record
     if st.companies.len() > 0u64 {
         let c = st.companies[0u64]
         let pch = chunk_bytes(rv, spans.clone(), "PLYR")?
-        let pnew = saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, perturb_u64("PLYR", c.face.to_u64()).to_u32(), c.face_style, c.president_name_2, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit)?
+        let pp: Vec<saveload.FieldPatch> = []
+        pp.push(saveload.FieldPatch { record: 0u32, path: "money".clone(), value: c.money.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "current_loan".clone(), value: c.current_loan.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "max_loan".clone(), value: c.max_loan.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "colour".clone(), value: c.colour.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "face".clone(), value: perturb_u64("PLYR", c.face.to_u64()).to_u32().to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "president_name_2".clone(), value: c.president_name_2.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "name_1".clone(), value: c.name_1.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "name_2".clone(), value: c.name_2.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "president_name_1".clone(), value: c.president_name_1.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "last_build_coordinate".clone(), value: c.last_build_coordinate.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "inaugurated_year".clone(), value: c.inaugurated.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "terraform_limit".clone(), value: c.terraform_limit.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "clear_limit".clone(), value: c.clear_limit.to_u64() })
+        pp.push(saveload.FieldPatch { record: 0u32, path: "tree_limit".clone(), value: c.tree_limit.to_u64() })
+        let ppatch = saveload.patch_table_chunk(pch.clone(), 3u8, pp)?
+        let pnew = if ppatch.1 > 0u64 {
+            ppatch.0
+        } else {
+            saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, perturb_u64("PLYR", c.face.to_u64()).to_u32(), c.face_style, c.president_name_2, c.name_1, c.name_2, c.president_name_1, c.last_build_coordinate, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit)?
+        }
         repls.push(saveload.ChunkReplacement { tag: "PLYR".clone(), data: pnew })
     }
     // GLOG Load action record
@@ -466,6 +592,9 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         mut_comp_elapsed += 1u32
         st.set_calendar_date(ct.date)
         st.set_economy_date(et.year, et.month, et.days_since_last_month)
+        st.set_economy_date_fract(et.date_fract)
+        st.set_calendar_date_fract(ct.date_fract)
+        engine.run_vehicle_calendar_day_proc(mut st, ct.date_fract)
         st.set_tick(st.tick() + 1u64)
         mut_cur_tile = engine.run_tile_loop_once(mut st, mut_cur_tile) catch {
             _ => {
@@ -487,6 +616,7 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
                 return 3u8
             }
         }
+        engine.on_tick_companies(mut st, mut_company_tick)
         guard += 1u64
     }
     if save_path != "" {

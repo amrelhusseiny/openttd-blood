@@ -801,7 +801,7 @@ pub fn road_no_level_crossing(rt: u8) -> bool {
 }
 
 
-fn calc_closest_town_engine(st: CommandState, tile: u32) -> Option<u16> {
+pub fn calc_closest_town_engine(st: CommandState, tile: u32) -> Option<u16> {
     if st.towns.len() == 0u64 { return .None }
     let x = tile_x(st.map, tile).to_i64()
     let y = tile_y(st.map, tile).to_i64()

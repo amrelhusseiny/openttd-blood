@@ -19,22 +19,46 @@ pub struct SaveVehicle {
     engine_type: u16,
     unitnumber: u16,
     cur_speed: u16,
+    subspeed: u8,
+    acceleration: u8,
+    motion_counter: u32,
+    progress: u8,
     cargo_type: u8,
     cargo_subtype: u8,
     cargo_cap: u16,
     refit_cap: u16,
     cargo_count: u32,
+    cargo_age_counter: u16,
     vehstatus: u8,
     last_station_visited: u16,
     last_loading_station: u16,
+    day_counter: u8,
+    tick_counter: u8,
+    running_ticks: u8,
+    cur_implicit_order_index: u8,
+    cur_real_order_index: u8,
+    current_order_type: u8,
+    current_order_flags: u8,
+    current_order_dest: u16,
+    current_order_refit_cargo: u8,
+    current_order_wait_time: u16,
+    current_order_travel_time: u16,
+    current_order_max_speed: u16,
+    current_order_time: i32,
     age: i32,
+    economy_age: i32,
     max_age: i32,
     date_of_last_service: i32,
     date_of_last_service_newgrf: i32,
     service_interval: u16,
     reliability: u16,
     reliability_spd_dec: u16,
+    breakdown_ctr: u8,
+    breakdown_delay: u8,
+    breakdowns_since_last_service: u8,
+    breakdown_chance: u8,
     build_year: i32,
+    load_unload_ticks: u16,
     vehicle_flags: u16,
     profit_this_year: i64,
     profit_last_year: i64,
@@ -42,6 +66,20 @@ pub struct SaveVehicle {
     random_bits: u16,
     group_id: u16,
     orders: u32,
+    road_state: u8,
+    road_frame: u8,
+    blocked_ctr: u16,
+    overtaking: u8,
+    overtaking_ctr: u8,
+    road_crashed_ctr: u16,
+    reverse_ctr: u8,
+    gv_flags: u16,
+    train_crash_anim_pos: u16,
+    train_force_proceed: u8,
+    train_track: u8,
+    train_flags: u16,
+    wait_counter: u16,
+    ship_rotation: u8,
     effect_sprite: u16,
     effect_progress: u8,
     effect_animation_state: u32,
@@ -89,15 +127,28 @@ priv fn save_vehicle_defaults() -> SaveVehicle {
         x_pos: 0i32, y_pos: 0i32, z_pos: 0i32,
         direction: 255u8, owner: 255u8, spritenum: 0u8,
         engine_type: 0xFFFFu16, unitnumber: 0u16, cur_speed: 0u16,
+        subspeed: 0u8, acceleration: 0u8, motion_counter: 0u32, progress: 0u8,
         cargo_type: 0u8, cargo_subtype: 0u8, cargo_cap: 0u16,
-        refit_cap: 0u16, cargo_count: 0u32, vehstatus: 0u8,
+        refit_cap: 0u16, cargo_count: 0u32, cargo_age_counter: 0u16, vehstatus: 0u8,
         last_station_visited: 0xFFFFu16, last_loading_station: 0xFFFFu16,
-        age: 0i32, max_age: 0i32,
+        day_counter: 0u8, tick_counter: 0u8, running_ticks: 0u8,
+        cur_implicit_order_index: 0u8, cur_real_order_index: 0u8,
+        current_order_type: 0u8, current_order_flags: 0u8, current_order_dest: 0u16,
+        current_order_refit_cargo: 0u8, current_order_wait_time: 0u16,
+        current_order_travel_time: 0u16, current_order_max_speed: 0xFFFFu16,
+        current_order_time: 0i32,
+        age: 0i32, economy_age: 0i32, max_age: 0i32,
         date_of_last_service: 0i32, date_of_last_service_newgrf: 0i32,
         service_interval: 0u16, reliability: 0u16, reliability_spd_dec: 0u16,
-        build_year: 0i32, vehicle_flags: 0u16,
+        breakdown_ctr: 0u8, breakdown_delay: 0u8, breakdowns_since_last_service: 0u8,
+        breakdown_chance: 0u8,
+        build_year: 0i32, load_unload_ticks: 0u16, vehicle_flags: 0u16,
         profit_this_year: 0i64, profit_last_year: 0i64, value: 0i64,
         random_bits: 0u16, group_id: 0xFFFEu16, orders: 0xFFFFFFFFu32,
+        road_state: 0u8, road_frame: 0u8, blocked_ctr: 0u16, overtaking: 0u8,
+        overtaking_ctr: 0u8, road_crashed_ctr: 0u16, reverse_ctr: 0u8, gv_flags: 0u16,
+        train_crash_anim_pos: 0u16, train_force_proceed: 0u8, train_track: 0u8,
+        train_flags: 0u16, wait_counter: 0u16, ship_rotation: 0u8,
         effect_sprite: 0u16, effect_progress: 0u8,
         effect_animation_state: 0u32, effect_animation_substate: 0u8,
     }
@@ -191,6 +242,7 @@ priv fn parse_vehicle_body_group(bytes: [u8], start: u64, end: u64, group_idx: u
             if p + sz.to_u64() > end { fail std.Malformed { at: p } }
             let v = read_be_var_veh(bytes, p, sz)
             p = p + sz.to_u64()
+            let gname = groups[group_idx].name
             if key == "type" { sv.vtype = v.to_u8() }
             else if key == "subtype" { sv.subtype = v.to_u8() }
             else if key == "tile" { sv.tile = v.to_u32() }
@@ -204,21 +256,43 @@ priv fn parse_vehicle_body_group(bytes: [u8], start: u64, end: u64, group_idx: u
             else if key == "engine_type" { sv.engine_type = v.to_u16() }
             else if key == "unitnumber" { sv.unitnumber = v.to_u16() }
             else if key == "cur_speed" { sv.cur_speed = v.to_u16() }
+            else if key == "subspeed" { sv.subspeed = v.to_u8() }
+            else if key == "acceleration" { sv.acceleration = v.to_u8() }
+            else if key == "motion_counter" { sv.motion_counter = v.to_u32() }
             else if key == "cargo_type" { sv.cargo_type = v.to_u8() }
             else if key == "cargo_subtype" { sv.cargo_subtype = v.to_u8() }
             else if key == "cargo_cap" { sv.cargo_cap = v.to_u16() }
             else if key == "refit_cap" { sv.refit_cap = v.to_u16() }
+            else if key == "cargo_age_counter" { sv.cargo_age_counter = v.to_u16() }
             else if key == "vehstatus" { sv.vehstatus = v.to_u8() }
             else if key == "last_station_visited" { sv.last_station_visited = v.to_u16() }
             else if key == "last_loading_station" { sv.last_loading_station = v.to_u16() }
+            else if key == "day_counter" { sv.day_counter = v.to_u8() }
+            else if key == "tick_counter" { sv.tick_counter = v.to_u8() }
+            else if key == "running_ticks" { sv.running_ticks = v.to_u8() }
+            else if key == "cur_implicit_order_index" { sv.cur_implicit_order_index = v.to_u8() }
+            else if key == "cur_real_order_index" { sv.cur_real_order_index = v.to_u8() }
+            else if key == "current_order.type" { sv.current_order_type = v.to_u8() }
+            else if key == "current_order.flags" { sv.current_order_flags = v.to_u8() }
+            else if key == "current_order.dest" { sv.current_order_dest = v.to_u16() }
+            else if key == "current_order.refit_cargo" { sv.current_order_refit_cargo = v.to_u8() }
+            else if key == "current_order.wait_time" { sv.current_order_wait_time = v.to_u16() }
+            else if key == "current_order.travel_time" { sv.current_order_travel_time = v.to_u16() }
+            else if key == "current_order.max_speed" { sv.current_order_max_speed = v.to_u16() }
             else if key == "age" { sv.age = signed32_veh(v) }
+            else if key == "economy_age" { sv.economy_age = signed32_veh(v) }
             else if key == "max_age" { sv.max_age = signed32_veh(v) }
             else if key == "date_of_last_service" { sv.date_of_last_service = signed32_veh(v) }
             else if key == "date_of_last_service_newgrf" { sv.date_of_last_service_newgrf = signed32_veh(v) }
             else if key == "service_interval" { sv.service_interval = v.to_u16() }
             else if key == "reliability" { sv.reliability = v.to_u16() }
             else if key == "reliability_spd_dec" { sv.reliability_spd_dec = v.to_u16() }
+            else if key == "breakdown_ctr" { sv.breakdown_ctr = v.to_u8() }
+            else if key == "breakdown_delay" { sv.breakdown_delay = v.to_u8() }
+            else if key == "breakdowns_since_last_service" { sv.breakdowns_since_last_service = v.to_u8() }
+            else if key == "breakdown_chance" { sv.breakdown_chance = v.to_u8() }
             else if key == "build_year" { sv.build_year = signed32_veh(v) }
+            else if key == "load_unload_ticks" { sv.load_unload_ticks = v.to_u16() }
             else if key == "vehicle_flags" { sv.vehicle_flags = v.to_u16() }
             else if key == "profit_this_year" { sv.profit_this_year = v.to_i64() }
             else if key == "profit_last_year" { sv.profit_last_year = v.to_i64() }
@@ -226,10 +300,32 @@ priv fn parse_vehicle_body_group(bytes: [u8], start: u64, end: u64, group_idx: u
             else if key == "random_bits" { sv.random_bits = v.to_u16() }
             else if key == "group_id" { sv.group_id = v.to_u16() }
             else if key == "orders" { sv.orders = v.to_u32() }
+            else if key == "current_order_time" { sv.current_order_time = signed32_veh(v) }
             else if key == "sprite_cache.sprite_seq.seq[0].sprite" { sv.effect_sprite = v.to_u16() }
-            else if key == "progress" { if groups[group_idx].name == "effect" { sv.effect_progress = v.to_u8() } }
-            else if key == "animation_state" { if groups[group_idx].name == "effect" { sv.effect_animation_state = v.to_u32() } }
-            else if key == "animation_substate" { if groups[group_idx].name == "effect" { sv.effect_animation_substate = v.to_u8() } }
+            else if key == "progress" {
+                if gname == "effect" { sv.effect_progress = v.to_u8() }
+                else if gname == "common" { sv.progress = v.to_u8() }
+            }
+            else if key == "animation_state" { if gname == "effect" { sv.effect_animation_state = v.to_u32() } }
+            else if key == "animation_substate" { if gname == "effect" { sv.effect_animation_substate = v.to_u8() } }
+            else if key == "state" {
+                if gname == "roadveh" { sv.road_state = v.to_u8() }
+            }
+            else if key == "frame" { if gname == "roadveh" { sv.road_frame = v.to_u8() } }
+            else if key == "blocked_ctr" { if gname == "roadveh" { sv.blocked_ctr = v.to_u16() } }
+            else if key == "overtaking" { if gname == "roadveh" { sv.overtaking = v.to_u8() } }
+            else if key == "overtaking_ctr" { if gname == "roadveh" { sv.overtaking_ctr = v.to_u8() } }
+            else if key == "crashed_ctr" { if gname == "roadveh" { sv.road_crashed_ctr = v.to_u16() } }
+            else if key == "reverse_ctr" { if gname == "roadveh" { sv.reverse_ctr = v.to_u8() } }
+            else if key == "gv_flags" { sv.gv_flags = v.to_u16() }
+            else if key == "crash_anim_pos" { if gname == "train" { sv.train_crash_anim_pos = v.to_u16() } }
+            else if key == "force_proceed" { if gname == "train" { sv.train_force_proceed = v.to_u8() } }
+            else if key == "track" { if gname == "train" { sv.train_track = v.to_u8() } }
+            else if key == "flags" {
+                if gname == "train" { sv.train_flags = v.to_u16() }
+            }
+            else if key == "wait_counter" { if gname == "train" { sv.wait_counter = v.to_u16() } }
+            else if key == "rotation" { if gname == "ship" { sv.ship_rotation = v.to_u8() } }
         }
     }
     return p

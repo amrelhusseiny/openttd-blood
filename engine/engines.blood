@@ -126,6 +126,14 @@ pub fn resolve_engine_cargo_type(st: CommandState, info: EngineInfoData) -> u8 {
 
 pub fn CommandState.set_engines(mut st: CommandState, move engines: Vec<EngineState>) { st.engines = engines }
 pub fn CommandState.engine_count(st: CommandState) -> u64 { return st.engines.len() }
+pub fn engine_cargo_age_period(st: CommandState, engine_id: u16) -> u16 {
+    if engine_id.to_u64() < st.engines.len() { return st.engines[engine_id.to_u64()].cargo_age_period }
+    return 0u16
+}
+pub fn engine_reliability(st: CommandState, engine_id: u16) -> u16 {
+    if engine_id.to_u64() < st.engines.len() { return st.engines[engine_id.to_u64()].reliability }
+    return 0u16
+}
 
 /// port of: src/engine.cpp::SetupEngines / StartupOneEngine loaded fields (base content subset)
 pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines: Vec<saveload.SaveEngine>) {
