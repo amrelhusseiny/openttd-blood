@@ -1130,3 +1130,5 @@
 - **2026-12-27 V1 fndiff harness**: Added `tools/fndiff` (C++ harness linked against `random_func.cpp.o` + Blood counterpart) comparing 10,000 Randomizer::Next/ScaleToLimit cases with edge limits 0/1/0xFFFFFFFF; output `FNDIFF OK case=rng lines=10000`. Added to `tools/check-all`.
 
 - **2026-12-27 M2 OTTN roundtrip all 11 corpus saves**: Added `tools/save-rewrite/verify.py`; all 11 OTTX corpus saves rewritten to OTTN by Blood and loaded by the oracle with byte-identical map dumps (`save-rewrite verified: 11/11`).
+
+- **2026-12-27 V1 fndiff date/calendar case**: Extended `tools/fndiff` with `TimerGameCalendar::ConvertYMDToDate/ConvertDateToYMD/IsLeapYear` vs Blood `calendar_convert_*`/`is_leap_year` over 10,000 deterministic dates; `FNDIFF OK case=date lines=10000`.

@@ -39,6 +39,25 @@ def main():
         print("Blood:\n" + blood_out)
         return 1
     print(f"FNDIFF OK case=rng lines={len(cpp_out.splitlines())}")
+    # Date/calendar case: link timer_game_common.cpp.o (header templates).
+    dflags, dentry = flags_for("/timer/timer_game_common.cpp")
+    dobj = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/timer/timer_game_common.cpp.o"
+    dobj2 = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/timer/timer_game_calendar.cpp.o"
+    c2 = run(["clang++", "-std=c++20", "-O2", "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections", f"-I{ROOT}/oracle/openttd/src"] + dflags +
+             [str(ROOT / "tools/fndiff/date.cpp"), str(dobj), str(dobj2), "-lfmt", "-o", "/tmp/fndiff_date"],
+             cwd=dentry["directory"])
+    if c2.returncode != 0:
+        print(c2.stdout + c2.stderr, file=sys.stderr); return 1
+    cpp_d = run(["/tmp/fndiff_date"]).stdout
+    blood_d = run(["/tmp/fndiff_blood", "date"]).stdout
+    if cpp_d != blood_d:
+        print("FNDIFF FAIL date")
+        a = cpp_d.splitlines(); b = blood_d.splitlines()
+        for i in range(min(len(a), len(b))):
+            if a[i] != b[i]:
+                print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
+        return 1
+    print(f"FNDIFF OK case=date lines={len(cpp_d.splitlines())}")
     return 0
 
 if __name__ == "__main__":

@@ -16,5 +16,19 @@ pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.
         }
         return
     }
+    if c == "date" {
+        let i = 0u64
+        while i < 10000u64 {
+            let y = ((i * 13u64) % 10000u64).to_i32()
+            let m = ((i * 7u64) % 12u64).to_u8()
+            let d = (((i * 11u64) % 28u64) + 1u64).to_u8()
+            let date = engine.calendar_convert_ymd_to_date(y, m, d)
+            let ymd = engine.calendar_convert_date_to_ymd(date)
+            let leap = if engine.is_leap_year(y) { 1u8 } else { 0u8 }
+            std.sys.Stdio.write_out("${y} ${m} ${d} ${date} ${ymd.year} ${ymd.month} ${ymd.day} ${leap}\n")?
+            i += 1u64
+        }
+        return
+    }
     fail std.Malformed { at: 0 }
 }
