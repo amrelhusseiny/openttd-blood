@@ -21,6 +21,8 @@ cmake --build oracle/build -j8 --target openttd
 # Regenerate the base corpus and 30d/1y goldens
 sh oracle/scripts/make_corpus.sh
 sh oracle/scripts/make_goldens.sh
+# Regenerate all untracked oracle/golden cache files and MANIFEST.sha256 (ADR 0004)
+sh oracle/scripts/regenerate-goldens.sh
 ```
 
 ## Checks

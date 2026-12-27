@@ -23,3 +23,7 @@ oracle/tmp-corpus/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Regenerable oracle goldens: only the SHA-256 manifest is committed (ADR 0004)
+oracle/golden/*
+!oracle/golden/MANIFEST.sha256
