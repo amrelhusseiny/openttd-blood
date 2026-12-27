@@ -1202,6 +1202,7 @@ pub fn cmd_change_service_interval(
 pub const SEGSTATE_FREE: u8 = 0u8
 pub const SEGSTATE_FULL: u8 = 1u8
 pub const SEGSTATE_PATH: u8 = 2u8
+const FORBID_90_DEG: bool = true
 const TILE_AXIAL_DISTANCE: i32 = 192i32
 const TILE_CORNER_DISTANCE: i32 = 128i32
 const TRACKBITS_DEPOT: u8 = 0x80u8
@@ -1567,8 +1568,13 @@ fn train_clear_path_reservation(mut st: CommandState, tile: u32, track_dir: u8, 
                 set_tunnel_bridge_reservation(mut st.map, end, false)
             }
         }
-    } else if is_tile_type(st.map, tile, TILE_STATION) {
-        fail std.Malformed { at: tile.to_u64() }
+    } else if is_rail_station_tile(st.map, tile) {
+        let new_tile = tile_add_by_diag_dir(st.map, tile, dir)
+        // If the new tile is not a further tile of the same station, clear the
+        // reservation for the whole platform.
+        if !is_compatible_train_station_tile(st.map, new_tile, tile) {
+            set_rail_station_platform_reservation(mut st.map, tile, reverse_diag_dir(dir), false)
+        }
     } else {
         // Any other tile
         unreserve_rail_track(mut st, tile, trackdir_to_track(track_dir))?
@@ -1746,70 +1752,91 @@ fn maybe_bar_crossing_with_sound(mut st: CommandState, tile: u32) fails { std.Ma
     }
 }
 
-/// port of: src/video/oracle? C++ Train::GetVehicleTrackdir used by CheckNextTrainTile.
+/// port of: src/train_cmd.cpp::CheckNextTrainTile
 fn train_check_next_train_tile(mut st: CommandState, consist_id: u32) fails { std.Malformed } {
     // Corpus setting pf.path_backoff_interval == 20 (!= 255).
     let consist = st.vehicles[consist_id.to_u64()]
     let mf_id = vehicle_moving_front_id(st, consist)
     let mf = st.vehicles[mf_id.to_u64()]
+    // Exit if we are inside a depot.
     if mf.track == TRACKBITS_DEPOT { return }
-    if consist.current_order_type != OT_NOTHING {
+    if consist.current_order_type == OT_GOTO_DEPOT {
+        if mf.tile == consist.dest_tile { return }
+    } else if consist.current_order_type == OT_GOTO_WAYPOINT {
+        // Waypoint/order destination handling depends on order list (C11).
+        fail std.Malformed { at: consist_id.to_u64() }
+    } else if consist.current_order_type == OT_NOTHING ||
+        consist.current_order_type == OT_LEAVESTATION || consist.current_order_type == OT_LOADING {
+        // Exit if the current order doesn't have a destination, but the train has orders.
+        // Order list is not ported yet; corpus trains have no orders.
+    } else {
         fail std.Malformed { at: consist_id.to_u64() }
     }
-    if is_tile_type(st.map, mf.tile, TILE_STATION) { fail std.Malformed { at: mf.tile.to_u64() } }
+    // Exit if we are on a station tile and are going to stop. Station orders not ported (C11).
+    if is_rail_station_tile(st.map, mf.tile) { fail std.Malformed { at: mf.tile.to_u64() } }
     let td = train_get_vehicle_trackdir(st, mf)
-    if has_block_signal_on_trackdir(st.map, mf.tile, td) && get_signal_state_by_trackdir(st.map, mf.tile, td) == 0u8 {
+    // On a tile with a red non-pbs signal, don't look ahead.
+    if has_block_signal_on_trackdir(st.map, mf.tile, td) &&
+        get_signal_state_by_trackdir(st.map, mf.tile, td) == 0u8 {
         return
     }
     let ft = train_follow_rail(st, consist_id, mf.tile, td)?
     if !ft.ok { return }
     if !has_reserved_tracks(st.map, ft.new_tile, trackdir_bits_to_track_bits(ft.new_td_bits)) {
+        // Next tile is not reserved.
         if count_bits16(ft.new_td_bits) == 1u8 {
-            let ft_td = find_first_trackdir(ft.new_td_bits)
-            if has_pbs_signal_on_trackdir(st.map, ft.new_tile, ft_td) {
-                let tracks0 = trackdir_bits_to_track_bits(ft.new_td_bits)
-                let old_rt = get_rail_type(st.map, ft.old_tile)
-                let new_rt = get_rail_type(st.map, ft.new_tile)
-                let tracks = tracks0
-                if rail_90_deg_turn_disallowed(old_rt, new_rt, true) {
-                    let cross = track_crosses_tracks(trackdir_to_track(ft.old_td))
-                    let masked = tracks & (~cross)
-                    let _ = train_choose_track_simple(mut st, consist_id, ft.new_tile, ft.exitdir, masked, false)?
-                } else {
-                    let _ = train_choose_track_simple(mut st, consist_id, ft.new_tile, ft.exitdir, tracks, false)?
+            if has_pbs_signal_on_trackdir(st.map, ft.new_tile, find_first_trackdir(ft.new_td_bits)) {
+                // If the next tile is a PBS signal, try to make a reservation.
+                let mut_tracks = trackdir_bits_to_track_bits(ft.new_td_bits)
+                if rail_90_deg_turn_disallowed(get_rail_type(st.map, ft.old_tile), get_rail_type(st.map, ft.new_tile), true) {
+                    mut_tracks = mut_tracks & (~track_crosses_tracks(trackdir_to_track(ft.old_td)))
                 }
+                let _ = choose_train_track(mut st, consist_id, ft.new_tile, ft.exitdir, mut_tracks, false, false)?
             }
         }
     }
 }
 
-/// port of: src/pathfinder/follow_track.hpp::CFollowTrackT (rail plain subset)
-fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u8) -> FollowRailResult fails { std.Malformed } {
-    let consist = st.vehicles[consist_id.to_u64()]
-    let owner = consist.owner
-    let railtypes = consist.compatible_railtypes
+/// port of: src/track_func.h::TrackOverlapsTracks
+fn track_overlaps_tracks(bits: u8, track: u8) -> bool {
+    let tb = track_to_trackbit(track)
+    if (bits & tb) != 0u8 { return true }
+    return tracks_overlap(bits | tb)
+}
+
+/// port of: src/pathfinder/follow_track.hpp::CFollowTrackT (rail subset)
+fn follow_rail_t(
+    st: CommandState, owner: u8, railtypes: u64, old_tile: u32, old_td: u8, allow90: bool,
+) -> FollowRailResult fails { std.Malformed } {
     let res = FollowRailResult {
         old_tile: old_tile, old_td: old_td, new_tile: INVALID_TILE, new_td_bits: 0u16,
         exitdir: trackdir_to_exitdir(old_td), is_tunnel: false, is_bridge: false,
         is_station: false, tiles_skipped: 0i32, err: 0u8, ok: false,
     }
-    // ForcedReverse: depot tile
+    // ForcedReverse: rail depot
     if is_rail_depot_tile(st.map, old_tile) {
         let depot_exit = get_rail_depot_direction(st.map, old_tile)
         if depot_exit != res.exitdir {
             res.new_tile = old_tile
             res.new_td_bits = 1u16 << reverse_trackdir(old_td).to_u16()
             res.exitdir = depot_exit
+            res.tiles_skipped = 0i32
+            res.is_tunnel = false
+            res.is_bridge = false
+            res.is_station = false
             res.ok = true
             return res
         }
     }
-    // FollowTileExit (tunnel/bridge in travel direction; stations gated)
-    let mut_tile = old_tile
+    // FollowTileExit
+    res.is_station = false
+    res.is_bridge = false
+    res.is_tunnel = false
+    res.tiles_skipped = 0i32
+    let tb_entered = false
     if is_tile_type(st.map, old_tile, TILE_TUNNELBRIDGE) {
         let enterdir = get_tunnel_bridge_direction(st.map, old_tile)
         if enterdir == res.exitdir {
-            // we are entering the tunnel / bridge
             if is_tunnel(st.map, old_tile) {
                 res.is_tunnel = true
                 res.new_tile = get_other_tunnel_end(st.map, old_tile)
@@ -1818,14 +1845,13 @@ fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u
                 res.new_tile = get_other_bridge_end(st.map, old_tile)
             }
             res.tiles_skipped = get_tunnel_bridge_length(st.map, res.new_tile, old_tile).to_i32()
-            mut_tile = res.new_tile
-        } else {
-            res.new_tile = tile_add_by_diag_dir(st.map, old_tile, res.exitdir)
+            tb_entered = true
         }
-    } else {
-        res.new_tile = tile_add_by_diag_dir(st.map, old_tile, res.exitdir)
     }
-    if is_tile_type(st.map, res.new_tile, TILE_STATION) { fail std.Malformed { at: res.new_tile.to_u64() } }
+    if !tb_entered {
+        res.new_tile = tile_add_by_diag_dir(st.map, old_tile, res.exitdir)
+        if has_station_tile_rail(st.map, res.new_tile) { res.is_station = true }
+    }
     // QueryNewTileTrackStatus
     if is_plain_rail_tile(st.map, res.new_tile) {
         res.new_td_bits = track_bits_to_trackdir_bits(get_track_bits(st.map, res.new_tile))
@@ -1834,12 +1860,13 @@ fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u
         res.new_td_bits = ts.trackdirs
     }
     if res.new_td_bits == 0u16 {
+        // TryReverse: rail has no reverse
         res.err = 4u8 // NoWay
         return res
     }
-    res.new_td_bits = res.new_td_bits & exitdir_reaches_trackdirs(res.exitdir)
+    res.new_td_bits = res.new_td_bits & diagdir_reaches_trackdirs(res.exitdir)
     if res.new_td_bits == 0u16 {
-        res.err = 4u8
+        res.err = 4u8 // NoWay
         return res
     }
     // CanEnterNewTile
@@ -1851,7 +1878,7 @@ fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u
         }
     }
     if get_tile_owner(st.map, res.new_tile) != owner {
-        res.err = 4u8
+        res.err = 1u8 // Owner
         return res
     }
     if railtypes != 0u64 {
@@ -1864,50 +1891,535 @@ fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u
     if is_tile_type(st.map, res.new_tile, TILE_TUNNELBRIDGE) {
         if is_tunnel(st.map, res.new_tile) {
             if !res.is_tunnel {
-                if get_tunnel_bridge_direction(st.map, res.new_tile) != res.exitdir { res.err = 4u8; return res }
+                if get_tunnel_bridge_direction(st.map, res.new_tile) != res.exitdir {
+                    res.err = 4u8
+                    return res
+                }
             }
         } else {
             if !res.is_bridge {
-                if get_tunnel_bridge_direction(st.map, res.new_tile) != res.exitdir { res.err = 4u8; return res }
+                if get_tunnel_bridge_direction(st.map, res.new_tile) != res.exitdir {
+                    res.err = 4u8
+                    return res
+                }
             }
         }
     }
-    // 90-degree turn filtering (Allow90degTurns=true -> def=false)
+    // Special handling for rail stations - move to the end of platform
+    if res.is_station {
+        let length = get_station_platform_length_dir(st.map, res.new_tile, trackdir_to_exitdir(old_td))
+        res.tiles_skipped = (length - 1u32).to_i32()
+        let diff = tile_offs_by_diag_dir_linear(st.map, res.exitdir) * res.tiles_skipped
+        res.new_tile = tile_add(res.new_tile, diff)
+    }
+    // 90-degree turn filtering
     let old_rt2 = get_rail_type(st.map, old_tile)
     let new_rt2 = get_rail_type(st.map, res.new_tile)
-    if rail_90_deg_turn_disallowed(old_rt2, new_rt2, false) {
+    if rail_90_deg_turn_disallowed(old_rt2, new_rt2, !allow90) {
         let cross = trackdir_crosses_trackdirs(old_td)
         res.new_td_bits = res.new_td_bits & (~cross)
-        if res.new_td_bits == 0u16 { res.err = 3u8; return res }
+        if res.new_td_bits == 0u16 {
+            res.err = 3u8 // SharpTurn
+            return res
+        }
     }
     res.ok = true
     return res
 }
 
-/// port of: src/train_cmd.cpp::ChooseTrainTrack (single-track / no-reservation quick path)
-fn train_choose_track_simple(
-    mut st: CommandState, consist_id: u32, tile: u32, enterdir: u8, tracks_in: u8, force_res: bool,
-) -> u8 fails { std.Malformed } {
-    let _ = consist_id
+/// port of: src/pathfinder/follow_track.hpp::CFollowTrackRail (vehicle constructor)
+fn train_follow_rail(st: CommandState, consist_id: u32, old_tile: u32, old_td: u8) -> FollowRailResult fails { std.Malformed } {
     let consist = st.vehicles[consist_id.to_u64()]
-    let _ = consist
-    let res_tracks = get_reserved_trackbits(st.map, tile) & diagdir_reaches_tracks(enterdir)
-    if res_tracks != 0u8 { return find_first_track(res_tracks) }
-    let do_track_reservation = force_res // settings reserve_paths=false
-    if count_bits8(tracks_in) == 1u8 {
-        let track = find_first_track(tracks_in)
-        if is_valid_track(track) {
-            let td_enter = track_enter_dir_to_trackdir(track, enterdir)
-            if has_pbs_signal_on_trackdir(st.map, tile, td_enter) {
-                fail std.Malformed { at: tile.to_u64() }
+    return follow_rail_t(st, consist.owner, consist.compatible_railtypes, old_tile, old_td, true)?
+}
+
+@derive(Copy)
+struct PbsTileInfo {
+    tile: u32,
+    trackdir: u8,
+    okay: bool,
+}
+
+/// port of: src/pathfinder/follow_track.hpp::CFollowTrackT::MaskReservedTracks (rail subset)
+fn follow_mask_reserved_tracks(st: CommandState, ft_in: FollowRailResult) -> (FollowRailResult, bool) {
+    let ft = ft_in
+    if ft.is_station {
+        let diff = tile_offs_by_diag_dir_linear(st.map, ft.exitdir)
+        let mut_tiles_skipped = ft.tiles_skipped
+        let mut_tile = ft.new_tile
+        let guard = 0u64
+        while mut_tiles_skipped > 0i32 && guard < 100000u64 {
+            mut_tile = tile_add(mut_tile, -diff)
+            mut_tiles_skipped -= 1i32
+            if has_station_reservation(st.map, mut_tile) {
+                ft.new_td_bits = 0u16
+                ft.err = 5u8 // Reserved
+                ft.ok = false
+                return (ft, false)
             }
-            if !do_track_reservation { return track }
-            return track
+            guard += 1u64
         }
-        return TRACK_INVALID
     }
-    // Junction/YAPF path selection is not ported yet.
-    fail std.Malformed { at: tile.to_u64() }
+    let reserved = get_reserved_trackbits(st.map, ft.new_tile)
+    ft.new_td_bits = ft.new_td_bits & (~track_bits_to_trackdir_bits(reserved))
+    // Mask out all trackdirs that conflict with the reservation.
+    let bits = trackdir_bits_to_track_bits(ft.new_td_bits)
+    let t = 0u8
+    while t < 6u8 {
+        if (bits & track_to_trackbit(t)) != 0u8 && tracks_overlap(reserved | track_to_trackbit(t)) {
+            ft.new_td_bits = ft.new_td_bits & (~track_bits_to_trackdir_bits(track_to_trackbit(t)))
+        }
+        t += 1u8
+    }
+    if ft.new_td_bits == 0u16 {
+        ft.err = 5u8 // Reserved
+        ft.ok = false
+        return (ft, false)
+    }
+    return (ft, true)
+}
+
+/// port of: src/pbs.cpp::FollowReservation
+fn follow_reservation(
+    st: CommandState, owner: u8, railtypes: u64, tile_in: u32, td_in: u8, ignore_oneway: bool,
+) -> PbsTileInfo fails { std.Malformed } {
+    let tile = tile_in
+    let trackdir = td_in
+    let start_tile = tile
+    let start_trackdir = trackdir
+    let first_loop = true
+    let mut_first = first_loop
+    let mut_start_tile = start_tile
+    let mut_start_td = start_trackdir
+    if !has_reserved_tracks(st.map, tile, track_to_trackbit(trackdir_to_track(trackdir))) {
+        return PbsTileInfo { tile: tile, trackdir: trackdir, okay: false }
+    }
+    let guard = 0u64
+    loop {
+        let ft = follow_rail_t(st, owner, railtypes, tile, trackdir, true)?
+        if !ft.ok { break }
+        let reserved = ft.new_td_bits & track_bits_to_trackdir_bits(get_reserved_trackbits(st.map, ft.new_tile))
+        if reserved == 0u16 {
+            if ft.is_station {
+                let diff = tile_offs_by_diag_dir_linear(st.map, ft.exitdir)
+                let skipped = ft.tiles_skipped
+                let btile = ft.new_tile
+                let k = 0i32
+                while k < skipped {
+                    btile = tile_add(btile, -diff)
+                    if has_station_reservation(st.map, btile) {
+                        tile = btile
+                        trackdir = diag_dir_to_diag_trackdir(ft.exitdir)
+                        break
+                    }
+                    k += 1i32
+                }
+            }
+            break
+        }
+        let new_td = find_first_trackdir(reserved)
+        if !ignore_oneway && has_oneway_signal_blocking_trackdir(st.map, ft.new_tile, new_td) { break }
+        tile = ft.new_tile
+        trackdir = new_td
+        if mut_first {
+            mut_start_tile = tile
+            mut_start_td = trackdir
+            mut_first = false
+        } else {
+            if tile == mut_start_tile && trackdir == mut_start_td { break }
+        }
+        if is_rail_depot_tile(st.map, tile) { break }
+        if has_block_signal_on_trackdir(st.map, tile, trackdir) { break }
+        guard += 1u64
+        if guard > 100000u64 { fail std.Malformed { at: tile.to_u64() } }
+    }
+    return PbsTileInfo { tile: tile, trackdir: trackdir, okay: false }
+}
+
+/// port of: src/pbs.cpp::CheckTrainsOnTrack
+fn check_trains_on_track(st: CommandState, tile: u32, res_trackdir: u8, best_in: u32) -> u32 {
+    let best = best_in
+    let res_track = trackdir_to_track(res_trackdir)
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.vtype == VEHICLE_TYPE_TRAIN && v.tile == tile && (v.vehstatus & VEHSTATE_CRASHED) == 0u8 {
+            if v.track == TRACKBITS_WORMHOLE || (v.track & track_to_trackbit(res_track)) != 0u8 {
+                let t = vehicle_first(st, v)
+                if best == INVALID_VEHICLE_ID || t.index < best { best = t.index }
+            }
+        }
+        i += 1u64
+    }
+    return best
+}
+
+/// port of: src/pbs.cpp::FollowTrainReservation
+fn follow_train_reservation(st: CommandState, consist_id: u32, check_train: bool) -> (PbsTileInfo, u32) fails { std.Malformed } {
+    let consist = st.vehicles[consist_id.to_u64()]
+    let mf_id = vehicle_moving_front_id(st, consist)
+    let mf = st.vehicles[mf_id.to_u64()]
+    let tile = mf.tile
+    let trackdir = train_get_vehicle_trackdir(st, mf)
+    if is_rail_depot_tile(st.map, tile) && get_depot_reservation_track_bits(st.map, tile) == 0u8 {
+        return (PbsTileInfo { tile: tile, trackdir: trackdir, okay: false }, INVALID_VEHICLE_ID)
+    }
+    let rts = get_all_compatible_rail_types(consist.railtypes)
+    let res = follow_reservation(st, consist.owner, rts, tile, trackdir, false)?
+    let mut_res = res
+    mut_res.okay = is_safe_waiting_position(st, consist, mut_res.tile, mut_res.trackdir, true, FORBID_90_DEG)?
+    let mut_best = INVALID_VEHICLE_ID
+    if check_train {
+        mut_best = check_trains_on_track(st, mut_res.tile, mut_res.trackdir, mut_best)
+        if mut_best == INVALID_VEHICLE_ID && is_rail_station_tile(st.map, mut_res.tile) {
+            let diff = tile_offs_by_diag_dir_linear(st.map, trackdir_to_exitdir(reverse_trackdir(mut_res.trackdir)))
+            let st_tile = tile_add(mut_res.tile, diff)
+            let guard = 0u64
+            while mut_best == INVALID_VEHICLE_ID && guard < 100000u64 &&
+                is_compatible_train_station_tile(st.map, st_tile, mut_res.tile) {
+                mut_best = check_trains_on_track(st, st_tile, mut_res.trackdir, mut_best)
+                st_tile = tile_add(st_tile, diff)
+                guard += 1u64
+            }
+        }
+        if mut_best == INVALID_VEHICLE_ID && is_tile_type(st.map, mut_res.tile, TILE_TUNNELBRIDGE) {
+            mut_best = check_trains_on_track(st, get_other_tunnel_bridge_end(st.map, mut_res.tile), mut_res.trackdir, mut_best)
+        }
+    }
+    return (mut_res, mut_best)
+}
+
+/// port of: src/pbs.cpp::GetTrainForReservation
+fn get_train_for_reservation(st: CommandState, tile: u32, track: u8) -> u32 fails { std.Malformed } {
+    if !has_reserved_tracks(st.map, tile, track_to_trackbit(track)) { fail std.Malformed { at: tile.to_u64() } }
+    let trackdir = track_to_trackdir(track)
+    let tile_rt = get_rail_type(st.map, tile)
+    let rts = get_all_compatible_rail_types(1u64 << tile_rt.to_u64())
+    let mut_td = trackdir
+    let owner = get_tile_owner(st.map, tile)
+    let i = 0u8
+    while i < 2u8 {
+        if !(has_oneway_signal_blocking_trackdir(st.map, tile, reverse_trackdir(mut_td)) &&
+            !has_pbs_signal_on_trackdir(st.map, tile, mut_td)) {
+            let res = follow_reservation(st, owner, rts, tile, mut_td, true)?
+            let best0 = check_trains_on_track(st, res.tile, res.trackdir, INVALID_VEHICLE_ID)
+            if best0 != INVALID_VEHICLE_ID { return best0 }
+            let mut_best = best0
+            if is_rail_station_tile(st.map, res.tile) {
+                let diff = tile_offs_by_diag_dir_linear(st.map, trackdir_to_exitdir(reverse_trackdir(res.trackdir)))
+                let st_tile = tile_add(res.tile, diff)
+                let guard = 0u64
+                while mut_best == INVALID_VEHICLE_ID && guard < 100000u64 &&
+                    is_compatible_train_station_tile(st.map, st_tile, res.tile) {
+                    mut_best = check_trains_on_track(st, st_tile, res.trackdir, mut_best)
+                    st_tile = tile_add(st_tile, diff)
+                    guard += 1u64
+                }
+                if mut_best != INVALID_VEHICLE_ID { return mut_best }
+            }
+            if is_tile_type(st.map, res.tile, TILE_TUNNELBRIDGE) {
+                mut_best = check_trains_on_track(st, get_other_tunnel_bridge_end(st.map, res.tile), res.trackdir, mut_best)
+                if mut_best != INVALID_VEHICLE_ID { return mut_best }
+            }
+        }
+        mut_td = reverse_trackdir(mut_td)
+        i += 1u8
+    }
+    return INVALID_VEHICLE_ID
+}
+
+/// port of: src/pbs.cpp::IsSafeWaitingPosition
+fn is_safe_waiting_position(
+    st: CommandState, v: Vehicle, tile: u32, trackdir: u8, include_line_end: bool, forbid_90deg: bool,
+) -> bool fails { std.Malformed } {
+    if is_rail_depot_tile(st.map, tile) { return true }
+    if has_block_signal_on_trackdir(st.map, tile, trackdir) { return true }
+    let rts = get_all_compatible_rail_types(v.railtypes)
+    let ft = follow_rail_t(st, v.owner, rts, tile, trackdir, true)?
+    if !ft.ok {
+        if include_line_end { return true }
+    }
+    let mut_bits = ft.new_td_bits & diagdir_reaches_trackdirs(ft.exitdir)
+    let old_rt = get_rail_type(st.map, ft.old_tile)
+    let new_rt = get_rail_type(st.map, ft.new_tile)
+    if rail_90_deg_turn_disallowed(old_rt, new_rt, forbid_90deg) {
+        mut_bits = mut_bits & (~trackdir_crosses_trackdirs(trackdir))
+    }
+    if mut_bits == 0u16 { return include_line_end }
+    if count_bits16(mut_bits) == 1u8 {
+        let td = find_first_trackdir(mut_bits)
+        if has_pbs_signal_on_trackdir(st.map, ft.new_tile, td) { return true }
+        if is_tile_type(st.map, ft.new_tile, TILE_RAILWAY) &&
+            has_signal_on_trackdir(st.map, ft.new_tile, reverse_trackdir(td)) &&
+            get_signal_type(st.map, ft.new_tile, trackdir_to_track(td)) == SIGNAL_TYPE_PATH_ONE_WAY {
+            return include_line_end
+        }
+    }
+    return false
+}
+
+/// port of: src/pbs.cpp::IsWaitingPositionFree
+fn is_waiting_position_free(
+    st: CommandState, v: Vehicle, tile: u32, trackdir: u8, forbid_90deg: bool,
+) -> bool fails { std.Malformed } {
+    let track = trackdir_to_track(trackdir)
+    let reserved = get_reserved_trackbits(st.map, tile)
+    if track_overlaps_tracks(reserved, track) { return false }
+    if is_rail_depot_tile(st.map, tile) { return true }
+    if has_block_signal_on_trackdir(st.map, tile, trackdir) { return true }
+    let ft = follow_rail_t(st, v.owner, 0u64, tile, trackdir, true)?
+    if !ft.ok { return true }
+    let mut_bits = ft.new_td_bits & diagdir_reaches_trackdirs(ft.exitdir)
+    if rail_90_deg_turn_disallowed(get_rail_type(st.map, ft.old_tile), get_rail_type(st.map, ft.new_tile), forbid_90deg) {
+        mut_bits = mut_bits & (~trackdir_crosses_trackdirs(trackdir))
+    }
+    return !has_reserved_tracks(st.map, ft.new_tile, trackdir_bits_to_track_bits(mut_bits))
+}
+
+/// port of: src/train_cmd.cpp::MarkTrainAsStuck
+fn mark_train_as_stuck(mut st: CommandState, consist_id: u32) {
+    let c = st.vehicles[consist_id.to_u64()]
+    if (c.rail_flags & RAIL_FLAG_STUCK) == 0u16 {
+        c.rail_flags = c.rail_flags | RAIL_FLAG_STUCK
+        c.wait_counter = 0u16
+        c.cur_speed = 0u16
+        c.subspeed = 0u8
+        st.vehicles[consist_id.to_u64()] = c
+        train_set_last_speed(mut st, consist_id)
+    }
+}
+
+/// port of: src/train_cmd.cpp::ExtendTrainReservation
+fn extend_train_reservation(
+    mut st: CommandState, consist_id: u32, tracks_in: u8, enterdir_in: u8,
+) -> (PbsTileInfo, u8, u8) fails { std.Malformed } {
+    let consist = st.vehicles[consist_id.to_u64()]
+    let origin = (follow_train_reservation(st, consist_id, false)?).0
+    let mut_tracks = tracks_in
+    let mut_enterdir = enterdir_in
+    let mut_signals_set_to_red: Vec<SignalSetItem> = Vec.new<SignalSetItem>()
+    let mut_tile = origin.tile
+    let mut_cur_td = origin.trackdir
+    let mut_ft = follow_rail_t(st, consist.owner, consist.compatible_railtypes, mut_tile, mut_cur_td, true)?
+    while mut_ft.ok {
+        if count_bits16(mut_ft.new_td_bits) == 1u8 {
+            // Possible signal tile.
+            if has_oneway_signal_blocking_trackdir(st.map, mut_ft.new_tile, find_first_trackdir(mut_ft.new_td_bits)) { break }
+        }
+        if rail_90_deg_turn_disallowed(get_rail_type(st.map, mut_ft.old_tile), get_rail_type(st.map, mut_ft.new_tile), true) {
+            mut_ft.new_td_bits = mut_ft.new_td_bits & (~trackdir_crosses_trackdirs(mut_ft.old_td))
+            if mut_ft.new_td_bits == 0u16 { break }
+        }
+        // Station, depot or waypoint are a possible target.
+        let target_seen = mut_ft.is_station ||
+            (is_tile_type(st.map, mut_ft.new_tile, TILE_RAILWAY) && !is_plain_rail(st.map, mut_ft.new_tile))
+        if target_seen || count_bits16(mut_ft.new_td_bits) > 1u8 {
+            let reach = diagdir_reaches_trackdirs(trackdir_to_exitdir(mut_ft.old_td))
+            if has_reserved_tracks(st.map, mut_ft.new_tile, trackdir_bits_to_track_bits(reach)) { break }
+            // If we did skip some tiles, backtrack to the first skipped tile.
+            if mut_ft.tiles_skipped != 0i32 {
+                mut_ft.new_tile = tile_add(mut_ft.new_tile,
+                    -(tile_offs_by_diag_dir_linear(st.map, mut_ft.exitdir) * mut_ft.tiles_skipped))
+            }
+            mut_tracks = trackdir_bits_to_track_bits(mut_ft.new_td_bits)
+            mut_enterdir = mut_ft.exitdir
+            return (PbsTileInfo { tile: mut_ft.new_tile, trackdir: mut_ft.old_td, okay: false }, mut_tracks, mut_enterdir)
+        }
+        mut_tile = mut_ft.new_tile
+        mut_cur_td = find_first_trackdir(mut_ft.new_td_bits)
+        let rev_td = reverse_trackdir(mut_cur_td)
+        if is_safe_waiting_position(st, consist, mut_tile, mut_cur_td, true, FORBID_90_DEG)? {
+            let wp_free = is_waiting_position_free(st, consist, mut_tile, mut_cur_td, FORBID_90_DEG)?
+            if !(wp_free && try_reserve_rail_track(mut st, mut_tile, trackdir_to_track(mut_cur_td))?) { break }
+            // Green path signal opposing the path? Turn to red.
+            if has_pbs_signal_on_trackdir(st.map, mut_tile, rev_td) &&
+                get_signal_state_by_trackdir(st.map, mut_tile, rev_td) == 1u8 {
+                mut_signals_set_to_red.push(SignalSetItem { tile: mut_tile, dir: rev_td })
+                set_signal_state_by_trackdir(mut st.map, mut_tile, rev_td, 0u8)
+            }
+            return (PbsTileInfo { tile: mut_tile, trackdir: mut_cur_td, okay: true }, mut_tracks, mut_enterdir)
+        }
+        if !try_reserve_rail_track(mut st, mut_tile, trackdir_to_track(mut_cur_td))? { break }
+        // Green path signal opposing the path? Turn to red.
+        if has_pbs_signal_on_trackdir(st.map, mut_tile, rev_td) &&
+            get_signal_state_by_trackdir(st.map, mut_tile, rev_td) == 1u8 {
+            mut_signals_set_to_red.push(SignalSetItem { tile: mut_tile, dir: rev_td })
+            set_signal_state_by_trackdir(mut st.map, mut_tile, rev_td, 0u8)
+        }
+        mut_ft = follow_rail_t(st, consist.owner, consist.compatible_railtypes, mut_tile, mut_cur_td, true)?
+    }
+    if mut_ft.err == 1u8 || mut_ft.err == 4u8 {
+        // End of line, path valid and okay.
+        return (PbsTileInfo { tile: mut_ft.old_tile, trackdir: mut_ft.old_td, okay: true }, mut_tracks, mut_enterdir)
+    }
+    // Sorry, can't reserve path, back out.
+    let mut_r_tile = origin.tile
+    let mut_r_td = origin.trackdir
+    let stopped = mut_ft.old_tile
+    let stopped_td = mut_ft.old_td
+    let guard = 0u64
+    while mut_r_tile != stopped || mut_r_td != stopped_td {
+        let rft = follow_rail_t(st, consist.owner, consist.compatible_railtypes, mut_r_tile, mut_r_td, true)?
+        if !rft.ok { break }
+        let mut_rbits = rft.new_td_bits
+        if rail_90_deg_turn_disallowed(get_rail_type(st.map, rft.old_tile), get_rail_type(st.map, rft.new_tile), true) {
+            mut_rbits = mut_rbits & (~trackdir_crosses_trackdirs(rft.old_td))
+            if mut_rbits == 0u16 { fail std.Malformed { at: rft.new_tile.to_u64() } }
+        }
+        if count_bits16(mut_rbits) != 1u8 { fail std.Malformed { at: rft.new_tile.to_u64() } }
+        mut_r_tile = rft.new_tile
+        mut_r_td = find_first_trackdir(mut_rbits)
+        unreserve_rail_track(mut st, mut_r_tile, trackdir_to_track(mut_r_td))?
+        guard += 1u64
+        if guard > 100000u64 { fail std.Malformed { at: mut_r_tile.to_u64() } }
+    }
+    // Re-instate green signals we turned to red.
+    let si = 0u64
+    while si < mut_signals_set_to_red.len() {
+        let it = mut_signals_set_to_red[si]
+        set_signal_state_by_trackdir(mut st.map, it.tile, it.dir, 1u8)
+        si += 1u64
+    }
+    return (PbsTileInfo { tile: INVALID_TILE, trackdir: TRACKDIR_INVALID, okay: false }, mut_tracks, mut_enterdir)
+}
+
+/// port of: src/train_cmd.cpp::ChooseTrainTrack
+fn choose_train_track(
+    mut st: CommandState, consist_id: u32, tile: u32, enterdir: u8, tracks_in: u8,
+    force_res: bool, mark_stuck: bool,
+) -> (u8, bool) fails { std.Malformed } {
+    let mut_best_track: u8 = TRACK_INVALID
+    let mut_do_track_reservation = force_res // settings pf.reserve_paths == false in corpus
+    let mut_changed_signal = false
+    let mut_tracks = tracks_in
+    let mut_got_reservation = false
+    // Don't use tracks here as forbid_90_deg might have switched since reservation.
+    let res_tracks = get_reserved_trackbits(st.map, tile) & diagdir_reaches_tracks(enterdir)
+    if res_tracks != 0u8 { return (find_first_track(res_tracks), false) }
+    // Quick return in case only one possible track is available.
+    if count_bits8(mut_tracks) == 1u8 {
+        let track = find_first_track(mut_tracks)
+        if is_valid_track(track) && has_pbs_signal_on_trackdir(st.map, tile, track_enter_dir_to_trackdir(track, enterdir)) {
+            mut_do_track_reservation = true
+            mut_changed_signal = true
+            set_signal_state_by_trackdir(mut st.map, tile, track_enter_dir_to_trackdir(track, enterdir), 1u8)
+        } else if !mut_do_track_reservation {
+            return (track, false)
+        }
+        mut_best_track = track
+    }
+    let consist = st.vehicles[consist_id.to_u64()]
+    let mf_id = vehicle_moving_front_id(st, consist)
+    let moving_front = st.vehicles[mf_id.to_u64()]
+    let mut_res_dest = PbsTileInfo { tile: tile, trackdir: TRACKDIR_INVALID, okay: false }
+    let mut_dest_enterdir = enterdir
+    if mut_do_track_reservation {
+        let ext = extend_train_reservation(mut st, consist_id, mut_tracks, mut_dest_enterdir)?
+        mut_res_dest = ext.0
+        mut_tracks = ext.1
+        mut_dest_enterdir = ext.2
+        if mut_res_dest.tile == INVALID_TILE {
+            // Reservation failed?
+            if mark_stuck { mark_train_as_stuck(mut st, consist_id) }
+            if mut_changed_signal {
+                set_signal_state_by_trackdir(mut st.map, tile, track_enter_dir_to_trackdir(mut_best_track, enterdir), 0u8)
+            }
+            return (find_first_track(mut_tracks), false)
+        }
+        if mut_res_dest.okay {
+            // Got a valid reservation that ends at a safe target, quick exit.
+            mut_got_reservation = true
+            // MarkTileDirtyByTile(tile) is viewport only.
+            let _ = try_reserve_rail_track(mut st, moving_front.tile, trackdir_to_track(train_get_vehicle_trackdir(st, moving_front)))?
+            return (mut_best_track, mut_got_reservation)
+        }
+        // CheckIfTrainNeedsService and ProcessOrders for dummy/conditional/depot orders.
+        // Order-list subsystem is not ported yet (C11); straight-line PBS probe exits above.
+        if consist.current_order_type == OT_DUMMY || consist.current_order_type == OT_CONDITIONAL ||
+            consist.current_order_type == OT_GOTO_DEPOT {
+            fail std.Malformed { at: consist_id.to_u64() }
+        }
+    }
+    // VehicleOrderSaver: current order subset is OT_NOTHING in corpus; order list not ported (C11).
+    if consist.current_order_type != OT_NOTHING {
+        fail std.Malformed { at: consist_id.to_u64() }
+    }
+    if mut_res_dest.tile != INVALID_TILE && !mut_res_dest.okay {
+        // YAPF pathfinder is not ported yet: only junctions/choice/destination paths reach this.
+        fail std.Malformed { at: mut_res_dest.tile.to_u64() }
+    }
+    if !mut_do_track_reservation { return (mut_best_track, false) }
+    if mut_res_dest.tile == INVALID_TILE {
+        // TryReserveSafeTrack (YAPF nearest safe tile) is not ported yet.
+        fail std.Malformed { at: tile.to_u64() }
+    }
+    // Reservation target found and free; check if it is safe.
+    mut_got_reservation = true
+    while !is_safe_waiting_position(st, consist, mut_res_dest.tile, mut_res_dest.trackdir, true, FORBID_90_DEG)? {
+        // Further extension requires order switching/YAPF (C11 gap).
+        fail std.Malformed { at: mut_res_dest.tile.to_u64() }
+    }
+    let _ = try_reserve_rail_track(mut st, moving_front.tile, trackdir_to_track(train_get_vehicle_trackdir(st, moving_front)))?
+    return (mut_best_track, mut_got_reservation)
+}
+
+/// port of: src/train_cmd.cpp::TryPathReserve
+fn try_path_reserve(mut st: CommandState, consist_id: u32, mark_as_stuck: bool, first_tile_okay: bool) -> bool fails { std.Malformed } {
+    let consist = st.vehicles[consist_id.to_u64()]
+    if !train_is_front_engine(consist) { fail std.Malformed { at: consist_id.to_u64() } }
+    let mf_id = vehicle_moving_front_id(st, consist)
+    let moving_front = st.vehicles[mf_id.to_u64()]
+    // Handle depots specially as the track follower starts from the next tile.
+    if moving_front.track == TRACKBITS_DEPOT {
+        if has_depot_reservation(st.map, moving_front.tile) {
+            if mark_as_stuck { mark_train_as_stuck(mut st, consist_id) }
+            return false
+        } else {
+            let depot_dir = get_rail_depot_direction(st.map, moving_front.tile)
+            let next_tile = tile_add_by_diag_dir(st.map, moving_front.tile, depot_dir)
+            if has_reserved_tracks(st.map, next_tile, diagdir_reaches_tracks(depot_dir)) { return false }
+        }
+    }
+    let res_pair = follow_train_reservation(st, consist_id, true)?
+    let origin = res_pair.0
+    let other_train = res_pair.1
+    // Path we are driving on already blocked by some other train.
+    if other_train != INVALID_VEHICLE_ID && other_train != consist_id {
+        if mark_as_stuck { mark_train_as_stuck(mut st, consist_id) }
+        return false
+    }
+    // If we have a reserved path ending at a safe tile, we are finished already.
+    if origin.okay && (moving_front.tile != origin.tile || first_tile_okay) {
+        let c = st.vehicles[consist_id.to_u64()]
+        c.rail_flags = c.rail_flags & (~RAIL_FLAG_STUCK)
+        st.vehicles[consist_id.to_u64()] = c
+        return true
+    }
+    // If we are in a depot, tentatively reserve the depot.
+    if moving_front.track == TRACKBITS_DEPOT {
+        set_depot_reservation(mut st.map, moving_front.tile, true)
+    }
+    let exitdir = trackdir_to_exitdir(origin.trackdir)
+    let new_tile = tile_add_by_diag_dir(st.map, origin.tile, exitdir)
+    let ts = get_tile_track_status_rail(st.map, new_tile, 0xFFu8)
+    let mut_reachable = trackdir_bits_to_track_bits(ts.trackdirs & diagdir_reaches_trackdirs(exitdir))
+    if rail_90_deg_turn_disallowed(get_rail_type(st.map, origin.tile), get_rail_type(st.map, new_tile), true) {
+        mut_reachable = mut_reachable & (~track_crosses_tracks(trackdir_to_track(origin.trackdir)))
+    }
+    let chosen = choose_train_track(mut st, consist_id, new_tile, exitdir, mut_reachable, true, mark_as_stuck)?
+    let res_made = chosen.1
+    if !res_made {
+        // Free the depot reservation as well.
+        if moving_front.track == TRACKBITS_DEPOT {
+            set_depot_reservation(mut st.map, moving_front.tile, false)
+        }
+        return false
+    }
+    let c2 = st.vehicles[consist_id.to_u64()]
+    if (c2.rail_flags & RAIL_FLAG_STUCK) != 0u16 { c2.wait_counter = 0u16 }
+    c2.rail_flags = c2.rail_flags & (~RAIL_FLAG_STUCK)
+    st.vehicles[consist_id.to_u64()] = c2
+    return true
 }
 
 /// port of: src/tunnelbridge_cmd.cpp::PrepareToEnterBridge
@@ -2096,7 +2608,7 @@ fn train_update_z_position_and_inclination(mut st: CommandState, v_id: u32) -> i
     return old_z
 }
 
-/// port of: src/train_cmd.cpp::FreeTrainTrackReservation (plain rail/no-signal subset)
+/// port of: src/train_cmd.cpp::FreeTrainTrackReservation
 fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { std.Malformed } {
     let consist = st.vehicles[consist_id.to_u64()]
     if !train_is_front_engine(consist) { fail std.Malformed { at: consist_id.to_u64() } }
@@ -2104,11 +2616,18 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
     let mf = st.vehicles[mf_id.to_u64()]
     let tile0 = mf.tile
     let td0 = train_get_vehicle_trackdir(st, mf)
-    let free_tile0 = !(is_tile_type(st.map, tile0, TILE_STATION) || is_tile_type(st.map, tile0, TILE_TUNNELBRIDGE))
+    let mut_free_tile = !(is_rail_station_tile(st.map, mf.tile) ||
+        is_tile_type(st.map, mf.tile, TILE_TUNNELBRIDGE))
+    let station_id: u16 = if is_rail_station_tile(st.map, mf.tile) {
+        get_station_index(st.map, mf.tile)
+    } else {
+        0xFFFFu16
+    }
     if is_rail_depot_tile(st.map, tile0) && trackdir_to_exitdir(td0) != get_rail_depot_direction(st.map, tile0) {
         return
     }
     if mf.track == TRACKBITS_DEPOT {
+        // Front engine is in a depot. We enter if some part is not in the depot.
         let u_id = consist_id
         let guard = 0u64
         while u_id != INVALID_VEHICLE_ID && guard < 100000u64 {
@@ -2118,39 +2637,46 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
             guard += 1u64
         }
     }
-    if tracks_overlap(get_reserved_trackbits(st.map, tile0) | trackdir_to_track(td0)) { return }
-    if count_bits8(get_reserved_trackbits(st.map, tile0)) == 0u8 && !is_rail_depot_tile(st.map, tile0) {
-        // Still follow to clear any reservations ahead; current tile may be unreserved.
-    }
+    // Don't free reservation if it's not ours.
+    if tracks_overlap(get_reserved_trackbits(st.map, tile0) | track_to_trackbit(trackdir_to_track(td0))) { return }
+    let railtypes = get_all_compatible_rail_types(consist.railtypes)
     let mut_tile = tile0
     let mut_td = td0
-    let mut_free_tile = free_tile0
     let step_guard = 0u64
     loop {
-        let ft = train_follow_rail(st, consist_id, mut_tile, mut_td)?
+        let ft = follow_rail_t(st, consist.owner, railtypes, mut_tile, mut_td, true)?
         if !ft.ok { break }
         let tile = ft.new_tile
         let rbits = ft.new_td_bits & track_bits_to_trackdir_bits(get_reserved_trackbits(st.map, tile))
         let td = find_first_trackdir(rbits)
         if td == TRACKDIR_INVALID { break }
-        if count_bits16(rbits) > 1u8 { fail std.Malformed { at: tile.to_u64() } }
+        if (rbits & (~(1u16 << td.to_u16()))) != 0u16 { fail std.Malformed { at: tile.to_u64() } }
         if is_tile_type(st.map, tile, TILE_RAILWAY) {
             if has_signal_on_trackdir(st.map, tile, td) &&
                 !is_pbs_signal(get_signal_type(st.map, tile, trackdir_to_track(td))) {
+                // Conventional signal along trackdir: remove reservation and stop.
                 unreserve_rail_track(mut st, tile, trackdir_to_track(td))?
                 break
             }
             if has_pbs_signal_on_trackdir(st.map, tile, td) {
-                fail std.Malformed { at: tile.to_u64() }
+                if get_signal_state_by_trackdir(st.map, tile, td) == 0u8 {
+                    // Red PBS signal? Can't be our reservation, would be green then.
+                    break
+                } else {
+                    // Turn the signal back to red.
+                    set_signal_state_by_trackdir(mut st.map, tile, td, 0u8)
+                }
             } else if has_pbs_signal_on_trackdir(st.map, tile, reverse_trackdir(td)) {
-                fail std.Malformed { at: tile.to_u64() }
+                // Reservation passes an opposing path signal. Mark signal for update.
+                add_side_to_signal_buffer(mut st, tile, trackdir_to_exitdir(reverse_trackdir(td)), consist.owner)?
             } else if has_signal_on_trackdir(st.map, tile, reverse_trackdir(td)) &&
                 is_oneway_signal(st.map, tile, trackdir_to_track(td)) {
                 break
             }
         }
         // Don't free first station/bridge/tunnel if we are on it.
-        if mut_free_tile || (!ft.is_station && !ft.is_tunnel && !ft.is_bridge) {
+        if mut_free_tile || (!(ft.is_station && get_station_index(st.map, ft.new_tile) == station_id) &&
+            !ft.is_tunnel && !ft.is_bridge) {
             train_clear_path_reservation(mut st, tile, td, consist_id)?
         }
         mut_free_tile = true
@@ -2159,6 +2685,7 @@ fn free_train_track_reservation(mut st: CommandState, consist_id: u32) fails { s
         step_guard += 1u64
         if step_guard > 100000u64 { fail std.Malformed { at: tile.to_u64() } }
     }
+    update_signals_in_buffer(mut st)?
 }
 
 /// port of: src/train_cmd.cpp::UpdateStatusAfterSwap
@@ -2605,7 +3132,9 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                 }
                 let chosen_track: u8 = 0u8
                 if vehicle_is_moving_front(st, v0) {
-                    let track_idx = train_choose_track_simple(mut st, first_id, gp.new_tile, enterdir, bits, false)?
+                    let chosen = choose_train_track(mut st, first_id, gp.new_tile, enterdir, bits, false, true)?
+                    let track_idx = chosen.0
+                    if !is_valid_track(track_idx) { fail std.Malformed { at: gp.new_tile.to_u64() } }
                     chosen_track = 1u8 << track_idx
                     let first = st.vehicles[first_id.to_u64()]
                     if first.force_proceed != TFP_NONE && is_plain_rail_tile(st.map, gp.new_tile) && has_signals(st.map, gp.new_tile) {
@@ -2835,6 +3364,7 @@ fn vehicle_service_in_depot(mut st: CommandState, head_id: u32) {
 // port of: src/signal.cpp::SmallSet / ExploreSegment / UpdateSignalsAroundSegment / UpdateSignalsInBuffer
 
 const SIG_GLOB_SIZE: u64 = 128u64
+const SIG_GLOB_UPDATE: u64 = 64u64
 const SIG_TBD_SIZE: u64 = 256u64
 const SIG_TBU_SIZE: u64 = 64u64
 const SF_TRAIN: u16 = 1u16 << 0u16
@@ -2953,19 +3483,15 @@ fn signal_maybe_add_todo(
     return signal_set_add(mut tbd, tile1, dir1)
 }
 
-/// port of: src/signal.cpp::UpdateSignalsOnSegment (full conventional/PBS subset)
-fn update_signals_on_segment(
-    mut st: CommandState, tile_in: u32, side: u8, owner: u8,
-) -> u8 fails { std.Malformed } {
-    let glob = signal_set_new(SIG_GLOB_SIZE)
+/// port of: src/signal.cpp::UpdateSignalsInBuffer(Owner)
+fn signal_update_in_buffer_owner(mut st: CommandState, owner: u8) -> u8 fails { std.Malformed } {
     let tbd = signal_set_new(SIG_TBD_SIZE)
     let tbus = signal_set_new(SIG_TBU_SIZE)
-    let _ = signal_set_add(mut glob, tile_in, side)
     let state = SEGSTATE_FREE
     let first = true
     let outer_guard = 0u64
     loop {
-        let gi = signal_set_get(mut glob)
+        let gi = signal_set_get(mut st.signal_buffer)
         if gi is .None { break }
         let g = if gi is .Some(x) { x } else { break }
         let tile_g = g.tile
@@ -3083,7 +3609,7 @@ fn update_signals_on_segment(
                         if d != enterdir && (tracks & signal_enterdir_trackbits(d)) != 0u8 {
                             let newtile = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, d))
                             let newdir = reverse_diag_dir(d)
-                            if !signal_maybe_add_todo(mut glob, mut tbd, newtile, newdir, tile, d) {
+                            if !signal_maybe_add_todo(mut st.signal_buffer, mut tbd, newtile, newdir, tile, d) {
                                 flags = flags | SF_FULL
                                 exit_full = true
                                 break
@@ -3125,7 +3651,7 @@ fn update_signals_on_segment(
             } else {
                 continue
             }
-            if !signal_maybe_add_todo(mut glob, mut tbd, tile, enterdir, oldtile, exitdir) {
+            if !signal_maybe_add_todo(mut st.signal_buffer, mut tbd, tile, enterdir, oldtile, exitdir) {
                 flags = flags | SF_FULL
                 break
             }
@@ -3143,7 +3669,7 @@ fn update_signals_on_segment(
         if (flags & SF_FULL) != 0u16 {
             signal_set_clear(mut tbus)
             signal_set_clear(mut tbd)
-            signal_set_clear(mut glob)
+            signal_set_clear(mut st.signal_buffer)
             break
         }
         // UpdateSignalsAroundSegment
@@ -3183,7 +3709,7 @@ fn update_signals_on_segment(
             if newstate != oldstate {
                 if signal_is_presignal_exit(st.map, stile, track) {
                     let ed = trackdir_to_exitdir(reverse_trackdir(trackdir))
-                    let _ = signal_set_add(mut glob, stile, ed)
+                    let _ = signal_set_add(mut st.signal_buffer, stile, ed)
                 }
                 set_signal_state_by_trackdir(mut st.map, stile, trackdir, newstate)
             }
@@ -3191,14 +3717,59 @@ fn update_signals_on_segment(
             if around_guard > 100000u64 { fail std.Malformed { at: stile.to_u64() } }
         }
         outer_guard += 1u64
-        if outer_guard > 100000u64 { fail std.Malformed { at: tile_in.to_u64() } }
+        if outer_guard > 100000u64 { fail std.Malformed { at: tile_g.to_u64() } }
     }
     return state
+}
+
+/// port of: src/signal.cpp::UpdateSignalsInBuffer (public entry, drains _globset)
+fn update_signals_in_buffer(mut st: CommandState) fails { std.Malformed } {
+    if st.signal_buffer.items.len() != 0u64 {
+        let owner = st.signal_buffer_owner
+        let _ = signal_update_in_buffer_owner(mut st, owner)?
+        st.signal_buffer_owner = 0xFFu8
+    }
+}
+
+/// port of: src/signal.cpp::AddTrackToSignalBuffer
+fn add_track_to_signal_buffer(mut st: CommandState, tile: u32, track: u8, owner: u8) fails { std.Malformed } {
+    let search1: Vec<u8> = [0u8, 1u8, 0u8, 1u8, 2u8, 1u8]
+    let search2: Vec<u8> = [2u8, 3u8, 3u8, 2u8, 3u8, 0u8]
+    if track.to_u64() >= search1.len() { fail std.Malformed { at: tile.to_u64() } }
+    st.signal_buffer_owner = owner
+    let _ = signal_set_add(mut st.signal_buffer, tile, search1[track.to_u64()])
+    let _ = signal_set_add(mut st.signal_buffer, tile, search2[track.to_u64()])
+    if st.signal_buffer.items.len() >= SIG_GLOB_UPDATE {
+        let _ = signal_update_in_buffer_owner(mut st, owner)?
+        st.signal_buffer_owner = 0xFFu8
+    }
+}
+
+/// port of: src/signal.cpp::AddSideToSignalBuffer
+fn add_side_to_signal_buffer(mut st: CommandState, tile: u32, side: u8, owner: u8) fails { std.Malformed } {
+    st.signal_buffer_owner = owner
+    let _ = signal_set_add(mut st.signal_buffer, tile, side)
+    if st.signal_buffer.items.len() >= SIG_GLOB_UPDATE {
+        let _ = signal_update_in_buffer_owner(mut st, owner)?
+        st.signal_buffer_owner = 0xFFu8
+    }
+}
+
+/// port of: src/signal.cpp::UpdateSignalsOnSegment
+fn update_signals_on_segment(mut st: CommandState, tile: u32, side: u8, owner: u8) -> u8 fails { std.Malformed } {
+    let _ = signal_set_add(mut st.signal_buffer, tile, side)
+    return signal_update_in_buffer_owner(mut st, owner)?
 }
 
 /// port of: src/signal.cpp::UpdateSignalsOnSegment (public entry)
 fn update_signals_on_segment_no_signals(mut st: CommandState, tile: u32, side: u8, owner: u8) -> u8 fails { std.Malformed } {
     return update_signals_on_segment(mut st, tile, side, owner)?
+}
+
+/// port of: src/signal.cpp::SetSignalsOnBothDir
+fn set_signals_on_both_dir(mut st: CommandState, tile: u32, track: u8, owner: u8) fails { std.Malformed } {
+    add_track_to_signal_buffer(mut st, tile, track, owner)?
+    let _ = signal_update_in_buffer_owner(mut st, owner)?
 }
 
 /// port of: src/train_cmd.cpp::CheckTrainStayInDepot
@@ -3235,9 +3806,17 @@ fn check_train_stay_in_depot(mut st: CommandState, consist_id: u32) -> bool fail
     } else {
         seg_state = update_signals_on_segment_no_signals(mut st, v0.tile, DIAGDIR_INVALID, v0.owner)?
     }
-    // OT_GOTO_DEPOT same-depot reenter is order-driven (orders not ported yet).
-    if seg_state == SEGSTATE_PATH {
-        fail std.Malformed { at: v0.tile.to_u64() }
+    // We are leaving a depot, but have to go to the exact same one; re-enter.
+    // Order list subsystem is not ported yet (C11); corpus trains have OT_NOTHING.
+    if v0.current_order_type == OT_GOTO_DEPOT && v0.tile == v0.dest_tile {
+        if !has_depot_reservation(st.map, v0.tile) { fail std.Malformed { at: v0.tile.to_u64() } }
+        return true
+    }
+    // Only leave when we can reserve a path to our destination.
+    if seg_state == SEGSTATE_PATH && !try_path_reserve(mut st, consist_id, false, false)? &&
+        v0.force_proceed == TFP_NONE {
+        mark_train_as_stuck(mut st, consist_id)
+        return true
     }
     set_depot_reservation(mut st.map, v0.tile, true)
     vehicle_service_in_depot(mut st, consist_id)

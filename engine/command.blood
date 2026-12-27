@@ -470,6 +470,8 @@ pub struct CommandState {
     industries: Vec<Industry>,
     command_depth: u32,
     additional_money: i64,
+    signal_buffer: SignalSet,
+    signal_buffer_owner: u8,
 }
 
 pub fn CommandState.new(game_mode: GameMode) -> CommandState {
@@ -529,6 +531,8 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         industries: Vec.new<Industry>(),
         command_depth: 0u32,
         additional_money: 0i64,
+        signal_buffer: signal_set_new(SIG_GLOB_SIZE),
+        signal_buffer_owner: 0xFFu8,
     }
 }
 
@@ -1377,7 +1381,7 @@ fn internal_execute_validate(mut st: CommandState, mut res: CommandCost, cmd_fla
 }
 
 /// port of: src/command.cpp::CommandHelperBase::InternalExecuteProcessResult
-fn internal_execute_process_result(mut st: CommandState, cmd: u64, cmd_flags: CommandFlags, res_test: CommandCost, res_exec: CommandCost, extra_cash: i64, tile: u32, saved_company: u8, pack: CommandsPack) -> CommandCost {
+fn internal_execute_process_result(mut st: CommandState, cmd: u64, cmd_flags: CommandFlags, res_test: CommandCost, res_exec: CommandCost, extra_cash: i64, tile: u32, saved_company: u8, pack: CommandsPack) -> CommandCost fails { std.Malformed } {
     let _ = res_test
     if cmd == 102u64 { // Commands::CompanyControl
         st.current_company = st.local_company
@@ -1405,7 +1409,7 @@ fn internal_execute_process_result(mut st: CommandState, cmd: u64, cmd_flags: Co
             st.pause_mode = st.pause_mode.set(PAUSE_COMMAND_DURING_PAUSE)
         }
     }
-    // UpdateSignalsInBuffer belongs to the rail/signal subsystem.
+    update_signals_in_buffer(mut st)?
     return res_exec
 }
 
@@ -1480,7 +1484,7 @@ pub fn post_command(mut st: CommandState, pack: CommandsPack, cmd: u64, err_mess
     let res_exec = run_command_proc(mut st, cmd, test_flags.set(DoCommandFlag.Execute), tile, args)?
     st.command_depth = prev_depth
     let extra_cash = st.additional_money
-    let final_res = internal_execute_process_result(mut st, cmd, cmd_flags, res_test, res_exec, extra_cash, tile, saved_company, pack)
+    let final_res = internal_execute_process_result(mut st, cmd, cmd_flags, res_test, res_exec, extra_cash, tile, saved_company, pack)?
     return CommandOutcome {
         test_cost: res_test,
         exec_cost: final_res,

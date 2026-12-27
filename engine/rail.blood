@@ -1161,12 +1161,128 @@ pub struct TrackStatus {
     signals: u16,
 }
 
+/// port of: src/station_map.h::GetStationIndex / GetStationType / GetStationGfx
+pub fn get_station_index(map: GameMap, tile: u32) -> u16 {
+    return map.tiles[tile.to_u64()].m2
+}
+pub fn get_station_type(map: GameMap, tile: u32) -> u8 {
+    return (map.tiles[tile.to_u64()].m6 >> 3u8) & 0x0Fu8
+}
+pub fn get_station_gfx(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5
+}
+
+/// port of: src/station_map.h::IsRailStationTile / IsRailWaypointTile / HasStationRail / HasStationTileRail
+pub fn is_rail_station_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == 0u8
+}
+pub fn is_rail_waypoint_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == 7u8
+}
+pub fn has_station_rail(map: GameMap, tile: u32) -> bool {
+    let t = get_station_type(map, tile)
+    return t == 0u8 || t == 7u8
+}
+pub fn has_station_tile_rail(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && has_station_rail(map, tile)
+}
+
+/// port of: src/station_map.h::GetRailStationAxis / GetRailStationTrack
+pub fn get_rail_station_axis(map: GameMap, tile: u32) -> u8 {
+    return if (get_station_gfx(map, tile) & 1u8) != 0u8 { AXIS_Y } else { AXIS_X }
+}
+pub fn get_rail_station_track(map: GameMap, tile: u32) -> u8 {
+    return axis_to_track(get_rail_station_axis(map, tile))
+}
+
+/// port of: src/station_map.h::IsStationTileBlocked / HasStationReservation /
+/// SetRailStationReservation / GetStationReservationTrackBits
+pub fn is_station_tile_blocked(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m3 & 0x01u8) != 0u8
+}
+pub fn has_station_reservation(map: GameMap, tile: u32) -> bool {
+    return ((map.tiles[tile.to_u64()].m6 >> 2u8) & 0x01u8) != 0u8
+}
+pub fn set_rail_station_reservation(mut map: GameMap, tile: u32, b: bool) {
+    let t = map.tiles[tile.to_u64()]
+    let m6 = if b { t.m6 | (1u8 << 2u8) } else { t.m6 & (~(1u8 << 2u8)) }
+    map.tiles[tile.to_u64()] = Tile { m6: m6, ..t }
+}
+pub fn get_station_reservation_track_bits(map: GameMap, tile: u32) -> u8 {
+    return if has_station_reservation(map, tile) { track_to_trackbit(get_rail_station_track(map, tile)) } else { 0u8 }
+}
+
+/// port of: src/station_map.h::IsCompatibleTrainStationTile
+pub fn is_compatible_train_station_tile(map: GameMap, test_tile: u32, station_tile: u32) -> bool {
+    return is_rail_station_tile(map, test_tile) && !is_station_tile_blocked(map, test_tile) &&
+        is_compatible_rail(get_rail_type(map, test_tile), get_rail_type(map, station_tile)) &&
+        get_rail_station_axis(map, test_tile) == get_rail_station_axis(map, station_tile) &&
+        get_station_index(map, test_tile) == get_station_index(map, station_tile)
+}
+
+/// port of: src/station.cpp::Station::GetPlatformLength(TileIndex, DiagDirection)
+pub fn get_station_platform_length_dir(map: GameMap, tile_in: u32, dir: u8) -> u32 {
+    let start_tile = tile_in
+    let tile = tile_in
+    let length = 0u32
+    let guard = 0u64
+    while guard < 100000u64 {
+        length += 1u32
+        tile = tile_add_by_diag_dir(map, tile, dir)
+        if !is_compatible_train_station_tile(map, tile, start_tile) { break }
+        guard += 1u64
+    }
+    return length
+}
+
+/// port of: src/station.cpp::Station::GetPlatformLength(TileIndex)
+pub fn get_station_platform_length(map: GameMap, tile_in: u32) -> u32 {
+    let delta = tile_offs_by_axis_linear(map, get_rail_station_axis(map, tile_in))
+    let tile = tile_in
+    let len = 0u32
+    let guard = 0u64
+    while guard < 100000u64 {
+        tile = tile_add(tile, -delta)
+        len += 1u32
+        if !is_compatible_train_station_tile(map, tile, tile_in) { break }
+        guard += 1u64
+    }
+    let tile2 = tile_in
+    let guard2 = 0u64
+    while guard2 < 100000u64 {
+        tile2 = tile_add(tile2, delta)
+        len += 1u32
+        if !is_compatible_train_station_tile(map, tile2, tile_in) { break }
+        guard2 += 1u64
+    }
+    return len - 1u32
+}
+
+/// port of: src/pbs.cpp::SetRailStationPlatformReservation
+pub fn set_rail_station_platform_reservation(mut map: GameMap, start: u32, dir: u8, b: bool) {
+    let diff = tile_offs_by_diag_dir_linear(map, dir)
+    let tile = start
+    let guard = 0u64
+    while guard < 100000u64 {
+        set_rail_station_reservation(mut map, tile, b)
+        tile = tile_add(tile, diff)
+        if !is_compatible_train_station_tile(map, tile, start) { break }
+        guard += 1u64
+    }
+}
+
 /// port of: src/rail_cmd.cpp::GetTileTrackStatus_Rail (side/signals included)
 pub fn get_tile_track_status_rail(map: GameMap, tile: u32, side: u8) -> TrackStatus {
     let ty = get_tile_type(map, tile)
     if ty == TILE_ROAD {
         if !is_level_crossing(map, tile) { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
         return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(get_crossing_rail_track(map, tile))), signals: 0u16 }
+    }
+    if ty == TILE_STATION {
+        if has_station_rail(map, tile) && !is_station_tile_blocked(map, tile) {
+            return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(get_rail_station_track(map, tile))), signals: 0u16 }
+        }
+        return TrackStatus { trackdirs: 0u16, signals: 0u16 }
     }
     if ty == TILE_TUNNELBRIDGE {
         if get_tunnel_bridge_transport_type(map, tile) != 0u8 { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
@@ -1216,6 +1332,9 @@ pub fn get_reserved_trackbits(map: GameMap, tile: u32) -> u8 {
             return track_to_trackbit(get_crossing_rail_track(map, tile))
         }
     }
+    if ty == TILE_STATION {
+        if has_station_rail(map, tile) { return get_station_reservation_track_bits(map, tile) }
+    }
     if ty == TILE_TUNNELBRIDGE {
         if get_tunnel_bridge_transport_type(map, tile) == 0u8 {
             return get_tunnel_bridge_reservation_track_bits(map, tile)
@@ -1252,6 +1371,13 @@ pub fn try_reserve_rail_track(mut st: CommandState, tile: u32, track: u8) -> boo
             return true
         }
     }
+    if ty == TILE_STATION {
+        if has_station_rail(st.map, tile) && !has_station_reservation(st.map, tile) {
+            set_rail_station_reservation(mut st.map, tile, true)
+            // TriggerStationRandomisation/Animation: station subsystem not ported (C11).
+            return true
+        }
+    }
     if ty == TILE_TUNNELBRIDGE {
         if get_tunnel_bridge_transport_type(st.map, tile) == 0u8 &&
             get_tunnel_bridge_reservation_track_bits(st.map, tile) == 0u8 {
@@ -1279,6 +1405,9 @@ pub fn unreserve_rail_track(mut st: CommandState, tile: u32, track: u8) fails { 
             update_level_crossing(mut st, tile, false, false)?
         }
     }
+    if ty == TILE_STATION {
+        if has_station_rail(st.map, tile) { set_rail_station_reservation(mut st.map, tile, false) }
+    }
     if ty == TILE_TUNNELBRIDGE {
         if get_tunnel_bridge_transport_type(st.map, tile) == 0u8 {
             set_tunnel_bridge_reservation(mut st.map, tile, false)
@@ -1301,6 +1430,12 @@ fn get_tile_track_status_rail_dirs(map: GameMap, tile: u32) -> u16 {
     if ty == TILE_ROAD {
         if is_level_crossing(map, tile) {
             return track_bits_to_trackdir_bits(track_to_trackbit(get_crossing_rail_track(map, tile)))
+        }
+        return 0u16
+    }
+    if ty == TILE_STATION {
+        if has_station_rail(map, tile) && !is_station_tile_blocked(map, tile) {
+            return track_bits_to_trackdir_bits(track_to_trackbit(get_rail_station_track(map, tile)))
         }
         return 0u16
     }
