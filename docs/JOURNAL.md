@@ -1208,3 +1208,5 @@
 - **2026-12-27 C5 CLOSED PASS (M3d, ADR 0005)**: Audited C5 against DEFINITION_OF_DONE: all C5 load/state/command/growth/house goldens pass and 8/8 V2 corpus runs pass (`V2 SAVE OK ... chunks=62 state=ok`); remaining C5 gaps (rail/road/water bridge/tunnel growth, station/cargo histories, NewGRF house callbacks, other layouts/actions/UI) are owned by C7/C11/C12/M5 in ADR 0005. Updated evidence C5.md, PORT_GAPS, PROGRESS C5 -> PASS, CURRENT_TASK.
 
 - **2026-12-27 C6 CLOSED PASS (M3d, ADR 0006)**: Audited C6 against DEFINITION_OF_DONE: all C6 load/runtime/production/closure/command/construction/map-fill/cargo/effect goldens pass and 8/8 V2 corpus runs pass; remaining station/cargo/news/string/NewGRF/sound/other-action gaps owned by C11/C12/M5 in ADR 0006. Updated evidence C6.md, PORT_GAPS, PROGRESS C6 -> PASS, CURRENT_TASK.
+
+- **2026-12-27 M3d milestone done**: C3-C6 PASS (C5 ADR 0005, C6 ADR 0006), ADR 0003 V2 audit accepted, T1-T4 done, core files listed with coverage gaps; set `docs/MILESTONE_LOCK` to M4 in `[M3d] milestone done` commit. Next: M4 vehicle/transport V2 loop.

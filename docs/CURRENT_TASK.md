@@ -1,21 +1,21 @@
 # Current task
 
 ## Active milestone
-- **M3d** (TARGET v3 section 13): T1-T4 done, C5 CLOSED PASS (ADR 0005), C6 CLOSED PASS (ADR 0006); next set MILESTONE_LOCK=M4 in `[M3d] milestone done` commit, then continue TARGET.md M4 -> M6, stop at M7.
-- M3a/M3b/M3c DONE: all non-vehicle corpus saves 30-day V2 parity (`V2 SAVE OK ... chunks=62 state=ok`).
+- **M4** (TARGET v3 section 13): Vehicles/transport (train, roadveh, ship, aircraft, YAPF, orders, stations, cargo, linkgraph) using the V2 loop on vehicle saves: 30 days then 1 year identical on all 11 saves; recorded sessions replay identically. Unfreeze C9 here; C10 starts here. Replace invented structures (OrderList, cargo lists, GoodsEntry, RoadStop).
+- M3a/M3b/M3c/M3d DONE: all non-vehicle saves 30-day V2 parity; C3-C6 PASS; ADR 0003 V2 audit accepted; T1-T4 tooling complete; golden cache manifest in place.
 
 ## Current divergence
-- None on non-vehicle 30-day V2 savegame parity (`python3 tools/bisect temperate 30` -> `BISECT OK save=temperate days=30 tick=3500`).
+- Not yet measured for vehicle saves; next run V2 / bisect on vehicle corpus saves (`rail`, `road`, `ship`, `aircraft`).
 
 ## C++ files/functions in scope
-- M4: Vehicles/transport (train, roadveh, ship, aircraft, YAPF, orders, stations, cargo, linkgraph) using V2 loop on vehicle saves: 30 days then 1 year identical on all 11 saves; recorded sessions replay identically; unfreeze C9 and start C10; replace invented structures (OrderList, cargo lists, GoodsEntry, RoadStop).
+- M4 vehicle transport files: `src/train_cmd.cpp`, `src/roadveh_cmd.cpp`, `src/ship_cmd.cpp`, `src/aircraft_cmd.cpp`, `src/vehicle.cpp`, `src/order_cmd.cpp`, `src/station_cmd.cpp`, cargo/linkgraph, YAPF; replace invented `OrderList`, cargo lists, `GoodsEntry`, `RoadStop`.
 
 ## Blood files touched recently
-- `docs/adr/0005-c5-scope-closure.md`, `docs/adr/0006-c6-scope-closure.md`, `docs/evidence/C5.md`, `docs/evidence/C6.md`, `PROGRESS.md`, `docs/PORT_GAPS.md`.
+- Vehicle frozen paths now unfrozen at M4: `engine/ship.blood`, `engine/train.blood`, `engine/road.blood`, `engine/station.blood`, `engine/aircraft*.blood`, `tools/c7-verify/*`, `oracle/scripts/make_c7_*`..`make_c11_*`.
 
 ## DONE / IN PROGRESS
-- DONE: T1 V2 audit, T2 coverage (`STATE-VERIFIED=8/482`), T3 bisect, T4 golden storage (`GOLDEN MANIFEST OK files=7856`, tracked tree 15.57 MB), T5 C5+C6 CLOSED PASS; M3a/M3b/M3c V2 parity.
-- IN PROGRESS: T6 M3d milestone done -> MILESTONE_LOCK=M4, then M4.
+- DONE: M3d milestone done; T1 V2 audit, T2 coverage (`STATE-VERIFIED=8/482`), T3 bisect, T4 golden storage, T5 C5+C6 PASS.
+- IN PROGRESS: M4 vehicle saves V2 30-day/1-year parity and recorded session replay.
 
 ## Exact next command
-`sh tools/check-all && python3 tools/progress`
+`python3 tools/game-run/verify_save.py` (non-vehicle baseline); then run vehicle saves V2/bisect and inspect `docs/NEXT.md`.
