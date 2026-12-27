@@ -75,6 +75,23 @@ def main():
                 print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
         return 1
     print(f"FNDIFF OK case=math lines={len(cpp_m.splitlines())}")
+    gflags, gentry = flags_for("/core/geometry_func.cpp")
+    gobj = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/core/geometry_func.cpp.o"
+    c4 = run(["clang++", "-std=c++20", "-O2", f"-I{ROOT}/oracle/openttd/src"] + gflags +
+             [str(ROOT / "tools/fndiff/geometry.cpp"), str(gobj), "-lfmt", "-o", "/tmp/fndiff_geometry"],
+             cwd=gentry["directory"])
+    if c4.returncode != 0:
+        print(c4.stdout + c4.stderr, file=sys.stderr); return 1
+    cpp_g = run(["/tmp/fndiff_geometry"]).stdout
+    blood_g = run(["/tmp/fndiff_blood", "geometry"]).stdout
+    if cpp_g != blood_g:
+        print("FNDIFF FAIL geometry")
+        a = cpp_g.splitlines(); b = blood_g.splitlines()
+        for i in range(min(len(a), len(b))):
+            if a[i] != b[i]:
+                print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
+        return 1
+    print(f"FNDIFF OK case=geometry lines={len(cpp_g.splitlines())}")
     return 0
 
 if __name__ == "__main__":

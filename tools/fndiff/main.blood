@@ -47,5 +47,24 @@ pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.
         }
         return
     }
+    if c == "geometry" {
+        let i = 0u64
+        while i < 10000u64 {
+            let d1 = engine.Dimension { width: ((i * 17u64) % 1000u64).to_u32(), height: ((i * 29u64) % 1000u64).to_u32() }
+            let d2 = engine.Dimension { width: ((i * 31u64) % 1000u64).to_u32(), height: ((i * 13u64) % 1000u64).to_u32() }
+            let dm = engine.maxdim(d1, d2)
+            let mut_r1 = engine.Rect { left: ((i * 7u64) % 200u64).to_i32() - 100i32, top: ((i * 11u64) % 200u64).to_i32() - 100i32, right: ((i * 13u64) % 200u64).to_i32() - 100i32, bottom: ((i * 17u64) % 200u64).to_i32() - 100i32 }
+            let mut_r2 = engine.Rect { left: ((i * 19u64) % 200u64).to_i32() - 100i32, top: ((i * 23u64) % 200u64).to_i32() - 100i32, right: ((i * 29u64) % 200u64).to_i32() - 100i32, bottom: ((i * 31u64) % 200u64).to_i32() - 100i32 }
+            if i == 0u64 { mut_r1 = engine.Rect { left: 0i32, top: 0i32, right: 0i32, bottom: 0i32 }; mut_r2 = mut_r1 }
+            if i == 1u64 { mut_r1 = engine.Rect { left: 0i32, top: 0i32, right: 0i32, bottom: 0i32 } }
+            if i == 2u64 { mut_r2 = engine.Rect { left: 0i32, top: 0i32, right: 0i32, bottom: 0i32 } }
+            let rb = engine.bounding_rect(mut_r1, mut_r2)
+            let e1 = if engine.is_empty_rect(mut_r1) { 1u8 } else { 0u8 }
+            let e2 = if engine.is_empty_rect(mut_r2) { 1u8 } else { 0u8 }
+            std.sys.Stdio.write_out("${dm.width} ${dm.height} ${rb.left} ${rb.top} ${rb.right} ${rb.bottom} ${e1} ${e2}\n")?
+            i += 1u64
+        }
+        return
+    }
     fail std.Malformed { at: 0 }
 }
