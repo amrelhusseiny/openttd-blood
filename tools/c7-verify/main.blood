@@ -546,13 +546,15 @@ priv fn compare_order_state(st: engine.CommandState, path: str, tag: str) -> boo
     let vi = 0u64
     while vi < st.vehicles.len() {
         let v = st.vehicles[vi]
-        if v.active && v.order_count != 0u8 {
-            got_lines.push("orders ${vi} count ${v.order_count} real ${v.order_index} implicit ${v.order_index}")
+        let ocount = engine.vehicle_order_count(st, vi.to_u32())
+        if v.active && ocount != 0u64 {
+            got_lines.push("orders ${vi} count ${ocount} real ${v.order_index} implicit ${v.order_index}")
             let oi = 0u64
-            while oi < v.order_count.to_u64() {
-                let ns = if oi == 0u64 { v.order_nonstop0 } else { v.order_nonstop1 }
-                let fl = if oi == 0u64 { v.order_flags0 } else { v.order_flags1 }
-                let dest = if oi == 0u64 { v.order_dest0 } else { v.order_dest1 }
+            while oi < ocount {
+                let oe = engine.vehicle_order_get(st, vi.to_u32(), oi)
+                let ns = oe.nonstop
+                let fl = oe.flags
+                let dest = oe.dest
                 let load = (fl >> 4u8) & 0x07u8
                 let unload = fl & 0x07u8
                 got_lines.push("order ${vi} ${oi} type 1 nonstop ${ns} stoploc 2 load ${load} unload ${unload} dest ${dest} refit 254")
@@ -569,6 +571,46 @@ priv fn compare_order_state(st: engine.CommandState, path: str, tag: str) -> boo
     while k < got_lines.len() {
         if got_lines[k] != want_lines[k] {
             std.sys.Stdio.write_out("${tag} FAIL orders line ${k}\n  got  ${got_lines[k]}\n  want ${want_lines[k]}\n") catch { _ => () }
+            return false
+        }
+        k += 1u64
+    }
+    return true
+}
+
+priv fn compare_industry_cargo(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want_lines = text.lines()
+    let got_lines: Vec<str> = []
+    got_lines.push("OTTD-INDUSTRYCARGO 1".clone())
+    let ii = 0u64
+    while ii < st.industries.len() {
+        let ind = st.industries[ii]
+        got_lines.push("industry ${ii} was_delivered ${ind.was_cargo_delivered}")
+        let ai = 0u64
+        while ai < ind.accepted.len() {
+            let a = ind.accepted[ai]
+            let hlen = if a.history.len() > 0u64 { a.history.len() } else { 0u64 }
+            let h0 = if a.history.len() > 0u64 { a.history[0u64].accepted } else { 0u16 }
+            got_lines.push("accepted ${ii} ${ai} cargo ${a.cargo} waiting ${a.waiting} last ${a.last_accepted} accum ${a.accumulated_waiting} histlen ${hlen} hist0 ${h0}")
+            ai += 1u64
+        }
+        let pi = 0u64
+        while pi < ind.produced.len() {
+            let pr = ind.produced[pi]
+            got_lines.push("produced ${ii} ${pi} cargo ${pr.cargo} waiting ${pr.waiting}")
+            pi += 1u64
+        }
+        ii += 1u64
+    }
+    if got_lines.len() != want_lines.len() {
+        std.sys.Stdio.write_out("${tag} FAIL industrycargo count ${got_lines.len()} != ${want_lines.len()}\n") catch { _ => () }
+        return false
+    }
+    let k = 0u64
+    while k < got_lines.len() {
+        if got_lines[k] != want_lines[k] {
+            std.sys.Stdio.write_out("${tag} FAIL industrycargo line ${k}\n  got  ${got_lines[k]}\n  want ${want_lines[k]}\n") catch { _ => () }
             return false
         }
         k += 1u64
@@ -695,14 +737,14 @@ priv fn compare_station_cargo(st: engine.CommandState, path: str, tag: str) -> b
 priv fn compare_move_checkpoint(root: str, st: engine.CommandState, tag: str, move_prefix: str, suffix: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     if !compare_rng(st, "${root}/oracle/golden/${move_prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${move_prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
-    let crash_map_ok = (move_prefix != "c8_rv_crash" || suffix == "0" || suffix == "70" || suffix == "135" || suffix == "2368") && (move_prefix != "c8_rv_overtake" || suffix == "0" || suffix == "160" || suffix == "400") && (move_prefix != "c8_rv_tunnel_follow" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_bridge_follow" || suffix == "0" || suffix == "300" || suffix == "600" || suffix == "800") && (move_prefix != "c8_rv_station_drive" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop2" || suffix == "0" || suffix == "200" || suffix == "400") && (move_prefix != "c8_rv_station_both" || suffix == "0" || suffix == "180" || suffix == "300") && (move_prefix != "c8_rv_station_cont" || suffix == "0" || suffix == "200" || suffix == "300") && (move_prefix != "c8_rv_station_occ" || suffix == "0" || suffix == "180" || suffix == "300") && (move_prefix != "c8_rv_station_bay" || suffix == "0" || suffix == "160" || suffix == "300" || suffix == "400") && (move_prefix != "c8_rv_station_bay_order" || suffix == "0" || suffix == "160" || suffix == "300" || suffix == "400") && (move_prefix != "c8_rv_station_orders" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_skip" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_delete" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_modify" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_full_load" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && ((move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && move_prefix != "c8_rv_station_accept_deliver"))) || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600")
-    if crash_map_ok && (move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" || move_prefix == "c8_rv_depot" || move_prefix == "c8_rv_tunnel" || move_prefix == "c8_rv_bridge" || move_prefix == "c8_rv_stop" || move_prefix == "c8_rv_turn" || move_prefix == "c8_rv_crossing_wait" || move_prefix == "c8_rv_crash" || move_prefix == "c8_rv_overtake" || move_prefix == "c8_rv_tunnel_follow" || move_prefix == "c8_rv_bridge_follow" || move_prefix == "c8_rv_station_drive" || move_prefix == "c8_rv_station_stop" || move_prefix == "c8_rv_station_stop2" || move_prefix == "c8_rv_station_both" || move_prefix == "c8_rv_station_cont" || move_prefix == "c8_rv_station_occ" || move_prefix == "c8_rv_station_bay" || move_prefix == "c8_rv_station_bay_order" || move_prefix == "c8_rv_station_orders" || move_prefix == "c8_rv_station_skip" || move_prefix == "c8_rv_station_delete" || move_prefix == "c8_rv_station_modify" || move_prefix == "c8_rv_station_full_load" || (move_prefix == "c8_rv_station_cargo" || (move_prefix == "c8_rv_station_unload_transfer" || (move_prefix == "c8_rv_station_no_unload" || move_prefix == "c8_rv_station_accept_deliver")))) {
+    let crash_map_ok = (move_prefix != "c8_rv_crash" || suffix == "0" || suffix == "70" || suffix == "135" || suffix == "2368") && (move_prefix != "c8_rv_overtake" || suffix == "0" || suffix == "160" || suffix == "400") && (move_prefix != "c8_rv_tunnel_follow" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_bridge_follow" || suffix == "0" || suffix == "300" || suffix == "600" || suffix == "800") && (move_prefix != "c8_rv_station_drive" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop2" || suffix == "0" || suffix == "200" || suffix == "400") && (move_prefix != "c8_rv_station_both" || suffix == "0" || suffix == "180" || suffix == "300") && (move_prefix != "c8_rv_station_cont" || suffix == "0" || suffix == "200" || suffix == "300") && (move_prefix != "c8_rv_station_occ" || suffix == "0" || suffix == "180" || suffix == "300") && (move_prefix != "c8_rv_station_bay" || suffix == "0" || suffix == "160" || suffix == "300" || suffix == "400") && (move_prefix != "c8_rv_station_bay_order" || suffix == "0" || suffix == "160" || suffix == "300" || suffix == "400") && (move_prefix != "c8_rv_station_orders" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_skip" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_delete" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_modify" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_station_full_load" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && ((move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && (move_prefix != "c8_rv_station_accept_deliver" && move_prefix != "c11_station_industry_delivery")))) || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600")
+    if crash_map_ok && (move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" || move_prefix == "c8_rv_depot" || move_prefix == "c8_rv_tunnel" || move_prefix == "c8_rv_bridge" || move_prefix == "c8_rv_stop" || move_prefix == "c8_rv_turn" || move_prefix == "c8_rv_crossing_wait" || move_prefix == "c8_rv_crash" || move_prefix == "c8_rv_overtake" || move_prefix == "c8_rv_tunnel_follow" || move_prefix == "c8_rv_bridge_follow" || move_prefix == "c8_rv_station_drive" || move_prefix == "c8_rv_station_stop" || move_prefix == "c8_rv_station_stop2" || move_prefix == "c8_rv_station_both" || move_prefix == "c8_rv_station_cont" || move_prefix == "c8_rv_station_occ" || move_prefix == "c8_rv_station_bay" || move_prefix == "c8_rv_station_bay_order" || move_prefix == "c8_rv_station_orders" || move_prefix == "c8_rv_station_skip" || move_prefix == "c8_rv_station_delete" || move_prefix == "c8_rv_station_modify" || move_prefix == "c8_rv_station_full_load" || (move_prefix == "c8_rv_station_cargo" || (move_prefix == "c8_rv_station_unload_transfer" || (move_prefix == "c8_rv_station_no_unload" || (move_prefix == "c8_rv_station_accept_deliver" || move_prefix == "c11_station_industry_delivery"))))) {
         if !compare_map(st, "${root}/oracle/golden/${move_prefix}_${suffix}.map", "${tag} ${suffix}") { return false }
     }
-    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_stop" && move_prefix != "c8_rv_turn" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont" && move_prefix != "c8_rv_station_occ" && move_prefix != "c8_rv_station_bay" && move_prefix != "c8_rv_station_bay_order" && move_prefix != "c8_rv_station_orders" && move_prefix != "c8_rv_station_skip" && move_prefix != "c8_rv_station_delete" && move_prefix != "c8_rv_station_modify" && move_prefix != "c8_rv_station_full_load" && (move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && move_prefix != "c8_rv_station_accept_deliver")))
+    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_stop" && move_prefix != "c8_rv_turn" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont" && move_prefix != "c8_rv_station_occ" && move_prefix != "c8_rv_station_bay" && move_prefix != "c8_rv_station_bay_order" && move_prefix != "c8_rv_station_orders" && move_prefix != "c8_rv_station_skip" && move_prefix != "c8_rv_station_delete" && move_prefix != "c8_rv_station_modify" && move_prefix != "c8_rv_station_full_load" && (move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && (move_prefix != "c8_rv_station_accept_deliver" && move_prefix != "c11_station_industry_delivery"))))
     if !compare_vehicle_detail(st, "${root}/oracle/golden/${move_prefix}_${suffix}.vehicles", "${tag} ${suffix}", only_trains) { return false }
     if !compare_train_motion(st, "${root}/oracle/golden/${move_prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
-    if suffix == "0" || (suffix == "200" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont" && move_prefix != "c8_rv_station_occ" && move_prefix != "c8_rv_station_bay" && move_prefix != "c8_rv_station_bay_order" && move_prefix != "c8_rv_station_orders" && move_prefix != "c8_rv_station_skip" && move_prefix != "c8_rv_station_delete" && move_prefix != "c8_rv_station_modify" && move_prefix != "c8_rv_station_full_load" && (move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && move_prefix != "c8_rv_station_accept_deliver")))) || (suffix == "600" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_orders" && move_prefix != "c8_rv_station_skip" && move_prefix != "c8_rv_station_delete" && move_prefix != "c8_rv_station_modify" && move_prefix != "c8_rv_station_full_load" && (move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && move_prefix != "c8_rv_station_accept_deliver")))) || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
+    if suffix == "0" || (suffix == "200" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont" && move_prefix != "c8_rv_station_occ" && move_prefix != "c8_rv_station_bay" && move_prefix != "c8_rv_station_bay_order" && move_prefix != "c8_rv_station_orders" && move_prefix != "c8_rv_station_skip" && move_prefix != "c8_rv_station_delete" && move_prefix != "c8_rv_station_modify" && move_prefix != "c8_rv_station_full_load" && (move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && (move_prefix != "c8_rv_station_accept_deliver" && move_prefix != "c11_station_industry_delivery"))))) || (suffix == "600" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_orders" && move_prefix != "c8_rv_station_skip" && move_prefix != "c8_rv_station_delete" && move_prefix != "c8_rv_station_modify" && move_prefix != "c8_rv_station_full_load" && (move_prefix != "c8_rv_station_cargo" && (move_prefix != "c8_rv_station_unload_transfer" && (move_prefix != "c8_rv_station_no_unload" && (move_prefix != "c8_rv_station_accept_deliver" && move_prefix != "c11_station_industry_delivery"))))) || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${move_prefix}_${suffix}.cache", "${tag} ${suffix}", only_trains) { return false }
     }
     let cs = std.sys.Fs.read_text("${root}/oracle/golden/${move_prefix}_${suffix}.cmdstate") catch { _ => return false }
@@ -723,6 +765,70 @@ priv fn build_map(sm: saveload.SaveMap) -> engine.GameMap {
         i += 1u64
     }
     return engine.GameMap.from_tiles(sm.width.to_u32(), sm.height.to_u32(), move tiles)
+}
+
+priv fn convert_accepted(src: saveload.SaveAcceptedCargo) -> engine.IndustryAcceptedCargo {
+    let hist: Vec<engine.IndustryAcceptedHistory> = []
+    let hi = 0u64
+    while hi < src.history.len() {
+        let h = src.history[hi]
+        hist.push(engine.IndustryAcceptedHistory { accepted: h.accepted, waiting: h.waiting })
+        hi += 1u64
+    }
+    return engine.IndustryAcceptedCargo {
+        cargo: src.cargo, waiting: src.waiting, last_accepted: src.last_accepted,
+        accumulated_waiting: src.accumulated_waiting, history: hist,
+    }
+}
+
+priv fn convert_produced(src: saveload.SaveProducedCargo) -> engine.IndustryProducedCargo {
+    let hist: Vec<engine.IndustryProducedHistory> = []
+    let hi = 0u64
+    while hi < src.history.len() {
+        let h = src.history[hi]
+        hist.push(engine.IndustryProducedHistory { production: h.production, transported: h.transported })
+        hi += 1u64
+    }
+    return engine.IndustryProducedCargo {
+        cargo: src.cargo, waiting: src.waiting, rate: src.rate, history: hist,
+    }
+}
+
+priv fn to_engine_industry(id: u16, s: saveload.SaveIndustry) -> engine.Industry {
+    let ind = engine.Industry.new(id, s.location_tile)
+    ind.location_w = s.location_w
+    ind.location_h = s.location_h
+    ind.town = s.town.to_u16()
+    ind.neutral_station = s.neutral_station.to_u16()
+    ind.valid_history = s.valid_history
+    ind.prod_level = s.prod_level
+    ind.counter = s.counter
+    ind.itype = s.itype
+    ind.owner = s.owner
+    ind.random_colour = s.random_colour
+    ind.last_prod_year = s.last_prod_year
+    ind.was_cargo_delivered = s.was_cargo_delivered
+    ind.ctlflags = s.ctlflags
+    ind.founder = s.founder
+    ind.construction_date = s.construction_date
+    ind.construction_type = s.construction_type
+    ind.selected_layout = s.selected_layout
+    ind.exclusive_supplier = s.exclusive_supplier
+    ind.exclusive_consumer = s.exclusive_consumer
+    ind.text = engine.EncodedString.from_raw(s.text.clone())
+    ind.random = s.random
+    ind.psa = s.psa
+    let ai = 0u64
+    while ai < s.accepted.len() {
+        ind.accepted.push(convert_accepted(s.accepted[ai]))
+        ai += 1u64
+    }
+    let pi = 0u64
+    while pi < s.produced.len() {
+        ind.produced.push(convert_produced(s.produced[pi]))
+        pi += 1u64
+    }
+    return ind
 }
 
 priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool needs { std.sys.Fs, std.sys.Stdio } {
@@ -765,6 +871,14 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
     let industries_pack = engine.parse_industries_text(industries_text) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL industries parse\n") catch { _ => () }; return false } }
     st.set_industries_pack(move industries_pack)
+    let save_industries = saveload.read_save_industries(save) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL save industries\n") catch { _ => () }; return false } }
+    let ind_list: Vec<engine.Industry> = []
+    let ii0 = 0u64
+    while ii0 < save_industries.len() {
+        ind_list.push(to_engine_industry(ii0.to_u16(), save_industries[ii0]))
+        ii0 += 1u64
+    }
+    st.set_industries(move ind_list)
     let engines_text = std.sys.Fs.read_text("${root}/content/base/engines.txt") catch { _ => return false }
     let engines_pack = engine.parse_engines_text(engines_text) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL engines parse\n") catch { _ => () }; return false } }
     let save_engines = saveload.read_save_engines(save) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL save engines\n") catch { _ => () }; return false } }
@@ -807,17 +921,17 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         let r = records[ri]
         if r.frame > cur_cmd_frame {
             let delta_f = r.frame - cur_cmd_frame
-            if prefix == "c8_rv_station_bay_order" || prefix == "c8_rv_station_orders" || prefix == "c8_rv_station_skip" || prefix == "c8_rv_station_delete" || prefix == "c8_rv_station_modify" || prefix == "c8_rv_station_full_load" || (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || prefix == "c8_rv_station_accept_deliver"))) {
+            if prefix == "c8_rv_station_bay_order" || prefix == "c8_rv_station_orders" || prefix == "c8_rv_station_skip" || prefix == "c8_rv_station_delete" || prefix == "c8_rv_station_modify" || prefix == "c8_rv_station_full_load" || (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery")))) {
                 engine.vehicle_ticks(mut st, delta_f) catch {
                     _ => { std.sys.Stdio.write_out("${tag} FAIL frame ticks ${cur_cmd_frame}->${r.frame}\n") catch { _ => () }; return false }
                 }
                 let bo_ck = "${r.frame - 1u64}"
                 if !compare_move_checkpoint(root, st, tag, prefix, bo_ck) { return false }
                 if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_${bo_ck}.roadstops", "${tag} ${bo_ck}") { return false }
-                if (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || prefix == "c8_rv_station_accept_deliver"))) {
+                if (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery")))) {
                     if !compare_station_cargo(st, "${root}/oracle/golden/${prefix}_${bo_ck}.cargo", "${tag} ${bo_ck}") { return false }
                 }
-                if prefix == "c8_rv_station_accept_deliver" {
+                if (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery") {
                     if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_${bo_ck}.accept", "${tag} ${bo_ck}") { return false }
                 }
             } else if prefix == "c8_rv_overtake" {
@@ -1187,6 +1301,12 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             std.sys.Stdio.write_out("${tag} FAIL step ${ri} test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
             return false
         }
+        if prefix == "c8_rv_order_list" {
+            let os = "${ri}"
+            if os == "10" || os == "11" || os == "14" || os == "15" || os == "16" || os == "17" || os == "18" || os == "19" || os == "20" {
+                if !compare_order_state(st, "${root}/oracle/golden/${prefix}_${os}.orders", "${tag} ${os}") { return false }
+            }
+        }
         if prefix == "c8_rv_station_order_flags" {
             let os = "${ri}"
             if os == "11" || os == "12" || os == "13" || os == "16" || os == "18" || os == "19" || os == "20" || os == "21" || os == "23" || os == "24" || os == "25" || os == "26" || os == "29" || os == "30" || os == "32" || os == "37" || os == "38" {
@@ -1270,17 +1390,83 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
             if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_0.roadstops", "${tag} 0") { return false }
         }
-        if (prefix == "c8_rv_station_orders" || prefix == "c8_rv_station_skip" || prefix == "c8_rv_station_delete" || prefix == "c8_rv_station_modify" || prefix == "c8_rv_station_full_load" || prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || prefix == "c8_rv_station_accept_deliver"))) && ri == 9u64 {
+        if (prefix == "c8_rv_station_orders" || prefix == "c8_rv_station_skip" || prefix == "c8_rv_station_delete" || prefix == "c8_rv_station_modify" || prefix == "c8_rv_station_full_load" || prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery")))) && ri == 9u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
             if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_0.roadstops", "${tag} 0") { return false }
-            if (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || prefix == "c8_rv_station_accept_deliver"))) {
+            if (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery")))) {
                 if !compare_station_cargo(st, "${root}/oracle/golden/${prefix}_0.cargo", "${tag} 0") { return false }
             }
-            if prefix == "c8_rv_station_accept_deliver" {
+            if (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery") {
                 if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_0.accept", "${tag} 0") { return false }
             }
         }
         ri += 1u64
+    }
+    if prefix == "c11_station_multipacket" {
+        let evlines = record_text.lines()
+        let ei = 0u64
+        while ei < evlines.len() {
+            let el = evlines[ei]
+            if el.starts_with("event station-add-cargo ") {
+                let ep = el.split(" ")
+                if ep.len() == 5u64 {
+                    engine.station_add_cargo_waiting(mut st, parse_u64_or0(ep[2]).to_u16(), parse_u64_or0(ep[3]).to_u8(), parse_u64_or0(ep[4]).to_u32())
+                }
+            }
+            ei += 1u64
+        }
+        let ck = 40u64
+        while ck <= 460u64 {
+            engine.vehicle_ticks(mut st, 20u64) catch {
+                _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks multipacket ${ck}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${ck}"
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${suffix}.vehicles", "${tag} ${suffix}", false) { return false }
+            if !compare_train_motion(st, "${root}/oracle/golden/${prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
+            if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_${suffix}.roadstops", "${tag} ${suffix}") { return false }
+            if !compare_station_cargo(st, "${root}/oracle/golden/${prefix}_${suffix}.cargo", "${tag} ${suffix}") { return false }
+            if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_${suffix}.accept", "${tag} ${suffix}") { return false }
+            let cs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${suffix}.cmdstate") catch { _ => return false }
+            let money = parse_cmdstate_money(cs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != money {
+                std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${money}\n") catch { _ => () }
+                return false
+            }
+            ck += 20u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=460 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c11_station_industry_delivery" {
+        let evlines = record_text.lines()
+        let ei = 0u64
+        while ei < evlines.len() {
+            let el = evlines[ei]
+            if el.starts_with("event station-add-cargo ") {
+                let ep = el.split(" ")
+                if ep.len() == 5u64 {
+                    engine.station_add_cargo_waiting(mut st, parse_u64_or0(ep[2]).to_u16(), parse_u64_or0(ep[3]).to_u8(), parse_u64_or0(ep[4]).to_u32())
+                }
+            }
+            ei += 1u64
+        }
+        let ck = 40u64
+        while ck <= 300u64 {
+            engine.vehicle_ticks(mut st, 20u64) catch {
+                _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks industry_delivery ${ck}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${ck}"
+            if !compare_move_checkpoint(root, st, tag, prefix, suffix) { return false }
+            if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_${suffix}.roadstops", "${tag} ${suffix}") { return false }
+            if !compare_station_cargo(st, "${root}/oracle/golden/${prefix}_${suffix}.cargo", "${tag} ${suffix}") { return false }
+            if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_${suffix}.accept", "${tag} ${suffix}") { return false }
+            if !compare_industry_cargo(st, "${root}/oracle/golden/${prefix}_${suffix}.indcargo", "${tag} ${suffix}") { return false }
+            ck += 20u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=300 map=ok money_ok\n") catch { _ => return false }
+        return true
     }
     if prefix == "c11_station_rating" {
         let evlines = record_text.lines()
@@ -1322,10 +1508,59 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=1080 map=ok money_ok\n") catch { _ => return false }
         return true
     }
-    if prefix == "c11_station_industry_accept" {
+    if prefix == "c8_rv_order_cycle" {
+        let ck = 40u64
+        while ck <= 600u64 {
+            engine.vehicle_ticks(mut st, 20u64) catch {
+                _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks order_cycle ${ck}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${ck}"
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${suffix}.vehicles", "${tag} ${suffix}", false) { return false }
+            if !compare_train_motion(st, "${root}/oracle/golden/${prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
+            if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_${suffix}.roadstops", "${tag} ${suffix}") { return false }
+            if !compare_order_state(st, "${root}/oracle/golden/${prefix}_${suffix}.orders", "${tag} ${suffix}") { return false }
+            let cs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${suffix}.cmdstate") catch { _ => return false }
+            let money = parse_cmdstate_money(cs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != money {
+                std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${money}\n") catch { _ => () }
+                return false
+            }
+            ck += 20u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c8_rv_build_refit" {
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
+        if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_end.mapchecksum", "${tag} end") { return false }
+        if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_end.vehicles", "${tag} end", false) { return false }
+        let end_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_end.cmdstate") catch { _ => return false }
+        let end_money = parse_cmdstate_money(end_state, 0u8) catch { _ => return false }
+        if st.company_money(0u8) != end_money {
+            std.sys.Stdio.write_out("${tag} FAIL end money ${st.company_money(0u8)} != ${end_money}\n") catch { _ => () }
+            return false
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=0 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c11_station_industry_accept" || prefix == "c11_station_mixed_accept" {
         if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
         if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_end.mapchecksum", "${tag} end") { return false }
         if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_end.accept", "${tag} end") { return false }
+        let end_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_end.cmdstate") catch { _ => return false }
+        let end_money = parse_cmdstate_money(end_state, 0u8) catch { _ => return false }
+        if st.company_money(0u8) != end_money {
+            std.sys.Stdio.write_out("${tag} FAIL end money ${st.company_money(0u8)} != ${end_money}\n") catch { _ => () }
+            return false
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=0 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c8_rv_order_list" {
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
+        if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_end.mapchecksum", "${tag} end") { return false }
         let end_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_end.cmdstate") catch { _ => return false }
         let end_money = parse_cmdstate_money(end_state, 0u8) catch { _ => return false }
         if st.company_money(0u8) != end_money {
@@ -1539,7 +1774,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
         return true
     }
-    if prefix == "c8_rv_station_accept_deliver" {
+    if (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery") {
         let evlines = record_text.lines()
         let ei = 0u64
         while ei < evlines.len() {
@@ -1567,7 +1802,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=460 map=ok money_ok\n") catch { _ => return false }
         return true
     }
-    if (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || prefix == "c8_rv_station_accept_deliver"))) {
+    if (prefix == "c8_rv_station_cargo" || (prefix == "c8_rv_station_unload_transfer" || (prefix == "c8_rv_station_no_unload" || (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery")))) {
         let evlines = record_text.lines()
         let ei = 0u64
         while ei < evlines.len() {
@@ -1589,7 +1824,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             if !compare_move_checkpoint(root, st, tag, prefix, suffix) { return false }
             if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_${suffix}.roadstops", "${tag} ${suffix}") { return false }
             if !compare_station_cargo(st, "${root}/oracle/golden/${prefix}_${suffix}.cargo", "${tag} ${suffix}") { return false }
-            if prefix == "c8_rv_station_accept_deliver" {
+            if (prefix == "c8_rv_station_accept_deliver" || prefix == "c11_station_industry_delivery") {
                 if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_${suffix}.accept", "${tag} ${suffix}") { return false }
             }
             ck += 20u64
@@ -2039,6 +2274,12 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_station_accept_deliver", "C8 RV STATION ACCEPT DELIVER", 13u64) { return 1u8 }
     if !verify_case(root, "c11_station_industry_accept", "C11 STATION INDUSTRY ACCEPT", 9u64) { return 1u8 }
     if !verify_case(root, "c11_station_rating", "C11 STATION RATING", 14u64) { return 1u8 }
+    if !verify_case(root, "c11_station_industry_delivery", "C11 STATION INDUSTRY DELIVERY", 13u64) { return 1u8 }
+    if !verify_case(root, "c11_station_mixed_accept", "C11 STATION MIXED ACCEPT", 5u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_build_refit", "C8 RV BUILD REFIT", 4u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_order_list", "C8 RV ORDER LIST", 21u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_order_cycle", "C8 RV ORDER CYCLE", 14u64) { return 1u8 }
+    if !verify_case(root, "c11_station_multipacket", "C11 STATION MULTIPACKET", 14u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }

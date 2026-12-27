@@ -117,3 +117,127 @@ pub fn cargo_pay_transfer(st: CommandState, cargo: u8, count: u32, dist: u32, pe
     mut_profit = (mut_profit * 75i64) / 100i64
     return mut_profit
 }
+
+/// port of: src/economy.cpp::DeliverGoodsToIndustry (base subset)
+fn economy_deliver_goods_to_industry(mut st: CommandState, sid: u16, cargo: u8, num_pieces_in: u32, source_ind: u16) -> u32 {
+    let remaining = num_pieces_in
+    let mut_accepted = 0u32
+    let list = st.stations[sid.to_u64()].industries_near
+    let i = 0u64
+    while i < list.len() && remaining > 0u32 {
+        let ind_id = list[i].industry
+        if ind_id != source_ind && ind_id.to_u64() < st.industries.len() {
+            let ind = st.industries[ind_id.to_u64()]
+            let ai = -1i64
+            let a = 0u64
+            while a < ind.accepted.len() {
+                if ind.accepted[a].cargo == cargo { ai = a.to_i64(); break }
+                a += 1u64
+            }
+            if ai >= 0i64 {
+                let ind2 = st.industries[ind_id.to_u64()]
+                if (ind2.exclusive_supplier == 255u8 || ind2.exclusive_supplier == st.stations[sid.to_u64()].owner) {
+                    let idx = ai.to_u64()
+                    let waiting = ind2.accepted[idx].waiting.to_u32()
+                    let room = if waiting < 65535u32 { 65535u32 - waiting } else { 0u32 }
+                    let mut_amount = if remaining < room { remaining } else { room }
+                    if mut_amount > 0u32 {
+                        let new_wait = waiting + mut_amount
+                        st.industries[ind_id.to_u64()].accepted[idx].waiting = new_wait.to_u16()
+                        st.industries[ind_id.to_u64()].accepted[idx].last_accepted = st.calendar_date
+                        if st.industries[ind_id.to_u64()].accepted[idx].history.len() < 61u64 {
+                            while st.industries[ind_id.to_u64()].accepted[idx].history.len() < 61u64 {
+                                st.industries[ind_id.to_u64()].accepted[idx].history.push(IndustryAcceptedHistory { accepted: 0u16, waiting: 0u16 })
+                            }
+                        }
+                        let old_h = st.industries[ind_id.to_u64()].accepted[idx].history[0u64].accepted
+                        st.industries[ind_id.to_u64()].accepted[idx].history[0u64].accepted = old_h + mut_amount.to_u16()
+                        let mut_has = false
+                        let di = 0u64
+                        while di < st.cargo_delivery_destinations.len() {
+                            if st.cargo_delivery_destinations[di] == ind_id { mut_has = true; break }
+                            di += 1u64
+                        }
+                        if !mut_has { st.cargo_delivery_destinations.push(ind_id) }
+                        mut_accepted = mut_accepted + mut_amount
+                        remaining = remaining - mut_amount
+                    }
+                }
+            }
+        }
+        i += 1u64
+    }
+    return mut_accepted
+}
+
+/// port of: src/economy.cpp::TriggerIndustryProduction (base default-economy subset)
+pub fn trigger_industry_production(mut st: CommandState, ind_id: u16) {
+    if ind_id.to_u64() >= st.industries.len() { return }
+    st.industries[ind_id.to_u64()].was_cargo_delivered = 1u8
+    let itype = st.industries[ind_id.to_u64()].itype.to_u64()
+    let cb = if itype < st.industries_pack.industries.len() { st.industries_pack.industries[itype].callback_mask } else { 0i64 }
+    let mut_cb = (cb & ((1i64 << 1i64) | (1i64 << 2i64))) != 0i64
+    if !mut_cb {
+        let ai = 0u64
+        while ai < st.industries[ind_id.to_u64()].accepted.len() {
+            let ac = st.industries[ind_id.to_u64()].accepted[ai]
+            if ac.waiting != 0u16 && ac.cargo != 255u8 {
+                let pi = 0u64
+                while pi < st.industries[ind_id.to_u64()].produced.len() {
+                    let pc = st.industries[ind_id.to_u64()].produced[pi]
+                    if pc.cargo != 255u8 {
+                        let mult = if itype < st.industries_pack.industries.len() && ai * 16u64 + pi < st.industries_pack.industries[itype].input_cargo_multiplier.len() {
+                            st.industries_pack.industries[itype].input_cargo_multiplier[ai * 16u64 + pi]
+                        } else { 0i64 }
+                        let add = (ac.waiting.to_i64() * mult) / 256i64
+                        let sum = pc.waiting.to_i64() + add
+                        let nw = if sum > 65535i64 { 65535u16 } else if sum < 0i64 { 0u16 } else { sum.to_u16() }
+                        st.industries[ind_id.to_u64()].produced[pi].waiting = nw
+                    }
+                    pi += 1u64
+                }
+                st.industries[ind_id.to_u64()].accepted[ai].waiting = 0u16
+            }
+            ai += 1u64
+        }
+    }
+    // TriggerIndustryRandomisation: default tiles have no sprite groups (no RNG).
+    // TriggerIndustryAnimation: one Random() plus one per animated tile with CargoReceived trigger.
+    let _ = st.random_next()
+    let ind = st.industries[ind_id.to_u64()]
+    let mut_tile = ind.location_tile
+    let yy = 0u64
+    while yy < ind.location_h.to_u64() {
+        let xx = 0u64
+        while xx < ind.location_w.to_u64() {
+            let tile = tile_xy(st.map, tile_x(st.map, mut_tile) + xx.to_u32(), tile_y(st.map, mut_tile) + yy.to_u32())
+            if is_tile_type(st.map, tile, TILE_INDUSTRY) && get_industry_index(st.map, tile) == ind_id {
+                let gfx = get_industry_gfx(st.map, tile)
+                let ti = 0u64
+                while ti < st.industries_pack.tiles.len() {
+                    if st.industries_pack.tiles[ti].id == gfx.to_i64() {
+                        if (st.industries_pack.tiles[ti].anim_triggers & 8i64) != 0i64 {
+                            let _ = st.random_next()
+                        }
+                        break
+                    }
+                    ti += 1u64
+                }
+            }
+            xx += 1u64
+        }
+        yy += 1u64
+    }
+}
+
+/// port of: src/economy.cpp::DeliverGoods (base subset)
+pub fn deliver_goods(mut st: CommandState, cargo: u8, num_pieces: u32, dest_sid: u16, distance: u32, periods: u16) -> i64 {
+    if num_pieces == 0u32 { return 0i64 }
+    let accepted_ind = economy_deliver_goods_to_industry(mut st, dest_sid, cargo, num_pieces, 0xFFFFu16)
+    let always = if dest_sid.to_u64() < st.stations.len() && cargo < 64u8 {
+        (st.stations[dest_sid.to_u64()].always_accepted & (1u64 << cargo)) != 0u64
+    } else { false }
+    let accepted_total = if always { num_pieces } else { accepted_ind }
+    if accepted_total == 0u32 { return 0i64 }
+    return get_transported_goods_income(st, accepted_total, distance, periods, cargo)
+}

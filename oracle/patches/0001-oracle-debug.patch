@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..80566ff
+index 0000000..63dfceb
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,856 @@
+@@ -0,0 +1,884 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -975,6 +975,34 @@ index 0000000..80566ff
 +			}
 +		}
 +		out << "\n";
++	}
++}
++
++void DumpIndustryCargo(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-INDUSTRYCARGO 1\n";
++	for (const Industry *i : Industry::Iterate()) {
++		out << "industry " << i->index.base() << " was_delivered " << static_cast<unsigned>(i->was_cargo_delivered) << "\n";
++		for (size_t ai = 0; ai < i->accepted.size(); ai++) {
++			const auto &a = i->accepted[ai];
++			unsigned hlen = a.history != nullptr ? static_cast<unsigned>(HISTORY_RECORDS) : 0u;
++			unsigned h0 = (a.history != nullptr) ? a.history->at(0).accepted : 0u;
++			out << "accepted " << i->index.base() << " " << ai
++			    << " cargo " << static_cast<unsigned>(a.cargo)
++			    << " waiting " << a.waiting
++			    << " last " << a.last_accepted.base()
++			    << " accum " << a.accumulated_waiting
++			    << " histlen " << hlen
++			    << " hist0 " << h0 << "\n";
++		}
++		for (size_t pi = 0; pi < i->produced.size(); pi++) {
++			const auto &p = i->produced[pi];
++			out << "produced " << i->index.base() << " " << pi
++			    << " cargo " << static_cast<unsigned>(p.cargo)
++			    << " waiting " << p.waiting << "\n";
++		}
 +	}
 +}
 +
@@ -1847,10 +1875,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..6d6a050
+index 0000000..d6eaf26
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,733 @@
+@@ -0,0 +1,742 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1910,6 +1938,7 @@ index 0000000..6d6a050
 +void DumpOrderState(const std::string &path);
 +void DumpStationAcceptance(const std::string &path);
 +void DumpStationRatings(const std::string &path);
++void DumpIndustryCargo(const std::string &path);
 +void DumpRoadStopState(const std::string &path); void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
 +extern void CallVehicleTicks();
 +extern void OnTick_Station();
@@ -2454,7 +2483,14 @@ index 0000000..6d6a050
 +				TimerGameTick::counter++;
 +				OnTick_Industry();
 +			}
-+		} else if (op == "set-economy-date") {
++		} else if (op == "set-pf-settings") {
++			if (tok.size() > 5) {
++				_settings_game.pf.reverse_at_signals = ParseInt(tok[1]) != 0;
++				_settings_game.pf.wait_oneway_signal = static_cast<uint8_t>(ParseInt(tok[2]));
++				_settings_game.pf.wait_twoway_signal = static_cast<uint8_t>(ParseInt(tok[3]));
++				_settings_game.pf.wait_for_pbs_path = static_cast<uint8_t>(ParseInt(tok[4]));
++				_settings_game.pf.path_backoff_interval = static_cast<uint8_t>(ParseInt(tok[5]));
++			}		} else if (op == "set-economy-date") {
 +			if (tok.size() > 3) {
 +				TimerGameEconomy::SetDate(TimerGameEconomy::Date{ParseInt(tok[1])}, TimerGameEconomy::DateFract{ParseInt(tok[2])});
 +				TimerGameEconomy::days_since_last_month = static_cast<uint>(ParseInt(tok[3]));
@@ -2539,7 +2575,8 @@ index 0000000..6d6a050
 +			if (tok.size() > 1) Oracle::DumpRoadStopState(tok[1]);
 +		} else if (op == "dump-town-state") {
 +			if (tok.size() > 1) Oracle::DumpTownState(tok[1]);
-+		} else if (op == "dump-industry-state") {
++		} else if (op == "dump-industry-cargo") {
++			if (tok.size() > 1) Oracle::DumpIndustryCargo(tok[1]);		} else if (op == "dump-industry-state") {
 +			if (tok.size() > 1) Oracle::DumpIndustryState(tok[1]);
 +		} else if (op == "dump-settings") {
 +			if (tok.size() > 1) Oracle::DumpSettings(tok[1]);

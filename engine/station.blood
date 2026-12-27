@@ -25,6 +25,49 @@ pub fn CargoMeta.empty() -> CargoMeta {
         travelled_x: 0i32, travelled_y: 0i32, periods: 0u16, feeder_share: 0i64,
     }
 }
+/// port of: src/cargopacket.h::CargoPacket
+@derive(Copy)
+pub struct CargoPacket {
+    count: u32,
+    first_station: u16,
+    source_xy: u32,
+    travelled_x: i32,
+    travelled_y: i32,
+    periods: u16,
+    feeder_share: i64,
+    next_hop: u16,
+}
+
+pub fn CargoPacket.empty() -> CargoPacket {
+    return CargoPacket {
+        count: 0u32, first_station: 0xFFFFu16, source_xy: 0xFFFFFFFFu32,
+        travelled_x: 0i32, travelled_y: 0i32, periods: 0u16, feeder_share: 0i64, next_hop: 0xFFFFu16,
+    }
+}
+
+/// port of: src/cargopacket.h::CargoList::Append / TryMerge / AreMergable
+fn cargo_list_append(list_in: Vec<CargoPacket>, cp: CargoPacket) -> Vec<CargoPacket> {
+    let list = list_in.clone()
+    if cp.count == 0u32 { return list }
+    let i = 0u64
+    while i < list.len() {
+        if list[i].source_xy == cp.source_xy && list[i].periods == cp.periods &&
+            list[i].first_station == cp.first_station && list[i].count + cp.count <= 65535u32 {
+            list[i].count = list[i].count + cp.count
+            list[i].feeder_share = list[i].feeder_share + cp.feeder_share
+            return list
+        }
+        i += 1u64
+    }
+    list.push(cp)
+    return list
+}
+
+@derive(Copy)
+pub struct StationIndustryNear {
+    industry: u16,
+    distance: u32,
+}
 
 pub struct Station {
     active: bool,
@@ -37,7 +80,10 @@ pub struct Station {
     loading_vehicles: Vec<u32>,
     goods_waiting: Vec<u32>,
     goods_meta: Vec<CargoMeta>,
+    goods_packets: Vec<Vec<CargoPacket>>,
     goods_acceptance: u64,
+    always_accepted: u64,
+    industries_near: Vec<StationIndustryNear>,
     spread_x: u32,
     spread_y: u32,
     spread_w: u32,
@@ -145,6 +191,7 @@ pub fn road_stop_leave_bay(mut st: CommandState, tile: u32, bay1: bool) {
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     let goods: Vec<u32> = []
     let metas: Vec<CargoMeta> = []
+    let packets: Vec<Vec<CargoPacket>> = []
     let ratings: Vec<u8> = []
     let pickups: Vec<u8> = []
     let speeds: Vec<u8> = []
@@ -154,6 +201,7 @@ pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     while gi < 64u64 {
         goods.push(0u32)
         metas.push(CargoMeta.empty())
+        packets.push(Vec.new<CargoPacket>())
         ratings.push(175u8)
         pickups.push(255u8)
         speeds.push(0u8)
@@ -163,8 +211,9 @@ pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     }
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
-        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods, goods_meta: metas,
-        goods_acceptance: 0u64, spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
+        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods, goods_meta: metas, goods_packets: packets,
+        goods_acceptance: 0u64, always_accepted: 0u64, industries_near: Vec.new<StationIndustryNear>(),
+        spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
         delete_ctr: 0u8, time_since_load: 255u8, time_since_unload: 255u8, last_vehicle_type: 255u8,
         goods_rating: ratings, goods_pickup: pickups, goods_last_speed: speeds, goods_last_age: ages,
         goods_max_waiting: maxwaits, goods_rating_flag: 0u64,
@@ -309,8 +358,59 @@ fn tile_catchment_radius(st: CommandState, tile: u32) -> u32 {
     return 4u32
 }
 
+/// port of: src/newgrf.cpp::GetActiveCargoLabel / GetCargoTypeByLabel (climate subset)
+fn active_cargo_id_for_label(st: CommandState, label: str) -> i64 {
+    let landscape = st.terrain.landscape.to_u64()
+    if landscape >= st.cargoes.climate_rows.len() { return -1i64 }
+    let row = st.cargoes.climate_rows[landscape]
+    let slot = 0u64
+    while slot < row.len() {
+        let e = row[slot]
+        let cid = if e.is_label {
+            let found = -1i64
+            let si = 0u64
+            while si < st.cargoes.specs.len() {
+                if st.cargoes.specs[si].bitnum != 255i64 && st.cargoes.specs[si].label == e.label {
+                    found = st.cargoes.specs[si].id
+                    break
+                }
+                si += 1u64
+            }
+            found
+        } else {
+            if e.number >= 0i64 && e.number.to_u64() < st.cargoes.specs.len() && st.cargoes.specs[e.number.to_u64()].bitnum != 255i64 { e.number } else { -1i64 }
+        }
+        if cid >= 0i64 && st.cargoes.specs[cid.to_u64()].label == label { return slot.to_i64() }
+        slot += 1u64
+    }
+    return -1i64
+}
+
+fn cargo_label_to_active_id(st: CommandState, label: str) -> i64 {
+    if label == "MCT_LIVESTOCK_FRUIT" {
+        let c = active_cargo_id_for_label(st, "LVST")
+        if c >= 0i64 { return c }
+        return active_cargo_id_for_label(st, "FRUT")
+    }
+    if label == "MCT_GRAIN_WHEAT_MAIZE" {
+        let c = active_cargo_id_for_label(st, "GRAI")
+        if c >= 0i64 { return c }
+        c = active_cargo_id_for_label(st, "WHEA")
+        if c >= 0i64 { return c }
+        return active_cargo_id_for_label(st, "MAIZ")
+    }
+    if label == "MCT_VALUABLES_GOLD_DIAMONDS" {
+        let c = active_cargo_id_for_label(st, "VALU")
+        if c >= 0i64 { return c }
+        c = active_cargo_id_for_label(st, "GOLD")
+        if c >= 0i64 { return c }
+        return active_cargo_id_for_label(st, "DIAM")
+    }
+    return active_cargo_id_for_label(st, label)
+}
+
 /// port of: src/town_cmd.cpp::AddAcceptedCargoOfHouse (base/default house subset)
-fn add_accepted_cargo_of_house(st: CommandState, tile: u32, mut acceptance: Vec<u32>) {
+fn add_accepted_cargo_of_house(mut st: CommandState, sid: u16, tile: u32, mut acceptance: Vec<u32>) {
     let hid = get_clean_house_type(st.map, tile)
     if hid.to_u64() >= st.houses.houses.len() { return }
     let hs = st.houses.houses[hid.to_u64()]
@@ -320,13 +420,10 @@ fn add_accepted_cargo_of_house(st: CommandState, tile: u32, mut acceptance: Vec<
         let label = hs.cargo_labels[i]
         let amount = hs.cargo_acceptance[i]
         if amount > 0i64 {
-            let ci = 0u64
-            while ci < st.cargoes.specs.len() {
-                if st.cargoes.specs[ci].label == label {
-                    acceptance[ci] = acceptance[ci] + amount.to_u32()
-                    break
-                }
-                ci += 1u64
+            let ci = cargo_label_to_active_id(st, label)
+            if ci >= 0i64 {
+                acceptance[ci.to_u64()] = acceptance[ci.to_u64()] + amount.to_u32()
+                st.stations[sid.to_u64()].always_accepted = st.stations[sid.to_u64()].always_accepted | (1u64 << ci.to_u8())
             }
         }
         i += 1u64
@@ -334,7 +431,7 @@ fn add_accepted_cargo_of_house(st: CommandState, tile: u32, mut acceptance: Vec<
 }
 
 /// port of: src/industry_cmd.cpp::AddAcceptedCargo_Industry (default tile specs subset)
-fn add_accepted_cargo_of_industry(st: CommandState, tile: u32, mut acceptance: Vec<u32>) {
+fn add_accepted_cargo_of_industry(mut st: CommandState, sid: u16, tile: u32, mut acceptance: Vec<u32>) {
     let gfx = get_industry_gfx(st.map, tile)
     let ti = -1i64
     let i = 0u64
@@ -348,7 +445,20 @@ fn add_accepted_cargo_of_industry(st: CommandState, tile: u32, mut acceptance: V
     if ti < 0i64 { return }
     let ts = st.industries_pack.tiles[ti.to_u64()]
     if ts.callback_mask != 0i64 { return } // NewGRF tile callbacks not modeled yet
-    if (ts.special_flags & 2i64) != 0i64 { return } // AcceptsAllCargo requires industry accepted list
+    let iid = get_industry_index(st.map, tile).to_u64()
+    if (ts.special_flags & 2i64) != 0i64 {
+        if iid < st.industries.len() {
+            let ind = st.industries[iid]
+            let ai = 0u64
+            while ai < ind.accepted.len() {
+                let ac = ind.accepted[ai]
+                if ac.cargo != 255u8 && ac.cargo.to_u64() < acceptance.len() {
+                    acceptance[ac.cargo.to_u64()] = acceptance[ac.cargo.to_u64()] + 8u32
+                }
+                ai += 1u64
+            }
+        }
+    }
     let labels: Vec<str> = [ts.c1, ts.c2, ts.c3].clone()
     let amounts: Vec<i64> = [ts.ca1, ts.ca2, ts.ca3].clone()
     let k = 0u64
@@ -356,25 +466,95 @@ fn add_accepted_cargo_of_industry(st: CommandState, tile: u32, mut acceptance: V
         let label = labels[k]
         let amount = amounts[k]
         if label != "INVALID" && amount > 0i64 {
-            let ci = 0u64
-            while ci < st.cargoes.specs.len() {
-                if st.cargoes.specs[ci].label == label {
-                    acceptance[ci] = acceptance[ci] + amount.to_u32()
-                    break
+            let ci = cargo_label_to_active_id(st, label)
+            if ci >= 0i64 {
+                acceptance[ci.to_u64()] = acceptance[ci.to_u64()] + amount.to_u32()
+                let ind_accepts = false
+                if iid < st.industries.len() {
+                    let ind = st.industries[iid]
+                    let ai = 0u64
+                    while ai < ind.accepted.len() {
+                        if ind.accepted[ai].cargo == ci.to_u8() { ind_accepts = true; break }
+                        ai += 1u64
+                    }
                 }
-                ci += 1u64
+                if !ind_accepts {
+                    st.stations[sid.to_u64()].always_accepted = st.stations[sid.to_u64()].always_accepted | (1u64 << ci.to_u8())
+                }
             }
         }
         k += 1u64
     }
 }
 
+/// port of: src/station.cpp::Station::AddIndustryToDeliver
+pub fn station_add_industry_to_deliver(mut st: CommandState, sid: u16, ind_id: u16, tile: u32) {
+    if sid.to_u64() >= st.stations.len() || ind_id.to_u64() >= st.industries.len() { return }
+    let ind = st.industries[ind_id.to_u64()]
+    let accepts_any = false
+    let ai = 0u64
+    while ai < ind.accepted.len() {
+        if ind.accepted[ai].cargo != 255u8 { accepts_any = true; break }
+        ai += 1u64
+    }
+    if !accepts_any { return }
+    let sx = tile_x(st.map, st.stations[sid.to_u64()].xy).to_i32()
+    let sy = tile_y(st.map, st.stations[sid.to_u64()].xy).to_i32()
+    let tx = tile_x(st.map, tile).to_i32()
+    let ty = tile_y(st.map, tile).to_i32()
+    let dx = if sx > tx { sx - tx } else { tx - sx }
+    let dy = if sy > ty { sy - ty } else { ty - sy }
+    let dist = if dx > dy { dx } else { dy }
+    let list = st.stations[sid.to_u64()].industries_near
+    let i = 0u64
+    while i < list.len() {
+        if list[i].industry == ind_id {
+            if list[i].distance > dist.to_u32() {
+                list[i].distance = dist.to_u32()
+            }
+            // Re-sort after distance change (simple insertion).
+            let j = i
+            while j > 0u64 && (list[j - 1u64].distance > list[j].distance || (list[j - 1u64].distance == list[j].distance && list[j - 1u64].industry > list[j].industry)) {
+                let tmp = list[j - 1u64]
+                list[j - 1u64] = list[j]
+                list[j] = tmp
+                j -= 1u64
+            }
+            st.stations[sid.to_u64()].industries_near = list
+            return
+        }
+        i += 1u64
+    }
+    list.push(StationIndustryNear { industry: ind_id, distance: dist.to_u32() })
+    let a = list.len() - 1u64
+    let mut_b = a
+    while mut_b > 0u64 && (list[mut_b - 1u64].distance > list[mut_b].distance || (list[mut_b - 1u64].distance == list[mut_b].distance && list[mut_b - 1u64].industry > list[mut_b].industry)) {
+        let tmp = list[mut_b - 1u64]
+        list[mut_b - 1u64] = list[mut_b]
+        list[mut_b] = tmp
+        mut_b -= 1u64
+    }
+    st.stations[sid.to_u64()].industries_near = list
+}
+
+pub fn station_always_accepted(st: CommandState, sid: u16, cargo: u8) -> bool {
+    if sid.to_u64() < st.stations.len() && cargo < 64u8 {
+        return (st.stations[sid.to_u64()].always_accepted & (1u64 << cargo)) != 0u64
+    }
+    return false
+}
+
 /// port of: src/station_cmd.cpp::GetAcceptanceAroundStation / UpdateStationAcceptance (base subset)
 pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
     if sid.to_u64() >= st.stations.len() { return }
     st.stations[sid.to_u64()].goods_acceptance = 0u64
-    let st0 = st.stations[sid.to_u64()]
-    if st0.spread_w == 0u32 || st0.spread_h == 0u32 { return }
+    st.stations[sid.to_u64()].always_accepted = 0u64
+    st.stations[sid.to_u64()].industries_near = Vec.new<StationIndustryNear>()
+    let spread_x = st.stations[sid.to_u64()].spread_x
+    let spread_y = st.stations[sid.to_u64()].spread_y
+    let spread_w = st.stations[sid.to_u64()].spread_w
+    let spread_h = st.stations[sid.to_u64()].spread_h
+    if spread_w == 0u32 || spread_h == 0u32 { return }
     let map_w = map_size_x(st.map)
     let map_h = map_size_y(st.map)
     let seen: Vec<u8> = []
@@ -391,11 +571,11 @@ pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
         ci += 1u64
     }
     let sy = 0u32
-    while sy < st0.spread_h {
+    while sy < spread_h {
         let sx = 0u32
-        while sx < st0.spread_w {
-            let tx = st0.spread_x + sx
-            let ty = st0.spread_y + sy
+        while sx < spread_w {
+            let tx = spread_x + sx
+            let ty = spread_y + sy
             if tx < map_w && ty < map_h {
                 let tile = tile_xy(st.map, tx, ty)
                 if is_tile_type(st.map, tile, TILE_STATION) && get_station_index(st.map, tile) == sid {
@@ -412,9 +592,10 @@ pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
                             if seen[t2.to_u64()] == 0u8 {
                                 seen[t2.to_u64()] = 1u8
                                 if is_tile_type(st.map, t2, TILE_HOUSE) {
-                                    add_accepted_cargo_of_house(st, t2, mut acceptance)
+                                    add_accepted_cargo_of_house(mut st, sid, t2, mut acceptance)
                                 } else if is_tile_type(st.map, t2, TILE_INDUSTRY) {
-                                    add_accepted_cargo_of_industry(st, t2, mut acceptance)
+                                    add_accepted_cargo_of_industry(mut st, sid, t2, mut acceptance)
+                                    station_add_industry_to_deliver(mut st, sid, get_industry_index(st.map, t2), t2)
                                 }
                             }
                             xx += 1u32
@@ -1033,7 +1214,7 @@ pub fn road_stop_set_entrance_busy(mut st: CommandState, tile: u32, busy: bool) 
     }
 }
 
-/// port of: src/order_cmd.cpp::CmdInsertOrder (single GOTO_STATION order subset)
+/// port of: src/order_cmd.cpp::CmdInsertOrder (GOTO_STATION full order list subset)
 pub fn cmd_insert_order(
     mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
     order_type: u8, order_flags: u8, dest: u16, refit_cargo: u8,
@@ -1057,26 +1238,20 @@ pub fn cmd_insert_order(
     let can_use = (is_bus && (station.facilities & (1u8 << 2u8)) != 0u8) ||
         (!is_bus && (station.facilities & (1u8 << 1u8)) != 0u8)
     if !can_use { return cmd_error() }
-    if v.order_count >= 2u8 || sel_ord > v.order_count { return cmd_error() }
-    let _ = order_flags
+    let count = vehicle_order_count(st, veh_id)
+    if count >= 255u64 || sel_ord.to_u64() > count { return cmd_error() }
     if flags.test(DoCommandFlag.Execute) {
-        let mv = st.vehicles[veh_id.to_u64()]
         let nonstop_bits = (order_type >> 6u8) & 0x03u8
-        if sel_ord == 0u8 {
-            if mv.order_count >= 1u8 {
-                mv.order_dest1 = mv.order_dest0
-                mv.order_nonstop1 = mv.order_nonstop0
-                mv.order_flags1 = mv.order_flags0
+        let old_index = st.vehicles[veh_id.to_u64()].order_index
+        vehicle_order_insert(mut st, veh_id, sel_ord.to_u64(), OrderEntry { dest: dest, nonstop: nonstop_bits, flags: order_flags })
+        let mv = st.vehicles[veh_id.to_u64()]
+        let new_count = vehicle_order_count(st, veh_id)
+        if sel_ord.to_u64() <= old_index.to_u64() {
+            let cur = old_index.to_u64() + 1u64
+            if cur < new_count {
+                mv.order_index = cur.to_u8()
             }
-            mv.order_dest0 = dest
-            mv.order_nonstop0 = nonstop_bits
-            mv.order_flags0 = order_flags
-        } else {
-            mv.order_dest1 = dest
-            mv.order_nonstop1 = nonstop_bits
-            mv.order_flags1 = order_flags
         }
-        mv.order_count = mv.order_count + 1u8
         mv.has_order = true
         mv.order_type = OT_GOTO_STATION
         st.vehicles[veh_id.to_u64()] = mv
@@ -1084,7 +1259,7 @@ pub fn cmd_insert_order(
     return CommandCost.new()
 }
 
-/// port of: src/order_cmd.cpp::CmdSkipToOrder (two-order subset)
+/// port of: src/order_cmd.cpp::CmdSkipToOrder (full order list subset)
 pub fn cmd_skip_to_order(
     mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
 ) -> CommandCost fails { std.Malformed } {
@@ -1093,7 +1268,8 @@ pub fn cmd_skip_to_order(
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return cmd_error() }
-    if sel_ord == v.order_index || sel_ord >= v.order_count || v.order_count < 2u8 { return cmd_error() }
+    let count = vehicle_order_count(st, veh_id)
+    if sel_ord == v.order_index || sel_ord.to_u64() >= count || count < 2u64 { return cmd_error() }
     if flags.test(DoCommandFlag.Execute) {
         if v.current_order_type == OT_LOADING {
             station_remove_loading_vehicle(mut st, v.last_station_visited, veh_id)
@@ -1109,7 +1285,7 @@ pub fn cmd_skip_to_order(
     return CommandCost.new()
 }
 
-/// port of: src/order_cmd.cpp::CmdDeleteOrder (two-order subset)
+/// port of: src/order_cmd.cpp::CmdDeleteOrder (full order list subset)
 pub fn cmd_delete_order(
     mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
 ) -> CommandCost fails { std.Malformed } {
@@ -1118,28 +1294,37 @@ pub fn cmd_delete_order(
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return cmd_error() }
-    if sel_ord >= v.order_count { return cmd_error() }
+    let count = vehicle_order_count(st, veh_id)
     if flags.test(DoCommandFlag.Execute) {
-        let mv = st.vehicles[veh_id.to_u64()]
-        if sel_ord == 0u8 {
-            mv.order_dest0 = mv.order_dest1
-            mv.order_nonstop0 = mv.order_nonstop1
-            mv.order_flags0 = mv.order_flags1
-        }
-        mv.order_count = mv.order_count - 1u8
-        if mv.order_count == 0u8 {
+        if sel_ord.to_u64() >= count {
+            // DecloneOrder -> DeleteVehicleOrders: clear all orders.
+            vehicle_orders_ensure(mut st, veh_id)
+            st.vehicle_orders[veh_id.to_u64()] = Vec.new<OrderEntry>()
+            let mv = st.vehicles[veh_id.to_u64()]
+            mv.order_count = 0u8
             mv.has_order = false
             mv.order_index = 0u8
+            st.vehicles[veh_id.to_u64()] = mv
         } else {
-            if sel_ord < mv.order_index { mv.order_index = mv.order_index - 1u8 }
-            else if sel_ord == mv.order_index && mv.order_index >= mv.order_count { mv.order_index = 0u8 }
+            let old_index = v.order_index
+            vehicle_order_remove(mut st, veh_id, sel_ord.to_u64())
+            let new_count = count - 1u64
+            let mv = st.vehicles[veh_id.to_u64()]
+            mv.order_count = new_count.to_u8()
+            if new_count == 0u64 {
+                mv.has_order = false
+                mv.order_index = 0u8
+            } else {
+                if sel_ord < old_index { mv.order_index = old_index - 1u8 }
+                else if sel_ord == old_index && old_index.to_u64() >= new_count { mv.order_index = 0u8 }
+            }
+            st.vehicles[veh_id.to_u64()] = mv
         }
-        st.vehicles[veh_id.to_u64()] = mv
     }
     return CommandCost.new()
 }
 
-/// port of: src/order_cmd.cpp::CmdModifyOrder (two-order GOTO_STATION subset)
+/// port of: src/order_cmd.cpp::CmdModifyOrder (GOTO_STATION full order list subset)
 pub fn cmd_modify_order(
     mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
     mof: u8, data: u16,
@@ -1150,22 +1335,20 @@ pub fn cmd_modify_order(
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return cmd_error() }
-    if sel_ord >= v.order_count { return cmd_error() }
-    let cur_nonstop = if sel_ord == 0u8 { v.order_nonstop0 } else { v.order_nonstop1 }
-    let cur_flags = if sel_ord == 0u8 { v.order_flags0 } else { v.order_flags1 }
+    let count = vehicle_order_count(st, veh_id)
+    if sel_ord.to_u64() >= count { return cmd_error() }
+    let cur = vehicle_order_get(st, veh_id, sel_ord.to_u64())
+    let cur_nonstop = cur.nonstop
+    let cur_flags = cur.flags
     if mof == 0u8 {
         if data > 3u16 { return cmd_error() }
         if cur_nonstop == data.to_u8() { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {
-            let mv = st.vehicles[veh_id.to_u64()]
-            if sel_ord == 0u8 { mv.order_nonstop0 = data.to_u8() }
-            else { mv.order_nonstop1 = data.to_u8() }
+            cur.nonstop = data.to_u8()
             if (data.to_u8() & 0x02u8) != 0u8 {
-                let new_flags = cur_flags & 0x88u8
-                if sel_ord == 0u8 { mv.order_flags0 = new_flags }
-                else { mv.order_flags1 = new_flags }
+                cur.flags = cur_flags & 0x88u8
             }
-            st.vehicles[veh_id.to_u64()] = mv
+            vehicle_order_set(mut st, veh_id, sel_ord.to_u64(), cur)
         }
     } else if mof == 2u8 {
         if (cur_nonstop & 0x02u8) != 0u8 { return cmd_error() }
@@ -1173,11 +1356,8 @@ pub fn cmd_modify_order(
         let cur_unload = cur_flags & 0x07u8
         if cur_unload == data.to_u8() { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {
-            let mv = st.vehicles[veh_id.to_u64()]
-            let new_flags = (cur_flags & 0xF8u8) | (data.to_u8() & 0x07u8)
-            if sel_ord == 0u8 { mv.order_flags0 = new_flags }
-            else { mv.order_flags1 = new_flags }
-            st.vehicles[veh_id.to_u64()] = mv
+            cur.flags = (cur_flags & 0xF8u8) | (data.to_u8() & 0x07u8)
+            vehicle_order_set(mut st, veh_id, sel_ord.to_u64(), cur)
         }
     } else {
         if (cur_nonstop & 0x02u8) != 0u8 { return cmd_error() }
@@ -1185,11 +1365,8 @@ pub fn cmd_modify_order(
         let cur_load = (cur_flags >> 4u8) & 0x07u8
         if cur_load == data.to_u8() { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {
-            let mv = st.vehicles[veh_id.to_u64()]
-            let new_flags = (cur_flags & 0x8Fu8) | ((data.to_u8() & 0x07u8) << 4u8)
-            if sel_ord == 0u8 { mv.order_flags0 = new_flags }
-            else { mv.order_flags1 = new_flags }
-            st.vehicles[veh_id.to_u64()] = mv
+            cur.flags = (cur_flags & 0x8Fu8) | ((data.to_u8() & 0x07u8) << 4u8)
+            vehicle_order_set(mut st, veh_id, sel_ord.to_u64(), cur)
         }
     }
     return CommandCost.new()
@@ -1203,6 +1380,10 @@ pub fn station_cargo_waiting(st: CommandState, sid: u16, cargo: u8) -> u32 {
 }
 pub fn station_add_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) {
     if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        let cp = CargoPacket.empty()
+        cp.count = amount
+        cp.first_station = sid
+        st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = cargo_list_append(st.stations[sid.to_u64()].goods_packets[cargo.to_u64()], cp)
         let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
         if cur == 0u32 && amount > 0u32 {
             let m = CargoMeta.empty()
@@ -1214,6 +1395,15 @@ pub fn station_add_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amou
 }
 pub fn station_add_cargo_packet(mut st: CommandState, sid: u16, cargo: u8, amount: u32, meta: CargoMeta) {
     if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        let cp = CargoPacket.empty()
+        cp.count = amount
+        cp.first_station = meta.first_station
+        cp.source_xy = meta.source_xy
+        cp.travelled_x = meta.travelled_x
+        cp.travelled_y = meta.travelled_y
+        cp.periods = meta.periods
+        cp.feeder_share = meta.feeder_share
+        st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = cargo_list_append(st.stations[sid.to_u64()].goods_packets[cargo.to_u64()], cp)
         let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
         if cur == 0u32 && amount > 0u32 {
             st.stations[sid.to_u64()].goods_meta[cargo.to_u64()] = meta
@@ -1221,6 +1411,53 @@ pub fn station_add_cargo_packet(mut st: CommandState, sid: u16, cargo: u8, amoun
         st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + amount
     }
 }
+pub fn station_add_cargo_cp(mut st: CommandState, sid: u16, cargo: u8, cp_in: CargoPacket) {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = cargo_list_append(st.stations[sid.to_u64()].goods_packets[cargo.to_u64()], cp_in)
+        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + cp_in.count
+    }
+}
+
+/// port of: src/cargopacket.cpp::StationCargoList::Load / CargoLoad (direct load subset)
+pub fn station_take_cargo_packets(mut st: CommandState, sid: u16, cargo: u8, max_move: u32, tile: u32) -> Vec<CargoPacket> {
+    let out: Vec<CargoPacket> = []
+    if sid.to_u64() >= st.stations.len() || cargo.to_u64() >= st.stations[sid.to_u64()].goods_waiting.len() { return out }
+    let mut_remaining = max_move
+    let src = st.stations[sid.to_u64()].goods_packets[cargo.to_u64()]
+    let kept: Vec<CargoPacket> = []
+    let i = 0u64
+    while i < src.len() {
+        let p = src[i]
+        if mut_remaining == 0u32 {
+            kept.push(p)
+        } else {
+            let take = if p.count < mut_remaining { p.count } else { mut_remaining }
+            let rest = p.count - take
+            if rest > 0u32 {
+                let pk = p
+                pk.count = rest
+                kept.push(pk)
+            }
+            let loaded = p
+            loaded.count = take
+            let tx = tile_x(st.map, tile).to_i32()
+            let ty = tile_y(st.map, tile).to_i32()
+            if loaded.source_xy == 0xFFFFFFFFu32 { loaded.source_xy = tile }
+            loaded.travelled_x = loaded.travelled_x + tx
+            loaded.travelled_y = loaded.travelled_y + ty
+            out.push(loaded)
+            mut_remaining = mut_remaining - take
+        }
+        i += 1u64
+    }
+    st.stations[sid.to_u64()].goods_packets[cargo.to_u64()] = kept
+    let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+    let taken = max_move - mut_remaining
+    if cur >= taken { st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur - taken } else { st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = 0u32 }
+    return out
+}
+
 pub fn station_cargo_meta(st: CommandState, sid: u16, cargo: u8) -> CargoMeta {
     if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_meta.len() {
         return st.stations[sid.to_u64()].goods_meta[cargo.to_u64()]

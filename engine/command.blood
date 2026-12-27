@@ -474,6 +474,14 @@ pub struct CommandState {
     additional_money: i64,
     signal_buffer: SignalSet,
     signal_buffer_owner: u8,
+    cargo_delivery_destinations: Vec<u16>,
+    vehicle_orders: Vec<Vec<OrderEntry>>,
+    vehicle_cargo_packets: Vec<Vec<CargoPacket>>,
+    pf_reverse_at_signals: bool,
+    pf_wait_oneway: u8,
+    pf_wait_twoway: u8,
+    pf_wait_for_pbs: u8,
+    pf_path_backoff: u8,
 }
 
 pub fn CommandState.new(game_mode: GameMode) -> CommandState {
@@ -537,6 +545,14 @@ pub fn CommandState.new(game_mode: GameMode) -> CommandState {
         additional_money: 0i64,
         signal_buffer: signal_set_new(SIG_GLOB_SIZE),
         signal_buffer_owner: 0xFFu8,
+        cargo_delivery_destinations: Vec.new<u16>(),
+        vehicle_orders: Vec.new<Vec<OrderEntry>>(),
+        vehicle_cargo_packets: Vec.new<Vec<CargoPacket>>(),
+        pf_reverse_at_signals: false,
+        pf_wait_oneway: 15u8,
+        pf_wait_twoway: 41u8,
+        pf_wait_for_pbs: 30u8,
+        pf_path_backoff: 20u8,
     }
 }
 
@@ -1736,3 +1752,16 @@ test "command pause levels follow CommandType table" {
     assert is_command_allowed_while_paused(st, pack, 8u64)  // Cheat level 0
     assert !is_command_allowed_while_paused(st, pack, 146u64)
 }
+
+pub fn CommandState.set_pf_settings(mut st: CommandState, rev: bool, oneway: u8, twoway: u8, pbspath: u8, backoff: u8) {
+    st.pf_reverse_at_signals = rev
+    st.pf_wait_oneway = oneway
+    st.pf_wait_twoway = twoway
+    st.pf_wait_for_pbs = pbspath
+    st.pf_path_backoff = backoff
+}
+pub fn CommandState.pf_reverse_at_signals(st: CommandState) -> bool { return st.pf_reverse_at_signals }
+pub fn CommandState.pf_wait_oneway(st: CommandState) -> u8 { return st.pf_wait_oneway }
+pub fn CommandState.pf_wait_twoway(st: CommandState) -> u8 { return st.pf_wait_twoway }
+pub fn CommandState.pf_wait_for_pbs(st: CommandState) -> u8 { return st.pf_wait_for_pbs }
+pub fn CommandState.pf_path_backoff(st: CommandState) -> u8 { return st.pf_path_backoff }

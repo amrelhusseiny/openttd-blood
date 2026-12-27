@@ -38,6 +38,18 @@ pub const OT_LEAVESTATION: u8 = 4u8
 pub const OT_DUMMY: u8 = 5u8
 pub const OT_GOTO_WAYPOINT: u8 = 6u8
 pub const OT_CONDITIONAL: u8 = 7u8
+/// port of: src/order_base.h::Order (GOTO_STATION subset)
+@derive(Copy)
+pub struct OrderEntry {
+    dest: u16,
+    nonstop: u8,
+    flags: u8,
+}
+
+pub fn OrderEntry.empty() -> OrderEntry {
+    return OrderEntry { dest: 0u16, nonstop: 0u8, flags: 0u8 }
+}
+
 pub const OT_IMPLICIT: u8 = 8u8
 
 /// port of: src/vehicle_base.h::GroundVehicleSubtypeFlags bits
@@ -437,6 +449,10 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
     while i < st.vehicles.len() {
         if !st.vehicles[i].active {
             st.vehicles[i] = default_vehicle(i.to_u32(), vtype)
+            vehicle_orders_ensure(mut st, i.to_u32())
+            st.vehicle_orders[i] = Vec.new<OrderEntry>()
+            while st.vehicle_cargo_packets.len() <= i { st.vehicle_cargo_packets.push(Vec.new<CargoPacket>()) }
+            st.vehicle_cargo_packets[i] = Vec.new<CargoPacket>()
             return .Some(i.to_u32())
         }
         i += 1u64
@@ -444,9 +460,78 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
     if st.vehicles.len() < VEHICLE_POOL_MAX.to_u64() {
         let idx = st.vehicles.len().to_u32()
         st.vehicles.push(default_vehicle(idx, vtype))
+        while st.vehicle_orders.len() < st.vehicles.len() {
+            st.vehicle_orders.push(Vec.new<OrderEntry>())
+        }
+        while st.vehicle_cargo_packets.len() < st.vehicles.len() {
+            st.vehicle_cargo_packets.push(Vec.new<CargoPacket>())
+        }
         return .Some(idx)
     }
     return .None
+}
+
+pub fn vehicle_orders_ensure(mut st: CommandState, vid: u32) {
+    while st.vehicle_orders.len() <= vid.to_u64() {
+        st.vehicle_orders.push(Vec.new<OrderEntry>())
+    }
+}
+pub fn vehicle_order_count(st: CommandState, vid: u32) -> u64 {
+    if vid.to_u64() < st.vehicle_orders.len() { return st.vehicle_orders[vid.to_u64()].len() }
+    return 0u64
+}
+pub fn vehicle_order_get(st: CommandState, vid: u32, idx: u64) -> OrderEntry {
+    if vid.to_u64() < st.vehicle_orders.len() && idx < st.vehicle_orders[vid.to_u64()].len() {
+        return st.vehicle_orders[vid.to_u64()][idx]
+    }
+    return OrderEntry.empty()
+}
+pub fn vehicle_order_set(mut st: CommandState, vid: u32, idx: u64, o: OrderEntry) {
+    vehicle_orders_ensure(mut st, vid)
+    if idx < st.vehicle_orders[vid.to_u64()].len() {
+        st.vehicle_orders[vid.to_u64()][idx] = o
+    }
+}
+pub fn vehicle_order_insert(mut st: CommandState, vid: u32, idx: u64, o: OrderEntry) {
+    vehicle_orders_ensure(mut st, vid)
+    let old = st.vehicle_orders[vid.to_u64()]
+    let out: Vec<OrderEntry> = []
+    let i = 0u64
+    let inserted = false
+    while i < old.len() {
+        if i == idx {
+            out.push(o)
+            inserted = true
+        }
+        out.push(old[i])
+        i += 1u64
+    }
+    if !inserted { out.push(o) }
+    st.vehicle_orders[vid.to_u64()] = out
+    let cnt = st.vehicle_orders[vid.to_u64()].len().to_u8()
+    st.vehicles[vid.to_u64()].order_count = cnt
+}
+pub fn vehicle_order_remove(mut st: CommandState, vid: u32, idx: u64) {
+    vehicle_orders_ensure(mut st, vid)
+    if idx < st.vehicle_orders[vid.to_u64()].len() {
+        let _ = st.vehicle_orders[vid.to_u64()].remove(idx) catch { _ => return }
+    }
+    let cnt = st.vehicle_orders[vid.to_u64()].len().to_u8()
+    st.vehicles[vid.to_u64()].order_count = cnt
+}
+
+pub fn vehicle_cargo_packets_ensure(mut st: CommandState, vid: u32) {
+    while st.vehicle_cargo_packets.len() <= vid.to_u64() {
+        st.vehicle_cargo_packets.push(Vec.new<CargoPacket>())
+    }
+}
+pub fn vehicle_cargo_packets_get(st: CommandState, vid: u32) -> Vec<CargoPacket> {
+    if vid.to_u64() < st.vehicle_cargo_packets.len() { return st.vehicle_cargo_packets[vid.to_u64()].clone() }
+    return Vec.new<CargoPacket>()
+}
+pub fn vehicle_cargo_packets_set(mut st: CommandState, vid: u32, list: Vec<CargoPacket>) {
+    vehicle_cargo_packets_ensure(mut st, vid)
+    st.vehicle_cargo_packets[vid.to_u64()] = list.clone()
 }
 
 /// port of: src/vehicle.cpp::GetFreeUnitNumber (default limits subset)

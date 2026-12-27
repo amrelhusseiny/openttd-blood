@@ -482,7 +482,8 @@ fn cmd_build_vehicle_road(
     let default_cargo = e.cargo_type
     if !is_valid_cargo_type(st, default_cargo) { return cmd_error() }
     let refitting = is_valid_cargo_type(st, cargo) && cargo != default_cargo
-    if refitting { fail std.Malformed { at: eid.to_u64() } }
+    let _ = refitting
+    // Base road vehicles have no refit mask beyond their default cargo; CmdRefitVehicle is a no-op.
     if !vehicle_can_allocate(st, 1u64) {
         return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME)
     }
@@ -2192,7 +2193,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 }
                 mv2.current_order_time = 0i32
                 mv2.load_unload_ticks = 1u16
-                let pre_flags = if mv2.order_index == 0u8 { mv2.order_flags0 } else { mv2.order_flags1 }
+                let pre_flags = vehicle_order_get(st, v_id, mv2.order_index.to_u64()).flags
                 let pre_unload = pre_flags & 0x07u8
                 let pre_accept = station_accepts_cargo(st, sid, mv2.cargo_type)
                 if mv2.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
@@ -2222,8 +2223,9 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let sid = get_station_index(st.map, v.tile)
         let is_bus = road_cargo_is_passengers(st, v.cargo_type)
         let stop_matches = (is_bus && is_bus_stop(st.map, v.tile)) || (!is_bus && is_truck_stop(st.map, v.tile))
-        let cur_dest = if v.order_index == 0u8 { v.order_dest0 } else { v.order_dest1 }
-        let cur_nonstop = if v.order_index == 0u8 { v.order_nonstop0 } else { v.order_nonstop1 }
+        let cur_order = vehicle_order_get(st, v_id, v.order_index.to_u64())
+        let cur_dest = cur_order.dest
+        let cur_nonstop = cur_order.nonstop
         let is_dest_station = v.current_order_type == OT_GOTO_STATION && cur_dest == sid
         let nonstop_blocks = if is_dest_station { (cur_nonstop & 0x02u8) != 0u8 } else { (cur_nonstop & 0x01u8) != 0u8 }
         if !nonstop_blocks && v.last_station_visited != sid && get_tile_owner(st.map, v.tile) == v.owner && stop_matches {
@@ -2254,7 +2256,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                     mv.current_order_time = 0i32
                 }
                 mv.load_unload_ticks = 1u16
-                let pre_flags = if mv.order_index == 0u8 { mv.order_flags0 } else { mv.order_flags1 }
+                let pre_flags = vehicle_order_get(st, v_id, mv.order_index.to_u64()).flags
                 let pre_unload = pre_flags & 0x07u8
                 let pre_accept = station_accepts_cargo(st, sid, mv.cargo_type)
                 if mv.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
@@ -2365,6 +2367,26 @@ fn road_get_current_max_speed(st: CommandState, v: Vehicle) -> i32 {
         if mut_max > bridge_limit { mut_max = bridge_limit }
     }
     return mut_max
+}
+
+/// port of: src/ground_vehicle.cpp::GroundVehicle::CargoChanged (single-part road vehicle)
+fn road_cargo_changed(mut st: CommandState, v_id: u32) {
+    let v = st.vehicles[v_id.to_u64()]
+    if v.engine_type.to_u64() >= st.engines.len() { return }
+    let e = st.engines[v.engine_type.to_u64()]
+    let cargo_w = 0i64
+    if v.cargo_count > 0u32 && v.cargo_type.to_u64() < st.cargoes.specs.len() {
+        cargo_w = (st.cargoes.specs[v.cargo_type.to_u64()].weight * v.cargo_count.to_i64()) / 16i64
+    }
+    let eng_w = if e.weight / 4u16 > 0u16 { (e.weight / 4u16).to_i64() } else { 1i64 }
+    let total = eng_w + cargo_w
+    if total < 1i64 { total = 1i64 }
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.cached_weight = total.to_u32()
+    mv.cached_slope_resistance = (total * 7i64 * 100i64).to_u32()
+    mv.cached_axle_resistance = (10i64 * total).to_u16()
+    mv.cached_max_te = (total * e.tractive_effort.to_i64() * 9800i64 / 256i64).to_u32()
+    st.vehicles[v_id.to_u64()] = mv
 }
 
 fn road_get_acceleration(st: CommandState, v: Vehicle) -> i32 {
@@ -2583,7 +2605,7 @@ fn road_process_orders(mut st: CommandState, v_id: u32) {
         }
         return
     }
-    let mut_dest = if v.order_index == 0u8 { v.order_dest0 } else { v.order_dest1 }
+    let mut_dest = vehicle_order_get(st, v_id, v.order_index.to_u64()).dest
     if v.current_order_type == v.order_type && v.order_dest == mut_dest && v.dest_tile != INVALID_TILE { return }
     let mv = st.vehicles[v_id.to_u64()]
     mv.current_order_type = v.order_type
@@ -2630,11 +2652,12 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
             let mv = st.vehicles[v_id.to_u64()]
             mv.current_order_type = OT_LEAVESTATION
             mv.refit_cap = mv.cargo_cap
-            if mv.order_count > 0u8 {
-                let cur_dest = if mv.order_index == 0u8 { mv.order_dest0 } else { mv.order_dest1 }
+            let ocount = vehicle_order_count(st, v_id)
+            if ocount > 0u64 {
+                let cur_dest = vehicle_order_get(st, v_id, mv.order_index.to_u64()).dest
                 if cur_dest == mv.last_station_visited {
-                    let next_idx = mv.order_index + 1u8
-                    mv.order_index = if next_idx >= mv.order_count { 0u8 } else { next_idx }
+                    let next_idx = mv.order_index.to_u64() + 1u64
+                    mv.order_index = if next_idx >= ocount { 0u8 } else { next_idx.to_u8() }
                 }
             }
             st.vehicles[v_id.to_u64()] = mv

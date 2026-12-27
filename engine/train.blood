@@ -4509,63 +4509,89 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                     let mut_ticks = lv.load_unload_ticks
                     if mut_ticks > 0u16 { mut_ticks -= 1u16 }
                     if mut_ticks == 0u16 {
-                        let cur_flags = if lv.order_index == 0u8 { lv.order_flags0 } else { lv.order_flags1 }
+                        let cur_flags = vehicle_order_get(st, vid, lv.order_index.to_u64()).flags
                         let load_type = (cur_flags >> 4u8) & 0x07u8
                         let unload_type = cur_flags & 0x07u8
                         let full_load = load_type == 2u8 || load_type == 3u8
                         let mut_loaded = 0u32
                         let mut_cap_left = 0u32
+                        let mut_slice = 0u32
                         if (lv.vehicle_flags & VEHICLE_FLAG_CARGO_UNLOADING) != 0u16 && unload_type != 4u8 {
                             let amount = if lv.cargo_count < 5u32 { lv.cargo_count } else { 5u32 }
                             let mut_unloaded = 0u32
                             let accept = station_accepts_cargo(st, lv.last_station_visited, lv.cargo_type)
-                            let deliver = amount > 0u32 && accept && lv.cargo_first_station != lv.last_station_visited &&
-                                (unload_type == 0u8 || unload_type == 1u8)
-                            let transfer = amount > 0u32 && !deliver && (unload_type == 1u8 || unload_type == 2u8)
-                            if amount > 0u32 && (deliver || transfer) {
-                                let cur_tile = lv.tile
-                                let tx = (cur_tile & 0xFFu32).to_i32()
-                                let ty = ((cur_tile >> 8u8) & 0xFFu32).to_i32()
-                                let local_x = lv.cargo_travelled_x - tx
-                                let local_y = lv.cargo_travelled_y - ty
-                                let abs_x = if local_x < 0i32 { -local_x } else { local_x }
-                                let abs_y = if local_y < 0i32 { -local_y } else { local_y }
-                                let dist_travelled = abs_x + abs_y
-                                let mut_dist = dist_travelled.to_u32()
-                                if lv.cargo_source_xy != 0xFFFFFFFFu32 {
-                                    let sx = (lv.cargo_source_xy & 0xFFu32).to_i32()
-                                    let sy = ((lv.cargo_source_xy >> 8u8) & 0xFFu32).to_i32()
-                                    let ddx = sx - tx
-                                    let ddy = sy - ty
-                                    let adx = if ddx < 0i32 { -ddx } else { ddx }
-                                    let ady = if ddy < 0i32 { -ddy } else { ddy }
-                                    let dist_src = (adx + ady).to_u32()
-                                    if dist_src < mut_dist { mut_dist = dist_src }
-                                }
-                                let feeder_part = if lv.cargo_count > 0u32 { (lv.cargo_feeder_share * amount.to_i64()) / lv.cargo_count.to_i64() } else { 0i64 }
-                                if deliver {
-                                    let profit = get_transported_goods_income(st, amount, mut_dist, lv.cargo_periods, lv.cargo_type)
-                                    let mv_pay = st.vehicles[vid.to_u64()]
-                                    mv_pay.cargo_payment_route_profit = mv_pay.cargo_payment_route_profit + profit
-                                    mv_pay.cargo_payment_visual_profit = mv_pay.cargo_payment_visual_profit + profit - feeder_part
-                                    st.vehicles[vid.to_u64()] = mv_pay
+                            let cur_tile = lv.tile
+                            let tx = (cur_tile & 0xFFu32).to_i32()
+                            let ty = ((cur_tile >> 8u8) & 0xFFu32).to_i32()
+                            let mut_remaining = amount
+                            let mut_any_transfer = false
+                            let vpkts = vehicle_cargo_packets_get(st, vid)
+                            let kept: Vec<CargoPacket> = []
+                            let pi0 = 0u64
+                            while pi0 < vpkts.len() {
+                                let pk = vpkts[pi0]
+                                if mut_remaining == 0u32 {
+                                    kept.push(pk)
                                 } else {
-                                    let share = cargo_pay_transfer(st, lv.cargo_type, amount, mut_dist, lv.cargo_periods, feeder_part)
-                                    let mut_meta = CargoMeta.empty()
-                                    mut_meta.first_station = lv.cargo_first_station
-                                    mut_meta.source_xy = lv.cargo_source_xy
-                                    mut_meta.travelled_x = lv.cargo_travelled_x - tx
-                                    mut_meta.travelled_y = lv.cargo_travelled_y - ty
-                                    mut_meta.periods = lv.cargo_periods
-                                    mut_meta.feeder_share = lv.cargo_feeder_share + share
-                                    station_add_cargo_packet(mut st, lv.last_station_visited, lv.cargo_type, amount, mut_meta)
-                                    station_mark_cargo_rating(mut st, lv.last_station_visited, lv.cargo_type)
-                                    let mv_pay = st.vehicles[vid.to_u64()]
-                                    mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
-                                    mv_pay.cargo_feeder_share = mv_pay.cargo_feeder_share + share
-                                    st.vehicles[vid.to_u64()] = mv_pay
+                                    let deliver = accept && pk.first_station != lv.last_station_visited &&
+                                        (unload_type == 0u8 || unload_type == 1u8)
+                                    let transfer = !deliver && (unload_type == 1u8 || unload_type == 2u8)
+                                    if !deliver && !transfer {
+                                        kept.push(pk)
+                                    } else {
+                                        let take = if pk.count < mut_remaining { pk.count } else { mut_remaining }
+                                        let rest = pk.count - take
+                                        if rest > 0u32 {
+                                            let rp = pk
+                                            rp.count = rest
+                                            kept.push(rp)
+                                        }
+                                        let local_x = pk.travelled_x - tx
+                                        let local_y = pk.travelled_y - ty
+                                        let abs_x = if local_x < 0i32 { -local_x } else { local_x }
+                                        let abs_y = if local_y < 0i32 { -local_y } else { local_y }
+                                        let dist_travelled = abs_x + abs_y
+                                        let mut_dist = dist_travelled.to_u32()
+                                        if pk.source_xy != 0xFFFFFFFFu32 {
+                                            let sx = (pk.source_xy & 0xFFu32).to_i32()
+                                            let sy = ((pk.source_xy >> 8u8) & 0xFFu32).to_i32()
+                                            let ddx = sx - tx
+                                            let ddy = sy - ty
+                                            let adx = if ddx < 0i32 { -ddx } else { ddx }
+                                            let ady = if ddy < 0i32 { -ddy } else { ddy }
+                                            let dist_src = (adx + ady).to_u32()
+                                            if dist_src < mut_dist { mut_dist = dist_src }
+                                        }
+                                        let feeder_part = if pk.count > 0u32 { (pk.feeder_share * take.to_i64()) / pk.count.to_i64() } else { 0i64 }
+                                        if deliver {
+                                            let profit = deliver_goods(mut st, lv.cargo_type, take, lv.last_station_visited, mut_dist, pk.periods)
+                                            let mv_pay = st.vehicles[vid.to_u64()]
+                                            mv_pay.cargo_payment_route_profit = mv_pay.cargo_payment_route_profit + profit
+                                            mv_pay.cargo_payment_visual_profit = mv_pay.cargo_payment_visual_profit + profit - feeder_part
+                                            st.vehicles[vid.to_u64()] = mv_pay
+                                        } else {
+                                            let share = cargo_pay_transfer(st, lv.cargo_type, take, mut_dist, pk.periods, feeder_part)
+                                            let cp2 = pk
+                                            cp2.count = take
+                                            cp2.travelled_x = pk.travelled_x - tx
+                                            cp2.travelled_y = pk.travelled_y - ty
+                                            cp2.feeder_share = pk.feeder_share + share
+                                            cp2.next_hop = 0xFFFFu16
+                                            station_add_cargo_cp(mut st, lv.last_station_visited, lv.cargo_type, cp2)
+                                            mut_any_transfer = true
+                                            let mv_pay = st.vehicles[vid.to_u64()]
+                                            mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
+                                            st.vehicles[vid.to_u64()] = mv_pay
+                                        }
+                                        mut_remaining = mut_remaining - take
+                                        mut_unloaded = mut_unloaded + take
+                                    }
                                 }
-                                mut_unloaded = amount
+                                pi0 += 1u64
+                            }
+                            vehicle_cargo_packets_set(mut st, vid, kept)
+                            if mut_any_transfer {
+                                station_mark_cargo_rating(mut st, lv.last_station_visited, lv.cargo_type)
                             }
                             if mut_unloaded > 0u32 {
                                 station_mark_unloaded(mut st, lv.last_station_visited)
@@ -4583,8 +4609,9 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             }
                             mv.load_unload_ticks = 20u16
                             st.vehicles[vid.to_u64()] = mv
+                            if mut_unloaded > 0u32 { road_cargo_changed(mut st, vid) }
                         } else {
-                        let mut_meta = CargoMeta.empty()
+                        let mut_loaded_packets: Vec<CargoPacket> = []
                         let stop_loading = (lv.vehicle_flags & VEHICLE_FLAG_STOP_LOADING) != 0u16
                         if load_type != 4u8 && !stop_loading {
                             let speed16 = lv.cached_max_speed / 2u16
@@ -4599,8 +4626,13 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             if waiting > 0u32 {
                                 mut_cap_left = lv.cargo_cap.to_u32() - lv.cargo_count
                                 let amount = if mut_cap_left < 5u32 { mut_cap_left } else { 5u32 }
-                                mut_meta = station_cargo_meta(st, lv.last_station_visited, lv.cargo_type)
-                                mut_loaded = station_take_cargo_waiting(mut st, lv.last_station_visited, lv.cargo_type, amount)
+                                mut_slice = amount
+                                mut_loaded_packets = station_take_cargo_packets(mut st, lv.last_station_visited, lv.cargo_type, amount, lv.tile)
+                                let lp = 0u64
+                                while lp < mut_loaded_packets.len() {
+                                    mut_loaded = mut_loaded + mut_loaded_packets[lp].count
+                                    lp += 1u64
+                                }
                             }
                         }
                         let mv = st.vehicles[vid.to_u64()]
@@ -4621,25 +4653,18 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                 let _ = st.random_next()
                                 let _ = st.random_next()
                             }
-                            if lv.cargo_count == 0u32 {
-                                let tile = mv.tile
-                                let tx = (tile & 0xFFu32).to_i32()
-                                let ty = ((tile >> 8u8) & 0xFFu32).to_i32()
-                                if mut_meta.source_xy == 0xFFFFFFFFu32 { mut_meta.source_xy = tile }
-                                mut_meta.travelled_x = mut_meta.travelled_x + tx
-                                mut_meta.travelled_y = mut_meta.travelled_y + ty
-                                mv.cargo_first_station = mut_meta.first_station
-                                mv.cargo_source_xy = mut_meta.source_xy
-                                mv.cargo_travelled_x = mut_meta.travelled_x
-                                mv.cargo_travelled_y = mut_meta.travelled_y
-                                mv.cargo_periods = mut_meta.periods
-                                mv.cargo_feeder_share = mut_meta.feeder_share
+                            let vp = vehicle_cargo_packets_get(st, vid)
+                            let lp = 0u64
+                            while lp < mut_loaded_packets.len() {
+                                vp = cargo_list_append(vp, mut_loaded_packets[lp])
+                                lp += 1u64
                             }
+                            vehicle_cargo_packets_set(mut st, vid, vp)
                             mv.cargo_count = mv.cargo_count + mut_loaded
                             mv.refit_cap = mv.cargo_cap
                             mv.load_unload_ticks = 20u16
                             mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
-                            if !full_load && mut_loaded < mut_cap_left {
+                            if !full_load && mut_loaded < mut_slice {
                                 mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_STOP_LOADING
                             }
                         } else {
@@ -4652,6 +4677,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             }
                         }
                         st.vehicles[vid.to_u64()] = mv
+                        if mut_loaded > 0u32 { road_cargo_changed(mut st, vid) }
                         }
                     } else {
                         let mv = st.vehicles[vid.to_u64()]
@@ -4664,6 +4690,13 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
         }
         si += 1u64
     }
+    let di = 0u64
+    while di < st.cargo_delivery_destinations.len() {
+        let ind_id = st.cargo_delivery_destinations[di]
+        trigger_industry_production(mut st, ind_id)
+        di += 1u64
+    }
+    st.cargo_delivery_destinations = Vec.new<u16>()
     let count = st.vehicles.len()
     let idx = 0u64
     while idx < count {

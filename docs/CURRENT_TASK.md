@@ -1,7 +1,7 @@
 # Current task
 
 ## Active sub-step
-- ID: C11.RS.5 DONE (station ratings/decay golden); next C11.RS.10 industry delivery/special AcceptsAllCargo/mixed cargo labels, multi-cargo/refit, full order lists, then road YAPF and C9-C14/D-G.
+- ID: C8.RV.46/C11.RS.9 DONE (3-order cycling golden + multi-packet cargo golden); next road YAPF, C9-C14, phases D-G. NOTE: local changes not pushed per user instruction.
 - Goal: continue C8-C14 and phases D-G; C7 remaining gaps are YAPF (needs C11 orders/stations), station/order/loading (C11), `reverse_at_signals=true`, multi-track signals.
 
 ## Blood files touched
