@@ -1552,3 +1552,10 @@ test "road tile track status matches C++ road tables" {
     assert tsd.trackdirs == 0x101u16
     assert get_tile_track_status_road(map, tile, ROADTRAMTYPE_ROAD, 0u8).trackdirs == 0u16
 }
+
+test "road vehicle drive data extraction matches C++ depot start" {
+    let e = road_drive_entry(false, 16u8, 6u8)
+    assert e.0 == 9u8 && e.1 == 9u8
+    let t = road_drive_entry(true, 16u8, 6u8)
+    assert t.0 == 14u8 && t.1 == 5u8
+}
