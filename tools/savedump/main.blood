@@ -19,6 +19,7 @@ pub fn main() -> u8 {
         let towns = saveload.read_save_towns(data.view_of()) catch { _ => return 1u8 }
         let inds = saveload.read_save_industries(data.view_of()) catch { _ => return 1u8 }
         let sm = saveload.read_save_map(data.view_of()) catch { _ => return 1u8 }
+        let allchunks = saveload.read_all_chunks(data.view_of()) catch { _ => return 1u8 }
         let ymd = engine.calendar_convert_date_to_ymd(d.date)
         let eymd = engine.calendar_convert_date_to_ymd(d.economy_date)
         std.sys.Stdio.write_out("OTTD-STATE 1\n") catch { _ => return 1u8 }
@@ -106,6 +107,13 @@ pub fn main() -> u8 {
         }
         let mh = engine.content_fnv1a64(mb.view_of())
         std.sys.Stdio.write_out("map_checksum ${engine.content_fnv_hex(mh)}\n") catch { _ => return 1u8 }
+        std.sys.Stdio.write_out("chunks ${allchunks.len()}\n") catch { _ => return 1u8 }
+        let chi = 0u64
+        while chi < allchunks.len() {
+            let ch = allchunks[chi]
+            std.sys.Stdio.write_out("chunk ${ch.tag} type ${ch.typ} bytes ${ch.payload_bytes} groups ${ch.groups} records ${ch.records} fields ${ch.fields} hash ${engine.content_fnv_hex(ch.hash)}\n") catch { _ => return 1u8 }
+            chi += 1u64
+        }
         return 0u8
     }
 }

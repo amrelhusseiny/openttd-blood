@@ -1,0 +1,178 @@
+// Generic OpenTTD 16.0 savegame reader for every chunk container/table type.
+// port of: src/saveload/saveload.cpp::SlLoadChunk, SlIterateArray, SlLoadChunks
+namespace saveload
+
+pub struct SaveChunkInfo {
+    tag: str,
+    typ: u8,
+    payload_bytes: u64,
+    groups: u64,
+    records: u64,
+    fields: u64,
+    hash: u64,
+}
+
+fn all_chunks_fnv1a64(bytes: [u8], start: u64, finish: u64) -> u64 {
+    let h = 1469598103934665603u64
+    let i = start
+    while i < finish {
+        h = h ^ bytes[i].to_u64()
+        h = std.u64.wrapping_mul(h, 1099511628211u64)
+        i += 1u64
+    }
+    return h
+}
+
+fn all_chunks_field_size(low: u8) -> u8 {
+    if low == 1u8 || low == 2u8 { return 1u8 }
+    if low == 3u8 || low == 4u8 || low == 9u8 { return 2u8 }
+    if low == 5u8 || low == 6u8 { return 4u8 }
+    if low == 7u8 || low == 8u8 { return 8u8 }
+    return 0u8
+}
+
+/// Validate and walk one table group body, returning (new_pos, scalar_fields).
+fn all_chunks_walk_group(
+    bytes: [u8], groups: Vec<TableGroup>, gi: u64, pos_in: u64, end: u64,
+) -> (u64, u64) fails { std.Malformed } {
+    let fields = groups[gi].fields.clone()
+    let p = pos_in
+    let scalar = 0u64
+    let fi = 0u64
+    while fi < fields.len() && p < end {
+        let storage = fields[fi].storage
+        let key = fields[fi].key.clone()
+        fi += 1u64
+        let low = storage & 0x0Fu8
+        let has_len = (storage & 0x10u8) != 0u8
+        if low == 10u8 {
+            let sl = read_simple_gamma(bytes, p)?
+            p = sl.1 + sl.0
+            if p > end { fail std.Malformed { at: p } }
+            scalar += 1u64
+        } else if low == 11u8 {
+            let ml = read_simple_gamma(bytes, p)?
+            let count = ml.0
+            p = ml.1
+            let child = table_find_group(groups.clone(), gi.to_i64(), key)
+            if child is .Some(ci) {
+                let k = 0u64
+                while k < count {
+                    let r = all_chunks_walk_group(bytes, groups.clone(), ci, p, end)?
+                    p = r.0
+                    scalar += r.1
+                    k += 1u64
+                }
+            } else {
+                fail std.Malformed { at: p }
+            }
+        } else if has_len {
+            let cl = read_simple_gamma(bytes, p)?
+            p = cl.1
+            let sz = all_chunks_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            p = p + cl.0 * sz.to_u64()
+            if p > end { fail std.Malformed { at: p } }
+            scalar += cl.0 + 1u64
+        } else {
+            let sz = all_chunks_field_size(low)
+            if sz == 0u8 { fail std.Malformed { at: p } }
+            p = p + sz.to_u64()
+            if p > end { fail std.Malformed { at: p } }
+            scalar += 1u64
+        }
+    }
+    return (p, scalar)
+}
+
+/// Read every chunk in an OTTX savegame and validate all table/array containers.
+pub fn read_all_chunks(file_bytes: [u8]) -> Vec<SaveChunkInfo> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let out: Vec<SaveChunkInfo> = []
+    let pos = 0u64
+    while pos + 4u64 <= r.len() {
+        if r[pos] == 0u8 && r[pos + 1u64] == 0u8 && r[pos + 2u64] == 0u8 && r[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(r[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        pos = pos + 4u64
+        if pos >= r.len() { fail std.Malformed { at: pos } }
+        let m = r[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > r.len() { fail std.Malformed { at: pos } }
+            let b1 = r[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (r[pos + 1u64].to_u64() << 8u64) | r[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > r.len() { fail std.Malformed { at: pos } }
+            let h = all_chunks_fnv1a64(r, pos, pos + len)
+            out.push(SaveChunkInfo {
+                tag: tag.clone(), typ: typ, payload_bytes: len,
+                groups: 0u64, records: if len > 0u64 { 1u64 } else { 0u64 }, fields: 0u64, hash: h,
+            })
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            let start = pos
+            let mut_records = 0u64
+            let mut_fields = 0u64
+            let mut_groups = 0u64
+            let mut_gamma = 0u64
+            if typ == 3u8 || typ == 4u8 {
+                let hdr = parse_table_groups(r, pos, r.len())?
+                mut_gamma = hdr.0
+                mut_groups = hdr.1.len()
+                // Walk records after the header; the container span ends at the zero gamma.
+                let mut_pos = hdr.0
+                let mut_index = 0u64
+                loop {
+                    let ol = read_simple_gamma(r, mut_pos)?
+                    let obj_len = ol.0
+                    mut_pos = ol.1
+                    if obj_len == 0u64 { break }
+                    let obj_start = mut_pos
+                    let obj_end = obj_start + obj_len - 1u64
+                    if obj_end > r.len() { fail std.Malformed { at: obj_start } }
+                    let mut_body = obj_start
+                    if typ == 4u8 {
+                        let il = read_simple_gamma(r, mut_body)?
+                        mut_body = il.1
+                    }
+                    let st = all_chunks_walk_group(r, hdr.1.clone(), 0u64, mut_body, obj_end)?
+                    if st.0 > obj_end { fail std.Malformed { at: st.0 } }
+                    mut_fields += st.1 + (obj_end - st.0)
+                    mut_records += 1u64
+                    mut_index += 1u64
+                    mut_pos = obj_end
+                }
+                let finish = mut_pos
+                let h = all_chunks_fnv1a64(r, start, finish)
+                out.push(SaveChunkInfo {
+                    tag: tag.clone(), typ: typ, payload_bytes: finish - start,
+                    groups: mut_groups, records: mut_records, fields: mut_fields, hash: h,
+                })
+                pos = finish
+            } else {
+                // Plain Array/SparseArray (no table header): gamma-prefixed records.
+                loop {
+                    let pair = read_simple_gamma(r, pos)?
+                    let seg_len = pair.0
+                    pos = pair.1
+                    if seg_len == 0u64 { break }
+                    if pos + seg_len - 1u64 > r.len() { fail std.Malformed { at: pos } }
+                    pos = pos + seg_len - 1u64
+                    mut_records += 1u64
+                }
+                let finish = pos
+                let h = all_chunks_fnv1a64(r, start, finish)
+                out.push(SaveChunkInfo {
+                    tag: tag.clone(), typ: typ, payload_bytes: finish - start,
+                    groups: 0u64, records: mut_records, fields: 0u64, hash: h,
+                })
+            }
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+    return out
+}
