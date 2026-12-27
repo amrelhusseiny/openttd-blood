@@ -1140,3 +1140,5 @@
 - **2026-12-27 M3 core/math_func.cpp port + V1**: Ported `DivideApprox` and `IntSqrt` to `engine/math.blood` and added fndiff math case (10,000 IntSqrt + 10,000 DivideApprox safe-domain cases): `FNDIFF OK case=math lines=20000`.
 
 - **2026-12-27 M3 core/geometry_func.cpp port + V1**: Ported `Dimension`, `Rect`, `IsEmptyRect`, `maxdim`, `BoundingRect` to `engine/geometry.blood`; 10,000-case fndiff geometry case passes (`FNDIFF OK case=geometry lines=10000`).
+
+- **2026-12-27 M3 core/utf8.cpp port + V1**: Ported `EncodeUtf8`/`DecodeUtf8` to `engine/utf8.blood`; 10,000 codepoints + invalid-sequence fndiff cases pass (`FNDIFF OK case=utf8 lines=10010`).

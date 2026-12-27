@@ -92,6 +92,23 @@ def main():
                 print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
         return 1
     print(f"FNDIFF OK case=geometry lines={len(cpp_g.splitlines())}")
+    uflags, uentry = flags_for("/core/utf8.cpp")
+    uobj = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/core/utf8.cpp.o"
+    c5 = run(["clang++", "-std=c++20", "-O2", f"-I{ROOT}/oracle/openttd/src"] + uflags +
+             [str(ROOT / "tools/fndiff/utf8.cpp"), str(uobj), "-lfmt", "-o", "/tmp/fndiff_utf8"],
+             cwd=uentry["directory"])
+    if c5.returncode != 0:
+        print(c5.stdout + c5.stderr, file=sys.stderr); return 1
+    cpp_u = run(["/tmp/fndiff_utf8"]).stdout
+    blood_u = run(["/tmp/fndiff_blood", "utf8"]).stdout
+    if cpp_u != blood_u:
+        print("FNDIFF FAIL utf8")
+        a = cpp_u.splitlines(); b = blood_u.splitlines()
+        for i in range(min(len(a), len(b))):
+            if a[i] != b[i]:
+                print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
+        return 1
+    print(f"FNDIFF OK case=utf8 lines={len(cpp_u.splitlines())}")
     return 0
 
 if __name__ == "__main__":

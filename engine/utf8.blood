@@ -1,0 +1,57 @@
+// UTF-8 encode/decode.
+// port of: src/core/utf8.cpp::EncodeUtf8, DecodeUtf8
+namespace engine
+
+/// port of: src/core/utf8.cpp::EncodeUtf8 (bytes packed little-endian in low 32 bits)
+pub fn encode_utf8(c: u32) -> (u32, u8) {
+    let packed = 0u32
+    let len = 0u8
+    if c < 0x80u32 {
+        packed = packed | c
+        len = 1u8
+    } else if c < 0x800u32 {
+        packed = packed | (0xC0u32 + ((c >> 6u32) & 0x1Fu32))
+        packed = packed | ((0x80u32 + (c & 0x3Fu32)) << 8u32)
+        len = 2u8
+    } else if c < 0x10000u32 {
+        packed = packed | (0xE0u32 + ((c >> 12u32) & 0x0Fu32))
+        packed = packed | ((0x80u32 + ((c >> 6u32) & 0x3Fu32)) << 8u32)
+        packed = packed | ((0x80u32 + (c & 0x3Fu32)) << 16u32)
+        len = 3u8
+    } else if c < 0x110000u32 {
+        packed = packed | (0xF0u32 + ((c >> 18u32) & 0x07u32))
+        packed = packed | ((0x80u32 + ((c >> 12u32) & 0x3Fu32)) << 8u32)
+        packed = packed | ((0x80u32 + ((c >> 6u32) & 0x3Fu32)) << 16u32)
+        packed = packed | ((0x80u32 + (c & 0x3Fu32)) << 24u32)
+        len = 4u8
+    }
+    return (packed, len)
+}
+
+fn utf8_part(c: u8) -> bool {
+    return ((c >> 6u8) & 0x03u8) == 2u8
+}
+
+/// port of: src/core/utf8.cpp::DecodeUtf8
+pub fn decode_utf8(buf: [u8]) -> (u64, u32) {
+    if buf.len() >= 1u64 && (buf[0] & 0x80u8) == 0u8 {
+        return (1u64, buf[0].to_u32())
+    } else if buf.len() >= 2u64 && ((buf[0] >> 5u8) & 0x07u8) == 6u8 {
+        if utf8_part(buf[1]) {
+            let c = ((buf[0] & 0x1Fu8).to_u32() << 6u32) | (buf[1] & 0x3Fu8).to_u32()
+            if c >= 0x80u32 { return (2u64, c) }
+        }
+    } else if buf.len() >= 3u64 && ((buf[0] >> 4u8) & 0x0Fu8) == 14u8 {
+        if utf8_part(buf[1]) && utf8_part(buf[2]) {
+            let c = ((buf[0] & 0x0Fu8).to_u32() << 12u32) | ((buf[1] & 0x3Fu8).to_u32() << 6u32) | (buf[2] & 0x3Fu8).to_u32()
+            if c >= 0x800u32 { return (3u64, c) }
+        }
+    } else if buf.len() >= 4u64 && ((buf[0] >> 3u8) & 0x1Fu8) == 30u8 {
+        if utf8_part(buf[1]) && utf8_part(buf[2]) && utf8_part(buf[3]) {
+            let c = ((buf[0] & 0x07u8).to_u32() << 18u32) | ((buf[1] & 0x3Fu8).to_u32() << 12u32) |
+                ((buf[2] & 0x3Fu8).to_u32() << 6u32) | (buf[3] & 0x3Fu8).to_u32()
+            if c >= 0x10000u32 && c <= 0x10FFFFu32 { return (4u64, c) }
+        }
+    }
+    return (0u64, 0u32)
+}
