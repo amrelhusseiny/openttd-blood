@@ -8,7 +8,6 @@ pub const ROADSTOP_BUS: u8 = 0u8
 pub const ROADSTOP_TRUCK: u8 = 1u8
 pub const GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET: u8 = 4u8
 
-@derive(Copy)
 pub struct Station {
     active: bool,
     index: u16,
@@ -17,13 +16,13 @@ pub struct Station {
     town: u16,
     facilities: u8,
     random_bits: u16,
-    loading_vehicle: u32,
+    loading_vehicles: Vec<u32>,
 }
 
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
-        random_bits: 0u16, loading_vehicle: INVALID_VEHICLE_ID,
+        random_bits: 0u16, loading_vehicles: Vec.new<u32>(),
     }
 }
 
@@ -288,9 +287,8 @@ pub fn cmd_build_road_stop(
                 }
                 let sid = mut_station_id.to_u64()
                 if sid < st.stations.len() {
-                    let station = st.stations[sid]
-                    station.facilities = station.facilities | (if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 })
-                    st.stations[sid] = station
+                    let fac = if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }
+                    st.stations[sid].facilities = st.stations[sid].facilities | fac
                 }
                 dy2 += 1u8
             }
@@ -315,9 +313,8 @@ pub fn remove_road_stop(mut st: CommandState, flags: DoCommandFlags, tile: u32) 
     if flags.test(DoCommandFlag.Execute) {
         let sid = get_station_index(st.map, tile)
         if sid.to_u64() < st.stations.len() {
-            let station = st.stations[sid.to_u64()]
-            station.facilities = station.facilities & (~(if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }))
-            st.stations[sid.to_u64()] = station
+            let fac = if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }
+            st.stations[sid.to_u64()].facilities = st.stations[sid.to_u64()].facilities & (~fac)
         }
         do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
     }
@@ -434,4 +431,23 @@ pub fn cmd_remove_road_stop(
     if end_tile == INVALID_TILE { return cmd_error() }
     if remove_road && flags.test(DoCommandFlag.Bankrupt) { return cmd_error() }
     return remove_generic_road_stop(mut st, flags, tile, width, height, remove_road)?
+}
+
+/// station loading_vehicles list helpers (C11 loading subset)
+pub fn station_add_loading_vehicle(mut st: CommandState, sid: u16, v_id: u32) {
+    if sid.to_u64() < st.stations.len() {
+        st.stations[sid.to_u64()].loading_vehicles.push(v_id)
+    }
+}
+pub fn station_remove_loading_vehicle(mut st: CommandState, sid: u16, v_id: u32) {
+    if sid.to_u64() >= st.stations.len() { return }
+    let n = st.stations[sid.to_u64()].loading_vehicles.len()
+    let i = 0u64
+    while i < n {
+        if st.stations[sid.to_u64()].loading_vehicles[i] == v_id {
+            let _ = st.stations[sid.to_u64()].loading_vehicles.remove(i) catch { _ => return }
+            return
+        }
+        i += 1u64
+    }
 }

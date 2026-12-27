@@ -2148,11 +2148,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
                 mv.load_unload_ticks = 1u16
                 st.vehicles[v_id.to_u64()] = mv
-                if sid.to_u64() < st.stations.len() {
-                    let stn = st.stations[sid.to_u64()]
-                    stn.loading_vehicle = v_id
-                    st.stations[sid.to_u64()] = stn
-                }
+                station_add_loading_vehicle(mut st, sid, v_id)
                 return false
             } else {
                 if v.current_order_type == OT_LEAVESTATION {
@@ -2483,11 +2479,7 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
             mv.refit_cap = mv.cargo_cap
             st.vehicles[v_id.to_u64()] = mv
             let sid = c1.last_station_visited
-            if sid.to_u64() < st.stations.len() && st.stations[sid.to_u64()].loading_vehicle == v_id {
-                let stn = st.stations[sid.to_u64()]
-                stn.loading_vehicle = INVALID_VEHICLE_ID
-                st.stations[sid.to_u64()] = stn
-            }
+            station_remove_loading_vehicle(mut st, sid, v_id)
         }
         let c1b = st.vehicles[v_id.to_u64()]
         if c1b.current_order_type == OT_LOADING { return true }

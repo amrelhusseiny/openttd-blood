@@ -4499,9 +4499,10 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
     // CallVehicleTicks -> LoadUnloadStation: decrement active loading vehicle ticks.
     let si = 0u64
     while si < st.stations.len() {
-        let station = st.stations[si]
-        if station.loading_vehicle != INVALID_VEHICLE_ID {
-            let vid = station.loading_vehicle
+        let lcount = st.stations[si].loading_vehicles.len()
+        let li = 0u64
+        while li < lcount {
+            let vid = st.stations[si].loading_vehicles[li]
             if vid.to_u64() < st.vehicles.len() {
                 let lv = st.vehicles[vid.to_u64()]
                 if lv.active && lv.current_order_type == OT_LOADING {
@@ -4519,6 +4520,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                     }
                 }
             }
+            li += 1u64
         }
         si += 1u64
     }
