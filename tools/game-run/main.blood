@@ -239,11 +239,23 @@ priv fn chunk_bytes(raw: [u8], spans: Vec<saveload.RawChunkSpan>, tag: str) -> V
     fail std.Malformed { at: 0 }
 }
 
+priv fn audit_perturb(tag: str) -> bool needs { std.sys.Env } {
+    if std.sys.Env.var("V2_AUDIT_PERTURB") is .Some(v) {
+        return v == tag
+    }
+    return false
+}
+
+priv fn perturb_u64(tag: str, v: u64) -> u64 needs { std.sys.Env } {
+    if audit_perturb(tag) { return v ^ 1u64 }
+    return v
+}
+
 priv fn write_blood_save(
     orig: Vec<u8>, st: engine.CommandState, et: engine.EconomyTimer, ct: engine.CalendarTimer,
     cur_tile: u32, company_tick: u8, comp_elapsed: u32, disaster_delay: u16, ind_counter: u32,
     load_tick: u64, save_path: str,
-) needs { std.sys.Fs } fails { std.Malformed } {
+) needs { std.sys.Fs, std.sys.Env } fails { std.Malformed } {
     let raw = saveload.decompress_savegame(orig.view_of())?
     let rv = raw.view_of()
     let spans = saveload.read_chunk_spans(rv)?
@@ -251,7 +263,7 @@ priv fn write_blood_save(
 
     // DATE patches
     let dp: Vec<saveload.FieldPatch> = []
-    dp.push(saveload.FieldPatch { record: 0u32, path: "date".clone(), value: et.date.to_u64() })
+    dp.push(saveload.FieldPatch { record: 0u32, path: "date".clone(), value: perturb_u64("DATE", et.date.to_u64()) })
     dp.push(saveload.FieldPatch { record: 0u32, path: "date_fract".clone(), value: et.date_fract.to_u64() })
     dp.push(saveload.FieldPatch { record: 0u32, path: "tick_counter".clone(), value: st.tick() })
     dp.push(saveload.FieldPatch { record: 0u32, path: "economy_date".clone(), value: et.date.to_u64() })
@@ -270,7 +282,7 @@ priv fn write_blood_save(
 
     // ECMY patch
     let ep: Vec<saveload.FieldPatch> = []
-    ep.push(saveload.FieldPatch { record: 0u32, path: "industry_daily_change_counter".clone(), value: ind_counter.to_u64() })
+    ep.push(saveload.FieldPatch { record: 0u32, path: "industry_daily_change_counter".clone(), value: perturb_u64("ECMY", ind_counter.to_u64()) })
     let ech = chunk_bytes(rv, spans.clone(), "ECMY")?
     let epatch = saveload.patch_table_chunk(ech, 3u8, ep)?
     repls.push(saveload.ChunkReplacement { tag: "ECMY".clone(), data: epatch.0 })
@@ -279,7 +291,7 @@ priv fn write_blood_save(
     let ip: Vec<saveload.FieldPatch> = []
     let ii = 0u64
     while ii < st.industries.len() {
-        ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "counter".clone(), value: st.industries[ii].counter.to_u64() })
+        ip.push(saveload.FieldPatch { record: ii.to_u32(), path: "counter".clone(), value: perturb_u64("INDY", st.industries[ii].counter.to_u64()) })
         let pi = 0u64
         while pi < st.industries[ii].produced.len() {
             let pp = st.industries[ii].produced[pi]
@@ -304,7 +316,7 @@ priv fn write_blood_save(
         while si < st.towns[ti].supplied.len() {
             if st.towns[ti].supplied[si].history.len() > 0u64 {
                 let path = "supplied[${si}].history[0].production"
-                cp.push(saveload.FieldPatch { record: ti.to_u32(), path: path, value: st.towns[ti].supplied[si].history[0u64].production.to_u64() })
+                cp.push(saveload.FieldPatch { record: ti.to_u32(), path: path, value: perturb_u64("CITY", st.towns[ti].supplied[si].history[0u64].production.to_u64()) })
             }
             si += 1u64
         }
@@ -323,7 +335,7 @@ priv fn write_blood_save(
             vrecs.push(saveload.EffectRecord {
                 index: v.index, subtype: v.subtype, tile: v.tile,
                 x_pos: v.x_pos, y_pos: v.y_pos, z_pos: v.z_pos,
-                sprite: v.sprite, progress: v.progress, vehstatus: v.vehstatus,
+                sprite: perturb_u64("VEHS", v.sprite.to_u64()).to_u16(), progress: v.progress, vehstatus: v.vehstatus,
                 animation_state: v.animation_state, animation_substate: v.animation_substate,
                 spritenum: v.spritenum,
             })
@@ -336,7 +348,9 @@ priv fn write_blood_save(
 
     // ANIT list
     let ach = chunk_bytes(rv, spans.clone(), "ANIT")?
-    let anit = saveload.write_anit_chunk(ach, st.animated_tiles.clone())?
+    let anit_tiles = st.animated_tiles.clone()
+    if audit_perturb("ANIT") && anit_tiles.len() > 0u64 { anit_tiles[0u64] = anit_tiles[0u64] ^ 1u32 }
+    let anit = saveload.write_anit_chunk(ach, anit_tiles)?
     repls.push(saveload.ChunkReplacement { tag: "ANIT".clone(), data: anit })
 
     // Map RIFF chunks
@@ -354,10 +368,20 @@ priv fn write_blood_save(
     let mi = 0u64
     while mi < n {
         let t = st.tile_at(mi.to_u32())
-        mut_map_t.push(t.tile_type); mut_map_h.push(t.height); mut_map_o.push(t.m1)
-        mut_map_2.push((t.m2 >> 8u16).to_u8()); mut_map_2.push((t.m2 & 0xFFu16).to_u8())
-        mut_m3lo.push(t.m3); mut_m3hi.push(t.m4); mut_map5.push(t.m5); mut_mape.push(t.m6); mut_map7.push(t.m7)
-        mut_map8.push((t.m8 >> 8u16).to_u8()); mut_map8.push((t.m8 & 0xFFu16).to_u8())
+        let f_type = perturb_u64("MAPT", t.tile_type.to_u64()).to_u8()
+        let f_height = perturb_u64("MAPH", t.height.to_u64()).to_u8()
+        let f_m1 = perturb_u64("MAPO", t.m1.to_u64()).to_u8()
+        let f_m2 = perturb_u64("MAP2", t.m2.to_u64()).to_u16()
+        let f_m3 = perturb_u64("M3LO", t.m3.to_u64()).to_u8()
+        let f_m4 = perturb_u64("M3HI", t.m4.to_u64()).to_u8()
+        let f_m5 = perturb_u64("MAP5", t.m5.to_u64()).to_u8()
+        let f_m6 = perturb_u64("MAPE", t.m6.to_u64()).to_u8()
+        let f_m7 = perturb_u64("MAP7", t.m7.to_u64()).to_u8()
+        let f_m8 = perturb_u64("MAP8", t.m8.to_u64()).to_u16()
+        mut_map_t.push(f_type); mut_map_h.push(f_height); mut_map_o.push(f_m1)
+        mut_map_2.push((f_m2 >> 8u16).to_u8()); mut_map_2.push((f_m2 & 0xFFu16).to_u8())
+        mut_m3lo.push(f_m3); mut_m3hi.push(f_m4); mut_map5.push(f_m5); mut_mape.push(f_m6); mut_map7.push(f_m7)
+        mut_map8.push((f_m8 >> 8u16).to_u8()); mut_map8.push((f_m8 & 0xFFu16).to_u8())
         mi += 1u64
     }
     let mtags: Vec<str> = ["MAPT".clone(),"MAPH".clone(),"MAPO".clone(),"MAP2".clone(),"M3LO".clone(),"M3HI".clone(),"MAP5".clone(),"MAPE".clone(),"MAP7".clone(),"MAP8".clone()]
@@ -374,12 +398,12 @@ priv fn write_blood_save(
     if st.companies.len() > 0u64 {
         let c = st.companies[0u64]
         let pch = chunk_bytes(rv, spans.clone(), "PLYR")?
-        let pnew = saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, c.face, c.face_style, c.president_name_2, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit)?
+        let pnew = saveload.write_plyr_chunk(pch, c.money, c.current_loan, c.max_loan, c.colour, perturb_u64("PLYR", c.face.to_u64()).to_u32(), c.face_style, c.president_name_2, c.inaugurated, c.terraform_limit, c.clear_limit, c.tree_limit)?
         repls.push(saveload.ChunkReplacement { tag: "PLYR".clone(), data: pnew })
     }
     // GLOG Load action record
     let gch = chunk_bytes(rv, spans.clone(), "GLOG")?
-    let gnew = saveload.write_glog_chunk(gch, load_tick)?
+    let gnew = saveload.write_glog_chunk(gch, perturb_u64("GLOG", load_tick))?
     repls.push(saveload.ChunkReplacement { tag: "GLOG".clone(), data: gnew })
 
     let out = saveload.assemble_ottn(orig.view_of(), repls)?
@@ -388,7 +412,7 @@ priv fn write_blood_save(
 
 priv fn ignore_timer(_cb: u64, _count: u32) {}
 
-priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, save_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, save_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let st = build_state(root, name) catch { _ => return 2u8 }
     let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
     let d = saveload.read_save_date(save.view_of()) catch { _ => return 2u8 }
