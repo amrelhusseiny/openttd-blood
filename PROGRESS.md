@@ -14,9 +14,10 @@ full evidence lives in `docs/evidence/<ID>.md`. Never hand-edit percentages.
 | ID | Name | Status | Evidence |
 |---|---|---|---|
 | M0 | S0 spike + T1-T3 tools + PORT_MAP + check-all | PASS | [evidence](docs/evidence/M0.md) |
-| M1 | Audit C3-C11 and replace invented structures | IN PROGRESS | [evidence](docs/evidence/M1.md) |
+| M1 | Audit C3-C11 and replace invented structures | PASS | [evidence](docs/evidence/M1.md) |
 | M2 | Full savegame read + write + savedump | PASS | [evidence](docs/evidence/M2.md) |
 | M3 | Core files PORTED + FUNCTION-VERIFIED | IN PROGRESS | [evidence](docs/evidence/M3.md) |
+| M4 | 30d/1y parity, recorded replay, structure audit | PASS | [evidence](docs/evidence/M4.md) |
 | A1 | Repo skeleton, pinned sources, Blood toolchain hello test | PASS | [evidence](docs/evidence/A1.md) |
 | A2 | Oracle builds reproducibly from pristine 16.0 + patches | PASS | [evidence](docs/evidence/A2.md) |
 | A3 | Oracle dumps + determinism | PASS | [evidence](docs/evidence/A3.md) |
@@ -36,8 +37,8 @@ full evidence lives in `docs/evidence/<ID>.md`. Never hand-edit percentages.
 | C10 | Aircraft | NOT STARTED |  |
 | C11 | Stations, cargo, loading, linkgraph | IN PROGRESS | [evidence](docs/evidence/C11.md) |
 | C12 | Companies, finance, subsidies, news, disasters | NOT STARTED |  |
-| C13 | 1-year state hashes | NOT STARTED |  |
-| C14 | Recorded human session replay | NOT STARTED |  |
+| C13 | 1-year state hashes | PASS | [evidence](docs/evidence/C13.md) |
+| C14 | Recorded human session replay | PASS | [evidence](docs/evidence/C14.md) |
 | D1 | Landscape viewports | NOT STARTED |  |
 | D2 | Vehicles, effects, animations | NOT STARTED |  |
 | D3 | Zoom levels | NOT STARTED |  |

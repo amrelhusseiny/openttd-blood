@@ -1,0 +1,18 @@
+load-raw oracle/saves/flat.sav
+record /tmp/c14_session_rail.record oracle/saves/flat.sav
+cmd money-cheat 2000000
+ticks 45
+cmd build-rail 1491 0 0 0
+ticks 31
+cmd build-rail-depot 1492 0 0
+ticks 52
+cmd build-vehicle-post 1492 0 0 255
+ticks 77
+cmd change-service-interval-post 4 180 1 1
+ticks 111
+cmd sell-vehicle-post 4 0 0
+ticks 64
+record-end
+dump-state /tmp/c14_session_rail_o.state
+dump-map /tmp/c14_session_rail_o.map
+quit

@@ -673,7 +673,191 @@ priv fn write_blood_save(
 
 priv fn ignore_timer(_cb: u64, _count: u32) {}
 
-priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, save_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+
+struct RecordCmd {
+    frame: u64,
+    tick: u64,
+    company: u8,
+    cmd_id: u64,
+    args_hex: str,
+    test_cost: i64,
+    test_failed: bool,
+    test_err: u32,
+    exec_cost: i64,
+    exec_failed: bool,
+    exec_err: u32,
+    failed: bool,
+}
+
+struct RecordSession {
+    start_frame: u64,
+    end_frame: u64,
+    cmds: Vec<RecordCmd>,
+}
+
+priv fn rec_parse_i64(s: str) -> i64 {
+    return std.num.parse_i64(s.trim()) catch { _ => 0i64 }
+}
+priv fn rec_parse_u64(s: str) -> u64 {
+    return std.num.parse_u64(s.trim()) catch { _ => 0u64 }
+}
+priv fn rec_read_le_u32(bytes: Vec<u8>, off: u64) -> u32 {
+    return bytes[off].to_u32() | (bytes[off + 1u64].to_u32() << 8u32) |
+        (bytes[off + 2u64].to_u32() << 16u32) | (bytes[off + 3u64].to_u32() << 24u32)
+}
+priv fn rec_read_le_u16(bytes: Vec<u8>, off: u64) -> u16 {
+    return bytes[off].to_u16() | (bytes[off + 1u64].to_u16() << 8u16)
+}
+priv fn rec_read_le_i64(bytes: Vec<u8>, off: u64) -> i64 {
+    let lo = rec_read_le_u32(bytes, off).to_u64()
+    let hi = rec_read_le_u32(bytes, off + 4u64).to_u64()
+    return ((hi << 32u64) | lo).to_i64()
+}
+priv fn rec_hex_val(c: u8) -> u8 {
+    if c >= 48u8 && c <= 57u8 { return c - 48u8 }
+    if c >= 97u8 && c <= 102u8 { return c - 97u8 + 10u8 }
+    if c >= 65u8 && c <= 70u8 { return c - 65u8 + 10u8 }
+    return 0u8
+}
+priv fn rec_decode_hex(s: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i * 2u64 + 1u64 < s.len() {
+        out.push((rec_hex_val(s.byte(i * 2u64)) << 4u8) | rec_hex_val(s.byte(i * 2u64 + 1u64)))
+        i += 1u64
+    }
+    return out
+}
+
+priv fn parse_record_file(text: str) -> RecordSession fails { std.Malformed } {
+    let lines = text.lines()
+    if lines.len() < 4u64 || lines[0] != "OTTD-RECORD 1" { fail std.Malformed { at: 0 } }
+    let start_frame = 0u64
+    let end_frame = 0u64
+    let cmds: Vec<RecordCmd> = []
+    let i = 0u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("frame ") {
+            let p = line.split(" ")
+            if p.len() >= 2u64 && start_frame == 0u64 { start_frame = rec_parse_u64(p[1]) }
+        } else if line.starts_with("end ") {
+            let p = line.split(" ")
+            if p.len() >= 2u64 { end_frame = rec_parse_u64(p[1]) }
+        } else if line.starts_with("cmd ") {
+            let p = line.split(" ")
+            if p.len() != 16u64 { fail std.Malformed { at: i } }
+            cmds.push(RecordCmd {
+                frame: rec_parse_u64(p[1]),
+                tick: rec_parse_u64(p[2]),
+                company: rec_parse_u64(p[5]).to_u8(),
+                cmd_id: rec_parse_u64(p[6]),
+                args_hex: p[8].clone(),
+                test_cost: rec_parse_i64(p[9]),
+                test_failed: rec_parse_u64(p[10]) != 0u64,
+                test_err: rec_parse_u64(p[11]).to_u32(),
+                exec_cost: rec_parse_i64(p[12]),
+                exec_failed: rec_parse_u64(p[13]) != 0u64,
+                exec_err: rec_parse_u64(p[14]).to_u32(),
+                failed: rec_parse_u64(p[15]) != 0u64,
+            })
+        }
+        i += 1u64
+    }
+    return RecordSession { start_frame: start_frame, end_frame: end_frame, cmds: cmds }
+}
+
+priv fn replay_record_cmd(mut st: engine.CommandState, pack: engine.CommandsPack, r: RecordCmd) -> bool needs { std.sys.Stdio } {
+    let bytes = rec_decode_hex(r.args_hex)
+    let mut_tile = 0u32
+    let mut_cargs = engine.CommandArgs.None
+    if r.cmd_id == 87u64 && bytes.len() == 8u64 {
+        mut_cargs = engine.CommandArgs.Money(rec_read_le_i64(bytes, 0u64))
+    } else if r.cmd_id == 27u64 && bytes.len() == 6u64 {
+        mut_tile = rec_read_le_u32(bytes, 0u64)
+        mut_cargs = engine.CommandArgs.BuildRoadDepot { roadtype: bytes[4u64], dir: bytes[5u64] }
+    } else if r.cmd_id == 34u64 && bytes.len() == 12u64 {
+        mut_tile = rec_read_le_u32(bytes, 0u64)
+        mut_cargs = engine.CommandArgs.BuildVehicle {
+            engine_id: rec_read_le_u16(bytes, 4u64),
+            use_free: bytes[6u64] != 0u8,
+            cargo: bytes[7u64],
+            client_id: bytes[8u64],
+        }
+    } else if r.cmd_id == 121u64 && bytes.len() == 5u64 {
+        let veh_id = rec_read_le_u32(bytes, 0u64)
+        if veh_id.to_u64() < st.vehicles.len() && st.vehicles[veh_id.to_u64()].active {
+            mut_tile = st.vehicles[veh_id.to_u64()].tile
+        }
+        mut_cargs = engine.CommandArgs.StartStopVehicle { veh_id: veh_id, evaluate_startstop_cb: bytes[4u64] != 0u8 }
+    } else if r.cmd_id == 26u64 && bytes.len() == 9u64 {
+        mut_tile = rec_read_le_u32(bytes, 0u64)
+        mut_cargs = engine.CommandArgs.BuildRoad {
+            pieces: bytes[4u64], rt: bytes[5u64], toggle: bytes[6u64],
+            town_id: rec_read_le_u16(bytes, 7u64),
+        }
+    } else if r.cmd_id == 35u64 && bytes.len() == 10u64 {
+        let vid = rec_read_le_u32(bytes, 0u64)
+        if vid.to_u64() < st.vehicles.len() && st.vehicles[vid.to_u64()].active {
+            mut_tile = st.vehicles[vid.to_u64()].tile
+        }
+        mut_cargs = engine.CommandArgs.SellVehicle {
+            v_id: vid, sell_chain: bytes[4u64] != 0u8,
+            backup_order: bytes[5u64] != 0u8, client_id: bytes[6u64],
+        }
+    } else if r.cmd_id == 47u64 && bytes.len() == 8u64 {
+        mut_tile = 0u32
+        mut_cargs = engine.CommandArgs.ChangeServiceInterval {
+            veh_id: rec_read_le_u32(bytes, 0u64),
+            serv_int: rec_read_le_u16(bytes, 4u64),
+            is_custom: bytes[6u64] != 0u8,
+            is_percent: bytes[7u64] != 0u8,
+        }
+    } else if r.cmd_id == 10u64 && bytes.len() == 6u64 {
+        mut_tile = rec_read_le_u32(bytes, 0u64)
+        mut_cargs = engine.CommandArgs.Terraform { slope: bytes[4u64], dir_up: bytes[5u64] != 0u8 }
+    } else if r.cmd_id == 2u64 && bytes.len() == 7u64 {
+        mut_tile = rec_read_le_u32(bytes, 0u64)
+        mut_cargs = engine.CommandArgs.BuildRail { railtype: bytes[4u64], track: bytes[5u64], auto_remove: bytes[6u64] != 0u8 }
+    } else if r.cmd_id == 7u64 && bytes.len() == 6u64 {
+        mut_tile = rec_read_le_u32(bytes, 0u64)
+        mut_cargs = engine.CommandArgs.BuildRailDepot { railtype: bytes[4u64], dir: bytes[5u64] }
+    } else {
+        std.sys.Stdio.write_out("GAME-RUN FAIL record decode cmd=${r.cmd_id} len=${bytes.len()}\n") catch { _ => () }
+        return false
+    }
+    let info = if pack.by_id(r.cmd_id) is .Some(x) { x } else {
+        std.sys.Stdio.write_out("GAME-RUN FAIL record no command info cmd=${r.cmd_id}\n") catch { _ => () }
+        return false
+    }
+    let flags = engine.CommandFlags.from_bits(info.flags.to_u16())
+    st.set_current_company(0u8)
+    let outcome = engine.post_command(mut st, pack, r.cmd_id, 0u32, flags, mut_tile, mut_cargs) catch {
+        _ => {
+            std.sys.Stdio.write_out("GAME-RUN FAIL record post cmd=${r.cmd_id} tick=${st.tick()}\n") catch { _ => () }
+            return false
+        }
+    }
+    if outcome.rejected_before() {
+        std.sys.Stdio.write_out("GAME-RUN FAIL record rejected cmd=${r.cmd_id} tick=${st.tick()}\n") catch { _ => () }
+        return false
+    }
+    if r.company != outcome.record_company() {
+        std.sys.Stdio.write_out("GAME-RUN FAIL record company cmd=${r.cmd_id}\n") catch { _ => () }
+        return false
+    }
+    let tc = outcome.test_cost()
+    let ec = outcome.exec_cost()
+    if r.test_cost != tc.get_cost() || r.test_failed != tc.failed() || r.test_err != tc.get_error_message() ||
+        r.exec_cost != ec.get_cost() || r.exec_failed != ec.failed() || r.exec_err != ec.get_error_message() ||
+        r.failed != outcome.failed() {
+        std.sys.Stdio.write_out("GAME-RUN FAIL record outcome cmd=${r.cmd_id} tick=${st.tick()} want=${r.exec_cost}/${r.exec_failed}/${r.exec_err}/${r.failed} got=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()}/${outcome.failed()}\n") catch { _ => () }
+        return false
+    }
+    return true
+}
+
+priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, save_path: str, record_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let st = build_state(root, name) catch { _ => return 2u8 }
     let save = std.sys.Fs.read("${root}/oracle/saves/${name}.sav") catch { _ => return 2u8 }
     let d = saveload.read_save_date(save.view_of()) catch { _ => return 2u8 }
@@ -703,8 +887,23 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         iti += 1u64
     }
     let target = et.date + days
+    let record_session = if record_path != "" {
+        let rtext = std.sys.Fs.read_text(record_path) catch { _ => return 2u8 }
+        parse_record_file(rtext) catch { _ => return 2u8 }
+    } else {
+        RecordSession { start_frame: 0u64, end_frame: 0u64, cmds: Vec.new<RecordCmd>() }
+    }
+    let record_mode = record_path != ""
+    let record_ticks = if record_mode { record_session.end_frame - record_session.start_frame } else { 0u64 }
+    let cmdp_text = std.sys.Fs.read_text("${root}/content/base/commands.txt") catch { _ => return 2u8 }
+    let cmdp_pack = engine.parse_commands_text(cmdp_text) catch { _ => return 2u8 }
+    let mut_cmd_idx = 0u64
     let guard = 0u64
-    while ((ticks_limit != 0u64 && guard < ticks_limit) || (ticks_limit == 0u64 && et.date < target)) && guard < 1000000u64 {
+    while ((record_mode && guard < record_ticks) || (!record_mode && ((ticks_limit != 0u64 && guard < ticks_limit) || (ticks_limit == 0u64 && et.date < target)))) && guard < 1000000u64 {
+        while mut_cmd_idx < record_session.cmds.len() && record_session.cmds[mut_cmd_idx].tick <= st.tick() {
+            if !replay_record_cmd(mut st, cmdp_pack, record_session.cmds[mut_cmd_idx]) { return 3u8 }
+            mut_cmd_idx += 1u64
+        }
         engine.animate_animated_tiles(mut st) catch {
             _ => {
                 std.sys.Stdio.write_out("GAME-RUN FAIL animate tick=${st.tick()}\n") catch { _ => () }
@@ -760,7 +959,12 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
                 return 3u8
             }
         }
-        engine.call_vehicle_ticks_once(mut st) catch { _ => return 3u8 }
+        engine.call_vehicle_ticks_once(mut st) catch {
+            _ => {
+                std.sys.Stdio.write_out("GAME-RUN FAIL vehicle tick=${st.tick()}\n") catch { _ => () }
+                return 3u8
+            }
+        }
         engine.on_tick_town(mut st) catch {
             _ => {
                 std.sys.Stdio.write_out("GAME-RUN FAIL town tick=${st.tick()}\n") catch { _ => () }
@@ -777,6 +981,10 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         }
         engine.on_tick_companies(mut st, mut_company_tick)
         guard += 1u64
+    }
+    while mut_cmd_idx < record_session.cmds.len() && record_session.cmds[mut_cmd_idx].tick <= st.tick() {
+        if !replay_record_cmd(mut st, cmdp_pack, record_session.cmds[mut_cmd_idx]) { return 3u8 }
+        mut_cmd_idx += 1u64
     }
     if save_path != "" {
         write_blood_save(save.clone(), st, et, ct, mut_cur_tile, mut_company_tick, mut_comp_period, mut_comp_elapsed, mut_comp_fired, mut_script_rnd.state0(), mut_script_rnd.state1(), mut_disaster, 0u32, d.tick_counter, save_path) catch {
@@ -871,6 +1079,7 @@ pub fn main() -> u8 {
         let ticks_limit = if args.len() > 3u64 { std.num.parse_u64(args[3].trim()) catch { _ => 0u64 } } else { 0u64 }
         let map_path = if args.len() > 4u64 { args[4].clone() } else { "".clone() }
         let save_path = if args.len() > 5u64 { args[5].clone() } else { "".clone() }
-        return run(args[0], args[1], days64.to_i32(), ticks_limit, map_path, save_path)
+        let record_path = if args.len() > 6u64 { args[6].clone() } else { "".clone() }
+        return run(args[0], args[1], days64.to_i32(), ticks_limit, map_path, save_path, record_path)
     }
 }
