@@ -485,12 +485,12 @@ priv fn compare_train_motion(st: engine.CommandState, path: str, tag: str) -> bo
 priv fn compare_move_checkpoint(root: str, st: engine.CommandState, tag: str, move_prefix: str, suffix: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     if !compare_rng(st, "${root}/oracle/golden/${move_prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${move_prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
-    if move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" {
+    if move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" {
         if !compare_map(st, "${root}/oracle/golden/${move_prefix}_${suffix}.map", "${tag} ${suffix}") { return false }
     }
     if !compare_vehicle_detail(st, "${root}/oracle/golden/${move_prefix}_${suffix}.vehicles", "${tag} ${suffix}", true) { return false }
     if !compare_train_motion(st, "${root}/oracle/golden/${move_prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
-    if suffix == "0" || suffix == "200" || suffix == "600" || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot") && (suffix == "100" || suffix == "300")) {
+    if suffix == "0" || suffix == "200" || suffix == "600" || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert") && (suffix == "100" || suffix == "300")) {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${move_prefix}_${suffix}.cache", "${tag} ${suffix}", true) { return false }
     }
     let cs = std.sys.Fs.read_text("${root}/oracle/golden/${move_prefix}_${suffix}.cmdstate") catch { _ => return false }
@@ -553,7 +553,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     engine.setup_engine_states(mut st, engines_pack, save_engines)
     let save_vehicles = saveload.read_save_vehicles(save) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL save vehicles\n") catch { _ => () }; return false } }
     st.apply_save_vehicles(save_vehicles)
-    if prefix == "c7_rail_convert" || prefix == "c7_rail_crossing" || prefix == "c7_rail_tunnel_bridge" {
+    if prefix == "c7_rail_convert" || prefix == "c7_rail_crossing" || prefix == "c7_rail_tunnel_bridge" || prefix == "c7_pbs_convert" {
         st.set_company_avail_railtypes(0u8, 15u64)
     }
 
@@ -568,7 +568,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_cache" {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_before.cache", "${tag} before", false) { return false }
     }
-    if prefix == "c7_train_move" || prefix == "c7_train_move_wagon" || prefix == "c7_train_move_reverse" || prefix == "c7_train_move_reverse_wagon" || prefix == "c7_train_move_signal" || prefix == "c7_train_move_signal_red" || prefix == "c7_train_move_curve" || prefix == "c7_train_move_bridge" || prefix == "c7_train_move_tunnel" || prefix == "c7_train_move_crossing" || prefix == "c7_train_move_signals" || prefix == "c7_train_move_pbs" || prefix == "c7_pbs_remove" || prefix == "c7_pbs_depot" {
+    if prefix == "c7_train_move" || prefix == "c7_train_move_wagon" || prefix == "c7_train_move_reverse" || prefix == "c7_train_move_reverse_wagon" || prefix == "c7_train_move_signal" || prefix == "c7_train_move_signal_red" || prefix == "c7_train_move_curve" || prefix == "c7_train_move_bridge" || prefix == "c7_train_move_tunnel" || prefix == "c7_train_move_crossing" || prefix == "c7_train_move_signals" || prefix == "c7_train_move_pbs" || prefix == "c7_pbs_remove" || prefix == "c7_pbs_depot" || prefix == "c7_pbs_convert" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_before.vehicles", "${tag} before", true) { return false }
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_before.cache", "${tag} before", true) { return false }
         if !compare_train_motion(st, "${root}/oracle/golden/${prefix}_before.motion", "${tag} before") { return false }
@@ -595,7 +595,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
                 }
                 let depot_ck = "${r.frame - 1u64}"
                 if !compare_move_checkpoint(root, st, tag, prefix, depot_ck) { return false }
-            } else if prefix == "c7_pbs_remove" {
+            } else if prefix == "c7_pbs_remove" || prefix == "c7_pbs_convert" {
                 if delta_f == 100u64 {
                     engine.vehicle_ticks(mut st, 50u64) catch {
                         _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks pbs_remove 50\n") catch { _ => () }; return false }
@@ -844,7 +844,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         if prefix == "c7_consist_sell" && ri == 8u64 {
             if !compare_vehicle_detail(st, "${root}/oracle/golden/c7_consist_sell_mid_wagon.vehicles", "${tag} mid wagon", false) { return false }
         }
-        if (prefix == "c7_train_move_pbs" || prefix == "c7_pbs_remove" || prefix == "c7_pbs_depot") && ri == 4u64 {
+        if (prefix == "c7_train_move_pbs" || prefix == "c7_pbs_remove" || prefix == "c7_pbs_depot" || prefix == "c7_pbs_convert") && ri == 4u64 {
             if !compare_rng(st, "${root}/oracle/golden/${prefix}_build.c4settings", "${tag} build") { return false }
             if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_build.mapchecksum", "${tag} build") { return false }
             if !compare_map(st, "${root}/oracle/golden/${prefix}_build.map", "${tag} build") { return false }
@@ -862,6 +862,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
         }
         if prefix == "c7_pbs_depot" && ri == 6u64 {
+            if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
+        }
+        if prefix == "c7_pbs_convert" && ri == 6u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
         }
         ri += 1u64
@@ -1043,8 +1046,8 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
         return true
     }
-    if prefix == "c7_pbs_remove" || prefix == "c7_pbs_depot" {
-        let pbs_rm_tick = 200u64
+    if prefix == "c7_pbs_remove" || prefix == "c7_pbs_depot" || prefix == "c7_pbs_convert" {
+        let pbs_rm_tick = if prefix == "c7_pbs_convert" { 150u64 } else { 200u64 }
         while pbs_rm_tick <= 300u64 {
             engine.vehicle_ticks(mut st, 50u64) catch {
                 std.Malformed { at } => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks ${prefix} ${pbs_rm_tick} at=${at}\n") catch { _ => () }; return false }
@@ -1170,5 +1173,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_train_move_pbs", "C7 TRAIN MOVE PBS", 7u64) { return 1u8 }
     if !verify_case(root, "c7_pbs_remove", "C7 PBS REMOVE", 9u64) { return 1u8 }
     if !verify_case(root, "c7_pbs_depot", "C7 PBS DEPOT", 10u64) { return 1u8 }
+    if !verify_case(root, "c7_pbs_convert", "C7 PBS CONVERT", 8u64) { return 1u8 }
     return 0u8
 }

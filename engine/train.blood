@@ -1460,7 +1460,8 @@ fn train_get_acceleration(st: CommandState, v: Vehicle) -> i32 fails { std.Malfo
         return if accel > m { accel } else { m }
     }
     let val = -force_mut - resistance
-    let minval: i64 = if val < -10000i64 { -10000i64 } else { val }
+    // C++: ClampTo<int32_t>(std::min<int64_t>(-force - resistance, -10000) / mass)
+    let minval: i64 = if val < -10000i64 { val } else { -10000i64 }
     return clamp_i32_i64(minval / mass)
 }
 
