@@ -1,0 +1,296 @@
+// Station and road-stop map accessors plus base CmdBuildRoadStop.
+// port of: src/station_map.h, src/station_type.h, src/station_cmd.cpp::CmdBuildRoadStop
+namespace engine
+
+pub const STATION_TYPE_TRUCK: u8 = 2u8
+pub const STATION_TYPE_BUS: u8 = 3u8
+pub const ROADSTOP_BUS: u8 = 0u8
+pub const ROADSTOP_TRUCK: u8 = 1u8
+pub const GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET: u8 = 4u8
+
+@derive(Copy)
+pub struct Station {
+    active: bool,
+    index: u16,
+    xy: u32,
+    owner: u8,
+    town: u16,
+    facilities: u8,
+    random_bits: u16,
+}
+
+pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
+    return Station {
+        active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
+        random_bits: 0u16,
+    }
+}
+
+/// port of: src/station_map.h::IsTruckStop / IsBusStop / IsStationRoadStop / IsAnyRoadStop
+pub fn is_truck_stop(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == STATION_TYPE_TRUCK
+}
+pub fn is_bus_stop(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == STATION_TYPE_BUS
+}
+pub fn is_station_road_stop(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) &&
+        (get_station_type(map, tile) == STATION_TYPE_TRUCK || get_station_type(map, tile) == STATION_TYPE_BUS)
+}
+pub fn is_any_road_stop(map: GameMap, tile: u32) -> bool {
+    return is_station_road_stop(map, tile) || is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == 8u8
+}
+pub fn is_any_road_stop_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && is_any_road_stop(map, tile)
+}
+
+/// port of: src/station_map.h::IsBayRoadStopTile / IsDriveThroughStopTile / GetBayRoadStopDir / GetDriveThroughStopAxis
+pub fn is_bay_road_stop_tile(map: GameMap, tile: u32) -> bool {
+    return is_station_road_stop(map, tile) && get_station_gfx(map, tile) < GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET
+}
+pub fn is_drive_through_stop_tile(map: GameMap, tile: u32) -> bool {
+    return is_any_road_stop_tile(map, tile) && get_station_gfx(map, tile) >= GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET
+}
+pub fn get_bay_road_stop_dir(map: GameMap, tile: u32) -> u8 {
+    return get_station_gfx(map, tile)
+}
+pub fn get_drive_through_stop_axis(map: GameMap, tile: u32) -> u8 {
+    return get_station_gfx(map, tile) - GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET
+}
+
+/// port of: src/station_map.h::MakeStation
+pub fn make_station(
+    mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8,
+    sid: u16, stype: u8, section: u8,
+) {
+    set_tile_type(mut map, settings, tile, TILE_STATION)
+    set_tile_owner(mut map, tile, owner)
+    set_water_class(mut map, tile, WATER_CLASS_INVALID)
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: sid,
+        m3: 0u8,
+        m4: 0u8,
+        m5: section,
+        m6: (stype & 0x0Fu8) << 3u8,
+        m7: 0u8,
+        m8: 0u16,
+        ..t
+    }
+}
+
+/// port of: src/station_map.h::MakeRoadStop
+pub fn make_road_stop(
+    mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8,
+    sid: u16, rst: u8, road_rt: u8, tram_rt: u8, dir: u8,
+) {
+    let stype = if rst == ROADSTOP_BUS { STATION_TYPE_BUS } else { STATION_TYPE_TRUCK }
+    make_station(mut map, settings, tile, owner, sid, stype, dir)
+    set_road_type_road(mut map, tile, road_rt)
+    set_road_type_tram(mut map, tile, tram_rt)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_ROAD, owner)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, owner)
+}
+
+/// port of: src/station_map.h::MakeDriveThroughRoadStop
+pub fn make_drive_through_road_stop(
+    mut map: GameMap, settings: TerrainSettings, tile: u32, station_owner: u8,
+    road_owner: u8, tram_owner: u8, sid: u16, stype: u8, road_rt: u8, tram_rt: u8, axis: u8,
+) {
+    make_station(mut map, settings, tile, station_owner, sid, stype,
+        GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET + axis)
+    set_road_type_road(mut map, tile, road_rt)
+    set_road_type_tram(mut map, tile, tram_rt)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_ROAD, road_owner)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, tram_owner)
+}
+
+fn station_authority_allows(st: CommandState, tile: u32) -> bool {
+    if st.towns.len() == 0u64 { return true }
+    let closest = calc_closest_town_engine(st, tile)
+    if closest is .Some(tid) {
+        let tx = tile_x(st.map, st.towns[tid.to_u64()].xy).to_i64()
+        let ty = tile_y(st.map, st.towns[tid.to_u64()].xy).to_i64()
+        let x = tile_x(st.map, tile).to_i64()
+        let y = tile_y(st.map, tile).to_i64()
+        let dx = x - tx
+        let dy = y - ty
+        let adx = if dx < 0i64 { -dx } else { dx }
+        let ady = if dy < 0i64 { -dy } else { dy }
+        if adx + ady >= st.terrain.dist_local_authority.to_i64() { return true }
+        let t = st.towns[tid.to_u64()]
+        let rating = if st.current_company.to_u64() < t.ratings.len() {
+            let raw = t.ratings[st.current_company.to_u64()]
+            if (raw & 0x8000u16) != 0u16 { raw.to_i32() - 65536i32 } else { raw.to_i32() }
+        } else { 0i32 }
+        return rating > -200i32
+    }
+    return true
+}
+
+/// port of: src/station_cmd.cpp::CmdBuildRoadStop (base class/spec, single-tile area subset)
+pub fn cmd_build_road_stop(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32,
+    width: u8, length: u8, stop_type: u8, is_drive_through: bool,
+    ddir: u8, rt: u8, spec_class: u16, spec_index: u16,
+    station_to_join: u16, adjacent: bool,
+) -> CommandCost fails { std.Malformed } {
+    if !val_param_road_type(st, rt) || ddir >= 4u8 || stop_type >= 2u8 { return cmd_error() }
+    if spec_class != 0u16 || spec_index != 0u16 { return cmd_error() }
+    if width == 0u8 || length == 0u8 { return cmd_error() }
+    if width.to_u32() > 12u32 || length.to_u32() > 12u32 { return cmd_error() }
+    if !is_valid_tile(st.map, tile) { return cmd_error() }
+    let end_tile = tile_add_wrap(st, tile, width.to_i32() - 1i32, length.to_i32() - 1i32)
+    if end_tile == INVALID_TILE { return cmd_error() }
+    if station_to_join != 0xFFFFu16 && station_to_join != 0xFFFDu16 { return cmd_error() }
+    if !is_drive_through && rt == ROADTYPE_TRAM { return cmd_error() }
+    if !station_authority_allows(st, tile) {
+        return CommandCost.error(STR_ERROR_LOCAL_AUTHORITY_REFUSES_TO_ALLOW_THIS)
+    }
+    let axis = diag_dir_to_axis(ddir)
+    let is_truck = stop_type == ROADSTOP_TRUCK
+    let unit_cost = st.price(if is_truck { 13i64 } else { 12i64 })
+    let mut_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let mut_station_id = 0xFFFFu16
+    let dx = 0u8
+    while dx < width {
+        let dy = 0u8
+        while dy < length {
+            let cur = tile_add_wrap(st, tile, dx.to_i32(), dy.to_i32())
+            if cur == INVALID_TILE { return cmd_error() }
+            if is_bridge_above(st.map, cur) { return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED) }
+            if !is_tile_flat(st.map, cur) && !st.terrain.build_on_slopes {
+                return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED)
+            }
+            let retveh = ensure_no_vehicle_on_ground(mut st, cur)
+            if retveh.failed() { return retveh }
+            let preexisting = is_any_road_stop_tile(st.map, cur)
+            if is_tile_type(st.map, cur, TILE_STATION) {
+                if !is_any_road_stop(st.map, cur) { return cmd_error() }
+                if (is_truck && !is_truck_stop(st.map, cur)) || (!is_truck && !is_bus_stop(st.map, cur)) {
+                    return cmd_error()
+                }
+                if is_drive_through != is_drive_through_stop_tile(st.map, cur) { return cmd_error() }
+                if is_drive_through && get_drive_through_stop_axis(st.map, cur) != axis {
+                    return cmd_error()
+                }
+                let sid = get_station_index(st.map, cur)
+                if mut_station_id == 0xFFFFu16 { mut_station_id = sid }
+                else if mut_station_id != sid { return cmd_error() }
+            } else {
+                let build_over_road = is_drive_through && is_normal_road_tile(st.map, cur)
+                let rb = if is_normal_road_tile(st.map, cur) { get_all_road_bits(st.map, cur) } else { 0u8 }
+                if build_over_road && (rb & axis_to_road_bits(other_axis(axis))) != 0u8 {
+                    return cmd_error()
+                }
+                if build_over_road {
+                    let road_rt = get_road_type_road(st.map, cur)
+                    if road_rt != INVALID_ROADTYPE {
+                        let num_pieces = road_bits_count(get_road_bits(st.map, cur, ROADTRAMTYPE_ROAD))
+                        if rt != INVALID_ROADTYPE && rt != ROADTYPE_TRAM && road_rt != rt {
+                            return cmd_error()
+                        }
+                        mut_cost.add_cost(road_build_cost(st, road_rt) * (2i64 - num_pieces.to_i64()))
+                    } else if rt != INVALID_ROADTYPE && rt != ROADTYPE_TRAM {
+                        mut_cost.add_cost(road_build_cost(st, rt) * 2i64)
+                    }
+                    let tram_rt = get_road_type_tram(st.map, cur)
+                    if tram_rt != INVALID_ROADTYPE {
+                        let num_pieces = road_bits_count(get_road_bits(st.map, cur, ROADTRAMTYPE_TRAM))
+                        if rt != INVALID_ROADTYPE && rt == ROADTYPE_TRAM && tram_rt != rt {
+                            return cmd_error()
+                        }
+                        mut_cost.add_cost(road_build_cost(st, tram_rt) * (2i64 - num_pieces.to_i64()))
+                    } else if rt != INVALID_ROADTYPE && rt == ROADTYPE_TRAM {
+                        mut_cost.add_cost(road_build_cost(st, rt) * 2i64)
+                    }
+                } else if rt == INVALID_ROADTYPE {
+                    return cmd_error()
+                } else {
+                    let clear_ret = cmd_landscape_clear(mut st, flags, cur)?
+                    if clear_ret.failed() { return clear_ret }
+                    mut_cost.add_command_cost(clear_ret)
+                    mut_cost.add_cost(road_build_cost(st, rt) * 2i64)
+                }
+                if !preexisting {
+                    mut_cost.add_cost(unit_cost)
+                }
+            }
+            if !preexisting {
+                // cost added above in clear/road branch; preexisting has no cost
+            }
+            dy += 1u8
+        }
+        dx += 1u8
+    }
+    // For preexisting tiles, no unit cost was added; for fresh tiles unit_cost is added per tile above.
+    // Fix: above add happened only in non-station branch. Good.
+    if flags.test(DoCommandFlag.Execute) {
+        if mut_station_id == 0xFFFFu16 && !adjacent {
+            let ex = 0i32
+            while ex <= width.to_i32() {
+                let ey = 0i32
+                while ey <= length.to_i32() {
+                    let around = tile_add_wrap(st, tile, ex - 1i32, ey - 1i32)
+                    if around != INVALID_TILE && is_tile_type(st.map, around, TILE_STATION) {
+                        let sid = get_station_index(st.map, around)
+                        if sid.to_u64() < st.stations.len() && st.stations[sid.to_u64()].active &&
+                            st.stations[sid.to_u64()].owner == st.current_company {
+                            if mut_station_id == 0xFFFFu16 { mut_station_id = sid }
+                            else if mut_station_id != sid { return cmd_error() }
+                        }
+                    }
+                    ey += 1i32
+                }
+                ex += 1i32
+            }
+        }
+        if mut_station_id == 0xFFFFu16 {
+            let new_id = st.stations.len().to_u16()
+            let town = calc_closest_town_engine(st, tile)
+            let town_id = if town is .Some(t) { t } else { 0xFFFFu16 }
+            let ns = Station.new(new_id, tile, st.current_company, town_id)
+            ns.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
+            st.stations.push(ns)
+            mut_station_id = new_id
+        }
+        let dx2 = 0u8
+        while dx2 < width {
+            let dy2 = 0u8
+            while dy2 < length {
+                let cur = tile_add_wrap(st, tile, dx2.to_i32(), dy2.to_i32())
+                let road_rt = if may_have_road(st.map, cur) && has_tile_road_type(st.map, cur, ROADTRAMTYPE_ROAD) {
+                    get_road_type_road(st.map, cur)
+                } else { INVALID_ROADTYPE }
+                let tram_rt = if may_have_road(st.map, cur) && has_tile_road_type(st.map, cur, ROADTRAMTYPE_TRAM) {
+                    get_road_type_tram(st.map, cur)
+                } else { INVALID_ROADTYPE }
+                let road_owner = if road_rt != INVALID_ROADTYPE { get_road_owner(st.map, cur, ROADTRAMTYPE_ROAD) } else { st.current_company }
+                let tram_owner = if tram_rt != INVALID_ROADTYPE { get_road_owner(st.map, cur, ROADTRAMTYPE_TRAM) } else { st.current_company }
+                let mut_road_rt = road_rt
+                let mut_tram_rt = tram_rt
+                if is_drive_through {
+                    if mut_road_rt == INVALID_ROADTYPE && rt != ROADTYPE_TRAM { mut_road_rt = rt }
+                    if mut_tram_rt == INVALID_ROADTYPE && rt == ROADTYPE_TRAM { mut_tram_rt = rt }
+                    let stype = if is_truck { STATION_TYPE_TRUCK } else { STATION_TYPE_BUS }
+                    make_drive_through_road_stop(mut st.map, st.terrain, cur, st.current_company,
+                        road_owner, tram_owner, mut_station_id, stype, mut_road_rt, mut_tram_rt, axis)
+                } else {
+                    if mut_road_rt == INVALID_ROADTYPE && rt != ROADTYPE_TRAM { mut_road_rt = rt }
+                    if mut_tram_rt == INVALID_ROADTYPE && rt == ROADTYPE_TRAM { mut_tram_rt = rt }
+                    make_road_stop(mut st.map, st.terrain, cur, st.current_company,
+                        mut_station_id, stop_type, mut_road_rt, mut_tram_rt, ddir)
+                }
+                let sid = mut_station_id.to_u64()
+                if sid < st.stations.len() {
+                    let station = st.stations[sid]
+                    station.facilities = station.facilities | (if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 })
+                    st.stations[sid] = station
+                }
+                dy2 += 1u8
+            }
+            dx2 += 1u8
+        }
+    }
+    return mut_cost
+}

@@ -701,6 +701,20 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         } else if r.cmd_id == 7u64 && bytes.len() == 6u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildRailDepot { railtype: bytes[4u64], dir: bytes[5u64] }
+        } else if r.cmd_id == 22u64 && bytes.len() == 17u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildRoadStop {
+                width: bytes[4u64],
+                length: bytes[5u64],
+                stop_type: bytes[6u64],
+                drive_through: bytes[7u64] != 0u8,
+                ddir: bytes[8u64],
+                road_type: bytes[9u64],
+                spec_class: read_le_u16(bytes, 10u64),
+                spec_index: read_le_u16(bytes, 12u64),
+                station_to_join: read_le_u16(bytes, 14u64),
+                adjacent: bytes[16u64] != 0u8,
+            }
         } else if r.cmd_id == 27u64 && bytes.len() == 6u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildRoadDepot { roadtype: bytes[4u64], dir: bytes[5u64] }
@@ -1392,6 +1406,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     }
     if !compare_rng(st, "${root}/oracle/golden/${prefix}_after.c4settings", "${tag} after") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_after.mapchecksum", "${tag} after") { return false }
+    if prefix == "c11_road_stop_build" {
+        if !compare_map(st, "${root}/oracle/golden/${prefix}_after.map", "${tag} after") { return false }
+    }
     let after_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_after.cmdstate") catch { _ => return false }
     let after_money = parse_cmdstate_money(after_state, 0u8) catch { _ => return false }
     if st.company_money(0u8) != after_money {
@@ -1481,5 +1498,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_overtake", "C8 RV OVERTAKE", 11u64) { return 1u8 }
     if !verify_case(root, "c8_rv_tunnel_follow", "C8 RV TUNNEL FOLLOW", 11u64) { return 1u8 }
     if !verify_case(root, "c8_rv_bridge_follow", "C8 RV BRIDGE FOLLOW", 14u64) { return 1u8 }
+    if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     return 0u8
 }
