@@ -4602,6 +4602,7 @@ fn vehicle_check_breakdown(mut st: CommandState, vid: u32) {
 fn on_new_economy_day_vehicle(mut st: CommandState, vid: u32) {
     let v0 = st.vehicles[vid.to_u64()]
     if v0.vtype == VEHICLE_TYPE_ROAD && (v0.subtype & GVSF_FRONT) == 0u8 { return }
+    if v0.vtype == VEHICLE_TYPE_AIRCRAFT && v0.subtype != 2u8 { return }
     let mv = st.vehicles[vid.to_u64()]
     if mv.economy_age < 0x7FFFFFFFi32 { mv.economy_age = mv.economy_age + 1i32 }
     let dc = std.u8.wrapping_add(mv.day_counter, 1u8)
@@ -4611,6 +4612,7 @@ fn on_new_economy_day_vehicle(mut st: CommandState, vid: u32) {
     }
     st.vehicles[vid.to_u64()] = mv
     if v0.vtype == VEHICLE_TYPE_ROAD && v0.blocked_ctr != 0u16 { return }
+    if v0.vtype == VEHICLE_TYPE_TRAIN && (v0.subtype & GVSF_FRONT) == 0u8 { return }
     vehicle_check_breakdown(mut st, vid)
 }
 
@@ -4619,7 +4621,7 @@ fn run_economy_vehicle_day_proc(mut st: CommandState) {
     let start = st.economy_date_fract.to_u64()
     let i = start
     while i < st.vehicles.len() {
-        if st.vehicles[i].active && (st.vehicles[i].vtype == VEHICLE_TYPE_ROAD || st.vehicles[i].vtype == VEHICLE_TYPE_SHIP) {
+        if st.vehicles[i].active && (st.vehicles[i].vtype == VEHICLE_TYPE_ROAD || st.vehicles[i].vtype == VEHICLE_TYPE_SHIP || st.vehicles[i].vtype == VEHICLE_TYPE_TRAIN || st.vehicles[i].vtype == VEHICLE_TYPE_AIRCRAFT) {
             on_new_economy_day_vehicle(mut st, i.to_u32())
         }
         i += 74u64
@@ -4631,8 +4633,12 @@ pub fn run_vehicle_calendar_day_proc(mut st: CommandState, date_fract: u16) {
     let i = date_fract.to_u64()
     while i < st.vehicles.len() {
         let v = st.vehicles[i]
-        if v.active && (v.vtype == VEHICLE_TYPE_ROAD || v.vtype == VEHICLE_TYPE_SHIP) {
+        if v.active && (v.vtype == VEHICLE_TYPE_ROAD || v.vtype == VEHICLE_TYPE_SHIP || v.vtype == VEHICLE_TYPE_TRAIN || v.vtype == VEHICLE_TYPE_AIRCRAFT) {
             if v.vtype == VEHICLE_TYPE_ROAD && (v.subtype & GVSF_FRONT) == 0u8 {
+                i += 74u64
+                continue
+            }
+            if v.vtype == VEHICLE_TYPE_AIRCRAFT && v.subtype != 2u8 {
                 i += 74u64
                 continue
             }
@@ -4890,6 +4896,15 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                     st.vehicles[idx] = mv
                 }
                 let _alive = ship_controller(mut st, idx.to_u32())?
+                age_vehicle_cargo_once(mut st, idx.to_u32())
+            } else if v0.vtype == VEHICLE_TYPE_AIRCRAFT {
+                if v0.subtype == 2u8 {
+                    let mv = st.vehicles[idx]
+                    mv.tick_counter = std.u8.wrapping_add(mv.tick_counter, 1u8)
+                    if (mv.vehstatus & VEHSTATE_STOPPED) == 0u8 { mv.running_ticks = std.u8.wrapping_add(mv.running_ticks, 1u8) }
+                    mv.current_order_time = mv.current_order_time + 1i32
+                    st.vehicles[idx] = mv
+                }
                 age_vehicle_cargo_once(mut st, idx.to_u32())
             } else if v0.vtype == VEHICLE_TYPE_TRAIN {
                 let alive = train_tick(mut st, idx.to_u32())?

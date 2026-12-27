@@ -284,6 +284,60 @@ pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     }
 }
 
+/// port of: src/saveload/station_sl.cpp::STNNChunkHandler::Load runtime station record
+pub fn CommandState.add_loaded_station(mut st: CommandState, id: u16, xy: u32, owner: u8, town: u16, facilities: u8, random_bits: u16, delete_ctr: u8, time_since_load: u8, time_since_unload: u8, last_vehicle_type: u8, always_accepted: u64) {
+    let s = Station.new(id, xy, owner, town)
+    s.facilities = facilities
+    s.random_bits = random_bits
+    s.delete_ctr = delete_ctr
+    s.time_since_load = time_since_load
+    s.time_since_unload = time_since_unload
+    s.last_vehicle_type = last_vehicle_type
+    s.always_accepted = always_accepted
+    st.stations.push(s)
+}
+
+/// port of: src/station_cmd.cpp::OnTick_Station (StationHandleSmallTick + acceptance subset)
+pub fn on_tick_station_once(mut st: CommandState) {
+    let si = 0u64
+    while si < st.stations.len() {
+        if st.stations[si].active {
+            let b = st.stations[si].delete_ctr + 1u8
+            if b.to_u64() >= 185u64 {
+                st.stations[si].delete_ctr = 0u8
+                station_update_rating(mut st, si.to_u16())
+            } else {
+                st.stations[si].delete_ctr = b
+            }
+            if (st.tick + si) % 250u64 == 0u64 {
+                update_station_acceptance(mut st, si.to_u16())
+                if (st.stations[si].facilities & (1u8 << 3u8)) != 0u8 {
+                    let _ = st.random_next()
+                }
+            }
+        }
+        si += 1u64
+    }
+}
+
+/// port of: src/newgrf_airporttiles.cpp::AnimateAirportTile (base airport tile specs)
+pub fn animate_airport_tile(mut st: CommandState, tile: u32) {
+    let gfx = get_station_gfx(st.map, tile)
+    let frames: u8 = if gfx == 31u8 || gfx == 51u8 || gfx == 52u8 { 11u8 }
+        else if gfx == 39u8 || gfx == 73u8 { 3u8 } else { return }
+    let speed: u8 = if gfx == 31u8 || gfx == 51u8 || gfx == 52u8 { 2u8 } else { 1u8 }
+    if (st.tick % (1u64 << speed.to_u64())) != 0u64 { return }
+    let t = st.map.tiles[tile.to_u64()]
+    let frame = t.m7
+    let mut_frame = frame
+    if mut_frame < frames { mut_frame = mut_frame + 1u8 }
+    else if mut_frame == frames { mut_frame = 0u8 }
+    else { return }
+    if mut_frame != frame {
+        st.map.tiles[tile.to_u64()] = Tile { m7: mut_frame, ..t }
+    }
+}
+
 /// port of: src/station_map.h::IsTruckStop / IsBusStop / IsStationRoadStop / IsAnyRoadStop
 pub fn is_truck_stop(map: GameMap, tile: u32) -> bool {
     return is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == STATION_TYPE_TRUCK
@@ -1033,22 +1087,7 @@ pub fn station_ticks(mut st: CommandState, n: u64) {
     let i = 0u64
     while i < n {
         st.tick = st.tick + 1u64
-        let si = 0u64
-        while si < st.stations.len() {
-            if st.stations[si].active {
-                let b = st.stations[si].delete_ctr + 1u8
-                if b.to_u64() >= 185u64 {
-                    st.stations[si].delete_ctr = 0u8
-                    station_update_rating(mut st, si.to_u16())
-                } else {
-                    st.stations[si].delete_ctr = b
-                }
-                if (st.tick + si) % 150u64 == 0u64 {
-                    update_station_acceptance(mut st, si.to_u16())
-                }
-            }
-            si += 1u64
-        }
+        on_tick_station_once(mut st)
         i += 1u64
     }
 }

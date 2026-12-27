@@ -68,7 +68,7 @@ def state_diff(a, b):
 
 def field_diff_from_state(av, cv, key):
     if av is None or cv is None:
-        return key, av, cv
+        return "0", key, av, cv
     if key.startswith(("town ", "industry ", "vehicle ")):
         obj = key.split()[1]
         pa = av.split(); pc = cv.split()

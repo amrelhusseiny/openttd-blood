@@ -46,6 +46,14 @@ pub fn SaveStation.xy(s: SaveStation) -> u32 { return s.xy }
 pub fn SaveStation.owner(s: SaveStation) -> u8 { return s.owner }
 pub fn SaveStation.facilities(s: SaveStation) -> u8 { return s.facilities }
 pub fn SaveStation.index(s: SaveStation) -> u16 { return s.index }
+pub fn SaveStation.town(s: SaveStation) -> u32 { return s.town }
+pub fn SaveStation.random_bits(s: SaveStation) -> u16 { return s.random_bits }
+pub fn SaveStation.delete_ctr(s: SaveStation) -> u8 { return s.delete_ctr }
+pub fn SaveStation.time_since_load(s: SaveStation) -> u8 { return s.time_since_load }
+pub fn SaveStation.time_since_unload(s: SaveStation) -> u8 { return s.time_since_unload }
+pub fn SaveStation.last_vehicle_type(s: SaveStation) -> u8 { return s.last_vehicle_type }
+pub fn SaveStation.always_accepted(s: SaveStation) -> u64 { return s.always_accepted }
+pub fn SaveStation.root_facilities(s: SaveStation) -> u8 { return s.root_facilities }
 
 fn station_read_be(bytes: [u8], pos: u64, size: u8) -> u64 {
     let v = 0u64

@@ -36,8 +36,14 @@ pub fn tile_loop_at(mut st: CommandState, tile: u32) -> bool fails { std.Malform
     if ty == TILE_ROAD {
         return tile_loop_road(mut st, tile)?
     }
+    if ty == TILE_RAILWAY {
+        return tile_loop_rail(mut st, tile)?
+    }
     if ty == TILE_STATION {
-        // Station tile loop requires station/road-stop animation; corpus has no stations here.
+        // TriggerAirportTileAnimation always consumes one Random() for airport tiles.
+        if get_station_type(st.map, tile) == 1u8 {
+            let _ = st.random_next()
+        }
         return true
     }
     if ty == TILE_OBJECT {

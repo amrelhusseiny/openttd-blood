@@ -189,6 +189,15 @@ priv fn build_state(root: str, name: str) -> engine.CommandState needs { std.sys
     st.set_towns(towns)
     st.set_cargoes(cargoes)
 
+    let sstns = saveload.read_save_stations(save.view_of())?
+    let sti = 0u64
+    while sti < sstns.len() {
+        let ss = sstns[sti]
+        st.add_loaded_station(ss.index(), ss.xy(), ss.owner(), ss.town().to_u16(),
+            ss.facilities(), ss.random_bits(), ss.delete_ctr(), ss.time_since_load(),
+            ss.time_since_unload(), ss.last_vehicle_type(), ss.always_accepted())
+        sti += 1u64
+    }
     let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt")?
     st.set_industries_pack(engine.parse_industries_text(industries_text)?)
     let sinds = saveload.read_save_industries(save.view_of())?
@@ -356,6 +365,26 @@ priv fn write_blood_save(
     let cpatch = saveload.patch_table_chunk(cch, 3u8, cp)?
     repls.push(saveload.ChunkReplacement { tag: "CITY".clone(), data: cpatch.0 })
 
+    // STNN station runtime scalar patches (loaded records)
+    if st.stations.len() > 0u64 {
+        let sp: Vec<saveload.FieldPatch> = []
+        let si = 0u64
+        while si < st.stations.len() {
+            let s = st.stations[si]
+            let rec = s.index.to_u32()
+            sp.push(saveload.FieldPatch { record: rec, path: "normal[0].base[0].delete_ctr".clone(), value: s.delete_ctr.to_u64() })
+            sp.push(saveload.FieldPatch { record: rec, path: "normal[0].base[0].time_since_load".clone(), value: s.time_since_load.to_u64() })
+            sp.push(saveload.FieldPatch { record: rec, path: "normal[0].base[0].time_since_unload".clone(), value: s.time_since_unload.to_u64() })
+            sp.push(saveload.FieldPatch { record: rec, path: "normal[0].base[0].last_vehicle_type".clone(), value: s.last_vehicle_type.to_u64() })
+            sp.push(saveload.FieldPatch { record: rec, path: "normal[0].base[0].always_accepted".clone(), value: s.always_accepted })
+            si += 1u64
+        }
+        let sch = chunk_bytes(rv, spans.clone(), "STNN")?
+        let spatch = saveload.patch_table_chunk(sch, 3u8, sp)?
+        if spatch.1 > 0u64 {
+            repls.push(saveload.ChunkReplacement { tag: "STNN".clone(), data: spatch.0 })
+        }
+    }
     // VEHS active vehicle records + runtime scalar patches
     let vrecs: Vec<saveload.VehRecord> = []
     let vpatches: Vec<saveload.FieldPatch> = []
@@ -610,6 +639,7 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
             }
         }
         engine.on_tick_trees(mut st)
+        engine.on_tick_station_once(mut st)
         engine.on_tick_industry(mut st) catch {
             _ => {
                 std.sys.Stdio.write_out("GAME-RUN FAIL industry tick=${st.tick()}\n") catch { _ => () }
@@ -672,6 +702,12 @@ priv fn run(root: str, name: str, days: i32, ticks_limit: u64, map_path: str, sa
         ii += 1u64
     }
     std.sys.Stdio.write_out("stations ${st.stations.len()}\n") catch { _ => return 2u8 }
+    let si_out = 0u64
+    while si_out < st.stations.len() {
+        let s = st.stations[si_out]
+        std.sys.Stdio.write_out("station ${s.index} xy ${s.xy} owner ${s.owner} facilities ${s.facilities} cargo 0\n") catch { _ => return 2u8 }
+        si_out += 1u64
+    }
     std.sys.Stdio.write_out("cargo_packets 0\n") catch { _ => return 2u8 }
     std.sys.Stdio.write_out("map_checksum ${map_checksum(st)}\n") catch { _ => return 2u8 }
     if map_path != "" {

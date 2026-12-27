@@ -407,7 +407,7 @@ pub fn animate_animated_tiles(mut st: CommandState) fails { std.Malformed } {
         } else if ty == TILE_HOUSE {
             // House animation list is not exercised on this corpus save.
         } else if ty == TILE_STATION {
-            // Station animation requires station specs.
+            animate_airport_tile(mut st, tile)
         }
         i += 1u64
     }

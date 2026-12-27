@@ -46,7 +46,24 @@ pub const RAILTILE_DEPOT: u8 = 3u8
 
 /// port of: src/rail_map.h::RailGroundType
 pub const RAIL_GROUND_BARREN: u8 = 0u8
+pub const RAIL_GROUND_GRASS: u8 = 1u8
+pub const RAIL_GROUND_FENCE_NW: u8 = 2u8
+pub const RAIL_GROUND_FENCE_SE: u8 = 3u8
+pub const RAIL_GROUND_FENCE_SENW: u8 = 4u8
+pub const RAIL_GROUND_FENCE_NE: u8 = 5u8
+pub const RAIL_GROUND_FENCE_SW: u8 = 6u8
+pub const RAIL_GROUND_FENCE_NESW: u8 = 7u8
+pub const RAIL_GROUND_FENCE_VERT1: u8 = 8u8
+pub const RAIL_GROUND_FENCE_VERT2: u8 = 9u8
+pub const RAIL_GROUND_FENCE_HORIZ1: u8 = 10u8
+pub const RAIL_GROUND_FENCE_HORIZ2: u8 = 11u8
+pub const RAIL_GROUND_SNOW_DESERT: u8 = 12u8
 pub const RAIL_GROUND_HALFTILE_WATER: u8 = 13u8
+pub const RAIL_GROUND_HALFTILE_SNOW: u8 = 14u8
+pub const TRACK_BIT_3WAY_NE: u8 = TRACK_BIT_X | TRACK_BIT_UPPER | TRACK_BIT_RIGHT
+pub const TRACK_BIT_3WAY_SE: u8 = TRACK_BIT_Y | TRACK_BIT_LOWER | TRACK_BIT_RIGHT
+pub const TRACK_BIT_3WAY_SW: u8 = TRACK_BIT_X | TRACK_BIT_LOWER | TRACK_BIT_LEFT
+pub const TRACK_BIT_3WAY_NW: u8 = TRACK_BIT_Y | TRACK_BIT_UPPER | TRACK_BIT_LEFT
 
 /// port of: src/track_type.h::Track
 pub const TRACK_X: u8 = 0u8
@@ -2588,4 +2605,61 @@ test "rail map accessors match MakeRailNormal/MakeRailDepot" {
     assert get_rail_depot_direction(map, dtile) == 2u8
     assert get_rail_depot_track(map, dtile) == TRACK_X
     assert get_rail_type(map, dtile) == RAILTYPE_MONO
+}
+
+fn is_non_continuous_foundation(f: u8) -> bool {
+    return f >= FOUNDATION_STEEP_BOTH && f <= FOUNDATION_RAIL_N
+}
+
+/// port of: src/rail_cmd.cpp::TileLoop_Rail (temperate grass/fence base + halftile water)
+pub fn tile_loop_rail(mut st: CommandState, tile: u32) -> bool fails { std.Malformed } {
+    let old_ground = get_rail_ground_type(st.map, tile)
+    if old_ground == RAIL_GROUND_HALFTILE_WATER {
+        return tile_loop_water(mut st, tile)?
+    }
+    let mut_new = RAIL_GROUND_GRASS
+    if is_plain_rail(st.map, tile) && old_ground != RAIL_GROUND_BARREN {
+        let rail = get_track_bits(st.map, tile)
+        let owner = get_tile_owner(st.map, tile)
+        let mut_fences = 0u8
+        let dirs: Vec<u8> = [DIAGDIR_NE, DIAGDIR_SE, DIAGDIR_SW, DIAGDIR_NW]
+        let bits: Vec<u8> = [TRACK_BIT_3WAY_NE, TRACK_BIT_3WAY_SE, TRACK_BIT_3WAY_SW, TRACK_BIT_3WAY_NW]
+        let di = 0u64
+        while di < 4u64 {
+            let d = dirs[di]
+            if (rail & bits[di]) == 0u8 {
+                let t2 = tile_add_by_diag_dir(st.map, tile, d)
+                let mut_fence = false
+                if !is_valid_tile(st.map, t2) { mut_fence = true }
+                else {
+                    let ty = get_tile_type(st.map, t2)
+                    if ty == TILE_HOUSE || ty == TILE_INDUSTRY || ty == TILE_ROAD || ty == TILE_TUNNELBRIDGE {
+                        mut_fence = true
+                    } else if ty == TILE_OBJECT {
+                        mut_fence = true
+                    } else if !is_tile_owner(st.map, t2, owner) {
+                        mut_fence = true
+                    }
+                }
+                if mut_fence { mut_fences = mut_fences | (1u8 << d) }
+            }
+            di += 1u64
+        }
+        if mut_fences == 0u8 { mut_new = RAIL_GROUND_GRASS }
+        else if mut_fences == 1u8 { mut_new = RAIL_GROUND_FENCE_NE }
+        else if mut_fences == 2u8 { mut_new = RAIL_GROUND_FENCE_SE }
+        else if mut_fences == 4u8 { mut_new = RAIL_GROUND_FENCE_SW }
+        else if mut_fences == 8u8 { mut_new = RAIL_GROUND_FENCE_NW }
+        else if mut_fences == 5u8 { mut_new = RAIL_GROUND_FENCE_NESW }
+        else if mut_fences == 10u8 { mut_new = RAIL_GROUND_FENCE_SENW }
+        else if mut_fences == 3u8 { mut_new = RAIL_GROUND_FENCE_VERT1 }
+        else if mut_fences == 9u8 { mut_new = RAIL_GROUND_FENCE_HORIZ2 }
+        else if mut_fences == 6u8 { mut_new = RAIL_GROUND_FENCE_HORIZ1 }
+        else if mut_fences == 12u8 { mut_new = RAIL_GROUND_FENCE_VERT2 }
+        else { fail std.Malformed { at: tile.to_u64() } }
+    }
+    if old_ground != mut_new {
+        set_rail_ground_type(mut st.map, tile, mut_new)
+    }
+    return true
 }
