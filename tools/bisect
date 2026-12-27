@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""V2 first-divergence bisector: compare oracle and Blood runtime state tick-by-tick."""
-import os, subprocess, sys, tempfile
+"""V2 first-divergence bisector (oracle vs Blood runtime state + savegame chunks).
+
+Usage: python3 tools/bisect <save> <days>
+Writes docs/NEXT.md in the format documented by that file.
+"""
+import importlib.util, json, os, re, subprocess, sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+NEXT = ROOT / "docs/NEXT.md"
 
 def parse_state(text):
     out = {}
@@ -21,48 +27,250 @@ def parse_state(text):
             out[p[0]] = " ".join(p[1:])
     return out
 
-def main():
-    if len(sys.argv) < 4:
-        print("usage: tools/bisect ROOT SAVE MAX_TICKS [START_TICK]")
-        return 2
-    root, save, max_ticks = sys.argv[1], sys.argv[2], int(sys.argv[3])
-    start = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+def env_blood():
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
-    b = subprocess.run(["blood", "build", "game_run.main", "-o", "/tmp/game_run"], cwd=ROOT, env=env, capture_output=True, text=True)
+    return env
+
+def oracle_env():
+    env = os.environ.copy()
+    env.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480",
+                "HOME": str(ROOT / "oracle/home")})
+    return env
+
+def run_oracle(save, script_text, tag="x"):
+    script = Path(f"/tmp/bisect_{tag}.txt")
+    script.write_text(script_text)
+    env = oracle_env()
+    env["OTTD_ORACLE_SCRIPT"] = str(script)
+    r = subprocess.run([str(ROOT / "oracle/build/openttd"), "-v", "oracle", "-s", "null",
+                        "-m", "null", "-b", "8bpp-simple", "-I", "OpenGFX", "-g",
+                        str(ROOT / "oracle/saves" / f"{save}.sav")],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"oracle failure: {r.stdout} {r.stderr}")
+
+def oracle_state(save, ticks, tag="o"):
+    st = Path(f"/tmp/bisect_{tag}.state")
+    run_oracle(save, f"ticks {ticks}\ndump-state {st}\nquit\n", tag)
+    return parse_state(st.read_text(errors="ignore"))
+
+def blood_state(save, ticks_limit, map_path="", save_path="", tag="b"):
+    r = subprocess.run(["/tmp/game_run", str(ROOT), save, "0", str(ticks_limit), map_path, save_path],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"blood failure: {r.stdout} {r.stderr}")
+    return parse_state(r.stdout), r.stdout
+
+def state_diff(a, b):
+    keys = sorted(set(a) | set(b))
+    return [(k, a.get(k), b.get(k)) for k in keys if a.get(k) != b.get(k)]
+
+def field_diff_from_state(av, cv, key):
+    if av is None or cv is None:
+        return key, av, cv
+    if key.startswith(("town ", "industry ", "vehicle ")):
+        obj = key.split()[1]
+        pa = av.split(); pc = cv.split()
+        for i in range(min(len(pa), len(pc))):
+            if pa[i] != pc[i]:
+                name = pa[i - 1] if i > 0 else f"token{i}"
+                return obj, name, pa[i], pc[i]
+        return obj, "line", av, cv
+    return "0", key, av, cv
+
+def load_audit_helpers():
+    spec = importlib.util.spec_from_file_location("v2audit", ROOT / "tools/v2-audit.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def chunk_diff_detail(osav, bsave):
+    V = load_audit_helpers()
+    oc = V.raw_chunks(osav)
+    bc = V.raw_chunks(bsave)
+    tags = list(oc.keys()) + [t for t in bc if t not in oc]
+    for tag in tags:
+        if tag not in oc or tag not in bc:
+            return tag, "0", "presence", "present" if tag in oc else "missing", "present" if tag in bc else "missing"
+        if oc[tag][1] == bc[tag][1]:
+            continue
+        if tag in V.MAP_TAGS:
+            a, b = oc[tag][1], bc[tag][1]
+            pos = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
+            return tag, "0", f"byte[{pos}]", hex(a[pos]) if pos < len(a) else "<end>", hex(b[pos]) if pos < len(b) else "<end>"
+        fa = V.chunk_fields(oc[tag])
+        fb = V.chunk_fields(bc[tag])
+        if fa is None or fb is None:
+            return tag, "0", "bytes", oc[tag][1].hex()[:16], bc[tag][1].hex()[:16]
+        for i in range(max(len(fa), len(fb))):
+            if i >= len(fa):
+                return tag, str(fb[i][0]), "<record>", "missing", "present"
+            if i >= len(fb):
+                return tag, str(fa[i][0]), "<record>", "present", "missing"
+            i1, da = fa[i]; i2, db = fb[i]
+            for path in sorted(set(da) | set(db)):
+                if da.get(path) != db.get(path):
+                    va = da.get(path); vb = db.get(path)
+                    return tag, str(i1), path, va.hex() if isinstance(va, (bytes, bytearray)) else str(va), vb.hex() if isinstance(vb, (bytes, bytearray)) else str(vb)
+        return tag, "0", "hash", "diff", "diff"
+    return None
+
+def next_unverified_file():
+    p = ROOT / "docs/PORT_MAP.md"
+    if not p.exists():
+        return None
+    for line in p.read_text().splitlines():
+        m = re.match(r"\|\s*\d+\s*\|\s*`([^`]+)`\s*\|\s*([A-Z-]+)\s*\|", line)
+        if m and m.group(2) != "STATE-VERIFIED":
+            return m.group(1), m.group(2)
+    return None
+
+def suspect_for(chunk, key):
+    if chunk == "CITY" or key.startswith("town "):
+        return "src/town_cmd.cpp::TownTickHandler"
+    if chunk == "INDY" or key.startswith("industry "):
+        return "src/industry_cmd.cpp::IndustryTick"
+    if chunk == "VEHS" or key.startswith("vehicle "):
+        return "src/effectvehicle.cpp::EffectVehicle::Tick"
+    if chunk == "ANIT":
+        return "src/animated_tile.cpp::AnimateAnimatedTiles"
+    if chunk == "ECMY":
+        return "src/economy.cpp::RecomputePrices"
+    if chunk == "DATE":
+        return "src/timer/timer_game_economy.cpp::TimerManager<TimerGameEconomy>::Elapsed"
+    if chunk in ("MAPT", "MAPH", "MAPO", "MAP2", "M3LO", "M3HI", "MAP5", "MAPE", "MAP7", "MAP8") or key == "map_checksum":
+        return "src/map.cpp::Map::Map"
+    if chunk == "PLYR":
+        return "src/company_cmd.cpp::GenerateCompanyColour"
+    return "src/saveload/saveload.cpp::SlLoadChunk"
+
+def git_sha():
+    r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else "unknown"
+
+def write_next(lines):
+    NEXT.write_text("# NEXT (generated by tools/bisect – do not edit by hand)\n\n" + "\n".join(lines) + "\n")
+
+def main():
+    if len(sys.argv) < 3:
+        print("usage: tools/bisect <save> <days>")
+        return 2
+    save = sys.argv[1]
+    days = int(sys.argv[2])
+    milestone = (ROOT / "docs/MILESTONE_LOCK").read_text().strip() if (ROOT / "docs/MILESTONE_LOCK").exists() else "M3d"
+    env = env_blood()
+    b = subprocess.run(["blood", "build", "game_run.main", "-o", "/tmp/game_run"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
     if b.returncode != 0:
         print(b.stdout + b.stderr)
         return 2
-    oracle = ROOT / "oracle/build/openttd"
-    oenv = os.environ.copy()
-    oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
-    for n in range(start, max_ticks + 1):
-        ostate = f"/tmp/bisect_oracle_{n}.state"
-        script = f"/tmp/bisect_oracle_{n}.txt"
-        Path(script).write_text(f"ticks {n}\ndump-state {ostate}\nquit\n")
-        oenv["OTTD_ORACLE_SCRIPT"] = script
-        o = subprocess.run([str(oracle), "-v", "oracle", "-s", "null", "-m", "null", "-b", "8bpp-simple",
-                            "-I", "OpenGFX", "-g", str(ROOT / "oracle/saves" / f"{save}.sav")],
-                           cwd=ROOT, env=oenv, capture_output=True, text=True)
-        if o.returncode != 0:
-            print(f"BISECT oracle failure at tick {n}")
-            return 2
-        # Oracle startup executes one tick before script; Blood raw ticks N+1 reaches same tick.
-        br = subprocess.run(["/tmp/game_run", str(ROOT), save, "0", str(n + 1)], capture_output=True, text=True)
-        if br.returncode != 0:
-            print(f"BISECT blood failure at tick {n}: {br.stdout} {br.stderr}")
-            return 2
-        a = parse_state(Path(ostate).read_text(errors="ignore"))
-        c = parse_state(br.stdout)
-        keys = sorted(set(a) | set(c))
-        diffs = [(k, a.get(k), c.get(k)) for k in keys if a.get(k) != c.get(k)]
-        if diffs:
-            k, av, cv = diffs[0]
-            tick = a.get("tick", c.get("tick", "?"))
-            print(f"BISECT DIFF tick={tick} script_ticks={n} key={k} oracle={av!r} blood={cv!r}")
+    # Determine end tick from oracle run-days and initial tick from oracle ticks 0.
+    end_state = Path("/tmp/bisect_end.state")
+    run_oracle(save, f"run-days {days}\ndump-state {end_state}\nquit\n", "end")
+    end_tick = None
+    for line in end_state.read_text(errors="ignore").splitlines():
+        if line.startswith("tick "):
+            end_tick = int(line.split()[1]); break
+    start_state = Path("/tmp/bisect_start.state")
+    run_oracle(save, f"ticks 0\ndump-state {start_state}\nquit\n", "start")
+    start_tick = None
+    for line in start_state.read_text(errors="ignore").splitlines():
+        if line.startswith("tick "):
+            start_tick = int(line.split()[1]); break
+    if end_tick is None or start_tick is None:
+        print("BISECT cannot read oracle tick")
+        return 2
+    target = end_tick - start_tick  # oracle script ticks; Blood uses ticks_limit = target + 1
+
+    def differs(n):
+        a = oracle_state(save, n, "probe")
+        c, _ = blood_state(save, n + 1, tag="probe")
+        return bool(state_diff(a, c))
+
+    # First check the full endpoint state.
+    end_o = oracle_state(save, target, "endprobe")
+    end_b, _ = blood_state(save, target + 1, tag="endprobe")
+    first = None
+    if state_diff(end_o, end_b):
+        lo, hi = 0, target
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if differs(mid):
+                hi = mid
+            else:
+                lo = mid + 1
+        first = lo
+    else:
+        # State matched: check savegame chunks at the endpoint.
+        osav = "/tmp/bisect_oracle.sav"; bsave = "/tmp/bisect_blood.sav"
+        ost = "/tmp/bisect_oracle_end.state"
+        run_oracle(save, f"ticks {target}\ndump-state {ost}\nsave {osav}\nquit\n", "endsave")
+        _, _ = blood_state(save, target + 1, save_path=bsave, tag="endsave")
+        detail = chunk_diff_detail(osav, bsave)
+        if detail is not None:
+            tag, obj, field, ov, bv = detail
+            tick = end_tick
+            lines = [
+                f"milestone: {milestone}",
+                f"save: {save} days: {days}",
+                f"first_divergence: tick {tick} chunk {tag} object {obj} field {field} oracle={ov} blood={bv}",
+                f"suspect: {suspect_for(tag, field)} (from docs/ast call graph)",
+                f"command: python3 tools/bisect {save} {days}",
+                f"generated: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} at {git_sha()}",
+            ]
+            write_next(lines)
+            print(lines[2])
+            print("BISECT DIFF " + " ".join(lines[2].split()[1:]))
             return 1
-    print(f"BISECT OK save={save} ticks={max_ticks}")
-    return 0
+
+    if first is None:
+        nf = next_unverified_file()
+        lines = [
+            f"milestone: {milestone}",
+            f"save: {save} days: {days}",
+            "first_divergence: none",
+            f"next_file: {nf[0]} ({nf[1]})" if nf else "next_file: none",
+            f"command: python3 tools/bisect {save} {days}",
+            f"generated: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} at {git_sha()}",
+        ]
+        write_next(lines)
+        print(f"BISECT OK save={save} days={days} tick={end_tick}")
+        return 0
+
+    # Detail at the first diverging tick.
+    ost = "/tmp/bisect_oracle.sav.state"; osav = "/tmp/bisect_oracle.sav"
+    bsave = "/tmp/bisect_blood.sav"
+    run_oracle(save, f"ticks {first}\ndump-state {ost}\nsave {osav}\nquit\n", "first")
+    bstate, _ = blood_state(save, first + 1, save_path=bsave, tag="first")
+    ostate = parse_state(Path(ost).read_text(errors="ignore"))
+    diffs = state_diff(ostate, bstate)
+    tick = start_tick + first
+    if diffs:
+        key, av, cv = diffs[0]
+        obj, field, ov, bv = field_diff_from_state(av, cv, key)
+        chunk = "STATE"
+        # Prefer a savegame chunk divergence if one exists at this tick.
+        detail = chunk_diff_detail(osav, bsave)
+        if detail is not None:
+            chunk, obj, field, ov, bv = detail
+    else:
+        detail = chunk_diff_detail(osav, bsave)
+        if detail is None:
+            detail = ("STATE", "0", "unknown", "diff", "diff")
+        chunk, obj, field, ov, bv = detail
+    lines = [
+        f"milestone: {milestone}",
+        f"save: {save} days: {days}",
+        f"first_divergence: tick {tick} chunk {chunk} object {obj} field {field} oracle={ov} blood={bv}",
+        f"suspect: {suspect_for(chunk, field)} (from docs/ast call graph)",
+        f"command: python3 tools/bisect {save} {days}",
+        f"generated: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} at {git_sha()}",
+    ]
+    write_next(lines)
+    print(lines[2])
+    print("BISECT DIFF " + " ".join(lines[2].split()[1:]))
+    return 1
 
 if __name__ == "__main__":
     sys.exit(main())

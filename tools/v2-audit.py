@@ -45,7 +45,7 @@ def allowed_field(tag, path):
 
 def raw_chunks(path):
     b = Path(path).read_bytes()
-    raw = lzma.decompress(b[8:])
+    raw = b[8:] if b[:4] == b"OTTN" else lzma.decompress(b[8:])
     pos = 0
     out = {}
     while pos + 4 <= len(raw):
