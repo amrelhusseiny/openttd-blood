@@ -65,6 +65,7 @@ pub fn cmd_build_ship(
             mut_v.vehicle_flags = mut_v.vehicle_flags | VEHICLE_FLAG_BUILT_AS_PROTOTYPE
         }
         mut_v.cached_cargo_age_period = e.cargo_age_period
+        mut_v.track = 0x80u8 // TrackBits{Track::Depot}
         mut_v.group_id = 0xFFFEu16
         st.vehicles[new_id.to_u64()] = mut_v
     }

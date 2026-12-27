@@ -786,11 +786,15 @@ fn train_chain_in_depot(st: CommandState, front: Vehicle) -> bool {
 
 /// port of: src/vehicle_base.h::Vehicle::IsStoppedInDepot
 fn vehicle_is_stopped_in_depot(st: CommandState, front: Vehicle) -> bool {
-    if (front.subtype & GVSF_FRONT) != 0u8 && (front.vehstatus & VEHSTATE_STOPPED) == 0u8 {
+    let is_primary = if front.vtype == VEHICLE_TYPE_SHIP { true } else { (front.subtype & GVSF_FRONT) != 0u8 }
+    if is_primary && (front.vehstatus & VEHSTATE_STOPPED) == 0u8 {
         return false
     }
     if front.vtype == VEHICLE_TYPE_ROAD {
         return is_road_depot_tile(st.map, front.tile) && front.road_state == 0xFEu8
+    }
+    if front.vtype == VEHICLE_TYPE_SHIP {
+        return is_ship_depot_tile(st.map, front.tile) && front.track == 0x80u8
     }
     return train_chain_in_depot(st, front)
 }
@@ -1173,8 +1177,9 @@ pub fn cmd_start_stop_vehicle(
     if vopt is .None { return cmd_error() }
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
-    if v.vtype != VEHICLE_TYPE_TRAIN && v.vtype != VEHICLE_TYPE_ROAD { fail std.Malformed { at: veh_id.to_u64() } }
-    if (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN && v.vtype != VEHICLE_TYPE_ROAD && v.vtype != VEHICLE_TYPE_SHIP { fail std.Malformed { at: veh_id.to_u64() } }
+    let is_primary = if v.vtype == VEHICLE_TYPE_SHIP { true } else { (v.subtype & GVSF_FRONT) != 0u8 }
+    if !is_primary { return cmd_error() }
     if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
     if (v.vehstatus & VEHSTATE_CRASHED) != 0u8 {
         return CommandCost.error(STR_ERROR_VEHICLE_IS_DESTROYED)
