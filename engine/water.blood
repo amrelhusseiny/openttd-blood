@@ -112,10 +112,26 @@ pub fn make_lock(mut map: GameMap, settings: TerrainSettings, tile: u32, owner: 
     make_lock_tile(mut map, settings, upper_tile, upper_owner, LOCK_PART_UPPER, dir, wc_upper)
 }
 
-/// port of: src/vehicle.cpp::EnsureNoVehicleOnGround (vehicle list belongs to C7-C10)
+/// port of: src/vehicle.cpp::EnsureNoVehicleOnGround
 pub fn ensure_no_vehicle_on_ground(mut st: CommandState, tile: u32) -> CommandCost {
-    let _ = st
-    let _ = tile
+    let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.tile == tile {
+            // Skip disaster vehicles and aircraft shadows.
+            if v.vtype == 5u8 || (v.vtype == VEHICLE_TYPE_AIRCRAFT && v.subtype == 4u8) {
+                i += 1u64
+                continue
+            }
+            if v.z_pos > z {
+                i += 1u64
+                continue
+            }
+            return CommandCost.error(0x1091u32 + v.vtype.to_u32())
+        }
+        i += 1u64
+    }
     return CommandCost.new()
 }
 

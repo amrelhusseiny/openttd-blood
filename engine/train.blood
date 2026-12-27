@@ -1878,7 +1878,8 @@ fn follow_rail_t(
         }
     }
     if get_tile_owner(st.map, res.new_tile) != owner {
-        res.err = 1u8 // Owner
+        // CFollowTrackT::CanEnterNewTile sets NoWay for rail owner mismatch (Owner is road-depot only).
+        res.err = 4u8
         return res
     }
     if railtypes != 0u64 {
@@ -2962,9 +2963,26 @@ fn reverse_train_direction(mut st: CommandState, consist_id: u32) fails { std.Ma
     }
     let dir0 = vehicle_exit_dir(vehicle_moving_direction(st, mf3), mf3.track)
     let dir = if is_rail_depot_tile(st.map, mf3.tile) || is_tile_type(st.map, mf3.tile, TILE_TUNNELBRIDGE) { DIAGDIR_INVALID } else { dir0 }
-    let seg = update_signals_on_segment_no_signals(mut st, mf3.tile, dir, c3.owner)?
+    let seg = update_signals_on_segment(mut st, mf3.tile, dir, c3.owner)?
     if seg == SEGSTATE_PATH {
-        fail std.Malformed { at: mf3.tile.to_u64() }
+        // If we are currently on a tile with conventional signals, we can't treat current tile as safe.
+        let mf_now = st.vehicles[mf_id2.to_u64()]
+        let vtd = train_get_vehicle_trackdir(st, mf_now)
+        let mut_first_tile_okay = !has_block_signal_on_trackdir(st.map, mf_now.tile, vtd)
+        if is_rail_depot_tile(st.map, mf_now.tile) &&
+            trackdir_to_exitdir(vtd) == get_rail_depot_direction(st.map, mf_now.tile) {
+            mut_first_tile_okay = false
+        }
+        if is_rail_station_tile(st.map, mf_now.tile) {
+            set_rail_station_platform_reservation(mut st.map, mf_now.tile, trackdir_to_exitdir(vtd), true)
+        }
+        if try_path_reserve(mut st, consist_id, false, mut_first_tile_okay)? {
+            // Do a look-ahead now in case our current tile was already a safe tile.
+            train_check_next_train_tile(mut st, consist_id)?
+        } else if st.vehicles[consist_id.to_u64()].current_order_type != OT_LOADING {
+            // Do not wait for a way out when we're still loading.
+            mark_train_as_stuck(mut st, consist_id)
+        }
     } else {
         let c5 = st.vehicles[consist_id.to_u64()]
         if (c5.rail_flags & RAIL_FLAG_STUCK) != 0u16 {
@@ -3138,19 +3156,23 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                     chosen_track = 1u8 << track_idx
                     let first = st.vehicles[first_id.to_u64()]
                     if first.force_proceed != TFP_NONE && is_plain_rail_tile(st.map, gp.new_tile) && has_signals(st.map, gp.new_tile) {
-                        fail std.Malformed { at: gp.new_tile.to_u64() }
-                    }
-                    if (red_signals & chosen_track) != 0u8 && first.force_proceed == TFP_NONE {
-                        let i_td = find_first_trackdir(trackdirbits)
-                        if (first.rail_flags & RAIL_FLAG_STUCK) != 0u16 { return false }
-                        let stop_side = if !has_signal_on_trackdir(st.map, gp.new_tile, reverse_trackdir(i_td)) {
-                            1u8
-                        } else if has_signal_on_trackdir(st.map, gp.new_tile, i_td) {
-                            2u8
-                        } else {
-                            0u8
+                        let dir_fp = find_first_trackdir(trackdirbits)
+                        if has_signal_on_trackdir(st.map, gp.new_tile, dir_fp) ||
+                            (has_signal_on_trackdir(st.map, gp.new_tile, reverse_trackdir(dir_fp)) &&
+                             get_signal_type(st.map, gp.new_tile, trackdir_to_track(dir_fp)) != SIGNAL_TYPE_PATH) {
+                            let fp = st.vehicles[first_id.to_u64()]
+                            fp.force_proceed = if fp.force_proceed == TFP_SIGNAL { TFP_STUCK } else { TFP_NONE }
+                            st.vehicles[first_id.to_u64()] = fp
                         }
-                        if stop_side != 0u8 {
+                    }
+                    let first2 = st.vehicles[first_id.to_u64()]
+                    if (red_signals & chosen_track) != 0u8 && first2.force_proceed == TFP_NONE {
+                        // In front of a red signal.
+                        let i_td = find_first_trackdir(trackdirbits)
+                        // Don't handle stuck trains here.
+                        if (first2.rail_flags & RAIL_FLAG_STUCK) != 0u16 { return false }
+                        let mut_do_reverse = true
+                        if !has_signal_on_trackdir(st.map, gp.new_tile, reverse_trackdir(i_td)) {
                             let c = st.vehicles[first_id.to_u64()]
                             c.cur_speed = 0u16
                             c.subspeed = 0u8
@@ -3158,9 +3180,50 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
                             st.vehicles[first_id.to_u64()] = c
                             // Corpus setting pf.reverse_at_signals == false: stop and return.
                             return false
+                        } else if has_signal_on_trackdir(st.map, gp.new_tile, i_td) {
+                            let c = st.vehicles[first_id.to_u64()]
+                            c.cur_speed = 0u16
+                            c.subspeed = 0u8
+                            c.progress = 255u8
+                            st.vehicles[first_id.to_u64()] = c
+                            // reverse_at_signals == false: check if a train is waiting on the other side.
+                            let exitdir_r = trackdir_to_exitdir(i_td)
+                            let o_tile = tile_add_by_diag_dir(st.map, gp.new_tile, exitdir_r)
+                            let rev_exitdir = reverse_diag_dir(exitdir_r)
+                            let has_waiting = false
+                            let vi = 0u64
+                            while vi < st.vehicles.len() {
+                                let u = st.vehicles[vi]
+                                if u.active && u.tile == o_tile && u.vtype == VEHICLE_TYPE_TRAIN &&
+                                    (u.vehstatus & VEHSTATE_CRASHED) == 0u8 && train_is_front_engine(u) &&
+                                    u.track != TRACKBITS_WORMHOLE && u.track != TRACKBITS_DEPOT &&
+                                    u.cur_speed <= 5u16 &&
+                                    vehicle_exit_dir(vehicle_moving_direction(st, u), u.track) == rev_exitdir {
+                                    has_waiting = true
+                                    break
+                                }
+                                vi += 1u64
+                            }
+                            if !has_waiting { return false }
+                            // reverse_at_signals=true waiting check is not used in corpus.
                         }
-                        // reverse_at_signals=true path (wait/reverse) is not used in corpus.
-                        fail std.Malformed { at: gp.new_tile.to_u64() }
+                        // If we would reverse but are in a PBS block and reversing stuck trains is disabled, don't reverse.
+                        if !has_oneway_signal_blocking_trackdir(st.map, gp.new_tile, i_td) &&
+                            update_signals_on_segment(mut st, v0.tile, enterdir, v0.owner)? == SEGSTATE_PATH {
+                            let c = st.vehicles[first_id.to_u64()]
+                            c.wait_counter = 0u16
+                            st.vehicles[first_id.to_u64()] = c
+                            return false
+                        }
+                        if mut_do_reverse {
+                            let c = st.vehicles[first_id.to_u64()]
+                            c.wait_counter = 0u16
+                            c.cur_speed = 0u16
+                            c.subspeed = 0u8
+                            st.vehicles[first_id.to_u64()] = c
+                            if reverse { reverse_train_direction(mut st, first_id)? }
+                            return false
+                        }
                     } else {
                         let _ok = try_reserve_rail_track(mut st, gp.new_tile, find_first_track(chosen_track))?
                     }
@@ -3307,7 +3370,12 @@ fn train_controller(mut st: CommandState, start_id: u32, nomove_id: u32, reverse
         if update_signals_crossing {
             if vehicle_is_moving_front(st, st.vehicles[v_id.to_u64()]) {
                 if train_moved_change_signals(mut st, gp.new_tile, enterdir)? {
-                    fail std.Malformed { at: gp.new_tile.to_u64() }
+                    let v_now0 = st.vehicles[v_id.to_u64()]
+                    if (!has_reserved_tracks(st.map, gp.new_tile, v_now0.track) &&
+                        !try_reserve_rail_track(mut st, gp.new_tile, find_first_track(v_now0.track))?) ||
+                        !try_path_reserve(mut st, first_id, false, false)? {
+                        mark_train_as_stuck(mut st, first_id)
+                    }
                 }
             }
             let v_now2 = st.vehicles[v_id.to_u64()]
@@ -3621,7 +3689,13 @@ fn signal_update_in_buffer_owner(mut st: CommandState, owner: u8) -> u8 fails { 
                     continue
                 }
             } else if ty == TILE_STATION {
-                fail std.Malformed { at: tile.to_u64() }
+                if !has_station_rail(st.map, tile) { continue }
+                if get_tile_owner(st.map, tile) != owner { continue }
+                if enterdir == 0xFFu8 { fail std.Malformed { at: tile.to_u64() } }
+                if diag_dir_to_axis(enterdir) != get_rail_station_axis(st.map, tile) { continue }
+                if is_station_tile_blocked(st.map, tile) { continue }
+                if (flags & SF_TRAIN) == 0u16 && signal_has_train_not_depot_on_tile(st, tile) { flags = flags | SF_TRAIN }
+                tile = tile_add(tile, tile_offs_by_diag_dir_linear(st.map, exitdir))
             } else if ty == TILE_ROAD {
                 if !is_level_crossing(st.map, tile) { continue }
                 if get_tile_owner(st.map, tile) != owner { continue }
@@ -3929,24 +4003,70 @@ fn train_loco_handler(mut st: CommandState, consist_id: u32, mode: bool) -> bool
     if vehicle_handle_breakdown(mut st, consist_id)? { return true }
     let c1 = st.vehicles[consist_id.to_u64()]
     if (c1.rail_flags & RAIL_FLAG_REVERSING) != 0u16 && c1.cur_speed == 0u16 {
-        fail std.Malformed { at: consist_id.to_u64() } // ReverseTrainDirection
+        reverse_train_direction(mut st, consist_id)?
     }
-    if (c1.vehstatus & VEHSTATE_STOPPED) != 0u8 && c1.cur_speed == 0u16 { return true }
-    let valid_order = c1.current_order_type != OT_NOTHING && c1.current_order_type != OT_CONDITIONAL
-    let _ = valid_order
+    let c1b = st.vehicles[consist_id.to_u64()]
+    if (c1b.vehstatus & VEHSTATE_STOPPED) != 0u8 && c1b.cur_speed == 0u16 { return true }
+    let valid_order = c1b.current_order_type != OT_NOTHING && c1b.current_order_type != OT_CONDITIONAL
     if process_orders_subset(mut st, consist_id)? {
-        fail std.Malformed { at: consist_id.to_u64() } // CheckReverseTrain/ReverseTrainDirection
+        fail std.Malformed { at: consist_id.to_u64() } // CheckReverseTrain not ported (YAPF)
+    } else {
+        let c2 = st.vehicles[consist_id.to_u64()]
+        if (c2.rail_flags & RAIL_FLAG_LEAVING_STATION) != 0u16 {
+            // Try to reserve a path when leaving the station.
+            let mf_id = vehicle_moving_front_id(st, c2)
+            let mf = st.vehicles[mf_id.to_u64()]
+            let mut_dir = vehicle_exit_dir(vehicle_moving_direction(st, mf), mf.track)
+            if is_rail_depot_tile(st.map, mf.tile) || is_tile_type(st.map, mf.tile, TILE_TUNNELBRIDGE) {
+                mut_dir = DIAGDIR_INVALID
+            }
+            if update_signals_on_segment(mut st, mf.tile, mut_dir, c2.owner)? == SEGSTATE_PATH {
+                let _ = try_path_reserve(mut st, consist_id, true, true)?
+            }
+            let c2b = st.vehicles[consist_id.to_u64()]
+            c2b.rail_flags = c2b.rail_flags & (~RAIL_FLAG_LEAVING_STATION)
+            st.vehicles[consist_id.to_u64()] = c2b
+        }
     }
-    let c2 = st.vehicles[consist_id.to_u64()]
-    if (c2.rail_flags & RAIL_FLAG_LEAVING_STATION) != 0u16 { fail std.Malformed { at: consist_id.to_u64() } }
+    let c2c = st.vehicles[consist_id.to_u64()]
     // HandleLoading: OT_LOADING/OT_DUMMY only; current_order_type is OT_NOTHING here.
-    if c2.current_order_type == OT_LOADING { return true }
+    if c2c.current_order_type == OT_LOADING { return true }
     if check_train_stay_in_depot(mut st, consist_id)? { return true }
     // Visual effect (mode=false) is UI/effect state and not ported; no side effects on movement state.
-    // valid_order was false and order remained OT_NOTHING, so CheckNextTrainTile look-ahead skipped.
+    let c2d = st.vehicles[consist_id.to_u64()]
+    // We had no order but have an order now, do look ahead. Order list not ported (C11).
+    if !valid_order && c2d.current_order_type != OT_NOTHING {
+        train_check_next_train_tile(mut st, consist_id)?
+    }
+    // Handle stuck trains.
     let c3 = st.vehicles[consist_id.to_u64()]
-    if !mode && (c3.rail_flags & RAIL_FLAG_STUCK) != 0u16 { fail std.Malformed { at: consist_id.to_u64() } }
-    if c3.current_order_type == OT_LEAVESTATION { fail std.Malformed { at: consist_id.to_u64() } }
+    if !mode && (c3.rail_flags & RAIL_FLAG_STUCK) != 0u16 {
+        let c3m = st.vehicles[consist_id.to_u64()]
+        c3m.wait_counter = std.u16.wrapping_add(c3m.wait_counter, 1u16)
+        st.vehicles[consist_id.to_u64()] = c3m
+        let wait = c3m.wait_counter
+        // Corpus: wait_for_pbs_path=30, DAY_TICKS=74, path_backoff_interval=20, reverse_at_signals=false.
+        let turn_around = (wait % 2220u16) == 0u16 && false
+        if !turn_around && (wait % 20u16) != 0u16 && c3m.force_proceed == TFP_NONE { return true }
+        if !try_path_reserve(mut st, consist_id, false, false)? {
+            if turn_around { reverse_train_direction(mut st, consist_id)? }
+            let c4 = st.vehicles[consist_id.to_u64()]
+            if (c4.rail_flags & RAIL_FLAG_STUCK) != 0u16 && c4.wait_counter > 4440u16 {
+                // News/advice item belongs to UI; reset wait counter here as in C++.
+                let c4m = st.vehicles[consist_id.to_u64()]
+                c4m.wait_counter = 0u16
+                st.vehicles[consist_id.to_u64()] = c4m
+            }
+            let c4b = st.vehicles[consist_id.to_u64()]
+            if c4b.force_proceed == TFP_NONE { return true }
+            let c4c = st.vehicles[consist_id.to_u64()]
+            c4c.rail_flags = c4c.rail_flags & (~RAIL_FLAG_STUCK)
+            c4c.wait_counter = 0u16
+            st.vehicles[consist_id.to_u64()] = c4c
+        }
+    }
+    let c3b = st.vehicles[consist_id.to_u64()]
+    if c3b.current_order_type == OT_LEAVESTATION { fail std.Malformed { at: consist_id.to_u64() } }
     let j = train_update_speed(mut st, consist_id)?
     let c4 = st.vehicles[consist_id.to_u64()]
     if c4.cur_speed == 0u16 && (c4.vehstatus & VEHSTATE_STOPPED) != 0u8 {

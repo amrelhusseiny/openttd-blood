@@ -1395,6 +1395,8 @@ fn internal_execute_process_result(mut st: CommandState, cmd: u64, cmd_flags: Co
     }
 
     if extra_cash != 0i64 && res_exec.get_cost() == 0i64 {
+        // C++: UpdateSignalsInBuffer() is called even in this early-return case.
+        update_signals_in_buffer(mut st)?
         return command_cost_with_param(STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY, extra_cash.to_u64())
     }
 

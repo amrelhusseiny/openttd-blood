@@ -1753,7 +1753,14 @@ pub fn cmd_build_single_signal(
     }
 
     if flags.test(DoCommandFlag.Execute) {
-        // Reservation/train path hooks belong to the C7 train increment.
+        let mut_reserved_train: u32 = INVALID_VEHICLE_ID
+        // The new/changed signal could block our path; clear stale reservation here and redo later.
+        if has_reserved_tracks(st.map, tile, track_to_trackbit(track)) {
+            mut_reserved_train = get_train_for_reservation(st, tile, track)?
+            if mut_reserved_train != INVALID_VEHICLE_ID {
+                free_train_track_reservation(mut st, mut_reserved_train)?
+            }
+        }
         if !has_signals(st.map, tile) {
             set_has_signals(mut st.map, tile, true)
             set_signal_states(mut st.map, tile, 0x0Fu8)
@@ -1812,6 +1819,7 @@ pub fn cmd_build_single_signal(
         }
 
         if is_pbs_signal(mut_sigtype) {
+            // PBS signals should show red unless they are on reserved tiles without a train.
             let mask = get_present_signals(st.map, tile) & mask_on_track
             let reserved_ok = (get_rail_reservation_track_bits(st.map, tile) & track_to_trackbit(track)) != 0u8 &&
                 ensure_no_vehicle_on_ground(mut st, tile).succeeded()
@@ -1819,7 +1827,19 @@ pub fn cmd_build_single_signal(
             set_signal_states(mut st.map, tile,
                 if reserved_ok { states | mask } else { states & (~mask) })
         }
-        // MarkTileDirty / signal buffer / YAPF hooks are UI/train hooks.
+        // MarkTileDirtyByTile / YapfNotifyTrackLayoutChange are UI/pathfinder hooks.
+        let _ = add_track_to_signal_buffer(mut st, tile, track, st.current_company)?
+        if mut_reserved_train != INVALID_VEHICLE_ID && st.vehicles[mut_reserved_train.to_u64()].track != TRACKBITS_DEPOT {
+            let v = st.vehicles[mut_reserved_train.to_u64()]
+            let mf_id = vehicle_moving_front_id(st, v)
+            let mf = st.vehicles[mf_id.to_u64()]
+            let stopped_or_loading = ((v.vehstatus & VEHSTATE_STOPPED) != 0u8 && v.cur_speed == 0u16) ||
+                v.current_order_type == OT_LOADING
+            if !stopped_or_loading || !is_safe_waiting_position(st, v, mf.tile,
+                train_get_vehicle_trackdir(st, mf), true, true)? {
+                let _ = try_path_reserve(mut st, mut_reserved_train, true, false)?
+            }
+        }
     }
     return mut_cost
 }
