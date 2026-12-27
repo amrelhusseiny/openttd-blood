@@ -1,0 +1,48 @@
+#!/bin/sh
+# Run all automated checks available in this checkout (A1-C2 regressions and
+# current subsystem verifiers).  Exit non-zero on the first failure.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export PATH="$ROOT/vendor/blood:$PATH"
+cd "$ROOT"
+
+fail=0
+run() {
+    name=$1; shift
+    echo "== $name =="
+    if "$@"; then
+        echo "PASS $name"
+    else
+        echo "FAIL $name" >&2
+        fail=1
+    fi
+}
+
+# Unit/property tests across the workspace.
+run blood-test blood test
+
+# Standalone verifiers; each accepts the repository root as its argument.
+for tool in calendar-verify command-verify content-verify c4-verify c5-verify c6-verify c7-verify; do
+    entry=$(echo "$tool" | tr '-' '_').main
+    out="/tmp/check_all_$(echo "$tool" | tr '-' '_')"
+    echo "== build $tool =="
+    if blood build "$entry" -o "$out"; then
+        run "$tool" "$out" "$ROOT"
+    else
+        echo "FAIL build $tool" >&2
+        fail=1
+    fi
+done
+
+run fndiff python3 tools/fndiff/run.py
+
+# Generated skeleton package must remain syntactically valid.
+if [ -f port/package.blood ]; then
+    run port-skeletons sh -c 'cd port && blood check'
+fi
+
+if [ "$fail" -ne 0 ]; then
+    echo "CHECK-ALL FAILED" >&2
+    exit 1
+fi
+echo "CHECK-ALL OK"

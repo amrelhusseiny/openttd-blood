@@ -1,0 +1,20 @@
+// Blood side of the V1 function differential tests.
+namespace fndiff
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
+    let args = std.os.args()
+    let c = if args.len() > 0u64 { args[0].clone() } else { "rng".clone() }
+    if c == "rng" {
+        let r = engine.Randomizer.from_state(12345u32, 12345u32)
+        let i = 0u64
+        while i < 10000u64 {
+            let v = r.next()
+            let lim = if i == 0u64 { 0u32 } else if i == 1u64 { 1u32 } else if i == 2u64 { 0xFFFFFFFFu32 } else { (i.to_u32() % 65535u32) + 1u32 }
+            let s = engine.scale_to_limit(v, lim)
+            std.sys.Stdio.write_out("${v} ${s}\n")?
+            i += 1u64
+        }
+        return
+    }
+    fail std.Malformed { at: 0 }
+}
