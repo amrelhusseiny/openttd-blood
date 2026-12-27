@@ -1787,6 +1787,15 @@ fn road_find_path_to_dest(mut st: CommandState, v_id: u32, tile: u32, enterdir: 
     if is_road_depot_tile(st.map, tile) &&
         (!is_tile_owner(st.map, tile, v.owner) || get_road_depot_direction(st.map, tile) == enterdir) {
         mut_td_bits = 0u16
+    } else if is_tile_type(st.map, tile, TILE_STATION) && is_bay_road_stop_tile(st.map, tile) {
+        if !is_tile_owner(st.map, tile, v.owner) || get_bay_road_stop_dir(st.map, tile) == enterdir ||
+            v.next != INVALID_VEHICLE_ID {
+            mut_td_bits = 0u16
+        } else {
+            let is_bus = road_cargo_is_passengers(st, v.cargo_type)
+            if is_bus_stop(st.map, tile) != is_bus { mut_td_bits = 0u16 }
+            else if !road_stop_has_free_bay(st, tile) { mut_td_bits = 0u16 }
+        }
     }
     mut_td_bits = mut_td_bits & diagdir_reaches_trackdirs(enterdir)
     if mut_td_bits == 0u16 {
@@ -2149,8 +2158,41 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         st.vehicles[v_id.to_u64()] = mv
         return true
     }
-    if (v.subtype & GVSF_FRONT) != 0u8 && is_drive_through_stop_tile(st.map, v.tile) &&
-        (v.road_state & 0x40u8) != 0u8 && v.road_frame == 11u8 {
+    let mut_bay_stop_frame = false
+    if (v.subtype & GVSF_FRONT) != 0u8 && v.road_state >= 0x20u8 && v.road_state < 0x30u8 {
+        let stop_frame_table: Vec<u8> = [20u8,20u8,16u8,16u8, 20u8,20u8,16u8,16u8,
+            19u8,19u8,15u8,15u8, 19u8,19u8,15u8,15u8,
+            16u8,16u8,12u8,12u8, 16u8,16u8,12u8,12u8,
+            15u8,15u8,11u8,11u8, 15u8,15u8,11u8,11u8]
+        let sf_idx = (v.road_state - 0x20u8).to_u64() + 16u64
+        if stop_frame_table[sf_idx] == v.road_frame { mut_bay_stop_frame = true }
+    }
+    let mut_dt_stop_frame = (v.subtype & GVSF_FRONT) != 0u8 && is_drive_through_stop_tile(st.map, v.tile) &&
+        (v.road_state & 0x40u8) != 0u8 && v.road_frame == 11u8
+    if mut_bay_stop_frame {
+        let sid = get_station_index(st.map, v.tile)
+        if (v.road_state & 0x04u8) == 0u8 {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.road_state = mv.road_state | 0x04u8
+            mv.last_station_visited = sid
+            st.vehicles[v_id.to_u64()] = mv
+        } else {
+            if road_stop_is_entrance_busy(st, v.tile) {
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = 0u16
+                st.vehicles[v_id.to_u64()] = mv
+                return false
+            }
+            if v.current_order_type == OT_LEAVESTATION {
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.current_order_type = OT_NOTHING
+                st.vehicles[v_id.to_u64()] = mv
+            }
+        }
+        if is_bay_road_stop_tile(st.map, v.tile) {
+            road_stop_set_entrance_busy(mut st, v.tile, true)
+        }
+    } else if mut_dt_stop_frame {
         let sid = get_station_index(st.map, v.tile)
         let is_bus = road_cargo_is_passengers(st, v.cargo_type)
         let stop_matches = (is_bus && is_bus_stop(st.map, v.tile)) || (!is_bus && is_truck_stop(st.map, v.tile))

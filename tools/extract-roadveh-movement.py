@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 src = (root / 'vendor/openttd/src/table/roadveh_movement.h').read_text()
 arrays = {}
-for name, body in re.findall(r'static const RoadDriveEntry (_roadveh_drive_data_\d+)\[\] = \{(.*?)\};', src, re.S):
+for name, body in re.findall(r'static const RoadDriveEntry (_roadveh_drive_data_\d+|_rv_station_[a-z0-9_]+)\[\] = \{(.*?)\};', src, re.S):
     entries = []
     for x, y in re.findall(r'\{\s*([^,{}]+?)\s*,\s*([^,{}]+?)\s*\}', body):
         def ev(v):
@@ -24,7 +24,7 @@ for name, body in re.findall(r'static const RoadDriveEntry (_roadveh_drive_data_
     arrays[name] = entries
 ptr = {}
 for name, body in re.findall(r'static const RoadDriveEntry \* const (_road_\w+_drive_data)\[\] = \{(.*?)\};', src, re.S):
-    ptr[name] = re.findall(r'_roadveh_drive_data_\d+|nullptr', body)
+    ptr[name] = re.findall(r'_roadveh_drive_data_\d+|_rv_station_[a-z0-9_]+|nullptr', body)
 out = ['// Generated from src/table/roadveh_movement.h by tools/extract-roadveh-movement.py.',
        '// port of: src/table/roadveh_movement.h::_road_drive_data',
        'namespace engine', '']

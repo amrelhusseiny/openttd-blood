@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..6e459c9
+index 0000000..a22d654
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,754 @@
+@@ -0,0 +1,757 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -759,12 +759,15 @@ index 0000000..6e459c9
 +	for (const Station *st : Station::Iterate()) {
 +		for (int kind = 0; kind < 2; kind++) {
 +			for (const RoadStop *rs = (kind == 0 ? st->bus_stops : st->truck_stops); rs != nullptr; rs = rs->next) {
-+				const RoadStop::Entry &e = rs->GetEntry(DiagDirection::NE);
-+				const RoadStop::Entry &w = rs->GetEntry(DiagDirection::SW);
++				unsigned el = 0, eo = 0, wl = 0, wo = 0;
++				if (IsDriveThroughStopTile(rs->xy)) {
++					const RoadStop::Entry &e = rs->GetEntry(DiagDirection::NE);
++					const RoadStop::Entry &w = rs->GetEntry(DiagDirection::SW);
++					el = e.GetLength(); eo = e.GetOccupied();
++					wl = w.GetLength(); wo = w.GetOccupied();
++				}
 +				rows.push_back(Row{st->index.base(), rs->xy.base(), static_cast<unsigned>(kind),
-+					static_cast<unsigned>(rs->status.base()),
-+					static_cast<unsigned>(e.GetLength()), static_cast<unsigned>(e.GetOccupied()),
-+					static_cast<unsigned>(w.GetLength()), static_cast<unsigned>(w.GetOccupied())});
++					static_cast<unsigned>(rs->status.base()), el, eo, wl, wo});
 +			}
 +		}
 +	}

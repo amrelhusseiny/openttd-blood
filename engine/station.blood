@@ -562,3 +562,23 @@ pub fn is_drive_through_road_stop_continuation(map: GameMap, rs_tile: u32, next_
         is_drive_through_stop_tile(map, next_tile) &&
         get_drive_through_stop_axis(map, next_tile) == get_drive_through_stop_axis(map, rs_tile)
 }
+
+pub fn road_stop_has_free_bay(st: CommandState, tile: u32) -> bool {
+    if find_road_stop_index(st, tile) is .Some(i) {
+        return (st.road_stops[i].status & 0x03u8) != 0u8
+    }
+    return false
+}
+pub fn road_stop_is_entrance_busy(st: CommandState, tile: u32) -> bool {
+    if find_road_stop_index(st, tile) is .Some(i) {
+        return (st.road_stops[i].status & 0x80u8) != 0u8
+    }
+    return false
+}
+pub fn road_stop_set_entrance_busy(mut st: CommandState, tile: u32, busy: bool) {
+    if find_road_stop_index(st, tile) is .Some(i) {
+        let rs = st.road_stops[i]
+        if busy { rs.status = rs.status | 0x80u8 } else { rs.status = rs.status & (~0x80u8) }
+        st.road_stops[i] = rs
+    }
+}
