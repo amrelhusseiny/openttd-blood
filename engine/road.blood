@@ -2196,7 +2196,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 let pre_flags = vehicle_order_get(st, v_id, mv2.cur_real_order_index.to_u64()).flags
                 let pre_unload = pre_flags & 0x07u8
                 let pre_accept = station_accepts_cargo(st, sid, mv2.cargo_type)
-                if mv2.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
+                if vehicle_cargo_count(st, v_id) > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
                     mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_CARGO_UNLOADING
                 }
                 st.vehicles[v_id.to_u64()] = mv2
@@ -2259,7 +2259,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 let pre_flags = vehicle_order_get(st, v_id, mv.cur_real_order_index.to_u64()).flags
                 let pre_unload = pre_flags & 0x07u8
                 let pre_accept = station_accepts_cargo(st, sid, mv.cargo_type)
-                if mv.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
+                if vehicle_cargo_count(st, v_id) > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
                     mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_CARGO_UNLOADING
                 }
                 st.vehicles[v_id.to_u64()] = mv
@@ -2375,8 +2375,9 @@ fn road_cargo_changed(mut st: CommandState, v_id: u32) {
     if v.engine_type.to_u64() >= st.engines.len() { return }
     let e = st.engines[v.engine_type.to_u64()]
     let cargo_w = 0i64
-    if v.cargo_count > 0u32 && v.cargo_type.to_u64() < st.cargoes.specs.len() {
-        cargo_w = (st.cargoes.specs[v.cargo_type.to_u64()].weight * v.cargo_count.to_i64()) / 16i64
+    let v_cargo_count = vehicle_cargo_count(st, v_id)
+    if v_cargo_count > 0u32 && v.cargo_type.to_u64() < st.cargoes.specs.len() {
+        cargo_w = (st.cargoes.specs[v.cargo_type.to_u64()].weight * v_cargo_count.to_i64()) / 16i64
     }
     let eng_w = if e.weight / 4u16 > 0u16 { (e.weight / 4u16).to_i64() } else { 1i64 }
     let total = eng_w + cargo_w
@@ -2537,7 +2538,7 @@ fn road_vehicle_crash(mut st: CommandState, v_id: u32, flooded: bool) -> u32 fai
     let guard2 = 0u64
     while cur2 != INVALID_VEHICLE_ID && guard2 < 100000u64 {
         let u = st.vehicles[cur2.to_u64()]
-        if road_cargo_is_passengers(st, u.cargo_type) { pass = pass + u.cargo_count }
+        if road_cargo_is_passengers(st, u.cargo_type) { pass = pass + vehicle_cargo_count(st, cur2) }
         u.vehstatus = u.vehstatus | VEHSTATE_CRASHED
         st.vehicles[cur2.to_u64()] = u
         cur2 = u.next

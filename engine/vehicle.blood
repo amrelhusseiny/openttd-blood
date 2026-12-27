@@ -195,7 +195,6 @@ pub struct Vehicle {
     cargo_subtype: u8,
     cargo_cap: u16,
     refit_cap: u16,
-    cargo_count: u32,
     cargo_payment_route_profit: i64,
     cargo_payment_visual_profit: i64,
     cargo_payment_visual_transfer: i64,
@@ -304,7 +303,6 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         cargo_subtype: 0u8,
         cargo_cap: 0u16,
         refit_cap: 0u16,
-        cargo_count: 0u32,
         cargo_payment_route_profit: 0i64,
         cargo_payment_visual_profit: 0i64,
         cargo_payment_visual_transfer: 0i64,
@@ -410,7 +408,7 @@ pub fn Vehicle.order_type(v: Vehicle) -> u8 { return Order.get_type(v.current_or
 pub fn Vehicle.direction(v: Vehicle) -> u8 { return v.direction }
 pub fn Vehicle.owner(v: Vehicle) -> u8 { return v.owner }
 pub fn Vehicle.cargo_type(v: Vehicle) -> u8 { return v.cargo_type }
-pub fn Vehicle.cargo_count(v: Vehicle) -> u32 { return v.cargo_count }
+
 pub fn Vehicle.cargo_cap(v: Vehicle) -> u16 { return v.cargo_cap }
 pub fn Vehicle.profit_this_year(v: Vehicle) -> i64 { return v.profit_this_year }
 pub fn Vehicle.profit_last_year(v: Vehicle) -> i64 { return v.profit_last_year }
@@ -591,6 +589,38 @@ pub fn vehicle_cargo_packets_set(mut st: CommandState, vid: u32, list: Vec<Cargo
     }
 }
 
+pub fn vehicle_cargo_count(st: CommandState, vid: u32) -> u32 {
+    if vid.to_u64() < st.vehicles.len() {
+        let id = st.vehicles[vid.to_u64()].cargo_list
+        if id != INVALID_VEHICLE_CARGO_LIST_ID && id.to_u64() < st.vehicle_cargo_lists.len() {
+            return st.vehicle_cargo_lists[id.to_u64()].count
+        }
+    }
+    return 0u32
+}
+pub fn vehicle_cargo_truncate(mut st: CommandState, vid: u32, cap: u32) {
+    let cur = vehicle_cargo_count(st, vid)
+    if cur <= cap { return }
+    let id = vehicle_cargo_list_id(mut st, vid)
+    if id == INVALID_VEHICLE_CARGO_LIST_ID { return }
+    let old = st.vehicle_cargo_lists[id.to_u64()].packets
+    let out: Vec<CargoPacket> = []
+    let rem = cap
+    let i = 0u64
+    while i < old.len() && rem > 0u32 {
+        let p = old[i]
+        let take = if p.count.to_u32() < rem { p.count.to_u32() } else { rem }
+        if take > 0u32 {
+            let np = p
+            np.count = take.to_u16()
+            out.push(np)
+            rem = rem - take
+        }
+        i += 1u64
+    }
+    st.vehicle_cargo_lists[id.to_u64()].set_packets(out)
+}
+
 /// port of: src/vehicle.cpp::GetFreeUnitNumber (default limits subset)
 pub fn get_free_unit_number(st: CommandState, vtype: u8) -> u16 {
     let max_veh: u16 = if vtype == VEHICLE_TYPE_TRAIN { MAX_TRAINS_DEFAULT }
@@ -679,7 +709,6 @@ pub fn CommandState.apply_save_vehicles(mut st: CommandState, list: Vec<saveload
         v.cargo_subtype = sv.cargo_subtype
         v.cargo_cap = sv.cargo_cap
         v.refit_cap = sv.refit_cap
-        v.cargo_count = sv.cargo_count
         v.vehstatus = sv.vehstatus
         v.last_station_visited = sv.last_station_visited
         v.last_loading_station = sv.last_loading_station
@@ -698,6 +727,14 @@ pub fn CommandState.apply_save_vehicles(mut st: CommandState, list: Vec<saveload
         v.random_bits = sv.random_bits
         v.group_id = sv.group_id
         st.vehicles[sv.index.to_u64()] = v
+        let clid = vehicle_cargo_list_id(mut st, sv.index)
+        if sv.cargo_count > 0u32 && clid != INVALID_VEHICLE_CARGO_LIST_ID {
+            let cp = CargoPacket.empty()
+            cp.count = sv.cargo_count.to_u16()
+            cp.first_station = sv.last_station_visited
+            let packets: Vec<CargoPacket> = [cp]
+            st.vehicle_cargo_lists[clid.to_u64()].set_packets(packets)
+        }
         if sv.vtype != 4u8 && sv.owner < 15u8 && sv.unitnumber != 0u16 {
             use_unit_id(mut st, sv.owner, sv.vtype, sv.unitnumber)
         }

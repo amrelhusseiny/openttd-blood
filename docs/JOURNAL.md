@@ -1122,3 +1122,5 @@
 - **2026-12-27 M1 RoadStop real Entry/Entries fields**: Replaced flat `east_len/east_occ/west_len/west_occ` fields with `RoadStopEntry { length, occupied }` nested in `RoadStopEntries { east, west }` and added `next`; road-stop enter/leave and verifier dump use the real nested fields. Evidence: `/tmp/c7_verify` exit=0.
 
 - **2026-12-27 M1 station acceptance in GoodsEntry.status**: Moved the station acceptance mask from a separate `goods_acceptance` field into `GoodsEntry.status` `Acceptance` bit; `station_accepts_cargo` and `station_goods_acceptance` derive from GoodsEntry as in station_base.h. Removed unused Vehicle scalar cargo metadata fields. Evidence: `/tmp/c7_verify` exit=0.
+
+- **2026-12-27 M1 remove Vehicle.cargo_count stand-in**: Cargo amount is now derived from `VehicleCargoList.count` via `vehicle_cargo_count`; capacity changes truncate packets through `vehicle_cargo_truncate`; save load reconstructs the vehicle cargo packet. Evidence: `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0.
