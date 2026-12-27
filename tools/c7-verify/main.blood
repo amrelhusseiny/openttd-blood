@@ -2240,6 +2240,33 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=200 map=ok money_ok\n") catch { _ => return false }
         return true
     }
+    if prefix == "c9_ship_calendar" {
+        let cdays: Vec<u64> = [0u64, 365u64, 10980u64]
+        let ci = 0u64
+        while ci < cdays.len() {
+            let cd = cdays[ci]
+            if cd == 365u64 {
+                let k = 0u64
+                while k < 365u64 { engine.ship_on_new_calendar_day(mut st, 4u32); k += 1u64 }
+            } else if cd == 10980u64 {
+                let k = 0u64
+                while k < 10615u64 { engine.ship_on_new_calendar_day(mut st, 4u32); k += 1u64 }
+            }
+            let cs = "${cd}"
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${cs}.vehicles", "${tag} ${cs}", false) { return false }
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${cs}.c4settings", "${tag} ${cs}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${cs}.mapchecksum", "${tag} ${cs}") { return false }
+            let ccs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${cs}.cmdstate") catch { _ => return false }
+            let cmoney = parse_cmdstate_money(ccs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != cmoney {
+                std.sys.Stdio.write_out("${tag} FAIL ${cs} money ${st.company_money(0u8)} != ${cmoney}\n") catch { _ => () }
+                return false
+            }
+            ci += 1u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} days=10980 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
     if prefix == "c9_ship_lost" {
         engine.ship_place_test(mut st, 4u32, 276u32, 5u8, 1u8) catch {
             _ => { std.sys.Stdio.write_out("${tag} FAIL ship_place_test\n") catch { _ => () }; return false }
@@ -2477,6 +2504,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c9_ship_dest_far", "C9 SHIP DEST FAR", 4u64) { return 1u8 }
     if !verify_case(root, "c9_ship_econ", "C9 SHIP ECON", 3u64) { return 1u8 }
     if !verify_case(root, "c9_ship_lost", "C9 SHIP LOST", 4u64) { return 1u8 }
+    if !verify_case(root, "c9_ship_calendar", "C9 SHIP CALENDAR", 3u64) { return 1u8 }
     if !verify_case(root, "c8_rv_start_stop", "C8 RV START STOP", 5u64) { return 1u8 }
     if !verify_case(root, "c8_rv_sell", "C8 RV SELL", 4u64) { return 1u8 }
     if !verify_case(root, "c8_rv_service", "C8 RV SERVICE", 5u64) { return 1u8 }

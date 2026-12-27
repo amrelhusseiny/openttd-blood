@@ -866,3 +866,19 @@ fn ship_create_random_path(mut st: CommandState, v: Vehicle, path_in: Vec<u8>, p
     let _ = rev.pop() catch { _ => 0u8 }
     return (result, rev)
 }
+
+/// port of: src/ship_cmd.cpp::Ship::OnNewCalendarDay / src/vehicle.cpp::AgeVehicle (ship subset)
+pub fn ship_on_new_calendar_day(mut st: CommandState, vid: u32) {
+    let mv = st.vehicles[vid.to_u64()]
+    if mv.age < 1825000000i32 { mv.age = mv.age + 1i32 }
+    let age_diff = mv.age - mv.max_age
+    let t0 = date_at_start_of_year(0i32)
+    let t1 = date_at_start_of_year(1i32)
+    let t2 = date_at_start_of_year(2i32)
+    let t3 = date_at_start_of_year(3i32)
+    let t4 = date_at_start_of_year(4i32)
+    if age_diff == t0 || age_diff == t1 || age_diff == t2 || age_diff == t3 || age_diff == t4 {
+        mv.reliability_spd_dec = ((mv.reliability_spd_dec.to_u32() << 1u32) & 0xFFFFu32).to_u16()
+    }
+    st.vehicles[vid.to_u64()] = mv
+}

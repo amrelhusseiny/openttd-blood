@@ -68,6 +68,7 @@ One command per line, whitespace separated; `#` starts a comment line.
 | `ship-dest VEHICLE TILE` | Test setup: set a ship destination with a non-order-list depot order to exercise destination pathfinding. |
 | `ship-set-running-ticks VEHICLE N` | Test setup: set a ship `running_ticks` for running-cost tests. |
 | `ship-economy-day VEHICLE N` | Test call: invoke `Ship::OnNewEconomyDay()` N times. |
+| `ship-calendar-day VEHICLE N` | Test call: invoke `Ship::OnNewCalendarDay()` N times. |
 
 | `load PATH` | Load a savegame (switch to LoadGame mode and tick once). |
 | `load-raw PATH` | Load a savegame directly without advancing a tick (map == saved map). |
