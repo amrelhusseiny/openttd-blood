@@ -108,6 +108,8 @@ pub fn get_tile_track_status_water(map: GameMap, tile: u32, side: u8) -> TrackSt
     let wtt = get_water_tile_type(map, tile)
     if wtt == WATER_TILE_CLEAR {
         if is_tile_flat(map, tile) { mut_ts = TRACK_BIT_ALL } else { mut_ts = 0u8 }
+    } else if wtt == WATER_TILE_LOCK {
+        mut_ts = track_to_trackbit(diag_dir_to_diag_track(get_lock_direction(map, tile)))
     } else if wtt == WATER_TILE_DEPOT {
         mut_ts = track_to_trackbit(axis_to_track(get_ship_depot_axis(map, tile)))
     } else {
@@ -494,6 +496,45 @@ fn ship_handle_loading(mut st: CommandState, vid: u32) {
     }
 }
 
+fn ship_get_slope_pixel_z(map: GameMap, tile: u32, x: i32, y: i32) -> i32 fails { std.Malformed } {
+    let sz = get_tile_slope_z(map, tile)
+    let base = sz.z * TILE_HEIGHT
+    if sz.slope == SLOPE_FLAT { return base }
+    return base + get_partial_pixel_z(x & 0x0F, y & 0x0F, sz.slope)?
+}
+
+/// port of: src/ship_cmd.cpp::ShipTestUpDownOnLock
+fn ship_test_up_down_on_lock(st: CommandState, v: Vehicle) -> i32 {
+    if !is_tile_type(st.map, v.tile, TILE_WATER) || !is_lock(st.map, v.tile) ||
+        get_lock_part(st.map, v.tile) != LOCK_PART_MIDDLE { return 0 }
+    if (v.x_pos & 0x0F) != 8i32 || (v.y_pos & 0x0F) != 8i32 { return 0 }
+    let diagdir = get_inclined_slope_direction(get_tile_slope(st.map, v.tile))
+    if !is_valid_diag_dir(diagdir) { return 0 }
+    if dir_to_diag_dir(v.direction) == diagdir {
+        return if v.z_pos < get_tile_max_z(st.map, v.tile) * TILE_HEIGHT { 1i32 } else { 0i32 }
+    } else {
+        return if v.z_pos > get_tile_z(st.map, v.tile) * TILE_HEIGHT { -1i32 } else { 0i32 }
+    }
+}
+
+/// port of: src/ship_cmd.cpp::ShipMoveUpDownOnLock
+fn ship_move_up_down_on_lock(mut st: CommandState, vid: u32) -> bool {
+    let v = st.vehicles[vid.to_u64()]
+    let dz = ship_test_up_down_on_lock(st, v)
+    if dz == 0i32 { return false }
+    if v.cur_speed != 0u16 {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.cur_speed = 0u16
+        st.vehicles[vid.to_u64()] = mv
+    }
+    if (v.tick_counter & 7u8) == 0u8 {
+        let mv2 = st.vehicles[vid.to_u64()]
+        mv2.z_pos = mv2.z_pos + dz
+        st.vehicles[vid.to_u64()] = mv2
+    }
+    return true
+}
+
 /// port of: src/ship_cmd.cpp::ShipController (open-water no-destination subset)
 pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malformed } {
     let v0 = st.vehicles[vid.to_u64()]
@@ -551,9 +592,11 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
         }
         return true
     }
+    if ship_move_up_down_on_lock(mut st, vid) { return true }
     let steps = ship_accelerate(mut st, vid)
     let i = 0u32
     while i < steps {
+        if ship_move_up_down_on_lock(mut st, vid) { return true }
         let v = st.vehicles[vid.to_u64()]
         let gp = get_new_vehicle_pos(st, v)
         if gp.old_tile == gp.new_tile {
@@ -678,7 +721,8 @@ pub fn ship_place_test(mut st: CommandState, vid: u32, tile: u32, dir: u8, state
     mv.tile = tile
     mv.x_pos = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + 8i32
     mv.y_pos = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + 8i32
-    mv.z_pos = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+    let pz = ship_get_slope_pixel_z(st.map, tile, mv.x_pos, mv.y_pos) catch { _ => get_tile_max_z(st.map, tile) * TILE_HEIGHT }
+    mv.z_pos = pz
     mv.direction = dir
     mv.rotation = dir
     mv.track = state
