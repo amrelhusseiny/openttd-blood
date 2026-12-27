@@ -4705,6 +4705,9 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                         let mut_loaded_packets: Vec<CargoPacket> = []
                         let stop_loading = (lv.vehicle_flags & VEHICLE_FLAG_STOP_LOADING) != 0u16
                         if load_type != 4u8 && !stop_loading {
+                            let mv_refit = st.vehicles[vid.to_u64()]
+                            mv_refit.refit_cap = mv_refit.cargo_cap
+                            st.vehicles[vid.to_u64()] = mv_refit
                             let speed16 = lv.cached_max_speed / 2u16
                             let speed = if speed16 > 255u16 { 255u8 } else { speed16.to_u8() }
                             let age_i = st.year - lv.build_year

@@ -4,6 +4,10 @@ namespace engine
 
 pub const STATION_TYPE_TRUCK: u8 = 2u8
 pub const STATION_TYPE_BUS: u8 = 3u8
+pub const STATION_TYPE_DOCK: u8 = 5u8
+pub const STATION_TYPE_BUOY: u8 = 6u8
+pub const GFX_DOCK_BASE_WATER_PART: u8 = 4u8
+pub const STATION_FACILITY_DOCK: u8 = 1u8 << 4u8
 pub const ROADSTOP_BUS: u8 = 0u8
 pub const ROADSTOP_TRUCK: u8 = 1u8
 pub const GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET: u8 = 4u8
@@ -153,6 +157,10 @@ pub struct Station {
     spread_y: u32,
     spread_w: u32,
     spread_h: u32,
+    ship_tile: u32,
+    ship_w: u32,
+    ship_h: u32,
+    docking_tiles: Vec<u32>,
     delete_ctr: u8,
     time_since_load: u8,
     time_since_unload: u8,
@@ -271,6 +279,7 @@ pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
         random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods: goods,
         always_accepted: 0u64, industries_near: Vec.new<StationIndustryNear>(),
         spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
+        ship_tile: INVALID_TILE, ship_w: 0u32, ship_h: 0u32, docking_tiles: Vec.new<u32>(),
         delete_ctr: 0u8, time_since_load: 255u8, time_since_unload: 255u8, last_vehicle_type: 255u8,
     }
 }
@@ -317,6 +326,7 @@ pub fn make_station(
     set_water_class(mut map, tile, WATER_CLASS_INVALID)
     let t = map.tiles[tile.to_u64()]
     map.tiles[tile.to_u64()] = Tile {
+        m1: t.m1 & 0x7Fu8,
         m2: sid,
         m3: 0u8,
         m4: 0u8,
@@ -326,6 +336,113 @@ pub fn make_station(
         m8: 0u16,
         ..t
     }
+}
+
+/// port of: src/station_map.h::IsDockTile / IsDockWaterPart / GetDockDirection
+pub fn is_dock_tile(map: GameMap, tile: u32) -> bool {
+    return is_tile_type(map, tile, TILE_STATION) && get_station_type(map, tile) == STATION_TYPE_DOCK
+}
+pub fn is_dock_water_part(map: GameMap, tile: u32) -> bool {
+    return get_station_gfx(map, tile) >= GFX_DOCK_BASE_WATER_PART
+}
+pub fn get_dock_direction(map: GameMap, tile: u32) -> u8 {
+    return get_station_gfx(map, tile)
+}
+
+/// port of: src/station_map.h::MakeDock
+pub fn make_dock(
+    mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8,
+    sid: u16, d: u8, wc: u8,
+) {
+    make_station(mut map, settings, tile, owner, sid, STATION_TYPE_DOCK, d)
+    let water_tile = tile_add_by_diag_dir(map, tile, d)
+    make_station(mut map, settings, water_tile, owner, sid, STATION_TYPE_DOCK,
+        GFX_DOCK_BASE_WATER_PART + diag_dir_to_axis(d))
+    set_water_class(mut map, water_tile, wc)
+}
+
+/// port of: src/water_cmd.cpp::IsPossibleDockingTile (dock/water subset)
+pub fn is_possible_docking_tile(map: GameMap, tile: u32) -> bool {
+    if !is_valid_tile(map, tile) { return false }
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_WATER {
+        if is_water_tile(map, tile) && get_water_tile_type(map, tile) == WATER_TILE_LOCK && get_lock_part(map, tile) == LOCK_PART_MIDDLE { return false }
+        return trackdir_bits_to_track_bits(get_tile_track_status_water(map, tile, 0xFFu8).trackdirs) != 0u8
+    }
+    if ty == TILE_STATION && get_station_type(map, tile) == STATION_TYPE_BUOY {
+        return true
+    }
+    return false
+}
+
+/// port of: src/water_cmd.cpp::CheckForDockingTile (dock subset)
+pub fn check_for_docking_tile(mut st: CommandState, tile: u32) {
+    let d = 0u8
+    while d < 4u8 {
+        let nb = tile_add_by_diag_dir(st.map, tile, d)
+        if is_valid_tile(st.map, nb) && is_dock_tile(st.map, nb) && is_dock_water_part(st.map, nb) {
+            let sid = get_station_index(st.map, nb)
+            if sid.to_u64() < st.stations.len() {
+                let mut_has = false
+                let di = 0u64
+                while di < st.stations[sid.to_u64()].docking_tiles.len() {
+                    if st.stations[sid.to_u64()].docking_tiles[di] == tile { mut_has = true; break }
+                    di += 1u64
+                }
+                if !mut_has { st.stations[sid.to_u64()].docking_tiles.push(tile) }
+            }
+            set_docking_tile_state(mut st.map, tile, true)
+        }
+        d += 1u8
+    }
+}
+
+/// port of: src/station_cmd.cpp::UpdateStationDockingTiles
+pub fn update_station_docking_tiles(mut st: CommandState, sid: u16) {
+    if sid.to_u64() >= st.stations.len() { return }
+    st.stations[sid.to_u64()].docking_tiles = Vec.new<u32>()
+    let area_tile = st.stations[sid.to_u64()].ship_tile
+    if area_tile == INVALID_TILE { return }
+    let x = tile_x(st.map, area_tile).to_i32()
+    let y = tile_y(st.map, area_tile).to_i32()
+    let w = st.stations[sid.to_u64()].ship_w.to_i32()
+    let h = st.stations[sid.to_u64()].ship_h.to_i32()
+    let mut_x2 = x + w + 1i32
+    let map_w = st.map.width.to_i32()
+    if mut_x2 > map_w { mut_x2 = map_w }
+    let mut_x1 = x - 1i32
+    if mut_x1 < 0i32 { mut_x1 = 0i32 }
+    let mut_y2 = y + h + 1i32
+    let map_h = st.map.height.to_i32()
+    if mut_y2 > map_h { mut_y2 = map_h }
+    let mut_y1 = y - 1i32
+    if mut_y1 < 0i32 { mut_y1 = 0i32 }
+    let yy = mut_y1
+    while yy < mut_y2 {
+        let xx = mut_x1
+        while xx < mut_x2 {
+            let t = tile_xy(st.map, xx.to_u32(), yy.to_u32())
+            if is_valid_tile(st.map, t) && is_possible_docking_tile(st.map, t) { check_for_docking_tile(mut st, t) }
+            xx += 1i32
+        }
+        yy += 1i32
+    }
+}
+
+/// port of: src/pathfinder/pathfinder_func.h::CalcClosestStationTile (dock area subset)
+pub fn calc_closest_station_tile(st: CommandState, sid: u16, tile: u32, station_type: u8) -> u32 {
+    if sid.to_u64() >= st.stations.len() { return INVALID_TILE }
+    let s = st.stations[sid.to_u64()]
+    if station_type != STATION_TYPE_DOCK || s.ship_tile == INVALID_TILE { return s.xy }
+    let minx = tile_x(st.map, s.ship_tile)
+    let miny = tile_y(st.map, s.ship_tile)
+    let maxx = minx + s.ship_w - 1u32
+    let maxy = miny + s.ship_h - 1u32
+    let tx = tile_x(st.map, tile)
+    let ty = tile_y(st.map, tile)
+    let x = if tx < minx { minx } else if tx > maxx { maxx } else { tx }
+    let y = if ty < miny { miny } else if ty > maxy { maxy } else { ty }
+    return tile_xy(st.map, x, y)
 }
 
 /// port of: src/station_map.h::MakeRoadStop
@@ -936,6 +1053,115 @@ pub fn station_ticks(mut st: CommandState, n: u64) {
     }
 }
 
+/// port of: src/station_cmd.cpp::CmdBuildDock (base new-station flat-coast subset)
+pub fn cmd_build_dock(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32,
+    station_to_join: u16, adjacent: bool,
+) -> CommandCost fails { std.Malformed } {
+    let reuse = station_to_join != 0xFFFDu16
+    let mut_join = station_to_join
+    if !reuse { mut_join = 0xFFFFu16 }
+    let distant_join = mut_join != 0xFFFFu16
+    if distant_join { return cmd_error() }
+
+    let mut_dir = get_inclined_slope_direction(get_tile_slope(st.map, tile))
+    if mut_dir == DIAGDIR_INVALID { return CommandCost.error(STR_ERROR_SITE_UNSUITABLE) }
+    mut_dir = reverse_diag_dir(mut_dir)
+    if has_tile_water_ground(st.map, tile) { return CommandCost.error(STR_ERROR_SITE_UNSUITABLE) }
+    if !station_authority_allows(st, tile) {
+        return CommandCost.error(STR_ERROR_LOCAL_AUTHORITY_REFUSES_TO_ALLOW_THIS)
+    }
+    if is_bridge_above(st.map, tile) { return CommandCost.error(STR_ERROR_MUST_DEMOLISH_BRIDGE_FIRST) }
+
+    let mut_cost = CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(PRICE_BUILD_STATION_DOCK))
+    let ret = cmd_landscape_clear(mut st, flags, tile)?
+    if ret.failed() { return ret }
+    mut_cost.add_command_cost(ret)
+
+    let tile_cur = tile_add_by_diag_dir(st.map, tile, mut_dir)
+    if !has_tile_water_ground(st.map, tile_cur) || !is_tile_flat(st.map, tile_cur) {
+        return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+    }
+    if is_bridge_above(st.map, tile_cur) { return CommandCost.error(STR_ERROR_MUST_DEMOLISH_BRIDGE_FIRST) }
+    let wc = get_water_class(st.map, tile_cur)
+    let add_cost = !is_water_tile(st.map, tile_cur)
+    let ret2 = cmd_landscape_clear(mut st, flags, tile_cur)?
+    if ret2.failed() { return ret2 }
+    if add_cost { mut_cost.add_command_cost(ret2) }
+
+    let tile_water = tile_add_by_diag_dir(st.map, tile_cur, mut_dir)
+    if !is_tile_type(st.map, tile_water, TILE_WATER) || !is_tile_flat(st.map, tile_water) {
+        return CommandCost.error(STR_ERROR_SITE_UNSUITABLE)
+    }
+
+    // Dock check-around area for direction: offsets {(-1,0),(0,0),(0,0),(0,-1)}, w {2,1,2,1}, h {1,2,1,2}.
+    let mut_ax = tile_x(st.map, tile).to_i32()
+    let mut_ay = tile_y(st.map, tile).to_i32()
+    if mut_dir == DIAGDIR_NE { mut_ax -= 1i32 }
+    else if mut_dir == DIAGDIR_NW { mut_ay -= 1i32 }
+    let dock_area_tile = tile_xy(st.map, mut_ax.to_u32(), mut_ay.to_u32())
+    let dock_w: u32 = if mut_dir == DIAGDIR_NE || mut_dir == DIAGDIR_SW { 2u32 } else { 1u32 }
+    let dock_h: u32 = if mut_dir == DIAGDIR_SE || mut_dir == DIAGDIR_NW { 2u32 } else { 1u32 }
+
+    let mut_station_id = 0xFFFFu16
+    // GetStationAround / FindJoiningStation (no existing station near in this base subset).
+    if !adjacent {
+        let ex = -1i32
+        while ex <= dock_w.to_i32() {
+            let ey = -1i32
+            while ey <= dock_h.to_i32() {
+                let around = tile_add_wrap(st, dock_area_tile, ex, ey)
+                if around != INVALID_TILE && is_tile_type(st.map, around, TILE_STATION) {
+                    let sid = get_station_index(st.map, around)
+                    if sid.to_u64() < st.stations.len() && st.stations[sid.to_u64()].active &&
+                        st.stations[sid.to_u64()].owner == st.current_company {
+                        if mut_station_id == 0xFFFFu16 { mut_station_id = sid }
+                        else if mut_station_id != sid { return cmd_error() }
+                    }
+                }
+                ey += 1i32
+            }
+            ex += 1i32
+        }
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if mut_station_id == 0xFFFFu16 {
+            let new_id = st.stations.len().to_u16()
+            let town = calc_closest_town_engine(st, dock_area_tile)
+            let town_id = if town is .Some(t) { t } else { 0xFFFFu16 }
+            let ns = Station.new(new_id, dock_area_tile, st.current_company, town_id)
+            st.stations.push(ns)
+            mut_station_id = new_id
+        }
+        let sid = mut_station_id.to_u64()
+        let st_tile = tile
+        let flat_tile = tile_cur
+        st.stations[sid].ship_tile = dock_area_tile
+        st.stations[sid].ship_w = dock_w
+        st.stations[sid].ship_h = dock_h
+        if st.stations[sid].facilities == 0u8 {
+            st.stations[sid].random_bits = (st.random_next() & 0xFFFFu32).to_u16()
+        }
+        st.stations[sid].facilities = st.stations[sid].facilities | STATION_FACILITY_DOCK
+        st.stations[sid].owner = st.current_company
+        let mut_dx = 0u32
+        while mut_dx < dock_w {
+            let mut_dy = 0u32
+            while mut_dy < dock_h {
+                let t = tile_add_wrap(st, dock_area_tile, mut_dx.to_i32(), mut_dy.to_i32())
+                station_spread_add(mut st, mut_station_id, t)
+                mut_dy += 1u32
+            }
+            mut_dx += 1u32
+        }
+        make_dock(mut st.map, st.terrain, st_tile, st.current_company, mut_station_id, mut_dir, wc)
+        update_station_docking_tiles(mut st, mut_station_id)
+    }
+    let _ = tile_water
+    return mut_cost
+}
+
 /// port of: src/station_cmd.cpp::CmdBuildRoadStop (base class/spec, single-tile area subset)
 pub fn cmd_build_road_stop(
     mut st: CommandState, flags: DoCommandFlags, tile: u32,
@@ -1316,7 +1542,10 @@ pub fn cmd_insert_order(
     let vopt = vehicle_by_id(st, veh_id)
     if vopt is .None { return cmd_error() }
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
-    if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    let is_ship = v.vtype == VEHICLE_TYPE_SHIP
+    if is_ship {
+        // ships are single-unit primary vehicles
+    } else if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return cmd_error() }
     if refit_cargo != 0xFEu8 || wait_time != 0u16 || travel_time != 0u16 || max_speed != 0xFFFFu16 {
         return cmd_error()
@@ -1327,9 +1556,13 @@ pub fn cmd_insert_order(
     if dest.to_u64() >= st.stations.len() || !st.stations[dest.to_u64()].active { return cmd_error() }
     let station = st.stations[dest.to_u64()]
     if station.owner != OWNER_NONE && station.owner != st.current_company { return cmd_error() }
-    let is_bus = road_cargo_is_passengers(st, v.cargo_type)
-    let can_use = (is_bus && (station.facilities & (1u8 << 2u8)) != 0u8) ||
-        (!is_bus && (station.facilities & (1u8 << 1u8)) != 0u8)
+    let can_use = if is_ship {
+        (station.facilities & STATION_FACILITY_DOCK) != 0u8
+    } else {
+        let is_bus = road_cargo_is_passengers(st, v.cargo_type)
+        (is_bus && (station.facilities & (1u8 << 2u8)) != 0u8) ||
+            (!is_bus && (station.facilities & (1u8 << 1u8)) != 0u8)
+    }
     if !can_use { return cmd_error() }
     let count = vehicle_order_count(st, veh_id)
     if count >= 255u64 || sel_ord.to_u64() > count { return cmd_error() }

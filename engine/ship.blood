@@ -39,6 +39,7 @@ pub fn cmd_build_ship(
         let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT
         mut_v.vtype = VEHICLE_TYPE_SHIP
         mut_v.direction = dir
+        mut_v.rotation = dir
         mut_v.owner = st.current_company
         mut_v.tile = tile
         mut_v.x_pos = x
@@ -102,6 +103,7 @@ pub fn ship_update_cache(mut st: CommandState, vid: u32) fails { std.Malformed }
 /// port of: src/water_cmd.cpp::GetTileTrackStatus_Water (base clear/coast/depot subset)
 pub fn get_tile_track_status_water(map: GameMap, tile: u32, side: u8) -> TrackStatus {
     let _ = side
+    if !is_tile_type(map, tile, TILE_WATER) { return TrackStatus { trackdirs: 0u16, signals: 0u16 } }
     let mut_ts = 0u8
     let wtt = get_water_tile_type(map, tile)
     if wtt == WATER_TILE_CLEAR {
@@ -174,6 +176,53 @@ fn ship_reverse(mut st: CommandState, vid: u32) {
     mv.direction = reverse_dir(mv.direction)
     mv.cur_speed = 0u16
     st.vehicles[vid.to_u64()] = mv
+    ship_path_set(mut st, vid, Vec.new<u8>())
+}
+
+fn ship_check_reverse(st: CommandState, v: Vehicle) -> bool {
+    if Order.get_type(v.current_order) == OT_GOTO_STATION {
+        let sid = v.current_order.dest
+        if sid.to_u64() < st.stations.len() && ship_is_destination_tile(st, v.tile, sid) { return true }
+    }
+    return false
+}
+
+/// port of: src/ship_cmd.cpp::ReverseShipIntoTrackdir
+fn ship_reverse_into_trackdir(mut st: CommandState, vid: u32, td: u8) {
+    let table: Vec<u8> = [1u8, 3u8, 2u8, 2u8, 4u8, 4u8, 255u8, 255u8, 5u8, 7u8, 6u8, 6u8, 0u8, 0u8, 255u8, 255u8]
+    let mut_dir = if td.to_u64() < table.len() { table[td.to_u64()] } else { 255u8 }
+    if mut_dir == 255u8 { return }
+    let mv = st.vehicles[vid.to_u64()]
+    mv.direction = mut_dir
+    mv.track = track_to_trackbit(trackdir_to_track(td))
+    mv.cur_speed = 0u16
+    st.vehicles[vid.to_u64()] = mv
+    ship_path_set(mut st, vid, Vec.new<u8>())
+}
+
+/// port of: src/pathfinder/yapf/yapf_ship.cpp::CheckShipReverse(trackdir out) (dock destination tie subset)
+fn ship_check_reverse_trackdir(mut st: CommandState, v: Vehicle) -> u8 {
+    let entry = reverse_diag_dir(vehicle_exit_dir(v.direction, v.track))
+    let reverse_dirs = diagdir_reaches_trackdirs(entry) & get_tile_track_status_water(st.map, v.tile, 0xFFu8).trackdirs
+    if reverse_dirs == 0u16 { return TRACKDIR_INVALID }
+    let is_station = Order.get_type(v.current_order) == OT_GOTO_STATION
+    let mut_hl_ok = false
+    if is_station {
+        let sid = v.current_order.dest
+        mut_hl_ok = sid.to_u64() < st.stations.len() && st.stations[sid.to_u64()].docking_tiles.len() != 0u64
+        if mut_hl_ok && ship_is_destination_tile(st, v.tile, sid) {
+            // All origin nodes are destination nodes with zero cost; YAPF picks the lowest trackdir.
+            return find_first_trackdir(reverse_dirs)
+        }
+    } else {
+        let dest = if v.dest_tile == INVALID_TILE { 0u32 } else { v.dest_tile }
+        mut_hl_ok = ship_find_water_region_path(st.map, v.tile, dest, 5u64).len() != 0u64
+    }
+    if mut_hl_ok { return find_first_trackdir(reverse_dirs) }
+    // High-level path failed: ChooseShipTrack falls back to CreateRandomPath and
+    // CheckShipReverse picks a random reverse trackdir. The lost-path follower from
+    // the dock has no valid step here, so CreateRandomPath consumes no RNG.
+    return ship_get_random_trackdir(mut st, reverse_dirs)
 }
 
 fn ship_enter_depot(mut st: CommandState, vid: u32) fails { std.Malformed } {
@@ -189,6 +238,260 @@ fn ship_enter_depot(mut st: CommandState, vid: u32) fails { std.Malformed } {
     let m2 = st.vehicles[vid.to_u64()]
     m2.current_order.type = (m2.current_order.type & 0xF0u8) | OT_DUMMY
     st.vehicles[vid.to_u64()] = m2
+}
+
+fn ship_order_equals(a: Order, b: Order) -> bool {
+    return a.type == b.type && a.flags == b.flags && a.dest == b.dest &&
+        a.refit_cargo == b.refit_cargo && a.wait_time == b.wait_time &&
+        a.travel_time == b.travel_time && a.max_speed == b.max_speed
+}
+
+fn ship_update_real_order_index(mut st: CommandState, vid: u32) {
+    let count = vehicle_order_count(st, vid)
+    if count == 0u64 { return }
+    let mv = st.vehicles[vid.to_u64()]
+    if mv.cur_real_order_index.to_u64() >= count { mv.cur_real_order_index = 0u8 }
+    let id = mv.orders
+    let manual = if id != INVALID_ORDERLIST_ID && id.to_u64() < st.order_lists.len() {
+        st.order_lists[id.to_u64()].num_manual_orders
+    } else { 0u8 }
+    if manual > 0u8 {
+        let guard = 0u64
+        while mv.cur_real_order_index.to_u64() < count && guard < 300u64 &&
+            Order.get_type(vehicle_order_get(st, vid, mv.cur_real_order_index.to_u64())) == OT_IMPLICIT {
+            let next = mv.cur_real_order_index.to_u64() + 1u64
+            mv.cur_real_order_index = if next >= count { 0u8 } else { next.to_u8() }
+            guard += 1u64
+        }
+    } else {
+        mv.cur_real_order_index = 0u8
+    }
+    st.vehicles[vid.to_u64()] = mv
+}
+
+fn ship_skip_to_next_real(mut st: CommandState, vid: u32) {
+    let count = vehicle_order_count(st, vid)
+    if count == 0u64 { return }
+    let mv = st.vehicles[vid.to_u64()]
+    let guard = 0u64
+    loop {
+        let next = mv.cur_real_order_index.to_u64() + 1u64
+        mv.cur_real_order_index = if next >= count { 0u8 } else { next.to_u8() }
+        if Order.get_type(vehicle_order_get(st, vid, mv.cur_real_order_index.to_u64())) != OT_IMPLICIT { break }
+        if guard >= count { break }
+        guard += 1u64
+    }
+    st.vehicles[vid.to_u64()] = mv
+}
+
+fn ship_increment_implicit_order_index(mut st: CommandState, vid: u32) {
+    let count = vehicle_order_count(st, vid)
+    if count == 0u64 { return }
+    let mv = st.vehicles[vid.to_u64()]
+    if mv.cur_implicit_order_index == mv.cur_real_order_index {
+        ship_skip_to_next_real(mut st, vid)
+        mv = st.vehicles[vid.to_u64()]
+    }
+    let guard = 0u64
+    loop {
+        let next = mv.cur_implicit_order_index.to_u64() + 1u64
+        mv.cur_implicit_order_index = if next >= count { 0u8 } else { next.to_u8() }
+        if mv.cur_implicit_order_index == mv.cur_real_order_index { break }
+        if Order.get_type(vehicle_order_get(st, vid, mv.cur_implicit_order_index.to_u64())) == OT_IMPLICIT { break }
+        if guard >= count { break }
+        guard += 1u64
+    }
+    st.vehicles[vid.to_u64()] = mv
+}
+
+fn ship_update_vehicle_timetable(mut st: CommandState, vid: u32, travelling: bool) {
+    let v = st.vehicles[vid.to_u64()]
+    let time_taken = v.current_order_time
+    let mv = st.vehicles[vid.to_u64()]
+    mv.current_order_time = 0i32
+    st.vehicles[vid.to_u64()] = mv
+    if Order.get_type(v.current_order) == OT_IMPLICIT { return }
+    let count = vehicle_order_count(st, vid)
+    if v.cur_real_order_index.to_u64() >= count { return }
+    let first_manual = 0u8
+    let oi = 0u64
+    while oi < count {
+        if Order.get_type(vehicle_order_get(st, vid, oi)) != OT_IMPLICIT { break }
+        first_manual += 1u8
+        oi += 1u64
+    }
+    let mut_just_started = false
+    if v.cur_real_order_index == first_manual && travelling {
+        mut_just_started = (v.vehicle_flags & VEHICLE_FLAG_TIMETABLE_STARTED) == 0u16
+        let mv2 = st.vehicles[vid.to_u64()]
+        mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+        st.vehicles[vid.to_u64()] = mv2
+    }
+    if (v.vehicle_flags & VEHICLE_FLAG_TIMETABLE_STARTED) == 0u16 { return }
+    let cur = vehicle_order_get(st, vid, v.cur_real_order_index.to_u64())
+    let wait_timetabled = (cur.flags & 0x08u8) != 0u8
+    let travel_timetabled = (cur.flags & 0x04u8) != 0u8
+    let remeasure_wait = !wait_timetabled
+    if travelling && remeasure_wait {
+        let id = vehicle_order_list_id(mut st, vid)
+        let idx = v.cur_real_order_index.to_u64()
+        if id != INVALID_ORDERLIST_ID && id.to_u64() < st.order_lists.len() && idx < st.order_lists[id.to_u64()].orders.len() {
+            st.order_lists[id.to_u64()].orders[idx].wait_time = 0u16
+        }
+    }
+    if mut_just_started { return }
+    if travelling || time_taken > cur.wait_time.to_i32() || remeasure_wait {
+        let mut_tt = if time_taken < 1i32 { 1i32 } else { time_taken }
+        let ticks_per_sec = 74i32
+        let time_to_set = ((mut_tt + ticks_per_sec - 1i32) / ticks_per_sec * ticks_per_sec).to_u16()
+        let id = vehicle_order_list_id(mut st, vid)
+        let idx = v.cur_real_order_index.to_u64()
+        if id != INVALID_ORDERLIST_ID && id.to_u64() < st.order_lists.len() && idx < st.order_lists[id.to_u64()].orders.len() {
+            if travelling && !travel_timetabled {
+                st.order_lists[id.to_u64()].orders[idx].travel_time = time_to_set
+            } else if !travelling && !wait_timetabled {
+                st.order_lists[id.to_u64()].orders[idx].wait_time = time_to_set
+            }
+        }
+    }
+    if v.cur_real_order_index == first_manual && travelling {
+        let mv3 = st.vehicles[vid.to_u64()]
+        mv3.vehicle_flags = mv3.vehicle_flags & (~((1u16 << 4u16) | (1u16 << 5u16)))
+        st.vehicles[vid.to_u64()] = mv3
+    }
+}
+
+fn ship_update_order_dest(mut st: CommandState, vid: u32) -> bool {
+    let v = st.vehicles[vid.to_u64()]
+    let ot = Order.get_type(v.current_order)
+    if ot == OT_GOTO_STATION {
+        let sid = v.current_order.dest
+        if sid.to_u64() < st.stations.len() && (st.stations[sid.to_u64()].facilities & STATION_FACILITY_DOCK) != 0u8 {
+            let dest = st.stations[sid.to_u64()].xy
+            let mv = st.vehicles[vid.to_u64()]
+            mv.dest_tile = dest
+            st.vehicles[vid.to_u64()] = mv
+        } else {
+            let mv = st.vehicles[vid.to_u64()]
+            mv.dest_tile = 0u32
+            st.vehicles[vid.to_u64()] = mv
+            ship_skip_to_next_real(mut st, vid)
+        }
+        return true
+    } else if ot == OT_GOTO_DEPOT {
+        let dest = v.current_order.dest
+        let found = 0u32
+        let di = 0u64
+        while di < st.depots.len() {
+            if st.depots[di].active && st.depots[di].index == dest.to_u32() {
+                found = st.depots[di].tile
+                break
+            }
+            di += 1u64
+        }
+        let mv = st.vehicles[vid.to_u64()]
+        mv.dest_tile = found
+        st.vehicles[vid.to_u64()] = mv
+        return true
+    } else if ot == OT_GOTO_WAYPOINT {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.dest_tile = INVALID_TILE
+        st.vehicles[vid.to_u64()] = mv
+        return true
+    } else {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.dest_tile = INVALID_TILE
+        st.vehicles[vid.to_u64()] = mv
+        return false
+    }
+}
+
+/// port of: src/order_cmd.cpp::ProcessOrders (ship station/depot subset)
+fn ship_process_orders(mut st: CommandState, vid: u32) -> bool {
+    let v = st.vehicles[vid.to_u64()]
+    let ot = Order.get_type(v.current_order)
+    if ot == OT_GOTO_DEPOT && (v.current_order.flags & 0x02u8) == 0u8 { return false }
+    if ot == OT_LOADING { return false }
+    if ot == OT_LEAVESTATION { return false }
+    let may_reverse = ot == OT_NOTHING
+    ship_update_real_order_index(mut st, vid)
+    let count = vehicle_order_count(st, vid)
+    if count == 0u64 {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.current_order = Order.empty()
+        mv.dest_tile = INVALID_TILE
+        st.vehicles[vid.to_u64()] = mv
+        return false
+    }
+    let v2 = st.vehicles[vid.to_u64()]
+    let order = vehicle_order_get(st, vid, v2.cur_real_order_index.to_u64())
+    if Order.get_type(order) == OT_IMPLICIT {
+        let mv = st.vehicles[vid.to_u64()]
+        mv.current_order = Order.empty()
+        mv.dest_tile = INVALID_TILE
+        st.vehicles[vid.to_u64()] = mv
+        return false
+    }
+    let station_ok = if Order.get_type(order) == OT_GOTO_STATION {
+        order.dest.to_u64() < st.stations.len() && st.stations[order.dest.to_u64()].ship_tile != INVALID_TILE
+    } else { true }
+    if ship_order_equals(order, v2.current_order) && v2.dest_tile != INVALID_TILE && station_ok {
+        return false
+    }
+    let mv = st.vehicles[vid.to_u64()]
+    mv.current_order = order
+    st.vehicles[vid.to_u64()] = mv
+    let updated = ship_update_order_dest(mut st, vid)
+    return updated && may_reverse
+}
+
+fn ship_begin_loading(mut st: CommandState, vid: u32, sid: u16) {
+    let v = st.vehicles[vid.to_u64()]
+    let mv = st.vehicles[vid.to_u64()]
+    mv.last_station_visited = sid
+    if Order.get_type(v.current_order) == OT_GOTO_STATION && v.current_order.dest == sid {
+        mv.current_order.set_type(OT_LOADING)
+        ship_update_vehicle_timetable(mut st, vid, true)
+        let mv2 = st.vehicles[vid.to_u64()]
+        mv2.current_order = Order { type: OT_LOADING, flags: mv2.current_order.flags, ..mv2.current_order }
+        st.vehicles[vid.to_u64()] = mv2
+    } else {
+        mv.current_order.set_type(OT_LOADING)
+        mv.current_order.flags = 0u8
+        st.vehicles[vid.to_u64()] = mv
+    }
+    let mv3 = st.vehicles[vid.to_u64()]
+    mv3.cur_speed = 0u16
+    mv3.vehicle_flags = mv3.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+    mv3.load_unload_ticks = 1u16
+    st.vehicles[vid.to_u64()] = mv3
+    station_add_loading_vehicle(mut st, sid, vid)
+}
+
+fn ship_leave_station(mut st: CommandState, vid: u32) {
+    let v = st.vehicles[vid.to_u64()]
+    let mv = st.vehicles[vid.to_u64()]
+    mv.current_order.set_type(OT_LEAVESTATION)
+    mv.current_order.flags = 0u8
+    st.vehicles[vid.to_u64()] = mv
+    station_remove_loading_vehicle(mut st, v.last_station_visited, vid)
+}
+
+fn ship_handle_loading(mut st: CommandState, vid: u32) {
+    let v = st.vehicles[vid.to_u64()]
+    let ot = Order.get_type(v.current_order)
+    if ot == OT_LOADING {
+        let wait_time = if (v.current_order.flags & 0x08u8) != 0u8 { v.current_order.wait_time.to_i32() } else { 0i32 }
+        if (v.vehicle_flags & VEHICLE_FLAG_LOADING_FINISHED) == 0u16 || v.current_order_time < wait_time { return }
+        ship_leave_station(mut st, vid)
+        let count = vehicle_order_count(st, vid)
+        if count == 0u64 { return }
+        let v2 = st.vehicles[vid.to_u64()]
+        let order = vehicle_order_get(st, vid, v2.cur_implicit_order_index.to_u64())
+        let ot2 = Order.get_type(order)
+        if (ot2 != OT_IMPLICIT && ot2 != OT_GOTO_STATION) || order.dest != v2.last_station_visited { return }
+        ship_increment_implicit_order_index(mut st, vid)
+    }
 }
 
 /// port of: src/ship_cmd.cpp::ShipController (open-water no-destination subset)
@@ -227,19 +530,27 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
         }
     }
     if v0.vehstatus & VEHSTATE_STOPPED != 0u8 { return true }
-    // ProcessOrders with no order list: clears current order and dest_tile.
-    let v1 = st.vehicles[vid.to_u64()]
-    let keep_depot_order = Order.get_type(v1.current_order) == OT_GOTO_DEPOT && (v1.current_order.flags & 0x02u8) == 0u8
-    if vehicle_order_count(st, vid) == 0u64 && !keep_depot_order {
-        let mv = st.vehicles[vid.to_u64()]
-        mv.current_order = Order.empty()
-        mv.dest_tile = INVALID_TILE
-        st.vehicles[vid.to_u64()] = mv
+    // ProcessOrders + CheckReverseShip + HandleLoading (ship station/dock subset).
+    if ship_process_orders(mut st, vid) {
+        let vr0 = st.vehicles[vid.to_u64()]
+        if ship_check_reverse(st, vr0) { ship_reverse(mut st, vid); return true }
     }
+    ship_handle_loading(mut st, vid)
     let v2 = st.vehicles[vid.to_u64()]
+    if Order.get_type(v2.current_order) == OT_LOADING { return true }
     // CheckShipStayInDepot: only relevant when state == Depot; open water ships stay out.
     if v2.track == TRACKBITS_DEPOT { return true }
-    if v2.direction != v2.direction { return true }
+    // Rotating on spot.
+    if v2.direction != v2.rotation {
+        if (v2.tick_counter & 7u8) == 0u8 {
+            let diff = dir_difference(v2.direction, v2.rotation)
+            let lim: u8 = if diff > 4u8 { 7u8 } else { 1u8 }
+            let mv = st.vehicles[vid.to_u64()]
+            mv.rotation = change_dir(mv.rotation, lim)
+            st.vehicles[vid.to_u64()] = mv
+        }
+        return true
+    }
     let steps = ship_accelerate(mut st, vid)
     let i = 0u32
     while i < steps {
@@ -251,6 +562,31 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
                 vv.tile == vv.dest_tile && (gp.x & 15i32) == 8i32 && (gp.y & 15i32) == 8i32 {
                 ship_enter_depot(mut st, vid)?
                 return true
+            } else if Order.get_type(vv.current_order) == OT_LEAVESTATION {
+                let mv = st.vehicles[vid.to_u64()]
+                mv.current_order = Order.empty()
+                st.vehicles[vid.to_u64()] = mv
+                let exitdir = vehicle_exit_dir(vv.direction, vv.track)
+                let next_tile = tile_add_by_diag_dir(st.map, vv.tile, exitdir)
+                if trackdir_bits_to_track_bits(get_tile_track_status_water(st.map, next_tile, 0xFFu8).trackdirs) == 0u8 {
+                    ship_reverse(mut st, vid)
+                    return true
+                }
+            } else if Order.get_type(vv.current_order) == OT_GOTO_STATION && is_docking_tile(st.map, gp.new_tile) {
+                let sid = vv.current_order.dest
+                if sid.to_u64() < st.stations.len() && ship_is_destination_tile(st, gp.new_tile, sid) {
+                    let mv = st.vehicles[vid.to_u64()]
+                    mv.last_station_visited = sid
+                    st.vehicles[vid.to_u64()] = mv
+                    if (st.stations[sid.to_u64()].facilities & STATION_FACILITY_DOCK) != 0u8 {
+                        ship_begin_loading(mut st, vid, sid)
+                    } else {
+                        let mv2 = st.vehicles[vid.to_u64()]
+                        mv2.current_order.set_type(OT_LEAVESTATION)
+                        st.vehicles[vid.to_u64()] = mv2
+                        ship_increment_implicit_order_index(mut st, vid)
+                    }
+                }
             }
             let mv = st.vehicles[vid.to_u64()]
             mv.x_pos = gp.x
@@ -260,7 +596,12 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
             if !is_valid_tile(st.map, gp.new_tile) { ship_reverse(mut st, vid); return true }
             let diagdir = diagdir_between_tiles(st.map, gp.old_tile, gp.new_tile)
             let tracks = ship_get_avail_tracks(st.map, gp.new_tile, diagdir)
-            if tracks == 0u8 { ship_reverse(mut st, vid); return true }
+            if tracks == 0u8 {
+                let td = ship_check_reverse_trackdir(mut st, v)
+                if td == TRACKDIR_INVALID { ship_reverse(mut st, vid) }
+                else { ship_reverse_into_trackdir(mut st, vid, td) }
+                return true
+            }
             let mut_track = TRACK_INVALID
             let mut_path_found = false
             let mut_used_cache = false
@@ -285,9 +626,6 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
                     mut_track = res.0
                     mut_path_found = res.1
                     let mut_path = res.2
-                    if ship_patch_equal(ship_water_patch_info(st.map, v.tile), ship_water_patch_info(st.map, v.dest_tile)) {
-                        mut_path = Vec.new<u8>()
-                    }
                     ship_path_set(mut st, vid, mut_path)
                 }
             } else {
@@ -320,6 +658,7 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
             let diff = dir_difference(new_dir, mv.direction)
             if diff == 0u8 || diff == 1u8 || diff == 7u8 {
                 mv.direction = new_dir
+                mv.rotation = new_dir
             } else {
                 mv.cur_speed = 0u16
                 mv.direction = new_dir
@@ -341,6 +680,7 @@ pub fn ship_place_test(mut st: CommandState, vid: u32, tile: u32, dir: u8, state
     mv.y_pos = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + 8i32
     mv.z_pos = get_tile_max_z(st.map, tile) * TILE_HEIGHT
     mv.direction = dir
+    mv.rotation = dir
     mv.track = state
     mv.vehstatus = 0u8
     mv.cur_speed = 0u16
@@ -441,8 +781,28 @@ fn ship_region_in_high_path(map: GameMap, tile: u32, path: Vec<WaterRegionPatchD
     return false
 }
 
-fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32, restrict: bool, high_path: Vec<WaterRegionPatchDesc>, max_nodes: u64) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
-    let dest_status = get_tile_track_status_water(st.map, dest_tile, 0xFFu8)
+fn ship_is_destination_tile(st: CommandState, tile: u32, sid: u16) -> bool {
+    if !is_docking_tile(st.map, tile) { return false }
+    let d = 0u8
+    while d < 4u8 {
+        let nb = tile_add_by_diag_dir(st.map, tile, d)
+        if is_valid_tile(st.map, nb) && is_dock_tile(st.map, nb) && is_dock_water_part(st.map, nb) &&
+            get_station_index(st.map, nb) == sid { return true }
+        d += 1u8
+    }
+    return false
+}
+
+fn ship_pf_is_destination(st: CommandState, tile: u32, td: u8, dest_station: u16, dest_tile: u32, dest_td_bits: u16) -> bool {
+    if dest_station != 0xFFFFu16 { return ship_is_destination_tile(st, tile, dest_station) }
+    return tile == dest_tile && (dest_td_bits & (1u16 << td.to_u16())) != 0u16
+}
+
+fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile_in: u32, restrict: bool, high_path: Vec<WaterRegionPatchDesc>, max_nodes: u64) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
+    let is_station = Order.get_type(v.current_order) == OT_GOTO_STATION
+    let dest_station: u16 = if is_station { v.current_order.dest } else { 0xFFFFu16 }
+    let dest_tile = if is_station { calc_closest_station_tile(st, dest_station, v.tile, STATION_TYPE_DOCK) } else { dest_tile_in }
+    let dest_status = if is_station { TrackStatus { trackdirs: 0u16, signals: 0u16 } } else { get_tile_track_status_water(st.map, dest_tile, 0xFFu8) }
     let dest_td_bits = dest_status.trackdirs
     let origin_td = ship_get_vehicle_trackdir(st, v)
     let nodes: Vec<ShipPfNode> = []
@@ -462,7 +822,7 @@ fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, 
         if mut_best < 0i64 { return (TRACK_INVALID, false, Vec.new<u8>()) }
         let bi = mut_best.to_u64()
         let bn = nodes[bi]
-        if bn.tile == dest_tile && (dest_td_bits & (1u16 << bn.td.to_u16())) != 0u16 {
+        if ship_pf_is_destination(st, bn.tile, bn.td, dest_station, dest_tile, dest_td_bits) {
             let path: Vec<u8> = []
             let mut_cur = mut_best
             while mut_cur >= 0i64 {
@@ -471,9 +831,17 @@ fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, 
                 path.push(cn.td)
                 mut_cur = cn.parent
             }
-            if path.len() == 0u64 { return (TRACK_INVALID, true, path) }
+            if path.len() == 0u64 {
+                if ship_patch_equal(ship_water_patch_info(st.map, v.tile), ship_water_patch_info(st.map, bn.tile)) {
+                    return (TRACK_INVALID, true, Vec.new<u8>())
+                }
+                return (TRACK_INVALID, true, path)
+            }
             let mut_result = path[path.len() - 1u64]
             let _ = path.pop() catch { _ => 0u8 }
+            if ship_patch_equal(ship_water_patch_info(st.map, v.tile), ship_water_patch_info(st.map, bn.tile)) {
+                path.clear()
+            }
             return (trackdir_to_track(mut_result), true, path)
         }
         let mb = st.vehicles[v.index.to_u64()]
@@ -499,7 +867,7 @@ fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, 
                 if frac > 0u32 { c += 100i32 * (1i32 * frac.to_i32()) / (256i32 - frac.to_i32()) }
             }
             let ncost = bn.cost + c
-            let nest: i32 = if new_tile == dest_tile && (dest_td_bits & (1u16 << ntd.to_u16())) != 0u16 {
+            let nest: i32 = if ship_pf_is_destination(st, new_tile, ntd, dest_station, dest_tile, dest_td_bits) {
                 ncost
             } else {
                 ncost + ship_octile_distance_cost(st.map, new_tile, ntd, dest_tile)
@@ -530,7 +898,10 @@ fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, 
 }
 
 fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
-    let high_path = ship_find_water_region_path(st.map, v.tile, dest_tile, 5u64)
+    let hl_dest = if Order.get_type(v.current_order) == OT_GOTO_STATION {
+        calc_closest_station_tile(st, v.current_order.dest, v.tile, STATION_TYPE_DOCK)
+    } else { dest_tile }
+    let high_path = ship_find_water_region_path(st.map, v.tile, hl_dest, 5u64)
     if high_path.len() == 0u64 { return (TRACK_INVALID, false, Vec.new<u8>()) }
     let max_nodes: u64 = if st.ship_pf_max_nodes > 0u32 { st.ship_pf_max_nodes.to_u64() } else { 5120u64 }
     let attempt = 0u32

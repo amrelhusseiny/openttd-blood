@@ -1055,6 +1055,12 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
                 station_to_join: read_le_u16(bytes, 14u64),
                 adjacent: bytes[16u64] != 0u8,
             }
+        } else if r.cmd_id == 30u64 && bytes.len() == 7u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildDock {
+                station_to_join: read_le_u16(bytes, 4u64),
+                adjacent: bytes[6u64] != 0u8,
+            }
         } else if r.cmd_id == 23u64 && bytes.len() == 8u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.RemoveRoadStop {
@@ -2271,6 +2277,36 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=50 map=ok money_ok\n") catch { _ => return false }
         return true
     }
+    if prefix == "c9_ship_dock" {
+        engine.ship_place_test(mut st, 4u32, 4888u32, 5u8, 1u8) catch {
+            _ => { std.sys.Stdio.write_out("${tag} FAIL ship_place_test\n") catch { _ => () }; return false }
+        }
+        let dticks: Vec<u64> = [0u64, 50u64, 100u64, 150u64, 200u64, 300u64, 500u64]
+        let prev_dt = 0u64
+        let di = 0u64
+        while di < dticks.len() {
+            let dt = dticks[di]
+            if dt != 0u64 {
+                engine.vehicle_ticks(mut st, dt - prev_dt) catch {
+                    _ => { std.sys.Stdio.write_out("${tag} FAIL ship dock ticks ${dt}\n") catch { _ => () }; return false }
+                }
+            }
+            let ds = "${dt}"
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${ds}.vehicles", "${tag} ${ds}", false) { return false }
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${ds}.c4settings", "${tag} ${ds}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${ds}.mapchecksum", "${tag} ${ds}") { return false }
+            let dcs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${ds}.cmdstate") catch { _ => return false }
+            let dmoney = parse_cmdstate_money(dcs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != dmoney {
+                std.sys.Stdio.write_out("${tag} FAIL ${ds} money ${st.company_money(0u8)} != ${dmoney}\n") catch { _ => () }
+                return false
+            }
+            prev_dt = dt
+            di += 1u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=500 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
     if prefix == "c9_ship_calendar" {
         let cdays: Vec<u64> = [0u64, 365u64, 10980u64]
         let ci = 0u64
@@ -2569,6 +2605,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c9_ship_lost", "C9 SHIP LOST", 4u64) { return 1u8 }
     if !verify_case(root, "c9_ship_restrict", "C9 SHIP RESTRICT", 4u64) { return 1u8 }
     if !verify_case(root, "c9_ship_calendar", "C9 SHIP CALENDAR", 3u64) { return 1u8 }
+    if !verify_case(root, "c9_ship_dock", "C9 SHIP DOCK", 5u64) { return 1u8 }
     if !verify_case(root, "c9_ship_breakdown", "C9 SHIP BREAKDOWN", 3u64) { return 1u8 }
     if !verify_case(root, "c8_rv_start_stop", "C8 RV START STOP", 5u64) { return 1u8 }
     if !verify_case(root, "c8_rv_sell", "C8 RV SELL", 4u64) { return 1u8 }

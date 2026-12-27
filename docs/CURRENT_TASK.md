@@ -5,7 +5,7 @@
 - M1 real-structure migration substantially done: `Order`/`OrderList`, `GoodsEntry`, `StationCargoList`, `VehicleCargoList`, `CargoPacket`/`Source`, `RoadStop::Entry/Entries`, station acceptance status bits, `CargoPayment`; see `docs/AUDIT.md`.
 - M2 progress: OTTN writer + raw chunk walker (`save-rewrite verified: 11/11`); DATE/VIEW/PLYR/STNN/ORDL decoded into canonical `tools/savedump` and matched against 21 oracle state fields/lines for all 11 saves (`savedump verified: 11/11`), plus non-empty ORDL `orders.sav` (`SAVEDUMP ORDERS OK count=3`). Remaining chunks: BKOR/STNN goods/cargo, PLYR nested economy, ORDR legacy, VEHS nested cargo/current-order fields, etc. DEPT and VEHS order refs done.
 - M3 start: `src/core/math_func.cpp` ported (`engine/math.blood`) and FUNCTION-VERIFIED via `tools/fndiff`; RNG/date fndiff cases also green.
-- C9: ship build/start-stop/sell/open-water movement/destination pathfinding + depot entry + cross-region path cache goldens pass (`C9 SHIP BUILD`, `C9 SHIP START STOP`, `C9 SHIP SELL`, `C9 SHIP MOVE`, `C9 SHIP DEST`, `C9 SHIP DEST FAR`); next docks/orders, locks/aqueducts.
+- C9: ship build/start-stop/sell/open-water movement/destination pathfinding + depot entry + cross-region path cache goldens pass (`C9 SHIP BUILD`, `C9 SHIP START STOP`, `C9 SHIP SELL`, `C9 SHIP MOVE`, `C9 SHIP DEST`, `C9 SHIP DEST FAR`); next locks/aqueducts, dock removal/join, longer dock loops.
 
 ## Blood files touched recently
 - `engine/vehicle.blood`: real `Order`, `OrderList`, `CargoPayment` structs; `Vehicle.current_order`, `orders`, `cur_real_order_index`, `cur_implicit_order_index`, `cargo_list`, `cargo_payment`.

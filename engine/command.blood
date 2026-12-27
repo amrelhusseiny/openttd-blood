@@ -957,6 +957,7 @@ pub enum CommandArgs {
     BuildRailDepot { railtype: u8, dir: u8 },
     BuildRoadDepot { roadtype: u8, dir: u8 },
     BuildRoadStop { width: u8, length: u8, stop_type: u8, drive_through: bool, ddir: u8, road_type: u8, spec_class: u16, spec_index: u16, station_to_join: u16, adjacent: bool },
+    BuildDock { station_to_join: u16, adjacent: bool },
     RemoveRoadStop { width: u8, height: u8, stop_type: u8, remove_road: bool },
     InsertOrder { veh_id: u32, sel_ord: u8, order_type: u8, order_flags: u8, dest: u16, refit_cargo: u8, wait_time: u16, travel_time: u16, max_speed: u16 },
     SkipToOrder { veh_id: u32, sel_ord: u8 },
@@ -1157,6 +1158,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 22u64 { // Commands::BuildRoadStop
         if args is CommandArgs.BuildRoadStop { width, length, stop_type, drive_through, ddir, road_type, spec_class, spec_index, station_to_join, adjacent } {
             return cmd_build_road_stop(mut st, flags, tile, width, length, stop_type, drive_through, ddir, road_type, spec_class, spec_index, station_to_join, adjacent)?
+        }
+    } else if cmd == 30u64 { // Commands::BuildDock
+        if args is CommandArgs.BuildDock { station_to_join, adjacent } {
+            return cmd_build_dock(mut st, flags, tile, station_to_join, adjacent)?
         }
     } else if cmd == 23u64 { // Commands::RemoveRoadStop
         if args is CommandArgs.RemoveRoadStop { width, height, stop_type, remove_road } {
