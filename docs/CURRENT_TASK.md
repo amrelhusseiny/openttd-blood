@@ -1,7 +1,7 @@
 # Current task
 
 ## Active sub-step
-- ID: C8.RV.41 DONE (cargo unloading transfer + minimal transfer payment golden); next C11.RS.10 station acceptance/ratings, UnloadIfPossible delivery, NoUnload/multi-cargo/refit, full order lists, then road YAPF and C9-C14/D-G.
+- ID: C8.RV.42 DONE (NoUnload golden); next C11.RS.10 station acceptance/ratings, UnloadIfPossible delivery, multi-cargo/refit, full order lists, then road YAPF and C9-C14/D-G.
 - Goal: continue C8-C14 and phases D-G; C7 remaining gaps are YAPF (needs C11 orders/stations), station/order/loading (C11), `reverse_at_signals=true`, multi-track signals.
 
 ## Blood files touched
@@ -21,7 +21,7 @@
 
 ## DONE and verified
 - C7 PBS/collision commits through `e58795a` (39 C7 cases).
-- C8.RV.41 `C8 RV STATION UNLOAD TRANSFER OK record=14 ticks=600 map=ok money_ok`.
+- C8.RV.41 `C8 RV STATION UNLOAD TRANSFER OK record=14 ticks=600 map=ok money_ok`; C8.RV.42 `C8 RV STATION NO UNLOAD OK record=14 ticks=600 map=ok money_ok`.
 - C8.RV.1-25 through `3223862`; C8.RV.26-29 through `67f8f04`; C8.RV.30 `c572a6b`; C8.RV.31 `ac55924`; C8.RV.32 `5007088`; C8.RV.33 `a621ed0`; C8.RV.34 `38e95c5`; C8.RV.35 `c1c67cb`; C8.RV.36 `21e48b3`; C8.RV.37 `820ac7b`; C8.RV.38 `c265938`; C8.RV.39 `a117d60`; C8.RV.40 `C8 RV STATION ORDER FLAGS OK record=39 ticks=0 map=ok money_ok`.
 - C11.RS.1 `C11 ROAD STOP BUILD OK record=7 map=ok money_ok`; C11.RS.2 `C11 ROAD STOP CLEAR OK record=8 map=ok money_ok`; C11.RS.3 `C11 ROAD STOP REMOVE OK record=8 map=ok money_ok`; `blood test` -> passed=63 failed=0.
 
@@ -33,5 +33,5 @@
 `export PATH="$PWD/vendor/blood:$PATH" && blood build c7_verify.main -o /tmp/c7_verify && /tmp/c7_verify /workspace/openttd-blood && blood test`
 
 ## Last test output
-- `/tmp/c7_verify /workspace/openttd-blood`: exit=0; `C8 RV STATION UNLOAD TRANSFER OK record=14 ticks=600 map=ok money_ok`
+- `/tmp/c7_verify /workspace/openttd-blood`: exit=0; `C8 RV STATION NO UNLOAD OK record=14 ticks=600 map=ok money_ok`
 - `blood test`: `passed=63 failed=0`
