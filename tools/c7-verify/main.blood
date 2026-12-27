@@ -492,17 +492,63 @@ priv fn compare_train_motion(st: engine.CommandState, path: str, tag: str) -> bo
     return true
 }
 
+priv fn compare_roadstop_state(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want_lines = text.lines()
+    let ids: Vec<u64> = []
+    let i = 0u64
+    while i < st.road_stops.len() {
+        let rs = st.road_stops[i]
+        if rs.active { ids.push(i) }
+        i += 1u64
+    }
+    let a = 1u64
+    while a < ids.len() {
+        let key = ids[a]
+        let ky = st.road_stops[key].xy
+        let b = a
+        while b > 0u64 && st.road_stops[ids[b - 1u64]].xy > ky {
+            ids[b] = ids[b - 1u64]
+            b -= 1u64
+        }
+        ids[b] = key
+        a += 1u64
+    }
+    let got_lines: Vec<str> = []
+    got_lines.push("OTTD-ROADSTOPS 1".clone())
+    got_lines.push("count ${ids.len()}")
+    let j = 0u64
+    while j < ids.len() {
+        let rs = st.road_stops[ids[j]]
+        got_lines.push("roadstop ${rs.station} ${rs.xy} ${rs.stop_type} ${rs.status} ${rs.east_len} ${rs.east_occ} ${rs.west_len} ${rs.west_occ}")
+        j += 1u64
+    }
+    if got_lines.len() != want_lines.len() {
+        std.sys.Stdio.write_out("${tag} FAIL roadstops count ${got_lines.len()} != ${want_lines.len()}\n") catch { _ => () }
+        return false
+    }
+    let k = 0u64
+    while k < got_lines.len() {
+        if got_lines[k] != want_lines[k] {
+            std.sys.Stdio.write_out("${tag} FAIL roadstops line ${k}\n  got  ${got_lines[k]}\n  want ${want_lines[k]}\n") catch { _ => () }
+            return false
+        }
+        k += 1u64
+    }
+    return true
+}
+
 priv fn compare_move_checkpoint(root: str, st: engine.CommandState, tag: str, move_prefix: str, suffix: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     if !compare_rng(st, "${root}/oracle/golden/${move_prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${move_prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
-    let crash_map_ok = (move_prefix != "c8_rv_crash" || suffix == "0" || suffix == "70" || suffix == "135" || suffix == "2368") && (move_prefix != "c8_rv_overtake" || suffix == "0" || suffix == "160" || suffix == "400") && (move_prefix != "c8_rv_tunnel_follow" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_bridge_follow" || suffix == "0" || suffix == "300" || suffix == "600" || suffix == "800") && (move_prefix != "c8_rv_station_drive" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop2" || suffix == "0" || suffix == "200" || suffix == "400") && (move_prefix != "c8_rv_station_both" || suffix == "0" || suffix == "180" || suffix == "300") && (move_prefix != "c8_rv_station_cont" || suffix == "0" || suffix == "200" || suffix == "300")
-    if crash_map_ok && (move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" || move_prefix == "c8_rv_depot" || move_prefix == "c8_rv_tunnel" || move_prefix == "c8_rv_bridge" || move_prefix == "c8_rv_stop" || move_prefix == "c8_rv_turn" || move_prefix == "c8_rv_crossing_wait" || move_prefix == "c8_rv_crash" || move_prefix == "c8_rv_overtake" || move_prefix == "c8_rv_tunnel_follow" || move_prefix == "c8_rv_bridge_follow" || move_prefix == "c8_rv_station_drive" || move_prefix == "c8_rv_station_stop" || move_prefix == "c8_rv_station_stop2" || move_prefix == "c8_rv_station_both" || move_prefix == "c8_rv_station_cont") {
+    let crash_map_ok = (move_prefix != "c8_rv_crash" || suffix == "0" || suffix == "70" || suffix == "135" || suffix == "2368") && (move_prefix != "c8_rv_overtake" || suffix == "0" || suffix == "160" || suffix == "400") && (move_prefix != "c8_rv_tunnel_follow" || suffix == "0" || suffix == "200" || suffix == "400" || suffix == "600") && (move_prefix != "c8_rv_bridge_follow" || suffix == "0" || suffix == "300" || suffix == "600" || suffix == "800") && (move_prefix != "c8_rv_station_drive" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop" || suffix == "0" || suffix == "100" || suffix == "200") && (move_prefix != "c8_rv_station_stop2" || suffix == "0" || suffix == "200" || suffix == "400") && (move_prefix != "c8_rv_station_both" || suffix == "0" || suffix == "180" || suffix == "300") && (move_prefix != "c8_rv_station_cont" || suffix == "0" || suffix == "200" || suffix == "300") && (move_prefix != "c8_rv_station_occ" || suffix == "0" || suffix == "180" || suffix == "300")
+    if crash_map_ok && (move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" || move_prefix == "c8_rv_depot" || move_prefix == "c8_rv_tunnel" || move_prefix == "c8_rv_bridge" || move_prefix == "c8_rv_stop" || move_prefix == "c8_rv_turn" || move_prefix == "c8_rv_crossing_wait" || move_prefix == "c8_rv_crash" || move_prefix == "c8_rv_overtake" || move_prefix == "c8_rv_tunnel_follow" || move_prefix == "c8_rv_bridge_follow" || move_prefix == "c8_rv_station_drive" || move_prefix == "c8_rv_station_stop" || move_prefix == "c8_rv_station_stop2" || move_prefix == "c8_rv_station_both" || move_prefix == "c8_rv_station_cont" || move_prefix == "c8_rv_station_occ") {
         if !compare_map(st, "${root}/oracle/golden/${move_prefix}_${suffix}.map", "${tag} ${suffix}") { return false }
     }
-    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_stop" && move_prefix != "c8_rv_turn" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont"
+    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_stop" && move_prefix != "c8_rv_turn" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont" && move_prefix != "c8_rv_station_occ"
     if !compare_vehicle_detail(st, "${root}/oracle/golden/${move_prefix}_${suffix}.vehicles", "${tag} ${suffix}", only_trains) { return false }
     if !compare_train_motion(st, "${root}/oracle/golden/${move_prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
-    if suffix == "0" || (suffix == "200" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont") || (suffix == "600" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow") || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
+    if suffix == "0" || (suffix == "200" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_crossing_wait" && move_prefix != "c8_rv_crash" && move_prefix != "c8_rv_overtake" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow" && move_prefix != "c8_rv_station_drive" && move_prefix != "c8_rv_station_stop" && move_prefix != "c8_rv_station_stop2" && move_prefix != "c8_rv_station_both" && move_prefix != "c8_rv_station_cont" && move_prefix != "c8_rv_station_occ") || (suffix == "600" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_tunnel_follow" && move_prefix != "c8_rv_bridge_follow") || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${move_prefix}_${suffix}.cache", "${tag} ${suffix}", only_trains) { return false }
     }
     let cs = std.sys.Fs.read_text("${root}/oracle/golden/${move_prefix}_${suffix}.cmdstate") catch { _ => return false }
@@ -979,8 +1025,11 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         if prefix == "c8_rv_station_stop2" && ri == 10u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
         }
-        if prefix == "c8_rv_station_both" && ri == 12u64 {
+        if (prefix == "c8_rv_station_both" || prefix == "c8_rv_station_occ") && ri == 12u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
+            if prefix == "c8_rv_station_occ" {
+                if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_0.roadstops", "${tag} 0") { return false }
+            }
         }
         if (prefix == "c8_rv_station_drive" || prefix == "c8_rv_station_stop" || prefix == "c8_rv_station_cont") && ri == 8u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
@@ -1165,6 +1214,24 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             sig_tick += 10u64
         }
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c8_rv_station_occ" {
+        let cks: Vec<u64> = [180u64,200u64,220u64,300u64]
+        let ck_prev = 0u64
+        let ci = 0u64
+        while ci < cks.len() {
+            let ck = cks[ci]
+            engine.vehicle_ticks(mut st, ck - ck_prev) catch {
+                _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks station_occ ${ck}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${ck}"
+            if !compare_move_checkpoint(root, st, tag, prefix, suffix) { return false }
+            if !compare_roadstop_state(st, "${root}/oracle/golden/${prefix}_${suffix}.roadstops", "${tag} ${suffix}") { return false }
+            ck_prev = ck
+            ci += 1u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=300 map=ok money_ok\n") catch { _ => return false }
         return true
     }
     if prefix == "c8_rv_station_drive" || prefix == "c8_rv_station_stop" || prefix == "c8_rv_station_stop2" || prefix == "c8_rv_station_both" || prefix == "c8_rv_station_cont" {
@@ -1534,6 +1601,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_station_stop2", "C8 RV STATION STOP2", 11u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_both", "C8 RV STATION BOTH", 13u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_cont", "C8 RV STATION CONT", 9u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_station_occ", "C8 RV STATION OCC", 13u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }

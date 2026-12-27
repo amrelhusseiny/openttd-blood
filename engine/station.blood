@@ -19,6 +19,94 @@ pub struct Station {
     loading_vehicles: Vec<u32>,
 }
 
+/// port of: src/roadstop_base.h::RoadStop (state subset)
+@derive(Copy)
+pub struct RoadStop {
+    active: bool,
+    index: u32,
+    station: u16,
+    xy: u32,
+    stop_type: u8,
+    status: u8,
+    east_len: u16,
+    east_occ: u16,
+    west_len: u16,
+    west_occ: u16,
+}
+
+pub fn RoadStop.new(index: u32, station: u16, xy: u32, stop_type: u8) -> RoadStop {
+    return RoadStop {
+        active: true, index: index, station: station, xy: xy, stop_type: stop_type,
+        status: 3u8, east_len: 0u16, east_occ: 0u16, west_len: 0u16, west_occ: 0u16,
+    }
+}
+
+pub fn find_road_stop_index(st: CommandState, tile: u32) -> Option<u64> {
+    let i = 0u64
+    while i < st.road_stops.len() {
+        let rs = st.road_stops[i]
+        if rs.active && rs.xy == tile { return .Some(i) }
+        i += 1u64
+    }
+    return .None
+}
+
+/// port of: src/roadstop.cpp::RoadStop::MakeDriveThrough (single-tile base)
+fn road_stop_make_drive_through(mut st: CommandState, idx: u64) {
+    let rs = st.road_stops[idx]
+    rs.status = rs.status | 0x40u8
+    rs.east_len = 16u16
+    rs.west_len = 16u16
+    st.road_stops[idx] = rs
+}
+
+/// port of: src/roadstop.cpp::RoadStop::Entry::Enter / Leave
+pub fn road_stop_entry_enter(mut st: CommandState, tile: u32, diag_dir: u8, length: u16) {
+    let idx = find_road_stop_index(st, tile)
+    if idx is .Some(i) {
+        let rs = st.road_stops[i]
+        if diag_dir >= 2u8 { rs.west_occ = rs.west_occ + length }
+        else { rs.east_occ = rs.east_occ + length }
+        st.road_stops[i] = rs
+    }
+}
+pub fn road_stop_entry_leave(mut st: CommandState, tile: u32, diag_dir: u8, length: u16) {
+    let idx = find_road_stop_index(st, tile)
+    if idx is .Some(i) {
+        let rs = st.road_stops[i]
+        if diag_dir >= 2u8 {
+            if rs.west_occ >= length { rs.west_occ = rs.west_occ - length } else { rs.west_occ = 0u16 }
+        } else {
+            if rs.east_occ >= length { rs.east_occ = rs.east_occ - length } else { rs.east_occ = 0u16 }
+        }
+        st.road_stops[i] = rs
+    }
+}
+
+/// port of: src/roadstop.cpp::RoadStop::Enter (bay subset, returns state bits or None)
+pub fn road_stop_enter_bay(mut st: CommandState, tile: u32, articulated: bool) -> Option<u8> {
+    let idx = find_road_stop_index(st, tile)
+    if idx is .None { return .None }
+    let i = if idx is .Some(x) { x } else { 0u64 }
+    let rs = st.road_stops[i]
+    if (rs.status & 0x80u8) != 0u8 || (rs.status & 0x03u8) == 0u8 || articulated { return .None }
+    let bay: u8 = if (rs.status & 0x01u8) != 0u8 { 0u8 } else { 1u8 }
+    rs.status = rs.status & (~(1u8 << bay))
+    rs.status = rs.status | 0x80u8
+    st.road_stops[i] = rs
+    return .Some(0x20u8 | (bay << 1u8))
+}
+
+pub fn road_stop_leave_bay(mut st: CommandState, tile: u32, bay1: bool) {
+    let idx = find_road_stop_index(st, tile)
+    if idx is .Some(i) {
+        let rs = st.road_stops[i]
+        rs.status = rs.status | (1u8 << if bay1 { 1u8 } else { 0u8 })
+        rs.status = rs.status & (~0x80u8)
+        st.road_stops[i] = rs
+    }
+}
+
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
@@ -290,6 +378,15 @@ pub fn cmd_build_road_stop(
                     let fac = if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }
                     st.stations[sid].facilities = st.stations[sid].facilities | fac
                 }
+                if find_road_stop_index(st, cur) is .Some(old_i) {
+                    let old_rs = st.road_stops[old_i]
+                    old_rs.active = false
+                    st.road_stops[old_i] = old_rs
+                }
+                let rs_idx = st.road_stops.len().to_u32()
+                let rs = RoadStop.new(rs_idx, mut_station_id, cur, stop_type)
+                st.road_stops.push(rs)
+                if is_drive_through { road_stop_make_drive_through(mut st, rs_idx.to_u64()) }
                 dy2 += 1u8
             }
             dx2 += 1u8
@@ -315,6 +412,11 @@ pub fn remove_road_stop(mut st: CommandState, flags: DoCommandFlags, tile: u32) 
         if sid.to_u64() < st.stations.len() {
             let fac = if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }
             st.stations[sid.to_u64()].facilities = st.stations[sid.to_u64()].facilities & (~fac)
+        }
+        if find_road_stop_index(st, tile) is .Some(rs_i) {
+            let rs = st.road_stops[rs_i]
+            rs.active = false
+            st.road_stops[rs_i] = rs
         }
         do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
     }

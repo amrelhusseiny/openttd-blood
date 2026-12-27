@@ -2063,10 +2063,26 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let entered = if is_tile_type(st.map, mut_tile, TILE_TUNNELBRIDGE) {
             road_enter_tile_tunnel(mut st, v_id, mut_tile, x, y)?
         } else { false }
+        let mut_keep_state = false
+        let old_ev = st.vehicles[v_id.to_u64()]
+        if old_ev.road_state >= 0x20u8 && old_ev.road_state < 0x50u8 &&
+            is_tile_type(st.map, old_ev.tile, TILE_STATION) {
+            if is_drive_through_stop_tile(st.map, old_ev.tile) &&
+                is_drive_through_road_stop_continuation(st.map, old_ev.tile, mut_tile) &&
+                old_ev.tile != mut_tile {
+                mut_keep_state = true
+            } else {
+                if is_bay_road_stop_tile(st.map, old_ev.tile) {
+                    road_stop_leave_bay(mut st, old_ev.tile, (old_ev.road_state & 0x02u8) != 0u8)
+                } else if is_drive_through_stop_tile(st.map, old_ev.tile) {
+                    road_stop_entry_leave(mut st, old_ev.tile, dir_to_diag_dir(old_ev.direction), old_ev.cached_total_length)
+                }
+            }
+        }
         let mv = st.vehicles[v_id.to_u64()]
         if !entered {
             mv.tile = mut_tile
-            mv.road_state = dir
+            mv.road_state = if mut_keep_state { old_ev.road_state } else { dir }
             mv.road_frame = mut_start_frame
         }
         if new_dir != mv.direction { mv.direction = new_dir }
@@ -2206,9 +2222,21 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
     if is_station_road_stop(st.map, ev.tile) && (ev.subtype & GVSF_FRONT) != 0u8 &&
         ev.road_state < 0x20u8 && (ev.road_state & 0x07u8) < 6u8 && ev.road_frame == 0u8 {
         if is_drive_through_stop_tile(st.map, ev.tile) {
+            road_stop_entry_enter(mut st, ev.tile, dir_to_diag_dir(ev.direction), ev.cached_total_length)
             let mv = st.vehicles[v_id.to_u64()]
             mv.road_state = mv.road_state | 0x40u8
             st.vehicles[v_id.to_u64()] = mv
+        } else if is_bay_road_stop_tile(st.map, ev.tile) {
+            if road_stop_enter_bay(mut st, ev.tile, ev.next != INVALID_VEHICLE_ID) is .Some(bits) {
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.road_state = mv.road_state | bits
+                st.vehicles[v_id.to_u64()] = mv
+            } else {
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = 0u16
+                st.vehicles[v_id.to_u64()] = mv
+                return false
+            }
         }
     }
     let ev2 = st.vehicles[v_id.to_u64()]

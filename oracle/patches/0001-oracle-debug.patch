@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..72901e4
+index 0000000..6e459c9
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,717 @@
+@@ -0,0 +1,754 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -218,6 +218,7 @@ index 0000000..72901e4
 +#include "town.h"
 +#include "industry.h"
 +#include "station_base.h"
++#include "roadstop_base.h"
 +#include "cargopacket.h"
 +#include "core/random_func.hpp"
 +#include "timer/timer_game_tick.h"
@@ -235,7 +236,9 @@ index 0000000..72901e4
 +
 +#include "safeguards.h"
 +
++#include <algorithm>
 +#include <cstdint>
++#include <vector>
 +#include <cstdio>
 +#include <fstream>
 +#include <sstream>
@@ -738,6 +741,40 @@ index 0000000..72901e4
 +		out.push_back(digits[c & 0xF]);
 +	}
 +	return out;
++}
++
++
++void DumpRoadStopState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	struct Row {
++		uint16_t station;
++		uint32_t tile;
++		unsigned type;
++		unsigned status;
++		unsigned east_len, east_occ, west_len, west_occ;
++	};
++	std::vector<Row> rows;
++	for (const Station *st : Station::Iterate()) {
++		for (int kind = 0; kind < 2; kind++) {
++			for (const RoadStop *rs = (kind == 0 ? st->bus_stops : st->truck_stops); rs != nullptr; rs = rs->next) {
++				const RoadStop::Entry &e = rs->GetEntry(DiagDirection::NE);
++				const RoadStop::Entry &w = rs->GetEntry(DiagDirection::SW);
++				rows.push_back(Row{st->index.base(), rs->xy.base(), static_cast<unsigned>(kind),
++					static_cast<unsigned>(rs->status.base()),
++					static_cast<unsigned>(e.GetLength()), static_cast<unsigned>(e.GetOccupied()),
++					static_cast<unsigned>(w.GetLength()), static_cast<unsigned>(w.GetOccupied())});
++			}
++		}
++	}
++	std::sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.tile < b.tile; });
++	out << "OTTD-ROADSTOPS 1\n";
++	out << "count " << rows.size() << "\n";
++	for (const Row &r : rows) {
++		out << "roadstop " << r.station << " " << r.tile << " " << r.type << " " << r.status
++		    << " " << r.east_len << " " << r.east_occ << " " << r.west_len << " " << r.west_occ << "\n";
++	}
 +}
 +
 +void DumpTownState(const std::string &path)
@@ -1651,10 +1688,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..f0e5282
+index 0000000..a4326c5
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,713 @@
+@@ -0,0 +1,716 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1709,7 +1746,8 @@ index 0000000..f0e5282
 +extern void OracleRunIndustryDaily();
 +extern void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density);
 +extern void GenerateIndustries();
-+namespace Oracle { void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
++namespace Oracle {
++void DumpRoadStopState(const std::string &path); void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
 +extern void CallVehicleTicks();
 +
 +namespace Oracle {
@@ -2321,6 +2359,8 @@ index 0000000..f0e5282
 +			if (tok.size() > 1) Oracle::DumpTrainMotion(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
++		} else if (op == "dump-roadstop-state") {
++			if (tok.size() > 1) Oracle::DumpRoadStopState(tok[1]);
 +		} else if (op == "dump-town-state") {
 +			if (tok.size() > 1) Oracle::DumpTownState(tok[1]);
 +		} else if (op == "dump-industry-state") {
