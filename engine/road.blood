@@ -1723,7 +1723,6 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let y = (tile_y(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
         let new_dir = road_get_sliding_direction(v, x, y)
         if road_veh_find_close_to(st, v) { return false }
-        if is_road_depot_tile(st.map, mut_tile) { fail std.Malformed { at: mut_tile.to_u64() } }
         let mv = st.vehicles[v_id.to_u64()]
         mv.tile = mut_tile
         mv.road_state = dir
@@ -1768,6 +1767,25 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         st.vehicles[v_id.to_u64()] = mv
         return true
     }
+    if is_road_depot_tile(st.map, v.tile) && v.road_frame == 11u8 {
+        let enter_dirs: Vec<u8> = [8u8, 9u8, 0u8, 1u8]
+        let ddir = get_road_depot_direction(st.map, v.tile)
+        if enter_dirs[ddir.to_u64()] == v.road_state {
+            let mv0 = st.vehicles[v_id.to_u64()]
+            mv0.road_state = 0xFEu8
+            mv0.vehstatus = mv0.vehstatus | VEHSTATE_HIDDEN
+            mv0.direction = reverse_dir(mv0.direction)
+            mv0.tile = v.tile
+            st.vehicles[v_id.to_u64()] = mv0
+            if mv0.next == INVALID_VEHICLE_ID { road_enter_depot(mut st, v_id) }
+            let mv1 = st.vehicles[v_id.to_u64()]
+            mv1.x_pos = x
+            mv1.y_pos = y
+            mv1.z_pos = get_tile_max_z(st.map, mv1.tile) * TILE_HEIGHT
+            st.vehicles[v_id.to_u64()] = mv1
+            return true
+        }
+    }
     let mv = st.vehicles[v_id.to_u64()]
     mv.road_frame = std.u8.wrapping_add(mv.road_frame, 1u8)
     mv.x_pos = x
@@ -1775,6 +1793,20 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
     mv.z_pos = get_tile_max_z(st.map, mv.tile) * TILE_HEIGHT
     st.vehicles[v_id.to_u64()] = mv
     return true
+}
+
+/// port of: src/vehicle.cpp::VehicleEnterDepot (road subset)
+fn road_enter_depot(mut st: CommandState, v_id: u32) {
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.vehstatus = mv.vehstatus | VEHSTATE_HIDDEN
+    mv.cur_speed = 0u16
+    let was_stopped = (mv.vehstatus & VEHSTATE_STOPPED) != 0u8
+    mv.vehstatus = mv.vehstatus | VEHSTATE_STOPPED
+    if !was_stopped { mv.depot_unstop = true }
+    st.vehicles[v_id.to_u64()] = mv
+    vehicle_service_in_depot(mut st, v_id)
+    // TriggerVehicleRandomisation(v, Depot): base engines consume one Random() per vehicle.
+    let _ = st.random_next()
 }
 
 fn road_get_current_max_speed(v: Vehicle) -> i32 {
