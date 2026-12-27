@@ -1777,13 +1777,13 @@ fn train_check_next_train_tile(mut st: CommandState, consist_id: u32) fails { st
     let mf = st.vehicles[mf_id.to_u64()]
     // Exit if we are inside a depot.
     if mf.track == TRACKBITS_DEPOT { return }
-    if consist.current_order_type == OT_GOTO_DEPOT {
+    if Order.get_type(consist.current_order) == OT_GOTO_DEPOT {
         if mf.tile == consist.dest_tile { return }
-    } else if consist.current_order_type == OT_GOTO_WAYPOINT {
+    } else if Order.get_type(consist.current_order) == OT_GOTO_WAYPOINT {
         // Waypoint/order destination handling depends on order list (C11).
         fail std.Malformed { at: consist_id.to_u64() }
-    } else if consist.current_order_type == OT_NOTHING ||
-        consist.current_order_type == OT_LEAVESTATION || consist.current_order_type == OT_LOADING {
+    } else if Order.get_type(consist.current_order) == OT_NOTHING ||
+        Order.get_type(consist.current_order) == OT_LEAVESTATION || Order.get_type(consist.current_order) == OT_LOADING {
         // Exit if the current order doesn't have a destination, but the train has orders.
         // Order list is not ported yet; corpus trains have no orders.
     } else {
@@ -2353,13 +2353,13 @@ fn choose_train_track(
         }
         // CheckIfTrainNeedsService and ProcessOrders for dummy/conditional/depot orders.
         // Order-list subsystem is not ported yet (C11); straight-line PBS probe exits above.
-        if consist.current_order_type == OT_DUMMY || consist.current_order_type == OT_CONDITIONAL ||
-            consist.current_order_type == OT_GOTO_DEPOT {
+        if Order.get_type(consist.current_order) == OT_DUMMY || Order.get_type(consist.current_order) == OT_CONDITIONAL ||
+            Order.get_type(consist.current_order) == OT_GOTO_DEPOT {
             fail std.Malformed { at: consist_id.to_u64() }
         }
     }
     // VehicleOrderSaver: current order subset is OT_NOTHING in corpus; order list not ported (C11).
-    if consist.current_order_type != OT_NOTHING {
+    if Order.get_type(consist.current_order) != OT_NOTHING {
         fail std.Malformed { at: consist_id.to_u64() }
     }
     if mut_res_dest.tile != INVALID_TILE && !mut_res_dest.okay {
@@ -2996,7 +2996,7 @@ fn reverse_train_direction(mut st: CommandState, consist_id: u32) fails { std.Ma
         if try_path_reserve(mut st, consist_id, false, mut_first_tile_okay)? {
             // Do a look-ahead now in case our current tile was already a safe tile.
             train_check_next_train_tile(mut st, consist_id)?
-        } else if st.vehicles[consist_id.to_u64()].current_order_type != OT_LOADING {
+        } else if Order.get_type(st.vehicles[consist_id.to_u64()].current_order) != OT_LOADING {
             // Do not wait for a way out when we're still loading.
             mark_train_as_stuck(mut st, consist_id)
         }
@@ -3930,7 +3930,7 @@ fn check_train_stay_in_depot(mut st: CommandState, consist_id: u32) -> bool fail
     }
     // We are leaving a depot, but have to go to the exact same one; re-enter.
     // Order list subsystem is not ported yet (C11); corpus trains have OT_NOTHING.
-    if v0.current_order_type == OT_GOTO_DEPOT && v0.tile == v0.dest_tile {
+    if Order.get_type(v0.current_order) == OT_GOTO_DEPOT && v0.tile == v0.dest_tile {
         if !has_depot_reservation(st.map, v0.tile) { fail std.Malformed { at: v0.tile.to_u64() } }
         return true
     }
@@ -3958,7 +3958,7 @@ fn check_train_stay_in_depot(mut st: CommandState, consist_id: u32) -> bool fail
 /// port of: src/order_cmd.cpp::ProcessOrders (OT_NOTHING/no-order subset)
 fn process_orders_subset(mut st: CommandState, consist_id: u32) -> bool fails { std.Malformed } {
     let v = st.vehicles[consist_id.to_u64()]
-    if v.current_order_type != OT_NOTHING {
+    if Order.get_type(v.current_order) != OT_NOTHING {
         fail std.Malformed { at: consist_id.to_u64() }
     }
     // No orders: order == nullptr -> Free current order and SetDestTile(INVALID_TILE).
@@ -4370,7 +4370,7 @@ fn train_loco_handler(mut st: CommandState, consist_id: u32, mode: bool) -> bool
     }
     let c1b = st.vehicles[consist_id.to_u64()]
     if (c1b.vehstatus & VEHSTATE_STOPPED) != 0u8 && c1b.cur_speed == 0u16 { return true }
-    let valid_order = c1b.current_order_type != OT_NOTHING && c1b.current_order_type != OT_CONDITIONAL
+    let valid_order = Order.get_type(c1b.current_order) != OT_NOTHING && Order.get_type(c1b.current_order) != OT_CONDITIONAL
     if process_orders_subset(mut st, consist_id)? {
         fail std.Malformed { at: consist_id.to_u64() } // CheckReverseTrain not ported (YAPF)
     } else {
@@ -4393,12 +4393,12 @@ fn train_loco_handler(mut st: CommandState, consist_id: u32, mode: bool) -> bool
     }
     let c2c = st.vehicles[consist_id.to_u64()]
     // HandleLoading: OT_LOADING/OT_DUMMY only; current_order_type is OT_NOTHING here.
-    if c2c.current_order_type == OT_LOADING { return true }
+    if Order.get_type(c2c.current_order) == OT_LOADING { return true }
     if check_train_stay_in_depot(mut st, consist_id)? { return true }
     // Visual effect (mode=false) is UI/effect state and not ported; no side effects on movement state.
     let c2d = st.vehicles[consist_id.to_u64()]
     // We had no order but have an order now, do look ahead. Order list not ported (C11).
-    if !valid_order && c2d.current_order_type != OT_NOTHING {
+    if !valid_order && Order.get_type(c2d.current_order) != OT_NOTHING {
         train_check_next_train_tile(mut st, consist_id)?
     }
     // Handle stuck trains.
@@ -4430,7 +4430,7 @@ fn train_loco_handler(mut st: CommandState, consist_id: u32, mode: bool) -> bool
         }
     }
     let c3b = st.vehicles[consist_id.to_u64()]
-    if c3b.current_order_type == OT_LEAVESTATION { fail std.Malformed { at: consist_id.to_u64() } }
+    if Order.get_type(c3b.current_order) == OT_LEAVESTATION { fail std.Malformed { at: consist_id.to_u64() } }
     let j = train_update_speed(mut st, consist_id)?
     let c4 = st.vehicles[consist_id.to_u64()]
     if c4.cur_speed == 0u16 && (c4.vehstatus & VEHSTATE_STOPPED) != 0u8 {
@@ -4537,11 +4537,11 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
             let vid = st.stations[si].loading_vehicles[li]
             if vid.to_u64() < st.vehicles.len() {
                 let lv = st.vehicles[vid.to_u64()]
-                if lv.active && lv.current_order_type == OT_LOADING {
+                if lv.active && Order.get_type(lv.current_order) == OT_LOADING {
                     let mut_ticks = lv.load_unload_ticks
                     if mut_ticks > 0u16 { mut_ticks -= 1u16 }
                     if mut_ticks == 0u16 {
-                        let cur_flags = vehicle_order_get(st, vid, lv.order_index.to_u64()).flags
+                        let cur_flags = vehicle_order_get(st, vid, lv.cur_real_order_index.to_u64()).flags
                         let load_type = (cur_flags >> 4u8) & 0x07u8
                         let unload_type = cur_flags & 0x07u8
                         let full_load = load_type == 2u8 || load_type == 3u8

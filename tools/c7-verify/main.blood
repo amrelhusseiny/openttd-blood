@@ -548,16 +548,17 @@ priv fn compare_order_state(st: engine.CommandState, path: str, tag: str) -> boo
         let v = st.vehicles[vi]
         let ocount = engine.vehicle_order_count(st, vi.to_u32())
         if v.active && ocount != 0u64 {
-            got_lines.push("orders ${vi} count ${ocount} real ${v.order_index} implicit ${v.order_index}")
+            got_lines.push("orders ${vi} count ${ocount} real ${v.cur_real_order_index} implicit ${v.cur_implicit_order_index}")
             let oi = 0u64
             while oi < ocount {
                 let oe = engine.vehicle_order_get(st, vi.to_u32(), oi)
-                let ns = oe.nonstop
+                let ns = engine.Order.get_nonstop_type(oe)
                 let fl = oe.flags
                 let dest = oe.dest
+                let stoploc = engine.Order.get_stop_location(oe)
                 let load = (fl >> 4u8) & 0x07u8
                 let unload = fl & 0x07u8
-                got_lines.push("order ${vi} ${oi} type 1 nonstop ${ns} stoploc 2 load ${load} unload ${unload} dest ${dest} refit 254")
+                got_lines.push("order ${vi} ${oi} type 1 nonstop ${ns} stoploc ${stoploc} load ${load} unload ${unload} dest ${dest} refit 254")
                 oi += 1u64
             }
         }

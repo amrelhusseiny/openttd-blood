@@ -1892,7 +1892,7 @@ pub fn cmd_build_single_signal(
             let mf_id = vehicle_moving_front_id(st, v)
             let mf = st.vehicles[mf_id.to_u64()]
             let stopped_or_loading = ((v.vehstatus & VEHSTATE_STOPPED) != 0u8 && v.cur_speed == 0u16) ||
-                v.current_order_type == OT_LOADING
+                Order.get_type(v.current_order) == OT_LOADING
             if !stopped_or_loading || !is_safe_waiting_position(st, v, mf.tile,
                 train_get_vehicle_trackdir(st, mf), true, true)? {
                 let _ = try_path_reserve(mut st, mut_reserved_train, true, false)?

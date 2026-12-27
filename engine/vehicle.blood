@@ -38,19 +38,64 @@ pub const OT_LEAVESTATION: u8 = 4u8
 pub const OT_DUMMY: u8 = 5u8
 pub const OT_GOTO_WAYPOINT: u8 = 6u8
 pub const OT_CONDITIONAL: u8 = 7u8
-/// port of: src/order_base.h::Order (GOTO_STATION subset)
-@derive(Copy)
-pub struct OrderEntry {
-    dest: u16,
-    nonstop: u8,
-    flags: u8,
-}
-
-pub fn OrderEntry.empty() -> OrderEntry {
-    return OrderEntry { dest: 0u16, nonstop: 0u8, flags: 0u8 }
-}
-
 pub const OT_IMPLICIT: u8 = 8u8
+pub const CARGO_AUTO_REFIT: u8 = 0xFDu8
+pub const CARGO_NO_REFIT: u8 = 0xFEu8
+pub const INVALID_VEH_ORDER_ID: u8 = 0xFFu8
+pub const INVALID_ORDERLIST_ID: u16 = 0xFFFFu16
+
+/// port of: src/order_base.h::Order
+@derive(Copy)
+pub struct Order {
+    type: u8,
+    flags: u8,
+    dest: u16,
+    refit_cargo: u8,
+    wait_time: u16,
+    travel_time: u16,
+    max_speed: u16,
+}
+
+pub fn Order.empty() -> Order {
+    return Order {
+        type: 0u8, flags: 0u8, dest: 0u16, refit_cargo: CARGO_NO_REFIT,
+        wait_time: 0u16, travel_time: 0u16, max_speed: 0xFFFFu16,
+    }
+}
+pub fn Order.get_type(o: Order) -> u8 { return o.type & 0x0Fu8 }
+pub fn Order.set_type(mut o: Order, t: u8) { o.type = (o.type & 0xF0u8) | (t & 0x0Fu8) }
+pub fn Order.get_nonstop_type(o: Order) -> u8 { return (o.type >> 6u8) & 0x03u8 }
+pub fn Order.set_nonstop_type(mut o: Order, v: u8) { o.type = (o.type & 0x3Fu8) | ((v & 0x03u8) << 6u8) }
+pub fn Order.get_stop_location(o: Order) -> u8 { return (o.type >> 4u8) & 0x03u8 }
+pub fn Order.set_stop_location(mut o: Order, v: u8) { o.type = (o.type & 0xCFu8) | ((v & 0x03u8) << 4u8) }
+pub fn Order.get_unload_type(o: Order) -> u8 { return o.flags & 0x07u8 }
+pub fn Order.set_unload_type(mut o: Order, v: u8) { o.flags = (o.flags & 0xF8u8) | (v & 0x07u8) }
+pub fn Order.get_load_type(o: Order) -> u8 { return (o.flags >> 4u8) & 0x07u8 }
+pub fn Order.set_load_type(mut o: Order, v: u8) { o.flags = (o.flags & 0x8Fu8) | ((v & 0x07u8) << 4u8) }
+pub fn Order.is_type(o: Order, t: u8) -> bool { return Order.get_type(o) == t }
+pub fn Order.make_go_to_station(mut o: Order, destination: u16) {
+    Order.set_type(mut o, OT_GOTO_STATION)
+    o.dest = destination
+}
+
+/// port of: src/order_base.h::OrderList
+pub struct OrderList {
+    num_manual_orders: u8,
+    num_vehicles: u32,
+    first_shared: u32,
+    orders: Vec<Order>,
+    old_order_index: u32,
+    timetable_duration: u32,
+    total_duration: u32,
+}
+
+pub fn OrderList.new() -> OrderList {
+    return OrderList {
+        num_manual_orders: 0u8, num_vehicles: 0u32, first_shared: INVALID_VEHICLE_ID,
+        orders: Vec.new<Order>(), old_order_index: 0u32,
+        timetable_duration: 0u32, total_duration: 0u32,
+    }
+}
 
 /// port of: src/vehicle_base.h::GroundVehicleSubtypeFlags bits
 pub const GVSF_FRONT: u8 = 1u8 << 0u8
@@ -139,18 +184,11 @@ pub struct Vehicle {
     cached_max_curve_speed: u16,
     cached_curve_speed_mod: i16,
     cached_tilt: bool,
-    current_order_type: u8,
+    current_order: Order,
     has_order: bool,
-    order_type: u8,
-    order_dest: u16,
-    order_count: u8,
-    order_index: u8,
-    order_dest0: u16,
-    order_dest1: u16,
-    order_nonstop0: u8,
-    order_nonstop1: u8,
-    order_flags0: u8,
-    order_flags1: u8,
+    orders: u16,
+    cur_real_order_index: u8,
+    cur_implicit_order_index: u8,
     depot_unstop: bool,
     cargo_type: u8,
     cargo_subtype: u8,
@@ -260,18 +298,11 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         cached_max_curve_speed: 0u16,
         cached_curve_speed_mod: 0i16,
         cached_tilt: false,
-        current_order_type: 0u8,
+        current_order: Order.empty(),
         has_order: false,
-        order_type: 0u8,
-        order_dest: 0u16,
-        order_count: 0u8,
-        order_index: 0u8,
-        order_dest0: 0u16,
-        order_dest1: 0u16,
-        order_nonstop0: 0u8,
-        order_nonstop1: 0u8,
-        order_flags0: 0u8,
-        order_flags1: 0u8,
+        orders: INVALID_ORDERLIST_ID,
+        cur_real_order_index: 0u8,
+        cur_implicit_order_index: 0u8,
         depot_unstop: false,
         cargo_type: 0u8,
         cargo_subtype: 0u8,
@@ -385,7 +416,7 @@ pub fn Vehicle.last_speed(v: Vehicle) -> u16 { return v.cached_last_speed }
 pub fn Vehicle.max_curve_speed(v: Vehicle) -> u16 { return v.cached_max_curve_speed }
 pub fn Vehicle.curve_speed_mod(v: Vehicle) -> i16 { return v.cached_curve_speed_mod }
 pub fn Vehicle.tilt(v: Vehicle) -> bool { return v.cached_tilt }
-pub fn Vehicle.order_type(v: Vehicle) -> u8 { return v.current_order_type }
+pub fn Vehicle.order_type(v: Vehicle) -> u8 { return Order.get_type(v.current_order) }
 pub fn Vehicle.direction(v: Vehicle) -> u8 { return v.direction }
 pub fn Vehicle.owner(v: Vehicle) -> u8 { return v.owner }
 pub fn Vehicle.cargo_type(v: Vehicle) -> u8 { return v.cargo_type }
@@ -449,8 +480,8 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
     while i < st.vehicles.len() {
         if !st.vehicles[i].active {
             st.vehicles[i] = default_vehicle(i.to_u32(), vtype)
-            vehicle_orders_ensure(mut st, i.to_u32())
-            st.vehicle_orders[i] = Vec.new<OrderEntry>()
+            let olid = order_list_new(mut st)
+            st.vehicles[i].orders = olid
             while st.vehicle_cargo_packets.len() <= i { st.vehicle_cargo_packets.push(Vec.new<CargoPacket>()) }
             st.vehicle_cargo_packets[i] = Vec.new<CargoPacket>()
             return .Some(i.to_u32())
@@ -460,9 +491,8 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
     if st.vehicles.len() < VEHICLE_POOL_MAX.to_u64() {
         let idx = st.vehicles.len().to_u32()
         st.vehicles.push(default_vehicle(idx, vtype))
-        while st.vehicle_orders.len() < st.vehicles.len() {
-            st.vehicle_orders.push(Vec.new<OrderEntry>())
-        }
+        let olid2 = order_list_new(mut st)
+        st.vehicles[idx.to_u64()].orders = olid2
         while st.vehicle_cargo_packets.len() < st.vehicles.len() {
             st.vehicle_cargo_packets.push(Vec.new<CargoPacket>())
         }
@@ -471,31 +501,48 @@ fn vehicle_allocate(mut st: CommandState, vtype: u8) -> Option<u32> {
     return .None
 }
 
-pub fn vehicle_orders_ensure(mut st: CommandState, vid: u32) {
-    while st.vehicle_orders.len() <= vid.to_u64() {
-        st.vehicle_orders.push(Vec.new<OrderEntry>())
+pub fn order_list_new(mut st: CommandState) -> u16 {
+    st.order_lists.push(OrderList.new())
+    return (st.order_lists.len() - 1u64).to_u16()
+}
+pub fn vehicle_order_list_id(mut st: CommandState, vid: u32) -> u16 {
+    if vid.to_u64() >= st.vehicles.len() { return INVALID_ORDERLIST_ID }
+    let v = st.vehicles[vid.to_u64()]
+    if v.orders != INVALID_ORDERLIST_ID && v.orders.to_u64() < st.order_lists.len() {
+        return v.orders
     }
+    let id = order_list_new(mut st)
+    st.vehicles[vid.to_u64()].orders = id
+    return id
 }
 pub fn vehicle_order_count(st: CommandState, vid: u32) -> u64 {
-    if vid.to_u64() < st.vehicle_orders.len() { return st.vehicle_orders[vid.to_u64()].len() }
+    if vid.to_u64() >= st.vehicles.len() { return 0u64 }
+    let id = st.vehicles[vid.to_u64()].orders
+    if id != INVALID_ORDERLIST_ID && id.to_u64() < st.order_lists.len() {
+        return st.order_lists[id.to_u64()].orders.len()
+    }
     return 0u64
 }
-pub fn vehicle_order_get(st: CommandState, vid: u32, idx: u64) -> OrderEntry {
-    if vid.to_u64() < st.vehicle_orders.len() && idx < st.vehicle_orders[vid.to_u64()].len() {
-        return st.vehicle_orders[vid.to_u64()][idx]
+pub fn vehicle_order_get(st: CommandState, vid: u32, idx: u64) -> Order {
+    if vid.to_u64() < st.vehicles.len() {
+        let id = st.vehicles[vid.to_u64()].orders
+        if id != INVALID_ORDERLIST_ID && id.to_u64() < st.order_lists.len() {
+            let ol = st.order_lists[id.to_u64()]
+            if idx < ol.orders.len() { return ol.orders[idx] }
+        }
     }
-    return OrderEntry.empty()
+    return Order.empty()
 }
-pub fn vehicle_order_set(mut st: CommandState, vid: u32, idx: u64, o: OrderEntry) {
-    vehicle_orders_ensure(mut st, vid)
-    if idx < st.vehicle_orders[vid.to_u64()].len() {
-        st.vehicle_orders[vid.to_u64()][idx] = o
+pub fn vehicle_order_set(mut st: CommandState, vid: u32, idx: u64, o: Order) {
+    let id = vehicle_order_list_id(mut st, vid)
+    if id != INVALID_ORDERLIST_ID && id.to_u64() < st.order_lists.len() && idx < st.order_lists[id.to_u64()].orders.len() {
+        st.order_lists[id.to_u64()].orders[idx] = o
     }
 }
-pub fn vehicle_order_insert(mut st: CommandState, vid: u32, idx: u64, o: OrderEntry) {
-    vehicle_orders_ensure(mut st, vid)
-    let old = st.vehicle_orders[vid.to_u64()]
-    let out: Vec<OrderEntry> = []
+pub fn vehicle_order_insert(mut st: CommandState, vid: u32, idx: u64, o: Order) {
+    let id = vehicle_order_list_id(mut st, vid)
+    let old = st.order_lists[id.to_u64()].orders
+    let out: Vec<Order> = []
     let i = 0u64
     let inserted = false
     while i < old.len() {
@@ -507,17 +554,22 @@ pub fn vehicle_order_insert(mut st: CommandState, vid: u32, idx: u64, o: OrderEn
         i += 1u64
     }
     if !inserted { out.push(o) }
-    st.vehicle_orders[vid.to_u64()] = out
-    let cnt = st.vehicle_orders[vid.to_u64()].len().to_u8()
-    st.vehicles[vid.to_u64()].order_count = cnt
+    st.order_lists[id.to_u64()].orders = out
+    let cnt = st.order_lists[id.to_u64()].orders.len().to_u8()
+    st.order_lists[id.to_u64()].num_manual_orders = cnt
 }
 pub fn vehicle_order_remove(mut st: CommandState, vid: u32, idx: u64) {
-    vehicle_orders_ensure(mut st, vid)
-    if idx < st.vehicle_orders[vid.to_u64()].len() {
-        let _ = st.vehicle_orders[vid.to_u64()].remove(idx) catch { _ => return }
+    let id = vehicle_order_list_id(mut st, vid)
+    if idx < st.order_lists[id.to_u64()].orders.len() {
+        let _ = st.order_lists[id.to_u64()].orders.remove(idx) catch { _ => return }
     }
-    let cnt = st.vehicle_orders[vid.to_u64()].len().to_u8()
-    st.vehicles[vid.to_u64()].order_count = cnt
+    let cnt = st.order_lists[id.to_u64()].orders.len().to_u8()
+    st.order_lists[id.to_u64()].num_manual_orders = cnt
+}
+pub fn vehicle_order_clear(mut st: CommandState, vid: u32) {
+    let id = vehicle_order_list_id(mut st, vid)
+    st.order_lists[id.to_u64()].orders = Vec.new<Order>()
+    st.order_lists[id.to_u64()].num_manual_orders = 0u8
 }
 
 pub fn vehicle_cargo_packets_ensure(mut st: CommandState, vid: u32) {

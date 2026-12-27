@@ -2183,17 +2183,17 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
             mv.road_state = mv.road_state | 0x04u8
             mv.last_station_visited = sid
             st.vehicles[v_id.to_u64()] = mv
-            if v.current_order_type == OT_GOTO_STATION && v.order_dest == sid {
+            if Order.get_type(v.current_order) == OT_GOTO_STATION && v.current_order.dest == sid {
                 let mv2 = st.vehicles[v_id.to_u64()]
-                mv2.current_order_type = OT_LOADING
+                mv2.current_order.type = (mv2.current_order.type & 0xF0u8) | (OT_LOADING & 0x0Fu8)
                 mv2.cur_speed = 0u16
                 mv2.vehicle_flags = mv2.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
-                if mv2.order_index == 0u8 {
+                if mv2.cur_real_order_index == 0u8 {
                     mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
                 }
                 mv2.current_order_time = 0i32
                 mv2.load_unload_ticks = 1u16
-                let pre_flags = vehicle_order_get(st, v_id, mv2.order_index.to_u64()).flags
+                let pre_flags = vehicle_order_get(st, v_id, mv2.cur_real_order_index.to_u64()).flags
                 let pre_unload = pre_flags & 0x07u8
                 let pre_accept = station_accepts_cargo(st, sid, mv2.cargo_type)
                 if mv2.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
@@ -2210,9 +2210,9 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 st.vehicles[v_id.to_u64()] = mv
                 return false
             }
-            if v.current_order_type == OT_LEAVESTATION {
+            if Order.get_type(v.current_order) == OT_LEAVESTATION {
                 let mv = st.vehicles[v_id.to_u64()]
-                mv.current_order_type = OT_NOTHING
+                mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_NOTHING
                 st.vehicles[v_id.to_u64()] = mv
             }
         }
@@ -2223,10 +2223,10 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let sid = get_station_index(st.map, v.tile)
         let is_bus = road_cargo_is_passengers(st, v.cargo_type)
         let stop_matches = (is_bus && is_bus_stop(st.map, v.tile)) || (!is_bus && is_truck_stop(st.map, v.tile))
-        let cur_order = vehicle_order_get(st, v_id, v.order_index.to_u64())
+        let cur_order = vehicle_order_get(st, v_id, v.cur_real_order_index.to_u64())
         let cur_dest = cur_order.dest
-        let cur_nonstop = cur_order.nonstop
-        let is_dest_station = v.current_order_type == OT_GOTO_STATION && cur_dest == sid
+        let cur_nonstop = Order.get_nonstop_type(cur_order)
+        let is_dest_station = Order.get_type(v.current_order) == OT_GOTO_STATION && cur_dest == sid
         let nonstop_blocks = if is_dest_station { (cur_nonstop & 0x02u8) != 0u8 } else { (cur_nonstop & 0x01u8) != 0u8 }
         if !nonstop_blocks && v.last_station_visited != sid && get_tile_owner(st.map, v.tile) == v.owner && stop_matches {
             if (v.road_state & 0x04u8) == 0u8 {
@@ -2246,17 +2246,17 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 let mv = st.vehicles[v_id.to_u64()]
                 mv.road_state = mv.road_state | 0x04u8
                 mv.last_station_visited = sid
-                mv.current_order_type = OT_LOADING
+                mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_LOADING
                 mv.cur_speed = 0u16
                 mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
-                if v.current_order_type == OT_GOTO_STATION && v.order_dest == sid {
-                    if mv.order_index == 0u8 {
+                if Order.get_type(v.current_order) == OT_GOTO_STATION && v.current_order.dest == sid {
+                    if mv.cur_real_order_index == 0u8 {
                         mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
                     }
                     mv.current_order_time = 0i32
                 }
                 mv.load_unload_ticks = 1u16
-                let pre_flags = vehicle_order_get(st, v_id, mv.order_index.to_u64()).flags
+                let pre_flags = vehicle_order_get(st, v_id, mv.cur_real_order_index.to_u64()).flags
                 let pre_unload = pre_flags & 0x07u8
                 let pre_accept = station_accepts_cargo(st, sid, mv.cargo_type)
                 if mv.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8 || (pre_unload == 0u8 && pre_accept)) {
@@ -2266,9 +2266,9 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 station_add_loading_vehicle(mut st, sid, v_id)
                 return false
             } else {
-                if v.current_order_type == OT_LEAVESTATION {
+                if Order.get_type(v.current_order) == OT_LEAVESTATION {
                     let mv = st.vehicles[v_id.to_u64()]
-                    mv.current_order_type = OT_NOTHING
+                    mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_NOTHING
                     st.vehicles[v_id.to_u64()] = mv
                 }
             }
@@ -2326,9 +2326,9 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         }
     }
     let ev2 = st.vehicles[v_id.to_u64()]
-    if ev2.current_order_type == OT_LEAVESTATION && is_drive_through_stop_tile(st.map, ev2.tile) {
+    if Order.get_type(ev2.current_order) == OT_LEAVESTATION && is_drive_through_stop_tile(st.map, ev2.tile) {
         let mv = st.vehicles[v_id.to_u64()]
-        mv.current_order_type = OT_NOTHING
+        mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_NOTHING
         st.vehicles[v_id.to_u64()] = mv
     }
     let mv = st.vehicles[v_id.to_u64()]
@@ -2595,21 +2595,22 @@ fn road_veh_check_train_crash(mut st: CommandState, v_id: u32) -> bool fails { s
 /// port of: src/order_cmd.cpp::ProcessOrders (single GOTO_STATION order subset)
 fn road_process_orders(mut st: CommandState, v_id: u32) {
     let v = st.vehicles[v_id.to_u64()]
-    if v.current_order_type == OT_LOADING || v.current_order_type == OT_LEAVESTATION { return }
+    if Order.get_type(v.current_order) == OT_LOADING || Order.get_type(v.current_order) == OT_LEAVESTATION { return }
     if !v.has_order {
-        if v.current_order_type != OT_NOTHING {
+        if Order.get_type(v.current_order) != OT_NOTHING {
             let mv = st.vehicles[v_id.to_u64()]
-            mv.current_order_type = OT_NOTHING
+            mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_NOTHING
             mv.dest_tile = INVALID_TILE
             st.vehicles[v_id.to_u64()] = mv
         }
         return
     }
-    let mut_dest = vehicle_order_get(st, v_id, v.order_index.to_u64()).dest
-    if v.current_order_type == v.order_type && v.order_dest == mut_dest && v.dest_tile != INVALID_TILE { return }
+    let mut_dest = vehicle_order_get(st, v_id, v.cur_real_order_index.to_u64()).dest
+    let cur_ord = vehicle_order_get(st, v_id, v.cur_real_order_index.to_u64())
+    let cur_ord_type = Order.get_type(cur_ord)
+    if Order.get_type(v.current_order) == cur_ord_type && v.current_order.dest == mut_dest && v.dest_tile != INVALID_TILE { return }
     let mv = st.vehicles[v_id.to_u64()]
-    mv.current_order_type = v.order_type
-    mv.order_dest = mut_dest
+    mv.current_order = cur_ord
     if mut_dest.to_u64() < st.stations.len() {
         mv.dest_tile = st.stations[mut_dest.to_u64()].xy
         if mut_dest == mv.last_station_visited {
@@ -2646,18 +2647,22 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
     }
     road_process_orders(mut st, v_id)
     let c1 = st.vehicles[v_id.to_u64()]
-    if c1.current_order_type == OT_LOADING {
+    if Order.get_type(c1.current_order) == OT_LOADING {
         if (c1.vehicle_flags & VEHICLE_FLAG_LOADING_FINISHED) != 0u16 {
             // HandleLoading -> LeaveStation (no cargo/wait subset)
             let mv = st.vehicles[v_id.to_u64()]
-            mv.current_order_type = OT_LEAVESTATION
+            mv.current_order.type = (mv.current_order.type & 0xF0u8) | OT_LEAVESTATION
             mv.refit_cap = mv.cargo_cap
             let ocount = vehicle_order_count(st, v_id)
             if ocount > 0u64 {
-                let cur_dest = vehicle_order_get(st, v_id, mv.order_index.to_u64()).dest
+                let cur_dest = vehicle_order_get(st, v_id, mv.cur_real_order_index.to_u64()).dest
                 if cur_dest == mv.last_station_visited {
-                    let next_idx = mv.order_index.to_u64() + 1u64
-                    mv.order_index = if next_idx >= ocount { 0u8 } else { next_idx.to_u8() }
+                    let next_idx = mv.cur_real_order_index.to_u64() + 1u64
+                    let new_idx: u8 = if next_idx >= ocount { 0u8 } else { next_idx.to_u8() }
+                    if mv.cur_implicit_order_index == mv.cur_real_order_index {
+                        mv.cur_implicit_order_index = new_idx
+                    }
+                    mv.cur_real_order_index = new_idx
                 }
             }
             st.vehicles[v_id.to_u64()] = mv
@@ -2665,7 +2670,7 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
             station_remove_loading_vehicle(mut st, sid, v_id)
         }
         let c1b = st.vehicles[v_id.to_u64()]
-        if c1b.current_order_type == OT_LOADING { return true }
+        if Order.get_type(c1b.current_order) == OT_LOADING { return true }
     }
     let c1c = st.vehicles[v_id.to_u64()]
     if c1c.road_state == 0xFEu8 {
@@ -2725,7 +2730,7 @@ pub fn cmd_turn_road_veh(mut st: CommandState, flags: DoCommandFlags, veh_id: u3
     if (v.vehstatus & (VEHSTATE_STOPPED | VEHSTATE_CRASHED)) != 0u8 ||
         v.breakdown_ctr != 0u8 || v.overtaking != 0u8 ||
         v.road_state == 0xFFu8 || v.road_state == 0xFEu8 ||
-        v.current_order_type == OT_LOADING {
+        Order.get_type(v.current_order) == OT_LOADING {
         return cmd_error()
     }
     if is_normal_road_tile(st.map, v.tile) && get_disallowed_road_directions(st.map, v.tile) != 0u8 {

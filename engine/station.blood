@@ -1241,19 +1241,31 @@ pub fn cmd_insert_order(
     let count = vehicle_order_count(st, veh_id)
     if count >= 255u64 || sel_ord.to_u64() > count { return cmd_error() }
     if flags.test(DoCommandFlag.Execute) {
-        let nonstop_bits = (order_type >> 6u8) & 0x03u8
-        let old_index = st.vehicles[veh_id.to_u64()].order_index
-        vehicle_order_insert(mut st, veh_id, sel_ord.to_u64(), OrderEntry { dest: dest, nonstop: nonstop_bits, flags: order_flags })
+        let old_real = st.vehicles[veh_id.to_u64()].cur_real_order_index
+        let old_implicit = st.vehicles[veh_id.to_u64()].cur_implicit_order_index
+        let ord = Order {
+            type: order_type, flags: order_flags, dest: dest, refit_cargo: refit_cargo,
+            wait_time: wait_time, travel_time: travel_time, max_speed: max_speed,
+        }
+        vehicle_order_insert(mut st, veh_id, sel_ord.to_u64(), ord)
         let mv = st.vehicles[veh_id.to_u64()]
         let new_count = vehicle_order_count(st, veh_id)
-        if sel_ord.to_u64() <= old_index.to_u64() {
-            let cur = old_index.to_u64() + 1u64
+        if sel_ord <= old_real {
+            let cur = old_real.to_u64() + 1u64
             if cur < new_count {
-                mv.order_index = cur.to_u8()
+                mv.cur_real_order_index = cur.to_u8()
+            }
+        }
+        if sel_ord == old_implicit && (mv.vtype == VEHICLE_TYPE_TRAIN || mv.vtype == VEHICLE_TYPE_ROAD) {
+            mv.gv_flags = mv.gv_flags | GVFLAG_SUPPRESS_IMPLICIT_ORDERS
+        }
+        if sel_ord <= old_implicit {
+            let cur = old_implicit.to_u64() + 1u64
+            if cur < new_count {
+                mv.cur_implicit_order_index = cur.to_u8()
             }
         }
         mv.has_order = true
-        mv.order_type = OT_GOTO_STATION
         st.vehicles[veh_id.to_u64()] = mv
     }
     return CommandCost.new()
@@ -1269,17 +1281,18 @@ pub fn cmd_skip_to_order(
     if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return cmd_error() }
     let count = vehicle_order_count(st, veh_id)
-    if sel_ord == v.order_index || sel_ord.to_u64() >= count || count < 2u64 { return cmd_error() }
+    if sel_ord == v.cur_implicit_order_index || sel_ord.to_u64() >= count || count < 2u64 { return cmd_error() }
     if flags.test(DoCommandFlag.Execute) {
-        if v.current_order_type == OT_LOADING {
+        if Order.get_type(v.current_order) == OT_LOADING {
             station_remove_loading_vehicle(mut st, v.last_station_visited, veh_id)
             let mv = st.vehicles[veh_id.to_u64()]
-            mv.current_order_type = OT_LEAVESTATION
+            mv.current_order.set_type(OT_LEAVESTATION)
             mv.refit_cap = mv.cargo_cap
             st.vehicles[veh_id.to_u64()] = mv
         }
         let mv2 = st.vehicles[veh_id.to_u64()]
-        mv2.order_index = sel_ord
+        mv2.cur_implicit_order_index = sel_ord
+        mv2.cur_real_order_index = sel_ord
         st.vehicles[veh_id.to_u64()] = mv2
     }
     return CommandCost.new()
@@ -1298,25 +1311,41 @@ pub fn cmd_delete_order(
     if flags.test(DoCommandFlag.Execute) {
         if sel_ord.to_u64() >= count {
             // DecloneOrder -> DeleteVehicleOrders: clear all orders.
-            vehicle_orders_ensure(mut st, veh_id)
-            st.vehicle_orders[veh_id.to_u64()] = Vec.new<OrderEntry>()
+            vehicle_order_clear(mut st, veh_id)
             let mv = st.vehicles[veh_id.to_u64()]
-            mv.order_count = 0u8
             mv.has_order = false
-            mv.order_index = 0u8
+            mv.cur_real_order_index = 0u8
             st.vehicles[veh_id.to_u64()] = mv
         } else {
-            let old_index = v.order_index
+            let old_real = v.cur_real_order_index
+            let old_implicit = v.cur_implicit_order_index
             vehicle_order_remove(mut st, veh_id, sel_ord.to_u64())
             let new_count = count - 1u64
             let mv = st.vehicles[veh_id.to_u64()]
-            mv.order_count = new_count.to_u8()
             if new_count == 0u64 {
                 mv.has_order = false
-                mv.order_index = 0u8
+                mv.cur_real_order_index = 0u8
+                mv.cur_implicit_order_index = 0u8
             } else {
-                if sel_ord < old_index { mv.order_index = old_index - 1u8 }
-                else if sel_ord == old_index && old_index.to_u64() >= new_count { mv.order_index = 0u8 }
+                if sel_ord < old_real { mv.cur_real_order_index = old_real - 1u8 }
+                else if sel_ord == old_real {
+                    if old_real.to_u64() >= new_count { mv.cur_real_order_index = 0u8 }
+                    // UpdateRealOrderIndex: skip implicit orders.
+                    while mv.cur_real_order_index.to_u64() < new_count &&
+                        Order.is_type(vehicle_order_get(st, veh_id, mv.cur_real_order_index.to_u64()), OT_IMPLICIT) {
+                        let next = mv.cur_real_order_index.to_u64() + 1u64
+                        mv.cur_real_order_index = if next >= new_count { 0u8 } else { next.to_u8() }
+                    }
+                }
+                if sel_ord < old_implicit { mv.cur_implicit_order_index = old_implicit - 1u8 }
+                else if sel_ord == old_implicit {
+                    if old_implicit.to_u64() >= new_count { mv.cur_implicit_order_index = 0u8 }
+                    while mv.cur_implicit_order_index != mv.cur_real_order_index &&
+                        !Order.is_type(vehicle_order_get(st, veh_id, mv.cur_implicit_order_index.to_u64()), OT_IMPLICIT) {
+                        let next = mv.cur_implicit_order_index.to_u64() + 1u64
+                        mv.cur_implicit_order_index = if next >= new_count { 0u8 } else { next.to_u8() }
+                    }
+                }
             }
             st.vehicles[veh_id.to_u64()] = mv
         }
@@ -1338,13 +1367,13 @@ pub fn cmd_modify_order(
     let count = vehicle_order_count(st, veh_id)
     if sel_ord.to_u64() >= count { return cmd_error() }
     let cur = vehicle_order_get(st, veh_id, sel_ord.to_u64())
-    let cur_nonstop = cur.nonstop
+    let cur_nonstop = Order.get_nonstop_type(cur)
     let cur_flags = cur.flags
     if mof == 0u8 {
         if data > 3u16 { return cmd_error() }
         if cur_nonstop == data.to_u8() { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {
-            cur.nonstop = data.to_u8()
+            Order.set_nonstop_type(mut cur, data.to_u8())
             if (data.to_u8() & 0x02u8) != 0u8 {
                 cur.flags = cur_flags & 0x88u8
             }
