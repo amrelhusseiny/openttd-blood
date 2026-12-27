@@ -611,6 +611,9 @@ pub fn cmd_build_vehicle(
     mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16,
     use_free_vehicles: bool, cargo: u8,
 ) -> CommandCost fails { std.Malformed } {
+    if is_road_depot_tile(st.map, tile) {
+        return cmd_build_vehicle_road(mut st, flags, tile, eid, use_free_vehicles, cargo)?
+    }
     if !is_rail_depot_tile(st.map, tile) || !is_tile_owner(st.map, tile, st.current_company) {
         return cmd_error()
     }

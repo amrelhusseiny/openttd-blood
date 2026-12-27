@@ -51,6 +51,7 @@ pub struct EngineState {
     capacity: u16,
     railtypes: u64,
     intended_railtypes: u64,
+    roadtype: u8,
     max_speed: u16,
     power: u16,
     weight: u16,
@@ -137,7 +138,7 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
         let mut_e = EngineState {
             index: id, local_id: local, vtype: vtype,
             image_index: 0u8, railveh_type: RAILVEH_SINGLEHEAD, cost_factor: 0u16,
-            capacity: 0u16, railtypes: 0u64, intended_railtypes: 0u64,
+            capacity: 0u16, railtypes: 0u64, intended_railtypes: 0u64, roadtype: 0u8,
             max_speed: 0u16, power: 0u16, weight: 0u16, pow_wag_power: 0u16, pow_wag_weight: 0u16,
             shorten_factor: 0u8, tractive_effort: 0u8, air_drag: 0u8,
             running_cost: 0u8, running_cost_class: 0i32, engclass: 0u8,
@@ -182,6 +183,7 @@ pub fn setup_engine_states(mut st: CommandState, pack: EnginesPack, save_engines
             mut_e.running_cost = r.running_cost.to_u8()
             mut_e.weight = r.weight.to_u16()
             mut_e.power = r.power.to_u16()
+            mut_e.roadtype = r.roadtype.to_u8()
         } else if vtype == VEHICLE_TYPE_SHIP && local.to_u64() < pack.ship.len() {
             let r = pack.ship[local.to_u64()]
             mut_e.image_index = r.image_index.to_u8()

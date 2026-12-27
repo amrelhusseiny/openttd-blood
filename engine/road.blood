@@ -2,6 +2,7 @@
 // port of: src/road_type.h, src/road_func.h, src/road_map.h
 namespace engine
 
+pub const STR_ERROR_DEPOT_WRONG_DEPOT_TYPE: u32 = 0x1018u32
 pub const ROADTYPE_ROAD: u8 = 0u8
 pub const ROADTYPE_TRAM: u8 = 1u8
 pub const ROADTYPE_END: u8 = 63u8
@@ -274,6 +275,122 @@ pub fn make_road_depot(
 pub fn val_param_road_type(st: CommandState, rt: u8) -> bool {
     let _ = st
     return rt < ROADTYPE_END && (rt == ROADTYPE_ROAD || rt == ROADTYPE_TRAM)
+}
+
+/// port of: src/roadveh_cmd.cpp::CmdBuildRoadVehicle (base road engine path)
+fn cmd_build_road_vehicle(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16,
+) -> (CommandCost, Option<u32>) fails { std.Malformed } {
+    if eid >= st.engines.len().to_u16() { return (cmd_error(), .None) }
+    let e = st.engines[eid.to_u64()]
+    if e.vtype != VEHICLE_TYPE_ROAD { return (cmd_error(), .None) }
+    let rt = e.roadtype
+    if rt != ROADTYPE_ROAD && rt != ROADTYPE_TRAM { fail std.Malformed { at: eid.to_u64() } }
+    if rt == ROADTYPE_ROAD {
+        if get_road_type_road(st.map, tile) == INVALID_ROADTYPE {
+            return (CommandCost.error(STR_ERROR_DEPOT_WRONG_DEPOT_TYPE), .None)
+        }
+    } else {
+        if get_road_type_tram(st.map, tile) == INVALID_ROADTYPE {
+            return (CommandCost.error(STR_ERROR_DEPOT_WRONG_DEPOT_TYPE), .None)
+        }
+    }
+    let vid: Option<u32> = .None
+    if flags.test(DoCommandFlag.Execute) {
+        let dir_diag = get_road_depot_direction(st.map, tile)
+        let dir = dir_diag * 2u8 + 1u8
+        let x = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + 8i32
+        let y = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + 8i32
+        let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+        let alloc = vehicle_allocate(mut st, VEHICLE_TYPE_ROAD)
+        if alloc is .None { return (cmd_error(), .None) }
+        let new_id = if alloc is .Some(i) { i } else { return (cmd_error(), .None) }
+        vid = .Some(new_id)
+        let v = st.vehicles[new_id.to_u64()]
+        let mut_v = v
+        mut_v.vtype = VEHICLE_TYPE_ROAD
+        mut_v.direction = dir
+        mut_v.owner = st.current_company
+        mut_v.tile = tile
+        mut_v.x_pos = x
+        mut_v.y_pos = y
+        mut_v.z_pos = z
+        mut_v.vehstatus = VEHSTATE_HIDDEN | VEHSTATE_STOPPED | VEHSTATE_DEFAULT_PALETTE
+        mut_v.spritenum = e.image_index
+        mut_v.cargo_type = e.cargo_type
+        mut_v.cargo_cap = e.capacity
+        mut_v.refit_cap = 0u16
+        mut_v.last_station_visited = 0xFFFFu16
+        mut_v.last_loading_station = 0xFFFFu16
+        mut_v.engine_type = eid
+        mut_v.gcache_first_engine = 0xFFFFu16
+        mut_v.reliability = e.reliability
+        mut_v.reliability_spd_dec = e.reliability_spd_dec
+        mut_v.max_age = engine_life_length_days(e)
+        mut_v.service_interval = 150u16
+        mut_v.date_of_last_service = st.calendar_date
+        mut_v.date_of_last_service_newgrf = st.calendar_date
+        mut_v.build_year = st.year
+        mut_v.sprite_query = true
+        mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
+        if (e.flags & ENGINE_FLAG_EXCLUSIVE_PREVIEW) != 0u8 {
+            mut_v.vehicle_flags = mut_v.vehicle_flags | VEHICLE_FLAG_BUILT_AS_PROTOTYPE
+        }
+        mut_v.group_id = 0xFFFEu16
+        mut_v.subtype = mut_v.subtype | GVSF_FRONT
+        st.vehicles[new_id.to_u64()] = mut_v
+    }
+    return (CommandCost.new(), vid)
+}
+
+/// port of: src/vehicle_cmd.cpp::CmdBuildVehicle (road depot branch)
+fn cmd_build_vehicle_road(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16,
+    use_free_vehicles: bool, cargo: u8,
+) -> CommandCost fails { std.Malformed } {
+    let _ = use_free_vehicles
+    if !is_road_depot_tile(st.map, tile) || !is_tile_owner(st.map, tile, st.current_company) {
+        return cmd_error()
+    }
+    if !is_engine_buildable(st, eid, VEHICLE_TYPE_ROAD, st.current_company) {
+        return CommandCost.error(STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE + VEHICLE_TYPE_ROAD.to_u32())
+    }
+    if cargo >= 64u8 && is_valid_cargo_type(st, cargo) { return cmd_error() }
+    let e = st.engines[eid.to_u64()]
+    let value = CommandCost.expense_cost(EXPENSES_NEW_VEHICLES, engine_get_cost(st, eid))
+    let default_cargo = e.cargo_type
+    if !is_valid_cargo_type(st, default_cargo) { return cmd_error() }
+    let refitting = is_valid_cargo_type(st, cargo) && cargo != default_cargo
+    if refitting { fail std.Malformed { at: eid.to_u64() } }
+    if !vehicle_can_allocate(st, 1u64) {
+        return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME)
+    }
+    let unit_num = if flags.test(DoCommandFlag.QueryCost) || flags.test(DoCommandFlag.AutoReplace) {
+        0u16
+    } else { get_free_unit_number(st, VEHICLE_TYPE_ROAD) }
+    if unit_num == 0xFFFFu16 { return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME) }
+    let saved0 = st.random_state0()
+    let saved1 = st.random_state1()
+    let build = cmd_build_road_vehicle(mut st, flags, tile, eid)?
+    let build_ret = build.0
+    let built_vid = build.1
+    value.add_cost(build_ret.get_cost())
+    if build_ret.failed() {
+        value.add_command_cost(build_ret)
+        st.set_random(saved0, saved1)
+        return value
+    }
+    if value.succeeded() && built_vid is .Some(vid) {
+        if flags.test(DoCommandFlag.Execute) {
+            let v = st.vehicles[vid.to_u64()]
+            let mut_v = v
+            mut_v.unitnumber = unit_num
+            mut_v.value = value.get_cost()
+            st.vehicles[vid.to_u64()] = mut_v
+            use_unit_id(mut st, mut_v.owner, VEHICLE_TYPE_ROAD, unit_num)
+        }
+    }
+    return value
 }
 
 /// port of: src/road_cmd.cpp::CmdBuildRoadDepot
