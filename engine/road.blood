@@ -1697,7 +1697,6 @@ fn has_tile_any_road_type(map: GameMap, tile: u32, compat: u64) -> bool {
 
 fn road_enter_tile_tunnel(mut st: CommandState, v_id: u32, tile: u32, x: i32, y: i32) -> bool fails { std.Malformed } {
     let v = st.vehicles[v_id.to_u64()]
-    if !is_tunnel(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
     let z = get_slope_pixel_z_rail(st, x, y)? - v.z_pos
     let az = if z < 0i32 { -z } else { z }
     if az > 2i32 { fail std.Malformed { at: tile.to_u64() } }
@@ -1705,6 +1704,39 @@ fn road_enter_tile_tunnel(mut st: CommandState, v_id: u32, tile: u32, x: i32, y:
     let vdir = dir_to_diag_dir(vehicle_moving_direction(st, v))
     let pos = if diag_dir_to_axis(vdir) == AXIS_X { x & 15i32 } else { y & 15i32 }
     let frame = if vdir == DIAGDIR_NE || vdir == DIAGDIR_NW { 15i32 - pos } else { pos }
+    if !is_tunnel(st.map, tile) {
+        let spd = get_bridge_speed(st.map, tile) * 2i32
+        if v.cur_speed.to_i32() > spd {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.cur_speed = spd.to_u16()
+            st.vehicles[v_id.to_u64()] = mv
+        }
+        if vdir == dir {
+            if frame != 15i32 { return false }
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.road_state = 0xFFu8
+            if (mv.gv_flags & GVFLAG_GOING_UP) != 0u16 {
+                mv.z_pos = mv.z_pos + 1i32
+                mv.gv_flags = mv.gv_flags & (~GVFLAG_GOING_UP)
+            } else {
+                mv.gv_flags = mv.gv_flags & (~GVFLAG_GOING_DOWN)
+            }
+            st.vehicles[v_id.to_u64()] = mv
+            return true
+        } else if vdir == reverse_diag_dir(dir) {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.tile = tile
+            if v.road_state == 0xFFu8 {
+                mv.road_state = diag_dir_to_diag_trackdir(vdir)
+                mv.road_frame = 0u8
+                st.vehicles[v_id.to_u64()] = mv
+                return true
+            }
+            st.vehicles[v_id.to_u64()] = mv
+            return false
+        }
+        return false
+    }
     let vis: Vec<i32> = [12i32, 8i32, 8i32, 12i32]
     let visf = vis[dir.to_u64()]
     if v.road_state != 0xFFu8 && dir == vdir {
