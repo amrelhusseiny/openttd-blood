@@ -1672,10 +1672,11 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let tile = tile_add_by_diag_dir(st.map, v.tile, diagdir)
         let compat = if v.road_type == ROADTYPE_TRAM { 2u64 } else { 1u64 }
         let has_road = has_tile_any_road_type(st.map, tile, compat)
+        let mut_tile = tile
         let dir = if has_road {
             road_find_path_to_dest(mut st, v_id, tile, diagdir)?
         } else {
-            let rev: Vec<u8> = [12u8, 13u8, 14u8, 15u8]
+            let rev: Vec<u8> = [6u8, 7u8, 14u8, 15u8]
             rev[diagdir.to_u64()]
         }
         if dir == 0xFFu8 {
@@ -1684,25 +1685,58 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
             st.vehicles[v_id.to_u64()] = mv
             return false
         }
-        if dir >= 12u8 { fail std.Malformed { at: tile.to_u64() } }
-        let rdp = road_drive_entry(false, dir + 16u8, 0u8)
-        let x = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()
-        let y = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
+        let mut_start_frame = 0u8
+        if (dir & 0x07u8) >= 6u8 {
+            if is_normal_road_tile(st.map, v.tile) && get_disallowed_road_directions(st.map, v.tile) != 0u8 {
+                let mv = st.vehicles[v_id.to_u64()]
+                mv.cur_speed = 0u16
+                st.vehicles[v_id.to_u64()] = mv
+                return false
+            }
+            mut_tile = v.tile
+            mut_start_frame = 1u8
+        }
+        let rdp = road_drive_entry(false, dir + 16u8, mut_start_frame)
+        let x = (tile_x(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()
+        let y = (tile_y(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
         let new_dir = road_get_sliding_direction(v, x, y)
         if road_veh_find_close_to(st, v) { return false }
-        if is_road_depot_tile(st.map, tile) { fail std.Malformed { at: tile.to_u64() } }
+        if is_road_depot_tile(st.map, mut_tile) { fail std.Malformed { at: mut_tile.to_u64() } }
         let mv = st.vehicles[v_id.to_u64()]
-        mv.tile = tile
+        mv.tile = mut_tile
         mv.road_state = dir
-        mv.road_frame = 0u8
+        mv.road_frame = mut_start_frame
         if new_dir != mv.direction { mv.direction = new_dir }
         mv.x_pos = x
         mv.y_pos = y
-        mv.z_pos = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+        mv.z_pos = get_tile_max_z(st.map, mut_tile) * TILE_HEIGHT
         st.vehicles[v_id.to_u64()] = mv
         return true
     }
-    if (rd.0 & 0x40u8) != 0u8 { fail std.Malformed { at: v_id.to_u64() } }
+    if (rd.0 & 0x40u8) != 0u8 {
+        let turn_dir = road_find_path_to_dest(mut st, v_id, v.tile, rd.0 & 0x03u8)?
+        if turn_dir == 0xFFu8 {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.cur_speed = 0u16
+            st.vehicles[v_id.to_u64()] = mv
+            return false
+        }
+        let rdp = road_drive_entry(false, turn_dir + 16u8, 1u8)
+        let x = (tile_x(st.map, v.tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()
+        let y = (tile_y(st.map, v.tile) * TILE_SIZE).to_i32() + rdp.1.to_i32()
+        let new_dir = road_get_sliding_direction(v, x, y)
+        if road_veh_find_close_to(st, v) { return false }
+        if is_road_depot_tile(st.map, v.tile) { fail std.Malformed { at: v.tile.to_u64() } }
+        let mv = st.vehicles[v_id.to_u64()]
+        mv.road_state = turn_dir
+        mv.road_frame = 1u8
+        if new_dir != mv.direction { mv.direction = new_dir }
+        mv.x_pos = x
+        mv.y_pos = y
+        mv.z_pos = get_tile_max_z(st.map, v.tile) * TILE_HEIGHT
+        st.vehicles[v_id.to_u64()] = mv
+        return true
+    }
     let x = (v.x_pos & (~15i32)) + (rd.0 & 0x0Fu8).to_i32()
     let y = (v.y_pos & (~15i32)) + (rd.1 & 0x0Fu8).to_i32()
     let new_dir = road_get_sliding_direction(v, x, y)
@@ -1723,7 +1757,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
 
 fn road_get_current_max_speed(v: Vehicle) -> i32 {
     let mut_max = v.cached_max_track_speed.to_i32()
-    if v.road_state <= 0x0Fu8 && v.road_state >= 12u8 {
+    if v.road_state <= 0x0Fu8 && (v.road_state & 0x07u8) >= 6u8 {
         mut_max = v.cached_max_track_speed.to_i32() / 2i32
     } else if !is_diagonal_direction(v.direction) {
         mut_max = v.cached_max_track_speed.to_i32() * 3i32 / 4i32
