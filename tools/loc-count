@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Count physical C++ source LOC under vendor/openttd/src (excluding 3rdparty)."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "vendor/openttd/src"
+EXTS = {".cpp", ".hpp", ".h", ".c", ".cc", ".cxx"}
+
+def main():
+    files = [p for p in SRC.rglob("*") if p.is_file() and p.suffix.lower() in EXTS and "3rdparty" not in p.parts]
+    total = blank = comment = code = 0
+    for p in files:
+        for line in p.read_text(errors="ignore").splitlines():
+            total += 1
+            s = line.strip()
+            if not s:
+                blank += 1
+            elif s.startswith("//") or s.startswith("/*") or s.startswith("*"):
+                comment += 1
+            else:
+                code += 1
+    print(f"files={len(files)} total_lines={total} blank={blank} comment={comment} code={code}")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

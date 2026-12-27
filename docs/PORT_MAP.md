@@ -92,9 +92,9 @@ Total files: **482**
 | 80 | `src/aircraft_cmd.cpp` | SKELETON | skeleton generated |
 | 81 | `src/airport.cpp` | SKELETON | skeleton generated |
 | 82 | `src/tilearea_orthogonal.cpp` | PORTED | engine port comments present; audit under M1 |
-| 83 | `src/pathfinder/water_regions.cpp` | SKELETON | skeleton generated |
-| 84 | `src/pathfinder/yapf/yapf_ship_regions.cpp` | SKELETON | skeleton generated |
-| 85 | `src/ship_cmd.cpp` | SKELETON | skeleton generated |
+| 83 | `src/pathfinder/water_regions.cpp` | PORTED | engine port comments present; audit under M1 |
+| 84 | `src/pathfinder/yapf/yapf_ship_regions.cpp` | PORTED | engine port comments present; audit under M1 |
+| 85 | `src/ship_cmd.cpp` | PORTED | engine port comments present; audit under M1 |
 | 86 | `src/vehiclelist.cpp` | SKELETON | skeleton generated |
 | 87 | `src/depot_cmd.cpp` | SKELETON | skeleton generated |
 | 88 | `src/vehicle_gui.cpp` | SKELETON | skeleton generated |
@@ -341,7 +341,7 @@ Total files: **482**
 | 329 | `src/palette.cpp` | SKELETON | skeleton generated |
 | 330 | `src/pathfinder/yapf/yapf_rail.cpp` | SKELETON | skeleton generated |
 | 331 | `src/pathfinder/yapf/yapf_road.cpp` | SKELETON | skeleton generated |
-| 332 | `src/pathfinder/yapf/yapf_ship.cpp` | SKELETON | skeleton generated |
+| 332 | `src/pathfinder/yapf/yapf_ship.cpp` | PORTED | engine port comments present; audit under M1 |
 | 333 | `src/random_access_file.cpp` | SKELETON | skeleton generated |
 | 334 | `src/roadstop.cpp` | PORTED | engine port comments present; audit under M1 |
 | 335 | `src/roadveh_gui.cpp` | SKELETON | skeleton generated |

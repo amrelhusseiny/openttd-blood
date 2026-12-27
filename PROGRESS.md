@@ -2,7 +2,7 @@
 
 - C++ source files in PORT_MAP: **482**
 - STATE-VERIFIED: **0** (0.0%)
-- Status counts: FUNCTION-VERIFIED=8, PORTED=47, SKELETON=427
+- Status counts: FUNCTION-VERIFIED=8, PORTED=51, SKELETON=423
 
 
 <!-- checkpoint table -->
