@@ -264,7 +264,7 @@ pub fn get_tile_track_status_road(map: GameMap, tile: u32, rtt: u8, side: u8) ->
         if side != 0xFFu8 && side != reverse_diag_dir(dir) {
             return TrackStatus { trackdirs: trackdirs, signals: red_signals }
         }
-        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(diag_dir_to_diag_track(dir)), signals: red_signals }
+        return TrackStatus { trackdirs: track_bits_to_trackdir_bits(track_to_trackbit(diag_dir_to_diag_track(dir))), signals: red_signals }
     }
     if !has_tile_road_type(map, tile, rtt) { return TrackStatus { trackdirs: trackdirs, signals: red_signals } }
     let rtt_type = get_road_tile_type(map, tile)
@@ -2037,4 +2037,19 @@ test "road vehicle drive data extraction matches C++ depot start" {
     assert e.0 == 9u8 && e.1 == 9u8
     let t = road_drive_entry(true, 16u8, 6u8)
     assert t.0 == 14u8 && t.1 == 5u8
+}
+
+test "road tunnel track status and road type detection" {
+    let map = GameMap.new(8u32, 8u32)
+    let settings = TerrainSettings.defaults()
+    let tile = tile_xy(map, 4u32, 4u32)
+    set_tile_type(mut map, settings, tile, TILE_TUNNELBRIDGE)
+    let t0 = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m4: 0u8, m5: 6u8, m8: 4032u16, ..t0 }
+    assert map.tiles[tile.to_u64()].m5 == 6u8
+    assert get_tunnel_bridge_transport_type(map, tile) == 1u8
+    assert is_tile_type(map, tile, TILE_TUNNELBRIDGE)
+    assert has_tile_any_road_type(map, tile, 1u64)
+    let ts = get_tile_track_status_road(map, tile, ROADTRAMTYPE_ROAD, 0xFFu8)
+    assert ts.trackdirs == 0x101u16
 }
