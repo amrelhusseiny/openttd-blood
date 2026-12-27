@@ -968,6 +968,9 @@ pub fn cmd_remove_single_rail(
     if !is_valid_track(track) { return cmd_error() }
     let trackbit = track_to_trackbit(track)
     let ty = get_tile_type(st.map, tile)
+    let mut_owner: u8 = INVALID_OWNER
+    let mut_v: u32 = INVALID_VEHICLE_ID
+    let crossing = false
 
     if ty == TILE_ROAD {
         if !is_level_crossing(st.map, tile) || get_crossing_rail_track(st.map, tile) != track {
@@ -977,11 +980,20 @@ pub fn cmd_remove_single_rail(
             let ret = check_tile_ownership(st, st.map, tile)
             if ret.failed() { return ret }
         }
-        let ret = ensure_no_vehicle_on_ground(mut st, tile)
-        if ret.failed() { return ret }
+        if !flags.test(DoCommandFlag.Bankrupt) {
+            let ret = ensure_no_vehicle_on_ground(mut st, tile)
+            if ret.failed() { return ret }
+        }
         cost.add_cost(rail_clear_cost(st, get_rail_type(st.map, tile)))
         if flags.test(DoCommandFlag.Execute) {
             update_adjacent_level_crossing_tiles_on_removal(mut st, tile, get_crossing_road_axis(st.map, tile))?
+            if has_reserved_tracks(st.map, tile, trackbit) {
+                mut_v = get_train_for_reservation(st, tile, track)?
+                if mut_v != INVALID_VEHICLE_ID {
+                    free_train_track_reservation(mut st, mut_v)?
+                }
+            }
+            mut_owner = get_tile_owner(st.map, tile)
             make_road_normal(mut st.map, st.terrain, tile, get_crossing_road_bits(st.map, tile),
                 get_road_type_road(st.map, tile), get_road_type_tram(st.map, tile),
                 get_town_index(st.map, tile), get_road_owner(st.map, tile, ROADTRAMTYPE_ROAD),
@@ -993,15 +1005,24 @@ pub fn cmd_remove_single_rail(
             let ret = check_tile_ownership(st, st.map, tile)
             if ret.failed() { return ret }
         }
+        let train_ret = ensure_no_train_on_track_bits(st, tile, trackbit)
+        if train_ret.failed() { return train_ret }
         let present = get_track_bits(st.map, tile)
         if (present & trackbit) == 0u8 { return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK) }
+        if present == TRACK_BIT_CROSS { crossing = true }
         cost.add_cost(rail_clear_cost(st, get_rail_type(st.map, tile)))
         if has_signal_on_track(st.map, tile, track) {
             let rem = do_command_at(mut st, 9u64, flags, tile, CommandArgs.RemoveSignal { track: track })?
             cost.add_cost(rem.get_cost())
         }
         if flags.test(DoCommandFlag.Execute) {
-            // Train reservation and company infrastructure updates belong to C7 trains/C12 finance.
+            if has_reserved_tracks(st.map, tile, trackbit) {
+                mut_v = get_train_for_reservation(st, tile, track)?
+                if mut_v != INVALID_VEHICLE_ID {
+                    free_train_track_reservation(mut st, mut_v)?
+                }
+            }
+            mut_owner = get_tile_owner(st.map, tile)
             let remaining = present & (~trackbit)
             if remaining == 0u8 {
                 let tileh = get_tile_slope(st.map, tile)
@@ -1022,7 +1043,18 @@ pub fn cmd_remove_single_rail(
     } else {
         return CommandCost.error(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK)
     }
-    // MarkTileDirty / signal buffer / YAPF hooks are UI/train path hooks.
+    if flags.test(DoCommandFlag.Execute) {
+        // MarkTileDirtyByTile is viewport-only.
+        if crossing {
+            let _ = add_track_to_signal_buffer(mut st, tile, TRACK_X, mut_owner)?
+            let _ = add_track_to_signal_buffer(mut st, tile, TRACK_Y, mut_owner)?
+        } else {
+            let _ = add_track_to_signal_buffer(mut st, tile, track, mut_owner)?
+        }
+        if mut_v != INVALID_VEHICLE_ID {
+            let _ = try_path_reserve(mut st, mut_v, true, false)?
+        }
+    }
     return cost
 }
 
@@ -1044,10 +1076,23 @@ fn remove_train_depot(mut st: CommandState, tile: u32, flags: DoCommandFlags) ->
     let ret = ensure_no_vehicle_on_ground(mut st, tile)
     if ret.failed() { return ret }
     if flags.test(DoCommandFlag.Execute) {
-        // Reservation/train and infrastructure updates belong to C7 trains/C12 finance.
+        // Read variables before the depot is removed.
+        let dir = get_rail_depot_direction(st.map, tile)
+        let owner = get_tile_owner(st.map, tile)
+        let mut_v: u32 = INVALID_VEHICLE_ID
+        if has_depot_reservation(st.map, tile) {
+            mut_v = get_train_for_reservation(st, tile, diag_dir_to_diag_track(dir))?
+            if mut_v != INVALID_VEHICLE_ID {
+                free_train_track_reservation(mut st, mut_v)?
+            }
+        }
         let did = get_depot_index(st.map, tile)
         depot_delete(mut st, did)
         do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+        let _ = add_side_to_signal_buffer(mut st, tile, dir, owner)?
+        if mut_v != INVALID_VEHICLE_ID {
+            let _ = try_path_reserve(mut st, mut_v, true, false)?
+        }
     }
     let p = if PRICE_CLEAR_DEPOT_TRAIN.to_u64() < st.prices.len() { st.prices[PRICE_CLEAR_DEPOT_TRAIN.to_u64()] } else { 0i64 }
     return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, p)
@@ -1111,6 +1156,7 @@ pub fn cmd_build_train_depot(
     }
 
     let rotate_existing_depot = false
+    let mut_v: u32 = INVALID_VEHICLE_ID
     if is_rail_depot_tile(st.map, tile) && railtype == get_rail_type(st.map, tile) {
         let ret = check_tile_ownership(st, st.map, tile)
         if ret.failed() { return ret }
@@ -1118,7 +1164,9 @@ pub fn cmd_build_train_depot(
         if dir == old_dir { return CommandCost.new() }
         let ret2 = ensure_no_vehicle_on_ground(mut st, tile)
         if ret2.failed() { return ret2 }
-        // Depot reservation/train lookup belongs to C7 trains.
+        if has_depot_reservation(st.map, tile) {
+            mut_v = get_train_for_reservation(st, tile, diag_dir_to_diag_track(old_dir))?
+        }
         rotate_existing_depot = true
     }
 
@@ -1138,6 +1186,9 @@ pub fn cmd_build_train_depot(
     }
 
     if flags.test(DoCommandFlag.Execute) {
+        if mut_v != INVALID_VEHICLE_ID {
+            free_train_track_reservation(mut st, mut_v)?
+        }
         if rotate_existing_depot {
             set_depot_reservation(mut st.map, tile, false)
             set_rail_depot_exit_direction(mut st.map, tile, dir)
@@ -1147,7 +1198,11 @@ pub fn cmd_build_train_depot(
                 // MakeDefaultName(d) name/town assignment belongs to C5/C12.
             }
         }
-        // Signal buffer/YAPF/train hooks belong to later C7 increments.
+        // MarkTileDirtyByTile / YapfNotifyTrackLayoutChange are viewport/pathfinder hooks.
+        let _ = add_side_to_signal_buffer(mut st, tile, DIAGDIR_INVALID, st.current_company)?
+        if mut_v != INVALID_VEHICLE_ID {
+            let _ = try_path_reserve(mut st, mut_v, true, false)?
+        }
     }
     cost.add_cost(st.price(PRICE_BUILD_DEPOT_TRAIN))
     cost.add_cost(rail_build_cost(st, railtype))
@@ -1859,7 +1914,27 @@ pub fn cmd_remove_single_signal(
         if ret.failed() { return ret }
     }
     if flags.test(DoCommandFlag.Execute) {
-        // Reservation/train lookup hooks belong to the C7 train increment.
+        let mut_v: u32 = INVALID_VEHICLE_ID
+        if has_reserved_tracks(st.map, tile, track_to_trackbit(track)) {
+            mut_v = get_train_for_reservation(st, tile, track)?
+        } else if is_pbs_signal(get_signal_type(st.map, tile, track)) {
+            // PBS signal, might be the end of a path reservation.
+            let mut_td = track_to_trackdir(track)
+            let i = 0u8
+            while mut_v == INVALID_VEHICLE_ID && i < 2u8 {
+                // Only test the active signal side.
+                if has_signal_on_trackdir(st.map, tile, reverse_trackdir(mut_td)) {
+                    let next = tile_add_by_diag_dir(st.map, tile, trackdir_to_exitdir(mut_td))
+                    let tracks = trackdir_bits_to_track_bits(trackdir_reaches_trackdirs(mut_td))
+                    if has_reserved_tracks(st.map, next, tracks) {
+                        mut_v = get_train_for_reservation(st, next,
+                            find_first_track(get_reserved_trackbits(st.map, next) & tracks))?
+                    }
+                }
+                mut_td = reverse_trackdir(mut_td)
+                i += 1u8
+            }
+        }
         let mask = signal_on_track(track)
         set_present_signals(mut st.map, tile, get_present_signals(st.map, tile) & (~mask))
         if get_present_signals(st.map, tile) == 0u8 {
@@ -1867,12 +1942,17 @@ pub fn cmd_remove_single_signal(
             set_has_signals(mut st.map, tile, false)
             set_signal_variant(mut st.map, tile, TRACK_INVALID, SIGNAL_VARIANT_ELECTRIC)
         }
-        // MarkTileDirty / signal buffer / YAPF hooks are UI/train hooks.
+        // MarkTileDirty / YAPF notify are viewport/pathfinder hooks.
+        let owner = get_tile_owner(st.map, tile)
+        let _ = add_track_to_signal_buffer(mut st, tile, track, owner)?
+        if mut_v != INVALID_VEHICLE_ID {
+            let _ = try_path_reserve(mut st, mut_v, false, false)?
+        }
     }
     return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(PRICE_CLEAR_SIGNALS))
 }
 
-/// port of: src/rail_cmd.cpp::CmdConvertRail (railway plain/depot subset)
+/// port of: src/rail_cmd.cpp::CmdConvertRail (railway/road/tunnelbridge/station subset)
 pub fn cmd_convert_rail(
     mut st: CommandState, flags: DoCommandFlags, tile: u32, area_start: u32, totype: u8, diagonal: bool,
 ) -> CommandCost fails { std.Malformed } {
@@ -1880,96 +1960,172 @@ pub fn cmd_convert_rail(
     let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
     let mut_error = CommandCost.error(STR_ERROR_NO_SUITABLE_RAILROAD_TRACK)
     let mut_found = false
+    let mut_affected_trains: Vec<u32> = Vec.new<u32>()
     let tiles = ortho_diagonal_tiles(st.map, tile, area_start, diagonal)
     let i = 0u64
     while i < tiles.len() {
         let cur = tiles[i]
         let tt = get_tile_type(st.map, cur)
-        if tt == TILE_RAILWAY {
-            let from = get_rail_type(st.map, cur)
-            if from != totype {
-                let own = check_tile_ownership(st, st.map, cur)
-                if own.failed() {
-                    mut_error = own
+        if tt != TILE_RAILWAY && tt != TILE_STATION && tt != TILE_ROAD && tt != TILE_TUNNELBRIDGE {
+            i += 1u64
+            continue
+        }
+        if tt == TILE_STATION && !has_station_rail(st.map, cur) {
+            i += 1u64
+            continue
+        }
+        if tt == TILE_ROAD {
+            if !is_level_crossing(st.map, cur) { i += 1u64; continue }
+            if rail_no_level_crossings(totype) {
+                mut_error.make_error(STR_ERROR_CROSSING_DISALLOWED_RAIL)
+                i += 1u64
+                continue
+            }
+        }
+        if tt == TILE_TUNNELBRIDGE && get_tunnel_bridge_transport_type(st.map, cur) != 0u8 {
+            i += 1u64
+            continue
+        }
+        let from = get_rail_type(st.map, cur)
+        if from == totype { i += 1u64; continue }
+        let own = check_tile_ownership(st, st.map, cur)
+        if own.failed() {
+            mut_error = own
+            i += 1u64
+            continue
+        }
+        let mut_vehicles_affected: Vec<u32> = Vec.new<u32>()
+        let mut_endtile: u32 = INVALID_TILE
+        let mut_skip = false
+        if tt != TILE_TUNNELBRIDGE {
+            if !is_compatible_rail(from, totype) {
+                let check_ret = if is_plain_rail_tile(st.map, cur) {
+                    ensure_no_train_on_track_bits(st, cur, get_track_bits(st.map, cur))
                 } else {
-                    // Train checks and reservations belong to C7 trains.
-                    if flags.test(DoCommandFlag.Execute) {
-                        set_rail_type(mut st.map, cur, totype)
-                        // Infrastructure counts/YAPF/vehicle hooks belong to C12/C7.
-                    }
-                    let rtt = get_rail_tile_type(st.map, cur)
-                    if rtt == RAILTILE_DEPOT {
-                        mut_found = true
-                        cost.add_cost(rail_convert_cost(st, from, totype))
-                    } else {
-                        mut_found = true
-                        let cnt = trackbits_count(get_track_bits(st.map, cur))
-                        cost.add_cost(overflow_safe_mul(rail_convert_cost(st, from, totype), cnt.to_i64()))
-                    }
+                    ensure_no_vehicle_on_ground(mut st, cur)
+                }
+                if check_ret.failed() {
+                    mut_error = check_ret
+                    i += 1u64
+                    continue
                 }
             }
-        } else if tt == TILE_ROAD {
-            if is_level_crossing(st.map, cur) {
-                if rail_no_level_crossings(totype) {
-                    mut_error.make_error(STR_ERROR_CROSSING_DISALLOWED_RAIL)
-                } else {
-                    let from = get_rail_type(st.map, cur)
-                    if from != totype {
-                        let own = check_tile_ownership(st, st.map, cur)
-                        if own.failed() {
-                            mut_error = own
-                        } else {
-                            if flags.test(DoCommandFlag.Execute) {
-                                set_rail_type(mut st.map, cur, totype)
-                            }
-                            mut_found = true
-                            cost.add_cost(rail_convert_cost(st, from, totype))
+            if flags.test(DoCommandFlag.Execute) {
+                // Reroute trains whose reservation has no power on the new rail type.
+                let reserved = get_reserved_trackbits(st.map, cur)
+                let rt = 0u8
+                while rt < TRACK_END {
+                    if (reserved & track_to_trackbit(rt)) != 0u8 {
+                        let rv = get_train_for_reservation(st, cur, rt)?
+                        if rv != INVALID_VEHICLE_ID &&
+                            !rail_types_has_power_on_rail(st.vehicles[rv.to_u64()].railtypes, totype) {
+                            free_train_track_reservation(mut st, rv)?
+                            mut_vehicles_affected.push(rv)
                         }
                     }
+                    rt += 1u8
                 }
+                set_rail_type(mut st.map, cur, totype)
+                // Collect trains on the tile for ConsistChanged(CCF_TRACK).
+                let vi = 0u64
+                while vi < st.vehicles.len() {
+                    let v = st.vehicles[vi]
+                    if v.active && v.tile == cur && v.vtype == VEHICLE_TYPE_TRAIN {
+                        let fid = v.first
+                        let seen = false
+                        let ai = 0u64
+                        while ai < mut_affected_trains.len() {
+                            if mut_affected_trains[ai] == fid { seen = true }
+                            ai += 1u64
+                        }
+                        if !seen { mut_affected_trains.push(fid) }
+                    }
+                    vi += 1u64
+                }
+            }
+        } else {
+            let endtile = get_other_tunnel_bridge_end(st.map, cur)
+            if endtile < cur {
+                let contains = false
+                let ti = 0u64
+                while ti < tiles.len() {
+                    if tiles[ti] == endtile { contains = true }
+                    ti += 1u64
+                }
+                if contains {
+                    i += 1u64
+                    continue
+                }
+            }
+            mut_endtile = endtile
+            if !is_compatible_rail(from, totype) {
+                let free_ret = tunnel_bridge_is_free(st, cur, endtile)
+                if free_ret.failed() {
+                    mut_error = free_ret
+                    i += 1u64
+                    continue
+                }
+            }
+            if flags.test(DoCommandFlag.Execute) {
+                let track = diag_dir_to_diag_track(get_tunnel_bridge_direction(st.map, cur))
+                if get_tunnel_bridge_reservation_track_bits(st.map, cur) != 0u8 {
+                    let rv = get_train_for_reservation(st, cur, track)?
+                    if rv != INVALID_VEHICLE_ID &&
+                        !rail_types_has_power_on_rail(st.vehicles[rv.to_u64()].railtypes, totype) {
+                        free_train_track_reservation(mut st, rv)?
+                        mut_vehicles_affected.push(rv)
+                    }
+                }
+                set_rail_type(mut st.map, cur, totype)
+                set_rail_type(mut st.map, endtile, totype)
+                let vi = 0u64
+                while vi < st.vehicles.len() {
+                    let v = st.vehicles[vi]
+                    if v.active && v.vtype == VEHICLE_TYPE_TRAIN && (v.tile == cur || v.tile == endtile) {
+                        let fid = v.first
+                        let seen = false
+                        let ai = 0u64
+                        while ai < mut_affected_trains.len() {
+                            if mut_affected_trains[ai] == fid { seen = true }
+                            ai += 1u64
+                        }
+                        if !seen { mut_affected_trains.push(fid) }
+                    }
+                    vi += 1u64
+                }
+            }
+        }
+        if tt == TILE_RAILWAY {
+            if get_rail_tile_type(st.map, cur) == RAILTILE_DEPOT {
+                mut_found = true
+                cost.add_cost(rail_convert_cost(st, from, totype))
+            } else {
+                mut_found = true
+                let cnt = trackbits_count(get_track_bits(st.map, cur))
+                cost.add_cost(overflow_safe_mul(rail_convert_cost(st, from, totype), cnt.to_i64()))
             }
         } else if tt == TILE_TUNNELBRIDGE {
-            if get_tunnel_bridge_transport_type(st.map, cur) == 0u8 {
-                let endtile = get_other_tunnel_bridge_end(st.map, cur)
-                if endtile < cur {
-                    let contains = false
-                    let ti = 0u64
-                    while ti < tiles.len() {
-                        if tiles[ti] == endtile { contains = true }
-                        ti += 1u64
-                    }
-                    if contains {
-                        i += 1u64
-                        continue
-                    }
-                }
-                let from = get_rail_type(st.map, cur)
-                if from != totype {
-                    let own = check_tile_ownership(st, st.map, cur)
-                    if own.failed() {
-                        mut_error = own
-                    } else {
-                        // Vehicle compatibility checks belong to C7 trains.
-                        let free_ret = tunnel_bridge_is_free(st, cur, endtile)
-                        if free_ret.succeeded() {
-                            if flags.test(DoCommandFlag.Execute) {
-                                set_rail_type(mut st.map, cur, totype)
-                                set_rail_type(mut st.map, endtile, totype)
-                            }
-                            mut_found = true
-                            let len = get_tunnel_bridge_length(st.map, cur, endtile) + 2u32
-                            cost.add_cost(overflow_safe_mul(len.to_i64(), rail_convert_cost(st, from, totype)))
-                        } else {
-                            mut_error = free_ret
-                        }
-                    }
-                }
-            }
-        } else if tt == TILE_STATION {
-            // Station conversion belongs to C11.
-            fail std.Malformed { at: tt.to_u64() }
+            mut_found = true
+            let len = get_tunnel_bridge_length(st.map, cur, mut_endtile) + 2u32
+            cost.add_cost(overflow_safe_mul(len.to_i64(), rail_convert_cost(st, from, totype)))
+        } else {
+            // Station and level crossing: one track piece.
+            mut_found = true
+            cost.add_cost(rail_convert_cost(st, from, totype))
+        }
+        let vi2 = 0u64
+        while vi2 < mut_vehicles_affected.len() {
+            let _ = try_path_reserve(mut st, mut_vehicles_affected[vi2], true, false)?
+            vi2 += 1u64
         }
         i += 1u64
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        let ai2 = 0u64
+        while ai2 < mut_affected_trains.len() {
+            train_consist_changed(mut st, mut_affected_trains[ai2], false, false)?
+            ai2 += 1u64
+        }
     }
     if mut_found { return cost }
     return mut_error
@@ -2239,7 +2395,10 @@ pub fn cmd_build_single_rail(
         }
     }
 
-    // MarkTileDirty / signal buffer / YAPF track layout notifications are UI/pathfinder hooks.
+    if flags.test(DoCommandFlag.Execute) {
+        // MarkTileDirtyByTile / YapfNotifyTrackLayoutChange are viewport/pathfinder hooks.
+        let _ = add_track_to_signal_buffer(mut st, tile, track, st.current_company)?
+    }
     cost.add_cost(rail_build_cost(st, railtype))
     return cost
 }

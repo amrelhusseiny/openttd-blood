@@ -135,6 +135,24 @@ pub fn ensure_no_vehicle_on_ground(mut st: CommandState, tile: u32) -> CommandCo
     return CommandCost.new()
 }
 
+/// port of: src/vehicle.cpp::EnsureNoTrainOnTrackBits
+pub fn ensure_no_train_on_track_bits(st: CommandState, tile: u32, track_bits: u8) -> CommandCost {
+    let i = 0u64
+    while i < st.vehicles.len() {
+        let v = st.vehicles[i]
+        if v.active && v.tile == tile && v.vtype == VEHICLE_TYPE_TRAIN {
+            let t_track = v.track
+            if t_track == track_bits || !tracks_overlap(t_track | track_bits) {
+                i += 1u64
+                continue
+            }
+            return CommandCost.error(0x1091u32 + v.vtype.to_u32())
+        }
+        i += 1u64
+    }
+    return CommandCost.new()
+}
+
 /// port of: src/water_cmd.cpp::MakeWaterKeepingClass
 pub fn make_water_keeping_class(mut st: CommandState, tile: u32, owner: u8) {
     let wc = get_water_class(st.map, tile)
