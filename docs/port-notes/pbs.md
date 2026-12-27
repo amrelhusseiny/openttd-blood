@@ -53,3 +53,7 @@
 
 ## Crash animation RNG and direction changes (C7.COL.2)
 - `HandleCrashedTrain`: increments `crash_anim_pos` each non-mode tick, consumes the exact `Chance16R(1,7,r)` random and possible second random for a small explosion (effect vehicle pool itself not modelled), and for `state <= 240` when `tick_counter & 3 == 0` calls `ChangeTrainDirRandomly` (per visible wagon: one `Random()`, low 2 bits select `DirDiff {Left45, Same, Same, Right45}`, direction changes and inclination/z update). Large/small effect vehicle creation and `DeleteLastWagon` at state >= 4440 remain unported.
+
+## Crash animation deletion (C7.COL.3)
+- `DeleteLastWagon` ported for train chains without the station-platform branch: detaches the last wagon, calls `ConsistChanged(CCF_ARRANGE)` when deleting a non-front part, releases the unit number and deactivates the vehicle slot, converts wormhole trackbits to the tunnel/bridge diag track, unreserves the tile track and re-reserves tracks of remaining crashed trains on that tile, updates level crossings, and calls `UpdateSignalsOnSegment(tile, Invalid, owner)` for tunnel/bridge/depot or `SetSignalsOnBothDir(tile, track, owner)` otherwise. Rail station platform reservation handling remains an explicit C11 gap.
+- `HandleCrashedTrain` at state >= 4440 and `tick_counter & 0x1F == 0` now deletes the last wagon and returns whether the front still has a next wagon; when the front vehicle is deleted the chain ends and the vehicle slots are removed from the active pool.

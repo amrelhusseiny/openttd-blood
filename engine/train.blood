@@ -4222,8 +4222,84 @@ fn train_handle_crashed_train(mut st: CommandState, consist_id: u32) -> bool fai
         let _ = train_change_dir_randomly(mut st, consist_id)?
     }
     if state >= 4440i32 && (v1.tick_counter & 0x1Fu8) == 0u8 {
-        // DeleteLastWagon at end of crash animation is not ported yet (long animation gap).
-        fail std.Malformed { at: consist_id.to_u64() }
+        let has_next = v1.next != INVALID_VEHICLE_ID
+        train_delete_last_wagon(mut st, consist_id)?
+        return has_next
+    }
+    return true
+}
+
+/// port of: src/train_cmd.cpp::DeleteLastWagon (single/multi-wagon chain, no station branch)
+fn train_delete_last_wagon(mut st: CommandState, consist_id: u32) -> bool fails { std.Malformed } {
+    let first_id = st.vehicles[consist_id.to_u64()].first
+    let new_last = consist_id
+    let v_id = consist_id
+    let guard = 0u64
+    while st.vehicles[v_id.to_u64()].next != INVALID_VEHICLE_ID && guard < 100000u64 {
+        new_last = v_id
+        v_id = st.vehicles[v_id.to_u64()].next
+        guard += 1u64
+    }
+    let nl = st.vehicles[new_last.to_u64()]
+    nl.next = INVALID_VEHICLE_ID
+    st.vehicles[new_last.to_u64()] = nl
+
+    if first_id != v_id {
+        train_consist_changed(mut st, first_id, true, true)?
+    }
+
+    let v = st.vehicles[v_id.to_u64()]
+    let mut_trackbits = v.track
+    let tile = v.tile
+    let owner = v.owner
+    let unit = v.unitnumber
+    let vtype = v.vtype
+    release_unit_id(mut st, owner, vtype, unit)
+    let dead = default_vehicle(v_id, VEHICLE_TYPE_INVALID)
+    dead.active = false
+    st.vehicles[v_id.to_u64()] = dead
+
+    if mut_trackbits == TRACKBITS_WORMHOLE {
+        mut_trackbits = track_to_trackbit(diag_dir_to_diag_track(get_tunnel_bridge_direction(st.map, tile)))
+    }
+    if mut_trackbits != TRACKBITS_DEPOT && has_reserved_tracks(st.map, tile, mut_trackbits) {
+        let track = find_first_track(mut_trackbits)
+        unreserve_rail_track(mut st, tile, track)?
+        // If there are still crashed vehicles on the tile, give the reservation to them.
+        let rem = 0u8
+        let i = 0u64
+        while i < st.vehicles.len() {
+            let u = st.vehicles[i]
+            if u.active && u.vtype == VEHICLE_TYPE_TRAIN && u.tile == tile &&
+                (u.vehstatus & VEHSTATE_CRASHED) != 0u8 {
+                let tb = u.track
+                if tb == TRACKBITS_WORMHOLE {
+                    rem = rem | track_to_trackbit(diag_dir_to_diag_track(get_tunnel_bridge_direction(st.map, u.tile)))
+                } else if tb != TRACKBITS_DEPOT {
+                    rem = rem | tb
+                }
+            }
+            i += 1u64
+        }
+        let t = 0u8
+        while t < TRACK_END {
+            if (rem & track_to_trackbit(t)) != 0u8 {
+                let _ = try_reserve_rail_track(mut st, tile, t)?
+            }
+            t += 1u8
+        }
+    }
+    if is_level_crossing_tile(st.map, tile) {
+        update_level_crossing(mut st, tile, false, false)?
+    }
+    if is_rail_station_tile(st.map, tile) {
+        // IsRailStationPlatformOccupied and station reservation updates belong to C11.
+        fail std.Malformed { at: tile.to_u64() }
+    }
+    if is_tile_type(st.map, tile, TILE_TUNNELBRIDGE) || is_rail_depot_tile(st.map, tile) {
+        let _ = update_signals_on_segment(mut st, tile, DIAGDIR_INVALID, owner)?
+    } else {
+        set_signals_on_both_dir(mut st, tile, find_first_track(mut_trackbits), owner)?
     }
     return true
 }
