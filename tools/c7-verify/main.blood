@@ -1083,7 +1083,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     }
     if prefix == "c8_rv_bridge" {
         if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
-        let br_ticks: Vec<u64> = [100u64]
+        let br_ticks: Vec<u64> = [100u64, 200u64, 300u64, 400u64, 500u64, 600u64, 700u64, 800u64]
         let bprev = 0u64
         let bi = 0u64
         while bi < br_ticks.len() {
@@ -1095,7 +1095,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             bprev = br_ticks[bi]
             bi += 1u64
         }
-        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=100 map=ok money_ok\n") catch { _ => return false }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=800 map=ok money_ok\n") catch { _ => return false }
         return true
     }
     if prefix == "c8_rv_tunnel" {
