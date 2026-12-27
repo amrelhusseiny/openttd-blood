@@ -42,6 +42,16 @@ pub struct Station {
     spread_y: u32,
     spread_w: u32,
     spread_h: u32,
+    delete_ctr: u8,
+    time_since_load: u8,
+    time_since_unload: u8,
+    last_vehicle_type: u8,
+    goods_rating: Vec<u8>,
+    goods_pickup: Vec<u8>,
+    goods_last_speed: Vec<u8>,
+    goods_last_age: Vec<u8>,
+    goods_max_waiting: Vec<u32>,
+    goods_rating_flag: u64,
 }
 
 /// port of: src/roadstop_base.h::RoadStop (state subset)
@@ -135,16 +145,29 @@ pub fn road_stop_leave_bay(mut st: CommandState, tile: u32, bay1: bool) {
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     let goods: Vec<u32> = []
     let metas: Vec<CargoMeta> = []
+    let ratings: Vec<u8> = []
+    let pickups: Vec<u8> = []
+    let speeds: Vec<u8> = []
+    let ages: Vec<u8> = []
+    let maxwaits: Vec<u32> = []
     let gi = 0u64
     while gi < 64u64 {
         goods.push(0u32)
         metas.push(CargoMeta.empty())
+        ratings.push(175u8)
+        pickups.push(255u8)
+        speeds.push(0u8)
+        ages.push(255u8)
+        maxwaits.push(0u32)
         gi += 1u64
     }
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
         random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods, goods_meta: metas,
         goods_acceptance: 0u64, spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
+        delete_ctr: 0u8, time_since_load: 255u8, time_since_unload: 255u8, last_vehicle_type: 255u8,
+        goods_rating: ratings, goods_pickup: pickups, goods_last_speed: speeds, goods_last_age: ages,
+        goods_max_waiting: maxwaits, goods_rating_flag: 0u64,
     }
 }
 
@@ -430,6 +453,213 @@ pub fn station_accepts_cargo(st: CommandState, sid: u16, cargo: u8) -> bool {
 pub fn station_goods_acceptance(st: CommandState, sid: u16) -> u64 {
     if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].goods_acceptance }
     return 0u64
+}
+
+pub fn station_delete_ctr(st: CommandState, sid: u16) -> u8 {
+    if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].delete_ctr }
+    return 0u8
+}
+pub fn station_time_since_load(st: CommandState, sid: u16) -> u8 {
+    if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].time_since_load }
+    return 0u8
+}
+pub fn station_time_since_unload(st: CommandState, sid: u16) -> u8 {
+    if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].time_since_unload }
+    return 0u8
+}
+pub fn station_last_vehicle_type(st: CommandState, sid: u16) -> u8 {
+    if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].last_vehicle_type }
+    return 255u8
+}
+pub fn station_rating_flag(st: CommandState, sid: u16, cargo: u8) -> bool {
+    if sid.to_u64() < st.stations.len() && cargo < 64u8 {
+        return (st.stations[sid.to_u64()].goods_rating_flag & (1u64 << cargo)) != 0u64
+    }
+    return false
+}
+pub fn station_goods_rating(st: CommandState, sid: u16, cargo: u8) -> u8 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_rating.len() {
+        return st.stations[sid.to_u64()].goods_rating[cargo.to_u64()]
+    }
+    return 175u8
+}
+pub fn station_goods_pickup(st: CommandState, sid: u16, cargo: u8) -> u8 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_pickup.len() {
+        return st.stations[sid.to_u64()].goods_pickup[cargo.to_u64()]
+    }
+    return 255u8
+}
+pub fn station_goods_last_speed(st: CommandState, sid: u16, cargo: u8) -> u8 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_last_speed.len() {
+        return st.stations[sid.to_u64()].goods_last_speed[cargo.to_u64()]
+    }
+    return 0u8
+}
+pub fn station_goods_last_age(st: CommandState, sid: u16, cargo: u8) -> u8 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_last_age.len() {
+        return st.stations[sid.to_u64()].goods_last_age[cargo.to_u64()]
+    }
+    return 255u8
+}
+pub fn station_goods_max_waiting(st: CommandState, sid: u16, cargo: u8) -> u32 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_max_waiting.len() {
+        return st.stations[sid.to_u64()].goods_max_waiting[cargo.to_u64()]
+    }
+    return 0u32
+}
+
+/// port of: src/station_cmd.cpp::LoadUnloadVehicle station goods stats updates
+pub fn station_set_loading_stats(mut st: CommandState, sid: u16, cargo: u8, speed: u8, age: u8, reset_pickup: bool) {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_rating.len() {
+        st.stations[sid.to_u64()].goods_last_speed[cargo.to_u64()] = speed
+        st.stations[sid.to_u64()].goods_last_age[cargo.to_u64()] = age
+        if reset_pickup { st.stations[sid.to_u64()].goods_pickup[cargo.to_u64()] = 0u8 }
+    }
+}
+pub fn station_mark_cargo_rating(mut st: CommandState, sid: u16, cargo: u8) {
+    if sid.to_u64() < st.stations.len() && cargo < 64u8 {
+        let had = (st.stations[sid.to_u64()].goods_rating_flag & (1u64 << cargo)) != 0u64
+        if !had { st.stations[sid.to_u64()].goods_pickup[cargo.to_u64()] = 0u8 }
+        st.stations[sid.to_u64()].goods_rating_flag = st.stations[sid.to_u64()].goods_rating_flag | (1u64 << cargo)
+    }
+}
+pub fn station_mark_loaded(mut st: CommandState, sid: u16, vtype: u8) {
+    if sid.to_u64() < st.stations.len() {
+        st.stations[sid.to_u64()].time_since_load = 0u8
+        st.stations[sid.to_u64()].last_vehicle_type = vtype
+    }
+}
+pub fn station_mark_unloaded(mut st: CommandState, sid: u16) {
+    if sid.to_u64() < st.stations.len() {
+        st.stations[sid.to_u64()].time_since_unload = 0u8
+    }
+}
+
+fn station_sat_inc(v: u8) -> u8 {
+    if v == 255u8 { return 255u8 }
+    return v + 1u8
+}
+
+/// port of: src/station_cmd.cpp::UpdateStationRating (base cargo subset)
+fn station_update_rating(mut st: CommandState, sid: u16) {
+    if sid.to_u64() >= st.stations.len() { return }
+    st.stations[sid.to_u64()].time_since_load = station_sat_inc(st.stations[sid.to_u64()].time_since_load)
+    st.stations[sid.to_u64()].time_since_unload = station_sat_inc(st.stations[sid.to_u64()].time_since_unload)
+    let st_idx = st.stations[sid.to_u64()].index
+    let last_vtype = st.stations[sid.to_u64()].last_vehicle_type
+    let mut_waiting_changed = false
+    let ci = 0u64
+    while ci < st.cargoes.specs.len() && ci < 64u64 {
+        if st.cargoes.specs[ci].bitnum != 255i64 {
+            let flag = (st.stations[sid.to_u64()].goods_rating_flag & (1u64 << ci.to_u8())) != 0u64
+            if !flag {
+                if st.stations[sid.to_u64()].goods_rating[ci] < 175u8 {
+                    st.stations[sid.to_u64()].goods_rating[ci] = st.stations[sid.to_u64()].goods_rating[ci] + 1u8
+                }
+            } else {
+                st.stations[sid.to_u64()].goods_pickup[ci] = station_sat_inc(st.stations[sid.to_u64()].goods_pickup[ci])
+                if st.stations[sid.to_u64()].goods_pickup[ci] == 255u8 {
+                    // selectgoods default true: drop rating and truncate waiting cargo.
+                    st.stations[sid.to_u64()].goods_rating_flag = st.stations[sid.to_u64()].goods_rating_flag & (~(1u64 << ci.to_u8()))
+                    st.stations[sid.to_u64()].goods_last_speed[ci] = 0u8
+                    st.stations[sid.to_u64()].goods_waiting[ci] = 0u32
+                    mut_waiting_changed = true
+                } else {
+                    let waiting = st.stations[sid.to_u64()].goods_waiting[ci]
+                    let num_dests = if waiting > 0u32 { 1u32 } else { 0u32 }
+                    let waiting_avg = waiting / (num_dests + 1u32)
+                    let mut_rating = 0i32
+                    let b = st.stations[sid.to_u64()].goods_last_speed[ci].to_i32() - 85i32
+                    if b >= 0i32 { mut_rating = mut_rating + (b >> 2i32) }
+                    let mut_waittime = st.stations[sid.to_u64()].goods_pickup[ci]
+                    if last_vtype == 2u8 { mut_waittime = mut_waittime >> 2u8 }
+                    if mut_waittime <= 21u8 { mut_rating = mut_rating + 25i32 }
+                    if mut_waittime <= 12u8 { mut_rating = mut_rating + 25i32 }
+                    if mut_waittime <= 6u8 { mut_rating = mut_rating + 45i32 }
+                    if mut_waittime <= 3u8 { mut_rating = mut_rating + 35i32 }
+                    mut_rating = mut_rating - 90i32
+                    let maxw = st.stations[sid.to_u64()].goods_max_waiting[ci]
+                    if maxw <= 1500u32 { mut_rating = mut_rating + 55i32 }
+                    if maxw <= 1000u32 { mut_rating = mut_rating + 35i32 }
+                    if maxw <= 600u32 { mut_rating = mut_rating + 10i32 }
+                    if maxw <= 300u32 { mut_rating = mut_rating + 20i32 }
+                    if maxw <= 100u32 { mut_rating = mut_rating + 10i32 }
+                    let age = st.stations[sid.to_u64()].goods_last_age[ci]
+                    if age < 3u8 { mut_rating = mut_rating + 10i32 }
+                    if age < 2u8 { mut_rating = mut_rating + 10i32 }
+                    if age < 1u8 { mut_rating = mut_rating + 13i32 }
+                    let old_rating = st.stations[sid.to_u64()].goods_rating[ci].to_i32()
+                    let mut_delta = mut_rating - old_rating
+                    if mut_delta > 2i32 { mut_delta = 2i32 }
+                    if mut_delta < -2i32 { mut_delta = -2i32 }
+                    let mut_new = old_rating + mut_delta
+                    if mut_new < 0i32 { mut_new = 0i32 }
+                    if mut_new > 255i32 { mut_new = 255i32 }
+                    st.stations[sid.to_u64()].goods_rating[ci] = mut_new.to_u8()
+                    let mut_waiting = waiting
+                    let new_rating = mut_new
+                    if new_rating <= 64i32 && waiting_avg >= 100u32 {
+                        let r = st.random_next()
+                        let mut_dec = (r & 0x1Fu32).to_i32()
+                        if waiting_avg < 200u32 { mut_dec = mut_dec & 7i32 }
+                        let sub = ((mut_dec + 1i32) * num_dests.to_i32()).to_u32()
+                        if mut_waiting > sub { mut_waiting = mut_waiting - sub } else { mut_waiting = 0u32 }
+                        mut_waiting_changed = true
+                    }
+                    if new_rating <= 127i32 && mut_waiting != 0u32 {
+                        let r = st.random_next()
+                        let gb0 = (r & 0x7Fu32).to_i32()
+                        if new_rating <= gb0 {
+                            let dec = ((((r >> 8u8) & 0x03u32) + 1u32) * num_dests).to_i32()
+                            let w = mut_waiting.to_i32() - dec
+                            mut_waiting = if w > 0i32 { w.to_u32() } else { 0u32 }
+                            mut_waiting_changed = true
+                        }
+                    }
+                    if mut_waiting > 4096u32 {
+                        let difference = mut_waiting - 4096u32
+                        mut_waiting = mut_waiting - (difference / 64u32)
+                        if mut_waiting > 32768u32 { mut_waiting = 32768u32 }
+                        mut_waiting_changed = true
+                    }
+                    if mut_waiting_changed && mut_waiting < waiting {
+                        st.stations[sid.to_u64()].goods_max_waiting[ci] = 0u32
+                        st.stations[sid.to_u64()].goods_waiting[ci] = mut_waiting
+                    } else {
+                        st.stations[sid.to_u64()].goods_max_waiting[ci] = waiting_avg
+                    }
+                }
+            }
+        }
+        ci += 1u64
+    }
+    let _ = st_idx
+    let _ = mut_waiting_changed
+}
+
+/// port of: src/station_cmd.cpp::StationHandleSmallTick / OnTick_Station (rating + acceptance subset)
+pub fn station_ticks(mut st: CommandState, n: u64) {
+    let i = 0u64
+    while i < n {
+        st.tick = st.tick + 1u64
+        let si = 0u64
+        while si < st.stations.len() {
+            if st.stations[si].active {
+                let b = st.stations[si].delete_ctr + 1u8
+                if b.to_u64() >= 185u64 {
+                    st.stations[si].delete_ctr = 0u8
+                    station_update_rating(mut st, si.to_u16())
+                } else {
+                    st.stations[si].delete_ctr = b
+                }
+                if (st.tick + si) % 150u64 == 0u64 {
+                    update_station_acceptance(mut st, si.to_u16())
+                }
+            }
+            si += 1u64
+        }
+        i += 1u64
+    }
 }
 
 /// port of: src/station_cmd.cpp::CmdBuildRoadStop (base class/spec, single-tile area subset)

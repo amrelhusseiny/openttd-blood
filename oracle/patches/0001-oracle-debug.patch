@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..b92d382
+index 0000000..80566ff
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,828 @@
+@@ -0,0 +1,856 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -797,6 +797,34 @@ index 0000000..b92d382
 +	out << "count " << rows.size() << "\n";
 +	for (const Row &r : rows) {
 +		out << "cargo " << r.station << " " << r.cargo << " " << r.waiting << "\n";
++	}
++}
++
++void DumpStationRatings(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-STATIONRATINGS 1\n";
++	for (const Station *st : Station::Iterate()) {
++		out << "station " << st->index.base()
++		    << " delete_ctr " << static_cast<unsigned>(st->delete_ctr)
++		    << " time_since_load " << static_cast<unsigned>(st->time_since_load)
++		    << " time_since_unload " << static_cast<unsigned>(st->time_since_unload)
++		    << " last_vehicle_type " << static_cast<unsigned>(st->last_vehicle_type)
++		    << "\n";
++		for (const CargoSpec *cs : CargoSpec::Iterate()) {
++			const GoodsEntry &ge = st->goods[cs->Index()];
++			if (!ge.HasRating() && ge.rating == INITIAL_STATION_RATING && ge.time_since_pickup == 255 &&
++			    ge.last_speed == 0 && ge.last_age == 255 && ge.max_waiting_cargo == 0) continue;
++			out << "rating " << st->index.base() << " " << static_cast<unsigned>(cs->Index())
++			    << " flag " << (ge.HasRating() ? 1 : 0)
++			    << " rating " << static_cast<unsigned>(ge.rating)
++			    << " pickup " << static_cast<unsigned>(ge.time_since_pickup)
++			    << " speed " << static_cast<unsigned>(ge.last_speed)
++			    << " age " << static_cast<unsigned>(ge.last_age)
++			    << " maxwait " << ge.max_waiting_cargo
++			    << "\n";
++		}
 +	}
 +}
 +
@@ -1819,10 +1847,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..32c7492
+index 0000000..6d6a050
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,723 @@
+@@ -0,0 +1,733 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1881,8 +1909,10 @@ index 0000000..32c7492
 +void DumpStationCargoState(const std::string &path);
 +void DumpOrderState(const std::string &path);
 +void DumpStationAcceptance(const std::string &path);
++void DumpStationRatings(const std::string &path);
 +void DumpRoadStopState(const std::string &path); void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
 +extern void CallVehicleTicks();
++extern void OnTick_Station();
 +
 +namespace Oracle {
 +void DumpIndustryState(const std::string &path);
@@ -2493,7 +2523,15 @@ index 0000000..32c7492
 +			if (tok.size() > 1) Oracle::DumpTrainMotion(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
-+		} else if (op == "dump-station-acceptance") {
++		} else if (op == "dump-station-ratings") {
++			if (tok.size() > 1) Oracle::DumpStationRatings(tok[1]);
++		} else if (op == "station-ticks") {
++			int n = tok.size() > 1 ? ParseInt(tok[1]) : 1;
++			for (int i = 0; i < n; i++) {
++				Oracle::AdvanceFrame();
++				TimerGameTick::counter++;
++				OnTick_Station();
++			}		} else if (op == "dump-station-acceptance") {
 +			if (tok.size() > 1) Oracle::DumpStationAcceptance(tok[1]);		} else if (op == "dump-order-state") {
 +			if (tok.size() > 1) Oracle::DumpOrderState(tok[1]);		} else if (op == "dump-station-cargo") {
 +			if (tok.size() > 1) Oracle::DumpStationCargoState(tok[1]);

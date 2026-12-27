@@ -4559,12 +4559,16 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                     mut_meta.periods = lv.cargo_periods
                                     mut_meta.feeder_share = lv.cargo_feeder_share + share
                                     station_add_cargo_packet(mut st, lv.last_station_visited, lv.cargo_type, amount, mut_meta)
+                                    station_mark_cargo_rating(mut st, lv.last_station_visited, lv.cargo_type)
                                     let mv_pay = st.vehicles[vid.to_u64()]
                                     mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
                                     mv_pay.cargo_feeder_share = mv_pay.cargo_feeder_share + share
                                     st.vehicles[vid.to_u64()] = mv_pay
                                 }
                                 mut_unloaded = amount
+                            }
+                            if mut_unloaded > 0u32 {
+                                station_mark_unloaded(mut st, lv.last_station_visited)
                             }
                             let mv = st.vehicles[vid.to_u64()]
                             mv.cargo_count = lv.cargo_count - mut_unloaded
@@ -4581,7 +4585,16 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             st.vehicles[vid.to_u64()] = mv
                         } else {
                         let mut_meta = CargoMeta.empty()
-                        if load_type != 4u8 && lv.cargo_count < lv.cargo_cap.to_u32() {
+                        let stop_loading = (lv.vehicle_flags & VEHICLE_FLAG_STOP_LOADING) != 0u16
+                        if load_type != 4u8 && !stop_loading {
+                            let speed16 = lv.cached_max_speed / 2u16
+                            let speed = if speed16 > 255u16 { 255u8 } else { speed16.to_u8() }
+                            let age_i = st.year - lv.build_year
+                            let age = if age_i < 0i32 { 0u8 } else if age_i > 255i32 { 255u8 } else { age_i.to_u8() }
+                            let reset_pickup = lv.cargo_count < lv.cargo_cap.to_u32()
+                            station_set_loading_stats(mut st, lv.last_station_visited, lv.cargo_type, speed, age, reset_pickup)
+                        }
+                        if load_type != 4u8 && !stop_loading && lv.cargo_count < lv.cargo_cap.to_u32() {
                             let waiting = station_cargo_waiting(st, lv.last_station_visited, lv.cargo_type)
                             if waiting > 0u32 {
                                 mut_cap_left = lv.cargo_cap.to_u32() - lv.cargo_count
@@ -4602,6 +4615,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                         }
                         mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_STOP_LOADING)
                         if mut_loaded > 0u32 {
+                            station_mark_loaded(mut st, lv.last_station_visited, VEHICLE_TYPE_ROAD)
                             if lv.cargo_count == 0u32 {
                                 // TriggerVehicleRandomisation(NewCargo + AnyNewCargo): two Random() calls for base chain.
                                 let _ = st.random_next()

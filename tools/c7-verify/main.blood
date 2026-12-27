@@ -576,6 +576,51 @@ priv fn compare_order_state(st: engine.CommandState, path: str, tag: str) -> boo
     return true
 }
 
+priv fn compare_station_ratings(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want_lines = text.lines()
+    let got_lines: Vec<str> = []
+    got_lines.push("OTTD-STATIONRATINGS 1".clone())
+    let si = 0u64
+    while si < st.stations.len() {
+        if st.stations[si].active {
+            let sid = si.to_u16()
+            got_lines.push("station ${si} delete_ctr ${engine.station_delete_ctr(st, sid)} time_since_load ${engine.station_time_since_load(st, sid)} time_since_unload ${engine.station_time_since_unload(st, sid)} last_vehicle_type ${engine.station_last_vehicle_type(st, sid)}")
+            let ci = 0u64
+            while ci < st.cargoes.specs.len() && ci < 64u64 {
+                if st.cargoes.specs[ci].bitnum != 255i64 {
+                    let cargo = ci.to_u8()
+                    let flag = engine.station_rating_flag(st, sid, cargo)
+                    let rating = engine.station_goods_rating(st, sid, cargo)
+                    let pickup = engine.station_goods_pickup(st, sid, cargo)
+                    let speed = engine.station_goods_last_speed(st, sid, cargo)
+                    let age = engine.station_goods_last_age(st, sid, cargo)
+                    let maxwait = engine.station_goods_max_waiting(st, sid, cargo)
+                    if flag || rating != 175u8 || pickup != 255u8 || speed != 0u8 || age != 255u8 || maxwait != 0u32 {
+                        let fl = if flag { 1u64 } else { 0u64 }
+                        got_lines.push("rating ${si} ${ci} flag ${fl} rating ${rating} pickup ${pickup} speed ${speed} age ${age} maxwait ${maxwait}")
+                    }
+                }
+                ci += 1u64
+            }
+        }
+        si += 1u64
+    }
+    if got_lines.len() != want_lines.len() {
+        std.sys.Stdio.write_out("${tag} FAIL stationratings count ${got_lines.len()} != ${want_lines.len()}\n") catch { _ => () }
+        return false
+    }
+    let k = 0u64
+    while k < got_lines.len() {
+        if got_lines[k] != want_lines[k] {
+            std.sys.Stdio.write_out("${tag} FAIL stationratings line ${k}\n  got  ${got_lines[k]}\n  want ${want_lines[k]}\n") catch { _ => () }
+            return false
+        }
+        k += 1u64
+    }
+    return true
+}
+
 priv fn compare_station_acceptance(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     let text = std.sys.Fs.read_text(path) catch { _ => return false }
     let want_lines = text.lines()
@@ -1236,6 +1281,46 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             }
         }
         ri += 1u64
+    }
+    if prefix == "c11_station_rating" {
+        let evlines = record_text.lines()
+        let ei = 0u64
+        while ei < evlines.len() {
+            let el = evlines[ei]
+            if el.starts_with("event station-add-cargo ") {
+                let ep = el.split(" ")
+                if ep.len() == 5u64 {
+                    engine.station_add_cargo_waiting(mut st, parse_u64_or0(ep[2]).to_u16(), parse_u64_or0(ep[3]).to_u8(), parse_u64_or0(ep[4]).to_u32())
+                }
+            }
+            ei += 1u64
+        }
+        engine.vehicle_ticks(mut st, 320u64) catch {
+            _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks rating 340\n") catch { _ => () }; return false }
+        }
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_340.c4settings", "${tag} 340") { return false }
+        if !compare_station_ratings(st, "${root}/oracle/golden/${prefix}_340.ratings", "${tag} 340") { return false }
+        engine.station_ticks(mut st, 185u64)
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_525.c4settings", "${tag} 525") { return false }
+        if !compare_station_ratings(st, "${root}/oracle/golden/${prefix}_525.ratings", "${tag} 525") { return false }
+        engine.station_ticks(mut st, 185u64)
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_710.c4settings", "${tag} 710") { return false }
+        if !compare_station_ratings(st, "${root}/oracle/golden/${prefix}_710.ratings", "${tag} 710") { return false }
+        engine.station_ticks(mut st, 185u64)
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_895.c4settings", "${tag} 895") { return false }
+        if !compare_station_ratings(st, "${root}/oracle/golden/${prefix}_895.ratings", "${tag} 895") { return false }
+        engine.station_ticks(mut st, 185u64)
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_1080.c4settings", "${tag} 1080") { return false }
+        if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_1080.mapchecksum", "${tag} 1080") { return false }
+        if !compare_station_ratings(st, "${root}/oracle/golden/${prefix}_1080.ratings", "${tag} 1080") { return false }
+        let end_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_1080.cmdstate") catch { _ => return false }
+        let end_money = parse_cmdstate_money(end_state, 0u8) catch { _ => return false }
+        if st.company_money(0u8) != end_money {
+            std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${end_money}\n") catch { _ => () }
+            return false
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=1080 map=ok money_ok\n") catch { _ => return false }
+        return true
     }
     if prefix == "c11_station_industry_accept" {
         if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
@@ -1953,6 +2038,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_station_no_unload", "C8 RV STATION NO UNLOAD", 14u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_accept_deliver", "C8 RV STATION ACCEPT DELIVER", 13u64) { return 1u8 }
     if !verify_case(root, "c11_station_industry_accept", "C11 STATION INDUSTRY ACCEPT", 9u64) { return 1u8 }
+    if !verify_case(root, "c11_station_rating", "C11 STATION RATING", 14u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }
