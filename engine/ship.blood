@@ -235,6 +235,7 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
             if tracks == 0u8 { ship_reverse(mut st, vid); return true }
             let mut_track = TRACK_INVALID
             let mut_path_found = false
+            let mut_used_cache = false
             if v.dest_tile != INVALID_TILE {
                 let cached = ship_path_get(st, vid)
                 if cached.len() != 0u64 {
@@ -246,6 +247,7 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
                         ship_path_set(mut st, vid, mut_new)
                         mut_track = tr
                         mut_path_found = true
+                        mut_used_cache = true
                     } else {
                         ship_path_set(mut st, vid, Vec.new<u8>())
                     }
@@ -264,12 +266,20 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
                 mut_track = ship_choose_track_no_dest(st, v, tracks)
                 mut_path_found = false
             }
+            if v.dest_tile != INVALID_TILE && mut_track == TRACK_INVALID {
+                let res = ship_create_random_path(mut st, v, ship_path_get(st, vid), 8u32)
+                if res.0 != TRACKDIR_INVALID { mut_track = trackdir_to_track(res.0) }
+                ship_path_set(mut st, vid, res.1)
+                mut_path_found = false
+            }
             let track = mut_track
             if track == TRACK_INVALID { ship_reverse(mut st, vid); return true }
-            let mvpf = st.vehicles[vid.to_u64()]
-            if mut_path_found { mvpf.vehicle_flags = mvpf.vehicle_flags & (~(1u16 << 7u16)) }
-            else { mvpf.vehicle_flags = mvpf.vehicle_flags | (1u16 << 7u16) }
-            st.vehicles[vid.to_u64()] = mvpf
+            if !mut_used_cache {
+                let mvpf = st.vehicles[vid.to_u64()]
+                if mut_path_found { mvpf.vehicle_flags = mvpf.vehicle_flags & (~(1u16 << 7u16)) }
+                else { mvpf.vehicle_flags = mvpf.vehicle_flags | (1u16 << 7u16) }
+                st.vehicles[vid.to_u64()] = mvpf
+            }
             let sub = train_vehicle_subcoord(diagdir, track)?
             let gp2 = GpPos { x: (gp.x & (~TILE_UNIT_MASK.to_i32())) | sub.x, y: (gp.y & (~TILE_UNIT_MASK.to_i32())) | sub.y, old_tile: gp.old_tile, new_tile: gp.new_tile }
             let old_wc = get_effective_water_class(st.map, gp.old_tile)?
@@ -788,4 +798,71 @@ fn ship_find_water_region_path(map: GameMap, start_tile: u32, dest_tile: u32, ma
         }
     }
     return Vec.new<WaterRegionPatchDesc>()
+}
+
+fn ship_tdb_count(tdb: u16) -> u32 {
+    let c = 0u32
+    let i = 0u8
+    while i < 16u8 {
+        if (tdb & (1u16 << i.to_u16())) != 0u16 { c += 1u32 }
+        i += 1u8
+    }
+    return c
+}
+
+fn ship_tdb_nth(tdb: u16, n: u32) -> u8 {
+    let c = 0u32
+    let i = 0u8
+    while i < 16u8 {
+        if (tdb & (1u16 << i.to_u16())) != 0u16 {
+            if c == n { return i }
+            c += 1u32
+        }
+        i += 1u8
+    }
+    return TRACKDIR_INVALID
+}
+
+fn ship_get_random_trackdir(mut st: CommandState, tdb: u16) -> u8 {
+    let count = ship_tdb_count(tdb)
+    if count == 0u32 { return TRACKDIR_INVALID }
+    let n = st.random_next_range(count)
+    return ship_tdb_nth(tdb, n)
+}
+
+fn ship_random_followup(mut st: CommandState, tile: u32, td: u8) -> (u32, u8) {
+    let exitdir = trackdir_to_exitdir(td)
+    let nt = tile_add_by_diag_dir(st.map, tile, exitdir)
+    if !is_valid_tile(st.map, nt) { return (nt, TRACKDIR_INVALID) }
+    let new_tdb = get_tile_track_status_water(st.map, nt, 0xFFu8).trackdirs & diagdir_reaches_trackdirs(exitdir)
+    if new_tdb == 0u16 { return (nt, TRACKDIR_INVALID) }
+    let mut_dirs = new_tdb & (~trackdir_crosses_trackdirs(td))
+    if mut_dirs == 0u16 { mut_dirs = new_tdb }
+    let ntd = ship_get_random_trackdir(mut st, mut_dirs)
+    return (nt, ntd)
+}
+
+/// port of: src/pathfinder/yapf/yapf_ship.cpp::CYapfFollowShipT::CreateRandomPath
+fn ship_create_random_path(mut st: CommandState, v: Vehicle, path_in: Vec<u8>, path_length: u32) -> (u8, Vec<u8>) {
+    let path = path_in.clone()
+    let tile = v.tile
+    let mut_td = ship_get_vehicle_trackdir(st, v)
+    let mut_tile = tile
+    let i = 0u32
+    while i < path_length {
+        let res = ship_random_followup(mut st, mut_tile, mut_td)
+        mut_tile = res.0
+        mut_td = res.1
+        if mut_td == TRACKDIR_INVALID { break }
+        path.push(mut_td)
+        i += 1u32
+    }
+    if path.len() == 0u64 { return (TRACKDIR_INVALID, path) }
+    // Reverse path cache.
+    let rev: Vec<u8> = []
+    let ri = path.len()
+    while ri > 0u64 { ri -= 1u64; rev.push(path[ri]) }
+    let result = rev[rev.len() - 1u64]
+    let _ = rev.pop() catch { _ => 0u8 }
+    return (result, rev)
 }
