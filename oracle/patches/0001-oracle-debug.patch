@@ -1173,10 +1173,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..bc2d148
+index 0000000..9f7681b
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,653 @@
+@@ -0,0 +1,661 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1713,6 +1713,14 @@ index 0000000..bc2d148
 +		bool is_custom = ArgInt(args, 4) != 0;
 +		bool is_percent = ArgInt(args, 5) != 0;
 +		(void)Command<Commands::ChangeServiceInterval>::Post(STR_ERROR_CAN_T_CHANGE_SERVICING, veh_id, serv_int, is_custom, is_percent);
++		return true;
++	}
++	if (name == "set-vehicle-dest") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		TileIndex dest = TileIndex(ArgU32(args, 3));
++		Vehicle *v = Vehicle::GetIfValid(veh_id);
++		if (v == nullptr) return false;
++		v->dest_tile = dest;
 +		return true;
 +	}
 +	if (name == "start-stop-vehicle-post") {
