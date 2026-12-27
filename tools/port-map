@@ -26,7 +26,22 @@ def ported_sources():
         txt = p.read_text(errors="ignore")
         for m in re.finditer(r"// port of: src/([A-Za-z0-9_./-]+\.(?:cpp|hpp|h))", txt):
             s.add("src/" + m.group(1))
+    for p in (ROOT / "saveload").glob("*.blood"):
+        txt = p.read_text(errors="ignore")
+        for m in re.finditer(r"// port of: src/([A-Za-z0-9_./-]+\.(?:cpp|hpp|h))", txt):
+            s.add("src/" + m.group(1))
     return s
+
+def state_verified_files():
+    out = set()
+    p = ROOT / "docs/COVERAGE.md"
+    if not p.exists():
+        return out
+    for line in p.read_text(errors="ignore").splitlines():
+        m = re.match(r"\|\s*`([^`]+)`\s*\|.*\|\s*STATE-VERIFIED\s*\|$", line)
+        if m:
+            out.add(m.group(1))
+    return out
 
 def includes(rel):
     p = SRC / rel.removeprefix("src/")
@@ -81,6 +96,7 @@ def main():
     for f in sorted(files):
         visit(f)
     ported = ported_sources()
+    state_verified = state_verified_files()
     lines = [
         "# Port map",
         "",
@@ -96,7 +112,10 @@ def main():
         "|---:|---|---|---|",
     ]
     for i, f in enumerate(order, 1):
-        if f in VERIFIED:
+        if f in state_verified:
+            st = "STATE-VERIFIED"
+            note = "V2 coverage complete; see docs/COVERAGE.md"
+        elif f in VERIFIED:
             st = VERIFIED[f]
         elif f in ported:
             st = "PORTED"
@@ -109,7 +128,7 @@ def main():
         lines.append(f"| {i} | `{f}` | {st} | {note} |")
     OUT.write_text("\n".join(lines) + "\n")
     from collections import Counter
-    c = Counter(VERIFIED.get(f, "PORTED" if f in ported else "SKELETON") for f in order)
+    c = Counter(("STATE-VERIFIED" if f in state_verified else VERIFIED.get(f, "PORTED" if f in ported else "SKELETON")) for f in order)
     print(f"wrote {OUT} files={len(order)} " + " ".join(f"{k}={v}" for k, v in sorted(c.items())))
     return 0
 

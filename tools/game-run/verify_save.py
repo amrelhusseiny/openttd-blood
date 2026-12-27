@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """V2 full-state savegame diff: oracle vs Blood runtime canonical chunks."""
-import os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
+RESULTS = Path("/tmp/v2_results.jsonl")
+
+def record(save, days, status, coverage, chunks=0, detail=""):
+    with RESULTS.open("a") as f:
+        f.write(json.dumps({"save": save, "days": days, "status": status,
+                            "coverage": coverage, "chunks": chunks, "detail": detail}) + "\n")
 
 def parse_state(text):
     out = {}
@@ -25,10 +31,15 @@ def chunk_lines(dump):
 def main():
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
-    for entry, out in [("game_run.main", "/tmp/game_run"), ("savedump.main", "/tmp/savedump")]:
-        b = subprocess.run(["blood", "build", entry, "-o", out], cwd=ROOT, env=env, capture_output=True, text=True)
-        if b.returncode != 0:
-            print(b.stdout + b.stderr, file=sys.stderr); return 1
+    RESULTS.write_text("")
+    b = subprocess.run(["python3", str(ROOT / "tools/coverage_build.py"), "/tmp/game_run"],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    if b.returncode != 0:
+        print(b.stdout + b.stderr, file=sys.stderr); return 1
+    b = subprocess.run(["blood", "build", "savedump.main", "-o", "/tmp/savedump"],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    if b.returncode != 0:
+        print(b.stdout + b.stderr, file=sys.stderr); return 1
     oracle = ROOT / "oracle/build/openttd"
     oenv = os.environ.copy()
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
@@ -45,25 +56,37 @@ def main():
         if o.returncode != 0:
             print(f"V2 oracle failure save={save} days={days}"); return 1
         bsave = f"/tmp/blood_save_{save}_{days}.sav"
+        cov_path = f"/tmp/coverage_{save}_{days}.txt"
+        if os.path.exists(cov_path): os.unlink(cov_path)
+        benv = os.environ.copy(); benv["BLOOD_COVERAGE_PATH"] = cov_path
         br = subprocess.run(["/tmp/game_run", str(ROOT), save, str(days), "0", "", bsave],
-                            capture_output=True, text=True)
+                            env=benv, capture_output=True, text=True)
         if br.returncode != 0:
-            print(f"V2 blood failure save={save} days={days}: {br.stdout} {br.stderr}"); return 1
+            msg = f"V2 blood failure save={save} days={days}: {br.stdout} {br.stderr}"
+            record(save, days, "fail", cov_path, 0, msg)
+            print(msg); return 1
         a = parse_state(Path(ost).read_text(errors="ignore")); b = parse_state(br.stdout)
         bad = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
         if bad:
-            print(f"V2 STATE DIFF save={save} days={days}: " + ", ".join(bad[:8])); return 1
+            msg = f"V2 STATE DIFF save={save} days={days}: " + ", ".join(bad[:8])
+            record(save, days, "fail", cov_path, 0, msg)
+            print(msg); return 1
         od = subprocess.run(["/tmp/savedump", osav], capture_output=True, text=True)
         bd = subprocess.run(["/tmp/savedump", bsave], capture_output=True, text=True)
         if od.returncode != 0 or bd.returncode != 0:
-            print(f"V2 savedump failure save={save} days={days}"); return 1
+            msg = f"V2 savedump failure save={save} days={days}"
+            record(save, days, "fail", cov_path, 0, msg)
+            print(msg); return 1
         oc = chunk_lines(od.stdout); bc = chunk_lines(bd.stdout)
         if oc != bc:
+            msg = f"V2 CHUNK DIFF save={save} days={days}"
             for i in range(max(len(oc), len(bc))):
                 x = oc[i] if i < len(oc) else "<missing>"; y = bc[i] if i < len(bc) else "<missing>"
                 if x != y:
-                    print(f"V2 CHUNK DIFF save={save} days={days} line {i}: got={y} want={x}"); break
-            return 1
+                    msg = f"V2 CHUNK DIFF save={save} days={days} line {i}: got={y} want={x}"; break
+            record(save, days, "fail", cov_path, 0, msg)
+            print(msg); return 1
+        record(save, days, "pass", cov_path, len(oc))
         print(f"V2 SAVE OK save={save} days={days} chunks={len(oc)} state=ok")
     return 0
 

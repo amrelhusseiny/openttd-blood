@@ -1,34 +1,207 @@
 #!/usr/bin/env python3
-"""Update PROGRESS.md's v2 port-map summary and print it."""
-import re, sys
+"""Update docs/PORT_MAP.md, docs/COVERAGE.md and PROGRESS.md from passing V2 runs."""
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT_MAP = ROOT / "docs/PORT_MAP.md"
 PROGRESS = ROOT / "PROGRESS.md"
+COVERAGE = ROOT / "docs/COVERAGE.md"
+RESULTS = Path("/tmp/v2_results.jsonl")
+AST = ROOT / "docs/ast/src"
+sys.path.insert(0, str(ROOT / "tools"))
+import coverage_build
 
-def counts():
-    statuses = {}
-    total = 0
+FILE_RE = re.compile(r"src/[A-Za-z0-9_./-]+\.(?:cpp|hpp|h)")
+
+def blood_name(f):
+    return f"{f['file']}::{f['name'].split('.', 1)[1]}"
+
+def load_results():
+    entries = []
+    if RESULTS.exists():
+        for line in RESULTS.read_text().splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entries.append(json.loads(line))
+            except Exception:
+                pass
+    return entries
+
+def read_coverage(path):
+    hit = set()
+    p = Path(path)
+    if not p.exists():
+        return hit
+    for line in p.read_text(errors="ignore").splitlines():
+        parts = line.split(" ", 1)
+        if len(parts) != 2:
+            continue
+        try:
+            cnt = int(parts[0])
+        except ValueError:
+            continue
+        if cnt > 0:
+            hit.add(parts[1].strip())
+    return hit
+
+def port_map_rows():
+    rows = []
     if PORT_MAP.exists():
         for line in PORT_MAP.read_text().splitlines():
-            m = re.match(r"\|\s*\d+\s*\|\s*`([^`]+)`\s*\|\s*([A-Z-]+)\s*\|", line)
-            if not m:
-                continue
-            f, st = m.group(1).strip(), m.group(2).strip()
-            total += 1
-            statuses[st] = statuses.get(st, 0) + 1
-    return total, statuses
+            m = re.match(r"\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|\s*([A-Z-]+)\s*\|\s*(.*?)\s*\|$", line)
+            if m:
+                rows.append({"num": m.group(1), "file": m.group(2),
+                             "status": m.group(3), "note": m.group(4)})
+    return rows
 
 def main():
-    total, statuses = counts()
-    verified = statuses.get("STATE-VERIFIED", 0)
-    pct = (100.0 * verified / total) if total else 0.0
+    funcs = coverage_build.ported_functions(ROOT)
+    for f in funcs:
+        f["coverage_name"] = blood_name(f)
+        f["cpp_files"] = sorted(set(FILE_RE.findall(f["doc"])))
+    byfile = {}
+    for f in funcs:
+        for c in f["cpp_files"]:
+            byfile.setdefault(c, []).append(f)
+
+    entries = load_results()
+    passing = [e for e in entries if e.get("status") == "pass" and Path(e.get("coverage", "")).exists()]
+    failed = [e for e in entries if e.get("status") != "pass"]
+    hit = set()
+    seen_cov = set()
+    for e in passing:
+        cp = e["coverage"]
+        if cp in seen_cov:
+            continue
+        seen_cov.add(cp)
+        hit |= read_coverage(cp)
+    failed_hit = set()
+    failed_no_cov = False
+    for e in failed:
+        cp = e.get("coverage", "")
+        if cp and Path(cp).exists():
+            failed_hit |= read_coverage(cp)
+        else:
+            failed_no_cov = True
+
+    rows = port_map_rows()
+    pm_status = {r["file"]: r["status"] for r in rows}
+    all_files = set(byfile) | set(pm_status)
+
+    # Compute per-file coverage and promotion decision.
+    info = {}
+    for c in sorted(all_files):
+        pf = byfile.get(c, [])
+        ex = [f for f in pf if f["coverage_name"] in hit]
+        blocked = failed_no_cov or any(f["coverage_name"] in failed_hit for f in pf)
+        qualifies = (c in pm_status and pm_status[c] in ("PORTED", "FUNCTION-VERIFIED", "STATE-VERIFIED")
+                     and len(pf) > 0 and len(ex) == len(pf) and not blocked)
+        astp = AST / (c.removeprefix("src/") + ".json")
+        total = "-"
+        if astp.exists():
+            try:
+                total = str(len(json.loads(astp.read_text()).get("functions", [])))
+            except Exception:
+                total = "-"
+        info[c] = {"ported": pf, "executed": ex, "qualifies": qualifies,
+                   "blocked": blocked, "total": total, "status": ""}
+
+    # Update PORT_MAP statuses.
+    if rows:
+        new_lines = []
+        for line in PORT_MAP.read_text().splitlines():
+            m = re.match(r"(\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|\s*)([A-Z-]+)(\s*\|\s*)(.*?)(\s*\|)$", line)
+            if not m:
+                new_lines.append(line)
+                continue
+            file = m.group(3)
+            st = m.group(4)
+            note = m.group(6)
+            inf = info.get(file)
+            if inf and inf["qualifies"]:
+                st = "STATE-VERIFIED"
+                note = f"V2 coverage {len(inf['executed'])}/{len(inf['ported'])} ported functions in {len(passing)} passing runs; see docs/COVERAGE.md"
+            elif st == "STATE-VERIFIED":
+                st = "PORTED"
+                note = "V2 coverage incomplete; see docs/COVERAGE.md"
+            new_lines.append(f"{m.group(1)}{st}{m.group(5)}{note}{m.group(7)}")
+            if inf:
+                inf["status"] = st
+        PORT_MAP.write_text("\n".join(new_lines) + "\n")
+
+    # Determine status for every file in COVERAGE table.
+    for c, inf in info.items():
+        if c in pm_status:
+            # re-read from updated map
+            pass
+    if rows:
+        pm2 = {r["file"]: r["status"] for r in port_map_rows()}
+    else:
+        pm2 = {}
+    for c, inf in info.items():
+        if c in pm2:
+            inf["status"] = pm2[c]
+        else:
+            inf["status"] = "HEADER" if len(inf["ported"]) > 0 else "-"
+
+    # Write docs/COVERAGE.md.
+    run_desc = ", ".join(f"{e.get('save')} {e.get('days')}d" for e in passing) or "none"
+    out = [
+        "# COVERAGE (generated – do not edit by hand)",
+        "",
+        "Generated by `tools/progress` from PASSING V2 runs only (`/tmp/v2_results.jsonl`).",
+        "",
+        f"- Passing V2 runs: {len(passing)} ({run_desc})",
+        f"- Failed V2 runs: {len(failed)}",
+        f"- Ported Blood functions with a `port of:` comment: {len(funcs)}",
+        f"- Ported Blood functions executed in passing V2 runs: {len([f for f in funcs if f['coverage_name'] in hit])}",
+        "",
+        "Rule (docs/DEFINITION_OF_DONE.md): STATE-VERIFIED requires PORTED, every ported",
+        "Blood function mapped to the C++ file executed at least once in a passing V2 run,",
+        "and all V2 runs touching the file passing in tools/check-all.",
+        "",
+        "| C++ file | functions total | ported | executed in passing V2 runs | status |",
+        "|---|---:|---:|---:|---|",
+    ]
+    order = [r["file"] for r in rows] + sorted(c for c in info if c not in pm2)
+    for c in order:
+        inf = info[c]
+        out.append(f"| `{c}` | {inf['total']} | {len(inf['ported'])} | {len(inf['executed'])} | {inf['status']} |")
+    out += ["", "## Unexecuted ported functions (keep file at PORTED)", ""]
+    any_un = False
+    for c in order:
+        inf = info[c]
+        ex_names = {f["coverage_name"] for f in inf["executed"]}
+        un = [f["coverage_name"] for f in inf["ported"] if f["coverage_name"] not in ex_names]
+        if un:
+            any_un = True
+            out.append(f"- `{c}`: " + ", ".join(f"`{n}`" for n in un))
+    if not any_un:
+        out.append("- none")
+    out += ["", "## Ported files without function-level `port of:` annotations", ""]
+    zero = [r["file"] for r in rows if r["status"] in ("PORTED", "FUNCTION-VERIFIED", "STATE-VERIFIED") and not info.get(r["file"], {}).get("ported")]
+    if zero:
+        for c in zero:
+            out.append(f"- `{c}`")
+    else:
+        out.append("- none")
+    COVERAGE.write_text("\n".join(out) + "\n")
+
+    # Update PROGRESS.md summary.
+    counts = {}
+    total_files = len(rows)
+    for r in port_map_rows():
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    verified = counts.get("STATE-VERIFIED", 0)
+    pct = (100.0 * verified / total_files) if total_files else 0.0
     summary = (
         "## v2 port map summary\n\n"
-        f"- C++ source files in PORT_MAP: **{total}**\n"
+        f"- C++ source files in PORT_MAP: **{total_files}**\n"
         f"- STATE-VERIFIED: **{verified}** ({pct:.1f}%)\n"
-        "- Status counts: " + ", ".join(f"{k}={v}" for k, v in sorted(statuses.items())) + "\n\n"
+        "- Status counts: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())) + "\n\n"
     )
     old = PROGRESS.read_text() if PROGRESS.exists() else ""
     marker = "<!-- checkpoint table -->"
@@ -38,8 +211,9 @@ def main():
     else:
         new = summary + "\n" + marker + "\n" + old
     PROGRESS.write_text(new)
-    print(f"PORT_MAP files={total} STATE-VERIFIED={verified} ({pct:.1f}%) " +
-          " ".join(f"{k}={v}" for k, v in sorted(statuses.items())))
+    print(f"PORT_MAP files={total_files} STATE-VERIFIED={verified} ({pct:.1f}%) " +
+          " ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    print(f"COVERAGE passing_runs={len(passing)} failed_runs={len(failed)} functions={len(funcs)} executed={len([f for f in funcs if f['coverage_name'] in hit])}")
     return 0
 
 if __name__ == "__main__":
