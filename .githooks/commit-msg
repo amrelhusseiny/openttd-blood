@@ -1,0 +1,16 @@
+#!/bin/sh
+# Enforce a tag and golden approval.
+set -eu
+MSG_FILE=$1
+FIRST=$(head -n 1 "$MSG_FILE")
+case "$FIRST" in
+  "[M"*"] "*|"[WIP] "*|"[DOCS] "*|"[TOOLS] "*|"[ORACLE] "*|"Merge "*) ;;
+  *) echo "COMMIT-MSG FAIL: start with [Mx], [WIP], [DOCS], [TOOLS] or [ORACLE]: '$FIRST'"; exit 1 ;;
+esac
+NEW_GOLDENS=$(git diff --cached --name-status | awk '$1 ~ /^A/ && $2 ~ /^oracle\/golden\// {print $2}')
+if [ -n "$NEW_GOLDENS" ] && ! grep -q "GOLDEN-APPROVED:" "$MSG_FILE"; then
+  echo "COMMIT-MSG FAIL: new oracle/golden files need 'GOLDEN-APPROVED: <reason>':"
+  echo "$NEW_GOLDENS"
+  exit 1
+fi
+exit 0

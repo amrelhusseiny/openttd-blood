@@ -10,6 +10,13 @@ against the original OpenTTD 16.0 binary (the "oracle").
 - Known gaps: [docs/PORT_GAPS.md](docs/PORT_GAPS.md)
 - Pinned sources: [SOURCES.md](SOURCES.md)
 
+## Status
+
+- Active milestone: see `docs/MILESTONE_LOCK`; next task: `docs/NEXT.md`
+- Progress (STATE-VERIFIED files): see the generated summary at the top of `PROGRESS.md`
+- Highlights: savegame parity (all 62 chunks) on all non-vehicle corpus saves after 30 days (M3a–M3c)
+- Rules for agents: `AGENTS.md`; goal and method: `TARGET.md`; decisions: `docs/adr/`
+
 ## Build and run
 
 Prerequisites (Alpine 3.24 in the sandbox): `git curl build-base cmake

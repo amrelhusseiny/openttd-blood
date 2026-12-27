@@ -1,0 +1,28 @@
+#!/bin/sh
+# Fast gates on every commit: frozen paths + golden guard.
+# Full tools/check-all is required by docs/DEFINITION_OF_DONE.md before status/milestone commits.
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+python3 - <<'PY'
+import fnmatch, re, subprocess, sys
+from pathlib import Path
+def key(m):
+    m = re.match(r"M(\d+)([a-z]?)", m.strip())
+    return (int(m.group(1)), m.group(2)) if m else (99, "")
+lock = Path("docs/MILESTONE_LOCK").read_text().strip()
+staged = subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True, text=True).stdout.split()
+bad = []
+for line in Path("docs/FROZEN_PATHS").read_text().splitlines():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    glob, unfreeze = line.split()
+    if key(lock) < key(unfreeze):
+        bad += [f"{f} (frozen until {unfreeze})" for f in staged if fnmatch.fnmatch(f, glob)]
+if bad:
+    print(f"PRE-COMMIT FAIL: MILESTONE_LOCK={lock}; frozen paths staged:\n  " + "\n  ".join(bad))
+    sys.exit(1)
+PY
+# New goldens need GOLDEN-APPROVED in the message; commit-msg hook checks that.
+exit 0

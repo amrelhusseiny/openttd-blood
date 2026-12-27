@@ -1,0 +1,12 @@
+# One rule per line: <glob> <milestone that unfreezes it>
+# The pre-commit hook rejects staged changes to a path while MILESTONE_LOCK is earlier than its milestone.
+engine/ship.blood M4
+engine/aircraft*.blood M4
+engine/train.blood M4
+engine/road.blood M4
+engine/station.blood M4
+tools/c7-verify/* M4
+oracle/scripts/make_c7_* M4
+oracle/scripts/make_c8_* M4
+oracle/scripts/make_c9_* M4
+oracle/scripts/make_c11_* M4
