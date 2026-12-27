@@ -4509,9 +4509,17 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                     let mut_ticks = lv.load_unload_ticks
                     if mut_ticks > 0u16 { mut_ticks -= 1u16 }
                     if mut_ticks == 0u16 {
+                        let cur_flags = if lv.order_index == 0u8 { lv.order_flags0 } else { lv.order_flags1 }
+                        let load_type = (cur_flags >> 4u8) & 0x07u8
+                        let full_load = load_type == 2u8 || load_type == 3u8
+                        let finished = if full_load { lv.cargo_count >= lv.cargo_cap.to_u32() } else { true }
                         let mv = st.vehicles[vid.to_u64()]
                         mv.load_unload_ticks = 20u16
-                        mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_LOADING_FINISHED
+                        if finished {
+                            mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_LOADING_FINISHED
+                        } else {
+                            mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+                        }
                         st.vehicles[vid.to_u64()] = mv
                     } else {
                         let mv = st.vehicles[vid.to_u64()]
