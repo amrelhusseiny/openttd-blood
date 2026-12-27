@@ -357,3 +357,76 @@ pub fn clear_tile_station(mut st: CommandState, flags: DoCommandFlags, tile: u32
     }
     return cmd_error()
 }
+
+/// port of: src/station_cmd.cpp::RemoveGenericRoadStop (road stop subset)
+fn remove_generic_road_stop(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32,
+    width: u8, height: u8, remove_road: bool,
+) -> CommandCost fails { std.Malformed } {
+    let mut_cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let mut_last_error = CommandCost.error(0xFB1u32)
+    let mut_had_success = false
+    let dx = 0u8
+    while dx < width {
+        let dy = 0u8
+        while dy < height {
+            let cur = tile_add_wrap(st, tile, dx.to_i32(), dy.to_i32())
+            if cur == INVALID_TILE { return cmd_error() }
+            if !is_any_road_stop_tile(st.map, cur) { dy += 1u8; continue }
+            let mut_road_bits = 0u8
+            let mut_road_type_road = INVALID_ROADTYPE
+            let mut_road_type_tram = INVALID_ROADTYPE
+            let mut_road_owner_road = OWNER_NONE
+            let mut_road_owner_tram = OWNER_NONE
+            if is_drive_through_stop_tile(st.map, cur) {
+                let rrt = get_road_type_road(st.map, cur)
+                if rrt != INVALID_ROADTYPE {
+                    mut_road_type_road = rrt
+                    mut_road_owner_road = get_road_owner(st.map, cur, ROADTRAMTYPE_ROAD)
+                    if remove_road && mut_road_owner_road == st.current_company { mut_road_type_road = INVALID_ROADTYPE }
+                }
+                let trt = get_road_type_tram(st.map, cur)
+                if trt != INVALID_ROADTYPE {
+                    mut_road_type_tram = trt
+                    mut_road_owner_tram = get_road_owner(st.map, cur, ROADTRAMTYPE_TRAM)
+                    if remove_road && mut_road_owner_tram == st.current_company { mut_road_type_tram = INVALID_ROADTYPE }
+                }
+                mut_road_bits = axis_to_road_bits(get_drive_through_stop_axis(st.map, cur))
+            }
+            let ret = remove_road_stop(mut st, flags, cur)?
+            if ret.failed() {
+                mut_last_error = ret
+                dy += 1u8
+                continue
+            }
+            mut_cost.add_command_cost(ret)
+            mut_had_success = true
+            if flags.test(DoCommandFlag.Execute) &&
+                (mut_road_type_road != INVALID_ROADTYPE || mut_road_type_tram != INVALID_ROADTYPE) {
+                let town = calc_closest_town_engine(st, cur)
+                let town_id = if town is .Some(t) { t } else { 0xFFFFu16 }
+                make_road_normal(mut st.map, st.terrain, cur, mut_road_bits,
+                    mut_road_type_road, mut_road_type_tram, town_id,
+                    mut_road_owner_road, mut_road_owner_tram)
+            }
+            dy += 1u8
+        }
+        dx += 1u8
+    }
+    if mut_had_success { return mut_cost }
+    return mut_last_error
+}
+
+/// port of: src/station_cmd.cpp::CmdRemoveRoadStop
+pub fn cmd_remove_road_stop(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32,
+    width: u8, height: u8, stop_type: u8, remove_road: bool,
+) -> CommandCost fails { std.Malformed } {
+    if stop_type >= 2u8 { return cmd_error() }
+    if width == 0u8 || height == 0u8 { return cmd_error() }
+    if !is_valid_tile(st.map, tile) { return cmd_error() }
+    let end_tile = tile_add_wrap(st, tile, width.to_i32() - 1i32, height.to_i32() - 1i32)
+    if end_tile == INVALID_TILE { return cmd_error() }
+    if remove_road && flags.test(DoCommandFlag.Bankrupt) { return cmd_error() }
+    return remove_generic_road_stop(mut st, flags, tile, width, height, remove_road)?
+}

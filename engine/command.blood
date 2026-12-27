@@ -917,6 +917,7 @@ pub enum CommandArgs {
     BuildRailDepot { railtype: u8, dir: u8 },
     BuildRoadDepot { roadtype: u8, dir: u8 },
     BuildRoadStop { width: u8, length: u8, stop_type: u8, drive_through: bool, ddir: u8, road_type: u8, spec_class: u16, spec_index: u16, station_to_join: u16, adjacent: bool },
+    RemoveRoadStop { width: u8, height: u8, stop_type: u8, remove_road: bool },
     BuildSignal { track: u8, sigtype: u8, sigvar: u8, convert: bool, skip: bool, ctrl: bool, cycle_start: u8, cycle_stop: u8, num_dir_cycle: u8, signals_copy: u8 },
     RemoveSignal { track: u8 },
     ConvertRail { area_start: u32, totype: u8, diagonal: bool },
@@ -1112,6 +1113,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 22u64 { // Commands::BuildRoadStop
         if args is CommandArgs.BuildRoadStop { width, length, stop_type, drive_through, ddir, road_type, spec_class, spec_index, station_to_join, adjacent } {
             return cmd_build_road_stop(mut st, flags, tile, width, length, stop_type, drive_through, ddir, road_type, spec_class, spec_index, station_to_join, adjacent)?
+        }
+    } else if cmd == 23u64 { // Commands::RemoveRoadStop
+        if args is CommandArgs.RemoveRoadStop { width, height, stop_type, remove_road } {
+            return cmd_remove_road_stop(mut st, flags, tile, width, height, stop_type, remove_road)?
         }
     } else if cmd == 27u64 { // Commands::BuildRoadDepot
         if args is CommandArgs.BuildRoadDepot { roadtype, dir } {

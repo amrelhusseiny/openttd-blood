@@ -715,6 +715,14 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
                 station_to_join: read_le_u16(bytes, 14u64),
                 adjacent: bytes[16u64] != 0u8,
             }
+        } else if r.cmd_id == 23u64 && bytes.len() == 8u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.RemoveRoadStop {
+                width: bytes[4u64],
+                height: bytes[5u64],
+                stop_type: bytes[6u64],
+                remove_road: bytes[7u64] != 0u8,
+            }
         } else if r.cmd_id == 27u64 && bytes.len() == 6u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildRoadDepot { roadtype: bytes[4u64], dir: bytes[5u64] }
@@ -1406,7 +1414,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     }
     if !compare_rng(st, "${root}/oracle/golden/${prefix}_after.c4settings", "${tag} after") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_after.mapchecksum", "${tag} after") { return false }
-    if prefix == "c11_road_stop_build" || prefix == "c11_road_stop_clear" {
+    if prefix == "c11_road_stop_build" || prefix == "c11_road_stop_clear" || prefix == "c11_road_stop_remove" {
         if !compare_map(st, "${root}/oracle/golden/${prefix}_after.map", "${tag} after") { return false }
     }
     let after_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_after.cmdstate") catch { _ => return false }
@@ -1500,5 +1508,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_bridge_follow", "C8 RV BRIDGE FOLLOW", 14u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
+    if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }
     return 0u8
 }
