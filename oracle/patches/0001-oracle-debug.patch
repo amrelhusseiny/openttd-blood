@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..6d27a30
+index 0000000..e998f68
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,784 @@
+@@ -0,0 +1,814 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -797,6 +797,36 @@ index 0000000..6d27a30
 +	out << "count " << rows.size() << "\n";
 +	for (const Row &r : rows) {
 +		out << "cargo " << r.station << " " << r.cargo << " " << r.waiting << "\n";
++	}
++}
++
++void DumpOrderState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	out << "OTTD-ORDERS 1\n";
++	for (const Vehicle *v : Vehicle::Iterate()) {
++		uint n = v->GetNumOrders();
++		if (n == 0) continue;
++		out << "orders " << v->index.base()
++		    << " count " << n
++		    << " real " << static_cast<unsigned>(v->cur_real_order_index)
++		    << " implicit " << static_cast<unsigned>(v->cur_implicit_order_index)
++		    << "\n";
++		for (uint i = 0; i < n; i++) {
++			const Order *o = v->GetOrder(i);
++			if (o == nullptr) continue;
++			out << "order " << v->index.base()
++			    << " " << i
++			    << " type " << static_cast<unsigned>(o->GetType())
++			    << " nonstop " << static_cast<unsigned>(o->GetNonStopType().base())
++			    << " stoploc " << static_cast<unsigned>(o->GetStopLocation())
++			    << " load " << static_cast<unsigned>(o->GetLoadType())
++			    << " unload " << static_cast<unsigned>(o->GetUnloadType())
++			    << " dest " << o->GetDestination().base()
++			    << " refit " << static_cast<unsigned>(o->GetRefitCargo())
++			    << "\n";
++		}
 +	}
 +}
 +
@@ -1775,10 +1805,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..6f7d2cb
+index 0000000..5da6c0b
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,719 @@
+@@ -0,0 +1,721 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1835,6 +1865,7 @@ index 0000000..6f7d2cb
 +extern void GenerateIndustries();
 +namespace Oracle {
 +void DumpStationCargoState(const std::string &path);
++void DumpOrderState(const std::string &path);
 +void DumpRoadStopState(const std::string &path); void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
 +extern void CallVehicleTicks();
 +
@@ -2447,7 +2478,8 @@ index 0000000..6f7d2cb
 +			if (tok.size() > 1) Oracle::DumpTrainMotion(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
-+		} else if (op == "dump-station-cargo") {
++		} else if (op == "dump-order-state") {
++			if (tok.size() > 1) Oracle::DumpOrderState(tok[1]);		} else if (op == "dump-station-cargo") {
 +			if (tok.size() > 1) Oracle::DumpStationCargoState(tok[1]);
 +		} else if (op == "dump-roadstop-state") {
 +			if (tok.size() > 1) Oracle::DumpRoadStopState(tok[1]);

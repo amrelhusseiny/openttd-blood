@@ -696,31 +696,49 @@ pub fn cmd_delete_order(
     return CommandCost.new()
 }
 
-/// port of: src/order_cmd.cpp::CmdModifyOrder (MOF_NON_STOP two-order subset)
+/// port of: src/order_cmd.cpp::CmdModifyOrder (two-order GOTO_STATION subset)
 pub fn cmd_modify_order(
     mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
     mof: u8, data: u16,
 ) -> CommandCost fails { std.Malformed } {
-    if mof != 0u8 && mof != 3u8 { return cmd_error() }
+    if mof != 0u8 && mof != 2u8 && mof != 3u8 { return cmd_error() }
     let vopt = vehicle_by_id(st, veh_id)
     if vopt is .None { return cmd_error() }
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return cmd_error() }
     if sel_ord >= v.order_count { return cmd_error() }
+    let cur_nonstop = if sel_ord == 0u8 { v.order_nonstop0 } else { v.order_nonstop1 }
+    let cur_flags = if sel_ord == 0u8 { v.order_flags0 } else { v.order_flags1 }
     if mof == 0u8 {
         if data > 3u16 { return cmd_error() }
-        let cur = if sel_ord == 0u8 { v.order_nonstop0 } else { v.order_nonstop1 }
-        if cur == data.to_u8() { return cmd_error() }
+        if cur_nonstop == data.to_u8() { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {
             let mv = st.vehicles[veh_id.to_u64()]
             if sel_ord == 0u8 { mv.order_nonstop0 = data.to_u8() }
             else { mv.order_nonstop1 = data.to_u8() }
+            if (data.to_u8() & 0x02u8) != 0u8 {
+                let new_flags = cur_flags & 0x88u8
+                if sel_ord == 0u8 { mv.order_flags0 = new_flags }
+                else { mv.order_flags1 = new_flags }
+            }
+            st.vehicles[veh_id.to_u64()] = mv
+        }
+    } else if mof == 2u8 {
+        if (cur_nonstop & 0x02u8) != 0u8 { return cmd_error() }
+        if data != 0u16 && data != 1u16 && data != 2u16 && data != 4u16 { return cmd_error() }
+        let cur_unload = cur_flags & 0x07u8
+        if cur_unload == data.to_u8() { return cmd_error() }
+        if flags.test(DoCommandFlag.Execute) {
+            let mv = st.vehicles[veh_id.to_u64()]
+            let new_flags = (cur_flags & 0xF8u8) | (data.to_u8() & 0x07u8)
+            if sel_ord == 0u8 { mv.order_flags0 = new_flags }
+            else { mv.order_flags1 = new_flags }
             st.vehicles[veh_id.to_u64()] = mv
         }
     } else {
+        if (cur_nonstop & 0x02u8) != 0u8 { return cmd_error() }
         if data != 0u16 && data != 2u16 && data != 3u16 && data != 4u16 { return cmd_error() }
-        let cur_flags = if sel_ord == 0u8 { v.order_flags0 } else { v.order_flags1 }
         let cur_load = (cur_flags >> 4u8) & 0x07u8
         if cur_load == data.to_u8() { return cmd_error() }
         if flags.test(DoCommandFlag.Execute) {

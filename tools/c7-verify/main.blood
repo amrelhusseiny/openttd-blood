@@ -538,6 +538,44 @@ priv fn compare_roadstop_state(st: engine.CommandState, path: str, tag: str) -> 
     return true
 }
 
+priv fn compare_order_state(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
+    let text = std.sys.Fs.read_text(path) catch { _ => return false }
+    let want_lines = text.lines()
+    let got_lines: Vec<str> = []
+    got_lines.push("OTTD-ORDERS 1".clone())
+    let vi = 0u64
+    while vi < st.vehicles.len() {
+        let v = st.vehicles[vi]
+        if v.active && v.order_count != 0u8 {
+            got_lines.push("orders ${vi} count ${v.order_count} real ${v.order_index} implicit ${v.order_index}")
+            let oi = 0u64
+            while oi < v.order_count.to_u64() {
+                let ns = if oi == 0u64 { v.order_nonstop0 } else { v.order_nonstop1 }
+                let fl = if oi == 0u64 { v.order_flags0 } else { v.order_flags1 }
+                let dest = if oi == 0u64 { v.order_dest0 } else { v.order_dest1 }
+                let load = (fl >> 4u8) & 0x07u8
+                let unload = fl & 0x07u8
+                got_lines.push("order ${vi} ${oi} type 1 nonstop ${ns} stoploc 2 load ${load} unload ${unload} dest ${dest} refit 254")
+                oi += 1u64
+            }
+        }
+        vi += 1u64
+    }
+    if got_lines.len() != want_lines.len() {
+        std.sys.Stdio.write_out("${tag} FAIL orders count ${got_lines.len()} != ${want_lines.len()}\n") catch { _ => () }
+        return false
+    }
+    let k = 0u64
+    while k < got_lines.len() {
+        if got_lines[k] != want_lines[k] {
+            std.sys.Stdio.write_out("${tag} FAIL orders line ${k}\n  got  ${got_lines[k]}\n  want ${want_lines[k]}\n") catch { _ => () }
+            return false
+        }
+        k += 1u64
+    }
+    return true
+}
+
 priv fn compare_station_cargo(st: engine.CommandState, path: str, tag: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     let text = std.sys.Fs.read_text(path) catch { _ => return false }
     let want_lines = text.lines()
@@ -1067,6 +1105,12 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             std.sys.Stdio.write_out("${tag} FAIL step ${ri} test=${r.test_cost}/${r.test_failed}/${r.test_err} exp=${tc.get_cost()}/${tc.failed()}/${tc.get_error_message()} exec=${r.exec_cost}/${r.exec_failed}/${r.exec_err} exp=${ec.get_cost()}/${ec.failed()}/${ec.get_error_message()} failed=${r.failed}/${outcome.failed()}\n") catch { _ => () }
             return false
         }
+        if prefix == "c8_rv_station_order_flags" {
+            let os = "${ri}"
+            if os == "11" || os == "12" || os == "13" || os == "16" || os == "18" || os == "19" || os == "20" || os == "21" || os == "23" || os == "24" || os == "25" || os == "26" || os == "29" || os == "30" || os == "32" || os == "37" || os == "38" {
+                if !compare_order_state(st, "${root}/oracle/golden/${prefix}_${os}.orders", "${tag} ${os}") { return false }
+            }
+        }
         if prefix == "c7_consist_sell" && ri == 7u64 {
             if !compare_vehicle_detail(st, "${root}/oracle/golden/c7_consist_sell_mid_engine.vehicles", "${tag} mid engine", false) { return false }
         }
@@ -1152,6 +1196,19 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             }
         }
         ri += 1u64
+    }
+    if prefix == "c8_rv_station_order_flags" {
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
+        if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_end.mapchecksum", "${tag} end") { return false }
+        if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_end.vehicles", "${tag} end", false) { return false }
+        let end_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_end.cmdstate") catch { _ => return false }
+        let end_money = parse_cmdstate_money(end_state, 0u8) catch { _ => return false }
+        if st.company_money(0u8) != end_money {
+            std.sys.Stdio.write_out("${tag} FAIL end money ${st.company_money(0u8)} != ${end_money}\n") catch { _ => () }
+            return false
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=0 map=ok money_ok\n") catch { _ => return false }
+        return true
     }
     if prefix == "c7_train_move" {
         if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
@@ -1806,6 +1863,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_station_delete", "C8 RV STATION DELETE", 14u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_modify", "C8 RV STATION MODIFY", 15u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_full_load", "C8 RV STATION FULL LOAD", 14u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_station_order_flags", "C8 RV STATION ORDER FLAGS", 39u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_cargo", "C8 RV STATION CARGO", 13u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
