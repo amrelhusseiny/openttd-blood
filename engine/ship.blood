@@ -255,7 +255,7 @@ pub fn ship_controller(mut st: CommandState, vid: u32) -> bool fails { std.Malfo
                     mut_track = res.0
                     mut_path_found = res.1
                     let mut_path = res.2
-                    if ship_water_patch_id(st.map, v.tile) == ship_water_patch_id(st.map, v.dest_tile) {
+                    if ship_patch_equal(ship_water_patch_info(st.map, v.tile), ship_water_patch_info(st.map, v.dest_tile)) {
                         mut_path = Vec.new<u8>()
                     }
                     ship_path_set(mut st, vid, mut_path)
@@ -393,6 +393,8 @@ fn ship_pf_find_key(nodes: Vec<ShipPfNode>, tile: u32, exitdir: u8) -> Option<u6
 
 /// port of: src/pathfinder/yapf/yapf_ship.cpp::YapfShipChooseTrack (open-water low-level YAPF subset)
 fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
+    let high_path = ship_find_water_region_path(st.map, v.tile, dest_tile, 5u64)
+    if high_path.len() == 0u64 { return (TRACK_INVALID, false, Vec.new<u8>()) }
     let dest_status = get_tile_track_status_water(st.map, dest_tile, 0xFFu8)
     let dest_td_bits = dest_status.trackdirs
     let origin_td = ship_get_vehicle_trackdir(st, v)
@@ -581,4 +583,209 @@ pub fn ship_set_running_ticks_test(mut st: CommandState, vid: u32, n: u16) {
     let mv = st.vehicles[vid.to_u64()]
     mv.running_ticks = n.to_u8()
     st.vehicles[vid.to_u64()] = mv
+}
+
+/// port of: src/pathfinder/water_regions.h::WaterRegionPatchDesc
+@derive(Copy)
+pub struct WaterRegionPatchDesc {
+    x: i32,
+    y: i32,
+    label: u8,
+}
+
+fn ship_water_tracks_at(map: GameMap, tile: u32) -> u8 {
+    return trackdir_bits_to_track_bits(get_tile_track_status_water(map, tile, 0xFFu8).trackdirs)
+}
+
+/// Compute connected-component label of a tile within its 16x16 water region.
+/// port of: src/pathfinder/water_regions.cpp::WaterRegion::ForceUpdate (label subset)
+fn ship_water_region_label(map: GameMap, tile: u32) -> u8 {
+    let rx = (tile_x(map, tile) / 16u32).to_i32()
+    let ry = (tile_y(map, tile) / 16u32).to_i32()
+    let x0 = rx * 16i32
+    let y0 = ry * 16i32
+    let labels: Vec<u8> = []
+    let total = 256u64
+    let li = 0u64
+    while li < total { labels.push(0u8); li += 1u64 }
+    let cur_label = 1u8
+    let sy = 0i32
+    while sy < 16i32 {
+        let sx = 0i32
+        while sx < 16i32 {
+            let tx = x0 + sx
+            let ty = y0 + sy
+            let local = (sy * 16i32 + sx).to_u64()
+            if labels[local] == 0u8 && tx >= 0i32 && ty >= 0i32 && tx < map.width.to_i32() && ty < map.height.to_i32() {
+                let start_tile = tile_xy(map, tx.to_u32(), ty.to_u32())
+                if ship_water_tracks_at(map, start_tile) != 0u8 {
+                    let stack: Vec<u32> = []
+                    stack.push(start_tile)
+                    let mut_increase = false
+                    while stack.len() != 0u64 {
+                        let ct = stack.pop() catch { _ => 0u32 }
+                        let lx = (tile_x(map, ct).to_i32() - x0).to_u64()
+                        let ly = (tile_y(map, ct).to_i32() - y0).to_u64()
+                        let lk = ly * 16u64 + lx
+                        if labels[lk] != 0u8 { continue }
+                        let tbits = ship_water_tracks_at(map, ct)
+                        if tbits == 0u8 { continue }
+                        labels[lk] = cur_label
+                        mut_increase = true
+                        let mut_tdb = track_bits_to_trackdir_bits(tbits)
+                        while mut_tdb != 0u16 {
+                            let td = find_first_trackdir(mut_tdb)
+                            mut_tdb = mut_tdb & (~(1u16 << td.to_u16()))
+                            let exitdir = trackdir_to_exitdir(td)
+                            let nt = tile_add_by_diag_dir(map, ct, exitdir)
+                            if !is_valid_tile(map, nt) { continue }
+                            if tile_x(map, nt).to_i32() < x0 || tile_x(map, nt).to_i32() >= x0 + 16i32 ||
+                                tile_y(map, nt).to_i32() < y0 || tile_y(map, nt).to_i32() >= y0 + 16i32 { continue }
+                            let nt_tdb = get_tile_track_status_water(map, nt, 0xFFu8).trackdirs & diagdir_reaches_trackdirs(exitdir)
+                            if nt_tdb == 0u16 { continue }
+                            stack.push(nt)
+                        }
+                    }
+                    if mut_increase {
+                        if cur_label == 255u8 { return 255u8 }
+                        cur_label = cur_label + 1u8
+                    }
+                }
+            }
+            sx += 1i32
+        }
+        sy += 1i32
+    }
+    let lx = (tile_x(map, tile).to_i32() - x0).to_u64()
+    let ly = (tile_y(map, tile).to_i32() - y0).to_u64()
+    return labels[ly * 16u64 + lx]
+}
+
+fn ship_water_patch_info(map: GameMap, tile: u32) -> WaterRegionPatchDesc {
+    return WaterRegionPatchDesc {
+        x: (tile_x(map, tile) / 16u32).to_i32(),
+        y: (tile_y(map, tile) / 16u32).to_i32(),
+        label: ship_water_region_label(map, tile),
+    }
+}
+
+fn ship_patch_equal(a: WaterRegionPatchDesc, b: WaterRegionPatchDesc) -> bool {
+    return a.x == b.x && a.y == b.y && a.label == b.label
+}
+
+fn ship_water_patch_neighbors(map: GameMap, p: WaterRegionPatchDesc) -> Vec<WaterRegionPatchDesc> {
+    let out: Vec<WaterRegionPatchDesc> = []
+    if p.label == 0u8 { return out }
+    let x0 = p.x * 16i32
+    let y0 = p.y * 16i32
+    let sy = 0i32
+    while sy < 16i32 {
+        let sx = 0i32
+        while sx < 16i32 {
+            let tx = x0 + sx
+            let ty = y0 + sy
+            if tx >= 0i32 && ty >= 0i32 && tx < map.width.to_i32() && ty < map.height.to_i32() {
+                let t = tile_xy(map, tx.to_u32(), ty.to_u32())
+                if ship_water_region_label(map, t) == p.label {
+                    let mut_tdb = get_tile_track_status_water(map, t, 0xFFu8).trackdirs
+                    while mut_tdb != 0u16 {
+                        let td = find_first_trackdir(mut_tdb)
+                        mut_tdb = mut_tdb & (~(1u16 << td.to_u16()))
+                        let exitdir = trackdir_to_exitdir(td)
+                        let nt = tile_add_by_diag_dir(map, t, exitdir)
+                        if !is_valid_tile(map, nt) { continue }
+                        let ntdb = get_tile_track_status_water(map, nt, 0xFFu8).trackdirs & diagdir_reaches_trackdirs(exitdir)
+                        if ntdb == 0u16 { continue }
+                        let np = ship_water_patch_info(map, nt)
+                        if np.label == 0u8 || ship_patch_equal(np, p) { continue }
+                        let mut_exists = false
+                        let oi = 0u64
+                        while oi < out.len() {
+                            if ship_patch_equal(out[oi], np) { mut_exists = true; break }
+                            oi += 1u64
+                        }
+                        if !mut_exists { out.push(np) }
+                    }
+                }
+            }
+            sx += 1i32
+        }
+        sy += 1i32
+    }
+    return out
+}
+
+/// port of: src/pathfinder/yapf/yapf_ship_regions.cpp::FindWaterRegionPath (base A* subset)
+fn ship_find_water_region_path(map: GameMap, start_tile: u32, dest_tile: u32, max_len: u64) -> Vec<WaterRegionPatchDesc> {
+    let start_p = ship_water_patch_info(map, start_tile)
+    let dest_p = ship_water_patch_info(map, dest_tile)
+    let out: Vec<WaterRegionPatchDesc> = []
+    if start_p.label == 0u8 || dest_p.label == 0u8 { return out }
+    out.push(start_p)
+    if ship_patch_equal(start_p, dest_p) { return out }
+    let nodes: Vec<WaterRegionPatchDesc> = []
+    let costs: Vec<i32> = []
+    let ests: Vec<i32> = []
+    let parents: Vec<i64> = []
+    let closed: Vec<bool> = []
+    nodes.push(start_p); costs.push(0i32); ests.push(0i32); parents.push(-1i64); closed.push(false)
+    loop {
+        if nodes.len() > 65536u64 { return Vec.new<WaterRegionPatchDesc>() }
+        let best = -1i64
+        let best_est = 2147483647i32
+        let i = 0u64
+        while i < nodes.len() {
+            if !closed[i] && ests[i] < best_est { best_est = ests[i]; best = i.to_i64() }
+            i += 1u64
+        }
+        if best < 0i64 { return Vec.new<WaterRegionPatchDesc>() }
+        let bi = best.to_u64()
+        if ship_patch_equal(nodes[bi], dest_p) {
+            let path: Vec<WaterRegionPatchDesc> = []
+            let cur = best
+            while cur >= 0i64 {
+                path.push(nodes[cur.to_u64()])
+                if path.len() >= max_len { break }
+                cur = parents[cur.to_u64()]
+                if cur < 0i64 { break }
+            }
+            // Reverse to start..dest.
+            let rev: Vec<WaterRegionPatchDesc> = []
+            let ri = path.len()
+            while ri > 0u64 { ri -= 1u64; rev.push(path[ri]) }
+            return rev
+        }
+        closed[bi] = true
+        let neigh = ship_water_patch_neighbors(map, nodes[bi])
+        let ni = 0u64
+        while ni < neigh.len() {
+            let np = neigh[ni]
+            let dx = np.x - nodes[bi].x
+            let dy = np.y - nodes[bi].y
+            let adx = if dx < 0i32 { -dx } else { dx }
+            let ady = if dy < 0i32 { -dy } else { dy }
+            let ncost = costs[bi] + (adx + ady) * 100i32
+            let ddx = np.x - dest_p.x
+            let ddy = np.y - dest_p.y
+            let adx2 = if ddx < 0i32 { -ddx } else { ddx }
+            let ady2 = if ddy < 0i32 { -ddy } else { ddy }
+            let nest = ncost + (adx2 + ady2) * 100i32
+            let found = -1i64
+            let fi = 0u64
+            while fi < nodes.len() {
+                if ship_patch_equal(nodes[fi], np) { found = fi.to_i64(); break }
+                fi += 1u64
+            }
+            if found >= 0i64 {
+                let fui = found.to_u64()
+                if !closed[fui] && nest < ests[fui] {
+                    costs[fui] = ncost; ests[fui] = nest; parents[fui] = best
+                }
+            } else {
+                nodes.push(np); costs.push(ncost); ests.push(nest); parents.push(best); closed.push(false)
+            }
+            ni += 1u64
+        }
+    }
+    return Vec.new<WaterRegionPatchDesc>()
 }
