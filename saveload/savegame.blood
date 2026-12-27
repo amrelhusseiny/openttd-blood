@@ -83,6 +83,81 @@ pub fn decompress_savegame(file_bytes: [u8]) -> Vec<u8> fails { std.Malformed } 
     return raw
 }
 
+/// Write the raw decompressed chunk stream in an uncompressed OTTN container.
+/// port of: src/saveload/saveload.cpp::NoCompSaveFilter / SaveFileStart header
+pub fn write_savegame_none(file_bytes: [u8]) -> Vec<u8> fails { std.Malformed } {
+    if file_bytes.len() < 8u64 { fail std.Malformed { at: 0 } }
+    if !(file_bytes[0] == 79u8 && file_bytes[1] == 84u8 && file_bytes[2] == 84u8 && file_bytes[3] == 88u8) {
+        fail std.Malformed { at: 0 }
+    }
+    let raw = decompress_savegame(file_bytes)?
+    let out = std.bytes.Bytes.new()
+    out.push_byte(79u8) // O
+    out.push_byte(84u8) // T
+    out.push_byte(84u8) // T
+    out.push_byte(78u8) // N
+    out.push_byte(file_bytes[4u64])
+    out.push_byte(file_bytes[5u64])
+    out.push_byte(file_bytes[6u64])
+    out.push_byte(file_bytes[7u64])
+    out.push_bytes(raw)
+    return std.bytes.Bytes.into_vec(out)
+}
+
+/// Parse a decompressed chunk stream into (tag, raw chunk body) entries.
+/// port of: src/saveload/saveload.cpp::SlLoadChunk / SlSkipBytes
+pub struct RawChunk {
+    tag: str,
+    header: Vec<u8>,
+    body: Vec<u8>,
+}
+pub fn read_raw_chunks(raw: [u8]) -> Vec<RawChunk> fails { std.Malformed } {
+    let out: Vec<RawChunk> = []
+    let pos = 0u64
+    while pos + 4u64 <= raw.len() {
+        if raw[pos] == 0u8 && raw[pos + 1u64] == 0u8 && raw[pos + 2u64] == 0u8 && raw[pos + 3u64] == 0u8 { break }
+        let tag = std.text.from_utf8_slice(raw[pos..pos + 4u64]) catch { _ => fail std.Malformed { at: pos } }
+        let tag_start = pos
+        pos = pos + 4u64
+        if pos >= raw.len() { fail std.Malformed { at: pos } }
+        let m = raw[pos]
+        pos = pos + 1u64
+        let typ = m & 0x0Fu8
+        if typ == 0u8 {
+            if pos + 3u64 > raw.len() { fail std.Malformed { at: pos } }
+            let b1 = raw[pos].to_u64()
+            let high = (m >> 4u8).to_u64()
+            let len: u64 = (b1 << 16u64) | (high << 24u64) | (raw[pos + 1u64].to_u64() << 8u64) | raw[pos + 2u64].to_u64()
+            pos = pos + 3u64
+            if pos + len > raw.len() { fail std.Malformed { at: pos } }
+            let hdr: Vec<u8> = []
+            let hi = tag_start
+            while hi < pos { hdr.push(raw[hi]); hi += 1u64 }
+            let body: Vec<u8> = []
+            let bi = pos
+            while bi < pos + len { body.push(raw[bi]); bi += 1u64 }
+            out.push(RawChunk { tag: tag.clone(), header: hdr, body: body })
+            pos = pos + len
+        } else if typ == 1u8 || typ == 2u8 || typ == 3u8 || typ == 4u8 {
+            loop {
+                let pair = read_simple_gamma(raw, pos)?
+                let seg_len = pair.0
+                pos = pair.1
+                if seg_len == 0u64 { break }
+                if pos + seg_len - 1u64 > raw.len() { fail std.Malformed { at: pos } }
+                pos = pos + seg_len - 1u64
+            }
+            let hdr: Vec<u8> = []
+            let hi = tag_start
+            while hi < pos { hdr.push(raw[hi]); hi += 1u64 }
+            out.push(RawChunk { tag: tag.clone(), header: hdr, body: Vec.new<u8>() })
+        } else {
+            fail std.Malformed { at: pos }
+        }
+    }
+    return out
+}
+
 /// Parse the decompressed chunk stream and extract the map tile arrays.
 pub fn read_save_map(file_bytes: [u8]) -> SaveMap fails { std.Malformed } {
     let raw = decompress_savegame(file_bytes)?
