@@ -1132,3 +1132,5 @@
 - **2026-12-27 M2 OTTN roundtrip all 11 corpus saves**: Added `tools/save-rewrite/verify.py`; all 11 OTTX corpus saves rewritten to OTTN by Blood and loaded by the oracle with byte-identical map dumps (`save-rewrite verified: 11/11`).
 
 - **2026-12-27 V1 fndiff date/calendar case**: Extended `tools/fndiff` with `TimerGameCalendar::ConvertYMDToDate/ConvertDateToYMD/IsLeapYear` vs Blood `calendar_convert_*`/`is_leap_year` over 10,000 deterministic dates; `FNDIFF OK case=date lines=10000`.
+
+- **2026-12-27 M1 CargoPayment structure**: Replaced Vehicle cargo_payment_route_profit/visual_profit/visual_transfer scalars with a real `CargoPayment` arena (`CommandState.cargo_payments`) referenced by `Vehicle.cargo_payment`; final delivery/transfer accounting updates the payment object. Evidence: `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0.

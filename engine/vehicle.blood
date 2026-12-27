@@ -195,9 +195,7 @@ pub struct Vehicle {
     cargo_subtype: u8,
     cargo_cap: u16,
     refit_cap: u16,
-    cargo_payment_route_profit: i64,
-    cargo_payment_visual_profit: i64,
-    cargo_payment_visual_transfer: i64,
+    cargo_payment: u16,
     profit_this_year: i64,
     profit_last_year: i64,
     value: i64,
@@ -244,6 +242,23 @@ pub struct Vehicle {
     cached_max_track_speed: u16,
     acceleration: u8,
     sprite_query: bool,
+}
+
+/// port of: src/economy_base.h::CargoPayment
+pub const INVALID_CARGO_PAYMENT_ID: u16 = 0xFFFFu16
+@derive(Copy)
+pub struct CargoPayment {
+    current_station: u16,
+    front: u32,
+    route_profit: i64,
+    visual_profit: i64,
+    visual_transfer: i64,
+}
+pub fn CargoPayment.new(front: u32) -> CargoPayment {
+    return CargoPayment {
+        current_station: 0xFFFFu16, front: front,
+        route_profit: 0i64, visual_profit: 0i64, visual_transfer: 0i64,
+    }
 }
 
 /// port of: src/company_base.h::FreeUnitIDGenerator usage entry (per company/type)
@@ -303,9 +318,7 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         cargo_subtype: 0u8,
         cargo_cap: 0u16,
         refit_cap: 0u16,
-        cargo_payment_route_profit: 0i64,
-        cargo_payment_visual_profit: 0i64,
-        cargo_payment_visual_transfer: 0i64,
+        cargo_payment: INVALID_CARGO_PAYMENT_ID,
         profit_this_year: 0i64,
         profit_last_year: 0i64,
         value: 0i64,
@@ -619,6 +632,21 @@ pub fn vehicle_cargo_truncate(mut st: CommandState, vid: u32, cap: u32) {
         i += 1u64
     }
     st.vehicle_cargo_lists[id.to_u64()].set_packets(out)
+}
+
+pub fn cargo_payment_new(mut st: CommandState, front: u32) -> u16 {
+    st.cargo_payments.push(CargoPayment.new(front))
+    return (st.cargo_payments.len() - 1u64).to_u16()
+}
+pub fn vehicle_cargo_payment_id(mut st: CommandState, vid: u32) -> u16 {
+    if vid.to_u64() >= st.vehicles.len() { return INVALID_CARGO_PAYMENT_ID }
+    let v = st.vehicles[vid.to_u64()]
+    if v.cargo_payment != INVALID_CARGO_PAYMENT_ID && v.cargo_payment.to_u64() < st.cargo_payments.len() {
+        return v.cargo_payment
+    }
+    let id = cargo_payment_new(mut st, vid)
+    st.vehicles[vid.to_u64()].cargo_payment = id
+    return id
 }
 
 /// port of: src/vehicle.cpp::GetFreeUnitNumber (default limits subset)

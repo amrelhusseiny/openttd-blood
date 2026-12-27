@@ -4598,10 +4598,11 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                         let feeder_part = if pk.count > 0u16 { (pk.feeder_share * take.to_i64()) / pk.count.to_i64() } else { 0i64 }
                                         if deliver {
                                             let profit = deliver_goods(mut st, lv.cargo_type, take, lv.last_station_visited, mut_dist, pk.periods_in_transit)
-                                            let mv_pay = st.vehicles[vid.to_u64()]
-                                            mv_pay.cargo_payment_route_profit = mv_pay.cargo_payment_route_profit + profit
-                                            mv_pay.cargo_payment_visual_profit = mv_pay.cargo_payment_visual_profit + profit - feeder_part
-                                            st.vehicles[vid.to_u64()] = mv_pay
+                                            let cpid = vehicle_cargo_payment_id(mut st, vid)
+                                            if cpid != INVALID_CARGO_PAYMENT_ID {
+                                                st.cargo_payments[cpid.to_u64()].route_profit = st.cargo_payments[cpid.to_u64()].route_profit + profit
+                                                st.cargo_payments[cpid.to_u64()].visual_profit = st.cargo_payments[cpid.to_u64()].visual_profit + profit - feeder_part
+                                            }
                                         } else {
                                             let share = cargo_pay_transfer(st, lv.cargo_type, take, mut_dist, pk.periods_in_transit, feeder_part)
                                             let cp2 = pk
@@ -4612,9 +4613,10 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                                             cp2.next_hop = 0xFFFFu16
                                             station_add_cargo_cp(mut st, lv.last_station_visited, lv.cargo_type, cp2)
                                             mut_any_transfer = true
-                                            let mv_pay = st.vehicles[vid.to_u64()]
-                                            mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
-                                            st.vehicles[vid.to_u64()] = mv_pay
+                                            let cpid2 = vehicle_cargo_payment_id(mut st, vid)
+                                            if cpid2 != INVALID_CARGO_PAYMENT_ID {
+                                                st.cargo_payments[cpid2.to_u64()].visual_transfer = st.cargo_payments[cpid2.to_u64()].visual_transfer + share
+                                            }
                                         }
                                         mut_remaining = mut_remaining - take
                                         mut_unloaded = mut_unloaded + take
@@ -4669,14 +4671,17 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             }
                         }
                         let mv = st.vehicles[vid.to_u64()]
-                        if mv.cargo_payment_route_profit != 0i64 || mv.cargo_payment_visual_profit != 0i64 || mv.cargo_payment_visual_transfer != 0i64 {
-                            if mv.cargo_payment_route_profit != 0i64 && mv.owner.to_u64() < st.companies.len() {
-                                st.companies[mv.owner.to_u64()].money = st.companies[mv.owner.to_u64()].money + mv.cargo_payment_route_profit
+                        if mv.cargo_payment != INVALID_CARGO_PAYMENT_ID && mv.cargo_payment.to_u64() < st.cargo_payments.len() {
+                            let cp = st.cargo_payments[mv.cargo_payment.to_u64()]
+                            if cp.route_profit != 0i64 || cp.visual_profit != 0i64 || cp.visual_transfer != 0i64 {
+                                if cp.route_profit != 0i64 && mv.owner.to_u64() < st.companies.len() {
+                                    st.companies[mv.owner.to_u64()].money = st.companies[mv.owner.to_u64()].money + cp.route_profit
+                                }
+                                mv.profit_this_year = mv.profit_this_year + ((cp.visual_profit + cp.visual_transfer) << 8i64)
+                                st.cargo_payments[mv.cargo_payment.to_u64()].route_profit = 0i64
+                                st.cargo_payments[mv.cargo_payment.to_u64()].visual_profit = 0i64
+                                st.cargo_payments[mv.cargo_payment.to_u64()].visual_transfer = 0i64
                             }
-                            mv.profit_this_year = mv.profit_this_year + ((mv.cargo_payment_visual_profit + mv.cargo_payment_visual_transfer) << 8i64)
-                            mv.cargo_payment_route_profit = 0i64
-                            mv.cargo_payment_visual_profit = 0i64
-                            mv.cargo_payment_visual_transfer = 0i64
                         }
                         mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_STOP_LOADING)
                         if mut_loaded > 0u32 {
