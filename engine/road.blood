@@ -274,7 +274,8 @@ pub fn make_road_depot(
 /// port of: src/road.cpp::ValParamRoadType (base road/tram availability subset)
 pub fn val_param_road_type(st: CommandState, rt: u8) -> bool {
     let _ = st
-    return rt < ROADTYPE_END && (rt == ROADTYPE_ROAD || rt == ROADTYPE_TRAM)
+    // Base flat save company avail_roadtypes only contains Road (tram not yet available).
+    return rt < ROADTYPE_END && rt == ROADTYPE_ROAD
 }
 
 /// port of: src/roadveh_cmd.cpp::CmdBuildRoadVehicle (base road engine path)

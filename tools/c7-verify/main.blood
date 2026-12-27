@@ -1247,5 +1247,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_refit", "C8 RV REFIT", 4u64) { return 1u8 }
     if !verify_case(root, "c8_rv_build_errors", "C8 RV BUILD ERRORS", 5u64) { return 1u8 }
     if !verify_case(root, "c8_rv_depot_errors", "C8 RV DEPOT ERRORS", 5u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_tram_depot", "C8 RV TRAM DEPOT", 4u64) { return 1u8 }
     return 0u8
 }
