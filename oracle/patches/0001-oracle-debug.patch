@@ -1173,10 +1173,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..b753cc9
+index 0000000..1c37eee
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,729 @@
+@@ -0,0 +1,734 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1748,6 +1748,11 @@ index 0000000..b753cc9
 +		s->running_ticks = static_cast<uint16_t>(n);
 +		return true;
 +	}
++	if (name == "ship-pf-max-nodes") {
++		extern int _oracle_ship_pf_max_nodes;
++		_oracle_ship_pf_max_nodes = static_cast<int>(ArgU32(args, 2));
++		return true;
++	}
 +	if (name == "ship-set-breakdown") {
 +		VehicleID veh_id = VehicleID(ArgU32(args, 2));
 +		uint ctr = ArgU32(args, 3);
@@ -1928,6 +1933,29 @@ index 4009d62..28e1257 100644
  	palette_animation_counter += 8;
  
  	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
+diff --git a/src/pathfinder/yapf/yapf_ship.cpp b/src/pathfinder/yapf/yapf_ship.cpp
+index ef6d97f..d025531 100644
+--- a/src/pathfinder/yapf/yapf_ship.cpp
++++ b/src/pathfinder/yapf/yapf_ship.cpp
+@@ -21,7 +21,8 @@
+ constexpr int NUMBER_OR_WATER_REGIONS_LOOKAHEAD = 4;
+ constexpr int MAX_SHIP_PF_NODES = (NUMBER_OR_WATER_REGIONS_LOOKAHEAD + 1) * WATER_REGION_NUMBER_OF_TILES * 4; ///< 4 possible exit dirs per tile.
+ 
+-constexpr int SHIP_LOST_PATH_LENGTH = 8; ///< The length of the (aimless) path assigned when a ship is lost.
++constexpr int SHIP_LOST_PATH_LENGTH = 8;
++int _oracle_ship_pf_max_nodes = 0; ///< The length of the (aimless) path assigned when a ship is lost.
+ 
+ template <class Types>
+ class CYapfDestinationTileWaterT {
+@@ -222,7 +223,7 @@ public:
+ 		 * However the pathfinder can hit the node limit in certain situations such as long aqueducts or maze-like terrain.
+ 		 * If that happens we run the pathfinder again, but restricted only to the regions provided by the region pathfinder. */
+ 		for (int attempt = 0; attempt < 2; ++attempt) {
+-			Tpf pf(MAX_SHIP_PF_NODES);
++			Tpf pf(_oracle_ship_pf_max_nodes > 0 ? _oracle_ship_pf_max_nodes : MAX_SHIP_PF_NODES);
+ 
+ 			/* Set origin and destination nodes */
+ 			pf.SetOrigin(v->tile, forward_dirs | reverse_dirs);
 diff --git a/src/video/CMakeLists.txt b/src/video/CMakeLists.txt
 index ae0da24..17ecd42 100644
 --- a/src/video/CMakeLists.txt

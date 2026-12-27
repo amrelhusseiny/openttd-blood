@@ -2298,6 +2298,38 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} days=10980 map=ok money_ok\n") catch { _ => return false }
         return true
     }
+    if prefix == "c9_ship_restrict" {
+        engine.ship_set_pf_max_nodes_test(mut st, 20u32)
+        engine.ship_place_test(mut st, 4u32, 276u32, 5u8, 1u8) catch {
+            _ => { std.sys.Stdio.write_out("${tag} FAIL ship_place_test\n") catch { _ => () }; return false }
+        }
+        engine.ship_set_dest_test(mut st, 4u32, 292u32)
+        let rticks: Vec<u64> = [0u64, 300u64, 600u64, 900u64, 1200u64, 1500u64]
+        let prev_rt = 0u64
+        let ri = 0u64
+        while ri < rticks.len() {
+            let rt = rticks[ri]
+            if rt != 0u64 {
+                engine.vehicle_ticks(mut st, rt - prev_rt) catch {
+                    _ => { std.sys.Stdio.write_out("${tag} FAIL ship restrict ticks ${rt}\n") catch { _ => () }; return false }
+                }
+            }
+            let rs = "${rt}"
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${rs}.vehicles", "${tag} ${rs}", false) { return false }
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${rs}.c4settings", "${tag} ${rs}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${rs}.mapchecksum", "${tag} ${rs}") { return false }
+            let rcs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${rs}.cmdstate") catch { _ => return false }
+            let rmoney = parse_cmdstate_money(rcs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != rmoney {
+                std.sys.Stdio.write_out("${tag} FAIL ${rs} money ${st.company_money(0u8)} != ${rmoney}\n") catch { _ => () }
+                return false
+            }
+            prev_rt = rt
+            ri += 1u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=1500 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
     if prefix == "c9_ship_lost" {
         engine.ship_place_test(mut st, 4u32, 276u32, 5u8, 1u8) catch {
             _ => { std.sys.Stdio.write_out("${tag} FAIL ship_place_test\n") catch { _ => () }; return false }
@@ -2535,6 +2567,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c9_ship_dest_far", "C9 SHIP DEST FAR", 4u64) { return 1u8 }
     if !verify_case(root, "c9_ship_econ", "C9 SHIP ECON", 3u64) { return 1u8 }
     if !verify_case(root, "c9_ship_lost", "C9 SHIP LOST", 4u64) { return 1u8 }
+    if !verify_case(root, "c9_ship_restrict", "C9 SHIP RESTRICT", 4u64) { return 1u8 }
     if !verify_case(root, "c9_ship_calendar", "C9 SHIP CALENDAR", 3u64) { return 1u8 }
     if !verify_case(root, "c9_ship_breakdown", "C9 SHIP BREAKDOWN", 3u64) { return 1u8 }
     if !verify_case(root, "c8_rv_start_stop", "C8 RV START STOP", 5u64) { return 1u8 }

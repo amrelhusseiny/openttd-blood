@@ -430,17 +430,25 @@ fn ship_pf_find_key(nodes: Vec<ShipPfNode>, tile: u32, exitdir: u8) -> Option<u6
 }
 
 /// port of: src/pathfinder/yapf/yapf_ship.cpp::YapfShipChooseTrack (open-water low-level YAPF subset)
-fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
-    let high_path = ship_find_water_region_path(st.map, v.tile, dest_tile, 5u64)
-    if high_path.len() == 0u64 { return (TRACK_INVALID, false, Vec.new<u8>()) }
+fn ship_region_in_high_path(map: GameMap, tile: u32, path: Vec<WaterRegionPatchDesc>) -> bool {
+    let rx = (tile_x(map, tile) / 16u32).to_i32()
+    let ry = (tile_y(map, tile) / 16u32).to_i32()
+    let i = 0u64
+    while i < path.len() {
+        if path[i].x == rx && path[i].y == ry { return true }
+        i += 1u64
+    }
+    return false
+}
+
+fn ship_choose_track_dest_attempt(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32, restrict: bool, high_path: Vec<WaterRegionPatchDesc>, max_nodes: u64) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
     let dest_status = get_tile_track_status_water(st.map, dest_tile, 0xFFu8)
     let dest_td_bits = dest_status.trackdirs
     let origin_td = ship_get_vehicle_trackdir(st, v)
     let nodes: Vec<ShipPfNode> = []
     nodes.push(ShipPfNode { tile: v.tile, td: origin_td, parent: -1i64, cost: 0i32, estimate: 0i32, closed: false })
-    let max_nodes = 10000u64
+    let mut_closed_count = 0u64
     loop {
-        if nodes.len() > max_nodes { return (TRACK_INVALID, false, Vec.new<u8>()) }
         let mut_best: i64 = -1i64
         let mut_best_est = 2147483647i32
         let oi = 0u64
@@ -469,14 +477,10 @@ fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_til
             return (trackdir_to_track(mut_result), true, path)
         }
         let mb = st.vehicles[v.index.to_u64()]
-        let mbn = nodes[bi]
-        let mut_bn = mbn
-        mut_bn.closed = true
-        nodes[bi] = mut_bn
         let exitdir = trackdir_to_exitdir(bn.td)
         let new_tile = tile_add_by_diag_dir(st.map, bn.tile, exitdir)
-        if !is_valid_tile(st.map, new_tile) { continue }
-        let new_td_bits = get_tile_track_status_water(st.map, new_tile, 0xFFu8).trackdirs & diagdir_reaches_trackdirs(exitdir)
+        let can_expand = is_valid_tile(st.map, new_tile) && (!restrict || ship_region_in_high_path(st.map, new_tile, high_path.clone()))
+        let new_td_bits = if can_expand { get_tile_track_status_water(st.map, new_tile, 0xFFu8).trackdirs & diagdir_reaches_trackdirs(exitdir) } else { 0u16 }
         let bits = new_td_bits
         let mut_bits = bits
         while mut_bits != 0u16 {
@@ -516,6 +520,24 @@ fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_til
             }
         }
         let _ = mb
+        if max_nodes != 0u64 && mut_closed_count >= max_nodes { return (TRACK_INVALID, false, Vec.new<u8>()) }
+        let mut_bn = nodes[bi]
+        mut_bn.closed = true
+        nodes[bi] = mut_bn
+        mut_closed_count += 1u64
+    }
+    return (TRACK_INVALID, false, Vec.new<u8>())
+}
+
+fn ship_choose_track_dest(mut st: CommandState, v: Vehicle, tracks: u8, dest_tile: u32) -> (u8, bool, Vec<u8>) fails { std.Malformed } {
+    let high_path = ship_find_water_region_path(st.map, v.tile, dest_tile, 5u64)
+    if high_path.len() == 0u64 { return (TRACK_INVALID, false, Vec.new<u8>()) }
+    let max_nodes: u64 = if st.ship_pf_max_nodes > 0u32 { st.ship_pf_max_nodes.to_u64() } else { 5120u64 }
+    let attempt = 0u32
+    while attempt < 2u32 {
+        let res = ship_choose_track_dest_attempt(mut st, v, tracks, dest_tile, attempt > 0u32, high_path.clone(), max_nodes)?
+        if res.1 || attempt == 1u32 { return res }
+        attempt += 1u32
     }
     return (TRACK_INVALID, false, Vec.new<u8>())
 }
@@ -918,4 +940,10 @@ pub fn ship_set_breakdown_test(mut st: CommandState, vid: u32, ctr: u8, delay: u
     mv.breakdown_ctr = ctr
     mv.breakdown_delay = delay
     st.vehicles[vid.to_u64()] = mv
+}
+
+
+/// Test setup helper matching oracle `ship-pf-max-nodes` instrumentation.
+pub fn ship_set_pf_max_nodes_test(mut st: CommandState, n: u32) {
+    st.ship_pf_max_nodes = n
 }
