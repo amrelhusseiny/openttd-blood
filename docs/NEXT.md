@@ -5,4 +5,4 @@ save: temperate days: 30
 first_divergence: none
 next_file: src/core/utf8.cpp (FUNCTION-VERIFIED)
 command: python3 tools/bisect temperate 30
-generated: 2026-12-27T20:58:53Z at 786294e
+generated: 2026-12-27T21:00:59Z at bcd3551

@@ -29,7 +29,7 @@ full evidence lives in `docs/evidence/<ID>.md`. Never hand-edit percentages.
 | C3 | Command system | PASS | [evidence](docs/evidence/C3.md) |
 | C4 | Terraform, clear, trees, water | PASS | [evidence](docs/evidence/C4.md) |
 | C5 | Towns | PASS | [evidence](docs/evidence/C5.md) |
-| C6 | Industries | IN PROGRESS | [evidence](docs/evidence/C6.md) |
+| C6 | Industries | PASS | [evidence](docs/evidence/C6.md) |
 | C7 | Rail, signals, trains, YAPF | IN PROGRESS | [evidence](docs/evidence/C7.md) |
 | C8 | Road vehicles | IN PROGRESS | [evidence](docs/evidence/C8.md) |
 | C9 | Ships | IN PROGRESS | [evidence](docs/evidence/C9.md) |
