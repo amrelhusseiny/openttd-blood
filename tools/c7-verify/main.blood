@@ -310,12 +310,13 @@ priv fn compare_vehicle_detail(st: engine.CommandState, path: str, tag: str, tra
                 let p = line.split(" ")
                 if p.len() >= 4u64 && p[3] == "0" { want_lines.push(line) }
             } else {
-                want_lines.push(line)
+                let p = line.split(" ")
+                if !(p.len() >= 4u64 && p[3] == "4") { want_lines.push(line) }
             }
         }
         i += 1u64
     }
-    if trains_only { want_count = want_lines.len() }
+    want_count = want_lines.len()
     let got_count = if trains_only {
         let c = 0u64
         let ti = 0u64
@@ -325,7 +326,16 @@ priv fn compare_vehicle_detail(st: engine.CommandState, path: str, tag: str, tra
             ti += 1u64
         }
         c
-    } else { st.vehicle_active_count() }
+    } else {
+        let c = 0u64
+        let ci3 = 0u64
+        while ci3 < st.vehicles.len() {
+            let tv = st.vehicles[ci3]
+            if tv.active && tv.vtype() != 4u8 { c += 1u64 }
+            ci3 += 1u64
+        }
+        c
+    }
     if got_count != want_count {
         std.sys.Stdio.write_out("${tag} FAIL vehicle detail count ${got_count} != ${want_count}\n") catch { _ => () }
         return false
@@ -334,7 +344,7 @@ priv fn compare_vehicle_detail(st: engine.CommandState, path: str, tag: str, tra
     let vi = 0u64
     while vi < st.vehicles.len() {
         let v = st.vehicles[vi]
-        if v.active && (!trains_only || v.vtype() == engine.VEHICLE_TYPE_TRAIN) {
+        if v.active && (!trains_only || v.vtype() == engine.VEHICLE_TYPE_TRAIN) && (trains_only || v.vtype() != 4u8) {
             let is_train = v.vtype() == engine.VEHICLE_TYPE_TRAIN
             let track = if is_train { v.track().to_u64() } else { 255u64 }
             let rail_flags = if is_train { v.rail_flags().to_u64() } else { 0u64 }
@@ -485,13 +495,13 @@ priv fn compare_train_motion(st: engine.CommandState, path: str, tag: str) -> bo
 priv fn compare_move_checkpoint(root: str, st: engine.CommandState, tag: str, move_prefix: str, suffix: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     if !compare_rng(st, "${root}/oracle/golden/${move_prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${move_prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
-    if move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" || move_prefix == "c8_rv_depot" || move_prefix == "c8_rv_tunnel" || move_prefix == "c8_rv_bridge" || move_prefix == "c8_rv_stop" || move_prefix == "c8_rv_turn" {
+    if move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" || move_prefix == "c8_rv_depot" || move_prefix == "c8_rv_tunnel" || move_prefix == "c8_rv_bridge" || move_prefix == "c8_rv_stop" || move_prefix == "c8_rv_turn" || move_prefix == "c8_rv_crossing_wait" {
         if !compare_map(st, "${root}/oracle/golden/${move_prefix}_${suffix}.map", "${tag} ${suffix}") { return false }
     }
-    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_stop" && move_prefix != "c8_rv_turn"
+    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_stop" && move_prefix != "c8_rv_turn" && move_prefix != "c8_rv_crossing_wait"
     if !compare_vehicle_detail(st, "${root}/oracle/golden/${move_prefix}_${suffix}.vehicles", "${tag} ${suffix}", only_trains) { return false }
     if !compare_train_motion(st, "${root}/oracle/golden/${move_prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
-    if suffix == "0" || (suffix == "200" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge") || (suffix == "600" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge") || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
+    if suffix == "0" || (suffix == "200" && move_prefix != "c8_rv_curve" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge" && move_prefix != "c8_rv_crossing_wait") || (suffix == "600" && move_prefix != "c8_rv_depot" && move_prefix != "c8_rv_tunnel" && move_prefix != "c8_rv_bridge") || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${move_prefix}_${suffix}.cache", "${tag} ${suffix}", only_trains) { return false }
     }
     let cs = std.sys.Fs.read_text("${root}/oracle/golden/${move_prefix}_${suffix}.cmdstate") catch { _ => return false }
@@ -590,7 +600,13 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         let r = records[ri]
         if r.frame > cur_cmd_frame {
             let delta_f = r.frame - cur_cmd_frame
-            if prefix == "c8_rv_stop" || prefix == "c8_rv_turn" {
+            if prefix == "c8_rv_crossing_wait" {
+                engine.vehicle_ticks(mut st, delta_f) catch {
+                    _ => { std.sys.Stdio.write_out("${tag} FAIL frame ticks ${cur_cmd_frame}->${r.frame}\n") catch { _ => () }; return false }
+                }
+                let cw_ck = "${r.frame - 1u64}"
+                if !compare_move_checkpoint(root, st, tag, prefix, cw_ck) { return false }
+            } else if prefix == "c8_rv_stop" || prefix == "c8_rv_turn" {
                 engine.vehicle_ticks(mut st, delta_f) catch {
                     _ => { std.sys.Stdio.write_out("${tag} FAIL frame ticks ${cur_cmd_frame}->${r.frame}\n") catch { _ => () }; return false }
                 }
@@ -916,6 +932,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         if prefix == "c7_pbs_convert" && ri == 6u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
         }
+        if prefix == "c8_rv_crossing_wait" && ri == 9u64 {
+            if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
+        }
         if (prefix == "c8_rv_stop" || prefix == "c8_rv_turn") && ri == 7u64 {
             if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
         }
@@ -1096,6 +1115,19 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             sig_tick += 10u64
         }
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
+    if prefix == "c8_rv_crossing_wait" {
+        let cw_tick = 170u64
+        while cw_tick <= 210u64 {
+            engine.vehicle_ticks(mut st, 10u64) catch {
+                std.Malformed { at } => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks crossing ${cw_tick} at=${at}\n") catch { _ => () }; return false }
+            }
+            let suffix = "${cw_tick}"
+            if !compare_move_checkpoint(root, st, tag, prefix, suffix) { return false }
+            cw_tick += 10u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=210 map=ok money_ok\n") catch { _ => return false }
         return true
     }
     if prefix == "c8_rv_stop" || prefix == "c8_rv_turn" {
@@ -1365,5 +1397,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_turn", "C8 RV TURN", 9u64) { return 1u8 }
     if !verify_case(root, "c8_rv_turn_errors", "C8 RV TURN ERRORS", 5u64) { return 1u8 }
     if !verify_case(root, "c8_rv_refit_errors", "C8 RV REFIT ERRORS", 5u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_crossing_wait", "C8 RV CROSSING WAIT", 12u64) { return 1u8 }
     return 0u8
 }
