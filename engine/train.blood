@@ -4496,6 +4496,32 @@ fn train_enter_depot(mut st: CommandState, consist_id: u32) fails { std.Malforme
 
 /// port of: src/vehicle.cpp::CallVehicleTicks (train/vehicle tick + motion/cargo-age subset)
 fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
+    // CallVehicleTicks -> LoadUnloadStation: decrement active loading vehicle ticks.
+    let si = 0u64
+    while si < st.stations.len() {
+        let station = st.stations[si]
+        if station.loading_vehicle != INVALID_VEHICLE_ID {
+            let vid = station.loading_vehicle
+            if vid.to_u64() < st.vehicles.len() {
+                let lv = st.vehicles[vid.to_u64()]
+                if lv.active && lv.current_order_type == OT_LOADING {
+                    let mut_ticks = lv.load_unload_ticks
+                    if mut_ticks > 0u16 { mut_ticks -= 1u16 }
+                    if mut_ticks == 0u16 {
+                        let mv = st.vehicles[vid.to_u64()]
+                        mv.load_unload_ticks = 20u16
+                        mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_LOADING_FINISHED
+                        st.vehicles[vid.to_u64()] = mv
+                    } else {
+                        let mv = st.vehicles[vid.to_u64()]
+                        mv.load_unload_ticks = mut_ticks
+                        st.vehicles[vid.to_u64()] = mv
+                    }
+                }
+            }
+        }
+        si += 1u64
+    }
     let count = st.vehicles.len()
     let idx = 0u64
     while idx < count {

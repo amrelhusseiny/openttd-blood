@@ -53,6 +53,7 @@ pub const VEHICLE_FLAG_SERVICE_INTERVAL_CUSTOM: u16 = 1u16 << 8u16
 pub const VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT: u16 = 1u16 << 9u16
 pub const VEHICLE_FLAG_DRIVING_BACKWARDS: u16 = 1u16 << 10u16
 pub const VEHICLE_FLAG_BUILT_AS_PROTOTYPE: u16 = 1u16 << 2u16
+pub const VEHICLE_FLAG_LOADING_FINISHED: u16 = 1u16 << 0u16
 
 /// port of: src/train.h::VehicleRailFlag (EnumBitSet storage bits)
 pub const RAIL_FLAG_REVERSING: u16 = 1u16 << 0u16
@@ -105,6 +106,7 @@ pub struct Vehicle {
     tick_counter: u8,
     running_ticks: u8,
     current_order_time: i32,
+    load_unload_ticks: u16,
     cargo_age_counter: u16,
     day_counter: u8,
     cached_cargo_age_period: u16,
@@ -205,6 +207,7 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         tick_counter: 0u8,
         running_ticks: 0u8,
         current_order_time: 0i32,
+        load_unload_ticks: 0u16,
         cargo_age_counter: 1u16,
         day_counter: 0u8,
         cached_cargo_age_period: 0u16,

@@ -17,12 +17,13 @@ pub struct Station {
     town: u16,
     facilities: u8,
     random_bits: u16,
+    loading_vehicle: u32,
 }
 
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
-        random_bits: 0u16,
+        random_bits: 0u16, loading_vehicle: INVALID_VEHICLE_ID,
     }
 }
 
