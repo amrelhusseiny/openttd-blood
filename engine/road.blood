@@ -1637,19 +1637,13 @@ fn road_find_path_to_dest(mut st: CommandState, v_id: u32, tile: u32, enterdir: 
             fail std.Malformed { at: tile.to_u64() }
         }
     }
-    let mut_bits2 = 0u16
-    let i = 0u8
-    while i < 16u8 {
-        let bit = 1u16 << i.to_u16()
-        if (mut_td_bits & bit) != 0u16 && (ts.signals & bit) == 0u16 { mut_bits2 = mut_bits2 | bit }
-        i += 1u8
-    }
-    mut_td_bits = mut_bits2
     if v.dest_tile == INVALID_TILE {
         let count = count_bits16(mut_td_bits)
         if count == 0u8 { return 0xFFu8 }
         let n = st.random_next_range(count.to_u32())
-        return trackdir_nth_set_bit(mut_td_bits, n)
+        let td = trackdir_nth_set_bit(mut_td_bits, n)
+        if (ts.signals & (1u16 << td.to_u16())) != 0u16 { return 0xFFu8 }
+        return td
     }
     fail std.Malformed { at: tile.to_u64() }
 }
@@ -2021,6 +2015,160 @@ fn road_advance_distance(v: Vehicle) -> i32 {
     return 128i32 * 2i32
 }
 
+/// port of: src/cargo_type.h::IsCargoInClass (Passengers class)
+fn road_cargo_is_passengers(st: CommandState, cargo_type: u8) -> bool {
+    let i = 0u64
+    while i < st.cargoes.specs.len() {
+        let sp = st.cargoes.specs[i]
+        if sp.id.to_u64() == cargo_type.to_u64() {
+            return (sp.classes & 1i64) != 0i64
+        }
+        i += 1u64
+    }
+    return false
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehSetRandomDirection
+fn road_veh_set_random_direction(mut st: CommandState, v_id: u32) -> bool {
+    let delta: Vec<u8> = [7u8, 0u8, 0u8, 1u8] // Left45, Same, Same, Right45
+    let cur = v_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let r = st.random_next()
+        let mv = st.vehicles[cur.to_u64()]
+        mv.direction = change_dir(mv.direction, delta[(r & 3u32).to_u64()])
+        st.vehicles[cur.to_u64()] = mv
+        cur = st.vehicles[cur.to_u64()].next
+        guard += 1u64
+    }
+    return true
+}
+
+/// port of: src/roadveh_cmd.cpp::DeleteLastRoadVeh (no road stop leave; C11)
+fn road_delete_last_veh(mut st: CommandState, v_id: u32) -> bool {
+    let first_id = st.vehicles[v_id.to_u64()].first
+    let new_last = v_id
+    let cur = v_id
+    let guard = 0u64
+    while st.vehicles[cur.to_u64()].next != INVALID_VEHICLE_ID && guard < 100000u64 {
+        new_last = cur
+        cur = st.vehicles[cur.to_u64()].next
+        guard += 1u64
+    }
+    let nl = st.vehicles[new_last.to_u64()]
+    nl.next = INVALID_VEHICLE_ID
+    st.vehicles[new_last.to_u64()] = nl
+    let last = st.vehicles[cur.to_u64()]
+    if (last.subtype & GVSF_FRONT) != 0u8 {
+        release_unit_id(mut st, last.owner, last.vtype, last.unitnumber)
+    }
+    let dead = default_vehicle(cur, VEHICLE_TYPE_INVALID)
+    dead.active = false
+    st.vehicles[cur.to_u64()] = dead
+    let _ = first_id
+    return true
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehIsCrashed
+fn road_veh_is_crashed(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    let ctr = v0.road_crashed_ctr + 1u16
+    let mv0 = st.vehicles[v_id.to_u64()]
+    mv0.road_crashed_ctr = ctr
+    st.vehicles[v_id.to_u64()] = mv0
+    if ctr == 2u16 {
+        // CreateEffectVehicleRel(v, 4, 4, 8, EV_EXPLOSION_LARGE): effect vehicle pool not modelled.
+    } else if ctr <= 45u16 {
+        if (v0.tick_counter & 7u8) == 0u8 {
+            let _ = road_veh_set_random_direction(mut st, v_id)
+        }
+    } else if ctr >= 2220u16 && (v0.tick_counter & 0x1Fu8) == 0u8 {
+        let ret = st.vehicles[v_id.to_u64()].next != INVALID_VEHICLE_ID
+        let _ = road_delete_last_veh(mut st, v_id)
+        return ret
+    }
+    return true
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehicle::Crash
+fn road_vehicle_crash(mut st: CommandState, v_id: u32, flooded: bool) -> u32 fails { std.Malformed } {
+    let v0 = st.vehicles[v_id.to_u64()]
+    // GroundVehicleBase::Crash: crashed vehicles aren't going up or down.
+    let cur = v_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let u = st.vehicles[cur.to_u64()]
+        u.gv_flags = u.gv_flags & (~(GVFLAG_GOING_UP | GVFLAG_GOING_DOWN))
+        st.vehicles[cur.to_u64()] = u
+        cur = u.next
+        guard += 1u64
+    }
+    // Vehicle::Crash
+    let pass = 0u32
+    if (v0.subtype & GVSF_FRONT) != 0u8 {
+        let mh = st.vehicles[v_id.to_u64()]
+        mh.vehstatus = mh.vehstatus | VEHSTATE_STOPPED
+        st.vehicles[v_id.to_u64()] = mh
+    }
+    let cur2 = v_id
+    let guard2 = 0u64
+    while cur2 != INVALID_VEHICLE_ID && guard2 < 100000u64 {
+        let u = st.vehicles[cur2.to_u64()]
+        if road_cargo_is_passengers(st, u.cargo_type) { pass = pass + u.cargo_count }
+        u.vehstatus = u.vehstatus | VEHSTATE_CRASHED
+        st.vehicles[cur2.to_u64()] = u
+        cur2 = u.next
+        guard2 += 1u64
+    }
+    let victims = st.random_next_range(pass + 1u32)
+    let mut_victims = victims
+    if (v0.subtype & GVSF_FRONT) != 0u8 {
+        mut_victims = mut_victims + 1u32 // driver
+        // Drive-through road stop leave belongs to C11 stations.
+    }
+    let mc = st.vehicles[v_id.to_u64()]
+    mc.road_crashed_ctr = if flooded { 2000u16 } else { 1u16 }
+    st.vehicles[v_id.to_u64()] = mc
+    return mut_victims
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehCrash (news/rating/sound UI side effects omitted)
+fn road_veh_crash(mut st: CommandState, v_id: u32) -> u32 fails { std.Malformed } {
+    return road_vehicle_crash(mut st, v_id, false)?
+}
+
+/// port of: src/roadveh_cmd.cpp::RoadVehCheckTrainCrash
+fn road_veh_check_train_crash(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
+    let v = st.vehicles[v_id.to_u64()]
+    let cur = v_id
+    let guard = 0u64
+    while cur != INVALID_VEHICLE_ID && guard < 100000u64 {
+        let u = st.vehicles[cur.to_u64()]
+        if u.road_state != 0xFFu8 && is_level_crossing_tile(st.map, u.tile) {
+            let x = v.x_pos
+            let y = v.y_pos
+            let i = 0u64
+            while i < st.vehicles.len() {
+                let t = st.vehicles[i]
+                if t.active && t.vtype == VEHICLE_TYPE_TRAIN &&
+                    t.x_pos >= x - 4i32 && t.x_pos <= x + 4i32 &&
+                    t.y_pos >= y - 4i32 && t.y_pos <= y + 4i32 {
+                    let dz = t.z_pos - u.z_pos
+                    let adz = if dz < 0i32 { -dz } else { dz }
+                    if adz <= 6i32 {
+                        let _ = road_veh_crash(mut st, v_id)?
+                        return true
+                    }
+                }
+                i += 1u64
+            }
+        }
+        cur = u.next
+        guard += 1u64
+    }
+    return false
+}
+
 fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
     let v0 = st.vehicles[v_id.to_u64()]
     let mv0 = st.vehicles[v_id.to_u64()]
@@ -2032,7 +2180,12 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
         st.vehicles[v_id.to_u64()] = mv
     }
     let c0 = st.vehicles[v_id.to_u64()]
-    if (c0.vehstatus & VEHSTATE_CRASHED) != 0u8 { fail std.Malformed { at: v_id.to_u64() } }
+    if (c0.vehstatus & VEHSTATE_CRASHED) != 0u8 {
+        return road_veh_is_crashed(mut st, v_id)?
+    }
+    if road_veh_check_train_crash(mut st, v_id)? {
+        return road_veh_is_crashed(mut st, v_id)?
+    }
     if (c0.vehstatus & VEHSTATE_STOPPED) != 0u8 {
         if c0.cur_speed != c0.cached_last_speed {
             let mv = st.vehicles[v_id.to_u64()]
@@ -2056,6 +2209,7 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
             break
         }
         mut_adv = road_advance_distance(st.vehicles[v_id.to_u64()])
+        if mut_j >= mut_adv && road_veh_check_train_crash(mut st, v_id)? { break }
     }
     let c2 = st.vehicles[v_id.to_u64()]
     if c2.cur_speed != c2.cached_last_speed {
