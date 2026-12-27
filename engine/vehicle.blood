@@ -54,6 +54,7 @@ pub const VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT: u16 = 1u16 << 9u16
 pub const VEHICLE_FLAG_DRIVING_BACKWARDS: u16 = 1u16 << 10u16
 pub const VEHICLE_FLAG_BUILT_AS_PROTOTYPE: u16 = 1u16 << 2u16
 pub const VEHICLE_FLAG_LOADING_FINISHED: u16 = 1u16 << 0u16
+pub const VEHICLE_FLAG_TIMETABLE_STARTED: u16 = 1u16 << 3u16
 
 /// port of: src/train.h::VehicleRailFlag (EnumBitSet storage bits)
 pub const RAIL_FLAG_REVERSING: u16 = 1u16 << 0u16
@@ -125,6 +126,9 @@ pub struct Vehicle {
     cached_curve_speed_mod: i16,
     cached_tilt: bool,
     current_order_type: u8,
+    has_order: bool,
+    order_type: u8,
+    order_dest: u16,
     depot_unstop: bool,
     cargo_type: u8,
     cargo_subtype: u8,
@@ -226,6 +230,9 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         cached_curve_speed_mod: 0i16,
         cached_tilt: false,
         current_order_type: 0u8,
+        has_order: false,
+        order_type: 0u8,
+        order_dest: 0u16,
         depot_unstop: false,
         cargo_type: 0u8,
         cargo_subtype: 0u8,

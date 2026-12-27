@@ -1046,10 +1046,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..34a078d
+index 0000000..826cdbd
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,596 @@
+@@ -0,0 +1,608 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1062,6 +1062,7 @@ index 0000000..34a078d
 +#include "rail_cmd.h"
 +#include "road_cmd.h"
 +#include "roadveh_cmd.h"
++#include "order_cmd.h"
 +#include "tunnelbridge_cmd.h"
 +#include "station_cmd.h"
 +#include "tree_cmd.h"
@@ -1597,6 +1598,17 @@ index 0000000..34a078d
 +		Vehicle *v = Vehicle::GetIfValid(veh_id);
 +		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
 +		(void)Command<Commands::ForceTrainProceed>::Post(STR_ERROR_CAN_T_MAKE_TRAIN_PASS_SIGNAL, location, veh_id);
++		return true;
++	}
++	if (name == "road-order-station") {
++		VehicleID veh = VehicleID(ArgU32(args, 2));
++		StationID sid = StationID(ArgU32(args, 3));
++		Order o{};
++		o.MakeGoToStation(sid);
++		o.SetStopLocation(OrderStopLocation::FarEnd);
++		Vehicle *v = Vehicle::GetIfValid(veh);
++		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
++		Command<Commands::InsertOrder>::Post(STR_ERROR_CAN_T_INSERT_NEW_ORDER, location, veh, 0, o);
 +		return true;
 +	}
 +	if (name == "turn-road-vehicle-post") {

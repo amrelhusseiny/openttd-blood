@@ -582,3 +582,39 @@ pub fn road_stop_set_entrance_busy(mut st: CommandState, tile: u32, busy: bool) 
         st.road_stops[i] = rs
     }
 }
+
+/// port of: src/order_cmd.cpp::CmdInsertOrder (single GOTO_STATION order subset)
+pub fn cmd_insert_order(
+    mut st: CommandState, flags: DoCommandFlags, veh_id: u32, sel_ord: u8,
+    order_type: u8, order_flags: u8, dest: u16, refit_cargo: u8,
+    wait_time: u16, travel_time: u16, max_speed: u16,
+) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return cmd_error() }
+    if refit_cargo != 0xFEu8 || wait_time != 0u16 || travel_time != 0u16 || max_speed != 0xFFFFu16 {
+        return cmd_error()
+    }
+    if (order_type & 0x0Fu8) != OT_GOTO_STATION || ((order_type >> 4u8) & 0x03u8) != 2u8 {
+        return cmd_error()
+    }
+    if dest.to_u64() >= st.stations.len() || !st.stations[dest.to_u64()].active { return cmd_error() }
+    let station = st.stations[dest.to_u64()]
+    if station.owner != OWNER_NONE && station.owner != st.current_company { return cmd_error() }
+    let is_bus = road_cargo_is_passengers(st, v.cargo_type)
+    let can_use = (is_bus && (station.facilities & (1u8 << 2u8)) != 0u8) ||
+        (!is_bus && (station.facilities & (1u8 << 1u8)) != 0u8)
+    if !can_use { return cmd_error() }
+    if sel_ord != 0u8 || v.has_order { return cmd_error() }
+    let _ = order_flags
+    if flags.test(DoCommandFlag.Execute) {
+        let mv = st.vehicles[veh_id.to_u64()]
+        mv.has_order = true
+        mv.order_type = OT_GOTO_STATION
+        mv.order_dest = dest
+        st.vehicles[veh_id.to_u64()] = mv
+    }
+    return CommandCost.new()
+}

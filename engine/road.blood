@@ -1827,6 +1827,11 @@ fn road_find_path_to_dest(mut st: CommandState, v_id: u32, tile: u32, enterdir: 
         if (ts.signals & (1u16 << td.to_u16())) != 0u16 { return 0xFFu8 }
         return td
     }
+    if count_bits16(mut_td_bits) == 1u8 {
+        let td = trackdir_nth_set_bit(mut_td_bits, 0u32)
+        if (ts.signals & (1u16 << td.to_u16())) != 0u16 { return 0xFFu8 }
+        return td
+    }
     fail std.Malformed { at: tile.to_u64() }
 }
 
@@ -2172,10 +2177,23 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
     if mut_bay_stop_frame {
         let sid = get_station_index(st.map, v.tile)
         if (v.road_state & 0x04u8) == 0u8 {
+            road_stop_set_entrance_busy(mut st, v.tile, false)
             let mv = st.vehicles[v_id.to_u64()]
             mv.road_state = mv.road_state | 0x04u8
             mv.last_station_visited = sid
             st.vehicles[v_id.to_u64()] = mv
+            if v.current_order_type == OT_GOTO_STATION && v.order_dest == sid {
+                let mv2 = st.vehicles[v_id.to_u64()]
+                mv2.current_order_type = OT_LOADING
+                mv2.cur_speed = 0u16
+                mv2.vehicle_flags = mv2.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+                mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+                mv2.current_order_time = 0i32
+                mv2.load_unload_ticks = 1u16
+                st.vehicles[v_id.to_u64()] = mv2
+                station_add_loading_vehicle(mut st, sid, v_id)
+                return false
+            }
         } else {
             if road_stop_is_entrance_busy(st, v.tile) {
                 let mv = st.vehicles[v_id.to_u64()]
@@ -2528,6 +2546,28 @@ fn road_veh_check_train_crash(mut st: CommandState, v_id: u32) -> bool fails { s
     return false
 }
 
+/// port of: src/order_cmd.cpp::ProcessOrders (single GOTO_STATION order subset)
+fn road_process_orders(mut st: CommandState, v_id: u32) {
+    let v = st.vehicles[v_id.to_u64()]
+    if v.current_order_type == OT_LOADING || v.current_order_type == OT_LEAVESTATION { return }
+    if !v.has_order {
+        if v.current_order_type != OT_NOTHING {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.current_order_type = OT_NOTHING
+            mv.dest_tile = INVALID_TILE
+            st.vehicles[v_id.to_u64()] = mv
+        }
+        return
+    }
+    if v.current_order_type == v.order_type && v.dest_tile != INVALID_TILE { return }
+    let mv = st.vehicles[v_id.to_u64()]
+    mv.current_order_type = v.order_type
+    if v.order_dest.to_u64() < st.stations.len() {
+        mv.dest_tile = st.stations[v.order_dest.to_u64()].xy
+    }
+    st.vehicles[v_id.to_u64()] = mv
+}
+
 fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malformed } {
     let v0 = st.vehicles[v_id.to_u64()]
     let mv0 = st.vehicles[v_id.to_u64()]
@@ -2553,6 +2593,7 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
         }
         return true
     }
+    road_process_orders(mut st, v_id)
     let c1 = st.vehicles[v_id.to_u64()]
     if c1.current_order_type == OT_LOADING {
         if (c1.vehicle_flags & VEHICLE_FLAG_LOADING_FINISHED) != 0u16 {
