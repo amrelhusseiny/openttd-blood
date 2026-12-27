@@ -1136,3 +1136,5 @@
 - **2026-12-27 M1 CargoPayment structure**: Replaced Vehicle cargo_payment_route_profit/visual_profit/visual_transfer scalars with a real `CargoPayment` arena (`CommandState.cargo_payments`) referenced by `Vehicle.cargo_payment`; final delivery/transfer accounting updates the payment object. Evidence: `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0.
 
 - **2026-12-27 M0 tooling (initial root corpus)**: Added Clang AST extractor (`tools/cpp-ast`), skeleton generator (`tools/skelgen`), port-map and progress tools, `tools/check-all`, and the S0 FFI spike (`tools/s0-spike`); generated `docs/ast` and compiling `port/` skeletons for the extracted root source files (244 total at this checkpoint; subdirectory extraction continues). Evidence: `tools/check-all` -> `CHECK-ALL OK`; `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0; `save-rewrite verified: 11/11`.
+
+- **2026-12-27 M3 core/math_func.cpp port + V1**: Ported `DivideApprox` and `IntSqrt` to `engine/math.blood` and added fndiff math case (10,000 IntSqrt + 10,000 DivideApprox safe-domain cases): `FNDIFF OK case=math lines=20000`.

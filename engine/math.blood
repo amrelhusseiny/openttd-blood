@@ -1,0 +1,36 @@
+// Math helpers.
+// port of: src/core/math_func.cpp::DivideApprox, IntSqrt
+namespace engine
+
+/// port of: src/core/math_func.cpp::DivideApprox
+pub fn divide_approx(a: i32, b: i32) -> i32 {
+    let random_like = ((a + b) * (a - b)) % b
+    let remainder = a % b
+    let ret = a / b
+    let abs_random = if random_like < 0i32 { -random_like } else { random_like }
+    let abs_remainder = if remainder < 0i32 { -remainder } else { remainder }
+    if abs_random < abs_remainder {
+        if (a < 0i32) != (b < 0i32) { return ret - 1i32 }
+        return ret + 1i32
+    }
+    return ret
+}
+
+/// port of: src/core/math_func.cpp::IntSqrt
+pub fn int_sqrt(num_in: u32) -> u32 {
+    let num = num_in
+    let res = 0u32
+    let bit = 1u32 << 30u32
+    while bit > num { bit = bit >> 2u32 }
+    while bit != 0u32 {
+        if num >= std.u32.wrapping_add(res, bit) {
+            num = std.u32.wrapping_sub(num, std.u32.wrapping_add(res, bit))
+            res = std.u32.wrapping_add(res >> 1u32, bit)
+        } else {
+            res = res >> 1u32
+        }
+        bit = bit >> 2u32
+    }
+    if num > res { res = res + 1u32 }
+    return res
+}

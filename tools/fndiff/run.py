@@ -58,6 +58,23 @@ def main():
                 print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
         return 1
     print(f"FNDIFF OK case=date lines={len(cpp_d.splitlines())}")
+    mflags, mentry = flags_for("/core/math_func.cpp")
+    mobj = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/core/math_func.cpp.o"
+    c3 = run(["clang++", "-std=c++20", "-O2", f"-I{ROOT}/oracle/openttd/src"] + mflags +
+             [str(ROOT / "tools/fndiff/math.cpp"), str(mobj), "-lfmt", "-o", "/tmp/fndiff_math"],
+             cwd=mentry["directory"])
+    if c3.returncode != 0:
+        print(c3.stdout + c3.stderr, file=sys.stderr); return 1
+    cpp_m = run(["/tmp/fndiff_math"]).stdout
+    blood_m = run(["/tmp/fndiff_blood", "math"]).stdout
+    if cpp_m != blood_m:
+        print("FNDIFF FAIL math")
+        a = cpp_m.splitlines(); b = blood_m.splitlines()
+        for i in range(min(len(a), len(b))):
+            if a[i] != b[i]:
+                print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
+        return 1
+    print(f"FNDIFF OK case=math lines={len(cpp_m.splitlines())}")
     return 0
 
 if __name__ == "__main__":
