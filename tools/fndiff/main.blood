@@ -100,5 +100,21 @@ pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.
         }
         return
     }
+    if c == "history" {
+        let i = 0u64
+        while i < 10000u64 {
+            let mask = std.u64.wrapping_mul(i, 2654435761u64) ^ (i << 32u64)
+            let cur = ((i * 7u64) % 24u64).to_u32()
+            let hr = if (i % 3u64) == 0u64 { engine.history_month_range() } else if (i % 3u64) == 1u64 { engine.history_quarter_range() } else { engine.history_year_range() }
+            let newmask = engine.update_valid_history(mask, hr, cur)
+            let month = ((i * 11u64) % 12u64).to_u32()
+            let age = ((i * 13u64) % 30u64).to_u32()
+            let valid = engine.is_valid_history(newmask, hr, age, month)
+            let v = if valid { 1u8 } else { 0u8 }
+            std.sys.Stdio.write_out("${newmask} ${cur} ${age} ${month} ${v}\n")?
+            i += 1u64
+        }
+        return
+    }
     fail std.Malformed { at: 0 }
 }

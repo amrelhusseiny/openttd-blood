@@ -109,6 +109,23 @@ def main():
                 print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
         return 1
     print(f"FNDIFF OK case=utf8 lines={len(cpp_u.splitlines())}")
+    hflags, hentry = flags_for("/misc/history.cpp")
+    hobj = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/misc/history.cpp.o"
+    c6 = run(["clang++", "-std=c++20", "-O2", f"-I{ROOT}/oracle/openttd/src"] + hflags +
+             [str(ROOT / "tools/fndiff/history.cpp"), str(hobj), "-lfmt", "-o", "/tmp/fndiff_history"],
+             cwd=hentry["directory"])
+    if c6.returncode != 0:
+        print(c6.stdout + c6.stderr, file=sys.stderr); return 1
+    cpp_h = run(["/tmp/fndiff_history"]).stdout
+    blood_h = run(["/tmp/fndiff_blood", "history"]).stdout
+    if cpp_h != blood_h:
+        print("FNDIFF FAIL history")
+        a = cpp_h.splitlines(); b = blood_h.splitlines()
+        for i in range(min(len(a), len(b))):
+            if a[i] != b[i]:
+                print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
+        return 1
+    print(f"FNDIFF OK case=history lines={len(cpp_h.splitlines())}")
     return 0
 
 if __name__ == "__main__":
