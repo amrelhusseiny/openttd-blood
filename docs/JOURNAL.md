@@ -1112,3 +1112,5 @@
 - **2026-12-27 C7.RS.1 reverse_at_signals=true golden**: Added oracle set-pf-settings script op (sync patch, rebuilt oracle), CommandState pf settings defaults/getters, and ported train red-signal reverse wait counters (oneway/twoway thresholds with DAY_TICKS*2), PBS block guard, and stuck train wait_for_pbs_path/path_backoff_interval logic. Added deterministic c7_reverse_at_signals golden (two trains, red block signal, train5 reverses after wait_oneway threshold and repeats). Evidence: /tmp/c7_verify exit=0; blood test passed=63 failed=0.
 
 - **2026-12-27 C7.MT.1 parallel multi-track signal golden**: Added deterministic c7_train_move_multitrack golden with two parallel rail lines/depots/signals/trains through t=400. Evidence: /tmp/c7_verify exit=0; blood test passed=63 failed=0.
+
+- **2026-12-27 C7.MT.2 crossover multi-track signal golden**: Added deterministic c7_train_move_multitrack_crossover golden with two parallel land rail lines connected by a vertical crossover, signals on both entry tracks, and two trains; second train correctly stops at red signal while first traverses shared block. Evidence: /tmp/c7_verify exit=0; blood test passed=63 failed=0.

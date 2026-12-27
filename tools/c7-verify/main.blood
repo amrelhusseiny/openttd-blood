@@ -1511,6 +1511,33 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=1080 map=ok money_ok\n") catch { _ => return false }
         return true
     }
+    if prefix == "c7_train_move_multitrack_crossover" {
+        let ck = 0u64
+        while ck <= 400u64 {
+            if ck != 0u64 {
+                engine.vehicle_ticks(mut st, 20u64) catch {
+                    _ => { std.sys.Stdio.write_out("${tag} FAIL vehicle_ticks multitrack_crossover ${ck}\n") catch { _ => () }; return false }
+                }
+            }
+            let suffix = "${ck}"
+            if !compare_rng(st, "${root}/oracle/golden/${prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
+            if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
+            if suffix == "0" || suffix == "200" || suffix == "400" {
+                if !compare_map(st, "${root}/oracle/golden/${prefix}_${suffix}.map", "${tag} ${suffix}") { return false }
+            }
+            if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_${suffix}.vehicles", "${tag} ${suffix}", false) { return false }
+            if !compare_train_motion(st, "${root}/oracle/golden/${prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
+            let cs = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_${suffix}.cmdstate") catch { _ => return false }
+            let money = parse_cmdstate_money(cs, 0u8) catch { _ => return false }
+            if st.company_money(0u8) != money {
+                std.sys.Stdio.write_out("${tag} FAIL money ${st.company_money(0u8)} != ${money}\n") catch { _ => () }
+                return false
+            }
+            ck += 20u64
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=400 map=ok money_ok\n") catch { _ => return false }
+        return true
+    }
     if prefix == "c7_train_move_multitrack" {
         let ck = 0u64
         while ck <= 400u64 {
@@ -2331,6 +2358,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c11_station_multipacket", "C11 STATION MULTIPACKET", 14u64) { return 1u8 }
     if !verify_case(root, "c7_reverse_at_signals", "C7 REVERSE AT SIGNALS", 7u64) { return 1u8 }
     if !verify_case(root, "c7_train_move_multitrack", "C7 TRAIN MOVE MULTITRACK", 10u64) { return 1u8 }
+    if !verify_case(root, "c7_train_move_multitrack_crossover", "C7 TRAIN MOVE MULTITRACK CROSSOVER", 12u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }
