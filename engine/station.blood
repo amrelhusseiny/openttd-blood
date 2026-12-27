@@ -147,7 +147,6 @@ pub struct Station {
     random_bits: u16,
     loading_vehicles: Vec<u32>,
     goods: Vec<GoodsEntry>,
-    goods_acceptance: u64,
     always_accepted: u64,
     industries_near: Vec<StationIndustryNear>,
     spread_x: u32,
@@ -270,7 +269,7 @@ pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
         random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods: goods,
-        goods_acceptance: 0u64, always_accepted: 0u64, industries_near: Vec.new<StationIndustryNear>(),
+        always_accepted: 0u64, industries_near: Vec.new<StationIndustryNear>(),
         spread_x: 0u32, spread_y: 0u32, spread_w: 0u32, spread_h: 0u32,
         delete_ctr: 0u8, time_since_load: 255u8, time_since_unload: 255u8, last_vehicle_type: 255u8,
     }
@@ -603,7 +602,12 @@ pub fn station_always_accepted(st: CommandState, sid: u16, cargo: u8) -> bool {
 /// port of: src/station_cmd.cpp::GetAcceptanceAroundStation / UpdateStationAcceptance (base subset)
 pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
     if sid.to_u64() >= st.stations.len() { return }
-    st.stations[sid.to_u64()].goods_acceptance = 0u64
+    let clr = 0u64
+    while clr < st.stations[sid.to_u64()].goods.len() {
+        st.stations[sid.to_u64()].goods[clr].status =
+            st.stations[sid.to_u64()].goods[clr].status & (~GOODS_STATE_ACCEPTANCE)
+        clr += 1u64
+    }
     st.stations[sid.to_u64()].always_accepted = 0u64
     st.stations[sid.to_u64()].industries_near = Vec.new<StationIndustryNear>()
     let spread_x = st.stations[sid.to_u64()].spread_x
@@ -678,18 +682,34 @@ pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
         if mut_amt >= 8u32 { mut_mask = mut_mask | (1u64 << c2.to_u8()) }
         c2 += 1u64
     }
-    st.stations[sid.to_u64()].goods_acceptance = mut_mask
+    let c3 = 0u64
+    while c3 < st.stations[sid.to_u64()].goods.len() && c3 < 64u64 {
+        if (mut_mask & (1u64 << c3.to_u8())) != 0u64 {
+            st.stations[sid.to_u64()].goods[c3].status =
+                st.stations[sid.to_u64()].goods[c3].status | GOODS_STATE_ACCEPTANCE
+        }
+        c3 += 1u64
+    }
 }
 
 pub fn station_accepts_cargo(st: CommandState, sid: u16, cargo: u8) -> bool {
-    if sid.to_u64() < st.stations.len() && cargo < 64u8 {
-        return (st.stations[sid.to_u64()].goods_acceptance & (1u64 << cargo)) != 0u64
+    if sid.to_u64() < st.stations.len() && cargo < 64u8 && cargo.to_u64() < st.stations[sid.to_u64()].goods.len() {
+        return (st.stations[sid.to_u64()].goods[cargo.to_u64()].status & GOODS_STATE_ACCEPTANCE) != 0u8
     }
     return false
 }
 pub fn station_goods_acceptance(st: CommandState, sid: u16) -> u64 {
-    if sid.to_u64() < st.stations.len() { return st.stations[sid.to_u64()].goods_acceptance }
-    return 0u64
+    let mask = 0u64
+    if sid.to_u64() < st.stations.len() {
+        let i = 0u64
+        while i < st.stations[sid.to_u64()].goods.len() && i < 64u64 {
+            if (st.stations[sid.to_u64()].goods[i].status & GOODS_STATE_ACCEPTANCE) != 0u8 {
+                mask = mask | (1u64 << i.to_u8())
+            }
+            i += 1u64
+        }
+    }
+    return mask
 }
 
 pub fn station_delete_ctr(st: CommandState, sid: u16) -> u8 {
