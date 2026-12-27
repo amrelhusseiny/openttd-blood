@@ -294,3 +294,66 @@ pub fn cmd_build_road_stop(
     }
     return mut_cost
 }
+
+/// port of: src/station_cmd.cpp::RemoveRoadStop (base road stop clear subset)
+pub fn remove_road_stop(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    if !is_any_road_stop_tile(st.map, tile) { return cmd_error() }
+    if st.current_company != OWNER_WATER {
+        let own = check_tile_ownership(st, st.map, tile)
+        if own.failed() { return own }
+    }
+    if !(is_drive_through_stop_tile(st.map, tile) && flags.test(DoCommandFlag.Bankrupt)) {
+        let ret = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret.failed() { return ret }
+    }
+    let is_truck = is_truck_stop(st.map, tile)
+    if flags.test(DoCommandFlag.Execute) {
+        let sid = get_station_index(st.map, tile)
+        if sid.to_u64() < st.stations.len() {
+            let station = st.stations[sid.to_u64()]
+            station.facilities = station.facilities & (~(if is_truck { 1u8 << 1u8 } else { 1u8 << 2u8 }))
+            st.stations[sid.to_u64()] = station
+        }
+        do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+    }
+    let category = if is_truck { PRICE_CLEAR_STATION_TRUCK } else { PRICE_CLEAR_STATION_BUS }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(category))
+}
+
+fn can_remove_road_with_stop(st: CommandState, tile: u32) -> CommandCost {
+    if st.current_company == OWNER_WATER { return CommandCost.new() }
+    if get_road_type_tram(st.map, tile) != INVALID_ROADTYPE {
+        let tram_owner = get_road_owner(st.map, tile, ROADTRAMTYPE_TRAM)
+        if tram_owner != OWNER_NONE {
+            let ret = check_ownership(st, tram_owner)
+            if ret.failed() { return ret }
+        }
+    }
+    if get_road_type_road(st.map, tile) != INVALID_ROADTYPE {
+        let road_owner = get_road_owner(st.map, tile, ROADTRAMTYPE_ROAD)
+        if road_owner != OWNER_TOWN && road_owner != OWNER_NONE {
+            let ret = check_ownership(st, road_owner)
+            if ret.failed() { return ret }
+        }
+    }
+    return CommandCost.new()
+}
+
+/// port of: src/station_cmd.cpp::ClearTile_Station (road stop subset)
+pub fn clear_tile_station(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
+    let stype = get_station_type(st.map, tile)
+    if flags.test(DoCommandFlag.Auto) {
+        if stype == STATION_TYPE_TRUCK || stype == STATION_TYPE_BUS {
+            return CommandCost.error(0xFB8u32)
+        }
+        return cmd_error()
+    }
+    if stype == STATION_TYPE_TRUCK || stype == STATION_TYPE_BUS {
+        if is_drive_through_stop_tile(st.map, tile) {
+            let rr = can_remove_road_with_stop(st, tile)
+            if rr.failed() { return rr }
+        }
+        return remove_road_stop(mut st, flags, tile)?
+    }
+    return cmd_error()
+}
