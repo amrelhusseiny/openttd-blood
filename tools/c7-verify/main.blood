@@ -1038,6 +1038,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         } else if r.cmd_id == 7u64 && bytes.len() == 6u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildRailDepot { railtype: bytes[4u64], dir: bytes[5u64] }
+        } else if r.cmd_id == 31u64 && bytes.len() == 5u64 {
+            tile = read_le_u32(bytes, 0u64)
+            cargs = engine.CommandArgs.BuildShipDepot { axis: bytes[4u64] }
         } else if r.cmd_id == 22u64 && bytes.len() == 17u64 {
             tile = read_le_u32(bytes, 0u64)
             cargs = engine.CommandArgs.BuildRoadStop {
@@ -2239,7 +2242,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     }
     if !compare_rng(st, "${root}/oracle/golden/${prefix}_after.c4settings", "${tag} after") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_after.mapchecksum", "${tag} after") { return false }
-    if prefix == "c11_road_stop_build" || prefix == "c11_road_stop_clear" || prefix == "c11_road_stop_remove" {
+    if prefix == "c11_road_stop_build" || prefix == "c11_road_stop_clear" || prefix == "c11_road_stop_remove" || prefix == "c9_ship_build" {
         if !compare_map(st, "${root}/oracle/golden/${prefix}_after.map", "${tag} after") { return false }
     }
     let after_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_after.cmdstate") catch { _ => return false }
@@ -2257,7 +2260,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     if prefix == "c7_cache" {
         if !compare_vehicle_cache(st, "${root}/oracle/golden/${prefix}_after.cache", "${tag} after", false) { return false }
     }
-    if prefix == "c8_rv_build_vehicle" || prefix == "c8_rv_start_stop" || prefix == "c8_rv_sell" || prefix == "c8_rv_service" || prefix == "c8_rv_refit" || prefix == "c8_rv_build_errors" || prefix == "c8_rv_depot_errors" || prefix == "c8_rv_turn_errors" || prefix == "c8_rv_refit_errors" {
+    if prefix == "c8_rv_build_vehicle" || prefix == "c8_rv_start_stop" || prefix == "c8_rv_sell" || prefix == "c8_rv_service" || prefix == "c8_rv_refit" || prefix == "c8_rv_build_errors" || prefix == "c8_rv_depot_errors" || prefix == "c8_rv_turn_errors" || prefix == "c8_rv_refit_errors" || prefix == "c9_ship_build" {
         if !compare_vehicle_detail(st, "${root}/oracle/golden/${prefix}_after.vehicles", "${tag} after", false) { return false }
     }
     std.sys.Stdio.write_out("${tag} OK record=${records.len()} map=ok money_ok\n") catch { _ => return false }
@@ -2309,6 +2312,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c7_collision_delete", "C7 COLLISION DELETE", 12u64) { return 1u8 }
     if !verify_case(root, "c8_rv_build", "C8 RV BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c8_rv_build_vehicle", "C8 RV BUILD VEHICLE", 3u64) { return 1u8 }
+    if !verify_case(root, "c9_ship_build", "C9 SHIP BUILD", 3u64) { return 1u8 }
     if !verify_case(root, "c8_rv_start_stop", "C8 RV START STOP", 5u64) { return 1u8 }
     if !verify_case(root, "c8_rv_sell", "C8 RV SELL", 4u64) { return 1u8 }
     if !verify_case(root, "c8_rv_service", "C8 RV SERVICE", 5u64) { return 1u8 }

@@ -5,6 +5,7 @@
 - M1 real-structure migration substantially done: `Order`/`OrderList`, `GoodsEntry`, `StationCargoList`, `VehicleCargoList`, `CargoPacket`/`Source`, `RoadStop::Entry/Entries`, station acceptance status bits, `CargoPayment`; see `docs/AUDIT.md`.
 - M2 progress: OTTN writer + raw chunk walker (`save-rewrite verified: 11/11`); DATE/VIEW/PLYR/STNN/ORDL decoded into canonical `tools/savedump` and matched against 21 oracle state fields/lines for all 11 saves (`savedump verified: 11/11`), plus non-empty ORDL `orders.sav` (`SAVEDUMP ORDERS OK count=3`). Remaining chunks: BKOR/STNN goods/cargo, PLYR nested economy, ORDR legacy, VEHS nested cargo/current-order fields, etc. DEPT and VEHS order refs done.
 - M3 start: `src/core/math_func.cpp` ported (`engine/math.blood`) and FUNCTION-VERIFIED via `tools/fndiff`; RNG/date fndiff cases also green.
+- C9 start: ship depot + ship vehicle build golden passes (`C9 SHIP BUILD OK record=3 map=ok money_ok`); next ship movement/start-stop/sell.
 
 ## Blood files touched recently
 - `engine/vehicle.blood`: real `Order`, `OrderList`, `CargoPayment` structs; `Vehicle.current_order`, `orders`, `cur_real_order_index`, `cur_implicit_order_index`, `cargo_list`, `cargo_payment`.
@@ -19,7 +20,7 @@
 - Latest commits: `a7f8ff7` M0 tooling, `c953cdf` CargoPayment, `e103575` math_func fndiff; `tools/check-all` -> `CHECK-ALL OK`; `/tmp/c7_verify` exit=0; `blood test` passed=64 failed=0; `save-rewrite verified: 11/11`; `FNDIFF OK case=rng/date/math`.
 
 ## IN PROGRESS
-- M0 complete; M2 chunk decode continues (next: STNN goods/cargo, VEHS nested order/cargo refs, PLYR nested economy), then M3/C9-C14/D-G.
+- M0 complete; M2 chunk decode continues (next: STNN goods/cargo, BKOR, PLYR nested economy, VEHS nested cargo/current-order fields), C9 ship movement next, then M3/C10-C14/D-G.
 - Next: finish M0 all-file AST/skeleton corpus; continue M2 full chunk reader/dump; M3 core files; C9-C14 and D-G per `/workspace/TARGET.md`.
 
 ## Exact next command

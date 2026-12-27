@@ -1,0 +1,72 @@
+// Ship construction base path and ship depot helpers.
+// port of: src/ship_cmd.cpp::CmdBuildShip
+// port of: src/water_map.h::GetShipDepotDirection/GetShipDepotNorthTile
+// port of: src/direction_func.h::XYNSToDiagDir/DiagDirToDir
+namespace engine
+
+/// port of: src/water_map.h::GetShipDepotDirection
+pub fn get_ship_depot_direction(map: GameMap, tile: u32) -> u8 {
+    let axis = get_ship_depot_axis(map, tile)
+    let part = get_ship_depot_part(map, tile)
+    return (axis * 3u8) ^ (part * 2u8)
+}
+
+/// port of: src/water_map.h::GetShipDepotNorthTile
+pub fn get_ship_depot_north_tile(map: GameMap, tile: u32) -> u32 {
+    let tile2 = get_other_ship_depot_tile(map, tile)
+    return if tile < tile2 { tile } else { tile2 }
+}
+
+/// port of: src/ship_cmd.cpp::CmdBuildShip (base ship depot path)
+pub fn cmd_build_ship(
+    mut st: CommandState, flags: DoCommandFlags, tile_in: u32, eid: u16,
+) -> (CommandCost, Option<u32>) fails { std.Malformed } {
+    if eid >= st.engines.len().to_u16() { return (cmd_error(), .None) }
+    let e = st.engines[eid.to_u64()]
+    if e.vtype != VEHICLE_TYPE_SHIP { return (cmd_error(), .None) }
+    let tile = get_ship_depot_north_tile(st.map, tile_in)
+    let vid: Option<u32> = .None
+    if flags.test(DoCommandFlag.Execute) {
+        let alloc = vehicle_allocate(mut st, VEHICLE_TYPE_SHIP)
+        if alloc is .None { return (cmd_error(), .None) }
+        let new_id = if alloc is .Some(i) { i } else { return (cmd_error(), .None) }
+        vid = .Some(new_id)
+        let v = st.vehicles[new_id.to_u64()]
+        let mut_v = v
+        let dir = get_ship_depot_direction(st.map, tile) * 2u8 + 1u8
+        let x = (tile_x(st.map, tile) * TILE_SIZE).to_i32() + 8i32
+        let y = (tile_y(st.map, tile) * TILE_SIZE).to_i32() + 8i32
+        let z = get_tile_max_z(st.map, tile) * TILE_HEIGHT
+        mut_v.vtype = VEHICLE_TYPE_SHIP
+        mut_v.direction = dir
+        mut_v.owner = st.current_company
+        mut_v.tile = tile
+        mut_v.x_pos = x
+        mut_v.y_pos = y
+        mut_v.z_pos = z
+        mut_v.vehstatus = VEHSTATE_HIDDEN | VEHSTATE_STOPPED | VEHSTATE_DEFAULT_PALETTE
+        mut_v.spritenum = e.image_index
+        mut_v.cargo_type = e.cargo_type
+        mut_v.cargo_cap = e.capacity
+        mut_v.refit_cap = 0u16
+        mut_v.last_station_visited = 0xFFFFu16
+        mut_v.last_loading_station = 0xFFFFu16
+        mut_v.engine_type = eid
+        mut_v.reliability = e.reliability
+        mut_v.reliability_spd_dec = e.reliability_spd_dec
+        mut_v.max_age = engine_life_length_days(e)
+        mut_v.service_interval = 360u16
+        mut_v.date_of_last_service = st.calendar_date
+        mut_v.date_of_last_service_newgrf = st.calendar_date
+        mut_v.build_year = st.year
+        mut_v.sprite_query = true
+        mut_v.random_bits = (st.random_next() & 0xFFFFu32).to_u16()
+        if (e.flags & ENGINE_FLAG_EXCLUSIVE_PREVIEW) != 0u8 {
+            mut_v.vehicle_flags = mut_v.vehicle_flags | VEHICLE_FLAG_BUILT_AS_PROTOTYPE
+        }
+        mut_v.cached_cargo_age_period = e.cargo_age_period
+        mut_v.group_id = 0xFFFEu16
+        st.vehicles[new_id.to_u64()] = mut_v
+    }
+    return (CommandCost.new(), vid)
+}

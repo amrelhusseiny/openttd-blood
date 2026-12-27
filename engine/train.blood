@@ -615,6 +615,9 @@ pub fn cmd_build_vehicle(
     if is_road_depot_tile(st.map, tile) {
         return cmd_build_vehicle_road(mut st, flags, tile, eid, use_free_vehicles, cargo)?
     }
+    if is_ship_depot_tile(st.map, tile) {
+        return cmd_build_vehicle_ship(mut st, flags, tile, eid, use_free_vehicles, cargo)?
+    }
     if !is_rail_depot_tile(st.map, tile) || !is_tile_owner(st.map, tile, st.current_company) {
         return cmd_error()
     }
@@ -693,6 +696,54 @@ pub fn cmd_build_vehicle(
     return value
 }
 
+
+/// port of: src/vehicle_cmd.cpp::CmdBuildVehicle (ship depot branch)
+fn cmd_build_vehicle_ship(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, eid: u16,
+    use_free_vehicles: bool, cargo: u8,
+) -> CommandCost fails { std.Malformed } {
+    let _ = use_free_vehicles
+    if !is_ship_depot_tile(st.map, tile) || !is_tile_owner(st.map, tile, st.current_company) {
+        return cmd_error()
+    }
+    if !is_engine_buildable(st, eid, VEHICLE_TYPE_SHIP, st.current_company) {
+        return CommandCost.error(STR_ERROR_RAIL_VEHICLE_NOT_AVAILABLE + VEHICLE_TYPE_SHIP.to_u32())
+    }
+    if cargo >= 64u8 && is_valid_cargo_type(st, cargo) { return cmd_error() }
+    let e = st.engines[eid.to_u64()]
+    let value = CommandCost.expense_cost(EXPENSES_NEW_VEHICLES, engine_get_cost(st, eid))
+    let default_cargo = e.cargo_type
+    if !is_valid_cargo_type(st, default_cargo) { return cmd_error() }
+    if !vehicle_can_allocate(st, 1u64) {
+        return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME)
+    }
+    let unit_num = if flags.test(DoCommandFlag.QueryCost) || flags.test(DoCommandFlag.AutoReplace) {
+        0u16
+    } else { get_free_unit_number(st, VEHICLE_TYPE_SHIP) }
+    if unit_num == 0xFFFFu16 { return CommandCost.error(STR_ERROR_TOO_MANY_VEHICLES_IN_GAME) }
+    let saved0 = st.random_state0()
+    let saved1 = st.random_state1()
+    let build = cmd_build_ship(mut st, flags, tile, eid)?
+    let build_ret = build.0
+    let built_vid = build.1
+    value.add_cost(build_ret.get_cost())
+    if build_ret.failed() {
+        value.add_command_cost(build_ret)
+        st.set_random(saved0, saved1)
+        return value
+    }
+    if value.succeeded() && built_vid is .Some(vid) {
+        if flags.test(DoCommandFlag.Execute) {
+            let v = st.vehicles[vid.to_u64()]
+            let mut_v = v
+            mut_v.unitnumber = unit_num
+            mut_v.value = value.get_cost()
+            st.vehicles[vid.to_u64()] = mut_v
+            use_unit_id(mut st, mut_v.owner, VEHICLE_TYPE_SHIP, unit_num)
+        }
+    }
+    return value
+}
 
 /// port of: src/vehicle_func.h::IsCompanyBuildableVehicleType
 fn is_company_buildable_vehicle_type(vtype: u8) -> bool {
