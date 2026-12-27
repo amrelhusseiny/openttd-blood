@@ -51,7 +51,7 @@ dump-vehicle-detail $GOLD/c7_pbs_depot_100.vehicles
 dump-train-motion $GOLD/c7_pbs_depot_100.motion
 dump-map $GOLD/c7_pbs_depot_100.map
 dump-vehicle-cache $GOLD/c7_pbs_depot_100.cache
-cmd clear 1492
+cmd build-rail-depot 1492 0 1
 vehicle-ticks 50
 dump-command-state $GOLD/c7_pbs_depot_150.cmdstate
 dump-c4-settings $GOLD/c7_pbs_depot_150.c4settings
@@ -59,6 +59,7 @@ dump-map-checksum $GOLD/c7_pbs_depot_150.mapchecksum
 dump-vehicle-detail $GOLD/c7_pbs_depot_150.vehicles
 dump-train-motion $GOLD/c7_pbs_depot_150.motion
 dump-map $GOLD/c7_pbs_depot_150.map
+cmd clear 1492
 vehicle-ticks 50
 dump-command-state $GOLD/c7_pbs_depot_200.cmdstate
 dump-c4-settings $GOLD/c7_pbs_depot_200.c4settings
