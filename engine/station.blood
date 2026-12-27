@@ -451,3 +451,12 @@ pub fn station_remove_loading_vehicle(mut st: CommandState, sid: u16, v_id: u32)
         i += 1u64
     }
 }
+
+/// port of: src/roadstop.cpp::RoadStop::IsDriveThroughRoadStopContinuation
+pub fn is_drive_through_road_stop_continuation(map: GameMap, rs_tile: u32, next_tile: u32) -> bool {
+    return is_tile_type(map, next_tile, TILE_STATION) &&
+        get_station_index(map, next_tile) == get_station_index(map, rs_tile) &&
+        get_station_type(map, next_tile) == get_station_type(map, rs_tile) &&
+        is_drive_through_stop_tile(map, next_tile) &&
+        get_drive_through_stop_axis(map, next_tile) == get_drive_through_stop_axis(map, rs_tile)
+}

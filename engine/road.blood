@@ -2140,6 +2140,19 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
         let stop_matches = (is_bus && is_bus_stop(st.map, v.tile)) || (!is_bus && is_truck_stop(st.map, v.tile))
         if v.last_station_visited != sid && get_tile_owner(st.map, v.tile) == v.owner && stop_matches {
             if (v.road_state & 0x04u8) == 0u8 {
+                let next_tile = tile_add_by_diag_dir(st.map, v.tile, dir_to_diag_dir(v.direction))
+                let compat = if v.road_type == ROADTYPE_TRAM { 2u64 } else { 1u64 }
+                if is_drive_through_stop_tile(st.map, v.tile) &&
+                    is_drive_through_road_stop_continuation(st.map, v.tile, next_tile) &&
+                    has_tile_any_road_type(st.map, next_tile, compat) {
+                    let mv = st.vehicles[v_id.to_u64()]
+                    mv.road_frame = std.u8.wrapping_add(mv.road_frame, 1u8)
+                    mv.x_pos = x
+                    mv.y_pos = y
+                    st.vehicles[v_id.to_u64()] = mv
+                    let _ = road_update_z_and_inclination(mut st, v_id, true)?
+                    return true
+                }
                 let mv = st.vehicles[v_id.to_u64()]
                 mv.road_state = mv.road_state | 0x04u8
                 mv.last_station_visited = sid
