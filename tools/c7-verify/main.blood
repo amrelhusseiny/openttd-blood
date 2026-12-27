@@ -485,10 +485,10 @@ priv fn compare_train_motion(st: engine.CommandState, path: str, tag: str) -> bo
 priv fn compare_move_checkpoint(root: str, st: engine.CommandState, tag: str, move_prefix: str, suffix: str) -> bool needs { std.sys.Fs, std.sys.Stdio } {
     if !compare_rng(st, "${root}/oracle/golden/${move_prefix}_${suffix}.c4settings", "${tag} ${suffix}") { return false }
     if !compare_map_checksum(st, "${root}/oracle/golden/${move_prefix}_${suffix}.mapchecksum", "${tag} ${suffix}") { return false }
-    if move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" {
+    if move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision" || move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete" || move_prefix == "c8_rv_move" || move_prefix == "c8_rv_reverse" || move_prefix == "c8_rv_curve" {
         if !compare_map(st, "${root}/oracle/golden/${move_prefix}_${suffix}.map", "${tag} ${suffix}") { return false }
     }
-    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse"
+    let only_trains = move_prefix != "c8_rv_move" && move_prefix != "c8_rv_reverse" && move_prefix != "c8_rv_curve"
     if !compare_vehicle_detail(st, "${root}/oracle/golden/${move_prefix}_${suffix}.vehicles", "${tag} ${suffix}", only_trains) { return false }
     if !compare_train_motion(st, "${root}/oracle/golden/${move_prefix}_${suffix}.motion", "${tag} ${suffix}") { return false }
     if suffix == "0" || suffix == "200" || suffix == "600" || (move_prefix == "c7_train_move_reverse" && suffix == "150") || (move_prefix == "c7_train_move_bridge" && suffix == "1200") || (move_prefix == "c7_train_move_tunnel" && suffix == "1200") || (move_prefix == "c7_train_move_crossing" && suffix == "1000") || ((move_prefix == "c7_train_move_pbs" || move_prefix == "c7_pbs_oneway" || move_prefix == "c7_pbs_oneway_block" || move_prefix == "c7_pbs_remove" || move_prefix == "c7_pbs_depot" || move_prefix == "c7_pbs_convert" || move_prefix == "c7_collision") && (suffix == "100" || suffix == "300")) || ((move_prefix == "c7_collision_anim" || move_prefix == "c7_collision_delete") && (suffix == "60" || suffix == "96" || suffix == "200")) || (move_prefix == "c7_collision_delete" && suffix == "4544") {
@@ -1081,9 +1081,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=600 map=ok money_ok\n") catch { _ => return false }
         return true
     }
-    if prefix == "c8_rv_move" || prefix == "c8_rv_reverse" {
+    if prefix == "c8_rv_move" || prefix == "c8_rv_reverse" || prefix == "c8_rv_curve" {
         if !compare_move_checkpoint(root, st, tag, prefix, "0") { return false }
-        let rv_end = if prefix == "c8_rv_reverse" { 160u64 } else { 60u64 }
+        let rv_end = if prefix == "c8_rv_curve" { 140u64 } else if prefix == "c8_rv_reverse" { 160u64 } else { 60u64 }
         let rv_tick = 10u64
         while rv_tick <= rv_end {
             engine.vehicle_ticks(mut st, 10u64) catch {
@@ -1093,7 +1093,7 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             if !compare_move_checkpoint(root, st, tag, prefix, suffix) { return false }
             rv_tick += 10u64
         }
-        let rv_done = if prefix == "c8_rv_reverse" { 160u64 } else { 60u64 }
+        let rv_done = if prefix == "c8_rv_curve" { 140u64 } else if prefix == "c8_rv_reverse" { 160u64 } else { 60u64 }
         std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=${rv_done} map=ok money_ok\n") catch { _ => return false }
         return true
     }
@@ -1267,5 +1267,6 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_tram_depot", "C8 RV TRAM DEPOT", 4u64) { return 1u8 }
     if !verify_case(root, "c8_rv_move", "C8 RV MOVE", 8u64) { return 1u8 }
     if !verify_case(root, "c8_rv_reverse", "C8 RV REVERSE", 6u64) { return 1u8 }
+    if !verify_case(root, "c8_rv_curve", "C8 RV CURVE", 8u64) { return 1u8 }
     return 0u8
 }
