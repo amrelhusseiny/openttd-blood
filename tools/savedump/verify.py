@@ -61,10 +61,30 @@ def main():
             ok += 1
             print(f"SAVEDUMP OK {name} fields={len(check_keys)}")
     print(f"savedump verified: {ok}/{len(SAVES)}")
+    # DEPT chunk check (corpus transport saves have one depot each).
+    depot_expect = {"rail": (2599, 712223), "road": (2599, 712223), "ship": (129, 712223)}
+    depot_ok = 0
+    for name in SAVES:
+        r = subprocess.run(["/tmp/savedump", str(ROOT / "oracle/saves" / f"{name}.sav")], capture_output=True, text=True)
+        depots = [l for l in r.stdout.splitlines() if l.startswith("depot ")]
+        if name in depot_expect:
+            xy, date = depot_expect[name]
+            want = [f"depot 0 xy {xy} date {date}"]
+            if depots == want: depot_ok += 1
+            else: print(f"SAVEDUMP DEPOT FAIL {name}: got {depots} want {want}")
+        else:
+            if depots == []: depot_ok += 1
+            else: print(f"SAVEDUMP DEPOT FAIL {name}: unexpected {depots}")
+    print(f"SAVEDUMP DEPOTS OK {depot_ok}/{len(SAVES)}")
     # Non-empty ORDL order list check against the oracle dump-order-state golden.
     r = subprocess.run(["/tmp/savedump", str(ROOT / "oracle/saves/orders.sav")], capture_output=True, text=True)
     if r.returncode != 0:
         print(f"SAVEDUMP ORDERS FAIL rc={r.returncode} {r.stderr}"); return 1
+    vorders = {}
+    for line in r.stdout.splitlines():
+        if line.startswith("vorders "):
+            parts = line.split()
+            vorders[int(parts[1])] = int(parts[2])
     got_orders = []
     cur_list = None
     for line in r.stdout.splitlines():
@@ -73,16 +93,13 @@ def main():
         elif line.startswith("order "):
             parts = line.split()
             idx, oi = int(parts[1]), int(parts[2])
+            vid = next((v for v, ref in vorders.items() if ref == idx + 1), idx)
             vals = {}
             for k in range(3, len(parts), 2):
                 vals[parts[k]] = int(parts[k + 1])
             typ, flags, dest, refit = vals["type"], vals["flags"], vals["dest"], vals["refit"]
-            got_orders.append(f"{oi} type {typ & 0x0f} nonstop {(typ >> 6) & 3} stoploc {(typ >> 4) & 3} load {(flags >> 4) & 7} unload {flags & 7} dest {dest} refit {refit}")
-    want_orders = []
-    for l in (ROOT / "oracle/golden/m2_orders.orders").read_text().splitlines():
-        if l.startswith("order "):
-            parts = l.split()
-            want_orders.append(" ".join([parts[2]] + parts[3:]))
+            got_orders.append(f"order {vid} {oi} type {typ & 0x0f} nonstop {(typ >> 6) & 3} stoploc {(typ >> 4) & 3} load {(flags >> 4) & 7} unload {flags & 7} dest {dest} refit {refit}")
+    want_orders = [l for l in (ROOT / "oracle/golden/m2_orders.orders").read_text().splitlines() if l.startswith("order ")]
     if got_orders != want_orders:
         print("SAVEDUMP ORDERS FAIL")
         for i in range(max(len(got_orders), len(want_orders))):

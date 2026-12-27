@@ -14,6 +14,7 @@ pub fn main() -> u8 {
         let comps = saveload.read_save_companies(data.view_of()) catch { _ => return 1u8 }
         let stations = saveload.read_save_stations(data.view_of()) catch { _ => return 1u8 }
         let order_lists = saveload.read_save_order_lists(data.view_of()) catch { _ => return 1u8 }
+        let depots = saveload.read_save_depots(data.view_of()) catch { _ => return 1u8 }
         let vehicles = saveload.read_save_vehicles(data.view_of()) catch { _ => return 1u8 }
         let towns = saveload.read_save_towns(data.view_of()) catch { _ => return 1u8 }
         let inds = saveload.read_save_industries(data.view_of()) catch { _ => return 1u8 }
@@ -47,6 +48,13 @@ pub fn main() -> u8 {
             std.sys.Stdio.write_out("station ${st.index()} xy ${st.xy()} owner ${st.owner()} facilities ${st.facilities()} cargo 0\n") catch { _ => return 1u8 }
             si += 1u64
         }
+        std.sys.Stdio.write_out("depots ${depots.len()}\n") catch { _ => return 1u8 }
+        let di = 0u64
+        while di < depots.len() {
+            let dp = depots[di]
+            std.sys.Stdio.write_out("depot ${dp.index()} xy ${dp.xy()} date ${dp.build_date()}\n") catch { _ => return 1u8 }
+            di += 1u64
+        }
         std.sys.Stdio.write_out("orderlists ${order_lists.len()}\n") catch { _ => return 1u8 }
         let oi = 0u64
         while oi < order_lists.len() {
@@ -67,6 +75,7 @@ pub fn main() -> u8 {
         while vi < vehicles.len() {
             let v = vehicles[vi]
             std.sys.Stdio.write_out("vehicle ${v.index} type ${v.vtype} tile ${v.tile} dest ${v.dest_tile} speed ${v.cur_speed} dir ${v.direction} owner ${v.owner} cargo_type ${v.cargo_type} cargo ${v.cargo_count} cargo_cap ${v.cargo_cap} profit ${v.profit_this_year}\n") catch { _ => return 1u8 }
+            std.sys.Stdio.write_out("vorders ${v.index} ${v.orders}\n") catch { _ => return 1u8 }
             vi += 1u64
         }
         std.sys.Stdio.write_out("towns ${towns.len()}\n") catch { _ => return 1u8 }

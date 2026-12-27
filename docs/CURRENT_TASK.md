@@ -3,7 +3,7 @@
 ## Active milestone
 - M0 COMPLETE: all 482 runtime C++ files extracted (`docs/ast`), 483 compiling skeletons in `port/`, `docs/PORT_MAP.md` and `PROGRESS.md` generated, `tools/check-all` -> `CHECK-ALL OK`.
 - M1 real-structure migration substantially done: `Order`/`OrderList`, `GoodsEntry`, `StationCargoList`, `VehicleCargoList`, `CargoPacket`/`Source`, `RoadStop::Entry/Entries`, station acceptance status bits, `CargoPayment`; see `docs/AUDIT.md`.
-- M2 progress: OTTN writer + raw chunk walker (`save-rewrite verified: 11/11`); DATE/VIEW/PLYR/STNN/ORDL decoded into canonical `tools/savedump` and matched against 21 oracle state fields/lines for all 11 saves (`savedump verified: 11/11`), plus non-empty ORDL `orders.sav` (`SAVEDUMP ORDERS OK count=3`). Remaining chunks: DEPT/BKOR/STNN goods, PLYR nested economy, ORDR legacy, VEHS nested orders/cargo, etc.
+- M2 progress: OTTN writer + raw chunk walker (`save-rewrite verified: 11/11`); DATE/VIEW/PLYR/STNN/ORDL decoded into canonical `tools/savedump` and matched against 21 oracle state fields/lines for all 11 saves (`savedump verified: 11/11`), plus non-empty ORDL `orders.sav` (`SAVEDUMP ORDERS OK count=3`). Remaining chunks: BKOR/STNN goods/cargo, PLYR nested economy, ORDR legacy, VEHS nested cargo/current-order fields, etc. DEPT and VEHS order refs done.
 - M3 start: `src/core/math_func.cpp` ported (`engine/math.blood`) and FUNCTION-VERIFIED via `tools/fndiff`; RNG/date fndiff cases also green.
 
 ## Blood files touched recently

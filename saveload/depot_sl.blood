@@ -1,0 +1,89 @@
+// OpenTTD 16.0 DEPT chunk reader (depot scalar fields).
+// port of: src/saveload/depot_sl.cpp::DEPTChunkHandler, _depot_desc
+namespace saveload
+
+pub struct SaveDepot {
+    index: u16,
+    xy: u32,
+    town: u32,
+    town_cn: u16,
+    name: str,
+    build_date: i32,
+}
+
+pub fn SaveDepot.xy(d: SaveDepot) -> u32 { return d.xy }
+pub fn SaveDepot.index(d: SaveDepot) -> u16 { return d.index }
+pub fn SaveDepot.build_date(d: SaveDepot) -> i32 { return d.build_date }
+
+fn depot_read_be(bytes: [u8], pos: u64, size: u8) -> u64 {
+    let v = 0u64
+    let i = 0u8
+    while i < size {
+        v = (v << 8u64) | bytes[pos + i.to_u64()].to_u64()
+        i += 1u8
+    }
+    return v
+}
+
+fn depot_signed(v: u64, size: u8) -> i64 {
+    if size == 8u8 { return v.to_i64() }
+    let bits = size.to_u64() * 8u64
+    let sign = 1u64 << (bits - 1u64)
+    if v >= sign { return v.to_i64() - (1i64 << bits.to_i64()) }
+    return v.to_i64()
+}
+
+/// port of: src/saveload/depot_sl.cpp::DEPTChunkHandler::Load
+pub fn read_save_depots(file_bytes: [u8]) -> Vec<SaveDepot> fails { std.Malformed } {
+    let raw = decompress_savegame(file_bytes)?
+    let r = raw.view_of()
+    let span = find_chunk_span(r, "DEPT")?
+    if !span.2 { return Vec.new<SaveDepot>() }
+    let hdr = parse_simple_table_header(r, span.0, span.1)?
+    let fields = hdr.0
+    let pos = hdr.1
+    let out: Vec<SaveDepot> = []
+    let index = 0u16
+    let mut_pos = pos
+    while mut_pos < span.1 {
+        let ol = read_simple_gamma(r, mut_pos)?
+        let obj_len = ol.0
+        let obj_start = ol.1
+        if obj_len == 0u64 { break }
+        let obj_end = obj_start + obj_len - 1u64
+        if obj_end > span.1 { fail std.Malformed { at: obj_start } }
+        let d = SaveDepot { index: index, xy: 0u32, town: 0u32, town_cn: 0u16, name: "".clone(), build_date: 0i32 }
+        let p = obj_start
+        let fi = 0u64
+        while fi < fields.len() && p < obj_end {
+            let storage = fields[fi].storage
+            let key = fields[fi].key.clone()
+            fi += 1u64
+            let low = storage & 0x0Fu8
+            if low == 10u8 {
+                let sl = read_simple_gamma(r, p)?
+                let s_start = sl.1
+                let s_len = sl.0
+                p = s_start + s_len
+                if p > obj_end { fail std.Malformed { at: s_start } }
+                let sv = std.text.from_utf8_slice(r[s_start..p]) catch { _ => "".clone() }
+                if key == "name" { d.name = sv }
+            } else {
+                let sz = table_field_size(low)
+                if sz == 0u8 { fail std.Malformed { at: p } }
+                if p + sz.to_u64() > obj_end { fail std.Malformed { at: p } }
+                let v = depot_read_be(r, p, sz)
+                p = p + sz.to_u64()
+                if key == "xy" { d.xy = v.to_u32() }
+                else if key == "town" { d.town = v.to_u32() }
+                else if key == "town_cn" { d.town_cn = v.to_u16() }
+                else if key == "build_date" { d.build_date = depot_signed(v, sz).to_i32() }
+            }
+        }
+        if p != obj_end { fail std.Malformed { at: p } }
+        out.push(d)
+        index = index + 1u16
+        mut_pos = obj_end
+    }
+    return out
+}
