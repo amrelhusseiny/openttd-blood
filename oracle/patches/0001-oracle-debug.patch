@@ -1006,10 +1006,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..192ebc0
+index 0000000..702b597
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,579 @@
+@@ -0,0 +1,587 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1021,6 +1021,7 @@ index 0000000..192ebc0
 +#include "command_func.h"
 +#include "rail_cmd.h"
 +#include "road_cmd.h"
++#include "roadveh_cmd.h"
 +#include "tunnelbridge_cmd.h"
 +#include "station_cmd.h"
 +#include "tree_cmd.h"
@@ -1547,6 +1548,13 @@ index 0000000..192ebc0
 +		Vehicle *v = Vehicle::GetIfValid(veh_id);
 +		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
 +		(void)Command<Commands::ForceTrainProceed>::Post(STR_ERROR_CAN_T_MAKE_TRAIN_PASS_SIGNAL, location, veh_id);
++		return true;
++	}
++	if (name == "turn-road-vehicle-post") {
++		VehicleID veh_id = VehicleID(ArgU32(args, 2));
++		Vehicle *v = Vehicle::GetIfValid(veh_id);
++		TileIndex location = v != nullptr ? v->tile : TileIndex(0);
++		(void)Command<Commands::TurnRoadVehicle>::Post(STR_ERROR_CAN_T_BUILD_BRIDGE_HERE, location, veh_id);
 +		return true;
 +	}
 +	if (name == "refit-vehicle-post") {

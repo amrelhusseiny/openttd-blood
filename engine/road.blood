@@ -2088,6 +2088,34 @@ fn road_vehicle_tick(mut st: CommandState, v_id: u32) -> bool fails { std.Malfor
     return true
 }
 
+/// port of: src/roadveh_cmd.cpp::CmdTurnRoadVeh
+pub fn cmd_turn_road_veh(mut st: CommandState, flags: DoCommandFlags, veh_id: u32) -> CommandCost fails { std.Malformed } {
+    let vopt = vehicle_by_id(st, veh_id)
+    if vopt is .None { return cmd_error() }
+    let v = if vopt is .Some(x) { x } else { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_ROAD || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
+    if (v.vehstatus & (VEHSTATE_STOPPED | VEHSTATE_CRASHED)) != 0u8 ||
+        v.breakdown_ctr != 0u8 || v.overtaking != 0u8 ||
+        v.road_state == 0xFFu8 || v.road_state == 0xFEu8 ||
+        v.current_order_type == OT_LOADING {
+        return cmd_error()
+    }
+    if is_normal_road_tile(st.map, v.tile) && get_disallowed_road_directions(st.map, v.tile) != 0u8 {
+        return cmd_error()
+    }
+    if is_tile_type(st.map, v.tile, TILE_TUNNELBRIDGE) &&
+        dir_to_diag_dir(v.direction) == get_tunnel_bridge_direction(st.map, v.tile) {
+        return cmd_error()
+    }
+    if flags.test(DoCommandFlag.Execute) {
+        let mv = st.vehicles[veh_id.to_u64()]
+        mv.reverse_ctr = 180u8
+        st.vehicles[veh_id.to_u64()] = mv
+    }
+    return CommandCost.new()
+}
+
 test "road tile track status matches C++ road tables" {
     let map = GameMap.new(8u32, 8u32)
     let settings = TerrainSettings.defaults()
