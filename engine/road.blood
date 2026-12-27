@@ -1603,6 +1603,28 @@ fn road_find_path_to_dest(mut st: CommandState, v_id: u32, tile: u32, enterdir: 
         (!is_tile_owner(st.map, tile, v.owner) || get_road_depot_direction(st.map, tile) == enterdir) {
         mut_td_bits = 0u16
     }
+    mut_td_bits = mut_td_bits & diagdir_reaches_trackdirs(enterdir)
+    if mut_td_bits == 0u16 {
+        let rev: Vec<u8> = [6u8, 7u8, 14u8, 15u8]
+        let rtd = rev[enterdir.to_u64()]
+        if (ts.signals & (1u16 << rtd.to_u16())) != 0u16 { return 0xFFu8 }
+        return rtd
+    }
+    if v.reverse_ctr != 0u8 {
+        if v.road_type != ROADTYPE_TRAM {
+            let mv = st.vehicles[v_id.to_u64()]
+            mv.reverse_ctr = 0u8
+            st.vehicles[v_id.to_u64()] = mv
+            if v.tile != tile {
+                let rev: Vec<u8> = [6u8, 7u8, 14u8, 15u8]
+                let rtd = rev[enterdir.to_u64()]
+                if (ts.signals & (1u16 << rtd.to_u16())) != 0u16 { return 0xFFu8 }
+                return rtd
+            }
+        } else {
+            fail std.Malformed { at: tile.to_u64() }
+        }
+    }
     let mut_bits2 = 0u16
     let i = 0u8
     while i < 16u8 {
@@ -1694,7 +1716,7 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 return false
             }
             mut_tile = v.tile
-            mut_start_frame = 1u8
+            mut_start_frame = 0u8
         }
         let rdp = road_drive_entry(false, dir + 16u8, mut_start_frame)
         let x = (tile_x(st.map, mut_tile) * TILE_SIZE).to_i32() + rdp.0.to_i32()

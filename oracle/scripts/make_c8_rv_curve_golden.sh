@@ -27,7 +27,7 @@ dump-train-motion $GOLD/c8_rv_curve_0.motion
 dump-map $GOLD/c8_rv_curve_0.map
 dump-vehicle-cache $GOLD/c8_rv_curve_0.cache
 EOF3
-for t in 10 20 30 40 50 60 70 80 90 100 110 120 130 140; do
+for t in 10 20 30 40 50 60 70 80 90 100 110 120 130 140 150 160 170 180 190 200 210 220 230 240; do
     cat >> "$SCRIPT" <<EOF3
 vehicle-ticks 10
 dump-command-state $GOLD/c8_rv_curve_${t}.cmdstate
