@@ -1,0 +1,539 @@
+{
+  "constants": [
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 29,
+      "name": "NETWORK_COORDINATOR_DELAY_BETWEEN_UPDATES",
+      "storage": "static",
+      "type": "const std::chrono::seconds",
+      "values": [
+        "30"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 30,
+      "name": "_network_coordinator_client",
+      "storage": null,
+      "type": "ClientNetworkCoordinatorSocketHandler",
+      "values": []
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 31,
+      "name": "_network_server_connection_type",
+      "storage": null,
+      "type": "ConnectionType",
+      "values": [
+        "0"
+      ]
+    },
+    {
+      "constexpr": false,
+      "file": null,
+      "kind": "VarDecl",
+      "line": 32,
+      "name": "_network_server_invite_code",
+      "storage": null,
+      "type": "std::string",
+      "values": []
+    }
+  ],
+  "enums": [],
+  "file": "src/network/network_coordinator.cpp",
+  "functions": [
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "ShowErrorMessage",
+        "UpdateNetworkGameWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 127,
+      "name": "ReceiveGameCoordinatorError",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetEncodedString",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "ShowErrorMessage",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 178,
+      "name": "ReceiveGameCoordinatorRegisterAck",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "CheckGameCompatibility",
+        "ClearGRFConfigList",
+        "DebugPrint",
+        "DeserializeNetworkGameInfo",
+        "IsVisibleSeverity",
+        "NetworkGameListAddItem",
+        "NetworkGameListRemoveExpired",
+        "UpdateNetworkGameWindow",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 238,
+      "name": "ReceiveGameCoordinatorListing",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 271,
+      "name": "ReceiveGameCoordinatorConnecting",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 291,
+      "name": "ReceiveGameCoordinatorConnectFailed",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "Create",
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 300,
+      "name": "ReceiveGameCoordinatorDirectConnect",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "Stun",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 318,
+      "name": "ReceiveGameCoordinatorStunRequest",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "Create",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 328,
+      "name": "ReceiveGameCoordinatorStunConnect",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "DeserializeGRFIdentifierWithName",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 362,
+      "name": "ReceiveGameCoordinatorNewGRFLookup",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "ShowNetworkAskRelay",
+        "Turn",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 375,
+      "name": "ReceiveGameCoordinatorTurnConnect",
+      "storage": null,
+      "type": "_Bool (Packet &)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 423,
+      "name": "StartTurnConnection",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [
+        "Create",
+        "NetworkCoordinatorConnectionString",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 432,
+      "name": "Connect",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "SetWindowDirty"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 445,
+      "name": "CloseConnection",
+      "storage": null,
+      "type": "NetworkRecvStatus (_Bool)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "SetWindowDirty",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move",
+        "to_underlying"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 465,
+      "name": "Register",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "GetCurrentNetworkServerGameInfo",
+        "IsVisibleSeverity",
+        "SerializeNetworkGameInfo",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move",
+        "now",
+        "zero"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 493,
+      "name": "SendServerUpdate",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 510,
+      "name": "GetListing",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 531,
+      "name": "ConnectToServer",
+      "storage": null,
+      "type": "void (std::string_view, TCPServerConnecter *)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 562,
+      "name": "ConnectFailure",
+      "storage": null,
+      "type": "void (std::string_view, uint8_t)"
+    },
+    {
+      "calls": [
+        "AcceptConnection",
+        "DebugPrint",
+        "GetName",
+        "IsVisibleSeverity",
+        "ValidateClient",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 586,
+      "name": "ConnectSuccess",
+      "storage": null,
+      "type": "void (std::string_view, int, NetworkAddress &)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "make_unique",
+        "move"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 630,
+      "name": "StunResult",
+      "storage": null,
+      "type": "void (std::string_view, uint8_t, _Bool)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 646,
+      "name": "CloseStunHandler",
+      "storage": null,
+      "type": "void (std::string_view, uint8_t)"
+    },
+    {
+      "calls": [
+        "CloseWindowByClass"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 673,
+      "name": "CloseTurnHandler",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 692,
+      "name": "CloseToken",
+      "storage": null,
+      "type": "void (std::string_view)"
+    },
+    {
+      "calls": [],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 709,
+      "name": "CloseAllConnections",
+      "storage": null,
+      "type": "void (void)"
+    },
+    {
+      "calls": [
+        "DebugPrint",
+        "IsVisibleSeverity",
+        "compile_string_to_view",
+        "format",
+        "ignore_unused",
+        "now"
+      ],
+      "file": null,
+      "kind": "FunctionDecl",
+      "line": 741,
+      "name": "SendReceive",
+      "storage": null,
+      "type": "void (void)"
+    }
+  ],
+  "types": [
+    {
+      "bases": [
+        "TCPConnecter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "token",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "tracking_number",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 35,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetPeerAddress"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "NetworkDirectConnecter",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "TCPConnecter"
+      ],
+      "fields": [
+        {
+          "bits": false,
+          "name": "token",
+          "type": "std::string"
+        },
+        {
+          "bits": false,
+          "name": "tracking_number",
+          "type": "uint8_t"
+        },
+        {
+          "bits": false,
+          "name": "family",
+          "type": "uint8_t"
+        }
+      ],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 63,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "GetPeerAddress"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "NetworkReuseStunConnecter",
+      "tag": "class"
+    },
+    {
+      "bases": [
+        "TCPConnecter"
+      ],
+      "fields": [],
+      "file": null,
+      "kind": "CXXRecordDecl",
+      "line": 103,
+      "methods": [
+        {
+          "calls": [],
+          "name": "OnFailure",
+          "type": "void (void)"
+        },
+        {
+          "calls": [
+            "now"
+          ],
+          "name": "OnConnect",
+          "type": "void (int)"
+        }
+      ],
+      "name": "NetworkCoordinatorConnecter",
+      "tag": "class"
+    }
+  ]
+}
