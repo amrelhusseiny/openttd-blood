@@ -913,6 +913,7 @@ pub enum CommandArgs {
     RemoveRail { track: u8 },
     RemoveRailLong { end_tile: u32, start_tile: u32, track: u8 },
     BuildRailDepot { railtype: u8, dir: u8 },
+    BuildRoadDepot { roadtype: u8, dir: u8 },
     BuildSignal { track: u8, sigtype: u8, sigvar: u8, convert: bool, skip: bool, ctrl: bool, cycle_start: u8, cycle_stop: u8, num_dir_cycle: u8, signals_copy: u8 },
     RemoveSignal { track: u8 },
     ConvertRail { area_start: u32, totype: u8, diagonal: bool },
@@ -1103,6 +1104,10 @@ fn run_command_proc(mut st: CommandState, cmd: u64, flags: DoCommandFlags, tile:
     } else if cmd == 7u64 { // Commands::BuildRailDepot
         if args is CommandArgs.BuildRailDepot { railtype, dir } {
             return cmd_build_train_depot(mut st, flags, tile, railtype, dir)?
+        }
+    } else if cmd == 27u64 { // Commands::BuildRoadDepot
+        if args is CommandArgs.BuildRoadDepot { roadtype, dir } {
+            return cmd_build_road_depot(mut st, flags, tile, roadtype, dir)?
         }
     } else if cmd == 8u64 { // Commands::BuildSignal
         if args is CommandArgs.BuildSignal {

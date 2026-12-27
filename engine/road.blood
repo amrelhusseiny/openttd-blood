@@ -236,6 +236,101 @@ pub fn set_road_type(mut map: GameMap, tile: u32, rtt: u8, rt: u8) {
     else { set_road_type_road(mut map, tile, rt) }
 }
 
+/// port of: src/road_map.h::GetRoadDepotDirection
+pub fn get_road_depot_direction(map: GameMap, tile: u32) -> u8 {
+    return map.tiles[tile.to_u64()].m5 & 0x03u8
+}
+
+/// port of: src/road_map.h::SetRoadDepotExitDirection
+pub fn set_road_depot_exit_direction(mut map: GameMap, tile: u32, dir: u8) {
+    let t = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile { m5: (t.m5 & 0xFCu8) | (dir & 0x03u8), ..t }
+}
+
+/// port of: src/road_map.h::MakeRoadDepot
+pub fn make_road_depot(
+    mut map: GameMap, settings: TerrainSettings, tile: u32, owner: u8,
+    depot_id: u16, dir: u8, rt: u8,
+) {
+    set_tile_type(mut map, settings, tile, TILE_ROAD)
+    set_tile_owner(mut map, tile, owner)
+    let t0 = map.tiles[tile.to_u64()]
+    map.tiles[tile.to_u64()] = Tile {
+        m2: depot_id,
+        m3: 0u8,
+        m4: INVALID_ROADTYPE,
+        m5: (ROADTILE_DEPOT << 6u8) | (dir & 0x03u8),
+        m6: t0.m6 & 0x03u8,
+        m7: owner,
+        m8: (INVALID_ROADTYPE.to_u16()) << 6u16,
+        ..t0
+    }
+    let rtt = if rt == ROADTYPE_TRAM { ROADTRAMTYPE_TRAM } else { ROADTRAMTYPE_ROAD }
+    set_road_type(mut map, tile, rtt, rt)
+    set_road_owner(mut map, tile, ROADTRAMTYPE_TRAM, owner)
+}
+
+/// port of: src/road.cpp::ValParamRoadType (base road/tram availability subset)
+pub fn val_param_road_type(st: CommandState, rt: u8) -> bool {
+    let _ = st
+    return rt < ROADTYPE_END && (rt == ROADTYPE_ROAD || rt == ROADTYPE_TRAM)
+}
+
+/// port of: src/road_cmd.cpp::CmdBuildRoadDepot
+pub fn cmd_build_road_depot(
+    mut st: CommandState, flags: DoCommandFlags, tile: u32, rt: u8, dir: u8,
+) -> CommandCost fails { std.Malformed } {
+    if !val_param_road_type(st, rt) || !is_valid_diag_dir(dir) { return cmd_error() }
+    let cost = CommandCost.expense(EXPENSES_CONSTRUCTION)
+    let tileh = get_tile_slope(st.map, tile)
+    if tileh != SLOPE_FLAT {
+        if !st.terrain.build_on_slopes { return CommandCost.error(STR_ERROR_FLAT_LAND_REQUIRED) }
+        if !can_build_depot_by_tileh(dir, tileh) {
+            return CommandCost.error(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION)
+        }
+        cost.add_cost(st.price(PRICE_BUILD_FOUNDATION))
+    }
+
+    let rotate_existing_depot = false
+    if is_road_depot_tile(st.map, tile) &&
+        (if has_tile_road_type(st.map, tile, ROADTRAMTYPE_TRAM) { rt == get_road_type_tram(st.map, tile) } else { rt == get_road_type_road(st.map, tile) }) {
+        let ret = check_tile_ownership(st, st.map, tile)
+        if ret.failed() { return ret }
+        if dir == get_road_depot_direction(st.map, tile) { return CommandCost.new() }
+        let ret2 = ensure_no_vehicle_on_ground(mut st, tile)
+        if ret2.failed() { return ret2 }
+        rotate_existing_depot = true
+    }
+
+    if !rotate_existing_depot {
+        let ret = do_command_at(mut st, 4u64, flags, tile, CommandArgs.None)?
+        cost.add_command_cost(ret)
+        if cost.failed() { return cost }
+        if is_bridge_above(st.map, tile) {
+            let height_diff = get_tile_max_z(st.map, tile) + 3i32 -
+                get_bridge_height(st.map, get_southern_bridge_end(st.map, tile))
+            if height_diff > 0i32 {
+                return command_cost_with_param(0x1078u32, (height_diff * TILE_HEIGHT_STEP).to_u64())
+            }
+        }
+        if !depot_can_allocate(st) { return cmd_error() }
+    }
+
+    if flags.test(DoCommandFlag.Execute) {
+        if rotate_existing_depot {
+            set_road_depot_exit_direction(mut st.map, tile, dir)
+        } else {
+            if depot_create(mut st, tile) is .Some(did) {
+                make_road_depot(mut st.map, st.terrain, tile, st.current_company, did, dir, rt)
+                // MakeDefaultName(d) name/town assignment belongs to C5/C12.
+            }
+        }
+        // MarkTileDirtyByTile is viewport-only; road infrastructure counts belong to C12.
+    }
+    cost.add_cost(st.price(6i64)) // Price::BuildDepotRoad
+    return cost
+}
+
 /// port of: src/road_map.h::MakeRoadNormal
 pub fn make_road_normal(mut map: GameMap, settings: TerrainSettings, tile: u32, bits: u8, road_rt: u8, tram_rt: u8, town: u16, road: u8, tram: u8) {
     set_tile_type(mut map, settings, tile, TILE_ROAD)
@@ -773,6 +868,22 @@ fn remove_road_normal(mut st: CommandState, tile: u32, flags: DoCommandFlags, pi
     return cost
 }
 
+/// port of: src/road_cmd.cpp::RemoveRoadDepot
+fn remove_road_depot(mut st: CommandState, tile: u32, flags: DoCommandFlags) -> CommandCost fails { std.Malformed } {
+    if st.current_company != OWNER_WATER {
+        let ret = check_tile_ownership(st, st.map, tile)
+        if ret.failed() { return ret }
+    }
+    let ret = ensure_no_vehicle_on_ground(mut st, tile)
+    if ret.failed() { return ret }
+    if flags.test(DoCommandFlag.Execute) {
+        let did = get_depot_index(st.map, tile)
+        depot_delete(mut st, did)
+        do_clear_square(mut st.map, st.terrain, tile, st.generating_world)
+    }
+    return CommandCost.expense_cost(EXPENSES_CONSTRUCTION, st.price(31i64)) // Price::ClearDepotRoad
+}
+
 /// port of: src/road_cmd.cpp::ClearTile_Road (normal-road subset)
 pub fn clear_tile_road(mut st: CommandState, flags: DoCommandFlags, tile: u32) -> CommandCost fails { std.Malformed } {
     if is_level_crossing_tile(st.map, tile) {
@@ -812,6 +923,10 @@ pub fn clear_tile_road(mut st: CommandState, flags: DoCommandFlags, tile: u32) -
             return ret
         }
         return CommandCost.error(0x104Du32)
+    }
+    if is_road_depot_tile(st.map, tile) {
+        if flags.test(DoCommandFlag.Auto) { return CommandCost.error(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED) }
+        return remove_road_depot(mut st, tile, flags)?
     }
     fail std.Malformed { at: tile.to_u64() }
 }
