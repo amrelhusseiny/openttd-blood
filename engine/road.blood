@@ -2235,6 +2235,10 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 mv.current_order_type = OT_LOADING
                 mv.cur_speed = 0u16
                 mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+                if v.current_order_type == OT_GOTO_STATION && v.order_dest == sid {
+                    mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_TIMETABLE_STARTED
+                    mv.current_order_time = 0i32
+                }
                 mv.load_unload_ticks = 1u16
                 st.vehicles[v_id.to_u64()] = mv
                 station_add_loading_vehicle(mut st, sid, v_id)
@@ -2559,11 +2563,13 @@ fn road_process_orders(mut st: CommandState, v_id: u32) {
         }
         return
     }
-    if v.current_order_type == v.order_type && v.dest_tile != INVALID_TILE { return }
+    let mut_dest = if v.order_index == 0u8 { v.order_dest0 } else { v.order_dest1 }
+    if v.current_order_type == v.order_type && v.order_dest == mut_dest && v.dest_tile != INVALID_TILE { return }
     let mv = st.vehicles[v_id.to_u64()]
     mv.current_order_type = v.order_type
-    if v.order_dest.to_u64() < st.stations.len() {
-        mv.dest_tile = st.stations[v.order_dest.to_u64()].xy
+    mv.order_dest = mut_dest
+    if mut_dest.to_u64() < st.stations.len() {
+        mv.dest_tile = st.stations[mut_dest.to_u64()].xy
     }
     st.vehicles[v_id.to_u64()] = mv
 }
@@ -2601,6 +2607,10 @@ fn road_veh_controller(mut st: CommandState, v_id: u32) -> bool fails { std.Malf
             let mv = st.vehicles[v_id.to_u64()]
             mv.current_order_type = OT_LEAVESTATION
             mv.refit_cap = mv.cargo_cap
+            if mv.order_count > 0u8 {
+                let next_idx = mv.order_index + 1u8
+                mv.order_index = if next_idx >= mv.order_count { 0u8 } else { next_idx }
+            }
             st.vehicles[v_id.to_u64()] = mv
             let sid = c1.last_station_visited
             station_remove_loading_vehicle(mut st, sid, v_id)
