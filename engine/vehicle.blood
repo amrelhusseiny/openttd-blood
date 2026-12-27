@@ -54,6 +54,7 @@ pub const VEHICLE_FLAG_SERVICE_INTERVAL_IS_PERCENT: u16 = 1u16 << 9u16
 pub const VEHICLE_FLAG_DRIVING_BACKWARDS: u16 = 1u16 << 10u16
 pub const VEHICLE_FLAG_BUILT_AS_PROTOTYPE: u16 = 1u16 << 2u16
 pub const VEHICLE_FLAG_LOADING_FINISHED: u16 = 1u16 << 0u16
+pub const VEHICLE_FLAG_CARGO_UNLOADING: u16 = 1u16 << 1u16
 pub const VEHICLE_FLAG_TIMETABLE_STARTED: u16 = 1u16 << 3u16
 pub const VEHICLE_FLAG_STOP_LOADING: u16 = 1u16 << 6u16
 
@@ -144,6 +145,13 @@ pub struct Vehicle {
     cargo_cap: u16,
     refit_cap: u16,
     cargo_count: u32,
+    cargo_first_station: u16,
+    cargo_source_xy: u32,
+    cargo_travelled_x: i32,
+    cargo_travelled_y: i32,
+    cargo_periods: u16,
+    cargo_feeder_share: i64,
+    cargo_payment_visual_transfer: i64,
     profit_this_year: i64,
     profit_last_year: i64,
     value: i64,
@@ -256,6 +264,13 @@ fn default_vehicle(index: u32, vtype: u8) -> Vehicle {
         cargo_cap: 0u16,
         refit_cap: 0u16,
         cargo_count: 0u32,
+        cargo_first_station: 0xFFFFu16,
+        cargo_source_xy: INVALID_TILE,
+        cargo_travelled_x: 0i32,
+        cargo_travelled_y: 0i32,
+        cargo_periods: 0u16,
+        cargo_feeder_share: 0i64,
+        cargo_payment_visual_transfer: 0i64,
         profit_this_year: 0i64,
         profit_last_year: 0i64,
         value: 0i64,

@@ -73,3 +73,47 @@ pub fn recompute_prices(pack: PricesPack, construction_cost: i64, vehicle_costs:
 pub fn economy_is_in_recession(st: CommandState) -> bool {
     return st.economy_fluct <= 0i16
 }
+
+/// port of: src/economy.cpp::BigMulS
+fn big_mul_s(a: i32, b: i32, shift: u8) -> i32 {
+    return ((a.to_i64() * b.to_i64()) >> shift.to_i64()).to_i32()
+}
+
+/// port of: src/economy.cpp::GetTransportedGoodsIncome (base table subset, inflation 1.0, aging 100%)
+pub fn get_transported_goods_income(st: CommandState, num_pieces: u32, dist: u32, transit_periods: u16, cargo: u8) -> i64 {
+    if cargo.to_u64() >= st.cargoes.specs.len() { return 0i64 }
+    let spec = st.cargoes.specs[cargo.to_u64()]
+    let current_payment = (spec.initial_payment * 65536i64) >> 16i64
+    let periods1 = spec.transit0.to_i32()
+    let periods2 = spec.transit1.to_i32()
+    let transit = transit_periods.to_i32()
+    let over1 = if transit - periods1 > 0i32 { transit - periods1 } else { 0i32 }
+    let over2 = if over1 - periods2 > 0i32 { over1 - periods2 } else { 0i32 }
+    let mut_over_max = 31i32 - 255i32
+    if periods2 > -(mut_over_max) {
+        mut_over_max = mut_over_max + (transit - periods1)
+    } else {
+        mut_over_max = mut_over_max + 2i32 * (transit - periods1) - periods2
+    }
+    if mut_over_max > 0i32 {
+        let time_factor_num = 2i32 * 31i32 * 16i32 * 16i32
+        let time_factor_den = mut_over_max + 2i32 * 16i32
+        let mut_tf = time_factor_num / time_factor_den
+        if mut_tf < 1i32 { mut_tf = 1i32 }
+        let a = dist.to_i32() * mut_tf * num_pieces.to_i32()
+        return big_mul_s(a, current_payment.to_i32(), 25u8).to_i64()
+    } else {
+        let mut_tf = 255i32 - over1 - over2
+        if mut_tf < 31i32 { mut_tf = 31i32 }
+        let a = dist.to_i32() * mut_tf * num_pieces.to_i32()
+        return big_mul_s(a, current_payment.to_i32(), 21u8).to_i64()
+    }
+}
+
+/// port of: src/economy.cpp::CargoPayment::PayTransfer (feeder share default 75%)
+pub fn cargo_pay_transfer(st: CommandState, cargo: u8, count: u32, dist: u32, periods: u16, feeder_share: i64) -> i64 {
+    let income = get_transported_goods_income(st, count, dist, periods, cargo)
+    let mut_profit = -feeder_share + income
+    mut_profit = (mut_profit * 75i64) / 100i64
+    return mut_profit
+}

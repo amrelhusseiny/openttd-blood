@@ -8,6 +8,24 @@ pub const ROADSTOP_BUS: u8 = 0u8
 pub const ROADSTOP_TRUCK: u8 = 1u8
 pub const GFX_TRUCK_BUS_DRIVETHROUGH_OFFSET: u8 = 4u8
 
+/// port of: src/cargopacket.h::CargoPacket (metadata subset)
+@derive(Copy)
+pub struct CargoMeta {
+    first_station: u16,
+    source_xy: u32,
+    travelled_x: i32,
+    travelled_y: i32,
+    periods: u16,
+    feeder_share: i64,
+}
+
+pub fn CargoMeta.empty() -> CargoMeta {
+    return CargoMeta {
+        first_station: 0xFFFFu16, source_xy: 0xFFFFFFFFu32,
+        travelled_x: 0i32, travelled_y: 0i32, periods: 0u16, feeder_share: 0i64,
+    }
+}
+
 pub struct Station {
     active: bool,
     index: u16,
@@ -18,6 +36,7 @@ pub struct Station {
     random_bits: u16,
     loading_vehicles: Vec<u32>,
     goods_waiting: Vec<u32>,
+    goods_meta: Vec<CargoMeta>,
 }
 
 /// port of: src/roadstop_base.h::RoadStop (state subset)
@@ -110,14 +129,16 @@ pub fn road_stop_leave_bay(mut st: CommandState, tile: u32, bay1: bool) {
 
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
     let goods: Vec<u32> = []
+    let metas: Vec<CargoMeta> = []
     let gi = 0u64
     while gi < 64u64 {
         goods.push(0u32)
+        metas.push(CargoMeta.empty())
         gi += 1u64
     }
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
-        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods,
+        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods, goods_meta: metas,
     }
 }
 
@@ -761,8 +782,28 @@ pub fn station_cargo_waiting(st: CommandState, sid: u16, cargo: u8) -> u32 {
 pub fn station_add_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) {
     if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
         let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+        if cur == 0u32 && amount > 0u32 {
+            let m = CargoMeta.empty()
+            m.first_station = sid
+            st.stations[sid.to_u64()].goods_meta[cargo.to_u64()] = m
+        }
         st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + amount
     }
+}
+pub fn station_add_cargo_packet(mut st: CommandState, sid: u16, cargo: u8, amount: u32, meta: CargoMeta) {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+        if cur == 0u32 && amount > 0u32 {
+            st.stations[sid.to_u64()].goods_meta[cargo.to_u64()] = meta
+        }
+        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + amount
+    }
+}
+pub fn station_cargo_meta(st: CommandState, sid: u16, cargo: u8) -> CargoMeta {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_meta.len() {
+        return st.stations[sid.to_u64()].goods_meta[cargo.to_u64()]
+    }
+    return CargoMeta.empty()
 }
 pub fn station_take_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) -> u32 {
     if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {

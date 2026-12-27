@@ -2192,6 +2192,11 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                 }
                 mv2.current_order_time = 0i32
                 mv2.load_unload_ticks = 1u16
+                let pre_flags = if mv2.order_index == 0u8 { mv2.order_flags0 } else { mv2.order_flags1 }
+                let pre_unload = pre_flags & 0x07u8
+                if mv2.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8) {
+                    mv2.vehicle_flags = mv2.vehicle_flags | VEHICLE_FLAG_CARGO_UNLOADING
+                }
                 st.vehicles[v_id.to_u64()] = mv2
                 station_add_loading_vehicle(mut st, sid, v_id)
                 return false
@@ -2248,6 +2253,11 @@ fn individual_road_vehicle_controller(mut st: CommandState, v_id: u32) -> bool f
                     mv.current_order_time = 0i32
                 }
                 mv.load_unload_ticks = 1u16
+                let pre_flags = if mv.order_index == 0u8 { mv.order_flags0 } else { mv.order_flags1 }
+                let pre_unload = pre_flags & 0x07u8
+                if mv.cargo_count > 0u32 && (pre_unload == 1u8 || pre_unload == 2u8) {
+                    mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_CARGO_UNLOADING
+                }
                 st.vehicles[v_id.to_u64()] = mv
                 station_add_loading_vehicle(mut st, sid, v_id)
                 return false

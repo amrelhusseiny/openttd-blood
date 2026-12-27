@@ -4511,24 +4511,99 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                     if mut_ticks == 0u16 {
                         let cur_flags = if lv.order_index == 0u8 { lv.order_flags0 } else { lv.order_flags1 }
                         let load_type = (cur_flags >> 4u8) & 0x07u8
+                        let unload_type = cur_flags & 0x07u8
                         let full_load = load_type == 2u8 || load_type == 3u8
                         let mut_loaded = 0u32
                         let mut_cap_left = 0u32
+                        if (lv.vehicle_flags & VEHICLE_FLAG_CARGO_UNLOADING) != 0u16 && unload_type != 4u8 {
+                            let amount = if lv.cargo_count < 5u32 { lv.cargo_count } else { 5u32 }
+                            let mut_unloaded = 0u32
+                            if amount > 0u32 && (unload_type == 1u8 || unload_type == 2u8) {
+                                // Station acceptance not modeled yet: Unload/Transfer move cargo to waiting.
+                                let cur_tile = lv.tile
+                                let tx = (cur_tile & 0xFFu32).to_i32()
+                                let ty = ((cur_tile >> 8u8) & 0xFFu32).to_i32()
+                                let local_x = lv.cargo_travelled_x - tx
+                                let local_y = lv.cargo_travelled_y - ty
+                                let abs_x = if local_x < 0i32 { -local_x } else { local_x }
+                                let abs_y = if local_y < 0i32 { -local_y } else { local_y }
+                                let dist_travelled = abs_x + abs_y
+                                let mut_dist = dist_travelled.to_u32()
+                                if lv.cargo_source_xy != 0xFFFFFFFFu32 {
+                                    let sx = (lv.cargo_source_xy & 0xFFu32).to_i32()
+                                    let sy = ((lv.cargo_source_xy >> 8u8) & 0xFFu32).to_i32()
+                                    let ddx = sx - tx
+                                    let ddy = sy - ty
+                                    let adx = if ddx < 0i32 { -ddx } else { ddx }
+                                    let ady = if ddy < 0i32 { -ddy } else { ddy }
+                                    let dist_src = (adx + ady).to_u32()
+                                    if dist_src < mut_dist { mut_dist = dist_src }
+                                }
+                                let feeder_part = if lv.cargo_count > 0u32 { (lv.cargo_feeder_share * amount.to_i64()) / lv.cargo_count.to_i64() } else { 0i64 }
+                                let share = cargo_pay_transfer(st, lv.cargo_type, amount, mut_dist, lv.cargo_periods, feeder_part)
+                                let mut_meta = CargoMeta.empty()
+                                mut_meta.first_station = lv.cargo_first_station
+                                mut_meta.source_xy = lv.cargo_source_xy
+                                mut_meta.travelled_x = lv.cargo_travelled_x - tx
+                                mut_meta.travelled_y = lv.cargo_travelled_y - ty
+                                mut_meta.periods = lv.cargo_periods
+                                mut_meta.feeder_share = lv.cargo_feeder_share + share
+                                station_add_cargo_packet(mut st, lv.last_station_visited, lv.cargo_type, amount, mut_meta)
+                                let mv_pay = st.vehicles[vid.to_u64()]
+                                mv_pay.cargo_payment_visual_transfer = mv_pay.cargo_payment_visual_transfer + share
+                                mv_pay.cargo_feeder_share = mv_pay.cargo_feeder_share + share
+                                st.vehicles[vid.to_u64()] = mv_pay
+                                mut_unloaded = amount
+                            }
+                            let mv = st.vehicles[vid.to_u64()]
+                            mv.cargo_count = lv.cargo_count - mut_unloaded
+                            if mut_unloaded > 0u32 && mv.cargo_count == 0u32 {
+                                // TriggerVehicleRandomisation(Empty): one Random() call for base chain.
+                                let _ = st.random_next()
+                            }
+                            mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_STOP_LOADING)
+                            mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+                            if mv.cargo_count == 0u32 || mut_unloaded == 0u32 {
+                                mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_CARGO_UNLOADING)
+                            }
+                            mv.load_unload_ticks = 20u16
+                            st.vehicles[vid.to_u64()] = mv
+                        } else {
+                        let mut_meta = CargoMeta.empty()
                         if load_type != 4u8 && lv.cargo_count < lv.cargo_cap.to_u32() {
                             let waiting = station_cargo_waiting(st, lv.last_station_visited, lv.cargo_type)
                             if waiting > 0u32 {
                                 mut_cap_left = lv.cargo_cap.to_u32() - lv.cargo_count
                                 let amount = if mut_cap_left < 5u32 { mut_cap_left } else { 5u32 }
+                                mut_meta = station_cargo_meta(st, lv.last_station_visited, lv.cargo_type)
                                 mut_loaded = station_take_cargo_waiting(mut st, lv.last_station_visited, lv.cargo_type, amount)
                             }
                         }
                         let mv = st.vehicles[vid.to_u64()]
+                        if mv.cargo_payment_visual_transfer != 0i64 {
+                            mv.profit_this_year = mv.profit_this_year + (mv.cargo_payment_visual_transfer << 8i64)
+                            mv.cargo_payment_visual_transfer = 0i64
+                        }
                         mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_STOP_LOADING)
                         if mut_loaded > 0u32 {
                             if lv.cargo_count == 0u32 {
                                 // TriggerVehicleRandomisation(NewCargo + AnyNewCargo): two Random() calls for base chain.
                                 let _ = st.random_next()
                                 let _ = st.random_next()
+                            }
+                            if lv.cargo_count == 0u32 {
+                                let tile = mv.tile
+                                let tx = (tile & 0xFFu32).to_i32()
+                                let ty = ((tile >> 8u8) & 0xFFu32).to_i32()
+                                if mut_meta.source_xy == 0xFFFFFFFFu32 { mut_meta.source_xy = tile }
+                                mut_meta.travelled_x = mut_meta.travelled_x + tx
+                                mut_meta.travelled_y = mut_meta.travelled_y + ty
+                                mv.cargo_first_station = mut_meta.first_station
+                                mv.cargo_source_xy = mut_meta.source_xy
+                                mv.cargo_travelled_x = mut_meta.travelled_x
+                                mv.cargo_travelled_y = mut_meta.travelled_y
+                                mv.cargo_periods = mut_meta.periods
+                                mv.cargo_feeder_share = mut_meta.feeder_share
                             }
                             mv.cargo_count = mv.cargo_count + mut_loaded
                             mv.refit_cap = mv.cargo_cap
@@ -4547,6 +4622,7 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                             }
                         }
                         st.vehicles[vid.to_u64()] = mv
+                        }
                     } else {
                         let mv = st.vehicles[vid.to_u64()]
                         mv.load_unload_ticks = mut_ticks
