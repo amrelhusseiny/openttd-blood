@@ -1110,20 +1110,21 @@ pub fn cmd_start_stop_vehicle(
     if vopt is .None { return cmd_error() }
     let v = if vopt is .Some(x) { x } else { return cmd_error() }
     if !is_company_buildable_vehicle_type(v.vtype) { return cmd_error() }
-    if v.vtype != VEHICLE_TYPE_TRAIN || (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
+    if v.vtype != VEHICLE_TYPE_TRAIN && v.vtype != VEHICLE_TYPE_ROAD { fail std.Malformed { at: veh_id.to_u64() } }
+    if (v.subtype & GVSF_FRONT) == 0u8 { return cmd_error() }
     if v.owner != st.current_company { return CommandCost.error(STR_ERROR_OWNED_BY) }
     if (v.vehstatus & VEHSTATE_CRASHED) != 0u8 {
         return CommandCost.error(STR_ERROR_VEHICLE_IS_DESTROYED)
     }
-    if (v.vehstatus & VEHSTATE_STOPPED) != 0u8 && v.cached_power == 0u32 {
+    if v.vtype == VEHICLE_TYPE_TRAIN && (v.vehstatus & VEHSTATE_STOPPED) != 0u8 && v.cached_power == 0u32 {
         return CommandCost.error(STR_ERROR_TRAIN_START_NO_POWER)
     }
     // Base engines have no start/stop NewGRF callback; evaluate flag does not alter behavior.
     if flags.test(DoCommandFlag.Execute) {
         let mv = st.vehicles[veh_id.to_u64()]
         mv.vehstatus = mv.vehstatus ^ VEHSTATE_STOPPED
+        if mv.vtype != VEHICLE_TYPE_TRAIN { mv.cur_speed = 0u16 }
         st.vehicles[veh_id.to_u64()] = mv
-        // Trains keep cur_speed (stopping is gradual); current speed is zero in depot.
     }
     return CommandCost.new()
 }
