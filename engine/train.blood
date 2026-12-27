@@ -4512,13 +4512,39 @@ fn call_vehicle_ticks_subset(mut st: CommandState) fails { std.Malformed } {
                         let cur_flags = if lv.order_index == 0u8 { lv.order_flags0 } else { lv.order_flags1 }
                         let load_type = (cur_flags >> 4u8) & 0x07u8
                         let full_load = load_type == 2u8 || load_type == 3u8
-                        let finished = if full_load { lv.cargo_count >= lv.cargo_cap.to_u32() } else { true }
+                        let mut_loaded = 0u32
+                        let mut_cap_left = 0u32
+                        if load_type != 4u8 && lv.cargo_count < lv.cargo_cap.to_u32() {
+                            let waiting = station_cargo_waiting(st, lv.last_station_visited, lv.cargo_type)
+                            if waiting > 0u32 {
+                                mut_cap_left = lv.cargo_cap.to_u32() - lv.cargo_count
+                                let amount = if mut_cap_left < 5u32 { mut_cap_left } else { 5u32 }
+                                mut_loaded = station_take_cargo_waiting(mut st, lv.last_station_visited, lv.cargo_type, amount)
+                            }
+                        }
                         let mv = st.vehicles[vid.to_u64()]
-                        mv.load_unload_ticks = 20u16
-                        if finished {
-                            mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_LOADING_FINISHED
-                        } else {
+                        mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_STOP_LOADING)
+                        if mut_loaded > 0u32 {
+                            if lv.cargo_count == 0u32 {
+                                // TriggerVehicleRandomisation(NewCargo + AnyNewCargo): two Random() calls for base chain.
+                                let _ = st.random_next()
+                                let _ = st.random_next()
+                            }
+                            mv.cargo_count = mv.cargo_count + mut_loaded
+                            mv.refit_cap = mv.cargo_cap
+                            mv.load_unload_ticks = 20u16
                             mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+                            if !full_load && mut_loaded < mut_cap_left {
+                                mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_STOP_LOADING
+                            }
+                        } else {
+                            let finished = if full_load { mv.cargo_count >= mv.cargo_cap.to_u32() } else { true }
+                            mv.load_unload_ticks = 20u16
+                            if finished {
+                                mv.vehicle_flags = mv.vehicle_flags | VEHICLE_FLAG_LOADING_FINISHED
+                            } else {
+                                mv.vehicle_flags = mv.vehicle_flags & (~VEHICLE_FLAG_LOADING_FINISHED)
+                            }
                         }
                         st.vehicles[vid.to_u64()] = mv
                     } else {

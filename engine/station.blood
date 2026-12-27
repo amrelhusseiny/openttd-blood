@@ -17,6 +17,7 @@ pub struct Station {
     facilities: u8,
     random_bits: u16,
     loading_vehicles: Vec<u32>,
+    goods_waiting: Vec<u32>,
 }
 
 /// port of: src/roadstop_base.h::RoadStop (state subset)
@@ -108,9 +109,15 @@ pub fn road_stop_leave_bay(mut st: CommandState, tile: u32, bay1: bool) {
 }
 
 pub fn Station.new(id: u16, xy: u32, owner: u8, town: u16) -> Station {
+    let goods: Vec<u32> = []
+    let gi = 0u64
+    while gi < 64u64 {
+        goods.push(0u32)
+        gi += 1u64
+    }
     return Station {
         active: true, index: id, xy: xy, owner: owner, town: town, facilities: 0u8,
-        random_bits: 0u16, loading_vehicles: Vec.new<u32>(),
+        random_bits: 0u16, loading_vehicles: Vec.new<u32>(), goods_waiting: goods,
     }
 }
 
@@ -725,4 +732,26 @@ pub fn cmd_modify_order(
         }
     }
     return CommandCost.new()
+}
+
+pub fn station_cargo_waiting(st: CommandState, sid: u16, cargo: u8) -> u32 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        return st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+    }
+    return 0u32
+}
+pub fn station_add_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur + amount
+    }
+}
+pub fn station_take_cargo_waiting(mut st: CommandState, sid: u16, cargo: u8, amount: u32) -> u32 {
+    if sid.to_u64() < st.stations.len() && cargo.to_u64() < st.stations[sid.to_u64()].goods_waiting.len() {
+        let cur = st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()]
+        let take = if cur < amount { cur } else { amount }
+        st.stations[sid.to_u64()].goods_waiting[cargo.to_u64()] = cur - take
+        return take
+    }
+    return 0u32
 }

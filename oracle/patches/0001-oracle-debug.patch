@@ -197,10 +197,10 @@ index f392064..5c022e0 100644
  		auto delta_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_time);
 diff --git a/src/oracle.cpp b/src/oracle.cpp
 new file mode 100644
-index 0000000..a22d654
+index 0000000..6d27a30
 --- /dev/null
 +++ b/src/oracle.cpp
-@@ -0,0 +1,757 @@
+@@ -0,0 +1,784 @@
 +/*
 + * Oracle debug hooks for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; it is licensed under GPL-2.0
@@ -780,6 +780,26 @@ index 0000000..a22d654
 +	}
 +}
 +
++
++void DumpStationCargoState(const std::string &path)
++{
++	std::ofstream out(path, std::ios::binary | std::ios::trunc);
++	if (!out) return;
++	struct Row { uint16_t station; unsigned cargo; unsigned waiting; };
++	std::vector<Row> rows;
++	for (const Station *st : Station::Iterate()) {
++		for (unsigned c = 0; c < NUM_CARGO; c++) {
++			unsigned waiting = st->goods[c].HasData() ? static_cast<unsigned>(st->goods[c].GetData().cargo.TotalCount()) : 0u;
++			if (waiting != 0) rows.push_back(Row{st->index.base(), c, waiting});
++		}
++	}
++	out << "OTTD-STATIONCARGO 1\n";
++	out << "count " << rows.size() << "\n";
++	for (const Row &r : rows) {
++		out << "cargo " << r.station << " " << r.cargo << " " << r.waiting << "\n";
++	}
++}
++
 +void DumpTownState(const std::string &path)
 +{
 +	std::ofstream out(path, std::ios::binary | std::ios::trunc);
@@ -927,6 +947,13 @@ index 0000000..a22d654
 +
 +bool IsRecording() { return _recording; }
 +
++void RecordEvent(const std::string &line)
++{
++	if (!_recording) return;
++	_record << line << "\n";
++	_record.flush();
++}
++
 +void RecordFrame()
 +{
 +	if (_recording) {
@@ -1046,10 +1073,10 @@ index 0000000..b9fd4ce
 +#endif /* ORACLE_H */
 diff --git a/src/oracle_cmd.cpp b/src/oracle_cmd.cpp
 new file mode 100644
-index 0000000..a16d3d6
+index 0000000..bc2d148
 --- /dev/null
 +++ b/src/oracle_cmd.cpp
-@@ -0,0 +1,635 @@
+@@ -0,0 +1,653 @@
 +/*
 + * Oracle command injection for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1063,6 +1090,7 @@ index 0000000..a16d3d6
 +#include "road_cmd.h"
 +#include "roadveh_cmd.h"
 +#include "order_cmd.h"
++#include "cargopacket.h"
 +#include "tunnelbridge_cmd.h"
 +#include "station_cmd.h"
 +#include "tree_cmd.h"
@@ -1153,6 +1181,8 @@ index 0000000..a16d3d6
 +	reader >> text;
 +	return text;
 +}
++
++namespace Oracle { void RecordEvent(const std::string &line); }
 +
 +bool OracleInjectCommand(const std::vector<std::string> &args)
 +{
@@ -1600,6 +1630,21 @@ index 0000000..a16d3d6
 +		(void)Command<Commands::ForceTrainProceed>::Post(STR_ERROR_CAN_T_MAKE_TRAIN_PASS_SIGNAL, location, veh_id);
 +		return true;
 +	}
++	if (name == "station-add-cargo") {
++		StationID sid = StationID(ArgU32(args, 2));
++		CargoType cargo = static_cast<CargoType>(ArgU32(args, 3));
++		uint amount = ArgU32(args, 4);
++		Station *st = Station::GetIfValid(sid);
++		if (st != nullptr && cargo < NUM_CARGO && amount > 0) {
++			GoodsEntry &ge = st->goods[cargo];
++			StationID next = ge.GetVia(st->index);
++			ge.GetOrCreateData().cargo.Append(CargoPacket::Create(st->index, static_cast<uint16_t>(amount), Source(Source::Invalid, SourceType::Industry)), next);
++		}
++		if (Oracle::IsRecording()) {
++			Oracle::RecordEvent("event station-add-cargo " + std::to_string(sid.base()) + " " + std::to_string(static_cast<unsigned>(cargo)) + " " + std::to_string(amount));
++		}
++		return true;
++	}
 +	if (name == "modify-order") {
 +		VehicleID veh = VehicleID(ArgU32(args, 2));
 +		VehicleOrderID sel_ord = static_cast<VehicleOrderID>(ArgU32(args, 3));
@@ -1730,10 +1775,10 @@ index ae0da24..17ecd42 100644
  )
 diff --git a/src/video/oracle_v.cpp b/src/video/oracle_v.cpp
 new file mode 100644
-index 0000000..a4326c5
+index 0000000..6f7d2cb
 --- /dev/null
 +++ b/src/video/oracle_v.cpp
-@@ -0,0 +1,716 @@
+@@ -0,0 +1,719 @@
 +/*
 + * Headless oracle video driver for OpenTTD-Blood parity testing.
 + * This file is an OpenTTD modification; licensed under GPL-2.0.
@@ -1789,6 +1834,7 @@ index 0000000..a4326c5
 +extern void OracleSetIndustrySettings(uint8_t economy_type, uint8_t industry_density);
 +extern void GenerateIndustries();
 +namespace Oracle {
++void DumpStationCargoState(const std::string &path);
 +void DumpRoadStopState(const std::string &path); void DumpVehicleCache(const std::string &path); void DumpTrainMotion(const std::string &path); }
 +extern void CallVehicleTicks();
 +
@@ -2401,6 +2447,8 @@ index 0000000..a4326c5
 +			if (tok.size() > 1) Oracle::DumpTrainMotion(tok[1]);
 +		} else if (op == "dump-c4-settings") {
 +			if (tok.size() > 1) Oracle::DumpC4Settings(tok[1]);
++		} else if (op == "dump-station-cargo") {
++			if (tok.size() > 1) Oracle::DumpStationCargoState(tok[1]);
 +		} else if (op == "dump-roadstop-state") {
 +			if (tok.size() > 1) Oracle::DumpRoadStopState(tok[1]);
 +		} else if (op == "dump-town-state") {
