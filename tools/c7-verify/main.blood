@@ -717,6 +717,9 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
     let houses_text = std.sys.Fs.read_text("${root}/content/base/houses.txt") catch { _ => return false }
     let houses_pack = engine.parse_houses_text(houses_text) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL houses parse\n") catch { _ => () }; return false } }
     st.set_houses(move houses_pack)
+    let industries_text = std.sys.Fs.read_text("${root}/content/base/industries.txt") catch { _ => return false }
+    let industries_pack = engine.parse_industries_text(industries_text) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL industries parse\n") catch { _ => () }; return false } }
+    st.set_industries_pack(move industries_pack)
     let engines_text = std.sys.Fs.read_text("${root}/content/base/engines.txt") catch { _ => return false }
     let engines_pack = engine.parse_engines_text(engines_text) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL engines parse\n") catch { _ => () }; return false } }
     let save_engines = saveload.read_save_engines(save) catch { _ => { std.sys.Stdio.write_out("${tag} FAIL save engines\n") catch { _ => () }; return false } }
@@ -1233,6 +1236,19 @@ priv fn verify_case(root: str, prefix: str, tag: str, expected: u64) -> bool nee
             }
         }
         ri += 1u64
+    }
+    if prefix == "c11_station_industry_accept" {
+        if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
+        if !compare_map_checksum(st, "${root}/oracle/golden/${prefix}_end.mapchecksum", "${tag} end") { return false }
+        if !compare_station_acceptance(st, "${root}/oracle/golden/${prefix}_end.accept", "${tag} end") { return false }
+        let end_state = std.sys.Fs.read_text("${root}/oracle/golden/${prefix}_end.cmdstate") catch { _ => return false }
+        let end_money = parse_cmdstate_money(end_state, 0u8) catch { _ => return false }
+        if st.company_money(0u8) != end_money {
+            std.sys.Stdio.write_out("${tag} FAIL end money ${st.company_money(0u8)} != ${end_money}\n") catch { _ => () }
+            return false
+        }
+        std.sys.Stdio.write_out("${tag} OK record=${records.len()} ticks=0 map=ok money_ok\n") catch { _ => return false }
+        return true
     }
     if prefix == "c8_rv_station_order_flags" {
         if !compare_rng(st, "${root}/oracle/golden/${prefix}_end.c4settings", "${tag} end") { return false }
@@ -1936,6 +1952,7 @@ fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     if !verify_case(root, "c8_rv_station_unload_transfer", "C8 RV STATION UNLOAD TRANSFER", 14u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_no_unload", "C8 RV STATION NO UNLOAD", 14u64) { return 1u8 }
     if !verify_case(root, "c8_rv_station_accept_deliver", "C8 RV STATION ACCEPT DELIVER", 13u64) { return 1u8 }
+    if !verify_case(root, "c11_station_industry_accept", "C11 STATION INDUSTRY ACCEPT", 9u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_build", "C11 ROAD STOP BUILD", 7u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_clear", "C11 ROAD STOP CLEAR", 8u64) { return 1u8 }
     if !verify_case(root, "c11_road_stop_remove", "C11 ROAD STOP REMOVE", 8u64) { return 1u8 }

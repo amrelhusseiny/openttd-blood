@@ -310,6 +310,42 @@ fn add_accepted_cargo_of_house(st: CommandState, tile: u32, mut acceptance: Vec<
     }
 }
 
+/// port of: src/industry_cmd.cpp::AddAcceptedCargo_Industry (default tile specs subset)
+fn add_accepted_cargo_of_industry(st: CommandState, tile: u32, mut acceptance: Vec<u32>) {
+    let gfx = get_industry_gfx(st.map, tile)
+    let ti = -1i64
+    let i = 0u64
+    while i < st.industries_pack.tiles.len() {
+        if st.industries_pack.tiles[i].id == gfx.to_i64() {
+            ti = i.to_i64()
+            break
+        }
+        i += 1u64
+    }
+    if ti < 0i64 { return }
+    let ts = st.industries_pack.tiles[ti.to_u64()]
+    if ts.callback_mask != 0i64 { return } // NewGRF tile callbacks not modeled yet
+    if (ts.special_flags & 2i64) != 0i64 { return } // AcceptsAllCargo requires industry accepted list
+    let labels: Vec<str> = [ts.c1, ts.c2, ts.c3].clone()
+    let amounts: Vec<i64> = [ts.ca1, ts.ca2, ts.ca3].clone()
+    let k = 0u64
+    while k < 3u64 {
+        let label = labels[k]
+        let amount = amounts[k]
+        if label != "INVALID" && amount > 0i64 {
+            let ci = 0u64
+            while ci < st.cargoes.specs.len() {
+                if st.cargoes.specs[ci].label == label {
+                    acceptance[ci] = acceptance[ci] + amount.to_u32()
+                    break
+                }
+                ci += 1u64
+            }
+        }
+        k += 1u64
+    }
+}
+
 /// port of: src/station_cmd.cpp::GetAcceptanceAroundStation / UpdateStationAcceptance (base subset)
 pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
     if sid.to_u64() >= st.stations.len() { return }
@@ -354,6 +390,8 @@ pub fn update_station_acceptance(mut st: CommandState, sid: u16) {
                                 seen[t2.to_u64()] = 1u8
                                 if is_tile_type(st.map, t2, TILE_HOUSE) {
                                     add_accepted_cargo_of_house(st, t2, mut acceptance)
+                                } else if is_tile_type(st.map, t2, TILE_INDUSTRY) {
+                                    add_accepted_cargo_of_industry(st, t2, mut acceptance)
                                 }
                             }
                             xx += 1u32
