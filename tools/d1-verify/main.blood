@@ -75,11 +75,6 @@ fn tree_layout_xy(layout: u64, slot: u64) -> (i64, i64) {
     return (t[base].to_i64(), t[base + 1u64].to_i64())
 }
 
-fn tree_sprite_base(index: u64, slot: u64) -> u64 {
-    let table: Vec<u64> = [1618u64, 1625u64, 1632u64, 1639u64, 1618u64, 1639u64, 1646u64, 1653u64, 1618u64, 1646u64, 1625u64, 1653u64, 1618u64, 1618u64, 1632u64, 1646u64, 1632u64, 1639u64, 1625u64, 1618u64, 1632u64, 1653u64, 1632u64, 1632u64, 1632u64, 1618u64, 1618u64, 1646u64, 1632u64, 1653u64, 1639u64, 1625u64, 1653u64, 1632u64, 1653u64, 1653u64, 1653u64, 1625u64, 1618u64, 1618u64, 1653u64, 1646u64, 1618u64, 1618u64, 1653u64, 1639u64, 1625u64, 1639u64, 1576u64, 1618u64, 1632u64, 1583u64, 1576u64, 1590u64, 1653u64, 1604u64, 1576u64, 1618u64, 1597u64, 1646u64, 1576u64, 1639u64, 1604u64, 1618u64, 1604u64, 1625u64, 1632u64, 1576u64, 1604u64, 1611u64, 1625u64, 1590u64, 1604u64, 1653u64, 1618u64, 1597u64, 1604u64, 1597u64, 1646u64, 1618u64, 1590u64, 1590u64, 1576u64, 1590u64, 1590u64, 1597u64, 1590u64, 1590u64, 1590u64, 1611u64, 1590u64, 1590u64, 1590u64, 1590u64, 1590u64, 1590u64, 1611u64, 1576u64, 1583u64, 1590u64, 1611u64, 1597u64, 1604u64, 1590u64, 1611u64, 1590u64, 1597u64, 1576u64, 1611u64, 1611u64, 1590u64, 1597u64, 1583u64, 1604u64, 1604u64, 1590u64, 1583u64, 1583u64, 1590u64, 1576u64, 1583u64, 1611u64, 1590u64, 1590u64, 1583u64, 1590u64, 1583u64, 1590u64, 1660u64, 1653u64, 1667u64, 1660u64, 1660u64, 1695u64, 1660u64, 1625u64, 1660u64, 1660u64, 1660u64, 1702u64, 1660u64, 1681u64, 1646u64, 1674u64, 1674u64, 1674u64, 1688u64, 1674u64, 1674u64, 1688u64, 1667u64, 1674u64, 1674u64, 1660u64, 1681u64, 1674u64, 1674u64, 1667u64, 1702u64, 1695u64, 1688u64, 1674u64, 1688u64, 1618u64, 1688u64, 1688u64, 1632u64, 1639u64, 1688u64, 1660u64, 1702u64, 1688u64, 1688u64, 1688u64, 1688u64, 1681u64, 1702u64, 1702u64, 1660u64, 1632u64, 1702u64, 1695u64, 1702u64, 1618u64, 1702u64, 1660u64, 1702u64, 1681u64, 1702u64, 1681u64, 1695u64, 1702u64]
-    return table[index * 4u64 + slot]
-}
-
 fn min_i64(a: i64, b: i64) -> i64 { return if a < b { a } else { b } }
 fn max_i64(a: i64, b: i64) -> i64 { return if a > b { a } else { b } }
 
@@ -351,8 +346,10 @@ fn sort_parents(parents: Vec<ParentSprite>) -> Vec<u64> {
     return out
 }
 
-pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32, out_path: str) -> u8 needs { std.sys.Fs } {
-    let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return 2u8 }
+pub fn render_clear_view(root: str, save_name: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32, out_path: str) -> u8 needs { std.sys.Fs } {
+    let save = std.sys.Fs.read("${root}/oracle/saves/${save_name}.sav") catch { _ => return 2u8 }
+    let sv_settings = saveload.read_save_settings(save.view_of()) catch { _ => saveload.SaveSettings { landscape: 0u8, snow_line_height: 10u8, tree_placer: 2u8 } }
+    let landscape = sv_settings.landscape
     let sm = saveload.read_save_map(save.view_of()) catch { _ => return 2u8 }
     let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
@@ -377,11 +374,45 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
     }
     if all_sprites.len() < 4896u64 { return 2u8 }
 
+    // port of: src/gfxinit.cpp::LoadGrfFileIndexed (non-temperate landscape sprites)
+    if landscape != 0u8 {
+        let grf_name = if landscape == 1u8 { "ogfxc_arctic.grf" } else if landscape == 2u8 { "ogfxh_tropical.grf" } else { "ogfxt_toyland.grf" }
+        let clim_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/${grf_name}") catch { _ => return 2u8 }
+        let clim_loader = grf.open_grf(clim_bytes.view_of()) catch { _ => return 2u8 }
+        let starts: Vec<u64> = if landscape == 1u8 {
+            [3943u64, 2733u64, 2106u64, 4000u64, 1087u64, 1382u64, 2373u64, 1005u64, 1301u64, 1370u64, 1332u64, 2365u64, 2389u64, 4061u64, 2173u64, 2603u64, 1175u64, 1394u64, 2381u64, 2072u64, 990u64, 4626u64]
+        } else if landscape == 2u8 {
+            [3943u64, 2733u64, 4000u64, 1087u64, 1382u64, 2373u64, 1005u64, 1301u64, 1370u64, 1351u64, 2365u64, 2389u64, 4061u64, 2173u64, 2603u64, 1175u64, 1394u64, 2381u64, 1454u64, 4493u64, 1332u64, 1037u64, 1119u64, 1201u64, 2397u64, 990u64, 1378u64, 1390u64, 1402u64, 2106u64, 4085u64, 4088u64, 4626u64]
+        } else {
+            [3924u64, 4061u64, 4076u64, 4000u64, 2072u64, 1313u64, 1406u64, 1005u64, 1087u64, 1169u64, 2632u64, 1275u64, 1370u64, 1382u64, 1394u64, 1063u64, 1145u64, 1227u64, 1263u64, 3741u64, 3901u64, 2905u64, 3677u64, 2633u64, 2659u64, 2650u64, 2680u64, 2665u64, 2692u64, 2727u64, 2603u64, 990u64, 1151u64, 1233u64, 1069u64, 1301u64, 1408u64, 3092u64, 2733u64, 2741u64, 2921u64, 2913u64, 3017u64, 3033u64, 2985u64, 3009u64, 720u64, 2725u64, 1295u64, 746u64, 749u64, 1298u64, 1259u64, 1255u64, 2437u64, 4324u64, 2365u64, 2429u64, 2010u64, 742u64, 1u64, 3668u64, 1311u64, 1300u64, 1297u64, 802u64]
+        }
+        let ends: Vec<u64> = if landscape == 1u8 {
+            [3999u64, 2736u64, 2117u64, 4041u64, 1118u64, 1389u64, 2380u64, 1036u64, 1308u64, 1377u64, 1350u64, 2372u64, 2396u64, 4076u64, 2179u64, 2617u64, 1200u64, 1397u64, 2388u64, 2077u64, 1003u64, 4626u64]
+        } else if landscape == 2u8 {
+            [3999u64, 2736u64, 4041u64, 1118u64, 1389u64, 2380u64, 1036u64, 1308u64, 1377u64, 1369u64, 2372u64, 2396u64, 4076u64, 2179u64, 2617u64, 1200u64, 1397u64, 2388u64, 1455u64, 4568u64, 1350u64, 1062u64, 1144u64, 1226u64, 2428u64, 1003u64, 1381u64, 1393u64, 1405u64, 2117u64, 4085u64, 4088u64, 4626u64]
+        } else {
+            [3999u64, 4069u64, 4076u64, 4041u64, 2077u64, 1350u64, 1407u64, 1036u64, 1118u64, 1200u64, 2632u64, 1290u64, 1377u64, 1389u64, 1401u64, 1068u64, 1150u64, 1232u64, 1274u64, 3788u64, 3904u64, 2912u64, 3692u64, 2649u64, 2664u64, 2658u64, 2691u64, 2679u64, 2723u64, 2732u64, 2631u64, 1003u64, 1160u64, 1242u64, 1078u64, 1308u64, 1413u64, 3251u64, 2736u64, 2816u64, 2928u64, 2920u64, 3024u64, 3040u64, 2992u64, 3012u64, 720u64, 2726u64, 1295u64, 746u64, 750u64, 1299u64, 1262u64, 1258u64, 2600u64, 4403u64, 2396u64, 2436u64, 2010u64, 742u64, 1u64, 3668u64, 1312u64, 1300u64, 1297u64, 802u64]
+        }
+        let ri = 0u64
+        while ri < starts.len() {
+            let sid = starts[ri]
+            let eid = ends[ri]
+            while sid <= eid {
+                let pair = grf.next_sprite(clim_bytes.view_of(), mut clim_loader, 0u8, 0u64)
+                if !pair.0 { return 2u8 }
+                all_sprites[sid] = pair.1
+                sid += 1u64
+            }
+            ri += 1u64
+        }
+    }
+
     // Base-set extra graphics (openttd.grf fallback init-only + ogfxe_extra.grf activation).
     let extra_sprites = Map.new<u64, grf.DecodedSprite>()
     let features = grf.GrfFeatures { shore: grf.SHORE_NONE, tram: grf.TRAM_NONE }
-    let l1 = grf.load_newgrf("${root}/vendor/openttd/media/baseset/openttd.grf", 0u64, true, 6283u64, mut features, mut extra_sprites)
-    let l2 = grf.load_newgrf("${root}/vendor/assets/opengfx/opengfx-8.0/ogfxe_extra.grf", 0u64, false, l1.0, mut features, mut extra_sprites)
+    let climate = landscape.to_u64()
+    let l1 = grf.load_newgrf("${root}/vendor/openttd/media/baseset/openttd.grf", climate, true, 6283u64, mut features, mut extra_sprites)
+    let l2 = grf.load_newgrf("${root}/vendor/assets/opengfx/opengfx-8.0/ogfxe_extra.grf", climate, false, l1.0, mut features, mut extra_sprites)
     if !l1.1 || !l2.1 { return 2u8 }
     // port of: src/newgrf.cpp::ActivateOldShore
     if features.shore != grf.SHORE_ACTION_5 {
@@ -629,8 +660,13 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                                     let h = tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32())
                                     ground_id = roughs[(h & 7u32).to_u64()]
                                 }
+                            } else if ground == 3u8 {
+                                let shore_off: Vec<u8> = [0u8, 1u8, 2u8, 3u8, 4u8, 16u8, 6u8, 7u8, 8u8, 9u8, 17u8, 11u8, 12u8, 13u8, 14u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 5u8, 0u8, 10u8, 15u8]
+                                ground_id = 5936u64 + shore_off[slope.to_u64()].to_u64()
                             } else {
-                                draw_ground = false
+                                let snow_desert: Vec<u64> = [4493u64, 4512u64, 4531u64, 4550u64]
+                                ground_id = snow_desert[density.to_u64()] + slope_offset(slope).to_u64()
                             }
                             if draw_ground {
                                 let spr = all_sprites[ground_id]
@@ -674,14 +710,16 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                             let xs: Vec<i64> = []
                             let ys: Vec<i64> = []
                             let imgs: Vec<u64> = []
+                            let pals: Vec<u64> = []
                             let i = 0u64
                             while i < count {
                                 let off = tree_layout_xy(layout, i)
                                 xs.push(off.0)
                                 ys.push(off.1)
-                                let base = tree_sprite_base(index, i)
+                                let ts = tree_land.tree_sprite(index, i)
                                 let stage = if i == count - 1u64 { growth } else { 3u64 }
-                                imgs.push(base + stage)
+                                imgs.push(ts.sprite + stage)
+                                pals.push(ts.pal)
                                 i += 1u64
                             }
                             let maxz: i64 = if slope == 0u8 { 0i64 } else if (slope & 16u8) != 0u8 { 2i64 } else { 1i64 }
@@ -691,6 +729,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                             let xs_m: Vec<i64> = xs.clone()
                             let ys_m: Vec<i64> = ys.clone()
                             let imgs_m: Vec<u64> = imgs.clone()
+                            let pals_m: Vec<u64> = pals.clone()
                             vd.combine = 1u8
                             let trees_left = count
                             while trees_left > 0u64 {
@@ -702,7 +741,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                                     if sum < mut_min { mut_min = sum; mi = j }
                                     j += 1u64
                                 }
-                                add_sortable_sprite(imgs_m[mi], 0u64, tilex * 16i64, tiley * 16i64, tree_z,
+                                add_sortable_sprite(imgs_m[mi], pals_m[mi], tilex * 16i64, tiley * 16i64, tree_z,
                                     16i64, 16i64, 48i64, xs_m[mi], ys_m[mi], 0i64,
                                     all_sprites[imgs_m[mi]], mut parents, mut children, mut vd)
                                 let last_i = trees_left - 1u64
@@ -710,6 +749,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                                     xs_m[mi] = xs_m[last_i]
                                     ys_m[mi] = ys_m[last_i]
                                     imgs_m[mi] = imgs_m[last_i]
+                                    pals_m[mi] = pals_m[last_i]
                                 }
                                 trees_left -= 1u64
                             }
@@ -762,8 +802,8 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                                     dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
                             }
                         }
-                        // Clear tiles: grass/rough/rocks (flat and slopes).
-                        if ttype == 0u8 && (t.m3 & 0x10u8) == 0u8 {
+                        // Clear tiles: grass/rough/rocks/fields/desert/snow (flat and slopes).
+                        if ttype == 0u8 {
                             let tx1 = tile_idx & 127u32
                             let ty1 = tile_idx >> 7u32
                             let tx2 = if tx1 + 1u32 <= 127u32 { tx1 + 1u32 } else { 127u32 }
@@ -779,9 +819,19 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                                 (if hmax - hmin == 2i64 { 16u8 } else { 0u8 })
                             let ground = ((t.m5 >> 2u8) & 7u8).to_u64()
                             let density = (t.m5 & 3u8).to_u64()
+                            let snow = (t.m3 & 0x10u8) != 0u8
+                            let tropic_zone = (t.tile_type & 0x03u8).to_u64()
+                            let snow_desert: Vec<u64> = [4493u64, 4512u64, 4531u64, 4550u64]
+                            let snowy_rocks: Vec<u64> = [6108u64, 6141u64, 6174u64, 6207u64]
                             let draw_clear = true
                             let sprite_id = 0u64
-                            if ground == 0u64 {
+                            let overlay_id = 0u64
+                            if snow {
+                                sprite_id = snow_desert[density] + slope_offset(slope).to_u64()
+                                if ground == 2u64 {
+                                    overlay_id = snowy_rocks[density] + slope_offset(slope).to_u64()
+                                }
+                            } else if ground == 0u64 {
                                 let bases: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
                                 sprite_id = bases[density] + slope_offset(slope).to_u64()
                             } else if ground == 1u64 {
@@ -793,46 +843,34 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                                     sprite_id = roughs[(h & 7u32).to_u64()]
                                 }
                             } else if ground == 2u64 {
-                                let h = tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32())
-                                let rock_base = if (h & 1u32) != 0u32 { 4042u64 } else { 4023u64 }
-                                sprite_id = rock_base + slope_offset(slope).to_u64()
+                                if landscape == 2u8 && tropic_zone == 1u64 {
+                                    sprite_id = snow_desert[density] + slope_offset(slope).to_u64()
+                                    overlay_id = 6075u64 + slope_offset(slope).to_u64()
+                                } else {
+                                    let h = tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32())
+                                    let rock_base = if (h & 1u32) != 0u32 { 4042u64 } else { 4023u64 }
+                                    sprite_id = rock_base + slope_offset(slope).to_u64()
+                                }
                             } else if ground == 3u64 {
                                 sprite_id = 4126u64 + (t.m3 & 0x0Fu8).to_u64() * 19u64 +
                                     slope_offset(slope).to_u64()
+                            } else if ground == 5u64 {
+                                sprite_id = snow_desert[density] + slope_offset(slope).to_u64()
                             } else {
                                 draw_clear = false
                             }
                             if draw_clear {
-                                let spr = all_sprites[sprite_id]
                                 let wx2 = tilex * 16i64
                                 let wy2 = tiley * 16i64
                                 let wz2 = hmin * 8i64
-                                let tsx = (wy2 - wx2) * 2i64 * 4i64
-                                let tsy = (wy2 + wx2 - wz2) * 4i64
-                                let sx = tsx + spr.x_offs - dpi_left
-                                let sy = tsy + spr.y_offs - dpi_top
-                                let left_px = unscale_zoom(sx, zoom)
-                                let top_px = unscale_zoom(sy, zoom)
-                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
-                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
-                                let y = 0i64
-                                while y < sh {
-                                    let py = top_px + y
-                                    if py >= 0i64 && py < h {
-                                        let x = 0i64
-                                        while x < sw {
-                                            let px = left_px + x
-                                            if px >= 0i64 && px < w {
-                                                let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
-                                                if c != 0u8 { buf[(py * w + px).to_u64()] = c }
-                                            }
-                                            x += 1i64
-                                        }
-                                    }
-                                    y += 1i64
+                                blit_ground_sprite(all_sprites[sprite_id], wx2, wy2, wz2,
+                                    dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
+                                if overlay_id != 0u64 {
+                                    blit_ground_sprite(all_sprites[overlay_id], wx2, wy2, wz2,
+                                        dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
                                 }
                             }
-                            if ground == 3u64 {
+                            if ground == 3u64 && !snow {
                                 vd.combine = 1u8
                                 let ext_z = 4i64 + slope_max_pixel_z(slope)
                                 let fsprites: Vec<u64> = [0u64, 4090u64, 4096u64, 4102u64, 4108u64, 4114u64, 4120u64]
@@ -995,6 +1033,7 @@ pub fn main() -> u8 {
         let zoom: u32 = if args.len() > 3u64 { (std.num.parse_i64(args[3]) catch { _ => 2i64 }).to_u32() } else { 2u32 }
         let w: i64 = if args.len() > 4u64 { std.num.parse_i64(args[4]) catch { _ => 16i64 } } else { 16i64 }
         let h: i64 = if args.len() > 5u64 { std.num.parse_i64(args[5]) catch { _ => 16i64 } } else { 16i64 }
-        return render_clear_view("/workspace/openttd-blood", tx, ty, w, h, zoom, out_path)
+        let save_name = if args.len() > 6u64 { args[6].clone() } else { "flat".clone() }
+        return render_clear_view("/workspace/openttd-blood", save_name, tx, ty, w, h, zoom, out_path)
     }
 }
