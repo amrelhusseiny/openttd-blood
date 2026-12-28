@@ -60,7 +60,7 @@ def state_diff(a, b):
 def field_diff_from_state(av, cv, key):
     if av is None or cv is None:
         return "0", key, av, cv
-    if key.startswith(("town ", "industry ", "vehicle ")):
+    if key.startswith(("town ", "industry ", "vehicle ", "station ", "company ")):
         obj = key.split()[1]
         pa = av.split(); pc = cv.split()
         for i in range(min(len(pa), len(pc))):
@@ -123,7 +123,17 @@ def suspect_for(chunk, key):
     if chunk == "INDY" or key.startswith("industry "):
         return "src/industry_cmd.cpp::IndustryTick"
     if chunk == "VEHS" or key.startswith("vehicle "):
-        return "src/effectvehicle.cpp::EffectVehicle::Tick"
+        if key.startswith("effect"):
+            return "src/effectvehicle.cpp::EffectVehicle::Tick"
+        return "src/vehicle.cpp::CallVehicleTicks"
+    if chunk == "STNN" or key.startswith("station "):
+        return "src/station_cmd.cpp::OnTick_Station"
+    if chunk == "ENGN":
+        return "src/engine.cpp::CalendarEnginesMonthlyLoop"
+    if chunk == "SUBS":
+        return "src/subsidy.cpp::CheckSubsidised"
+    if chunk == "IBLD":
+        return "src/industry_cmd.cpp::ChangeIndustryProduction"
     if chunk == "ANIT":
         return "src/animated_tile.cpp::AnimateAnimatedTiles"
     if chunk == "ECMY":

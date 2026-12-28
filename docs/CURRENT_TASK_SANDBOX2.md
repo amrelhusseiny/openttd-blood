@@ -93,6 +93,13 @@
   its own `game_run`, and cleans up on exit (parallel-safe):
   `RECORD REPLAY OK session=session_flat commands=7 map=ok state=ok`;
   `RECORD REPLAY OK session=session_rail commands=6 map=ok state=ok`.
+- `tools/bisect`: M4 suspect/state mapping now covers vehicle/station/company
+  state lines (`station ... field` diffs) and VEHS/STNN/ENGN/SUBS/IBLD chunks
+  (VEHS `effect*` fields still map to `src/effectvehicle.cpp::EffectVehicle::Tick`,
+  other vehicle fields to `src/vehicle.cpp::CallVehicleTicks`). Smoke:
+  `V2_AUDIT_PERTURB=VEHS python3 tools/bisect rail 1` ->
+  `first_divergence: tick 1354 chunk VEHS object 0 field effect[0].sprite_cache.sprite_seq.seq[0].sprite ...`,
+  suspect `src/effectvehicle.cpp::EffectVehicle::Tick`; `docs/NEXT.md` restored.
 
 ## Exact next command
 `python3 tools/record-replay/verify.py` (after parallel-safe isolation) or
