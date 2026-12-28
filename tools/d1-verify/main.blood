@@ -1,6 +1,48 @@
-// D1 landscape viewport renderer verifier (clear flat grass first slice).
+// D1 landscape viewport renderer verifier (clear grass, water, trees).
 namespace d1_verify
 
+
+
+struct TreeSpriteDraw {
+    image: u64,
+    x: i64,
+    y: i64,
+}
+
+fn popcount32(v: u32) -> u32 {
+    let x = v
+    let n = 0u32
+    while x != 0u32 {
+        n = n + (x & 1u32)
+        x = x >> 1u32
+    }
+    return n
+}
+
+fn slope_offset(s: u8) -> u8 {
+    let t: Vec<u8> = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 0u8,
+        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 16u8, 0u8, 0u8, 0u8, 17u8, 0u8, 15u8, 18u8]
+    return t[s.to_u64()]
+}
+
+fn tile_hash(x: u32, y: u32) -> u32 {
+    let h = (x >> 4u32) ^ (x >> 6u32) ^ (y >> 4u32)
+    return h - (y >> 6u32)
+}
+
+fn tree_layout_xy(layout: u64, slot: u64) -> (i64, i64) {
+    let t: Vec<u8> = [9u8, 3u8, 1u8, 8u8, 0u8, 0u8, 8u8, 9u8,
+        4u8, 4u8, 9u8, 1u8, 6u8, 9u8, 0u8, 9u8,
+        9u8, 1u8, 0u8, 9u8, 6u8, 6u8, 3u8, 0u8,
+        3u8, 9u8, 8u8, 2u8, 9u8, 9u8, 1u8, 5u8]
+    let base = (layout * 4u64 + slot) * 2u64
+    return (t[base].to_i64(), t[base + 1u64].to_i64())
+}
+
+fn tree_sprite_base(index: u64, slot: u64) -> u64 {
+    let table: Vec<u64> = [1618u64, 1625u64, 1632u64, 1639u64, 1618u64, 1639u64, 1646u64, 1653u64, 1618u64, 1646u64, 1625u64, 1653u64, 1618u64, 1618u64, 1632u64, 1646u64, 1632u64, 1639u64, 1625u64, 1618u64, 1632u64, 1653u64, 1632u64, 1632u64, 1632u64, 1618u64, 1618u64, 1646u64, 1632u64, 1653u64, 1639u64, 1625u64, 1653u64, 1632u64, 1653u64, 1653u64, 1653u64, 1625u64, 1618u64, 1618u64, 1653u64, 1646u64, 1618u64, 1618u64, 1653u64, 1639u64, 1625u64, 1639u64, 1576u64, 1618u64, 1632u64, 1583u64, 1576u64, 1590u64, 1653u64, 1604u64, 1576u64, 1618u64, 1597u64, 1646u64, 1576u64, 1639u64, 1604u64, 1618u64, 1604u64, 1625u64, 1632u64, 1576u64, 1604u64, 1611u64, 1625u64, 1590u64, 1604u64, 1653u64, 1618u64, 1597u64, 1604u64, 1597u64, 1646u64, 1618u64, 1590u64, 1590u64, 1576u64, 1590u64, 1590u64, 1597u64, 1590u64, 1590u64, 1590u64, 1611u64, 1590u64, 1590u64, 1590u64, 1590u64, 1590u64, 1590u64, 1611u64, 1576u64, 1583u64, 1590u64, 1611u64, 1597u64, 1604u64, 1590u64, 1611u64, 1590u64, 1597u64, 1576u64, 1611u64, 1611u64, 1590u64, 1597u64, 1583u64, 1604u64, 1604u64, 1590u64, 1583u64, 1583u64, 1590u64, 1576u64, 1583u64, 1611u64, 1590u64, 1590u64, 1583u64, 1590u64, 1583u64, 1590u64, 1660u64, 1653u64, 1667u64, 1660u64, 1660u64, 1695u64, 1660u64, 1625u64, 1660u64, 1660u64, 1660u64, 1702u64, 1660u64, 1681u64, 1646u64, 1674u64, 1674u64, 1674u64, 1688u64, 1674u64, 1674u64, 1688u64, 1667u64, 1674u64, 1674u64, 1660u64, 1681u64, 1674u64, 1674u64, 1667u64, 1702u64, 1695u64, 1688u64, 1674u64, 1688u64, 1618u64, 1688u64, 1688u64, 1632u64, 1639u64, 1688u64, 1660u64, 1702u64, 1688u64, 1688u64, 1688u64, 1688u64, 1681u64, 1702u64, 1702u64, 1660u64, 1632u64, 1702u64, 1695u64, 1702u64, 1618u64, 1702u64, 1660u64, 1702u64, 1681u64, 1702u64, 1681u64, 1695u64, 1702u64]
+    return table[index * 4u64 + slot]
+}
 
 fn min_i64(a: i64, b: i64) -> i64 { return if a < b { a } else { b } }
 fn max_i64(a: i64, b: i64) -> i64 { return if a > b { a } else { b } }
@@ -29,17 +71,16 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let sm = saveload.read_save_map(save.view_of()) catch { _ => return 2u8 }
     let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
-    let sprites: Vec<grf.DecodedSprite> = []
-    let water_sprite = grf.DecodedSprite { ok: false, sprite_type: 0u8, width: 0u64, height: 0u64, x_offs: 0i64, y_offs: 0i64, pixels: [] }
+    let all_sprites: Vec<grf.DecodedSprite> = []
     let gid = 0u64
     while gid <= 4061u64 {
         let pair = grf.next_sprite(grf_bytes.view_of(), mut loader, 0u8, gid)
         if !pair.0 { break }
-        if gid == 4061u64 { water_sprite = pair.1 }
-        else if gid >= 3924u64 && gid <= 3999u64 { sprites.push(pair.1) }
+        all_sprites.push(pair.1)
         gid += 1u64
     }
-    if sprites.len() != 76u64 || !water_sprite.ok { return 2u8 }
+    if all_sprites.len() < 4062u64 { return 2u8 }
+    let water_sprite = all_sprites[4061u64]
 
     let zoom: u32 = 2u32
     let vw = scale_zoom(w, zoom)
@@ -80,7 +121,8 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let ury = (dpi_top * 2i64 + (dpi_left + dpi_width)) >> 4i64
     let left_column = trunc_div(uly - ulx, 16i64) - 2i64
     let right_column = trunc_div(ury - urx, 16i64) + 2i64
-    let row_start = trunc_div(ulx + 4256i64 - 4256i64 + uly, 16i64) - 2i64
+    let row_start = trunc_div(ulx + uly, 16i64) - 2i64
+    let tree_draws: Vec<TreeSpriteDraw> = []
     let row = row_start
     let done = false
     while !done && row < row_start + 200i64 {
@@ -101,6 +143,115 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     if min_visible_height < 800i64 { mut_visible = true }
                     if mut_visible {
                         row_any = true
+                        // Tree tiles: ground (grass/rough) + tree sprites.
+                        if ttype == 4u8 {
+                            let tx1 = tile_idx & 127u32
+                            let ty1 = tile_idx >> 7u32
+                            let tx2 = if tx1 + 1u32 <= 127u32 { tx1 + 1u32 } else { 127u32 }
+                            let ty2 = if ty1 + 1u32 <= 127u32 { ty1 + 1u32 } else { 127u32 }
+                            let hn = t.height.to_i64()
+                            let hw = sm.tiles[(ty1 << 7u32) + tx2].height.to_i64()
+                            let he = sm.tiles[(ty2 << 7u32) + tx1].height.to_i64()
+                            let hs = sm.tiles[(ty2 << 7u32) + tx2].height.to_i64()
+                            let hmin = min_i64(min_i64(hn, hw), min_i64(he, hs))
+                            let hmax = max_i64(max_i64(hn, hw), max_i64(he, hs))
+                            let slope: u8 = (if hn != hmin { 8u8 } else { 0u8 }) | (if hw != hmin { 1u8 } else { 0u8 }) |
+                                (if he != hmin { 4u8 } else { 0u8 }) | (if hs != hmin { 2u8 } else { 0u8 }) |
+                                (if hmax - hmin == 2i64 { 16u8 } else { 0u8 })
+                            let ground = ((t.m2 >> 6u16) & 7u16).to_u8()
+                            let density = ((t.m2 >> 4u16) & 3u16).to_u8()
+                            let draw_ground = true
+                            let ground_id = 0u64
+                            if ground == 0u8 {
+                                let bases: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
+                                ground_id = bases[density.to_u64()] + slope_offset(slope).to_u64()
+                            } else if ground == 1u8 {
+                                if slope != 0u8 {
+                                    ground_id = 4000u64 + slope_offset(slope).to_u64()
+                                } else {
+                                    let roughs: Vec<u64> = [4000u64, 4019u64, 4020u64, 4021u64, 4022u64, 4000u64, 4019u64, 4020u64]
+                                    let h = tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32())
+                                    ground_id = roughs[(h & 7u32).to_u64()]
+                                }
+                            } else {
+                                draw_ground = false
+                            }
+                            if draw_ground {
+                                let spr = all_sprites[ground_id]
+                                let wx2 = tilex * 16i64
+                                let wy2 = tiley * 16i64
+                                let wz2 = hmin * 8i64
+                                let tsx = (wy2 - wx2) * 2i64 * 4i64
+                                let tsy = (wy2 + wx2 - wz2) * 4i64
+                                let sx = tsx + spr.x_offs - dpi_left
+                                let sy = tsy + spr.y_offs - dpi_top
+                                let left_px = unscale_zoom(sx, zoom)
+                                let top_px = unscale_zoom(sy, zoom)
+                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                                let y = 0i64
+                                while y < sh {
+                                    let py = top_px + y
+                                    if py >= 0i64 && py < h {
+                                        let x = 0i64
+                                        while x < sw {
+                                            let px = left_px + x
+                                            if px >= 0i64 && px < w {
+                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                                            }
+                                            x += 1i64
+                                        }
+                                    }
+                                    y += 1i64
+                                }
+                            }
+                            // Tree sprites (count 1..4), sorted by x+y as in DrawTile_Trees.
+                            let count = ((t.m5 >> 6u8) & 3u8).to_u64() + 1u64
+                            let growth = (t.m5 & 7u8).to_u64()
+                            let tmp = popcount32(tile_idx + (tilex * 16i64).to_u32() + (tiley * 16i64).to_u32())
+                            let index = (tmp & 3u32).to_u64() + (t.m3.to_u64() << 2u64)
+                            if (ground == 2u8 || ground == 4u8) && density >= 2u8 && index >= 48u64 && index < 80u64 {
+                                index += 116u64
+                            }
+                            let layout = ((tmp >> 2u32) & 3u32).to_u64()
+                            let xs: Vec<i64> = []
+                            let ys: Vec<i64> = []
+                            let imgs: Vec<u64> = []
+                            let i = 0u64
+                            while i < count {
+                                let off = tree_layout_xy(layout, i)
+                                xs.push(off.0)
+                                ys.push(off.1)
+                                let base = tree_sprite_base(index, i)
+                                let stage = if i == count - 1u64 { growth } else { 3u64 }
+                                imgs.push(base + stage)
+                                i += 1u64
+                            }
+                            let maxz: i64 = if slope == 0u8 { 0i64 } else if (slope & 16u8) != 0u8 { 2i64 } else { 1i64 }
+                            let tree_z = hmin * 8i64 + maxz * 4i64
+                            let used: Vec<u8> = Vec.filled(count, 0u8)
+                            let n = 0u64
+                            while n < count {
+                                let mi = 0u64
+                                let mval = 999999i64
+                                let j = 0u64
+                                while j < count {
+                                    if used[j] == 0u8 {
+                                        let sum = xs[j] + ys[j]
+                                        if sum < mval { mval = sum; mi = j }
+                                    }
+                                    j += 1u64
+                                }
+                                used[mi] = 1u8
+                                let txw = tilex * 16i64 + xs[mi]
+                                let tyw = tiley * 16i64 + ys[mi]
+                                let px = (tyw - txw) * 2i64 * 4i64
+                                let py = (tyw + txw - tree_z) * 4i64
+                                tree_draws.push(TreeSpriteDraw { image: imgs[mi], x: px, y: py })
+                                n += 1u64
+                            }
+                        }
                         // Sea water clear tiles (flat): SPR_FLAT_WATER_TILE.
                         if ttype == 6u8 && ((t.m5 >> 4u8) & 0x0Fu8) == 0u8 && ((t.m1 >> 5u8) & 3u8) == 0u8 {
                             let spr = water_sprite
@@ -152,7 +303,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                             let bases: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
                             let density = (t.m5 & 3u8).to_u64()
                             let sprite_id = bases[density] + slope_offsets[slope.to_u64()].to_u64()
-                            let spr = sprites[(sprite_id - 3924u64)]
+                            let spr = all_sprites[sprite_id]
                             let wx2 = tilex * 16i64
                             let wy2 = tiley * 16i64
                             let wz2 = hmin * 8i64
@@ -192,6 +343,36 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
         }
         if !row_any && row > row_start + 4i64 { done = true }
         row += 1i64
+    }
+
+    // Draw sortable tree parent sprites (single isolated tree / non-overlapping slice).
+    let ti = 0u64
+    while ti < tree_draws.len() {
+        let td = tree_draws[ti]
+        let spr = all_sprites[td.image]
+        let sx = td.x + spr.x_offs - dpi_left
+        let sy = td.y + spr.y_offs - dpi_top
+        let left_px = unscale_zoom(sx, zoom)
+        let top_px = unscale_zoom(sy, zoom)
+        let sw = unscale_zoom(spr.width.to_i64(), zoom)
+        let sh = unscale_zoom(spr.height.to_i64(), zoom)
+        let y = 0i64
+        while y < sh {
+            let py = top_px + y
+            if py >= 0i64 && py < h {
+                let x = 0i64
+                while x < sw {
+                    let px = left_px + x
+                    if px >= 0i64 && px < w {
+                        let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                        if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                    }
+                    x += 1i64
+                }
+            }
+            y += 1i64
+        }
+        ti += 1u64
     }
 
     let out = std.bytes.Bytes.new()
