@@ -41,7 +41,7 @@ full evidence lives in `docs/evidence/<ID>.md`. Never hand-edit percentages.
 | C14 | Recorded human session replay | PASS | [evidence](docs/evidence/C14.md) |
 | D1 | Landscape viewports | IN PROGRESS | [evidence](docs/evidence/D1.md) |
 | D2 | Vehicles, effects, animations | NOT STARTED |  |
-| D3 | Zoom levels | NOT STARTED |  |
+| D3 | Zoom levels | IN PROGRESS | [evidence](docs/evidence/D3.md) |
 | E1 | Main toolbar + status bar | NOT STARTED |  |
 | E2 | Build toolbars | NOT STARTED |  |
 | E3 | All windows from `src/*_gui.cpp` | NOT STARTED |  |

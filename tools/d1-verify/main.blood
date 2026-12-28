@@ -31,6 +31,7 @@ struct ChildSprite {
     pal: u64,
     x: i64,
     y: i64,
+    relative: u8,
     next: i64,
 }
 
@@ -124,6 +125,13 @@ fn remove_vec_u64(v: Vec<u64>, idx: u64) -> Vec<u64> {
     return out
 }
 
+
+fn offscreen_sprite(px: i64, py: i64, spr: grf.DecodedSprite, dpi_left: i64, dpi_top: i64, dpi_w: i64, dpi_h: i64) -> bool {
+    let left = px + spr.x_offs
+    let top = py + spr.y_offs
+    return left >= dpi_left + dpi_w || left + spr.width.to_i64() <= dpi_left ||
+        top >= dpi_top + dpi_h || top + spr.height.to_i64() <= dpi_top
+}
 fn add_combined_sprite(image: u64, pal: u64, wx: i64, wy: i64, wz: i64, spr: grf.DecodedSprite,
         mut parents: Vec<ParentSprite>, mut children: Vec<ChildSprite>, mut st: VdState) {
     let pt_x = (wy - wx) * 2i64 * 4i64
@@ -145,7 +153,7 @@ fn add_combined_sprite(image: u64, pal: u64, wx: i64, wy: i64, wz: i64, spr: grf
         parents[pidx].first_child = child_id
     }
     children.push(ChildSprite { image: image, pal: pal, x: pt_x - pstd_left,
-        y: pt_y - pstd_top, next: -1i64 })
+        y: pt_y - pstd_top, relative: 1u8, next: -1i64 })
     st.last_child = child_id
 }
 
@@ -314,7 +322,7 @@ fn sort_parents(parents: Vec<ParentSprite>) -> Vec<u64> {
     return out
 }
 
-pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: str) -> u8 needs { std.sys.Fs } {
+pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32, out_path: str) -> u8 needs { std.sys.Fs } {
     let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return 2u8 }
     let sm = saveload.read_save_map(save.view_of()) catch { _ => return 2u8 }
     let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
@@ -330,7 +338,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     if all_sprites.len() < 4569u64 { return 2u8 }
     let water_sprite = all_sprites[4061u64]
 
-    let zoom: u32 = 2u32
+    let src_step = 1i64 << zoom.to_i64()
     let vw = scale_zoom(w, zoom)
     let vh = scale_zoom(h, zoom)
     let wx = tx * 16i64
@@ -356,7 +364,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let cy = (wy + wx - wz) * 4i64
     let virtual_left = cx - vw / 2i64
     let virtual_top = cy - vh / 2i64
-    let mask: i64 = -4i64
+    let mask: i64 = -(1i64 << zoom.to_i64())
     let dpi_left = virtual_left & mask
     let dpi_top = virtual_top & mask
     let dpi_width = (virtual_left + vw - dpi_left) & mask
@@ -428,7 +436,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                         while x < sw {
                                             let px = left_px + x
                                             if px >= 0i64 && px < w {
-                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                                                 if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                                             }
                                             x += 1i64
@@ -487,7 +495,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                         while x < sw {
                                             let px = left_px + x
                                             if px >= 0i64 && px < w {
-                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                                                 if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                                             }
                                             x += 1i64
@@ -497,7 +505,9 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                 }
                                 let px = (wy2 - wx2) * 2i64 * 4i64
                                 let py = (wy2 + wx2 - wz2) * 4i64
-                                tree_draws.push(TreeSpriteDraw { image: building_id, pal: building_pal, x: px, y: py })
+                                if !offscreen_sprite(px, py, all_sprites[building_id], dpi_left, dpi_top, dpi_width, dpi_height) {
+                                    tree_draws.push(TreeSpriteDraw { image: building_id, pal: building_pal, x: px, y: py })
+                                }
                             }
                         }
                         // Tree tiles: ground (grass/rough) + tree sprites.
@@ -554,7 +564,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                         while x < sw {
                                             let px = left_px + x
                                             if px >= 0i64 && px < w {
-                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                                                 if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                                             }
                                             x += 1i64
@@ -605,7 +615,9 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                 let tyw = tiley * 16i64 + ys[mi]
                                 let px = (tyw - txw) * 2i64 * 4i64
                                 let py = (tyw + txw - tree_z) * 4i64
-                                tree_draws.push(TreeSpriteDraw { image: imgs[mi], pal: 0u64, x: px, y: py })
+                                if !offscreen_sprite(px, py, all_sprites[imgs[mi]], dpi_left, dpi_top, dpi_width, dpi_height) {
+                                    tree_draws.push(TreeSpriteDraw { image: imgs[mi], pal: 0u64, x: px, y: py })
+                                }
                                 n += 1u64
                             }
                         }
@@ -631,7 +643,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                     while x < sw {
                                         let px = left_px + x
                                         if px >= 0i64 && px < w {
-                                            let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                            let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                                             if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                                         }
                                         x += 1i64
@@ -671,7 +683,9 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                     sprite_id = roughs[(h & 7u32).to_u64()]
                                 }
                             } else if ground == 2u64 {
-                                sprite_id = 4023u64 + slope_offset(slope).to_u64()
+                                let h = tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32())
+                                let rock_base = if (h & 1u32) != 0u32 { 4042u64 } else { 4023u64 }
+                                sprite_id = rock_base + slope_offset(slope).to_u64()
                             } else if ground == 3u64 {
                                 sprite_id = 4126u64 + (t.m3 & 0x0Fu8).to_u64() * 19u64 +
                                     slope_offset(slope).to_u64()
@@ -699,7 +713,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                         while x < sw {
                                             let px = left_px + x
                                             if px >= 0i64 && px < w {
-                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                                                 if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                                             }
                                             x += 1i64
@@ -796,7 +810,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                 while x < sw {
                     let px = left_px + x
                     if px >= 0i64 && px < w {
-                        let src_c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                        let src_c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                         let c = if has_remap { remap.pixels[1u64 + src_c.to_u64()] } else { src_c }
                         if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                     }
@@ -831,7 +845,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     while x < sw {
                         let px = left_px + x
                         if px >= 0i64 && px < w {
-                            let src_c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                            let src_c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
                             let c = if has_remap { remap.pixels[1u64 + src_c.to_u64()] } else { src_c }
                             if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                         }
@@ -846,8 +860,10 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
             let cs = children[cidx.to_u64()]
             let next_c = cs.next
             let cspr = all_sprites[cs.image]
-            let sx = ps.x + cs.x + cspr.x_offs - dpi_left
-            let sy = ps.y + cs.y + cspr.y_offs - dpi_top
+            let cs_base_x = if cs.relative != 0u8 { ps.left } else { ps.x }
+            let cs_base_y = if cs.relative != 0u8 { ps.top } else { ps.y }
+            let sx = cs_base_x + cs.x + cspr.x_offs - dpi_left
+            let sy = cs_base_y + cs.y + cspr.y_offs - dpi_top
             let left_px = unscale_zoom(sx, zoom)
             let top_px = unscale_zoom(sy, zoom)
             let sw = unscale_zoom(cspr.width.to_i64(), zoom)
@@ -860,7 +876,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     while x < sw {
                         let px = left_px + x
                         if px >= 0i64 && px < w {
-                            let c = cspr.pixels[(y * 4i64).to_u64() * cspr.width + (x * 4i64).to_u64()]
+                            let c = cspr.pixels[(y * src_step).to_u64() * cspr.width + (x * src_step).to_u64()]
                             if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                         }
                         x += 1i64
@@ -877,7 +893,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     out.push_str("OTTD-IDX 1\n")
     out.push_str("width "); out.push_u64(w.to_u64()); out.push_str("\n")
     out.push_str("height "); out.push_u64(h.to_u64()); out.push_str("\n")
-    out.push_str("zoom 2\n")
+    out.push_str("zoom "); out.push_u64(zoom.to_u64()); out.push_str("\n")
     out.push_str("camera "); out.push_i64(tx); out.push_str(" "); out.push_i64(ty); out.push_str("\n")
     out.push_str("palette_frame 0\n")
     let i = 0u64
@@ -896,6 +912,9 @@ pub fn main() -> u8 {
         let out_path = if args.len() > 0u64 { args[0].clone() } else { "/tmp/d1_blood.idx".clone() }
         let tx: i64 = if args.len() > 1u64 { std.num.parse_i64(args[1]) catch { _ => 84i64 } } else { 84i64 }
         let ty: i64 = if args.len() > 2u64 { std.num.parse_i64(args[2]) catch { _ => 12i64 } } else { 12i64 }
-        return render_clear_view("/workspace/openttd-blood", tx, ty, 16i64, 16i64, out_path)
+        let zoom: u32 = if args.len() > 3u64 { (std.num.parse_i64(args[3]) catch { _ => 2i64 }).to_u32() } else { 2u32 }
+        let w: i64 = if args.len() > 4u64 { std.num.parse_i64(args[4]) catch { _ => 16i64 } } else { 16i64 }
+        let h: i64 = if args.len() > 5u64 { std.num.parse_i64(args[5]) catch { _ => 16i64 } } else { 16i64 }
+        return render_clear_view("/workspace/openttd-blood", tx, ty, w, h, zoom, out_path)
     }
 }
