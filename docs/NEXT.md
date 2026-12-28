@@ -5,4 +5,4 @@ save: tropic days: 1
 first_divergence: none
 next_file: src/core/string_consumer.cpp (FUNCTION-VERIFIED)
 command: python3 tools/bisect tropic 1
-generated: 2026-12-28T11:09:39Z at ebf67d9
+generated: 2026-12-28T11:44:48Z at 97baba9

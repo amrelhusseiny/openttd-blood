@@ -23,6 +23,7 @@ This file is the project's permanent rule set and is versioned with the code.
 - Push ONLY when the user explicitly says so.
 - Never print, log, store or commit tokens, PATs or credentials.
 - No uncommitted work across a compaction (commit on wip/<name>).
+- Do not stop at a completed step when the next §13/TARGET step is clear; proceed immediately. Only stop on real blocker or when user sign-off is required.
 
 ## Verification discipline
 - `tools/check-all` green before any commit that changes a status, PORT_MAP entry or milestone.

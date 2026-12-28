@@ -35,9 +35,17 @@ Accepted. Evidence in `docs/evidence/T1.md` and reproducible via
 - Skipped state lines are justified: `frame` is the oracle driver's UI/script
   frame counter, `irng` is `_interactive_random` advanced by video draw timing
   (not savegame state and not used by non-vehicle tick simulation), and `hash`
-  covers those non-simulation lines plus oracle-specific company formatting;
-  V2 compares all simulation fields, the map checksum and all 62 chunk hashes
-  directly, including the game RNG in state and `DATE`.
+  is FNV-1a over the full dump including `frame`/`irng` and oracle-specific
+  company formatting. Two identical oracle 1-day runs of `temperate` (same
+  tick/date/map checksum) produced different `irng` and `hash` lines:
+  `irng 3728660233 3728660233 hash a54e228fdd1fe2b4` vs
+  `irng 3747748976 3747748976 hash c58ac433bbe89d8c` (see docs/evidence/T1.md).
+  Blood's canonical state dump does not emit `frame`/`irng`/`hash`. V2 instead
+  compares every simulation field line-by-line, the map checksum and all 62
+  savegame chunk hashes directly, including game RNG in state and `DATE`; this
+  is strictly stronger for simulation parity than comparing a timing-dependent
+  opaque hash line. The exclusion is intentional and applies to both
+  `tools/game-run/verify_save.py` and `tools/bisect`.
 - The `save-rewrite` path itself is only a reader/writer preservation test; V2
   uses `write_blood_save` with runtime replacements above, so unchanged chunks
   in a passing V2 run are oracle-unchanged as well as Blood-preserved.
