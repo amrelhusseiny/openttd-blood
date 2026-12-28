@@ -15,6 +15,7 @@ This file is the project's permanent rule set and is versioned with the code.
 - English only: chat, docs, code comments, commit messages.
 - Chat = one-line status updates in the TARGET.md section 8 format. No narration of commands.
 - Never claim a result you did not run. Quote 1–3 lines of real output as evidence.
+- On work-unit completion, blocker, or §13 step done: update docs/CURRENT_TASK*.md (and commit if code changed). If blocked/drifting or a §13 step completes, also notify orchestrator session `ses_d4acd2539ffdugNVJBNpyTTxqW` with one line via `execute`/`tools.opencode.session.prompt` (no spam, no timers/polling).
 
 ## Git
 - Commit locally, small and often. Commit messages start with a tag: `[M3d] ...`, `[WIP] ...`,

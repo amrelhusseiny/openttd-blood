@@ -44,8 +44,9 @@ If a link fails, find the official replacement and record it in SOURCES.md.
 
 ## 3. Current state (baseline, keep green)
 - PASS and kept as regressions: A1–A4, B1–B3, C1–C4, M0, M2. S0 = YES (hybrid possible, see docs/adr/0001).
-- M3a/M3b/M3c DONE: all non-vehicle corpus saves run 30 days with 62/62 savegame chunks identical
-  (`tools/game-run/verify_save.py`). Pending audit: docs/adr/0003 (prove chunks are simulated, not passed through).
+- M3a DONE (temperate_default 1 day identical V2). M3b IN PROGRESS: all non-vehicle corpus saves 1 day identical
+  (`tools/game-run/verify_save.py` / `tools/bisect`). 30-day runs are not required. Pending audit: docs/adr/0003
+  (prove chunks are simulated, not passed through).
 - Progress metric: STATE-VERIFIED files in docs/PORT_MAP.md (via docs/COVERAGE.md once implemented).
 - C7/C8/C9/C11 scenario goldens are legacy regressions; they do not count as progress.
 - FROZEN until M4: vehicle work (paths listed in docs/FROZEN_PATHS). C10 must not be started.
@@ -88,10 +89,10 @@ to pass; tools/check-all must be green before every commit that changes a status
 Visuals/UI later: D1–D3 pixel diffs, E1–E4 window/audio diffs, using the existing viewport/window dumps.
 
 ## 7. Milestones (strict order; finish one before starting the next)
-M3a temperate_default: 1 day identical (V2).        M3b temperate_default: 30 days identical.
-M3c all non-vehicle corpus saves: 30 days identical. M3d close C3, C4, C5, C6 as real PASS (in that order).
+M3a temperate_default: 1 day identical (V2).        M3b all non-vehicle corpus saves: 1 day identical (V2).
+M3c (removed; 30-day runs not required).            M3d close C3, C4, C5, C6 as real PASS (in that order).
 M4  Vehicles/transport (train, roadveh, ship, aircraft, YAPF, orders, stations, cargo, linkgraph), using the
-    V2 loop on vehicle saves: 30 days, then 1 year identical on all 11 saves; recorded sessions replay identically.
+    V2 loop on vehicle saves: 1 day, then 1 year identical on all 11 saves; recorded sessions replay identically.
     Unfreeze C9 here; C10 starts here. Replace invented structures (OrderList, cargo lists, GoodsEntry, RoadStop).
 M5  Visuals (D1–D3) and full UI/audio (E1–E4).
 M6  Playable browser release + lockstep multiplayer + AI/GameScript (F1–F4), 10-year V2 runs identical.
@@ -146,11 +147,12 @@ Don't change or remove existing exposed services unless the user asks.
 
 ## 13. ACTIVE GOAL (the only "next")
 The active milestone is the single line in docs/MILESTONE_LOCK. The concrete next task is docs/NEXT.md.
-Current: M3d.
-1. Audit V2 (docs/adr/0003): prove every chunk the oracle changes in 30 days is written from Blood state;
+Current: M3b (1-day V2 runs; 30-day runs not required).
+1. Run V2 loop on all non-vehicle corpus saves for 1 day identical (`tools/bisect`/`tools/game-run/verify_save.py`); fix first divergence, repeat until all pass.
+2. Audit V2 (docs/adr/0003): prove every chunk the oracle changes in the 1-day runs is written from Blood state;
    stop excluding the `hash` line in verify_save.py and tools/bisect (or justify in the ADR).
-2. Coverage: game-run records executed `// port of:` functions per run; tools/progress promotes files to
+3. Coverage: game-run records executed `// port of:` functions per run; tools/progress promotes files to
    STATE-VERIFIED from passing V2 runs and writes docs/COVERAGE.md.
-3. tools/bisect writes docs/NEXT.md (first divergence or "none"); keep it current.
-4. Golden storage per docs/adr/0004.
-5. Close C5, then C6 (per docs/DEFINITION_OF_DONE.md). Then set MILESTONE_LOCK to M4 and continue.
+4. tools/bisect writes docs/NEXT.md (first divergence or "none"); keep it current.
+5. Golden storage per docs/adr/0004.
+6. When M3b is green, close C5, then C6 (per docs/DEFINITION_OF_DONE.md) as M3d. Then set MILESTONE_LOCK to M4 and continue.

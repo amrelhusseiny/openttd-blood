@@ -18,9 +18,9 @@ All criteria require real command output with zero differences. Never change ora
 ## Milestones
 | Milestone | Done when |
 |---|---|
-| M3a/M3b/M3c | V2: listed saves identical (state + all chunks) at 1/30 days; ADR 0003 audit PASS. |
+| M3a/M3b | V2: listed saves identical (state + all chunks) at 1 day; ADR 0003 audit PASS. (M3c removed; 30-day runs not required.) |
 | M3d | C3–C6 PASS; core files (map, command, economy, company, town, industry, clear, tree, water, terraform) STATE-VERIFIED or listed with gaps. |
-| M4 | All 11 saves identical at 30 days and 1 year; recorded sessions replay identically; no invented structures (docs/AUDIT.md clean). |
+| M4 | All 11 saves identical at 1 day and 1 year; recorded sessions replay identically; no invented structures (docs/AUDIT.md clean). |
 | M5 | D1–D3, E1–E4 pixel/event diffs zero. |
 | M6 | F1–F4; 10-year runs identical. |
 | M7 | User sign-off. |

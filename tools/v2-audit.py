@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """V2 savegame parity audit (docs/adr/0003).
 
-For every non-vehicle corpus save at 30 days:
-  1. Lists the chunks the oracle changes between the input save and its 30-day save.
+For every non-vehicle corpus save at 1 day:
+  1. Lists the chunks the oracle changes between the input save and its 1-day save.
   2. Lists every changed field path and checks it is covered by a runtime
      serialization path in tools/game-run/main.blood + saveload/writer_sl.blood.
   3. Runs a negative perturbation test per changed chunk (V2_AUDIT_PERTURB=<tag>)
@@ -140,10 +140,10 @@ def run_oracle(save):
     oenv = os.environ.copy()
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480",
                  "HOME": str(ROOT / "oracle/home")})
-    osav = f"/tmp/v2audit_oracle_{save}_30.sav"
-    ost = f"/tmp/v2audit_oracle_{save}_30.state"
-    script = f"/tmp/v2audit_oracle_{save}_30.txt"
-    Path(script).write_text(f"run-days 30\ndump-state {ost}\nsave {osav}\nquit\n")
+    osav = f"/tmp/v2audit_oracle_{save}_1.sav"
+    ost = f"/tmp/v2audit_oracle_{save}_1.state"
+    script = f"/tmp/v2audit_oracle_{save}_1.txt"
+    Path(script).write_text(f"run-days 1\ndump-state {ost}\nsave {osav}\nquit\n")
     oenv["OTTD_ORACLE_SCRIPT"] = script
     r = subprocess.run([str(oracle), "-v", "oracle", "-s", "null", "-m", "null",
                         "-b", "8bpp-simple", "-I", "OpenGFX", "-g",

@@ -1,33 +1,37 @@
 # Current task
 
 ## Active milestone
-- **M3a** (TARGET v3 §13): `temperate` (temperate_default) 1 day identical full-state V2 dump.
+- **M3b** (TARGET v3 §13): all non-vehicle corpus saves 1 in-game day identical (V2 full-state dump).
 
 ## Current divergence
-- None: `python3 tools/bisect temperate 1` -> `BISECT OK save=temperate days=1 tick=1354`;
-  `python3 tools/game-run/verify_save.py` -> `V2 SAVE OK save=temperate days=1 chunks=62 state=ok`.
+- None: all 7 non-vehicle saves pass `V2 SAVE OK save=<save> days=1 chunks=62 state=ok`
+  (`temperate`, `arctic`, `flat`, `steep`, `town_industry`, `toyland`, `tropic`);
+  `python3 tools/bisect <save> 1` -> `BISECT OK ... tick=1354` for each save.
 
 ## C++ files/functions in scope
-- `src/saveload/saveload.cpp`, `src/map.cpp`, `src/economy.cpp`, `src/company_cmd.cpp`,
-  `src/town_cmd.cpp`, `src/industry_cmd.cpp`, `src/animated_tile.cpp`,
-  `src/timer/timer_game_economy.cpp` (all currently match oracle for M3a; no fix needed).
+- No M3b divergence fix required. The 1-day runs exercise `src/saveload/saveload.cpp`,
+  `src/animated_tile.cpp`, `src/clear_cmd.cpp`, `src/newgrf.cpp`, `src/core/utf8.cpp`,
+  map/economy/company/town/industry paths; all serialized chunks are written from Blood runtime state.
 
 ## Blood files
-- `tools/game-run/main.blood`, `saveload/writer_sl.blood`, and runtime state files exercised by
-  the 1-day V2 run.
+- `tools/game-run/main.blood`, `saveload/writer_sl.blood`, and the runtime state files exercised by
+  the 1-day non-vehicle V2 runs.
 
 ## DONE / IN PROGRESS
-- DONE: M3a V2 loop on `temperate` (1 day full-state dump: state, map checksum, all 62 chunks identical).
-- DONE: C9/M5 work frozen locally in `937b809` (`[WIP] C9/M5 WIP freeze`), no push; M5/C9 suspended.
-- DONE: `sh tools/check-all` -> `CHECK-ALL OK` with the M3a docs/evidence update staged.
+- DONE: M3a `temperate` 1 day identical V2.
+- DONE: M3b all 7 non-vehicle corpus saves 1 day identical V2 (7/7 runs, 62/62 chunks each).
+- DONE: M3b 1-day V2 audit (`python3 tools/v2-audit.py`) -> `V2 AUDIT OK saves=7 changed_chunks=15 perturb_failures=15/15`.
+- DONE: coverage refreshed for 7 passing 1-day runs (`STATE-VERIFIED=10 (2.1%)`, executed 163 functions).
+- FROZEN: M5/C9 work remains in local commit `937b809` (no push); M5/C9 suspended.
 
 ## Exact next command
-`python3 tools/bisect temperate 1`
+`sh tools/check-all`
 
 ## Last check output
 ```
-BISECT OK save=temperate days=1 tick=1354
 V2 SAVE OK save=temperate days=1 chunks=62 state=ok
-PORT_MAP files=482 STATE-VERIFIED=15 (3.1%) FUNCTION-VERIFIED=6 PORTED=53 SKELETON=408 STATE-VERIFIED=15
-COVERAGE passing_runs=23 failed_runs=0 functions=904 executed=344
+V2 SAVE OK save=tropic days=1 chunks=62 state=ok
+V2 AUDIT OK saves=7 changed_chunks=15 perturb_failures=15/15
+PORT_MAP files=482 STATE-VERIFIED=10 (2.1%) FUNCTION-VERIFIED=6 PORTED=58 SKELETON=408 STATE-VERIFIED=10
+COVERAGE passing_runs=7 failed_runs=0 functions=904 executed=163
 ```

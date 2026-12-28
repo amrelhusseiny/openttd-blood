@@ -1,8 +1,8 @@
 ## v2 port map summary
 
 - C++ source files in PORT_MAP: **482**
-- STATE-VERIFIED: **15** (3.1%)
-- Status counts: FUNCTION-VERIFIED=6, PORTED=53, SKELETON=408, STATE-VERIFIED=15
+- STATE-VERIFIED: **10** (2.1%)
+- Status counts: FUNCTION-VERIFIED=6, PORTED=58, SKELETON=408, STATE-VERIFIED=10
 
 
 <!-- checkpoint table -->
