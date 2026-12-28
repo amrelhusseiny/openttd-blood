@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """D1/D3 landscape viewport pixel parity verifier (clear ground/fields, slopes, roads, water, trees, houses; zoom levels 0-5)."""
-import os, subprocess, sys
+import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
+TMP_DIR = Path(tempfile.mkdtemp(prefix="d1_verify_"))
 
 BASE_CASES = [
     ("CLEAR", 84, 12), ("SLOPE", 51, 12), ("WATER", 5, 5), ("TREE", 105, 33),
@@ -31,9 +32,11 @@ ZOOM5_CASES = [
 ]
 
 def run_case(exe, tag, tx, ty, zoom):
-    script = Path("/tmp/d1_verify.script")
+    script = TMP_DIR / "d1_verify.script"
+    oracle_idx = TMP_DIR / "d1_oracle.idx"
+    blood_idx = TMP_DIR / "d1_blood.idx"
     script.write_text(f"load-raw oracle/saves/flat.sav\n"
-                      f"render-viewport /tmp/d1_oracle.idx 16 16 {tx} {ty} {zoom} 0\nquit\n")
+                      f"render-viewport {oracle_idx} 16 16 {tx} {ty} {zoom} 0\nquit\n")
     oenv = os.environ.copy()
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_SCRIPT": str(script),
                  "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
@@ -42,10 +45,10 @@ def run_case(exe, tag, tx, ty, zoom):
                        cwd=ROOT, env=oenv, capture_output=True, text=True)
     if o.returncode != 0:
         print(f"D1 {tag} VIEW FAIL oracle"); return False
-    br = subprocess.run([exe, "/tmp/d1_blood.idx", str(tx), str(ty), str(zoom)], capture_output=True, text=True)
+    br = subprocess.run([exe, str(blood_idx), str(tx), str(ty), str(zoom)], capture_output=True, text=True)
     if br.returncode != 0:
         print(f"D1 {tag} VIEW FAIL blood rc={br.returncode}"); return False
-    a = Path("/tmp/d1_oracle.idx").read_bytes(); c = Path("/tmp/d1_blood.idx").read_bytes()
+    a = oracle_idx.read_bytes(); c = blood_idx.read_bytes()
     if a != c:
         print(f"D1 {tag} VIEW PIXEL DIFF zoom={zoom}"); return False
     print(f"D1 {tag} VIEW OK view=16x16@{tx},{ty} zoom={zoom} pixels=256")
@@ -54,21 +57,25 @@ def run_case(exe, tag, tx, ty, zoom):
 def main():
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
-    b = subprocess.run(["blood", "build", "d1_verify.main", "-o", "/tmp/d1_verify"],
-                       cwd=ROOT, env=env, capture_output=True, text=True)
-    if b.returncode != 0:
-        print(b.stdout + b.stderr, file=sys.stderr); return 1
-    groups = []
-    for z in (0, 1, 2):
-        groups.append((z, BASE_CASES))
-    groups.append((3, ZOOM3_CASES))
-    groups.append((4, ZOOM4_CASES))
-    groups.append((5, ZOOM5_CASES))
-    for z, cases in groups:
-        for tag, tx, ty in cases:
-            if not run_case("/tmp/d1_verify", tag, tx, ty, z):
-                return 1
-    return 0
+    exe = str(TMP_DIR / "d1_verify")
+    try:
+        b = subprocess.run(["blood", "build", "d1_verify.main", "-o", exe],
+                           cwd=ROOT, env=env, capture_output=True, text=True)
+        if b.returncode != 0:
+            print(b.stdout + b.stderr, file=sys.stderr); return 1
+        groups = []
+        for z in (0, 1, 2):
+            groups.append((z, BASE_CASES))
+        groups.append((3, ZOOM3_CASES))
+        groups.append((4, ZOOM4_CASES))
+        groups.append((5, ZOOM5_CASES))
+        for z, cases in groups:
+            for tag, tx, ty in cases:
+                if not run_case(exe, tag, tx, ty, z):
+                    return 1
+        return 0
+    finally:
+        shutil.rmtree(TMP_DIR, ignore_errors=True)
 
 if __name__ == "__main__":
     sys.exit(main())
