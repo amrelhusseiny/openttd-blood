@@ -22,11 +22,12 @@ ZOOM3_CASES = [
 ZOOM4_CASES = [
     ("CLEAR4", 79, 16), ("SLOPE4", 71, 19), ("WATER4", 8, 8), ("TREE4Z", 75, 17),
     ("ROUGH4", 25, 19), ("ROCK4", 73, 23), ("FIELD4", 32, 62), ("FENCE4Z", 31, 61),
-    ("HOUSE4", 57, 18), ("ROAD4", 16, 57),
+    ("HOUSE4", 57, 18), ("ROAD4", 16, 57), ("TOWN4", 58, 37),
 ]
 ZOOM5_CASES = [
     ("CLEAR5", 96, 17), ("SLOPE5", 72, 21), ("WATER5", 8, 8), ("TREE5", 100, 17),
     ("ROUGH5", 18, 23), ("ROCK5", 73, 23), ("FIELD5", 32, 62), ("FENCE5", 31, 61),
+    ("HOUSE5", 57, 18), ("TOWN5", 59, 37), ("TOWN5B", 57, 40), ("ROAD5", 58, 37),
 ]
 
 def run_case(exe, tag, tx, ty, zoom):
