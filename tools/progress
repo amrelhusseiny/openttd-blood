@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Update docs/PORT_MAP.md, docs/COVERAGE.md and PROGRESS.md from passing V2 runs."""
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT_MAP = ROOT / "docs/PORT_MAP.md"
 PROGRESS = ROOT / "PROGRESS.md"
 COVERAGE = ROOT / "docs/COVERAGE.md"
-RESULTS = Path("/tmp/v2_results.jsonl")
+RESULTS = Path(os.environ.get("V2_RESULTS_PATH", "/tmp/v2_results.jsonl"))
 AST = ROOT / "docs/ast/src"
 sys.path.insert(0, str(ROOT / "tools"))
 import coverage_build

@@ -15,6 +15,7 @@ This file is the project's permanent rule set and is versioned with the code.
 - English only: chat, docs, code comments, commit messages.
 - Chat = one-line status updates in the TARGET.md section 8 format. No narration of commands.
 - Never claim a result you did not run. Quote 1–3 lines of real output as evidence.
+- On work-unit completion, blocker, or §13 step done: update docs/CURRENT_TASK*.md (and commit if code changed). If blocked/drifting or a §13 step completes, also notify orchestrator session `ses_d4acd2539ffdugNVJBNpyTTxqW` with one line via `execute`/`tools.opencode.session.prompt` (no spam, no timers/polling).
 
 ## Git
 - Commit locally, small and often. Commit messages start with a tag: `[M3d] ...`, `[WIP] ...`,
@@ -22,6 +23,7 @@ This file is the project's permanent rule set and is versioned with the code.
 - Push ONLY when the user explicitly says so.
 - Never print, log, store or commit tokens, PATs or credentials.
 - No uncommitted work across a compaction (commit on wip/<name>).
+- Do not stop at a completed step when the next §13/TARGET step is clear; proceed immediately. Only stop on real blocker or when user sign-off is required.
 
 ## Verification discipline
 - `tools/check-all` green before any commit that changes a status, PORT_MAP entry or milestone.
@@ -47,3 +49,4 @@ This file is the project's permanent rule set and is versioned with the code.
 - Batch independent shell commands. Read narrowly (grep + line ranges); never cat huge files.
 - Prefer docs/ast/*.json and docs/port-notes/ over re-reading C++ source.
 - No subagents unless the user explicitly allows them in the current session.
+- Never wait with a timer/sleep/poll loop. Run commands and continue on completion/output; do not use elapsed time as a signal.

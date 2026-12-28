@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """V2 savegame parity audit (docs/adr/0003).
 
-For every non-vehicle corpus save at 30 days:
-  1. Lists the chunks the oracle changes between the input save and its 30-day save.
+For every non-vehicle corpus save at 1 day:
+  1. Lists the chunks the oracle changes between the input save and its 1-day save.
   2. Lists every changed field path and checks it is covered by a runtime
      serialization path in tools/game-run/main.blood + saveload/writer_sl.blood.
   3. Runs a negative perturbation test per changed chunk (V2_AUDIT_PERTURB=<tag>)
      and requires tools/game-run/verify_save.py to FAIL.
 Also validates the oracle raw hash line and reports driver-only frame/irng lines.
 """
-import os, re, subprocess, sys, lzma
+import os, re, shutil, subprocess, sys, tempfile, lzma
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,10 +142,10 @@ def run_oracle(save):
     oenv = os.environ.copy()
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480",
                  "HOME": str(ROOT / "oracle/home")})
-    osav = f"/tmp/v2audit_oracle_{save}_30.sav"
-    ost = f"/tmp/v2audit_oracle_{save}_30.state"
-    script = f"/tmp/v2audit_oracle_{save}_30.txt"
-    Path(script).write_text(f"run-days 30\ndump-state {ost}\nsave {osav}\nquit\n")
+    osav = f"/tmp/v2audit_oracle_{save}_1.sav"
+    ost = f"/tmp/v2audit_oracle_{save}_1.state"
+    script = f"/tmp/v2audit_oracle_{save}_1.txt"
+    Path(script).write_text(f"run-days 1\ndump-state {ost}\nsave {osav}\nquit\n")
     oenv["OTTD_ORACLE_SCRIPT"] = script
     r = subprocess.run([str(oracle), "-v", "oracle", "-s", "null", "-m", "null",
                         "-b", "8bpp-simple", "-I", "OpenGFX", "-g",
@@ -229,17 +229,25 @@ def main():
         print(line)
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
-    for tag in sorted(changed_union):
-        e = env.copy()
-        e["V2_AUDIT_PERTURB"] = tag
-        r = subprocess.run(["python3", str(ROOT / "tools/game-run/verify_save.py")],
-                           cwd=ROOT, env=e, capture_output=True, text=True)
-        out = (r.stdout + r.stderr).strip().splitlines()
-        first = out[0] if out else "<no output>"
-        if r.returncode == 0 or not first.startswith("V2 "):
-            print(f"AUDIT PERTURB FAIL tag={tag} rc={r.returncode} out={first}")
-            return 1
-        print(f"AUDIT PERTURB {tag} -> verify_save FAILS: {first}")
+    audit_tmp = Path(tempfile.mkdtemp(prefix="v2_audit_"))
+    try:
+        for tag in sorted(changed_union):
+            e = env.copy()
+            e["V2_AUDIT_PERTURB"] = tag
+            e["V2_RESULTS_PATH"] = str(audit_tmp / f"results_{tag}.jsonl")
+            e["V2_COVERAGE_DIR"] = str(audit_tmp / "coverage")
+            e["V2_TMP_DIR"] = str(audit_tmp / "run")
+            e["V2_BIN_DIR"] = str(audit_tmp / "bin")
+            r = subprocess.run(["python3", str(ROOT / "tools/game-run/verify_save.py")],
+                               cwd=ROOT, env=e, capture_output=True, text=True)
+            out = (r.stdout + r.stderr).strip().splitlines()
+            first = out[0] if out else "<no output>"
+            if r.returncode == 0 or not first.startswith("V2 "):
+                print(f"AUDIT PERTURB FAIL tag={tag} rc={r.returncode} out={first}")
+                return 1
+            print(f"AUDIT PERTURB {tag} -> verify_save FAILS: {first}")
+    finally:
+        shutil.rmtree(audit_tmp, ignore_errors=True)
     print(f"V2 AUDIT OK saves={len(SAVES)} changed_chunks={len(changed_union)} perturb_failures={len(changed_union)}/{len(changed_union)}")
     return 0
 

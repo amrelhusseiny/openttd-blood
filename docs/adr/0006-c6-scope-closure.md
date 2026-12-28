@@ -1,15 +1,16 @@
 # ADR 0006: C6 (industries) closed with deferred items owned by later checkpoints
 
 - Status: accepted
-- Date: 2026-12-27
+- Date: 2026-12-28
 - Milestone: M3d
 
 ## Context
 C6 industry loading, runtime state, production/closure, commands, construction,
-map generation, cargo base path, effect/animated-tile runtime and 30-day V2
-parity are verified by tools/check-all and passing V2 corpus runs. Remaining C6
-work depends on stations/cargo (C11), news/subsidies/other commands (C12), audio
-and UI (M5), NewGRF, or non-corpus settings.
+map generation, cargo base path, effect/animated-tile runtime and 1-day V2
+parity on all 7 non-vehicle corpus saves are verified by tools/check-all and
+passing V2 runs. Remaining C6 work depends on stations/cargo (C11),
+news/subsidies/other commands (C12), audio and UI (M5), NewGRF, or non-corpus
+settings.
 
 ## Decision
 Close C6 as PASS under docs/DEFINITION_OF_DONE.md. Deferred items and owners:
@@ -28,7 +29,7 @@ Close C6 as PASS under docs/DEFINITION_OF_DONE.md. Deferred items and owners:
 - Lumber-mill sound-state timers: owned by M5 (audio).
 - Remaining industry actions/commands and UI hooks: owned by C12 and M5.
 - Effect vehicles/smoke/bubble, live animated-tile list and
-  `AnimateAnimatedTiles` were closed in M3b/M3c (`engine/effect.blood`,
+  `AnimateAnimatedTiles` were closed in M3b (`engine/effect.blood`,
   `engine/industry_tile.blood`, ANIT save writer) and are covered by the V2
   corpus runs.
 
@@ -53,8 +54,12 @@ C6 INDUSTRY GENERATE OK states=2 industries=22 builder_ok
 C6 INDUSTRY CUSTOMGEN OK states=2 industries=21 builder_ok
 C6 INDUSTRY FARMDEL OK record=2 states=3
 ```
-V2 passing runs: 8/8 corpus runs (`V2 SAVE OK ... chunks=62 state=ok`), and
-`docs/COVERAGE.md` lists the unexecuted C6 functions keeping files at PORTED.
+V2 passing runs: all 7 non-vehicle corpus saves at 1 day
+(`V2 SAVE OK save=<save> days=1 chunks=62 state=ok` for temperate, arctic,
+flat, steep, town_industry, toyland, tropic; 7/7 runs), and
+`docs/COVERAGE.md` lists the unexecuted C6 functions keeping files at PORTED
+(these are the documented gaps owned by later checkpoints in
+`docs/PORT_GAPS.md`).
 
 ## Consequences
 - C6 is PASS; deferred work is tracked in docs/PORT_GAPS.md with the owning

@@ -1,23 +1,42 @@
 # Current task
 
 ## Active milestone
-- **M5** (TARGET v3 section 13): D1–D3 visual/landscape/vehicle pixel parity and E1–E4 UI/audio parity. Coverage progression follows docs/NEXT.md.
+- **M4** (TARGET v3.1 §7/§13): Vehicles/transport (train, roadveh, ship, aircraft, YAPF,
+  orders, stations, cargo, linkgraph) on vehicle saves: 1 day, then 1 year identical on all
+  11 saves; recorded sessions replay identically; replace invented structures (OrderList,
+  cargo lists, GoodsEntry, RoadStop). Unfreeze C9 here; C10 starts here.
 
 ## Current divergence
-- None for V2 corpus saves at 30d/365d; `python3 tools/bisect aircraft 365` reports `BISECT OK`. `docs/NEXT.md` next_file is `src/core/string_consumer.cpp`, now FUNCTION-VERIFIED (fndiff 10k cases).
+- M3d complete: M3a/M3b 1-day V2 on all 7 non-vehicle saves (7/7 runs, `chunks=62 state=ok`),
+  ADR 0003 audit PASS (`changed_chunks=15 perturb_failures=15/15`), C3-C6 PASS.
+- M4 vehicle V2 parity not yet measured after the 1-day milestone reset.
 
 ## C++ files/functions in scope
-- M5 visuals/UI: `src/viewport.cpp`, `src/landscape.cpp`, `src/vehicle*` draw, `src/*_gui.cpp`, audio triggers. Next D1/D3 targets: non-flat save HouseIDs, road details/roadworks/oneway, coasts/canals/rivers, industries, rail/vehicles, foundations, snow/desert; D3 zoom mappings covered for supported scene slices 0-5 (91 views).
+- Vehicle/transport files: `src/train_cmd.cpp`, `src/roadveh_cmd.cpp`, `src/ship_cmd.cpp`,
+  `src/aircraft_cmd.cpp`, `src/vehicle.cpp`, `src/order_cmd.cpp`, `src/station_cmd.cpp`,
+  cargo/linkgraph, YAPF; replace invented `OrderList`, cargo lists, `GoodsEntry`, `RoadStop`.
 
-## Blood files touched recently
-- `engine/string_consumer.blood` (18 string consumer functions), `tools/fndiff/string_consumer.cpp` + `tools/fndiff/run.py` case, `engine/utf8.blood`, `saveload/table_sl.blood`, `saveload/town_sl.blood`, `tools/game-run/main.blood` (record replay), `tools/record-replay/verify.py`.
+## Blood files
+- Frozen paths now unfrozen at M4: `engine/ship.blood`, `engine/train.blood`,
+  `engine/road.blood`, `engine/station.blood`, `engine/aircraft*.blood`, `tools/c7-verify/*`,
+  `oracle/scripts/make_c7_*`..`make_c11_*`.
 
 ## DONE / IN PROGRESS
-- DONE: M4 milestone (all 11 saves 30d/365d V2 PASS, recorded sessions PASS, AUDIT clean, ADR 0007); `src/core/utf8.cpp` promoted to STATE-VERIFIED via V2 coverage (15/482); `src/core/string_consumer.cpp` ported and V1-verified (`FNDIFF OK case=string_consumer lines=10000`); D1 flat/sloped clear grass+rocks, flat normal roads, sea water, trees, stadium houses, and legacy houses 3/6 with palette remap pixel parity (`D1 CLEAR VIEW OK`, `D1 SLOPE VIEW OK`, `D1 WATER VIEW OK`, `D1 TREE VIEW OK`, `D1 TREE4 VIEW OK`, `D1 FOREST VIEW OK`, `D1 HOUSE VIEW OK`, `D1 HOUSE2 VIEW OK`, `D1 GENHOUSE VIEW OK`, `D1 ROAD VIEW OK`, `D1 ROAD2 VIEW OK`).
-- DONE (cont.): D1 clear fields+fences (flat/sloped, `DrawClearLandFence` combine and exact `ViewportSortParentSprites` ordering) pixel parity (`D1 FIELD VIEW OK`, `D1 FENCE1..4 VIEW OK`, `D1 FIELDSLOPE VIEW OK`).
-- DONE (cont.): D3 zoom levels 0-5 for supported D1 scene slices (`D1 CLEAR5 VIEW OK`, `D1 FENCE5 VIEW OK`, 86/86 oracle-vs-Blood views OK) with `src_step`/mask zoom mapping, sortable root-bounds culling, relative child fence offsets, and rocky tile set hash selection; evidence `docs/evidence/D3.md`.
-- DONE (cont.): D1 all `flat.sav` legacy HouseIDs table-driven (`_town_draw_tile_data` via generated `town_land.blood`), exact tree combine and `ViewportSortParentSprites` sorter fixes; 91/91 zoom0-5 views OK (`D1 HOUSE5 VIEW OK`, `D1 TOWN5 VIEW OK`, `D1 ROAD5 VIEW OK`); ADR 0008, evidence `docs/evidence/D1.md`/`D3.md`.
-- NEXT: extend D1/D3 to non-flat save house IDs, road details/roadworks/oneway, snow/desert clear variants, coasts/canals/rivers, foundations, industries, rail/vehicles; then D2 and E1-E4.
+- DONE: M3a `temperate` 1 day identical; M3b all 7 non-vehicle saves 1 day identical.
+- DONE: §13.2 V2 audit (ADR 0003, 1-day changed chunks runtime-serialized, hash/irng exclusion
+  justified with timing probe); §13.3 coverage (`STATE-VERIFIED=10/482` on 7 1-day runs);
+  §13.4 bisect/NEXT; §13.5 golden manifest (`files=7856`, only manifest tracked).
+- DONE: §13.6 C5 CLOSED PASS (ADR 0005), C6 CLOSED PASS (ADR 0006), M3d done; lock set M4.
+- NEXT: M4 vehicle/transport 1-day then 1-year V2 parity and recorded session replay.
 
 ## Exact next command
-`python3 tools/d1-verify/verify.py`
+`python3 tools/bisect rail 1`
+
+## Last check output
+```
+V2 SAVE OK save=temperate days=1 chunks=62 state=ok
+V2 SAVE OK save=tropic days=1 chunks=62 state=ok
+PORT_MAP files=482 STATE-VERIFIED=10 (2.1%) FUNCTION-VERIFIED=6 PORTED=58 SKELETON=408 STATE-VERIFIED=10
+COVERAGE passing_runs=7 failed_runs=0 functions=904 executed=163
+CHECK-ALL OK
+```
