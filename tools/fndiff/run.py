@@ -142,6 +142,25 @@ def main():
                 print(f"line {i}: C++ {a[i]} Blood {b[i]}"); break
         return 1
     print(f"FNDIFF OK case=overflowsafe lines={len(cpp_o.splitlines())}")
+    sflags, sentry = flags_for("/core/string_consumer.cpp")
+    sobj = ROOT / "oracle/build/CMakeFiles/openttd_lib.dir/src/core/string_consumer.cpp.o"
+    c8 = run(["clang++", "-std=c++20", "-O2", f"-I{ROOT}/oracle/openttd/src"] + sflags +
+             [str(ROOT / "tools/fndiff/string_consumer.cpp"), str(sobj), str(uobj), "-lfmt", "-o", "/tmp/fndiff_string_consumer"],
+             cwd=sentry["directory"])
+    if c8.returncode != 0:
+        print(c8.stdout + c8.stderr, file=sys.stderr); return 1
+    cpp_s = run(["/tmp/fndiff_string_consumer"]).stdout
+    blood_s = run(["/tmp/fndiff_blood", "string_consumer"]).stdout
+    if cpp_s != blood_s:
+        print("FNDIFF FAIL string_consumer")
+        a = cpp_s.splitlines(); b = blood_s.splitlines()
+        for i in range(max(len(a), len(b))):
+            x = a[i] if i < len(a) else "<missing>"
+            y = b[i] if i < len(b) else "<missing>"
+            if x != y:
+                print(f"line {i}: C++ {x} Blood {y}"); break
+        return 1
+    print(f"FNDIFF OK case=string_consumer lines={len(cpp_s.splitlines())}")
     return 0
 
 if __name__ == "__main__":

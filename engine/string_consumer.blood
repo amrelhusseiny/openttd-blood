@@ -1,0 +1,330 @@
+// String parsing consumer.
+// port of: src/core/string_consumer.hpp StringConsumer inline helpers and SeparatorUsage
+// port of: src/core/string_consumer.cpp
+namespace engine
+
+pub const CONSUMER_NPOS: u64 = 0xFFFFFFFFFFFFFFFFu64
+pub const SEP_READ_ALL_SEPARATORS: u8 = 0u8
+pub const SEP_READ_ONE_SEPARATOR: u8 = 1u8
+pub const SEP_KEEP_SEPARATOR: u8 = 2u8
+pub const SEP_SKIP_ONE_SEPARATOR: u8 = 3u8
+pub const SEP_SKIP_ALL_SEPARATORS: u8 = 4u8
+
+pub struct StringConsumer {
+    src: Vec<u8>,
+    position: u64,
+}
+
+pub fn StringConsumer.new(move bytes: Vec<u8>) -> StringConsumer {
+    return StringConsumer { src: bytes, position: 0u64 }
+}
+
+pub fn StringConsumer.from_str(s: str) -> StringConsumer {
+    let bytes: Vec<u8> = []
+    let i = 0u64
+    while i < s.len() {
+        bytes.push(s.byte(i))
+        i += 1u64
+    }
+    return StringConsumer { src: bytes, position: 0u64 }
+}
+
+pub fn StringConsumer.any_bytes_left(c: StringConsumer) -> bool { return c.position < c.src.len() }
+pub fn StringConsumer.get_bytes_left(c: StringConsumer) -> u64 { return c.src.len() - c.position }
+pub fn StringConsumer.any_bytes_read(c: StringConsumer) -> bool { return c.position > 0u64 }
+pub fn StringConsumer.get_bytes_read(c: StringConsumer) -> u64 { return c.position }
+pub fn StringConsumer.get_orig_data(c: StringConsumer) -> Vec<u8> { return c.src.clone() }
+pub fn StringConsumer.get_read_data(c: StringConsumer) -> Vec<u8> { return c.src[0u64..c.position].to_vec() }
+pub fn StringConsumer.get_left_data(c: StringConsumer) -> Vec<u8> { return c.src[c.position..c.src.len()].to_vec() }
+pub fn StringConsumer.skip_all(mut c: StringConsumer) { c.position = c.src.len() }
+
+pub fn whitespace_no_newline() -> Vec<u8> { return [9u8, 11u8, 12u8, 13u8, 32u8] }
+pub fn whitespace_or_newline() -> Vec<u8> { return [9u8, 10u8, 11u8, 12u8, 13u8, 32u8] }
+
+/// port of: src/core/string_consumer.cpp::LogError
+pub fn log_error(msg: str) {
+    let _ = msg
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUint8
+pub fn peek_uint8(c: StringConsumer) -> Option<u8> {
+    if c.get_bytes_left() < 1u64 { return .None }
+    return .Some(c.src[c.position])
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUint16LE
+pub fn peek_uint16_le(c: StringConsumer) -> Option<u16> {
+    if c.get_bytes_left() < 2u64 { return .None }
+    return .Some(c.src[c.position].to_u16() | (c.src[c.position + 1u64].to_u16() << 8u16))
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUint32LE
+pub fn peek_uint32_le(c: StringConsumer) -> Option<u32> {
+    if c.get_bytes_left() < 4u64 { return .None }
+    let p = c.position
+    return .Some(c.src[p].to_u32() | (c.src[p + 1u64].to_u32() << 8u32) |
+        (c.src[p + 2u64].to_u32() << 16u32) | (c.src[p + 3u64].to_u32() << 24u32))
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUint64LE
+pub fn peek_uint64_le(c: StringConsumer) -> Option<u64> {
+    if c.get_bytes_left() < 8u64 { return .None }
+    let p = c.position
+    let lo: u64 = 0u64
+    if peek_uint32_le(c) is .Some(v) { lo = v.to_u64() }
+    let hi = (c.src[p + 4u64].to_u64()) | (c.src[p + 5u64].to_u64() << 8u64) |
+        (c.src[p + 6u64].to_u64() << 16u64) | (c.src[p + 7u64].to_u64() << 24u64)
+    return .Some(lo | (hi << 32u64))
+}
+
+/// port of: src/core/string_consumer.cpp::PeekChar
+pub fn peek_char(c: StringConsumer) -> Option<u8> {
+    if c.get_bytes_left() < 1u64 { return .None }
+    return .Some(c.src[c.position])
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUtf8
+pub fn peek_utf8(c: StringConsumer) -> (u64, u32) {
+    return engine.decode_utf8(c.src[c.position..c.src.len()])
+}
+
+/// port of: src/core/string_consumer.cpp::Peek
+pub fn peek(c: StringConsumer, len_in: u64) -> Vec<u8> {
+    let left = c.get_bytes_left()
+    let mut_len = len_in
+    if mut_len == CONSUMER_NPOS { mut_len = left }
+    else if mut_len > left { mut_len = left }
+    return c.src[c.position..c.position + mut_len].to_vec()
+}
+
+/// port of: src/core/string_consumer.cpp::Skip
+pub fn skip(mut c: StringConsumer, len: u64) {
+    if len == CONSUMER_NPOS {
+        c.position = c.src.len()
+    } else {
+        let max_len = c.get_bytes_left()
+        if len > max_len {
+            log_error("Source buffer too short")
+            c.position = c.src.len()
+        } else {
+            c.position = c.position + len
+        }
+    }
+}
+
+fn find_bytes(hay: [u8], needle: [u8]) -> u64 {
+    if needle.len() == 0u64 { return 0u64 }
+    if needle.len() > hay.len() { return CONSUMER_NPOS }
+    let limit = hay.len() - needle.len()
+    let i = 0u64
+    while i <= limit {
+        let mut_eq = true
+        let j = 0u64
+        while j < needle.len() {
+            if hay[i + j] != needle[j] { mut_eq = false; break }
+            j += 1u64
+        }
+        if mut_eq { return i }
+        i += 1u64
+    }
+    return CONSUMER_NPOS
+}
+
+fn bytes_contains(chars: [u8], c: u8) -> bool {
+    let i = 0u64
+    while i < chars.len() {
+        if chars[i] == c { return true }
+        i += 1u64
+    }
+    return false
+}
+
+fn bytes_at_equal(hay: [u8], pos: u64, needle: [u8]) -> bool {
+    if pos + needle.len() > hay.len() { return false }
+    let i = 0u64
+    while i < needle.len() {
+        if hay[pos + i] != needle[i] { return false }
+        i += 1u64
+    }
+    return true
+}
+
+/// port of: src/core/string_consumer.cpp::Find
+pub fn find(c: StringConsumer, needle: Vec<u8>) -> u64 {
+    return find_bytes(c.src[c.position..c.src.len()], needle.view_of())
+}
+
+/// port of: src/core/string_consumer.cpp::FindUtf8
+pub fn find_utf8(c: StringConsumer, ch: u32) -> u64 {
+    let e = engine.encode_utf8(ch)
+    let needle: Vec<u8> = []
+    let k = 0u64
+    while k < e.1.to_u64() {
+        needle.push(((e.0 >> (k.to_u32() * 8u32)) & 0xFFu32).to_u8())
+        k += 1u64
+    }
+    return find(c, needle)
+}
+
+/// port of: src/core/string_consumer.cpp::FindCharIn
+pub fn find_char_in(c: StringConsumer, chars: Vec<u8>) -> u64 {
+    let left = c.get_bytes_left()
+    let i = 0u64
+    while i < left {
+        if bytes_contains(chars.view_of(), c.src[c.position + i]) { return i }
+        i += 1u64
+    }
+    return CONSUMER_NPOS
+}
+
+/// port of: src/core/string_consumer.cpp::FindCharNotIn
+pub fn find_char_not_in(c: StringConsumer, chars: Vec<u8>) -> u64 {
+    let left = c.get_bytes_left()
+    let i = 0u64
+    while i < left {
+        if !bytes_contains(chars.view_of(), c.src[c.position + i]) { return i }
+        i += 1u64
+    }
+    return CONSUMER_NPOS
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUntil
+pub fn peek_until(c: StringConsumer, sep_bytes: Vec<u8>, sep: u8) -> Vec<u8> {
+    let left = c.get_bytes_left()
+    let buf = c.src[c.position..c.src.len()]
+    let mut_len = find_bytes(buf, sep_bytes.view_of())
+    if mut_len != CONSUMER_NPOS {
+        if sep == SEP_READ_ONE_SEPARATOR {
+            if bytes_at_equal(buf, mut_len, sep_bytes.view_of()) { mut_len += sep_bytes.len() }
+        } else if sep == SEP_READ_ALL_SEPARATORS {
+            while bytes_at_equal(buf, mut_len, sep_bytes.view_of()) { mut_len += sep_bytes.len() }
+        }
+    } else {
+        mut_len = left
+    }
+    if mut_len > left { mut_len = left }
+    return c.src[c.position..c.position + mut_len].to_vec()
+}
+
+/// port of: src/core/string_consumer.cpp::PeekUntilUtf8
+pub fn peek_until_utf8(c: StringConsumer, ch: u32, sep: u8) -> Vec<u8> {
+    let e = engine.encode_utf8(ch)
+    let needle: Vec<u8> = []
+    let k = 0u64
+    while k < e.1.to_u64() {
+        needle.push(((e.0 >> (k.to_u32() * 8u32)) & 0xFFu32).to_u8())
+        k += 1u64
+    }
+    return peek_until(c, needle, sep)
+}
+
+/// port of: src/core/string_consumer.cpp::ReadUntilUtf8
+pub fn read_until_utf8(mut c: StringConsumer, ch: u32, sep: u8) -> Vec<u8> {
+    let e = engine.encode_utf8(ch)
+    let needle: Vec<u8> = []
+    let k = 0u64
+    while k < e.1.to_u64() {
+        needle.push(((e.0 >> (k.to_u32() * 8u32)) & 0xFFu32).to_u8())
+        k += 1u64
+    }
+    return read_until(mut c, needle, sep)
+}
+
+/// port of: src/core/string_consumer.cpp::SkipUntilUtf8
+pub fn skip_until_utf8(mut c: StringConsumer, ch: u32, sep: u8) {
+    let e = engine.encode_utf8(ch)
+    let needle: Vec<u8> = []
+    let k = 0u64
+    while k < e.1.to_u64() {
+        needle.push(((e.0 >> (k.to_u32() * 8u32)) & 0xFFu32).to_u8())
+        k += 1u64
+    }
+    skip_until(mut c, needle, sep)
+}
+
+pub fn read_if(mut c: StringConsumer, needle: Vec<u8>) -> bool {
+    if c.get_bytes_left() < needle.len() { return false }
+    if bytes_at_equal(c.src, c.position, needle.view_of()) {
+        c.position = c.position + needle.len()
+        return true
+    }
+    return false
+}
+
+pub fn skip_if(mut c: StringConsumer, needle: Vec<u8>) {
+    let _ = read_if(mut c, needle)
+}
+
+pub fn skip_until_char_not_in(mut c: StringConsumer, chars: Vec<u8>) {
+    let len = find_char_not_in(c, chars)
+    skip(mut c, len)
+}
+
+pub fn read_until(mut c: StringConsumer, sep_bytes: Vec<u8>, sep: u8) -> Vec<u8> {
+    let result = peek_until(c, sep_bytes.clone(), sep)
+    skip(mut c, result.len())
+    if sep == SEP_SKIP_ONE_SEPARATOR {
+        skip_if(mut c, sep_bytes)
+    } else if sep == SEP_SKIP_ALL_SEPARATORS {
+        while read_if(mut c, sep_bytes.clone()) {}
+    }
+    return result
+}
+
+pub fn skip_until(mut c: StringConsumer, sep_bytes: Vec<u8>, sep: u8) {
+    skip(mut c, find(c, sep_bytes.clone()))
+    if sep == SEP_READ_ONE_SEPARATOR || sep == SEP_SKIP_ONE_SEPARATOR {
+        skip_if(mut c, sep_bytes)
+    } else if sep == SEP_READ_ALL_SEPARATORS || sep == SEP_SKIP_ALL_SEPARATORS {
+        while read_if(mut c, sep_bytes.clone()) {}
+    }
+}
+
+/// port of: src/core/string_consumer.cpp::SkipIntegerBase
+pub fn skip_integer_base(mut c: StringConsumer, base_in: i32) {
+    let mut_base = base_in
+    let minus: Vec<u8> = [45u8]
+    skip_if(mut c, minus)
+    if mut_base == 0i32 {
+        let hex_lo: Vec<u8> = [48u8, 120u8]
+        let hex_hi: Vec<u8> = [48u8, 88u8]
+        if read_if(mut c, hex_lo) || read_if(mut c, hex_hi) {
+            mut_base = 16i32
+        } else {
+            mut_base = 10i32
+        }
+    }
+    if mut_base == 8i32 {
+        skip_until_char_not_in(mut c, [48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8])
+    } else if mut_base == 10i32 {
+        skip_until_char_not_in(mut c, [48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8])
+    } else if mut_base == 16i32 {
+        skip_until_char_not_in(mut c, [48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8,
+            97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 65u8, 66u8, 67u8, 68u8, 69u8, 70u8])
+    }
+}
+
+test "string consumer byte and search primitives" {
+    let c = StringConsumer.new([49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8])
+    assert peek_uint8(c) is .Some(49u8)
+    assert peek_uint16_le(c) is .Some(0x3231u16)
+    assert peek_uint32_le(c) is .Some(0x34333231u32)
+    assert peek_uint64_le(c) is .Some(0x3837363534333231u64)
+    let d = StringConsumer.new([97u8, 98u8, 99u8, 100u8])
+    skip(mut d, 2u64)
+    assert d.position == 2u64
+    assert find(d, [99u8, 100u8]) == 0u64
+    assert find(d, [97u8]) == CONSUMER_NPOS
+    assert find_char_in(d, [100u8, 120u8]) == 1u64
+    assert find_char_not_in(d, [99u8]) == 1u64
+    let e = StringConsumer.new([65u8, 0xC3u8, 0xA9u8, 66u8])
+    let p = peek_until_utf8(e, 0xE9u32, SEP_KEEP_SEPARATOR)
+    assert p.len() == 1u64
+    let f = StringConsumer.new([65u8, 0xC3u8, 0xA9u8, 66u8])
+    let r = read_until_utf8(mut f, 0xE9u32, SEP_READ_ONE_SEPARATOR)
+    assert r.len() == 3u64
+    assert f.position == 3u64
+    let g = StringConsumer.from_str("-0x1aZ")
+    skip_integer_base(mut g, 0i32)
+    assert g.position == 5u64
+}

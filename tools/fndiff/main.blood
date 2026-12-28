@@ -116,6 +116,103 @@ pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.
         }
         return
     }
+    if c == "string_consumer" {
+        let st: u32 = 0x12345678u32
+        let i = 0u64
+        while i < 10000u64 {
+            st = std.u32.wrapping_add(std.u32.wrapping_mul(st, 1664525u32), 1013904223u32)
+            let len: u64 = if i < 6u64 { i } else { (st % 13u32).to_u64() }
+            let src: Vec<u8> = []
+            let k = 0u64
+            while k < len {
+                st = std.u32.wrapping_add(std.u32.wrapping_mul(st, 1664525u32), 1013904223u32)
+                let mut_b: u8 = (st >> 24u32).to_u8()
+                if i >= 6u64 && (k % 3u64) == 0u64 {
+                    let alphabet: Vec<u8> = [97u8, 49u8, 32u8, 45u8, 48u8, 120u8, 57u8, 90u8, 0u8]
+                    mut_b = alphabet[((st >> 16u32) % 9u32).to_u64()]
+                }
+                src.push(mut_b)
+                k += 1u64
+            }
+            let sv = src.clone()
+            let c = engine.StringConsumer.new(sv.clone())
+            let mut_out = "${i} ${len}"
+            let u8v = engine.peek_uint8(c)
+            if u8v is .Some(v) { mut_out = "${mut_out} 1 ${v}" } else { mut_out = "${mut_out} 0 0" }
+            let u16v = engine.peek_uint16_le(c)
+            if u16v is .Some(v) { mut_out = "${mut_out} 1 ${v}" } else { mut_out = "${mut_out} 0 0" }
+            let u32v = engine.peek_uint32_le(c)
+            if u32v is .Some(v) { mut_out = "${mut_out} 1 ${v}" } else { mut_out = "${mut_out} 0 0" }
+            let u64v = engine.peek_uint64_le(c)
+            if u64v is .Some(v) { mut_out = "${mut_out} 1 ${v}" } else { mut_out = "${mut_out} 0 0" }
+            let chv = engine.peek_char(c)
+            if chv is .Some(v) { mut_out = "${mut_out} 1 ${v}" } else { mut_out = "${mut_out} 0 0" }
+            let utf = engine.peek_utf8(c)
+            mut_out = "${mut_out} ${utf.0} ${utf.1}"
+            let plen: u64 = if (i % 17u64) == 0u64 { engine.CONSUMER_NPOS } else { i % 15u64 }
+            let pv = engine.peek(c, plen)
+            mut_out = "${mut_out} ${pv.len()}"
+            let pi = 0u64
+            while pi < pv.len() { mut_out = "${mut_out} ${pv[pi]}" ; pi += 1u64 }
+            let fl = engine.find(c, [97u8, 98u8].to_vec())
+            mut_out = "${mut_out} ${fl}"
+            let fu = engine.find_utf8(c, 0xE9u32)
+            mut_out = "${mut_out} ${fu}"
+            let fi = engine.find_char_in(c, [97u8, 49u8].to_vec())
+            mut_out = "${mut_out} ${fi}"
+            let fnot = engine.find_char_not_in(c, [97u8, 49u8].to_vec())
+            mut_out = "${mut_out} ${fnot}"
+            let sep = 0u8
+            while sep < 5u8 {
+                let pu = engine.peek_until(c, [97u8, 98u8].to_vec(), sep)
+                mut_out = "${mut_out} ${pu.len()}"
+                let pj = 0u64
+                while pj < pu.len() { mut_out = "${mut_out} ${pu[pj]}"; pj += 1u64 }
+                sep += 1u8
+            }
+            sep = 0u8
+            while sep < 5u8 {
+                let pu = engine.peek_until_utf8(c, 0xE9u32, sep)
+                mut_out = "${mut_out} ${pu.len()}"
+                let pj = 0u64
+                while pj < pu.len() { mut_out = "${mut_out} ${pu[pj]}"; pj += 1u64 }
+                sep += 1u8
+            }
+            sep = 0u8
+            while sep < 5u8 {
+                let e = engine.StringConsumer.new(sv.clone())
+                let r = engine.read_until_utf8(mut e, 0xE9u32, sep)
+                mut_out = "${mut_out} ${r.len()}"
+                let rj = 0u64
+                while rj < r.len() { mut_out = "${mut_out} ${r[rj]}"; rj += 1u64 }
+                mut_out = "${mut_out} ${e.get_bytes_read()}"
+                sep += 1u8
+            }
+            sep = 0u8
+            while sep < 5u8 {
+                let e = engine.StringConsumer.new(sv.clone())
+                engine.skip_until_utf8(mut e, 0xE9u32, sep)
+                mut_out = "${mut_out} ${e.get_bytes_read()}"
+                sep += 1u8
+            }
+            let bases: Vec<i32> = [0i32, 8i32, 10i32, 16i32]
+            let bi = 0u64
+            while bi < 4u64 {
+                let e = engine.StringConsumer.new(sv.clone())
+                engine.skip_integer_base(mut e, bases[bi])
+                mut_out = "${mut_out} ${e.get_bytes_read()}"
+                bi += 1u64
+            }
+            let e = engine.StringConsumer.new(sv.clone())
+            let sk: u64 = if (i % 19u64) == 0u64 { engine.CONSUMER_NPOS } else { i % 14u64 }
+            engine.skip(mut e, sk)
+            let any = if engine.StringConsumer.any_bytes_left(e) { 1u8 } else { 0u8 }
+            mut_out = "${mut_out} ${e.get_bytes_read()} ${any}"
+            std.sys.Stdio.write_out("${mut_out}\n")?
+            i += 1u64
+        }
+        return
+    }
     if c == "overflowsafe" {
         let edge: Vec<i64> = [std.i64.MIN, std.i64.MIN + 1i64, -1000000000000i64, -2i64, -1i64, 0i64, 1i64, 2i64, 1000000000000i64, std.i64.MAX - 1i64, std.i64.MAX]
         let i = 0u64
