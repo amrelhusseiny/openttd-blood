@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS = Path(os.environ.get("V2_RESULTS_PATH", "/tmp/v2_results.jsonl"))
 COVERAGE_DIR = Path(os.environ.get("V2_COVERAGE_DIR", "/tmp"))
 TMP_DIR = Path(os.environ.get("V2_TMP_DIR", "/tmp"))
+BIN_DIR = Path(os.environ.get("V2_BIN_DIR", "/tmp"))
 
 def record(save, days, status, coverage, chunks=0, detail=""):
     with RESULTS.open("a") as f:
@@ -36,11 +37,14 @@ def main():
     RESULTS.write_text("")
     COVERAGE_DIR.mkdir(parents=True, exist_ok=True)
     TMP_DIR.mkdir(parents=True, exist_ok=True)
-    b = subprocess.run(["python3", str(ROOT / "tools/coverage_build.py"), "/tmp/game_run"],
+    BIN_DIR.mkdir(parents=True, exist_ok=True)
+    game_run = str(BIN_DIR / "game_run")
+    savedump = str(BIN_DIR / "savedump")
+    b = subprocess.run(["python3", str(ROOT / "tools/coverage_build.py"), game_run],
                        cwd=ROOT, env=env, capture_output=True, text=True)
     if b.returncode != 0:
         print(b.stdout + b.stderr, file=sys.stderr); return 1
-    b = subprocess.run(["blood", "build", "savedump.main", "-o", "/tmp/savedump"],
+    b = subprocess.run(["blood", "build", "savedump.main", "-o", savedump],
                        cwd=ROOT, env=env, capture_output=True, text=True)
     if b.returncode != 0:
         print(b.stdout + b.stderr, file=sys.stderr); return 1
@@ -69,7 +73,7 @@ def main():
         cov_path = str(COVERAGE_DIR / f"coverage_{save}_{days}.txt")
         if os.path.exists(cov_path): os.unlink(cov_path)
         benv = os.environ.copy(); benv["BLOOD_COVERAGE_PATH"] = cov_path
-        br = subprocess.run(["/tmp/game_run", str(ROOT), save, str(days), "0", "", bsave],
+        br = subprocess.run([game_run, str(ROOT), save, str(days), "0", "", bsave],
                             env=benv, capture_output=True, text=True)
         if br.returncode != 0:
             msg = f"V2 blood failure save={save} days={days}: {br.stdout} {br.stderr}"
@@ -81,8 +85,8 @@ def main():
             msg = f"V2 STATE DIFF save={save} days={days}: " + ", ".join(bad[:8])
             record(save, days, "fail", cov_path, 0, msg)
             print(msg); return 1
-        od = subprocess.run(["/tmp/savedump", osav], capture_output=True, text=True)
-        bd = subprocess.run(["/tmp/savedump", bsave], capture_output=True, text=True)
+        od = subprocess.run([savedump, osav], capture_output=True, text=True)
+        bd = subprocess.run([savedump, bsave], capture_output=True, text=True)
         if od.returncode != 0 or bd.returncode != 0:
             msg = f"V2 savedump failure save={save} days={days}"
             record(save, days, "fail", cov_path, 0, msg)

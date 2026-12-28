@@ -231,6 +231,7 @@ def main():
             e["V2_RESULTS_PATH"] = str(audit_tmp / f"results_{tag}.jsonl")
             e["V2_COVERAGE_DIR"] = str(audit_tmp / "coverage")
             e["V2_TMP_DIR"] = str(audit_tmp / "run")
+            e["V2_BIN_DIR"] = str(audit_tmp / "bin")
             r = subprocess.run(["python3", str(ROOT / "tools/game-run/verify_save.py")],
                                cwd=ROOT, env=e, capture_output=True, text=True)
             out = (r.stdout + r.stderr).strip().splitlines()
