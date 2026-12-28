@@ -28,6 +28,10 @@
 - M3b 1-day bisect sweep on all 11 corpus saves (temperate, arctic, tropic,
   toyland, steep, town_industry, flat, rail, road, ship, aircraft): all
   `BISECT OK ... days=1 tick=1354`; restored `docs/NEXT.md` after the probe.
+- `python3 tools/game-run/verify_save.py`: PASS
+  - `V2 SAVE OK save=temperate days=1 chunks=62 state=ok`
+  - all script cases pass (script currently also runs legacy 30d/365d cases;
+    all 23 cases `chunks=62 state=ok`; run under unmodified game-run scope).
 
 ## Exact next command
-`python3 tools/game-run/verify_save.py`
+`python3 tools/v2-audit.py`
