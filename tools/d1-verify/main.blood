@@ -216,6 +216,23 @@ fn add_sortable_sprite(image: u64, pal: u64, wx: i64, wy: i64, wz: i64,
     if st.combine == 1u8 { st.combine = 2u8 }
 }
 
+fn add_child_sprite_screen(image: u64, pal: u64, x: i64, y: i64, scale: bool, relative: bool,
+        mut parents: Vec<ParentSprite>, mut children: Vec<ChildSprite>, mut st: VdState) {
+    if st.last_child == -1i64 { return }
+    let child_id = children.len().to_i64()
+    if st.last_child != -2i64 {
+        children[st.last_child.to_u64()].next = child_id
+    } else {
+        let pidx = parents.len() - 1u64
+        parents[pidx].first_child = child_id
+    }
+    let cx = if scale { x * 4i64 } else { x }
+    let cy = if scale { y * 4i64 } else { y }
+    children.push(ChildSprite { image: image, pal: pal, x: cx, y: cy,
+        relative: if relative { 1u8 } else { 0u8 }, next: -1i64 })
+    st.last_child = child_id
+}
+
 fn sort_parents(parents: Vec<ParentSprite>) -> Vec<u64> {
     let n = parents.len()
     let out: Vec<u64> = []
@@ -351,6 +368,7 @@ pub fn render_clear_view(root: str, save_name: str, tx: i64, ty: i64, w: i64, h:
     let sv_settings = saveload.read_save_settings(save.view_of()) catch { _ => saveload.SaveSettings { landscape: 0u8, snow_line_height: 10u8, tree_placer: 2u8 } }
     let landscape = sv_settings.landscape
     let sm = saveload.read_save_map(save.view_of()) catch { _ => return 2u8 }
+    let sinds = saveload.read_save_industries(save.view_of()) catch { _ => return 2u8 }
     let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
     let all_sprites: Vec<grf.DecodedSprite> = []
@@ -648,6 +666,86 @@ pub fn render_clear_view(root: str, save_name: str, tx: i64, ty: i64, w: i64, h:
                                         wx2 + row.dx, wy2 + row.dy, wz2,
                                         row.sx, row.sy, row.sz, 0i64, 0i64, 0i64,
                                         all_sprites[row.building_sprite], mut parents, mut children, mut vd)
+                                }
+                            }
+                        }
+                        // Industry tiles: DrawTile_Industry (_industry_draw_tile_data).
+                        if ttype == 8u8 {
+                            let gfx = (t.m5 & 0xFFu8).to_u64() | ((((t.m6 >> 2u8) & 1u8).to_u64()) << 8u64)
+                            let completed = (t.m1 & 0x80u8) != 0u8
+                            let anim = industry_land.industry_anim_state(gfx)
+                            let stage = if anim { (t.m7 & 3u8).to_u64() } else if completed { 3u64 } else { (t.m1 & 3u8).to_u64() }
+                            let row = industry_land.industry_draw_row(gfx, stage)
+                            let ind_idx = t.m2.to_u64()
+                            let colour: u64 = if ind_idx < sinds.len() { (sinds[ind_idx].random_colour & 0x0Fu8).to_u64() } else { 0u64 }
+                            let default_pal = 775u64 + colour
+                            let tx1 = tile_idx & 127u32
+                            let ty1 = tile_idx >> 7u32
+                            let tx2 = if tx1 + 1u32 <= 127u32 { tx1 + 1u32 } else { 127u32 }
+                            let ty2 = if ty1 + 1u32 <= 127u32 { ty1 + 1u32 } else { 127u32 }
+                            let hn = t.height.to_i64()
+                            let hw = sm.tiles[(ty1 << 7u32) + tx2].height.to_i64()
+                            let he = sm.tiles[(ty2 << 7u32) + tx1].height.to_i64()
+                            let hs = sm.tiles[(ty2 << 7u32) + tx2].height.to_i64()
+                            let hmin = min_i64(min_i64(hn, hw), min_i64(he, hs))
+                            let wx2 = tilex * 16i64
+                            let wy2 = tiley * 16i64
+                            let wz2 = hmin * 8i64
+                            let g_sid = row.ground_sprite & 0xFFFFFFu64
+                            if g_sid != 0u64 {
+                                let g_spr = all_sprites[g_sid]
+                                let g_mod = (row.ground_sprite & 0x40000000u64) != 0u64
+                                let g_pal = if g_mod { if row.ground_pal != 0u64 { row.ground_pal } else { default_pal } } else { 0u64 }
+                                if g_pal == 0u64 {
+                                    blit_ground_sprite(g_spr, wx2, wy2, wz2, dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
+                                } else {
+                                    let remap = all_sprites[g_pal]
+                                    let tsx = (wy2 - wx2) * 2i64 * 4i64
+                                    let tsy = (wy2 + wx2 - wz2) * 4i64
+                                    let sx = tsx + g_spr.x_offs - dpi_left
+                                    let sy = tsy + g_spr.y_offs - dpi_top
+                                    let left_px = unscale_zoom(sx, zoom)
+                                    let top_px = unscale_zoom(sy, zoom)
+                                    let sw = unscale_zoom(g_spr.width.to_i64(), zoom)
+                                    let sh = unscale_zoom(g_spr.height.to_i64(), zoom)
+                                    let y = 0i64
+                                    while y < sh {
+                                        let py = top_px + y
+                                        if py >= 0i64 && py < h {
+                                            let x = 0i64
+                                            while x < sw {
+                                                let px = left_px + x
+                                                if px >= 0i64 && px < w {
+                                                    let src_c = g_spr.pixels[(y * src_step).to_u64() * g_spr.width + (x * src_step).to_u64()]
+                                                    let c = remap.pixels[1u64 + src_c.to_u64()]
+                                                    if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                                                }
+                                                x += 1i64
+                                            }
+                                        }
+                                        y += 1i64
+                                    }
+                                }
+                            }
+                            let b_sid = row.building_sprite & 0xFFFFFFu64
+                            if b_sid != 0u64 {
+                                let b_mod = (row.building_sprite & 0x40000000u64) != 0u64
+                                let b_pal = if b_mod { if row.building_pal != 0u64 { row.building_pal } else { default_pal } } else { 0u64 }
+                                add_sortable_sprite(b_sid, b_pal, wx2 + row.dx, wy2 + row.dy, wz2,
+                                    row.sx, row.sy, row.sz, 0i64, 0i64, 0i64,
+                                    all_sprites[b_sid], mut parents, mut children, mut vd)
+                            }
+                            // _industry_draw_tile_procs[draw_proc - 1] (originals).
+                            if row.draw_proc == 5u8 {
+                                // IndustryDrawCoalPlantSparks
+                                let frame = t.m7
+                                if completed && frame != 0u8 && frame < 7u8 {
+                                    let sparks_x: Vec<i64> = [11i64, 11i64, 14i64, 13i64, 18i64, 15i64]
+                                    let sparks_y: Vec<i64> = [23i64, 11i64, 6i64, 3i64, 1i64, 0i64]
+                                    let cimg = all_sprites[2054u64 + frame.to_u64()]
+                                    add_child_sprite_screen(2054u64 + frame.to_u64(), 0u64,
+                                        sparks_x[(frame - 1u8).to_u64()], sparks_y[(frame - 1u8).to_u64()],
+                                        true, true, mut parents, mut children, mut vd)
                                 }
                             }
                         }
