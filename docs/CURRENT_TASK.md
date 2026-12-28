@@ -1,42 +1,40 @@
 # Current task
 
 ## Active milestone
-- **M4** (TARGET v3.1 §7/§13): Vehicles/transport (train, roadveh, ship, aircraft, YAPF,
-  orders, stations, cargo, linkgraph) on vehicle saves: 1 day, then 1 year identical on all
-  11 saves; recorded sessions replay identically; replace invented structures (OrderList,
-  cargo lists, GoodsEntry, RoadStop). Unfreeze C9 here; C10 starts here.
+- **M5** (TARGET v3.1 §7/§13): Visuals D1–D3 and full UI/audio E1–E4 pixel/event parity.
 
 ## Current divergence
-- M3d complete: M3a/M3b 1-day V2 on all 7 non-vehicle saves (7/7 runs, `chunks=62 state=ok`),
-  ADR 0003 audit PASS (`changed_chunks=15 perturb_failures=15/15`), C3-C6 PASS.
-- M4 vehicle V2 parity not yet measured after the 1-day milestone reset.
+- M4 complete under 1-day/1-year scope: all 11 corpus saves pass
+  `V2 SAVE OK save=<save> days=1 chunks=62 state=ok` and
+  `V2 SAVE OK save=<save> days=365 chunks=62 state=ok`; vehicle 1-day bisects
+  rail/road/ship/aircraft `BISECT OK tick=1354`; recorded sessions replay identical.
+- M5 visual/UI work resumes from the existing D1/D3 renderer baseline.
 
 ## C++ files/functions in scope
-- Vehicle/transport files: `src/train_cmd.cpp`, `src/roadveh_cmd.cpp`, `src/ship_cmd.cpp`,
-  `src/aircraft_cmd.cpp`, `src/vehicle.cpp`, `src/order_cmd.cpp`, `src/station_cmd.cpp`,
-  cargo/linkgraph, YAPF; replace invented `OrderList`, cargo lists, `GoodsEntry`, `RoadStop`.
+- M5: `src/viewport.cpp`, `src/landscape.cpp`, vehicle/effect draw paths,
+  `src/*_gui.cpp` windows/toolbars, audio triggers/music playback.
 
 ## Blood files
-- Frozen paths now unfrozen at M4: `engine/ship.blood`, `engine/train.blood`,
-  `engine/road.blood`, `engine/station.blood`, `engine/aircraft*.blood`, `tools/c7-verify/*`,
-  `oracle/scripts/make_c7_*`..`make_c11_*`.
+- D1/D3: `tools/d1-verify/main.blood`, `tools/d1-verify/town_land.blood`,
+  `tools/d1-verify/verify.py`. Existing frozen WIP source baseline is commit `937b809`.
+- M4 verification updated: `tools/game-run/verify_save.py` now runs all 11 saves
+  at 1 day and 365 days; `tools/progress` supports `V2_RESULTS_PATH` isolation.
 
 ## DONE / IN PROGRESS
-- DONE: M3a `temperate` 1 day identical; M3b all 7 non-vehicle saves 1 day identical.
-- DONE: §13.2 V2 audit (ADR 0003, 1-day changed chunks runtime-serialized, hash/irng exclusion
-  justified with timing probe); §13.3 coverage (`STATE-VERIFIED=10/482` on 7 1-day runs);
-  §13.4 bisect/NEXT; §13.5 golden manifest (`files=7856`, only manifest tracked).
-- DONE: §13.6 C5 CLOSED PASS (ADR 0005), C6 CLOSED PASS (ADR 0006), M3d done; lock set M4.
-- NEXT: M4 vehicle/transport 1-day then 1-year V2 parity and recorded session replay.
+- DONE M4: all 11 saves 1-day/1-year V2 parity (`passing_runs=22 failed_runs=0`),
+  `RECORD REPLAY OK session=session_flat/rail`, `docs/AUDIT.md` clean (ADR 0007),
+  `STATE-VERIFIED=15 (3.1%)`, `sh tools/check-all` -> `CHECK-ALL OK`.
+- IN PROGRESS M5: D1–D3 viewport pixel parity for remaining water/canal/lock/other
+  tile types, then D2 and E1–E4.
 
 ## Exact next command
-`python3 tools/bisect rail 1`
+`python3 tools/d1-verify/verify.py`
 
 ## Last check output
 ```
-V2 SAVE OK save=temperate days=1 chunks=62 state=ok
-V2 SAVE OK save=tropic days=1 chunks=62 state=ok
-PORT_MAP files=482 STATE-VERIFIED=10 (2.1%) FUNCTION-VERIFIED=6 PORTED=58 SKELETON=408 STATE-VERIFIED=10
-COVERAGE passing_runs=7 failed_runs=0 functions=904 executed=163
-CHECK-ALL OK
+V2 SAVE OK save=rail days=1 chunks=62 state=ok
+V2 SAVE OK save=aircraft days=365 chunks=62 state=ok
+RECORD REPLAY OK session=session_flat commands=7 map=ok state=ok
+PORT_MAP files=482 STATE-VERIFIED=15 (3.1%) FUNCTION-VERIFIED=6 PORTED=53 SKELETON=408 STATE-VERIFIED=15
+COVERAGE passing_runs=22 failed_runs=0 functions=904 executed=344
 ```
