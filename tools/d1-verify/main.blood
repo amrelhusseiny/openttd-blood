@@ -1,4 +1,4 @@
-// D1 landscape viewport renderer verifier (clear grass, water, trees).
+// D1 landscape viewport renderer verifier (clear grass, water, trees, houses).
 namespace d1_verify
 
 
@@ -26,8 +26,9 @@ fn slope_offset(s: u8) -> u8 {
 }
 
 fn tile_hash(x: u32, y: u32) -> u32 {
-    let h = (x >> 4u32) ^ (x >> 6u32) ^ (y >> 4u32)
-    return h - (y >> 6u32)
+    let h = ((x >> 4u32) ^ (x >> 6u32) ^ (y >> 4u32)).to_u64()
+    let sub = (y >> 6u32).to_u64()
+    return ((h + 4294967296u64 - sub) & 4294967295u64).to_u32()
 }
 
 fn tree_layout_xy(layout: u64, slot: u64) -> (i64, i64) {
@@ -143,6 +144,48 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     if min_visible_height < 800i64 { mut_visible = true }
                     if mut_visible {
                         row_any = true
+                        // House tiles: stadium house ids 20..23 (flat) ground + building.
+                        if ttype == 3u8 {
+                            let house_id = (t.m8 & 0x0FFFu16).to_u64()
+                            let stage = if (t.m3 & 0x80u8) != 0u8 { 3u64 } else { ((t.m5 >> 3u8) & 3u8).to_u64() }
+                            let variant = (tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32()) & 3u32).to_u64()
+                            // Stadium tiles (HouseID 20=N, 21=E, 22=W, 23=S) are identical across variants/stages.
+                            if house_id >= 20u64 && house_id <= 23u64 {
+                                let ground_id = 1479u64 + (house_id - 20u64)
+                                let building_id = 1483u64 + (house_id - 20u64)
+                                let spr = all_sprites[ground_id]
+                                let wx2 = tilex * 16i64
+                                let wy2 = tiley * 16i64
+                                let wz2 = north_h * 8i64
+                                let tsx = (wy2 - wx2) * 2i64 * 4i64
+                                let tsy = (wy2 + wx2 - wz2) * 4i64
+                                let sx = tsx + spr.x_offs - dpi_left
+                                let sy = tsy + spr.y_offs - dpi_top
+                                let left_px = unscale_zoom(sx, zoom)
+                                let top_px = unscale_zoom(sy, zoom)
+                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                                let y = 0i64
+                                while y < sh {
+                                    let py = top_px + y
+                                    if py >= 0i64 && py < h {
+                                        let x = 0i64
+                                        while x < sw {
+                                            let px = left_px + x
+                                            if px >= 0i64 && px < w {
+                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                                            }
+                                            x += 1i64
+                                        }
+                                    }
+                                    y += 1i64
+                                }
+                                let px = (wy2 - wx2) * 2i64 * 4i64
+                                let py = (wy2 + wx2 - wz2) * 4i64
+                                tree_draws.push(TreeSpriteDraw { image: building_id, x: px, y: py })
+                            }
+                        }
                         // Tree tiles: ground (grass/rough) + tree sprites.
                         if ttype == 4u8 {
                             let tx1 = tile_idx & 127u32
