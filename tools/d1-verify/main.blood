@@ -1,0 +1,161 @@
+// D1 landscape viewport renderer verifier (clear flat grass first slice).
+namespace d1_verify
+
+fn trunc_div(a: i64, b: i64) -> i64 {
+    if a >= 0i64 { return a / b }
+    return -((-a) / b)
+}
+
+fn floor_div(a: i64, b: i64) -> i64 {
+    if a >= 0i64 { return a / b }
+    return -((-a + b - 1i64) / b)
+}
+
+fn unscale_zoom(v: i64, zoom: u32) -> i64 {
+    let d = 1i64 << zoom.to_i64()
+    return floor_div(v + d - 1i64, d)
+}
+
+fn scale_zoom(v: i64, zoom: u32) -> i64 {
+    return v << zoom.to_i64()
+}
+
+pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: str) -> u8 needs { std.sys.Fs } {
+    let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return 2u8 }
+    let sm = saveload.read_save_map(save.view_of()) catch { _ => return 2u8 }
+    let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
+    let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
+    let sprites: Vec<grf.DecodedSprite> = []
+    let need: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
+    let gid = 0u64
+    while gid <= 3981u64 {
+        let pair = grf.next_sprite(grf_bytes.view_of(), mut loader, 0u8, gid)
+        if !pair.0 { break }
+        if gid == 3924u64 || gid == 3943u64 || gid == 3962u64 || gid == 3981u64 {
+            sprites.push(pair.1)
+        }
+        gid += 1u64
+    }
+    if sprites.len() != 4u64 { return 2u8 }
+
+    let zoom: u32 = 2u32
+    let vw = scale_zoom(w, zoom)
+    let vh = scale_zoom(h, zoom)
+    let wx = tx * 16i64
+    let wy = ty * 16i64
+    let center_tile = (ty.to_u32() << 7u32) + tx.to_u32()
+    let center_t = sm.tiles[center_tile.to_u64()]
+    let wz = center_t.height.to_i64() * 8i64
+    let cx = (wy - wx) * 2i64 * 4i64
+    let cy = (wy + wx - wz) * 4i64
+    let virtual_left = cx - vw / 2i64
+    let virtual_top = cy - vh / 2i64
+    let mask: i64 = -4i64
+    let dpi_left = virtual_left & mask
+    let dpi_top = virtual_top & mask
+    let dpi_width = (virtual_left + vw - dpi_left) & mask
+    let dpi_height = (virtual_top + vh - dpi_top) & mask
+    let buf: Vec<u8> = Vec.filled((w * h).to_u64(), 0u8)
+
+    let ulx = (dpi_top * 2i64 - dpi_left) >> 4i64
+    let uly = (dpi_top * 2i64 + dpi_left) >> 4i64
+    let urx = (dpi_top * 2i64 - (dpi_left + dpi_width)) >> 4i64
+    let ury = (dpi_top * 2i64 + (dpi_left + dpi_width)) >> 4i64
+    let left_column = trunc_div(uly - ulx, 16i64) - 2i64
+    let right_column = trunc_div(ury - urx, 16i64) + 2i64
+    let row_start = trunc_div(ulx + 4256i64 - 4256i64 + uly, 16i64) - 2i64
+    let row = row_start
+    let done = false
+    while !done && row < row_start + 200i64 {
+        let row_any = false
+        let col = left_column
+        while col <= right_column {
+            if (row + col) % 2i64 == 0i64 {
+                let tilex = trunc_div(row - col, 2i64)
+                let tiley = trunc_div(row + col, 2i64)
+                if tilex >= 0i64 && tilex < 128i64 && tiley >= 0i64 && tiley < 128i64 {
+                    let tile_idx = (tiley.to_u32() << 7u32) + tilex.to_u32()
+                    let t = sm.tiles[tile_idx.to_u64()]
+                    let ttype = (t.tile_type >> 4u8) & 0x0Fu8
+                    let north_h = t.height.to_i64()
+                    let vpy = ((tiley * 16i64 + tilex * 16i64 - north_h * 8i64) << 2i64)
+                    let min_visible_height = vpy - (dpi_top + dpi_height)
+                    let mut_visible = min_visible_height <= 0i64
+                    if min_visible_height < 800i64 { mut_visible = true }
+                    if mut_visible {
+                        row_any = true
+                        // First D1 slice: draw only flat clear grass tiles.
+                        if ttype == 0u8 && (t.m3 & 0x10u8) == 0u8 && ((t.m5 >> 2u8) & 7u8) == 0u8 {
+                            // Verify all four corners equal for flat slope.
+                            let h1 = sm.tiles[(tiley.to_u32() << 7u32) + tilex.to_u32() + 1u32].height
+                            let h2 = sm.tiles[((tiley.to_u32() + 1u32) << 7u32) + tilex.to_u32()].height
+                            let h3 = sm.tiles[((tiley.to_u32() + 1u32) << 7u32) + tilex.to_u32() + 1u32].height
+                            if h1 == t.height && h2 == t.height && h3 == t.height {
+                                let density = (t.m5 & 3u8).to_u64()
+                                let spr = sprites[density]
+                                let wx2 = tilex * 16i64
+                                let wy2 = tiley * 16i64
+                                let wz2 = north_h * 8i64
+                                let tsx = (wy2 - wx2) * 2i64 * 4i64
+                                let tsy = (wy2 + wx2 - wz2) * 4i64
+                                let sx = tsx + spr.x_offs - dpi_left
+                                let sy = tsy + spr.y_offs - dpi_top
+                                let left_px = unscale_zoom(sx, zoom)
+                                let top_px = unscale_zoom(sy, zoom)
+                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                                let y = 0i64
+                                while y < sh {
+                                    let py = top_px + y
+                                    if py >= 0i64 && py < h {
+                                        let x = 0i64
+                                        while x < sw {
+                                            let px = left_px + x
+                                            if px >= 0i64 && px < w {
+                                                let src_x = (x * 4i64).to_u64()
+                                                let src_y = (y * 4i64).to_u64()
+                                                let c = spr.pixels[src_y * spr.width + src_x]
+                                                if c != 0u8 {
+                                                    buf[(py * w + px).to_u64()] = c
+                                                }
+                                            }
+                                            x += 1i64
+                                        }
+                                    }
+                                    y += 1i64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            col += 1i64
+        }
+        if !row_any && row > row_start + 4i64 { done = true }
+        row += 1i64
+    }
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("OTTD-IDX 1\n")
+    out.push_str("width "); out.push_u64(w.to_u64()); out.push_str("\n")
+    out.push_str("height "); out.push_u64(h.to_u64()); out.push_str("\n")
+    out.push_str("zoom 2\n")
+    out.push_str("camera "); out.push_i64(tx); out.push_str(" "); out.push_i64(ty); out.push_str("\n")
+    out.push_str("palette_frame 0\n")
+    let i = 0u64
+    while i < buf.len() {
+        out.push_byte(buf[i])
+        i += 1u64
+    }
+    let bytes = std.bytes.Bytes.into_vec(move out)
+    std.sys.Fs.write(out_path, bytes) catch { _ => return 2u8 }
+    return 0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let out_path = if args.len() > 0u64 { args[0].clone() } else { "/tmp/d1_blood.idx".clone() }
+        return render_clear_view("/workspace/openttd-blood", 84i64, 12i64, 16i64, 16i64, out_path)
+    }
+}

@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""D1 landscape viewport pixel parity verifier (first clear-grass slice)."""
+import os, subprocess, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+
+def main():
+    env = os.environ.copy()
+    env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
+    b = subprocess.run(["blood", "build", "d1_verify.main", "-o", "/tmp/d1_verify"],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    if b.returncode != 0:
+        print(b.stdout + b.stderr, file=sys.stderr); return 1
+    script = Path("/tmp/d1_verify.script")
+    script.write_text("load-raw oracle/saves/flat.sav\n"
+                      "render-viewport /tmp/d1_oracle.idx 16 16 84 12 2 0\nquit\n")
+    oenv = os.environ.copy()
+    oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_SCRIPT": str(script),
+                 "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
+    o = subprocess.run([str(ROOT / "oracle/build/openttd"), "-v", "oracle", "-s", "null", "-m", "null",
+                        "-b", "8bpp-simple", "-I", "OpenGFX", "-g", str(ROOT / "oracle/saves/flat.sav")],
+                       cwd=ROOT, env=oenv, capture_output=True, text=True)
+    if o.returncode != 0:
+        print("D1 CLEAR VIEW FAIL oracle"); return 1
+    br = subprocess.run(["/tmp/d1_verify", "/tmp/d1_blood.idx"], capture_output=True, text=True)
+    if br.returncode != 0:
+        print(f"D1 CLEAR VIEW FAIL blood rc={br.returncode}"); return 1
+    a = Path("/tmp/d1_oracle.idx").read_bytes(); c = Path("/tmp/d1_blood.idx").read_bytes()
+    if a != c:
+        print("D1 CLEAR VIEW PIXEL DIFF"); return 1
+    print("D1 CLEAR VIEW OK view=16x16@84,12 zoom=2 pixels=256")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,8 +1,8 @@
 ## v2 port map summary
 
 - C++ source files in PORT_MAP: **482**
-- STATE-VERIFIED: **15** (3.1%)
-- Status counts: FUNCTION-VERIFIED=5, PORTED=53, SKELETON=409, STATE-VERIFIED=15
+- STATE-VERIFIED: **9** (1.9%)
+- Status counts: FUNCTION-VERIFIED=6, PORTED=59, SKELETON=408, STATE-VERIFIED=9
 
 
 <!-- checkpoint table -->
@@ -39,7 +39,7 @@ full evidence lives in `docs/evidence/<ID>.md`. Never hand-edit percentages.
 | C12 | Companies, finance, subsidies, news, disasters | NOT STARTED |  |
 | C13 | 1-year state hashes | PASS | [evidence](docs/evidence/C13.md) |
 | C14 | Recorded human session replay | PASS | [evidence](docs/evidence/C14.md) |
-| D1 | Landscape viewports | NOT STARTED |  |
+| D1 | Landscape viewports | IN PROGRESS | [evidence](docs/evidence/D1.md) |
 | D2 | Vehicles, effects, animations | NOT STARTED |  |
 | D3 | Zoom levels | NOT STARTED |  |
 | E1 | Main toolbar + status bar | NOT STARTED |  |

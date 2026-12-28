@@ -13,8 +13,8 @@
 - `engine/string_consumer.blood` (18 string consumer functions), `tools/fndiff/string_consumer.cpp` + `tools/fndiff/run.py` case, `engine/utf8.blood`, `saveload/table_sl.blood`, `saveload/town_sl.blood`, `tools/game-run/main.blood` (record replay), `tools/record-replay/verify.py`.
 
 ## DONE / IN PROGRESS
-- DONE: M4 milestone (all 11 saves 30d/365d V2 PASS, recorded sessions PASS, AUDIT clean, ADR 0007); `src/core/utf8.cpp` promoted to STATE-VERIFIED via V2 coverage (15/482); `src/core/string_consumer.cpp` ported and V1-verified (`FNDIFF OK case=string_consumer lines=10000`).
-- NEXT: D1 landscape viewport pixel parity against oracle render-viewport.
+- DONE: M4 milestone (all 11 saves 30d/365d V2 PASS, recorded sessions PASS, AUDIT clean, ADR 0007); `src/core/utf8.cpp` promoted to STATE-VERIFIED via V2 coverage (15/482); `src/core/string_consumer.cpp` ported and V1-verified (`FNDIFF OK case=string_consumer lines=10000`); D1 first slice `D1 CLEAR VIEW OK view=16x16@84,12 zoom=2 pixels=256`.
+- NEXT: extend D1 from flat Clear/Grass to slopes/other tile types and zoom levels.
 
 ## Exact next command
 `python3 tools/bisect aircraft 365`
