@@ -1,6 +1,10 @@
 // D1 landscape viewport renderer verifier (clear flat grass first slice).
 namespace d1_verify
 
+
+fn min_i64(a: i64, b: i64) -> i64 { return if a < b { a } else { b } }
+fn max_i64(a: i64, b: i64) -> i64 { return if a > b { a } else { b } }
+
 fn trunc_div(a: i64, b: i64) -> i64 {
     if a >= 0i64 { return a / b }
     return -((-a) / b)
@@ -26,17 +30,14 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
     let sprites: Vec<grf.DecodedSprite> = []
-    let need: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
     let gid = 0u64
-    while gid <= 3981u64 {
+    while gid <= 3999u64 {
         let pair = grf.next_sprite(grf_bytes.view_of(), mut loader, 0u8, gid)
         if !pair.0 { break }
-        if gid == 3924u64 || gid == 3943u64 || gid == 3962u64 || gid == 3981u64 {
-            sprites.push(pair.1)
-        }
+        if gid >= 3924u64 { sprites.push(pair.1) }
         gid += 1u64
     }
-    if sprites.len() != 4u64 { return 2u8 }
+    if sprites.len() != 76u64 { return 2u8 }
 
     let zoom: u32 = 2u32
     let vw = scale_zoom(w, zoom)
@@ -45,7 +46,21 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let wy = ty * 16i64
     let center_tile = (ty.to_u32() << 7u32) + tx.to_u32()
     let center_t = sm.tiles[center_tile.to_u64()]
-    let wz = center_t.height.to_i64() * 8i64
+    let cx1 = center_tile & 127u32
+    let cy1 = center_tile >> 7u32
+    let cx2 = if cx1 + 1u32 <= 127u32 { cx1 + 1u32 } else { 127u32 }
+    let cy2 = if cy1 + 1u32 <= 127u32 { cy1 + 1u32 } else { 127u32 }
+    let chn = sm.tiles[center_tile.to_u64()].height.to_i64()
+    let chw = sm.tiles[(cy1 << 7u32) + cx2].height.to_i64()
+    let che = sm.tiles[(cy2 << 7u32) + cx1].height.to_i64()
+    let chs = sm.tiles[(cy2 << 7u32) + cx2].height.to_i64()
+    let cmin = min_i64(min_i64(chn, chw), min_i64(che, chs))
+    let cmax = max_i64(max_i64(chn, chw), max_i64(che, chs))
+    let cslope: u8 = (if chn != cmin { 8u8 } else { 0u8 }) | (if chw != cmin { 1u8 } else { 0u8 }) |
+        (if che != cmin { 4u8 } else { 0u8 }) | (if chs != cmin { 2u8 } else { 0u8 }) |
+        (if cmax - cmin == 2i64 { 16u8 } else { 0u8 })
+    let cpart = engine.get_partial_pixel_z(0i32, 0i32, cslope) catch { _ => 0i32 }
+    let wz = cmin * 8i64 + cpart.to_i64()
     let cx = (wy - wx) * 2i64 * 4i64
     let cy = (wy + wx - wz) * 4i64
     let virtual_left = cx - vw / 2i64
@@ -84,46 +99,57 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     if min_visible_height < 800i64 { mut_visible = true }
                     if mut_visible {
                         row_any = true
-                        // First D1 slice: draw only flat clear grass tiles.
+                        // Clear grass tiles (flat and slopes) using base sprite + slope offset.
                         if ttype == 0u8 && (t.m3 & 0x10u8) == 0u8 && ((t.m5 >> 2u8) & 7u8) == 0u8 {
-                            // Verify all four corners equal for flat slope.
-                            let h1 = sm.tiles[(tiley.to_u32() << 7u32) + tilex.to_u32() + 1u32].height
-                            let h2 = sm.tiles[((tiley.to_u32() + 1u32) << 7u32) + tilex.to_u32()].height
-                            let h3 = sm.tiles[((tiley.to_u32() + 1u32) << 7u32) + tilex.to_u32() + 1u32].height
-                            if h1 == t.height && h2 == t.height && h3 == t.height {
-                                let density = (t.m5 & 3u8).to_u64()
-                                let spr = sprites[density]
-                                let wx2 = tilex * 16i64
-                                let wy2 = tiley * 16i64
-                                let wz2 = north_h * 8i64
-                                let tsx = (wy2 - wx2) * 2i64 * 4i64
-                                let tsy = (wy2 + wx2 - wz2) * 4i64
-                                let sx = tsx + spr.x_offs - dpi_left
-                                let sy = tsy + spr.y_offs - dpi_top
-                                let left_px = unscale_zoom(sx, zoom)
-                                let top_px = unscale_zoom(sy, zoom)
-                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
-                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
-                                let y = 0i64
-                                while y < sh {
-                                    let py = top_px + y
-                                    if py >= 0i64 && py < h {
-                                        let x = 0i64
-                                        while x < sw {
-                                            let px = left_px + x
-                                            if px >= 0i64 && px < w {
-                                                let src_x = (x * 4i64).to_u64()
-                                                let src_y = (y * 4i64).to_u64()
-                                                let c = spr.pixels[src_y * spr.width + src_x]
-                                                if c != 0u8 {
-                                                    buf[(py * w + px).to_u64()] = c
-                                                }
+                            let tx1 = tile_idx & 127u32
+                            let ty1 = tile_idx >> 7u32
+                            let tx2 = if tx1 + 1u32 <= 127u32 { tx1 + 1u32 } else { 127u32 }
+                            let ty2 = if ty1 + 1u32 <= 127u32 { ty1 + 1u32 } else { 127u32 }
+                            let hn = t.height.to_i64()
+                            let hw = sm.tiles[(ty1 << 7u32) + tx2].height.to_i64()
+                            let he = sm.tiles[(ty2 << 7u32) + tx1].height.to_i64()
+                            let hs = sm.tiles[(ty2 << 7u32) + tx2].height.to_i64()
+                            let hmin = min_i64(min_i64(hn, hw), min_i64(he, hs))
+                            let hmax = max_i64(max_i64(hn, hw), max_i64(he, hs))
+                            let slope: u8 = (if hn != hmin { 8u8 } else { 0u8 }) | (if hw != hmin { 1u8 } else { 0u8 }) |
+                                (if he != hmin { 4u8 } else { 0u8 }) | (if hs != hmin { 2u8 } else { 0u8 }) |
+                                (if hmax - hmin == 2i64 { 16u8 } else { 0u8 })
+                            let slope_offsets: Vec<u8> = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 0u8,
+                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 16u8, 0u8, 0u8, 0u8, 17u8, 0u8, 15u8, 18u8]
+                            let bases: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
+                            let density = (t.m5 & 3u8).to_u64()
+                            let sprite_id = bases[density] + slope_offsets[slope.to_u64()].to_u64()
+                            let spr = sprites[(sprite_id - 3924u64)]
+                            let wx2 = tilex * 16i64
+                            let wy2 = tiley * 16i64
+                            let wz2 = hmin * 8i64
+                            let tsx = (wy2 - wx2) * 2i64 * 4i64
+                            let tsy = (wy2 + wx2 - wz2) * 4i64
+                            let sx = tsx + spr.x_offs - dpi_left
+                            let sy = tsy + spr.y_offs - dpi_top
+                            let left_px = unscale_zoom(sx, zoom)
+                            let top_px = unscale_zoom(sy, zoom)
+                            let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                            let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                            let y = 0i64
+                            while y < sh {
+                                let py = top_px + y
+                                if py >= 0i64 && py < h {
+                                    let x = 0i64
+                                    while x < sw {
+                                        let px = left_px + x
+                                        if px >= 0i64 && px < w {
+                                            let src_x = (x * 4i64).to_u64()
+                                            let src_y = (y * 4i64).to_u64()
+                                            let c = spr.pixels[src_y * spr.width + src_x]
+                                            if c != 0u8 {
+                                                buf[(py * w + px).to_u64()] = c
                                             }
-                                            x += 1i64
                                         }
+                                        x += 1i64
                                     }
-                                    y += 1i64
                                 }
+                                y += 1i64
                             }
                         }
                     }
@@ -156,6 +182,8 @@ pub fn main() -> u8 {
     provide { std.sys.Host } {
         let args = std.os.args()
         let out_path = if args.len() > 0u64 { args[0].clone() } else { "/tmp/d1_blood.idx".clone() }
-        return render_clear_view("/workspace/openttd-blood", 84i64, 12i64, 16i64, 16i64, out_path)
+        let tx: i64 = if args.len() > 1u64 { std.num.parse_i64(args[1]) catch { _ => 84i64 } } else { 84i64 }
+        let ty: i64 = if args.len() > 2u64 { std.num.parse_i64(args[2]) catch { _ => 12i64 } } else { 12i64 }
+        return render_clear_view("/workspace/openttd-blood", tx, ty, 16i64, 16i64, out_path)
     }
 }
