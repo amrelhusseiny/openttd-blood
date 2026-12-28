@@ -21,6 +21,31 @@ fn table_field_size(low: u8) -> u8 {
     return 0u8
 }
 
+
+fn decode_key_utf8(bytes: [u8], start: u64, len: u64) -> str {
+    let out: Vec<u8> = []
+    let pos = start
+    let end = start + len
+    while pos < end {
+        let d = engine.decode_utf8(bytes[pos..end])
+        if d.0 == 0u64 {
+            out.push(bytes[pos])
+            pos = pos + 1u64
+        } else {
+            let e = engine.encode_utf8(d.1)
+            let packed = e.0
+            let n = e.1.to_u64()
+            let bi = 0u64
+            while bi < n {
+                out.push(((packed >> (bi * 8u64).to_u32()) & 0xFFu32).to_u8())
+                bi = bi + 1u64
+            }
+            pos = pos + d.0
+        }
+    }
+    return std.text.from_utf8_slice(out.view_of()) catch { _ => "".clone() }
+}
+
 /// port of: src/saveload/saveload.cpp::SlTableHeader (group tree in pre-order)
 pub fn parse_table_groups(bytes: [u8], start: u64, finish: u64) -> (u64, Vec<TableGroup>) fails { std.Malformed } {
     let hdr = read_simple_gamma(bytes, start)?
@@ -45,7 +70,7 @@ pub fn parse_table_groups(bytes: [u8], start: u64, finish: u64) -> (u64, Vec<Tab
             let klen = kl.0
             let ks = kl.1
             if ks + klen > header_end { fail std.Malformed { at: ks } }
-            let key = std.text.from_utf8_slice(bytes[ks..ks + klen]) catch { _ => fail std.Malformed { at: ks } }
+            let key = decode_key_utf8(bytes, ks, klen)
             p = ks + klen
             fields.push(TableField { storage: storage, key: key })
         }

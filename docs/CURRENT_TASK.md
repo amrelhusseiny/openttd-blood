@@ -1,22 +1,20 @@
 # Current task
 
 ## Active milestone
-- **M4** (TARGET v3 section 13): DONE per docs/DEFINITION_OF_DONE.md — 30d/1y V2 parity on all 11 saves, two recorded sessions replay identically, AUDIT clean (ADR 0007). Next milestone after MILESTONE_LOCK update: M5 visuals/UI.
+- **M5** (TARGET v3 section 13): D1–D3 visual/landscape/vehicle pixel parity and E1–E4 UI/audio parity. Coverage progression follows docs/NEXT.md.
 
 ## Current divergence
-- None for the 11 corpus saves at 30d or 365d; `python3 tools/bisect <save> 365` reports `BISECT OK` for all 11.
+- None for V2 corpus saves at 30d/365d; `python3 tools/bisect aircraft 365` reports `BISECT OK`. `docs/NEXT.md` next_file is `src/core/string_consumer.cpp` (SKELETON).
 
 ## C++ files/functions in scope
-- M5 visuals/UI: `src/viewport.cpp`, `src/landscape.cpp` draw paths, `src/vehicle*` draw, `src/*_gui.cpp` windows/toolbars, sound triggers.
+- M5 visuals/UI: `src/viewport.cpp`, `src/landscape.cpp`, `src/vehicle*` draw, `src/*_gui.cpp`, audio triggers. Next coverage file: `src/core/string_consumer.cpp`.
 
 ## Blood files touched recently
-- Finance/state callbacks: `engine/command.blood`, `engine/engines.blood`, `engine/history.blood`, `engine/town.blood`, `engine/subsidy.blood`.
-- Save readers/writers: `saveload/writer_sl.blood`, `saveload/company_sl.blood`, `saveload/industry_sl.blood`, `tools/game-run/main.blood` (replay mode).
-- Verification: `tools/game-run/verify_save.py` (30d+365d all 11 saves), `tools/record-replay/verify.py`, `oracle/recordings/`.
+- `engine/utf8.blood` (`@inline(never)` to preserve instrumented entry points), `saveload/table_sl.blood` and `saveload/town_sl.blood` (UTF-8 decode via ported EncodeUtf8/DecodeUtf8), `tools/game-run/main.blood` (record replay mode), `tools/record-replay/verify.py`.
 
 ## DONE / IN PROGRESS
-- DONE: all 11 saves PASS V2 at 30 days and 365 days; recorded sessions PASS (`RECORD REPLAY OK session=session_flat commands=7 map=ok state=ok`, `session_rail commands=6 map=ok state=ok`); AUDIT clean; `sh tools/check-all` green; `python3 tools/progress` -> STATE-VERIFIED 14/482, passing_runs=23.
-- NEXT: set MILESTONE_LOCK to M5 and begin D1 landscape viewport parity.
+- DONE: M4 milestone (all 11 saves 30d/365d V2 PASS, recorded sessions PASS, AUDIT clean, ADR 0007); `src/core/utf8.cpp` promoted to STATE-VERIFIED via V2 coverage (2/2 ported functions executed; `tools/progress` -> STATE-VERIFIED 15/482, passing_runs=23).
+- NEXT: advance `docs/NEXT.md` next_file (`src/core/string_consumer.cpp`) and begin D1 viewport renderer work.
 
 ## Exact next command
-`python3 tools/record-replay/verify.py`
+`python3 tools/bisect aircraft 365`

@@ -10,7 +10,7 @@ Total files: **482**
 
 | # | file | status | evidence / notes |
 |---:|---|---|---|
-| 1 | `src/core/utf8.cpp` | FUNCTION-VERIFIED | engine port comments present; audit under M1 |
+| 1 | `src/core/utf8.cpp` | STATE-VERIFIED | V2 coverage 2/2 ported functions in 23 passing runs; see docs/COVERAGE.md |
 | 2 | `src/core/string_consumer.cpp` | SKELETON | skeleton generated |
 | 3 | `src/core/pool_func.cpp` | SKELETON | skeleton generated |
 | 4 | `src/game/game_scanner.cpp` | SKELETON | skeleton generated |

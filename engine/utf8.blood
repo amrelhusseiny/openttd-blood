@@ -3,6 +3,7 @@
 namespace engine
 
 /// port of: src/core/utf8.cpp::EncodeUtf8 (bytes packed little-endian in low 32 bits)
+@inline(never)
 pub fn encode_utf8(c: u32) -> (u32, u8) {
     let packed = 0u32
     let len = 0u8
@@ -33,6 +34,7 @@ fn utf8_part(c: u8) -> bool {
 }
 
 /// port of: src/core/utf8.cpp::DecodeUtf8
+@inline(never)
 pub fn decode_utf8(buf: [u8]) -> (u64, u32) {
     if buf.len() >= 1u64 && (buf[0] & 0x80u8) == 0u8 {
         return (1u64, buf[0].to_u32())
