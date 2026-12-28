@@ -57,5 +57,26 @@
   `tools/game-run/verify_save.py` case list (still includes legacy 30d/365d
   cases besides 1-day temperate).
 
+## M4 sync and vehicle 1-day V2 tools scope (2026-12-28)
+- Merged `main` (`2fbe672` M4 lock) into `wip/sandbox2-savedump` at `d1e6443`;
+  kept tools/saveload scope and hash-line canonical validation.
+- `tools/game-run/verify_save.py`: extended 1-day V2 cases to all 11 corpus
+  saves, adding vehicle saves rail/road/ship/aircraft. Isolated run evidence:
+  `V2_BIN_DIR=/tmp/opencode/sb2_bin V2_TMP_DIR=/tmp/opencode/sb2_tmp
+  V2_COVERAGE_DIR=/tmp/opencode/sb2_cov
+  V2_RESULTS_PATH=/tmp/opencode/sb2_v2.jsonl python3 tools/game-run/verify_save.py`
+  -> all 11 `V2 SAVE OK save=... days=1 chunks=62 state=ok` (including
+  rail/road/ship/aircraft).
+- `tools/bisect`: isolated per-run temp dir/game-run binary under
+  `tempfile.mkdtemp("openttd-bisect-")` and cleanup via atexit; avoids
+  cross-sandbox `/tmp/game_run` races (a concurrent default-path run briefly
+  produced `V2 STATE HASH FAIL save=road ... missing hash line`; isolated rerun
+  passed all saves).
+- 1-day bisect vehicle status: `BISECT OK save=rail days=1 tick=1354`,
+  `BISECT OK save=road days=1 tick=1354`,
+  `BISECT OK save=ship days=1 tick=1354`,
+  `BISECT OK save=aircraft days=1 tick=1354`. `docs/NEXT.md` current for
+  aircraft 1-day none.
+
 ## Exact next command
-`python3 tools/v2-audit.py`
+`python3 tools/game-run/verify_save.py` (with isolated V2_* dirs when running in parallel)

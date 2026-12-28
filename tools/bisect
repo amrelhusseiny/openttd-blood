@@ -4,12 +4,15 @@
 Usage: python3 tools/bisect <save> <days>
 Writes docs/NEXT.md in the format documented by that file.
 """
-import importlib.util, json, os, re, subprocess, sys
+import atexit, importlib.util, json, os, re, shutil, subprocess, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NEXT = ROOT / "docs/NEXT.md"
+TMP = Path(tempfile.mkdtemp(prefix="openttd-bisect-"))
+atexit.register(shutil.rmtree, TMP, True)
+GAME_RUN = TMP / "game_run"
 
 sys.path.insert(0, str(ROOT / "tools"))
 from state_dump import parse_state
@@ -27,7 +30,7 @@ def oracle_env():
     return env
 
 def run_oracle(save, script_text, tag="x"):
-    script = Path(f"/tmp/bisect_{tag}.txt")
+    script = TMP / f"script_{tag}.txt"
     script.write_text(script_text)
     env = oracle_env()
     env["OTTD_ORACLE_SCRIPT"] = str(script)
@@ -39,12 +42,12 @@ def run_oracle(save, script_text, tag="x"):
         raise RuntimeError(f"oracle failure: {r.stdout} {r.stderr}")
 
 def oracle_state(save, ticks, tag="o"):
-    st = Path(f"/tmp/bisect_{tag}.state")
+    st = TMP / f"{tag}.state"
     run_oracle(save, f"ticks {ticks}\ndump-state {st}\nquit\n", tag)
     return parse_state(st.read_bytes(), source=f"oracle {save} {tag}")
 
 def blood_state(save, ticks_limit, map_path="", save_path="", tag="b"):
-    r = subprocess.run(["/tmp/game_run", str(ROOT), save, "0", str(ticks_limit), map_path, save_path],
+    r = subprocess.run([str(GAME_RUN), str(ROOT), save, "0", str(ticks_limit), map_path, save_path],
                        capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"blood failure: {r.stdout} {r.stderr}")
@@ -148,19 +151,19 @@ def main():
     days = int(sys.argv[2])
     milestone = (ROOT / "docs/MILESTONE_LOCK").read_text().strip() if (ROOT / "docs/MILESTONE_LOCK").exists() else "M3d"
     env = env_blood()
-    b = subprocess.run(["blood", "build", "game_run.main", "-o", "/tmp/game_run"], cwd=ROOT, env=env,
+    b = subprocess.run(["blood", "build", "game_run.main", "-o", str(GAME_RUN)], cwd=ROOT, env=env,
                        capture_output=True, text=True)
     if b.returncode != 0:
         print(b.stdout + b.stderr)
         return 2
     # Determine end tick from oracle run-days and initial tick from oracle ticks 0.
-    end_state = Path("/tmp/bisect_end.state")
+    end_state = TMP / "end.state"
     run_oracle(save, f"run-days {days}\ndump-state {end_state}\nquit\n", "end")
     end_tick = None
     for line in end_state.read_text(errors="ignore").splitlines():
         if line.startswith("tick "):
             end_tick = int(line.split()[1]); break
-    start_state = Path("/tmp/bisect_start.state")
+    start_state = TMP / "start.state"
     run_oracle(save, f"ticks 0\ndump-state {start_state}\nquit\n", "start")
     start_tick = None
     for line in start_state.read_text(errors="ignore").splitlines():
@@ -191,8 +194,8 @@ def main():
         first = lo
     else:
         # State matched: check savegame chunks at the endpoint.
-        osav = "/tmp/bisect_oracle.sav"; bsave = "/tmp/bisect_blood.sav"
-        ost = "/tmp/bisect_oracle_end.state"
+        osav = str(TMP / "oracle.sav"); bsave = str(TMP / "blood.sav")
+        ost = str(TMP / "oracle_end.state")
         run_oracle(save, f"ticks {target}\ndump-state {ost}\nsave {osav}\nquit\n", "endsave")
         _, _ = blood_state(save, target + 1, save_path=bsave, tag="endsave")
         detail = chunk_diff_detail(osav, bsave)
@@ -227,8 +230,8 @@ def main():
         return 0
 
     # Detail at the first diverging tick.
-    ost = "/tmp/bisect_oracle.sav.state"; osav = "/tmp/bisect_oracle.sav"
-    bsave = "/tmp/bisect_blood.sav"
+    ost = str(TMP / "oracle_first.state"); osav = str(TMP / "oracle_first.sav")
+    bsave = str(TMP / "blood_first.sav")
     run_oracle(save, f"ticks {first}\ndump-state {ost}\nsave {osav}\nquit\n", "first")
     bstate, _ = blood_state(save, first + 1, save_path=bsave, tag="first")
     ostate = parse_state(Path(ost).read_bytes(), source=f"oracle {save} first")
