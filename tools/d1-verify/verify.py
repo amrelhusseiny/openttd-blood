@@ -11,7 +11,7 @@ def main():
                        cwd=ROOT, env=env, capture_output=True, text=True)
     if b.returncode != 0:
         print(b.stdout + b.stderr, file=sys.stderr); return 1
-    for tag, tx, ty in [("CLEAR", 84, 12), ("SLOPE", 51, 12)]:
+    for tag, tx, ty in [("CLEAR", 84, 12), ("SLOPE", 51, 12), ("WATER", 5, 5)]:
         script = Path("/tmp/d1_verify.script")
         script.write_text(f"load-raw oracle/saves/flat.sav\n"
                           f"render-viewport /tmp/d1_oracle.idx 16 16 {tx} {ty} 2 0\nquit\n")

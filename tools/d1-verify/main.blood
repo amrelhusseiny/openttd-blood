@@ -30,14 +30,16 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let grf_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfx1_base.grf") catch { _ => return 2u8 }
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
     let sprites: Vec<grf.DecodedSprite> = []
+    let water_sprite = grf.DecodedSprite { ok: false, sprite_type: 0u8, width: 0u64, height: 0u64, x_offs: 0i64, y_offs: 0i64, pixels: [] }
     let gid = 0u64
-    while gid <= 3999u64 {
+    while gid <= 4061u64 {
         let pair = grf.next_sprite(grf_bytes.view_of(), mut loader, 0u8, gid)
         if !pair.0 { break }
-        if gid >= 3924u64 { sprites.push(pair.1) }
+        if gid == 4061u64 { water_sprite = pair.1 }
+        else if gid >= 3924u64 && gid <= 3999u64 { sprites.push(pair.1) }
         gid += 1u64
     }
-    if sprites.len() != 76u64 { return 2u8 }
+    if sprites.len() != 76u64 || !water_sprite.ok { return 2u8 }
 
     let zoom: u32 = 2u32
     let vw = scale_zoom(w, zoom)
@@ -99,6 +101,37 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     if min_visible_height < 800i64 { mut_visible = true }
                     if mut_visible {
                         row_any = true
+                        // Sea water clear tiles (flat): SPR_FLAT_WATER_TILE.
+                        if ttype == 6u8 && ((t.m5 >> 4u8) & 0x0Fu8) == 0u8 && ((t.m1 >> 5u8) & 3u8) == 0u8 {
+                            let spr = water_sprite
+                            let wx2 = tilex * 16i64
+                            let wy2 = tiley * 16i64
+                            let wz2 = north_h * 8i64
+                            let tsx = (wy2 - wx2) * 2i64 * 4i64
+                            let tsy = (wy2 + wx2 - wz2) * 4i64
+                            let sx = tsx + spr.x_offs - dpi_left
+                            let sy = tsy + spr.y_offs - dpi_top
+                            let left_px = unscale_zoom(sx, zoom)
+                            let top_px = unscale_zoom(sy, zoom)
+                            let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                            let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                            let y = 0i64
+                            while y < sh {
+                                let py = top_px + y
+                                if py >= 0i64 && py < h {
+                                    let x = 0i64
+                                    while x < sw {
+                                        let px = left_px + x
+                                        if px >= 0i64 && px < w {
+                                            let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                            if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                                        }
+                                        x += 1i64
+                                    }
+                                }
+                                y += 1i64
+                            }
+                        }
                         // Clear grass tiles (flat and slopes) using base sprite + slope offset.
                         if ttype == 0u8 && (t.m3 & 0x10u8) == 0u8 && ((t.m5 >> 2u8) & 7u8) == 0u8 {
                             let tx1 = tile_idx & 127u32
