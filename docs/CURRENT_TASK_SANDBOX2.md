@@ -78,5 +78,22 @@
   `BISECT OK save=aircraft days=1 tick=1354`. `docs/NEXT.md` current for
   aircraft 1-day none.
 
+## M4 1-day/30-day/1-year V2 tooling (2026-12-28)
+- `tools/game-run/verify_save.py`: default case set now covers all 11 corpus
+  saves at 1 day, 30 days and 1 year (33 V2 runs); optional `[save [days]]`
+  arguments filter a single case (e.g. `verify_save.py rail 365`) or one save
+  across all three lengths. Isolated full run:
+  `V2_BIN_DIR=/tmp/opencode/sb2_full_bin V2_TMP_DIR=/tmp/opencode/sb2_full_tmp
+  V2_COVERAGE_DIR=/tmp/opencode/sb2_full_cov
+  V2_RESULTS_PATH=/tmp/opencode/sb2_full_v2.jsonl python3 tools/game-run/verify_save.py`
+  -> 33/33 `V2 SAVE OK save=... days=<1|30|365> chunks=62 state=ok`
+  (including rail/road/ship/aircraft at all three lengths).
+- `tools/record-replay/verify.py`: rewrites per-session oracle script output
+  paths into a private `tempfile.mkdtemp("openttd-replay-")` directory, builds
+  its own `game_run`, and cleans up on exit (parallel-safe):
+  `RECORD REPLAY OK session=session_flat commands=7 map=ok state=ok`;
+  `RECORD REPLAY OK session=session_rail commands=6 map=ok state=ok`.
+
 ## Exact next command
-`python3 tools/game-run/verify_save.py` (with isolated V2_* dirs when running in parallel)
+`python3 tools/record-replay/verify.py` (after parallel-safe isolation) or
+`sh tools/check-all` with isolated V2_* dirs

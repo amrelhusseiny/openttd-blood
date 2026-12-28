@@ -40,10 +40,22 @@ def main():
     oracle = ROOT / "oracle/build/openttd"
     oenv = os.environ.copy()
     oenv.update({"OTTD_ORACLE": "1", "OTTD_ORACLE_RES": "640x480", "HOME": str(ROOT / "oracle/home")})
-    # M3b/M4: all corpus saves (non-vehicle + vehicle), 1 in-game day identical (V2).
-    cases = [(save, 1) for save in ["temperate", "arctic", "flat", "steep",
-                                    "town_industry", "toyland", "tropic",
-                                    "rail", "road", "ship", "aircraft"]]
+    # M4: all 11 corpus saves (non-vehicle + vehicle) identical at 1 day,
+    # 30 days and 1 year (V2). Optional argv filters: [save [days]].
+    saves = ["temperate", "arctic", "flat", "steep", "town_industry",
+             "toyland", "tropic", "rail", "road", "ship", "aircraft"]
+    if len(sys.argv) >= 3:
+        save = sys.argv[1]
+        if save not in saves:
+            print(f"V2 unknown save={save}"); return 2
+        cases = [(save, int(sys.argv[2]))]
+    elif len(sys.argv) == 2:
+        save = sys.argv[1]
+        if save not in saves:
+            print(f"V2 unknown save={save}"); return 2
+        cases = [(save, days) for days in (1, 30, 365)]
+    else:
+        cases = [(save, days) for days in (1, 30, 365) for save in saves]
     for save, days in cases:
         ost = str(TMP_DIR / f"oracle_save_{save}_{days}.state")
         osav = str(TMP_DIR / f"oracle_save_{save}_{days}.sav")
