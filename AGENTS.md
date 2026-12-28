@@ -4,6 +4,8 @@ Container-specific instructions (sandbox, `expose`) live in the workspace-level 
 This file is the project's permanent rule set and is versioned with the code.
 
 ## Start of every session and after every compaction
+0. Read docs/AGENT_COORDINATION.md for role split. Agent1 owns milestone implementation; Agent2 owns tools/saveload/check-all only and must not duplicate Agent1 verification/work.
+
 1. Read TARGET.md (PRIORITY RULE, sections 3, 12, 13).
 2. Read docs/MILESTONE_LOCK (the only allowed milestone), docs/NEXT.md (the only next task),
    then docs/CURRENT_TASK.md (handoff notes).
