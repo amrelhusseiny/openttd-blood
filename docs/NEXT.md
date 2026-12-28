@@ -3,6 +3,6 @@
 milestone: M5
 save: aircraft days: 365
 first_divergence: none
-next_file: src/core/string_consumer.cpp (SKELETON)
+next_file: src/core/string_consumer.cpp (FUNCTION-VERIFIED)
 command: python3 tools/bisect aircraft 365
-generated: 2026-12-28T00:00:01Z at 7476ad1
+generated: 2026-12-28T00:34:53Z at e54ee2d
