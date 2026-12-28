@@ -1,14 +1,15 @@
 # ADR 0005: C5 (towns) closed with deferred items owned by later checkpoints
 
 - Status: accepted
-- Date: 2026-12-27
+- Date: 2026-12-28
 - Milestone: M3d
 
 ## Context
-C5 town loading, state, commands, growth, house placement/clearing and 30-day
-V2 runtime parity are verified by tools/check-all and the passing V2 corpus
-runs. Remaining C5 work depends on later subsystems (stations/cargo, rail/road/
-water/tunnelbridge transport, NewGRF, UI, finance) or on non-corpus settings.
+C5 town loading, state, commands, growth, house placement/clearing and 1-day
+V2 runtime parity on all 7 non-vehicle corpus saves are verified by
+tools/check-all and the passing V2 runs. Remaining C5 work depends on later
+subsystems (stations/cargo, rail/road/water/tunnelbridge transport, NewGRF, UI,
+finance) or on non-corpus settings.
 
 ## Decision
 Close C5 as PASS under docs/DEFINITION_OF_DONE.md. Deferred items and owners:
@@ -37,9 +38,12 @@ C5 TOWNGROW OK ticks=1 map_tiles=16384 towns=8 rng=321376746,3753424838
 C5 TOWNGROW_HOUSE OK ticks=10000 map_tiles=16384 towns=8 rng=2360196983,2310446376
 C5 LOAD OK saves=11 towns=64
 ```
-V2 passing runs include temperate 1d/30d and arctic/flat/steep/town_industry/
-toyland/tropic 30d (`V2 SAVE OK ... chunks=62 state=ok`), and
-`docs/COVERAGE.md` lists the unexecuted C5 functions keeping files at PORTED.
+V2 passing runs: all 7 non-vehicle corpus saves at 1 day
+(`V2 SAVE OK save=<save> days=1 chunks=62 state=ok` for temperate, arctic,
+flat, steep, town_industry, toyland, tropic; 7/7 runs), and
+`docs/COVERAGE.md` lists the unexecuted C5 functions keeping files at PORTED
+(these are the documented gaps owned by later checkpoints in
+`docs/PORT_GAPS.md`).
 
 ## Consequences
 - C5 is PASS; deferred work is tracked in docs/PORT_GAPS.md with the owning
