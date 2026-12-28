@@ -4,6 +4,7 @@ namespace engine
 
 pub const STATION_TYPE_TRUCK: u8 = 2u8
 pub const STATION_TYPE_BUS: u8 = 3u8
+pub const STATION_TYPE_OILRIG: u8 = 4u8
 pub const STATION_TYPE_DOCK: u8 = 5u8
 pub const STATION_TYPE_BUOY: u8 = 6u8
 pub const GFX_DOCK_BASE_WATER_PART: u8 = 4u8
@@ -390,6 +391,17 @@ pub fn make_station(
         m8: 0u16,
         ..t
     }
+}
+
+/// port of: src/station_map.h::IsOilRig / IsDock / IsBuoy
+pub fn is_oil_rig(map: GameMap, tile: u32) -> bool {
+    return get_station_type(map, tile) == STATION_TYPE_OILRIG
+}
+pub fn is_dock(map: GameMap, tile: u32) -> bool {
+    return get_station_type(map, tile) == STATION_TYPE_DOCK
+}
+pub fn is_buoy(map: GameMap, tile: u32) -> bool {
+    return get_station_type(map, tile) == STATION_TYPE_BUOY
 }
 
 /// port of: src/station_map.h::IsDockTile / IsDockWaterPart / GetDockDirection

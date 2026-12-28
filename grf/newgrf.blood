@@ -466,21 +466,24 @@ priv fn skip_act12(b: [u8], rec: NrRecord) -> u64 {
 
 /// port of: src/newgrf/newgrf_act1.cpp::NewSpriteSet
 priv fn act1_activation(b: [u8], offsets: Map<u64, u64>, state: NewGrfState, mut ri: u64,
-        mut spriteid: u64, mut out: Map<u64, DecodedSprite>) -> (u64, u64) {
+        mut spriteid: u64, mut out: Map<u64, DecodedSprite>, mut rt: GrfRuntime) -> (u64, u64) {
     let rec = state.records[ri - 1u64]
     let d = rec.off
     let lim = d + rec.len
     let feature = b[d + 1u64]
     let p = d + 3u64
     let num_sets = b[d + 2u64].to_u64()
+    let first_set = 0u64
     if num_sets == 0u64 && lim >= p + 3u64 {
         let e1 = read_ext(b, p, lim)
+        first_set = e1.0
         let e2 = read_ext(b, e1.1, lim)
         num_sets = e2.0
         p = e2.1
     }
     let e3 = read_ext(b, p, lim)
-    let total = num_sets * e3.0
+    let num_ents = e3.0
+    let total = num_sets * num_ents
     if feature.to_u64() >= 22u64 {
         // Unsupported feature: skip sprites in the activation record stream.
         let skipn = total
@@ -491,6 +494,7 @@ priv fn act1_activation(b: [u8], offsets: Map<u64, u64>, state: NewGrfState, mut
         }
         return (ri, spriteid)
     }
+    add_sprite_sets(mut rt, feature, spriteid, first_set, num_sets, num_ents)
     let k = 0u64
     while k < total {
         let r = load_target(b, offsets, state, mut ri, spriteid)
@@ -659,7 +663,8 @@ priv fn acta_activation(b: [u8], offsets: Map<u64, u64>, state: NewGrfState, mut
 
 priv fn run_stage(b: [u8], offsets: Map<u64, u64>, mut state: NewGrfState, stage: u8,
         climate: u64, mut features: GrfFeatures, spriteid_in: u64,
-        mut out: Map<u64, DecodedSprite>) -> (u64, bool) {
+        mut out: Map<u64, DecodedSprite>, mut rt: GrfRuntime) -> (u64, bool) {
+    clear_data_for_next_file(mut rt)
     let spriteid = spriteid_in
     let ri = 0u64
     let skip: i64 = 0i64
@@ -700,6 +705,8 @@ priv fn run_stage(b: [u8], offsets: Map<u64, u64>, mut state: NewGrfState, stage
                 skip = r.1
             } else if act == 0x0Du8 && (stage == STAGE_INIT || stage == STAGE_RESERVE) {
                 param_set(mut state, b, rec, stage, climate)
+            } else if act == 0x08u8 && stage != STAGE_LABEL {
+                action8_grf_info(mut rt, b, rec.off, rec.len)
             }
         } else {
             if act == 0x07u8 || act == 0x09u8 {
@@ -713,7 +720,7 @@ priv fn run_stage(b: [u8], offsets: Map<u64, u64>, mut state: NewGrfState, stage
                 ri = r.0
                 spriteid = r.1
             } else if act == 0x01u8 {
-                let r = act1_activation(b, offsets, state, mut ri, mut spriteid, mut out)
+                let r = act1_activation(b, offsets, state, mut ri, mut spriteid, mut out, mut rt)
                 ri = r.0
                 spriteid = r.1
             } else if act == 0x12u8 {
@@ -724,6 +731,14 @@ priv fn run_stage(b: [u8], offsets: Map<u64, u64>, mut state: NewGrfState, stage
                 let r = act5_activation(b, offsets, state, mut ri, mut spriteid, mut features, mut out)
                 ri = r.0
                 spriteid = r.1
+            } else if act == 0x00u8 {
+                action0_feature_change_info(mut rt, b, rec.off, rec.len)
+            } else if act == 0x02u8 {
+                action2_new_sprite_group(mut rt, b, rec.off, rec.len)
+            } else if act == 0x03u8 {
+                action3_map_sprite_group(mut rt, b, rec.off, rec.len)
+            } else if act == 0x08u8 {
+                action8_grf_info(mut rt, b, rec.off, rec.len)
             }
         }
     }
@@ -732,30 +747,41 @@ priv fn run_stage(b: [u8], offsets: Map<u64, u64>, mut state: NewGrfState, stage
 
 /// Load one NewGRF through the same stage sequence as LoadNewGRF.
 /// `init_only` mirrors GRFConfigFlag::InitOnly (the default fallback openttd.grf).
-pub fn load_newgrf(path: str, climate: u64, init_only: bool, spriteid_in: u64,
-        mut features: GrfFeatures, mut out: Map<u64, DecodedSprite>) -> (u64, bool) needs { std.sys.Fs } {
+pub fn load_newgrf_ex(path: str, climate: u64, init_only: bool, spriteid_in: u64,
+        mut features: GrfFeatures, mut out: Map<u64, DecodedSprite>,
+        mut rt: GrfRuntime) -> (u64, bool) needs { std.sys.Fs } {
         let bytes = std.sys.Fs.read(path) catch { _ => return (spriteid_in, false) }
         let b = bytes.view_of()
         let state = open_newgrf(b) catch { _ => return (spriteid_in, false) }
         let offsets = sprite_offsets(b) catch { _ => return (spriteid_in, false) }
+        begin_grf_file(mut rt)
         let sid = spriteid_in
 
-        let r0 = run_stage(b, offsets, mut state, STAGE_LABEL, climate, mut features, sid, mut out)
+        let r0 = run_stage(b, offsets, mut state, STAGE_LABEL, climate, mut features, sid, mut out, mut rt)
         sid = r0.0
         if !r0.1 { return (sid, false) }
 
-        let r1 = run_stage(b, offsets, mut state, STAGE_INIT, climate, mut features, sid, mut out)
+        let r1 = run_stage(b, offsets, mut state, STAGE_INIT, climate, mut features, sid, mut out, mut rt)
         sid = r1.0
         if !r1.1 { return (sid, false) }
 
         if !init_only {
-            let r2 = run_stage(b, offsets, mut state, STAGE_RESERVE, climate, mut features, sid, mut out)
+            let r2 = run_stage(b, offsets, mut state, STAGE_RESERVE, climate, mut features, sid, mut out, mut rt)
             sid = r2.0
             if !r2.1 { return (sid, false) }
 
-            let r3 = run_stage(b, offsets, mut state, STAGE_ACTIVATION, climate, mut features, sid, mut out)
+            let r3 = run_stage(b, offsets, mut state, STAGE_ACTIVATION, climate, mut features, sid, mut out, mut rt)
             sid = r3.0
             if !r3.1 { return (sid, false) }
+            snapshot_owner_properties(mut rt, state.params)
         }
         return (sid, true)
     }
+
+/// Load one NewGRF through the same stage sequence as LoadNewGRF.
+/// `init_only` mirrors GRFConfigFlag::InitOnly (the default fallback openttd.grf).
+pub fn load_newgrf(path: str, climate: u64, init_only: bool, spriteid_in: u64,
+        mut features: GrfFeatures, mut out: Map<u64, DecodedSprite>) -> (u64, bool) needs { std.sys.Fs } {
+    let rt = new_runtime()
+    return load_newgrf_ex(path, climate, init_only, spriteid_in, mut features, mut out, mut rt)
+}

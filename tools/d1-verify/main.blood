@@ -126,6 +126,35 @@ fn remove_vec_u64(v: Vec<u64>, idx: u64) -> Vec<u64> {
 }
 
 
+fn blit_ground_sprite(spr: grf.DecodedSprite, wx: i64, wy: i64, wz: i64,
+        dpi_left: i64, dpi_top: i64, zoom: u32, w: i64, h: i64, src_step: i64,
+        mut buf: Vec<u8>) {
+    let tsx = (wy - wx) * 2i64 * 4i64
+    let tsy = (wy + wx - wz) * 4i64
+    let sx = tsx + spr.x_offs - dpi_left
+    let sy = tsy + spr.y_offs - dpi_top
+    let left_px = unscale_zoom(sx, zoom)
+    let top_px = unscale_zoom(sy, zoom)
+    let sw = unscale_zoom(spr.width.to_i64(), zoom)
+    let sh = unscale_zoom(spr.height.to_i64(), zoom)
+    let y = 0i64
+    while y < sh {
+        let py = top_px + y
+        if py >= 0i64 && py < h {
+            let x = 0i64
+            while x < sw {
+                let px = left_px + x
+                if px >= 0i64 && px < w {
+                    let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
+                    if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                }
+                x += 1i64
+            }
+        }
+        y += 1i64
+    }
+}
+
 fn offscreen_sprite(px: i64, py: i64, spr: grf.DecodedSprite, dpi_left: i64, dpi_top: i64, dpi_w: i64, dpi_h: i64) -> bool {
     let left = px + spr.x_offs
     let top = py + spr.y_offs
@@ -329,14 +358,82 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
     let all_sprites: Vec<grf.DecodedSprite> = []
     let gid = 0u64
-    while gid <= 4568u64 {
+    while gid <= 4792u64 {
         let pair = grf.next_sprite(grf_bytes.view_of(), mut loader, 0u8, gid)
         if !pair.0 { break }
         all_sprites.push(pair.1)
         gid += 1u64
     }
-    if all_sprites.len() < 4569u64 { return 2u8 }
-    let water_sprite = all_sprites[4061u64]
+    if all_sprites.len() < 4793u64 { return 2u8 }
+    // port of: src/gfxinit.cpp::LoadGrfFile (ogfxi_logos.grf at sprite 4793)
+    let logo_bytes = std.sys.Fs.read("${root}/vendor/assets/opengfx/opengfx-8.0/ogfxi_logos.grf") catch { _ => return 2u8 }
+    let logo_loader = grf.open_grf(logo_bytes.view_of()) catch { _ => return 2u8 }
+    let logo_id = 4793u64
+    while logo_id <= 4895u64 {
+        let pair = grf.next_sprite(logo_bytes.view_of(), mut logo_loader, 0u8, logo_id)
+        if !pair.0 { break }
+        all_sprites.push(pair.1)
+        logo_id += 1u64
+    }
+    if all_sprites.len() < 4896u64 { return 2u8 }
+
+    // Base-set extra graphics (openttd.grf fallback init-only + ogfxe_extra.grf activation).
+    let extra_sprites = Map.new<u64, grf.DecodedSprite>()
+    let features = grf.GrfFeatures { shore: grf.SHORE_NONE, tram: grf.TRAM_NONE }
+    let l1 = grf.load_newgrf("${root}/vendor/openttd/media/baseset/openttd.grf", 0u64, true, 6283u64, mut features, mut extra_sprites)
+    let l2 = grf.load_newgrf("${root}/vendor/assets/opengfx/opengfx-8.0/ogfxe_extra.grf", 0u64, false, l1.0, mut features, mut extra_sprites)
+    if !l1.1 || !l2.1 { return 2u8 }
+    // port of: src/newgrf.cpp::ActivateOldShore
+    if features.shore != grf.SHORE_ACTION_5 {
+        extra_sprites.insert(5937u64, grf.copy_sprite(all_sprites[4063u64]))
+        extra_sprites.insert(5938u64, grf.copy_sprite(all_sprites[4064u64]))
+        extra_sprites.insert(5939u64, grf.copy_sprite(all_sprites[4068u64]))
+        extra_sprites.insert(5940u64, grf.copy_sprite(all_sprites[4062u64]))
+        extra_sprites.insert(5942u64, grf.copy_sprite(all_sprites[4066u64]))
+        extra_sprites.insert(5944u64, grf.copy_sprite(all_sprites[4065u64]))
+        extra_sprites.insert(5945u64, grf.copy_sprite(all_sprites[4069u64]))
+        extra_sprites.insert(5948u64, grf.copy_sprite(all_sprites[4067u64]))
+        if features.shore == grf.SHORE_ACTION_A {
+            extra_sprites.insert(5936u64, grf.copy_sprite(all_sprites[3997u64]))
+            extra_sprites.insert(5941u64, grf.copy_sprite(all_sprites[3998u64]))
+            extra_sprites.insert(5943u64, grf.copy_sprite(all_sprites[3988u64]))
+            extra_sprites.insert(5946u64, grf.copy_sprite(all_sprites[3996u64]))
+            extra_sprites.insert(5947u64, grf.copy_sprite(all_sprites[3992u64]))
+            extra_sprites.insert(5949u64, grf.copy_sprite(all_sprites[3994u64]))
+            extra_sprites.insert(5950u64, grf.copy_sprite(all_sprites[3995u64]))
+            extra_sprites.insert(5951u64, grf.copy_sprite(all_sprites[3999u64]))
+            extra_sprites.insert(5952u64, grf.copy_sprite(all_sprites[3986u64]))
+            extra_sprites.insert(5953u64, grf.copy_sprite(all_sprites[3991u64]))
+        }
+    }
+    let dummy_sprite = grf.DecodedSprite { ok: false, sprite_type: 0u8, width: 0u64, height: 0u64,
+        x_offs: 0i64, y_offs: 0i64, pixels: [] }
+    // port of: src/spritecache.cpp::LoadNextSprite / AddSpriteToCache (extras overlay base and new ids)
+    let max_extra = 8346u64
+    let ekeys = extra_sprites.keys_view()
+    let eki = 0u64
+    while eki < ekeys.len() {
+        if ekeys[eki] > max_extra { max_extra = ekeys[eki] }
+        eki += 1u64
+    }
+    let ov = 0u64
+    while ov < 4896u64 {
+        let got = extra_sprites.get_cloned(ov)
+        if got is .Some(spr) {
+            all_sprites[ov] = grf.copy_sprite(spr)
+        }
+        ov += 1u64
+    }
+    let gid2 = 4896u64
+    while gid2 <= max_extra {
+        let got = extra_sprites.get_cloned(gid2)
+        if got is .Some(spr) {
+            all_sprites.push(grf.copy_sprite(spr))
+        } else {
+            all_sprites.push(grf.copy_sprite(dummy_sprite))
+        }
+        gid2 += 1u64
+    }
 
     let src_step = 1i64 << zoom.to_i64()
     let vw = scale_zoom(w, zoom)
@@ -618,35 +715,51 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, zoom: u32,
                             }
                             vd.combine = 0u8
                         }
-                        // Sea water clear tiles (flat): SPR_FLAT_WATER_TILE.
-                        if ttype == 6u8 && ((t.m5 >> 4u8) & 0x0Fu8) == 0u8 && ((t.m1 >> 5u8) & 3u8) == 0u8 {
-                            let spr = water_sprite
+                        // Water tiles: DrawTile_Water (Clear, Coast, ClearRocks, CoastRocks).
+                        if ttype == 6u8 {
+                            let water_type = ((t.m5 >> 4u8) & 0x0Fu8).to_u64()
+                            let water_class = ((t.m1 >> 5u8) & 3u8).to_u64()
+                            let tx1 = tile_idx & 127u32
+                            let ty1 = tile_idx >> 7u32
+                            let tx2 = if tx1 + 1u32 <= 127u32 { tx1 + 1u32 } else { 127u32 }
+                            let ty2 = if ty1 + 1u32 <= 127u32 { ty1 + 1u32 } else { 127u32 }
+                            let hn = t.height.to_i64()
+                            let hw = sm.tiles[(ty1 << 7u32) + tx2].height.to_i64()
+                            let he = sm.tiles[(ty2 << 7u32) + tx1].height.to_i64()
+                            let hs = sm.tiles[(ty2 << 7u32) + tx2].height.to_i64()
+                            let hmin = min_i64(min_i64(hn, hw), min_i64(he, hs))
+                            let hmax = max_i64(max_i64(hn, hw), max_i64(he, hs))
+                            let slope: u8 = (if hn != hmin { 8u8 } else { 0u8 }) | (if hw != hmin { 1u8 } else { 0u8 }) |
+                                (if he != hmin { 4u8 } else { 0u8 }) | (if hs != hmin { 2u8 } else { 0u8 }) |
+                                (if hmax - hmin == 2i64 { 16u8 } else { 0u8 })
                             let wx2 = tilex * 16i64
                             let wy2 = tiley * 16i64
-                            let wz2 = north_h * 8i64
-                            let tsx = (wy2 - wx2) * 2i64 * 4i64
-                            let tsy = (wy2 + wx2 - wz2) * 4i64
-                            let sx = tsx + spr.x_offs - dpi_left
-                            let sy = tsy + spr.y_offs - dpi_top
-                            let left_px = unscale_zoom(sx, zoom)
-                            let top_px = unscale_zoom(sy, zoom)
-                            let sw = unscale_zoom(spr.width.to_i64(), zoom)
-                            let sh = unscale_zoom(spr.height.to_i64(), zoom)
-                            let y = 0i64
-                            while y < sh {
-                                let py = top_px + y
-                                if py >= 0i64 && py < h {
-                                    let x = 0i64
-                                    while x < sw {
-                                        let px = left_px + x
-                                        if px >= 0i64 && px < w {
-                                            let c = spr.pixels[(y * src_step).to_u64() * spr.width + (x * src_step).to_u64()]
-                                            if c != 0u8 { buf[(py * w + px).to_u64()] = c }
-                                        }
-                                        x += 1i64
-                                    }
+                            let wz2 = hmin * 8i64
+                            if water_type == 0u64 || water_type == 4u64 {
+                                let base_id = 4061u64
+                                if water_class == 2u64 && slope != 0u8 {
+                                    // DrawRiverWater base slope sprites.
+                                    if slope == 9u8 { base_id = 5331u64 }
+                                    else if slope == 3u8 { base_id = 5330u64 }
+                                    else if slope == 6u8 { base_id = 5328u64 }
+                                    else if slope == 12u8 { base_id = 5329u64 }
                                 }
-                                y += 1i64
+                                blit_ground_sprite(all_sprites[base_id], wx2, wy2, wz2,
+                                    dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
+                            }
+                            if water_type == 1u64 || water_type == 5u64 {
+                                // DrawShoreTile.
+                                let shore_off: Vec<u8> = [0u8, 1u8, 2u8, 3u8, 4u8, 16u8, 6u8, 7u8, 8u8, 9u8, 17u8, 11u8, 12u8, 13u8, 14u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 5u8, 0u8, 10u8, 15u8]
+                                let sid = 5936u64 + shore_off[slope.to_u64()].to_u64()
+                                blit_ground_sprite(all_sprites[sid], wx2, wy2, wz2,
+                                    dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
+                            }
+                            if water_type == 4u64 || water_type == 5u64 {
+                                // Rocks overlay on water/coast.
+                                let sid = 6240u64 + slope_offset(slope).to_u64()
+                                blit_ground_sprite(all_sprites[sid], wx2, wy2, wz2,
+                                    dpi_left, dpi_top, zoom, w, h, src_step, mut buf)
                             }
                         }
                         // Clear tiles: grass/rough/rocks (flat and slopes).

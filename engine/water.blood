@@ -695,3 +695,112 @@ pub fn tile_loop_water(mut st: CommandState, tile: u32) -> bool fails { std.Malf
     }
     return true
 }
+
+// ---- NewGRF terrain/snow and water adjacency helpers ----
+
+pub const TILE_CONTEXT_NORMAL: u8 = 0u8
+pub const TILE_CONTEXT_UPPER_HALFTILE: u8 = 1u8
+pub const TILE_CONTEXT_ON_BRIDGE: u8 = 2u8
+
+/// port of: src/road_map.h::IsOnSnowOrDesert
+pub fn is_on_snow_or_desert(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m7 & 0x20u8) != 0u8
+}
+
+/// port of: src/tunnelbridge_map.h::HasTunnelBridgeSnowOrDesert
+pub fn has_tunnel_bridge_snow_or_desert(map: GameMap, tile: u32) -> bool {
+    return (map.tiles[tile.to_u64()].m7 & 0x20u8) != 0u8
+}
+
+/// port of: src/newgrf_commons.cpp::GetTerrainType
+/// `_generating_world` is false during rendering/command execution.
+pub fn get_terrain_type(map: GameMap, tile: u32, context: u8, landscape: u8, snow_line_height: u8) -> u8 {
+    if landscape == 2u8 { return get_tropic_zone(map, tile) }
+    if landscape != 1u8 { return 0u8 }
+    let has_snow = false
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_CLEAR {
+        has_snow = is_snow_tile(map, tile) && get_clear_density(map, tile) >= 2u8
+    } else if ty == TILE_RAILWAY {
+        let ground = get_rail_ground_type(map, tile)
+        has_snow = ground == RAIL_GROUND_SNOW_DESERT ||
+            (context == TILE_CONTEXT_UPPER_HALFTILE && ground == RAIL_GROUND_HALFTILE_SNOW)
+    } else if ty == TILE_ROAD {
+        has_snow = is_on_snow_or_desert(map, tile)
+    } else if ty == TILE_TREES {
+        let ground = get_tree_ground(map, tile)
+        has_snow = (ground == TREE_GROUND_SNOW_OR_DESERT || ground == TREE_GROUND_ROUGH_SNOW) &&
+            get_tree_density(map, tile) >= 2u8
+    } else if ty == TILE_TUNNELBRIDGE {
+        if context == TILE_CONTEXT_ON_BRIDGE {
+            has_snow = get_bridge_height(map, tile) > snow_line_height.to_i32()
+        } else {
+            has_snow = has_tunnel_bridge_snow_or_desert(map, tile)
+        }
+    } else if ty == TILE_STATION || ty == TILE_HOUSE || ty == TILE_INDUSTRY || ty == TILE_OBJECT {
+        has_snow = get_tile_max_z(map, tile) > snow_line_height.to_i32()
+    } else if ty == TILE_VOID || ty == TILE_WATER {
+        has_snow = get_tile_z(map, tile) > snow_line_height.to_i32()
+    }
+    return if has_snow { 4u8 } else { 0u8 }
+}
+
+/// port of: src/water_cmd.cpp::IsWateredTile
+pub fn is_watered_tile(map: GameMap, tile: u32, from: u8) -> bool {
+    if tile >= map_size(map) { return false }
+    let ty = get_tile_type(map, tile)
+    if ty == TILE_WATER {
+        let wtt = get_water_tile_type(map, tile)
+        if wtt == WATER_TILE_CLEAR || wtt == WATER_TILE_DEPOT || wtt == WATER_TILE_CLEAR_ROCKS { return true }
+        if wtt == WATER_TILE_LOCK {
+            return diag_dir_to_axis(get_lock_direction(map, tile)) == diag_dir_to_axis(dir_to_diag_dir(from))
+        }
+        if wtt == WATER_TILE_COAST || wtt == WATER_TILE_COAST_ROCKS {
+            let slope = get_tile_slope(map, tile)
+            if slope == SLOPE_W { return from == DIR_SE || from == DIR_E || from == DIR_NE }
+            if slope == SLOPE_S { return from == DIR_NE || from == DIR_N || from == DIR_NW }
+            if slope == SLOPE_E { return from == DIR_NW || from == DIR_W || from == DIR_SW }
+            if slope == SLOPE_N { return from == DIR_SW || from == DIR_S || from == DIR_SE }
+            return false
+        }
+        return false
+    }
+    if ty == TILE_RAILWAY {
+        if get_rail_ground_type(map, tile) == RAIL_GROUND_HALFTILE_WATER {
+            let slope = get_tile_slope(map, tile)
+            if slope == SLOPE_W { return from == DIR_SE || from == DIR_E || from == DIR_NE }
+            if slope == SLOPE_S { return from == DIR_NE || from == DIR_N || from == DIR_NW }
+            if slope == SLOPE_E { return from == DIR_NW || from == DIR_W || from == DIR_SW }
+            if slope == SLOPE_N { return from == DIR_SW || from == DIR_S || from == DIR_SE }
+            return false
+        }
+        return false
+    }
+    if ty == TILE_STATION {
+        if is_oil_rig(map, tile) {
+            let src_tile = tile_add_by_dir(map, tile, from)
+            if src_tile < map_size(map) {
+                if (is_tile_type(map, src_tile, TILE_STATION) && is_oil_rig(map, src_tile)) ||
+                        is_tile_type(map, src_tile, TILE_INDUSTRY) { return true }
+            }
+            return is_tile_on_water(map, tile)
+        }
+        return (is_dock(map, tile) && is_tile_flat(map, tile)) || is_buoy(map, tile)
+    }
+    if ty == TILE_INDUSTRY {
+        let src_tile = tile_add_by_dir(map, tile, from)
+        if src_tile < map_size(map) {
+            if (is_tile_type(map, src_tile, TILE_STATION) && is_oil_rig(map, src_tile)) ||
+                    (is_tile_type(map, src_tile, TILE_INDUSTRY) &&
+                     get_industry_index(map, src_tile) == get_industry_index(map, tile)) { return true }
+        }
+        return is_tile_on_water(map, tile)
+    }
+    if ty == TILE_OBJECT { return is_tile_on_water(map, tile) }
+    if ty == TILE_TUNNELBRIDGE {
+        return get_tunnel_bridge_transport_type(map, tile) == 2u8 &&
+            reverse_diag_dir(get_tunnel_bridge_direction(map, tile)) == dir_to_diag_dir(from)
+    }
+    if ty == TILE_VOID { return true }
+    return false
+}

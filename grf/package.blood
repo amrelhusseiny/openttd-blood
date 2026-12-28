@@ -1,4 +1,8 @@
 Package {
     name: "grf"
     version: "0.1.0"
+    entry: "grf.main"
+    deps: [
+        Dep { name: "engine", source: .Path { path: "../engine" } },
+    ]
 }

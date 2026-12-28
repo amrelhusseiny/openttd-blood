@@ -1,0 +1,704 @@
+// NewGRF sprite group runtime, canal resolver and Action 0/1/2/3/8 state.
+// port of: src/newgrf/newgrf_act0.cpp::FeatureChangeInfo (Canals subset)
+// port of: src/newgrf/newgrf_act0_canals.cpp::CanalChangeInfo
+// port of: src/newgrf/newgrf_act1.cpp::NewSpriteSet (AddSpriteSets)
+// port of: src/newgrf/newgrf_act2.cpp::NewSpriteGroup, ReadSpriteGroup,
+//          ReadDeterministicSpriteGroup, ReadRandomizedSpriteGroup,
+//          ReadRealSpriteGroup, GetGroupFromGroupID, CreateGroupFromGroupID,
+//          GetCallbackResultGroup
+// port of: src/newgrf/newgrf_act3.cpp::FeatureMapSpriteGroup, MapSpriteGroup,
+//          CanalMapSpriteGroupHandler
+// port of: src/newgrf/newgrf_act8.cpp::GRFInfo
+// port of: src/newgrf_spritegroup.cpp::DeterministicSpriteGroup::Resolve,
+//          RandomizedSpriteGroup::Resolve, RealSpriteGroup::Resolve,
+//          CallbackResultSpriteGroup::Resolve, EvalAdjustT, GetVariable
+// port of: src/newgrf/newgrf_act0_globalvar.cpp::GetGlobalVariable
+// port of: src/newgrf_commons.cpp::GetTerrainType
+// port of: src/newgrf_canal.cpp::CanalScopeResolver, CanalResolverObject,
+//          GetCanalSprite, GetCanalCallback, GetCanalSpriteOffset
+// port of: src/newgrf.cpp::FinaliseCanals
+namespace grf
+
+pub const FEATURE_CANALS: u8 = 5u8
+pub const CANAL_FEATURE_END: u64 = 9u64
+pub const CANAL_LOCK_WATER_SLOPE: u64 = 0u64
+pub const CANAL_LOCKS: u64 = 1u64
+pub const CANAL_DIKES: u64 = 2u64
+pub const CANAL_RIVER_SLOPE: u64 = 5u64
+pub const CANAL_RIVER_EDGE: u64 = 6u64
+pub const CANAL_BUOY: u64 = 8u64
+pub const CANAL_CB_SPRITE_OFFSET: u32 = 0x147u32
+pub const CALLBACK_FAILED: u32 = 0xFFFFu32
+pub const CBID_RANDOM_TRIGGER: u32 = 0x01u32
+
+pub const NODE_RESULT: u8 = 0u8
+pub const NODE_CALLBACK: u8 = 1u8
+pub const NODE_DETERMINISTIC: u8 = 2u8
+pub const NODE_RANDOMIZED: u8 = 3u8
+pub const NODE_REAL: u8 = 4u8
+
+pub const GROUP_NULL: i64 = -1i64
+
+pub const RESULT_FAIL: u8 = 0u8
+pub const RESULT_CALLBACK: u8 = 1u8
+pub const RESULT_GROUP: u8 = 2u8
+
+/// port of: src/newgrf_spritegroup.h::DeterministicSpriteGroupAdjust
+@derive(Copy)
+pub struct Adjust {
+    operation: u8,
+    atype: u8,
+    variable: u8,
+    parameter: u8,
+    shift_num: u8,
+    and_mask: u32,
+    add_val: u32,
+    divmod_val: u32,
+    subroutine: i64,
+}
+
+/// port of: src/newgrf_spritegroup.h::DeterministicSpriteGroupRange
+@derive(Copy)
+pub struct Range {
+    calculated: bool,
+    group: i64,
+    low: u32,
+    high: u32,
+}
+
+/// port of: src/newgrf_spritegroup.h::SpriteGroup node (pool item in C++)
+@derive(Copy)
+pub struct GroupNode {
+    kind: u8,
+    sprite: u64,
+    num_sprites: u64,
+    cb_value: u32,
+    scope: u8,
+    size: u8,
+    adj_start: u64,
+    adj_count: u64,
+    range_start: u64,
+    range_count: u64,
+    default_calculated: bool,
+    default_group: i64,
+    error_group: i64,
+    rnd_start: u64,
+    rnd_count: u64,
+    count: u8,
+    cmp_all: bool,
+    triggers: u8,
+    lowest_randbit: u8,
+    loaded_start: u64,
+    loaded_count: u64,
+    loading_start: u64,
+    loading_count: u64,
+}
+
+pub fn empty_node() -> GroupNode {
+    return GroupNode {
+        kind: 0u8, sprite: 0u64, num_sprites: 0u64, cb_value: 0u32,
+        scope: 0u8, size: 1u8, adj_start: 0u64, adj_count: 0u64,
+        range_start: 0u64, range_count: 0u64,
+        default_calculated: false, default_group: GROUP_NULL, error_group: GROUP_NULL,
+        rnd_start: 0u64, rnd_count: 0u64, count: 0u8, cmp_all: false,
+        triggers: 0u8, lowest_randbit: 0u8,
+        loaded_start: 0u64, loaded_count: 0u64,
+        loading_start: 0u64, loading_count: 0u64,
+    }
+}
+
+/// port of: src/newgrf_internal.h::SpriteSet
+@derive(Copy)
+pub struct SpriteSet {
+    sprite: u64,
+    num_sprites: u64,
+}
+
+/// Per-file canal local properties (GRFFile::canal_local_properties).
+pub struct GrfRuntime {
+    nodes: Vec<GroupNode>,
+    adjusts: Vec<Adjust>,
+    ranges: Vec<Range>,
+    rnd_groups: Vec<i64>,
+    loaded: Vec<i64>,
+    loading: Vec<i64>,
+    sprite_sets: Map<u64, SpriteSet>,
+    has_sets: Vec<bool>,
+    spritegroups: Vec<i64>,
+    callback_cache: Map<u32, i64>,
+    cur_version: u8,
+    file_id: u64,
+    next_file_id: u64,
+    local_cb_mask: Vec<u8>,
+    local_flags: Vec<u8>,
+    canal_group: Vec<i64>,
+    canal_owner: Vec<u64>,
+    canal_version: Vec<u8>,
+    canal_cb_mask: Vec<u8>,
+    canal_flags: Vec<u8>,
+    canal_params: Vec<u32>,
+}
+
+pub const OWNER_NONE_FILE: u64 = 0xFFFFFFFFFFFFFFFFu64
+
+/// port of: src/newgrf.cpp::ResetNewGRF (runtime state subset)
+pub fn new_runtime() -> GrfRuntime {
+    return GrfRuntime {
+        nodes: Vec.new<GroupNode>(),
+        adjusts: Vec.new<Adjust>(),
+        ranges: Vec.new<Range>(),
+        rnd_groups: Vec.new<i64>(),
+        loaded: Vec.new<i64>(),
+        loading: Vec.new<i64>(),
+        sprite_sets: Map.new<u64, SpriteSet>(),
+        has_sets: Vec.filled(24u64, false),
+        spritegroups: Vec.filled(256u64, GROUP_NULL),
+        callback_cache: Map.new<u32, i64>(),
+        cur_version: 0u8,
+        file_id: OWNER_NONE_FILE,
+        next_file_id: 0u64,
+        local_cb_mask: Vec.filled(9u64, 0u8),
+        local_flags: Vec.filled(9u64, 0u8),
+        canal_group: Vec.filled(9u64, GROUP_NULL),
+        canal_owner: Vec.filled(9u64, OWNER_NONE_FILE),
+        canal_version: Vec.filled(9u64, 0u8),
+        canal_cb_mask: Vec.filled(9u64, 0u8),
+        canal_flags: Vec.filled(9u64, 0u8),
+        canal_params: Vec.filled(9u64 * 256u64, 0u32),
+    }
+}
+
+/// port of: src/newgrf/newgrf_internal.h::ClearDataForNextFile
+pub fn clear_data_for_next_file(mut rt: GrfRuntime) {
+    rt.sprite_sets = Map.new<u64, SpriteSet>()
+    let i = 0u64
+    while i < rt.has_sets.len() {
+        rt.has_sets[i] = false
+        i += 1u64
+    }
+    i = 0u64
+    while i < rt.spritegroups.len() {
+        rt.spritegroups[i] = GROUP_NULL
+        i += 1u64
+    }
+}
+
+/// Start a new GRFFile (fresh local canal properties; Action8 sets version).
+pub fn begin_grf_file(mut rt: GrfRuntime) {
+    rt.file_id = rt.next_file_id
+    rt.next_file_id += 1u64
+    rt.cur_version = 0u8
+    let i = 0u64
+    while i < rt.local_cb_mask.len() {
+        rt.local_cb_mask[i] = 0u8
+        rt.local_flags[i] = 0u8
+        i += 1u64
+    }
+}
+
+/// port of: src/newgrf.cpp::FinaliseCanals (per-owner property snapshot)
+pub fn snapshot_owner_properties(mut rt: GrfRuntime, params: Vec<u32>) {
+    let f = 0u64
+    while f < CANAL_FEATURE_END {
+        if rt.canal_owner[f] == rt.file_id {
+            rt.canal_version[f] = rt.cur_version
+            rt.canal_cb_mask[f] = rt.local_cb_mask[f]
+            rt.canal_flags[f] = rt.local_flags[f]
+            let base = f * 256u64
+            let k = 0u64
+            while k < 256u64 {
+                rt.canal_params[base + k] = if k < params.len() { params[k] } else { 0u32 }
+                k += 1u64
+            }
+        }
+        f += 1u64
+    }
+}
+
+pub fn canal_flags(rt: GrfRuntime, feature: u64) -> u8 {
+    if feature >= CANAL_FEATURE_END { return 0u8 }
+    return rt.canal_flags[feature]
+}
+
+pub fn canal_cb_mask(rt: GrfRuntime, feature: u64) -> u8 {
+    if feature >= CANAL_FEATURE_END { return 0u8 }
+    return rt.canal_cb_mask[feature]
+}
+
+priv fn push_node(mut rt: GrfRuntime, node: GroupNode) -> i64 {
+    let idx = rt.nodes.len().to_i64()
+    rt.nodes.push(node)
+    return idx
+}
+
+priv fn set_key(feature: u8, setid: u64) -> u64 {
+    return (feature.to_u64() << 32u64) | (setid & 0xFFFFFFFFu64)
+}
+
+/// port of: src/newgrf/newgrf_internal.h::AddSpriteSets
+pub fn add_sprite_sets(mut rt: GrfRuntime, feature: u8, first_sprite: u64, first_set: u64,
+        numsets: u64, numents: u64) {
+    if feature.to_u64() < rt.has_sets.len() { rt.has_sets[feature.to_u64()] = true }
+    let i = 0u64
+    while i < numsets {
+        rt.sprite_sets.insert(set_key(feature, first_set + i),
+            SpriteSet { sprite: first_sprite + i * numents, num_sprites: numents })
+        i += 1u64
+    }
+}
+
+/// port of: src/newgrf/newgrf_internal.h::HasValidSpriteSets
+pub fn has_valid_sprite_sets(rt: GrfRuntime, feature: u8) -> bool {
+    if feature.to_u64() >= rt.has_sets.len() { return false }
+    return rt.has_sets[feature.to_u64()]
+}
+
+/// port of: src/newgrf/newgrf_internal.h::IsValidSpriteSet
+pub fn is_valid_sprite_set(rt: GrfRuntime, feature: u8, setid: u64) -> bool {
+    return rt.sprite_sets.contains(set_key(feature, setid))
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::GetCallbackResultGroup
+priv fn get_callback_result_group(mut rt: GrfRuntime, value_in: u16) -> i64 {
+    let value = value_in.to_u32()
+    let mut_value: u32 = if rt.cur_version < 8u8 && ((value >> 8u32) & 0xFFu32) == 0xFFu32 {
+        value & (~0xFF00u32)
+    } else {
+        value & (~0x8000u32)
+    }
+    let got = rt.callback_cache.get_cloned(mut_value)
+    if got is .Some(idx) { return idx }
+    let node = GroupNode { kind: NODE_CALLBACK, cb_value: mut_value, ..empty_node() }
+    let idx = push_node(mut rt, node)
+    rt.callback_cache.insert(mut_value, idx)
+    return idx
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::GetGroupFromGroupID
+priv fn get_group_from_group_id(mut rt: GrfRuntime, groupid: u16) -> i64 {
+    if (groupid & 0x8000u16) != 0u16 { return get_callback_result_group(mut rt, groupid) }
+    if groupid == 0x7FFFu16 { return GROUP_NULL }
+    if groupid.to_u64() > 255u64 { return GROUP_NULL }
+    return rt.spritegroups[groupid.to_u64()]
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::CreateGroupFromGroupID
+priv fn create_group_from_group_id(mut rt: GrfRuntime, feature: u8, spriteid: u16) -> i64 {
+    if (spriteid & 0x8000u16) != 0u16 { return get_callback_result_group(mut rt, spriteid) }
+    if !is_valid_sprite_set(rt, feature, spriteid.to_u64()) { return GROUP_NULL }
+    let got = rt.sprite_sets.get_cloned(set_key(feature, spriteid.to_u64()))
+    if got is .Some(set) {
+        let node = GroupNode {
+            kind: NODE_RESULT, sprite: set.sprite, num_sprites: set.num_sprites & 0xFFu64,
+            ..empty_node()
+        }
+        return push_node(mut rt, node)
+    }
+    return GROUP_NULL
+}
+
+@derive(Copy)
+struct BR { p: u64 }
+
+priv fn br_u8(b: [u8], mut r: BR) -> u8 {
+    let v = b[r.p]
+    r.p += 1u64
+    return v
+}
+
+priv fn br_word(b: [u8], mut r: BR) -> u16 {
+    let lo = b[r.p].to_u16()
+    let hi = b[r.p + 1u64].to_u16()
+    r.p += 2u64
+    return lo | (hi << 8u16)
+}
+
+priv fn br_ext(b: [u8], mut r: BR, limit: u64) -> u64 {
+    if r.p >= limit { return 0u64 }
+    let v = b[r.p].to_u64()
+    r.p += 1u64
+    if v == 0xFFu64 && r.p + 2u64 <= limit {
+        let lo = b[r.p].to_u64()
+        let hi = b[r.p + 1u64].to_u64()
+        r.p += 2u64
+        return lo | (hi << 8u64)
+    }
+    return v
+}
+
+priv fn br_vs(b: [u8], mut r: BR, size: u8) -> u32 {
+    if size == 1u8 {
+        return br_u8(b, mut r).to_u32()
+    }
+    if size == 2u8 {
+        return br_word(b, mut r).to_u32()
+    }
+    let b0 = b[r.p].to_u32()
+    let b1 = b[r.p + 1u64].to_u32()
+    let b2 = b[r.p + 2u64].to_u32()
+    let b3 = b[r.p + 3u64].to_u32()
+    r.p += 4u64
+    return b0 | (b1 << 8u32) | (b2 << 16u32) | (b3 << 24u32)
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::ReadDeterministicSpriteGroup
+priv fn read_deterministic_group(mut rt: GrfRuntime, b: [u8], mut r: BR, typ: u8) -> i64 {
+    let scope: u8 = if (typ & 2u8) != 0u8 { 1u8 } else { 0u8 }
+    let size_code = (typ >> 2u8) & 3u8
+    let varsize: u8 = if size_code == 0u8 { 1u8 } else if size_code == 1u8 { 2u8 } else { 4u8 }
+
+    let adjusts: Vec<Adjust> = []
+    let first = true
+    let done = false
+    while !done {
+        let operation: u8 = if first { 0u8 } else { br_u8(b, mut r) }
+        let variable = br_u8(b, mut r)
+        let parameter: u8 = 0u8
+        let subroutine: i64 = GROUP_NULL
+        if variable == 0x7Eu8 {
+            let gid = br_u8(b, mut r).to_u16()
+            subroutine = get_group_from_group_id(mut rt, gid)
+        } else {
+            if variable >= 0x60u8 && variable < 0x80u8 {
+                parameter = br_u8(b, mut r)
+            }
+        }
+        let varadjust = br_u8(b, mut r)
+        let shift_num = varadjust & 0x1Fu8
+        let atype = (varadjust >> 6u8) & 3u8
+        let and_mask = br_vs(b, mut r, varsize)
+        let add_val: u32 = 0u32
+        let divmod_val: u32 = 0u32
+        if atype != 0u8 {
+            add_val = br_vs(b, mut r, varsize)
+            divmod_val = br_vs(b, mut r, varsize)
+            if divmod_val == 0u32 { divmod_val = 1u32 }
+        }
+        adjusts.push(Adjust {
+            operation: operation, atype: atype, variable: variable, parameter: parameter,
+            shift_num: shift_num, and_mask: and_mask, add_val: add_val,
+            divmod_val: divmod_val, subroutine: subroutine,
+        })
+        if (varadjust & 0x20u8) == 0u8 { done = true }
+    }
+
+    let nr = br_u8(b, mut r).to_u64()
+    let rawranges: Vec<Range> = []
+    let i = 0u64
+    while i < nr {
+        let groupid = br_word(b, mut r)
+        let mut_range = Range { calculated: false, group: GROUP_NULL, low: 0u32, high: 0u32 }
+        if groupid == 0x7FFEu16 {
+            mut_range.calculated = true
+        } else {
+            mut_range.group = get_group_from_group_id(mut rt, groupid)
+        }
+        mut_range.low = br_vs(b, mut r, varsize)
+        mut_range.high = br_vs(b, mut r, varsize)
+        rawranges.push(mut_range)
+        i += 1u64
+    }
+    let defgid = br_word(b, mut r)
+    let mut_def_calc = false
+    let mut_def_group: i64 = GROUP_NULL
+    if defgid == 0x7FFEu16 {
+        mut_def_calc = true
+    } else {
+        mut_def_group = get_group_from_group_id(mut rt, defgid)
+    }
+    let mut_error_group: i64 = if rawranges.len() == 0u64 { mut_def_group } else { rawranges[0u64].group }
+    if rawranges.len() == 0u64 {
+        mut_def_calc = true
+        mut_def_group = GROUP_NULL
+    }
+
+    // Sort range bounds and merge overlapping ranges.
+    let bounds: Vec<u32> = []
+    i = 0u64
+    while i < rawranges.len() {
+        bounds.push(rawranges[i].low)
+        if rawranges[i].high != 0xFFFFFFFFu32 {
+            bounds.push(std.u32.wrapping_add(rawranges[i].high, 1u32))
+        }
+        i += 1u64
+    }
+    bounds.sort()
+    let unique: Vec<u32> = []
+    i = 0u64
+    while i < bounds.len() {
+        if unique.len() == 0u64 || unique[unique.len() - 1u64] != bounds[i] {
+            unique.push(bounds[i])
+        }
+        i += 1u64
+    }
+    let targets: Vec<Range> = []
+    i = 0u64
+    while i < unique.len() {
+        let bound = unique[i]
+        let mut_t = Range { calculated: mut_def_calc, group: mut_def_group, low: bound, high: bound }
+        let j = 0u64
+        let found = false
+        while j < rawranges.len() && !found {
+            if rawranges[j].low <= bound && bound <= rawranges[j].high {
+                mut_t.calculated = rawranges[j].calculated
+                mut_t.group = rawranges[j].group
+                found = true
+            }
+            j += 1u64
+        }
+        targets.push(mut_t)
+        i += 1u64
+    }
+    let merged: Vec<Range> = []
+    let j = 0u64
+    while j < unique.len() {
+        let t = targets[j]
+        if t.calculated != mut_def_calc || t.group != mut_def_group {
+            let res_calc = t.calculated
+            let res_group = t.group
+            let low = unique[j]
+            while j < unique.len() && targets[j].calculated == res_calc && targets[j].group == res_group {
+                j += 1u64
+            }
+            let high: u32 = if j < unique.len() {
+                std.u32.wrapping_sub(unique[j], 1u32)
+            } else {
+                0xFFFFFFFFu32
+            }
+            merged.push(Range { calculated: res_calc, group: res_group, low: low, high: high })
+        } else {
+            j += 1u64
+        }
+    }
+
+    let adj_start = rt.adjusts.len()
+    i = 0u64
+    while i < adjusts.len() {
+        rt.adjusts.push(adjusts[i])
+        i += 1u64
+    }
+    let range_start = rt.ranges.len()
+    i = 0u64
+    while i < merged.len() {
+        rt.ranges.push(merged[i])
+        i += 1u64
+    }
+    let node = GroupNode {
+        kind: NODE_DETERMINISTIC, scope: scope, size: varsize,
+        adj_start: adj_start, adj_count: adjusts.len(),
+        range_start: range_start, range_count: merged.len(),
+        default_calculated: mut_def_calc, default_group: mut_def_group,
+        error_group: mut_error_group,
+        ..empty_node()
+    }
+    return push_node(mut rt, node)
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::ReadRandomizedSpriteGroup
+priv fn read_randomized_group(mut rt: GrfRuntime, b: [u8], mut r: BR, feature: u8, typ: u8) -> i64 {
+    let mut_scope: u8 = if (typ & 2u8) != 0u8 { 1u8 } else { 0u8 }
+    let mut_count: u8 = 0u8
+    if (typ & 4u8) != 0u8 {
+        if feature <= 3u8 { mut_scope = 2u8 }
+        mut_count = br_u8(b, mut r)
+    }
+    let triggers_raw = br_u8(b, mut r)
+    let triggers = triggers_raw & 0x7Fu8
+    let cmp_all = (triggers_raw & 0x80u8) != 0u8
+    let lowest = br_u8(b, mut r)
+    let num_groups = br_u8(b, mut r).to_u64()
+    let rnd_start = rt.rnd_groups.len()
+    let i = 0u64
+    while i < num_groups {
+        let gid = br_word(b, mut r)
+        let g = get_group_from_group_id(mut rt, gid)
+        rt.rnd_groups.push(g)
+        i += 1u64
+    }
+    let node = GroupNode {
+        kind: NODE_RANDOMIZED, scope: mut_scope, count: mut_count, cmp_all: cmp_all,
+        triggers: triggers, lowest_randbit: lowest,
+        rnd_start: rnd_start, rnd_count: num_groups,
+        ..empty_node()
+    }
+    return push_node(mut rt, node)
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::ReadRealSpriteGroup
+priv fn read_real_group(mut rt: GrfRuntime, b: [u8], mut r: BR, feature: u8, typ: u8) -> i64 {
+    let num_loaded = typ.to_u64()
+    let num_loading = br_u8(b, mut r).to_u64()
+    if !has_valid_sprite_sets(rt, feature) { return GROUP_NULL }
+    let total = num_loaded + num_loading
+    if total == 0u64 { return GROUP_NULL }
+    if total == 1u64 {
+        let sid = br_word(b, mut r)
+        return create_group_from_group_id(mut rt, feature, sid)
+    }
+    let loaded_ids: Vec<u16> = []
+    let loading_ids: Vec<u16> = []
+    let i = 0u64
+    while i < num_loaded {
+        loaded_ids.push(br_word(b, mut r))
+        i += 1u64
+    }
+    i = 0u64
+    while i < num_loading {
+        loading_ids.push(br_word(b, mut r))
+        i += 1u64
+    }
+    let loaded_same = loaded_ids.len() > 0u64 && all_equal_u16(loaded_ids)
+    let loading_same = loading_ids.len() > 0u64 && all_equal_u16(loading_ids)
+    if loaded_same && loading_same && loaded_ids[0u64] == loading_ids[0u64] {
+        return create_group_from_group_id(mut rt, feature, loaded_ids[0u64])
+    }
+    let loaded_start = rt.loaded.len()
+    i = 0u64
+    while i < loaded_ids.len() {
+        if loaded_same && loaded_ids.len() > 1u64 && i > 0u64 { break }
+        let g = create_group_from_group_id(mut rt, feature, loaded_ids[i])
+        rt.loaded.push(g)
+        i += 1u64
+    }
+    let loading_start = rt.loading.len()
+    i = 0u64
+    while i < loading_ids.len() {
+        if loading_same && loading_ids.len() > 1u64 && i > 0u64 { break }
+        let g = create_group_from_group_id(mut rt, feature, loading_ids[i])
+        rt.loading.push(g)
+        i += 1u64
+    }
+    let node = GroupNode {
+        kind: NODE_REAL,
+        loaded_start: loaded_start, loaded_count: rt.loaded.len() - loaded_start,
+        loading_start: loading_start, loading_count: rt.loading.len() - loading_start,
+        ..empty_node()
+    }
+    return push_node(mut rt, node)
+}
+
+priv fn all_equal_u16(v: Vec<u16>) -> bool {
+    let i = 1u64
+    while i < v.len() {
+        if v[i] != v[0u64] { return false }
+        i += 1u64
+    }
+    return true
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::ReadSpriteGroup
+priv fn read_sprite_group(mut rt: GrfRuntime, b: [u8], mut r: BR, feature: u8, setid: u8, typ: u8) -> i64 {
+    if feature >= 22u8 { return GROUP_NULL }
+    if typ == 0x81u8 || typ == 0x82u8 || typ == 0x85u8 || typ == 0x86u8 ||
+            typ == 0x89u8 || typ == 0x8Au8 {
+        return read_deterministic_group(mut rt, b, mut r, typ)
+    }
+    if typ == 0x80u8 || typ == 0x83u8 || typ == 0x84u8 {
+        return read_randomized_group(mut rt, b, mut r, feature, typ)
+    }
+    if typ >= 0x80u8 { return GROUP_NULL }
+    // Features using RealSpriteGroup (Canals is feature 5).
+    if feature == 0u8 || feature == 1u8 || feature == 2u8 || feature == 3u8 ||
+            feature == 4u8 || feature == 5u8 || feature == 11u8 || feature == 13u8 ||
+            feature == 16u8 || feature == 18u8 || feature == 19u8 || feature == 21u8 {
+        return read_real_group(mut rt, b, mut r, feature, typ)
+    }
+    return GROUP_NULL
+}
+
+/// port of: src/newgrf/newgrf_act2.cpp::NewSpriteGroup
+pub fn action2_new_sprite_group(mut rt: GrfRuntime, b: [u8], off: u64, len: u64) {
+    if len < 4u64 { return }
+    let mut_r = BR { p: off + 1u64 }
+    let feature = br_u8(b, mut mut_r)
+    let setid = br_u8(b, mut mut_r)
+    let typ = br_u8(b, mut mut_r)
+    let group = read_sprite_group(mut rt, b, mut mut_r, feature, setid, typ)
+    rt.spritegroups[setid.to_u64()] = group
+}
+
+/// port of: src/newgrf/newgrf_act3.cpp::FeatureMapSpriteGroup (Canals)
+pub fn action3_map_sprite_group(mut rt: GrfRuntime, b: [u8], off: u64, len: u64) {
+    if len < 3u64 { return }
+    let feature = b[off + 1u64]
+    let idcount = b[off + 2u64]
+    if feature >= 22u8 { return }
+    if idcount == 0u8 { return }
+    if feature != FEATURE_CANALS { return }
+    let mut_r = BR { p: off + 3u64 }
+    let limit = off + len
+    let local_ids: Vec<u16> = []
+    let i = 0u64
+    while i < idcount.to_u64() {
+        local_ids.push(br_ext(b, mut mut_r, limit).to_u16())
+        i += 1u64
+    }
+    let cidcount = br_u8(b, mut mut_r)
+    i = 0u64
+    while i < cidcount.to_u64() {
+        let _cid = br_u8(b, mut mut_r)
+        let _gid = br_word(b, mut mut_r)
+        i += 1u64
+    }
+    let defgid = br_word(b, mut mut_r)
+    if defgid.to_u64() > 255u64 || rt.spritegroups[defgid.to_u64()] == GROUP_NULL { return }
+    let group = rt.spritegroups[defgid.to_u64()]
+    i = 0u64
+    while i < local_ids.len() {
+        let lid = local_ids[i].to_u64()
+        if lid < CANAL_FEATURE_END {
+            rt.canal_group[lid] = group
+            rt.canal_owner[lid] = rt.file_id
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/newgrf/newgrf_act0_canals.cpp::CanalChangeInfo
+/// Returns false when the GRF should be disabled (Unknown/InvalidId).
+priv fn canal_change_info(mut rt: GrfRuntime, b: [u8], mut r: BR,
+        first: u64, last: u64, prop: u8) -> bool {
+    if last > CANAL_FEATURE_END { return false }
+    let id = first
+    while id < last {
+        if prop == 0x08u8 {
+            let v = br_u8(b, mut r)
+            if id < CANAL_FEATURE_END { rt.local_cb_mask[id] = v }
+        } else if prop == 0x09u8 {
+            let v = br_u8(b, mut r)
+            if id < CANAL_FEATURE_END { rt.local_flags[id] = v }
+        } else {
+            return false
+        }
+        id += 1u64
+    }
+    return true
+}
+
+/// port of: src/newgrf/newgrf_act0.cpp::FeatureChangeInfo (Activation, Canals)
+pub fn action0_feature_change_info(mut rt: GrfRuntime, b: [u8], off: u64, len: u64) {
+    if len < 4u64 { return }
+    let mut_r = BR { p: off + 1u64 }
+    let _feature = br_u8(b, mut mut_r)
+    let numprops = br_u8(b, mut mut_r)
+    let numinfo = br_u8(b, mut mut_r)
+    let engine = br_ext(b, mut mut_r, off + len)
+    if _feature != FEATURE_CANALS { return }
+    // Activation probe handler returns Success for Canals.
+    let limit = off + len
+    let i = 0u64
+    while i < numprops.to_u64() && mut_r.p < limit {
+        let prop = br_u8(b, mut mut_r)
+        if !canal_change_info(mut rt, b, mut mut_r, engine, engine + numinfo.to_u64(), prop) {
+            return
+        }
+        i += 1u64
+    }
+}
+
+/// port of: src/newgrf/newgrf_act8.cpp::GRFInfo (version field)
+pub fn action8_grf_info(mut rt: GrfRuntime, b: [u8], off: u64, len: u64) {
+    if len >= 2u64 {
+        rt.cur_version = b[off + 1u64]
+    }
+}
