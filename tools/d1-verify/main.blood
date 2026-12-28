@@ -10,6 +10,39 @@ struct TreeSpriteDraw {
     y: i64,
 }
 
+struct ParentSprite {
+    image: u64,
+    pal: u64,
+    x: i64,
+    y: i64,
+    left: i64,
+    top: i64,
+    xmin: i64,
+    xmax: i64,
+    ymin: i64,
+    ymax: i64,
+    zmin: i64,
+    zmax: i64,
+    first_child: i64,
+}
+
+struct ChildSprite {
+    image: u64,
+    pal: u64,
+    x: i64,
+    y: i64,
+    next: i64,
+}
+
+struct VdState {
+    combine: u8,
+    last_child: i64,
+    dpi_left: i64,
+    dpi_top: i64,
+    dpi_w: i64,
+    dpi_h: i64,
+}
+
 fn popcount32(v: u32) -> u32 {
     let x = v
     let n = 0u32
@@ -68,6 +101,219 @@ fn scale_zoom(v: i64, zoom: u32) -> i64 {
     return v << zoom.to_i64()
 }
 
+fn slope_max_pixel_z(s: u8) -> i64 {
+    if s == 0u8 { return 0i64 }
+    if (s & 16u8) != 0u8 { return 16i64 }
+    return 8i64
+}
+
+fn slope_pixel_z_in_corner(s: u8, corner: u8) -> i64 {
+    let bit: u8 = (1u32 << corner.to_u32()).to_u8()
+    let raised = if (s & bit) != 0u8 { 1i64 } else { 0i64 }
+    let steep = if s == (16u8 | bit) { 1i64 } else { 0i64 }
+    return (raised + steep) * 8i64
+}
+
+fn remove_vec_u64(v: Vec<u64>, idx: u64) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let i = 0u64
+    while i < v.len() {
+        if i != idx { out.push(v[i]) }
+        i += 1u64
+    }
+    return out
+}
+
+fn add_combined_sprite(image: u64, pal: u64, wx: i64, wy: i64, wz: i64, spr: grf.DecodedSprite,
+        mut parents: Vec<ParentSprite>, mut children: Vec<ChildSprite>, mut st: VdState) {
+    let pt_x = (wy - wx) * 2i64 * 4i64
+    let pt_y = (wy + wx - wz) * 4i64
+    if pt_x + spr.x_offs >= st.dpi_left + st.dpi_w ||
+            pt_x + spr.x_offs + spr.width.to_i64() <= st.dpi_left ||
+            pt_y + spr.y_offs >= st.dpi_top + st.dpi_h ||
+            pt_y + spr.y_offs + spr.height.to_i64() <= st.dpi_top {
+        return
+    }
+    let pidx = parents.len() - 1u64
+    let pstd_left = parents[pidx].left
+    let pstd_top = parents[pidx].top
+    if st.last_child == -1i64 { return }
+    let child_id = children.len().to_i64()
+    if st.last_child != -2i64 {
+        children[st.last_child.to_u64()].next = child_id
+    } else {
+        parents[pidx].first_child = child_id
+    }
+    children.push(ChildSprite { image: image, pal: pal, x: pt_x - pstd_left,
+        y: pt_y - pstd_top, next: -1i64 })
+    st.last_child = child_id
+}
+
+fn add_sortable_sprite(image: u64, pal: u64, wx: i64, wy: i64, wz: i64,
+        extent_x: i64, extent_y: i64, extent_z: i64,
+        off_x: i64, off_y: i64, off_z: i64, spr: grf.DecodedSprite,
+        mut parents: Vec<ParentSprite>, mut children: Vec<ChildSprite>, mut st: VdState) {
+    if st.combine == 2u8 {
+        add_combined_sprite(image, pal, wx + off_x, wy + off_y, wz + off_z, spr, mut parents, mut children, mut st)
+        return
+    }
+    st.last_child = -1i64
+    let pt_x0 = (wy + off_y - (wx + off_x)) * 2i64 * 4i64
+    let pt_y0 = (wy + off_y + wx + off_x - (wz + off_z)) * 4i64
+    let tmp_x = pt_x0
+    let tmp_y = pt_y0
+    let tmp_left = pt_x0 + spr.x_offs
+    let pt_y_off = pt_y0 + spr.y_offs
+    let right = tmp_left + spr.width.to_i64()
+    let bottom = pt_y_off + spr.height.to_i64()
+    if tmp_left >= st.dpi_left + st.dpi_w ||
+            right <= st.dpi_left ||
+            pt_y_off >= st.dpi_top + st.dpi_h ||
+            bottom <= st.dpi_top {
+        return
+    }
+    parents.push(ParentSprite {
+        image: image, pal: pal, x: tmp_x, y: tmp_y,
+        left: tmp_left, top: pt_y_off,
+        xmin: wx, xmax: wx + extent_x - 1i64,
+        ymin: wy, ymax: wy + extent_y - 1i64,
+        zmin: wz, zmax: wz + extent_z - 1i64,
+        first_child: -1i64,
+    })
+    st.last_child = -2i64
+    if st.combine == 1u8 { st.combine = 2u8 }
+}
+
+fn sort_parents(parents: Vec<ParentSprite>) -> Vec<u64> {
+    let n = parents.len()
+    let out: Vec<u64> = []
+    if n < 2u64 {
+        let i = 0u64
+        while i < n { out.push(i); i += 1u64 }
+        return out
+    }
+    let order: Vec<i64> = Vec.filled(n, 0i64)
+    let stack: Vec<u64> = []
+    let list: Vec<u64> = []
+    let i = 0u64
+    while i < n {
+        list.push(i)
+        stack.push(n - 1u64 - i)
+        order[i] = (n - 1u64 - i).to_i64()
+        i += 1u64
+    }
+    // std::list::sort on pairs (xmin+ymin, pointer); pointer order matches index order.
+    let a = 1u64
+    while a < list.len() {
+        let v = list[a]
+        let vk = parents[v].xmin + parents[v].ymin
+        let b = a
+        let pos = a
+        while pos > 0u64 {
+            let pv = list[pos - 1u64]
+            let pk = parents[pv].xmin + parents[pv].ymin
+            if pk > vk || (pk == vk && pv > v) { break }
+            list[pos] = pv
+            pos -= 1u64
+        }
+        list[pos] = v
+        a += 1u64
+    }
+    let next_order = n.to_i64()
+    let mut_next = next_order // local variable (Blood let locals are mutable)
+    while stack.len() > 0u64 {
+        let s = stack.pop() catch { _ => 0u64 }
+        if order[s] == -2i64 { continue }
+        if order[s] == -1i64 {
+            out.push(s)
+            order[s] = -2i64
+            continue
+        }
+        let preceding: Vec<u64> = []
+        let ssum = max_i64(parents[s].xmax, parents[s].xmin) + max_i64(parents[s].ymax, parents[s].ymin)
+        let xi = 0u64
+        let prev_pos = -1i64
+        let preceding_prev = -1i64
+        while xi < list.len() {
+            let p = list[xi]
+            let pk = parents[p].xmin + parents[p].ymin
+            if pk > ssum { break }
+            if p == s {
+                list = remove_vec_u64(list, xi)
+                continue
+            }
+            let p_prev = prev_pos
+            prev_pos = xi.to_i64()
+            xi += 1u64
+            if parents[s].xmax < parents[p].xmin || parents[s].ymax < parents[p].ymin ||
+                    parents[s].zmax < parents[p].zmin {
+                continue
+            }
+            if parents[s].xmin <= parents[p].xmax && parents[s].ymin <= parents[p].ymax &&
+                    parents[s].zmin <= parents[p].zmax {
+                let ss = parents[s].xmin + parents[s].xmax + parents[s].ymin + parents[s].ymax +
+                    parents[s].zmin + parents[s].zmax
+                let ps = parents[p].xmin + parents[p].xmax + parents[p].ymin + parents[p].ymax +
+                    parents[p].zmin + parents[p].zmax
+                if ss <= ps { continue }
+            }
+            preceding.push(p)
+            preceding_prev = p_prev
+        }
+        if preceding.len() == 0u64 {
+            out.push(s)
+            order[s] = -2i64
+            continue
+        }
+        if preceding.len() == 1u64 {
+            let p = preceding[0]
+            if parents[p].xmax <= parents[s].xmax && parents[p].ymax <= parents[s].ymax &&
+                    parents[p].zmax <= parents[s].zmax {
+                order[p] = -2i64
+                order[s] = -2i64
+                let eidx = preceding_prev + 1i64
+                if eidx >= 0i64 && eidx.to_u64() < list.len() && list[eidx.to_u64()] == p {
+                    list = remove_vec_u64(list, eidx.to_u64())
+                } else {
+                    let fi = 0u64
+                    while fi < list.len() {
+                        if list[fi] == p { list = remove_vec_u64(list, fi); break }
+                        fi += 1u64
+                    }
+                }
+                out.push(p)
+                out.push(s)
+                continue
+            }
+        }
+        // sort preceding descending by order
+        let si = 1u64
+        while si < preceding.len() {
+            let v = preceding[si]
+            let pos = si
+            while pos > 0u64 {
+                let pv = preceding[pos - 1u64]
+                if order[pv] >= order[v] { break }
+                preceding[pos] = pv
+                pos -= 1u64
+            }
+            preceding[pos] = v
+            si += 1u64
+        }
+        order[s] = -1i64
+        stack.push(s)
+        let pi = 0u64
+        while pi < preceding.len() {
+            let p = preceding[pi]
+            order[p] = mut_next
+            mut_next += 1i64
+            stack.push(p)
+            pi += 1u64
+        }
+    }
+    return out
+}
+
 pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: str) -> u8 needs { std.sys.Fs } {
     let save = std.sys.Fs.read("${root}/oracle/saves/flat.sav") catch { _ => return 2u8 }
     let sm = saveload.read_save_map(save.view_of()) catch { _ => return 2u8 }
@@ -75,13 +321,13 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let loader = grf.open_grf(grf_bytes.view_of()) catch { _ => return 2u8 }
     let all_sprites: Vec<grf.DecodedSprite> = []
     let gid = 0u64
-    while gid <= 4061u64 {
+    while gid <= 4568u64 {
         let pair = grf.next_sprite(grf_bytes.view_of(), mut loader, 0u8, gid)
         if !pair.0 { break }
         all_sprites.push(pair.1)
         gid += 1u64
     }
-    if all_sprites.len() < 4062u64 { return 2u8 }
+    if all_sprites.len() < 4569u64 { return 2u8 }
     let water_sprite = all_sprites[4061u64]
 
     let zoom: u32 = 2u32
@@ -125,6 +371,10 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     let right_column = trunc_div(ury - urx, 16i64) + 2i64
     let row_start = trunc_div(ulx + uly, 16i64) - 2i64
     let tree_draws: Vec<TreeSpriteDraw> = []
+    let parents: Vec<ParentSprite> = []
+    let children: Vec<ChildSprite> = []
+    let vd = VdState { combine: 0u8, last_child: -1i64,
+        dpi_left: dpi_left, dpi_top: dpi_top, dpi_w: dpi_width, dpi_h: dpi_height }
     let row = row_start
     let done = false
     while !done && row < row_start + 200i64 {
@@ -422,6 +672,9 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                 }
                             } else if ground == 2u64 {
                                 sprite_id = 4023u64 + slope_offset(slope).to_u64()
+                            } else if ground == 3u64 {
+                                sprite_id = 4126u64 + (t.m3 & 0x0Fu8).to_u64() * 19u64 +
+                                    slope_offset(slope).to_u64()
                             } else {
                                 draw_clear = false
                             }
@@ -454,6 +707,63 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                     }
                                     y += 1i64
                                 }
+                            }
+                            if ground == 3u64 {
+                                vd.combine = 1u8
+                                let ext_z = 4i64 + slope_max_pixel_z(slope)
+                                let fsprites: Vec<u64> = [0u64, 4090u64, 4096u64, 4102u64, 4108u64, 4114u64, 4120u64]
+                                let mod_nw: Vec<u8> = [1u8, 5u8, 1u8, 5u8, 1u8, 5u8, 1u8, 5u8,
+                                    3u8, 1u8, 3u8, 1u8, 3u8, 1u8, 3u8, 1u8,
+                                    1u8, 5u8, 1u8, 5u8, 1u8, 5u8, 1u8, 5u8,
+                                    3u8, 1u8, 3u8, 5u8, 3u8, 3u8, 3u8]
+                                let mod_se: Vec<u8> = [1u8, 1u8, 5u8, 5u8, 3u8, 3u8, 1u8, 1u8,
+                                    1u8, 1u8, 5u8, 5u8, 3u8, 3u8, 1u8, 1u8,
+                                    1u8, 1u8, 5u8, 5u8, 3u8, 3u8, 1u8, 5u8,
+                                    1u8, 1u8, 5u8, 5u8, 3u8, 3u8, 3u8]
+                                let mod_ne: Vec<u8> = [0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8,
+                                    2u8, 2u8, 2u8, 2u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8,
+                                    2u8, 2u8, 2u8, 2u8, 0u8, 2u8, 4u8]
+                                let mod_sw: Vec<u8> = [0u8, 2u8, 4u8, 0u8, 0u8, 2u8, 4u8, 0u8,
+                                    0u8, 2u8, 4u8, 0u8, 0u8, 2u8, 4u8, 0u8,
+                                    0u8, 2u8, 4u8, 0u8, 0u8, 2u8, 4u8, 4u8,
+                                    0u8, 2u8, 4u8, 2u8, 0u8, 2u8, 4u8]
+                                let wx0 = tilex * 16i64
+                                let wy0 = tiley * 16i64
+                                let wz0 = hmin * 8i64
+                                let si_ = slope.to_u64()
+                                let fence_nw = ((t.m6 >> 2u8) & 7u8).to_u64()
+                                if fence_nw != 0u64 {
+                                    let sid = fsprites[fence_nw] + mod_nw[si_].to_u64()
+                                    add_sortable_sprite(sid, 0u64, wx0, wy0, wz0, 16i64, 16i64, ext_z,
+                                        0i64, -16i64, slope_pixel_z_in_corner(slope, 0u8),
+                                        all_sprites[sid], mut parents, mut children, mut vd)
+                                }
+                                let fence_ne = ((t.m3 >> 5u8) & 7u8).to_u64()
+                                if fence_ne != 0u64 {
+                                    let sid = fsprites[fence_ne] + mod_ne[si_].to_u64()
+                                    add_sortable_sprite(sid, 0u64, wx0, wy0, wz0, 16i64, 16i64, ext_z,
+                                        -16i64, 0i64, slope_pixel_z_in_corner(slope, 2u8),
+                                        all_sprites[sid], mut parents, mut children, mut vd)
+                                }
+                                let fence_sw = ((t.m4 >> 5u8) & 7u8).to_u64()
+                                let fence_se = ((t.m4 >> 2u8) & 7u8).to_u64()
+                                if fence_sw != 0u64 || fence_se != 0u64 {
+                                    let zc = slope_pixel_z_in_corner(slope, 1u8)
+                                    if fence_sw != 0u64 {
+                                        let sid = fsprites[fence_sw] + mod_sw[si_].to_u64()
+                                        add_sortable_sprite(sid, 0u64, wx0, wy0, wz0, 16i64, 16i64, ext_z,
+                                            0i64, 0i64, zc,
+                                            all_sprites[sid], mut parents, mut children, mut vd)
+                                    }
+                                    if fence_se != 0u64 {
+                                        let sid = fsprites[fence_se] + mod_se[si_].to_u64()
+                                        add_sortable_sprite(sid, 0u64, wx0, wy0, wz0, 16i64, 16i64, ext_z,
+                                            0i64, 0i64, zc,
+                                            all_sprites[sid], mut parents, mut children, mut vd)
+                                    }
+                                }
+                                vd.combine = 0u8
                             }
                         }
                     }
@@ -496,6 +806,71 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
             y += 1i64
         }
         ti += 1u64
+    }
+
+    // Draw sorted parent/child sprites (field fences).
+    let sorted = sort_parents(parents)
+    let oi = 0u64
+    while oi < sorted.len() {
+        let ps = parents[sorted[oi]]
+        if ps.image != 0u64 {
+            let spr = all_sprites[ps.image]
+            let has_remap = ps.pal != 0u64
+            let remap = if has_remap { all_sprites[ps.pal] } else { spr }
+            let sx = ps.x + spr.x_offs - dpi_left
+            let sy = ps.y + spr.y_offs - dpi_top
+            let left_px = unscale_zoom(sx, zoom)
+            let top_px = unscale_zoom(sy, zoom)
+            let sw = unscale_zoom(spr.width.to_i64(), zoom)
+            let sh = unscale_zoom(spr.height.to_i64(), zoom)
+            let y = 0i64
+            while y < sh {
+                let py = top_px + y
+                if py >= 0i64 && py < h {
+                    let x = 0i64
+                    while x < sw {
+                        let px = left_px + x
+                        if px >= 0i64 && px < w {
+                            let src_c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                            let c = if has_remap { remap.pixels[1u64 + src_c.to_u64()] } else { src_c }
+                            if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                        }
+                        x += 1i64
+                    }
+                }
+                y += 1i64
+            }
+        }
+        let cidx = ps.first_child
+        while cidx >= 0i64 {
+            let cs = children[cidx.to_u64()]
+            let next_c = cs.next
+            let cspr = all_sprites[cs.image]
+            let sx = ps.x + cs.x + cspr.x_offs - dpi_left
+            let sy = ps.y + cs.y + cspr.y_offs - dpi_top
+            let left_px = unscale_zoom(sx, zoom)
+            let top_px = unscale_zoom(sy, zoom)
+            let sw = unscale_zoom(cspr.width.to_i64(), zoom)
+            let sh = unscale_zoom(cspr.height.to_i64(), zoom)
+            let y = 0i64
+            while y < sh {
+                let py = top_px + y
+                if py >= 0i64 && py < h {
+                    let x = 0i64
+                    while x < sw {
+                        let px = left_px + x
+                        if px >= 0i64 && px < w {
+                            let c = cspr.pixels[(y * 4i64).to_u64() * cspr.width + (x * 4i64).to_u64()]
+                            if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                        }
+                        x += 1i64
+                    }
+                }
+                y += 1i64
+            }
+            cidx = next_c
+        }
+        oi += 1u64
     }
 
     let out = std.bytes.Bytes.new()
