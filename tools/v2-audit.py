@@ -7,14 +7,16 @@ For every non-vehicle corpus save at 1 day:
      serialization path in tools/game-run/main.blood + saveload/writer_sl.blood.
   3. Runs a negative perturbation test per changed chunk (V2_AUDIT_PERTURB=<tag>)
      and requires tools/game-run/verify_save.py to FAIL.
-Also checks the oracle irng/frame/hash lines that parse_state skips.
+Also validates the oracle raw hash line and reports driver-only frame/irng lines.
 """
 import os, re, shutil, subprocess, sys, tempfile, lzma
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/savedump"))
+sys.path.insert(0, str(ROOT / "tools"))
 import verify as V
+import state_dump
 
 SAVES = ["temperate", "arctic", "flat", "steep", "town_industry", "toyland", "tropic"]
 MAP_TAGS = ["MAPT", "MAPH", "MAPO", "MAP2", "M3LO", "M3HI", "MAP5", "MAPE", "MAP7", "MAP8"]
@@ -194,12 +196,16 @@ def audit_save(save):
         fout = chunk_fields(cout["PLYR"])
         if fin != fout[:len(fin)]:
             raise RuntimeError(f"{save}: PLYR existing records changed")
-    # Report skipped oracle lines.
-    st = Path(ost).read_text(errors="ignore")
-    lines = {}
+    # Validate the oracle raw hash line and report driver-only lines.
+    st_bytes = Path(ost).read_bytes()
+    try:
+        lines = {"hash": state_dump.validate_hash(st_bytes, source=f"oracle {save}")}
+    except ValueError as e:
+        raise RuntimeError(f"{save}: invalid oracle state hash: {e}")
+    st = st_bytes.decode("utf-8", errors="replace")
     for ln in st.splitlines():
         p = ln.split()
-        if p and p[0] in ("frame", "irng", "hash"):
+        if p and p[0] in ("frame", "irng"):
             lines[p[0]] = " ".join(p[1:])
     ir = lines.get("irng", "").split()
     if len(ir) == 2 and ir[0] != ir[1]:
@@ -214,7 +220,7 @@ def main():
         changed, lines = audit_save(save)
         changed_union.update(changed)
         report.append(f"AUDIT {save} changed={len(changed)}: {','.join(changed)}")
-        skipped.append(f"AUDIT-LINES {save} frame={lines.get('frame')} irng={lines.get('irng')} hash={lines.get('hash')}")
+        skipped.append(f"AUDIT-LINES {save} frame={lines.get('frame')} irng={lines.get('irng')} hash={lines.get('hash')} (validated)")
     for line in report:
         print(line)
     print(f"AUDIT changed chunk union: {','.join(sorted(changed_union))}")
