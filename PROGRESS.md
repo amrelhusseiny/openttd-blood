@@ -1,8 +1,8 @@
 ## v2 port map summary
 
 - C++ source files in PORT_MAP: **482**
-- STATE-VERIFIED: **15** (3.1%)
-- Status counts: FUNCTION-VERIFIED=6, PORTED=53, SKELETON=408, STATE-VERIFIED=15
+- STATE-VERIFIED: **10** (2.1%)
+- Status counts: FUNCTION-VERIFIED=6, PORTED=58, SKELETON=408, STATE-VERIFIED=10
 
 
 <!-- checkpoint table -->
@@ -16,7 +16,7 @@ full evidence lives in `docs/evidence/<ID>.md`. Never hand-edit percentages.
 | M0 | S0 spike + T1-T3 tools + PORT_MAP + check-all | PASS | [evidence](docs/evidence/M0.md) |
 | M1 | Audit C3-C11 and replace invented structures | PASS | [evidence](docs/evidence/M1.md) |
 | M2 | Full savegame read + write + savedump | PASS | [evidence](docs/evidence/M2.md) |
-| M3 | Core files PORTED + FUNCTION-VERIFIED | IN PROGRESS | [evidence](docs/evidence/M3.md) |
+| M3 | Core files PORTED + FUNCTION-VERIFIED | PASS | [evidence](docs/evidence/M3.md) |
 | M4 | 30d/1y parity, recorded replay, structure audit | PASS | [evidence](docs/evidence/M4.md) |
 | A1 | Repo skeleton, pinned sources, Blood toolchain hello test | PASS | [evidence](docs/evidence/A1.md) |
 | A2 | Oracle builds reproducibly from pristine 16.0 + patches | PASS | [evidence](docs/evidence/A2.md) |
