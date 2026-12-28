@@ -25,6 +25,9 @@
 - `tools/check-all`: added missing `save-rewrite` verifier; M3a full-state
   dump/comparison hooks (`savedump`, `game-run`, `game-run-v2`) were already
   present. Targeted checks for this change are green (`savedump`, `save-rewrite`).
+- M3b 1-day bisect sweep on all 11 corpus saves (temperate, arctic, tropic,
+  toyland, steep, town_industry, flat, rail, road, ship, aircraft): all
+  `BISECT OK ... days=1 tick=1354`; restored `docs/NEXT.md` after the probe.
 
 ## Exact next command
 `python3 tools/game-run/verify_save.py`
