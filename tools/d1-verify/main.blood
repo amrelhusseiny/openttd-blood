@@ -1,4 +1,4 @@
-// D1 landscape viewport renderer verifier (clear ground, water, trees, houses).
+// D1 landscape viewport renderer verifier (clear ground, roads, water, trees, houses).
 namespace d1_verify
 
 
@@ -145,6 +145,49 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     if min_visible_height < 800i64 { mut_visible = true }
                     if mut_visible {
                         row_any = true
+                        // Road tiles (flat normal road, road type 0, no tram, grass/paved/barren).
+                        if ttype == 2u8 {
+                            let road_tile_type = ((t.m5 >> 6u8) & 3u8).to_u64()
+                            let road_bits = (t.m5 & 0x0Fu8).to_u64()
+                            let tram_bits = (t.m3 & 0x0Fu8).to_u64()
+                            let road_type = (t.m4 & 0x3Fu8).to_u64()
+                            let tram_type = ((t.m8 >> 6u16) & 0x3Fu16).to_u64()
+                            let roadside = ((t.m6 >> 3u8) & 7u8).to_u64()
+                            let snow = (t.m7 & 0x20u8) != 0u8
+                            if road_tile_type == 0u64 && tram_bits == 0u64 && road_type == 0u64 && tram_type == 63u64 && !snow && roadside <= 2u64 {
+                                let offsets: Vec<u64> = [0u64, 18u64, 17u64, 7u64, 16u64, 0u64, 10u64, 5u64, 15u64, 8u64, 1u64, 4u64, 9u64, 3u64, 6u64, 2u64]
+                                let off = offsets[road_bits]
+                                let sprite_id = if roadside == 2u64 { 1313u64 + off } else { 1332u64 + off }
+                                let spr = all_sprites[sprite_id]
+                                let wx2 = tilex * 16i64
+                                let wy2 = tiley * 16i64
+                                let wz2 = north_h * 8i64
+                                let tsx = (wy2 - wx2) * 2i64 * 4i64
+                                let tsy = (wy2 + wx2 - wz2) * 4i64
+                                let sx = tsx + spr.x_offs - dpi_left
+                                let sy = tsy + spr.y_offs - dpi_top
+                                let left_px = unscale_zoom(sx, zoom)
+                                let top_px = unscale_zoom(sy, zoom)
+                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                                let y = 0i64
+                                while y < sh {
+                                    let py = top_px + y
+                                    if py >= 0i64 && py < h {
+                                        let x = 0i64
+                                        while x < sw {
+                                            let px = left_px + x
+                                            if px >= 0i64 && px < w {
+                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                                            }
+                                            x += 1i64
+                                        }
+                                    }
+                                    y += 1i64
+                                }
+                            }
+                        }
                         // House tiles (flat): supported legacy house IDs 3, 6 and stadium 20..23.
                         if ttype == 3u8 {
                             let house_id = (t.m8 & 0x0FFFu16).to_u64()
