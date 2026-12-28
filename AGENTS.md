@@ -47,3 +47,4 @@ This file is the project's permanent rule set and is versioned with the code.
 - Batch independent shell commands. Read narrowly (grep + line ranges); never cat huge files.
 - Prefer docs/ast/*.json and docs/port-notes/ over re-reading C++ source.
 - No subagents unless the user explicitly allows them in the current session.
+- Never wait with a timer/sleep/poll loop. Run commands and continue on completion/output; do not use elapsed time as a signal.
