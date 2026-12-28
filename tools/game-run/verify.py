@@ -4,22 +4,9 @@ import os, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
-def parse_state(text):
-    out = {}
-    for line in text.splitlines():
-        if not line or line.startswith(("OTTD-STATE", "frame ", "irng ", "hash ")):
-            continue
-        p = line.split()
-        if not p:
-            continue
-        if p[0] in ("town", "industry", "vehicle"):
-            out[p[0] + " " + p[1]] = line
-        elif p[0] == "company":
-            # Oracle company id formatting includes a NUL byte; compare stable fields.
-            out["company"] = " ".join(x for x in p[2:] if x != "money") + " money " + p[3]
-        else:
-            out[p[0]] = " ".join(p[1:])
-    return out
+sys.path.insert(0, str(ROOT / "tools"))
+from state_dump import parse_state
+
 
 def main():
     env = os.environ.copy()
@@ -33,9 +20,13 @@ def main():
     if r.returncode != 0:
         print("GAME-RUN FAIL", r.returncode, r.stderr, r.stdout)
         return 1
-    got = parse_state(r.stdout)
-    want = parse_state((ROOT / "oracle/golden/temperate_30d.state").read_text(errors="ignore"))
-    bad = [k for k in sorted(set(got) | set(want)) if got.get(k) != want.get(k)]
+    try:
+        got = parse_state(r.stdout, source="blood temperate 30")
+        want = parse_state((ROOT / "oracle/golden/temperate_30d.state").read_bytes(), source="golden temperate 30")
+    except ValueError as e:
+        print(f"GAME-RUN HASH FAIL: {e}")
+        return 1
+    bad = [k for k in sorted(set(got) | set(want), key=lambda k: (k == "hash", k)) if got.get(k) != want.get(k)]
     if bad:
         for k in bad:
             print(f"GAME-RUN DIFF {k}: got={got.get(k)!r} want={want.get(k)!r}")

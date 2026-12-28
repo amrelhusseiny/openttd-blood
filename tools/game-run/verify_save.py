@@ -10,20 +10,9 @@ def record(save, days, status, coverage, chunks=0, detail=""):
         f.write(json.dumps({"save": save, "days": days, "status": status,
                             "coverage": coverage, "chunks": chunks, "detail": detail}) + "\n")
 
-def parse_state(text):
-    out = {}
-    for line in text.splitlines():
-        if not line or line.startswith(("OTTD-STATE", "frame ", "irng ", "hash ")):
-            continue
-        p = line.split()
-        if not p: continue
-        if p[0] in ("town", "industry", "vehicle"):
-            out[p[0] + " " + p[1]] = line
-        elif p[0] == "company":
-            out["company"] = " ".join(x for x in p[2:] if x != "money") + " money " + (p[3] if len(p) > 3 else "")
-        else:
-            out[p[0]] = " ".join(p[1:])
-    return out
+sys.path.insert(0, str(ROOT / "tools"))
+from state_dump import parse_state
+
 
 def chunk_lines(dump):
     return [l for l in dump.splitlines() if l.startswith("chunk ")]
@@ -70,8 +59,14 @@ def main():
             msg = f"V2 blood failure save={save} days={days}: {br.stdout} {br.stderr}"
             record(save, days, "fail", cov_path, 0, msg)
             print(msg); return 1
-        a = parse_state(Path(ost).read_text(errors="ignore")); b = parse_state(br.stdout)
-        bad = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        try:
+            a = parse_state(Path(ost).read_bytes(), source=f"oracle {save} {days}")
+            b = parse_state(br.stdout, source=f"blood {save} {days}")
+        except ValueError as e:
+            msg = f"V2 STATE HASH FAIL save={save} days={days}: {e}"
+            record(save, days, "fail", cov_path, 0, msg)
+            print(msg); return 1
+        bad = [k for k in sorted(set(a) | set(b), key=lambda k: (k == "hash", k)) if a.get(k) != b.get(k)]
         if bad:
             msg = f"V2 STATE DIFF save={save} days={days}: " + ", ".join(bad[:8])
             record(save, days, "fail", cov_path, 0, msg)

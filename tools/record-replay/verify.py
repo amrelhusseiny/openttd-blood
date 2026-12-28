@@ -5,20 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SESSIONS = ["session_flat", "session_rail"]
 
-def parse_state(text):
-    out = {}
-    for line in text.splitlines():
-        if not line or line.startswith(("OTTD-STATE", "frame ", "irng ", "hash ")):
-            continue
-        p = line.split()
-        if not p: continue
-        if p[0] in ("town", "industry", "vehicle"):
-            out[p[0] + " " + p[1]] = line
-        elif p[0] == "company":
-            out["company"] = " ".join(x for x in p[2:] if x != "money") + " money " + (p[3] if len(p) > 3 else "")
-        else:
-            out[p[0]] = " ".join(p[1:])
-    return out
+sys.path.insert(0, str(ROOT / "tools"))
+from state_dump import parse_state
+
 
 def main():
     env = os.environ.copy()
@@ -48,9 +37,12 @@ def main():
                             capture_output=True, text=True)
         if br.returncode != 0:
             print(f"RECORD REPLAY FAIL blood {name}: {br.stdout} {br.stderr}"); return 1
-        ostate = Path(f"/tmp/c14_{name}_o.state").read_text(errors="ignore")
-        a = parse_state(ostate); c = parse_state(br.stdout)
-        bad = [k for k in sorted(set(a) | set(c)) if a.get(k) != c.get(k)]
+        try:
+            a = parse_state(Path(f"/tmp/c14_{name}_o.state").read_bytes(), source=f"oracle {name}")
+            c = parse_state(br.stdout, source=f"blood {name}")
+        except ValueError as e:
+            print(f"RECORD REPLAY HASH FAIL {name}: {e}"); return 1
+        bad = [k for k in sorted(set(a) | set(c), key=lambda k: (k == "hash", k)) if a.get(k) != c.get(k)]
         if bad:
             print(f"RECORD REPLAY STATE DIFF {name}: " + ", ".join(bad[:8])); return 1
         if Path(f"/tmp/c14_{name}_o.map").read_bytes() != Path(bmap).read_bytes():

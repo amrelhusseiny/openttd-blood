@@ -33,5 +33,29 @@
   - all script cases pass (script currently also runs legacy 30d/365d cases;
     all 23 cases `chunks=62 state=ok`; run under unmodified game-run scope).
 
+## Hash-line exclusion fix (§13.2, tools/saveload only, no engine)
+- Added `tools/state_dump.py`: validates each dump's raw `hash` line against
+  FNV-1a of its own pre-hash bytes, parses simulation fields, and computes a
+  canonical cross-engine simulation-state hash (excludes only documented
+  driver-only `frame`/`irng`; normalizes oracle NUL company index vs Blood
+  decimal index). The canonical `hash` is included in state diffs.
+- `tools/game-run/main.blood`: emits trailing `hash <fnv1a64>` over Blood state
+  body (buffered `OTTD-STATE` body + `engine.content_fnv1a64`).
+- `tools/game-run/verify_save.py`: uses `tools/state_dump.parse_state` with raw
+  hash validation; fails `V2 STATE HASH FAIL` on invalid/missing hash line;
+  includes canonical `hash` in state diff. `tools/game-run/verify.py`,
+  `tools/record-replay/verify.py`, `tools/bisect` use same parser and hash-last
+  diff ordering. `tools/v2-audit.py` validates oracle raw hash line.
+- Evidence: oracle 1-day raw hash `3d8ee8ac7095f256` validates; Blood emits
+  `hash 9a58144de009bea5` and both canonical hashes are `9a58144de009bea5`;
+  corrupt hash line and mutated rng rejected by validator; `python3 tools/bisect
+  temperate 1` -> `BISECT OK save=temperate days=1 tick=1354`; `python3
+  tools/game-run/verify.py` -> `GAME-RUN OK ...`; record-replay OK; verify_save
+  all cases `/tmp/verify_save_hashfix.log` `V2 SAVE OK ... chunks=62 state=ok`.
+- Coordinator note: exact diff is the 7 tool files above plus new
+  `tools/state_dump.py`; no changes to `saveload/`, `engine/`, or
+  `tools/game-run/verify_save.py` case list (still includes legacy 30d/365d
+  cases besides 1-day temperate).
+
 ## Exact next command
 `python3 tools/v2-audit.py`

@@ -11,21 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NEXT = ROOT / "docs/NEXT.md"
 
-def parse_state(text):
-    out = {}
-    for line in text.splitlines():
-        if not line or line.startswith(("OTTD-STATE", "frame ", "irng ", "hash ")):
-            continue
-        p = line.split()
-        if not p:
-            continue
-        if p[0] in ("town", "industry", "vehicle"):
-            out[p[0] + " " + p[1]] = line
-        elif p[0] == "company":
-            out["company"] = " ".join(x for x in p[2:] if x != "money") + " money " + (p[3] if len(p) > 3 else "")
-        else:
-            out[p[0]] = " ".join(p[1:])
-    return out
+sys.path.insert(0, str(ROOT / "tools"))
+from state_dump import parse_state
+
 
 def env_blood():
     env = os.environ.copy()
@@ -53,17 +41,17 @@ def run_oracle(save, script_text, tag="x"):
 def oracle_state(save, ticks, tag="o"):
     st = Path(f"/tmp/bisect_{tag}.state")
     run_oracle(save, f"ticks {ticks}\ndump-state {st}\nquit\n", tag)
-    return parse_state(st.read_text(errors="ignore"))
+    return parse_state(st.read_bytes(), source=f"oracle {save} {tag}")
 
 def blood_state(save, ticks_limit, map_path="", save_path="", tag="b"):
     r = subprocess.run(["/tmp/game_run", str(ROOT), save, "0", str(ticks_limit), map_path, save_path],
                        capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"blood failure: {r.stdout} {r.stderr}")
-    return parse_state(r.stdout), r.stdout
+    return parse_state(r.stdout, source=f"blood {save} {tag}"), r.stdout
 
 def state_diff(a, b):
-    keys = sorted(set(a) | set(b))
+    keys = sorted(set(a) | set(b), key=lambda k: (k == "hash", k))
     return [(k, a.get(k), b.get(k)) for k in keys if a.get(k) != b.get(k)]
 
 def field_diff_from_state(av, cv, key):
@@ -243,7 +231,7 @@ def main():
     bsave = "/tmp/bisect_blood.sav"
     run_oracle(save, f"ticks {first}\ndump-state {ost}\nsave {osav}\nquit\n", "first")
     bstate, _ = blood_state(save, first + 1, save_path=bsave, tag="first")
-    ostate = parse_state(Path(ost).read_text(errors="ignore"))
+    ostate = parse_state(Path(ost).read_bytes(), source=f"oracle {save} first")
     diffs = state_diff(ostate, bstate)
     tick = start_tick + first
     if diffs:
