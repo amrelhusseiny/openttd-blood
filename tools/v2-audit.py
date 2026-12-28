@@ -9,7 +9,7 @@ For every non-vehicle corpus save at 30 days:
      and requires tools/game-run/verify_save.py to FAIL.
 Also checks the oracle irng/frame/hash lines that parse_state skips.
 """
-import os, re, subprocess, sys, lzma
+import os, re, shutil, subprocess, sys, tempfile, lzma
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -223,17 +223,24 @@ def main():
         print(line)
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
-    for tag in sorted(changed_union):
-        e = env.copy()
-        e["V2_AUDIT_PERTURB"] = tag
-        r = subprocess.run(["python3", str(ROOT / "tools/game-run/verify_save.py")],
-                           cwd=ROOT, env=e, capture_output=True, text=True)
-        out = (r.stdout + r.stderr).strip().splitlines()
-        first = out[0] if out else "<no output>"
-        if r.returncode == 0 or not first.startswith("V2 "):
-            print(f"AUDIT PERTURB FAIL tag={tag} rc={r.returncode} out={first}")
-            return 1
-        print(f"AUDIT PERTURB {tag} -> verify_save FAILS: {first}")
+    audit_tmp = Path(tempfile.mkdtemp(prefix="v2_audit_"))
+    try:
+        for tag in sorted(changed_union):
+            e = env.copy()
+            e["V2_AUDIT_PERTURB"] = tag
+            e["V2_RESULTS_PATH"] = str(audit_tmp / f"results_{tag}.jsonl")
+            e["V2_COVERAGE_DIR"] = str(audit_tmp / "coverage")
+            e["V2_TMP_DIR"] = str(audit_tmp / "run")
+            r = subprocess.run(["python3", str(ROOT / "tools/game-run/verify_save.py")],
+                               cwd=ROOT, env=e, capture_output=True, text=True)
+            out = (r.stdout + r.stderr).strip().splitlines()
+            first = out[0] if out else "<no output>"
+            if r.returncode == 0 or not first.startswith("V2 "):
+                print(f"AUDIT PERTURB FAIL tag={tag} rc={r.returncode} out={first}")
+                return 1
+            print(f"AUDIT PERTURB {tag} -> verify_save FAILS: {first}")
+    finally:
+        shutil.rmtree(audit_tmp, ignore_errors=True)
     print(f"V2 AUDIT OK saves={len(SAVES)} changed_chunks={len(changed_union)} perturb_failures={len(changed_union)}/{len(changed_union)}")
     return 0
 

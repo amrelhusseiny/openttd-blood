@@ -3,7 +3,9 @@
 import json, os, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = Path("/tmp/v2_results.jsonl")
+RESULTS = Path(os.environ.get("V2_RESULTS_PATH", "/tmp/v2_results.jsonl"))
+COVERAGE_DIR = Path(os.environ.get("V2_COVERAGE_DIR", "/tmp"))
+TMP_DIR = Path(os.environ.get("V2_TMP_DIR", "/tmp"))
 
 def record(save, days, status, coverage, chunks=0, detail=""):
     with RESULTS.open("a") as f:
@@ -32,6 +34,8 @@ def main():
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "vendor/blood") + ":" + env.get("PATH", "")
     RESULTS.write_text("")
+    COVERAGE_DIR.mkdir(parents=True, exist_ok=True)
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
     b = subprocess.run(["python3", str(ROOT / "tools/coverage_build.py"), "/tmp/game_run"],
                        cwd=ROOT, env=env, capture_output=True, text=True)
     if b.returncode != 0:
@@ -51,8 +55,9 @@ def main():
                  "toyland", "tropic", "rail", "road", "ship", "aircraft"]:
         cases.append((save, 365))
     for save, days in cases:
-        ost = f"/tmp/oracle_save_{save}_{days}.state"; osav = f"/tmp/oracle_save_{save}_{days}.sav"
-        script = f"/tmp/oracle_save_{save}_{days}.txt"
+        ost = str(TMP_DIR / f"oracle_save_{save}_{days}.state")
+        osav = str(TMP_DIR / f"oracle_save_{save}_{days}.sav")
+        script = str(TMP_DIR / f"oracle_save_{save}_{days}.txt")
         Path(script).write_text(f"run-days {days}\ndump-state {ost}\nsave {osav}\nquit\n")
         oenv["OTTD_ORACLE_SCRIPT"] = script
         o = subprocess.run([str(oracle), "-v", "oracle", "-s", "null", "-m", "null", "-b", "8bpp-simple",
@@ -60,8 +65,8 @@ def main():
                            cwd=ROOT, env=oenv, capture_output=True, text=True)
         if o.returncode != 0:
             print(f"V2 oracle failure save={save} days={days}"); return 1
-        bsave = f"/tmp/blood_save_{save}_{days}.sav"
-        cov_path = f"/tmp/coverage_{save}_{days}.txt"
+        bsave = str(TMP_DIR / f"blood_save_{save}_{days}.sav")
+        cov_path = str(COVERAGE_DIR / f"coverage_{save}_{days}.txt")
         if os.path.exists(cov_path): os.unlink(cov_path)
         benv = os.environ.copy(); benv["BLOOD_COVERAGE_PATH"] = cov_path
         br = subprocess.run(["/tmp/game_run", str(ROOT), save, str(days), "0", "", bsave],
