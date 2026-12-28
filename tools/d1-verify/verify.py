@@ -10,7 +10,7 @@ BASE_CASES = [
     ("TREE4", 46, 16), ("FOREST", 69, 25), ("HOUSE", 110, 45), ("HOUSE2", 56, 43),
     ("GENHOUSE", 34, 106), ("ROAD", 53, 14), ("ROAD2", 58, 37), ("FIELD", 47, 67),
     ("FENCE1", 43, 65), ("FENCE2", 42, 67), ("FENCE3", 46, 65), ("FENCE4", 39, 64),
-    ("FIELDSLOPE", 49, 80),
+    ("FIELDSLOPE", 49, 80), ("ROAD_LIGHTS", 17, 51),
 ]
 # Views whose visible tile footprint contains only supported tile variants at each zoom.
 ZOOM3_CASES = [
@@ -18,7 +18,7 @@ ZOOM3_CASES = [
     ("TREE4", 46, 16), ("FOREST", 69, 25), ("HOUSE", 110, 45), ("HOUSE2", 56, 43),
     ("GENHOUSE", 34, 106), ("ROAD3", 58, 37), ("ROAD2", 58, 37), ("FIELD", 47, 67),
     ("FENCE1", 43, 65), ("FENCE2", 42, 67), ("FENCE3", 46, 65), ("FENCE4", 39, 64),
-    ("FIELDSLOPE", 49, 80),
+    ("FIELDSLOPE", 49, 80), ("ROAD_LIGHTS", 17, 51),
 ]
 ZOOM4_CASES = [
     ("CLEAR4", 79, 16), ("SLOPE4", 71, 19), ("WATER4", 8, 8), ("TREE4Z", 75, 17),
