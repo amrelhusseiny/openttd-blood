@@ -1,10 +1,11 @@
-// D1 landscape viewport renderer verifier (clear grass, water, trees, houses).
+// D1 landscape viewport renderer verifier (clear ground, water, trees, houses).
 namespace d1_verify
 
 
 
 struct TreeSpriteDraw {
     image: u64,
+    pal: u64,
     x: i64,
     y: i64,
 }
@@ -144,15 +145,35 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                     if min_visible_height < 800i64 { mut_visible = true }
                     if mut_visible {
                         row_any = true
-                        // House tiles: stadium house ids 20..23 (flat) ground + building.
+                        // House tiles (flat): supported legacy house IDs 3, 6 and stadium 20..23.
                         if ttype == 3u8 {
                             let house_id = (t.m8 & 0x0FFFu16).to_u64()
                             let stage = if (t.m3 & 0x80u8) != 0u8 { 3u64 } else { ((t.m5 >> 3u8) & 3u8).to_u64() }
                             let variant = (tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32()) & 3u32).to_u64()
-                            // Stadium tiles (HouseID 20=N, 21=E, 22=W, 23=S) are identical across variants/stages.
-                            if house_id >= 20u64 && house_id <= 23u64 {
-                                let ground_id = 1479u64 + (house_id - 20u64)
-                                let building_id = 1483u64 + (house_id - 20u64)
+                            let draw_house = true
+                            let ground_id = 0u64
+                            let building_id = 0u64
+                            let building_pal = 0u64
+                            if house_id == 3u64 {
+                                ground_id = if stage == 3u64 { 1437u64 } else { 3924u64 }
+                                building_id = if stage == 0u64 { 1434u64 } else if stage == 1u64 { 1435u64 } else { 1436u64 }
+                                if variant == 1u64 { building_pal = 1438u64 }
+                                else if variant >= 2u64 { building_pal = 1439u64 }
+                            } else if house_id == 6u64 {
+                                if variant < 2u64 {
+                                    ground_id = if stage == 3u64 { 1447u64 } else { 3924u64 }
+                                    building_id = if stage == 0u64 { 1444u64 } else if stage == 1u64 { 1445u64 } else { 1446u64 }
+                                } else {
+                                    ground_id = if stage == 0u64 { 1501u64 } else if stage == 1u64 { 1503u64 } else { 1505u64 }
+                                    building_id = if stage == 0u64 { 1502u64 } else if stage == 1u64 { 1504u64 } else { 1506u64 }
+                                }
+                            } else if house_id >= 20u64 && house_id <= 23u64 {
+                                ground_id = 1479u64 + (house_id - 20u64)
+                                building_id = 1483u64 + (house_id - 20u64)
+                            } else {
+                                draw_house = false
+                            }
+                            if draw_house {
                                 let spr = all_sprites[ground_id]
                                 let wx2 = tilex * 16i64
                                 let wy2 = tiley * 16i64
@@ -183,7 +204,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                 }
                                 let px = (wy2 - wx2) * 2i64 * 4i64
                                 let py = (wy2 + wx2 - wz2) * 4i64
-                                tree_draws.push(TreeSpriteDraw { image: building_id, x: px, y: py })
+                                tree_draws.push(TreeSpriteDraw { image: building_id, pal: building_pal, x: px, y: py })
                             }
                         }
                         // Tree tiles: ground (grass/rough) + tree sprites.
@@ -291,7 +312,7 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                 let tyw = tiley * 16i64 + ys[mi]
                                 let px = (tyw - txw) * 2i64 * 4i64
                                 let py = (tyw + txw - tree_z) * 4i64
-                                tree_draws.push(TreeSpriteDraw { image: imgs[mi], x: px, y: py })
+                                tree_draws.push(TreeSpriteDraw { image: imgs[mi], pal: 0u64, x: px, y: py })
                                 n += 1u64
                             }
                         }
@@ -326,8 +347,8 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                                 y += 1i64
                             }
                         }
-                        // Clear grass tiles (flat and slopes) using base sprite + slope offset.
-                        if ttype == 0u8 && (t.m3 & 0x10u8) == 0u8 && ((t.m5 >> 2u8) & 7u8) == 0u8 {
+                        // Clear tiles: grass/rough/rocks (flat and slopes).
+                        if ttype == 0u8 && (t.m3 & 0x10u8) == 0u8 {
                             let tx1 = tile_idx & 127u32
                             let ty1 = tile_idx >> 7u32
                             let tx2 = if tx1 + 1u32 <= 127u32 { tx1 + 1u32 } else { 127u32 }
@@ -341,42 +362,55 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                             let slope: u8 = (if hn != hmin { 8u8 } else { 0u8 }) | (if hw != hmin { 1u8 } else { 0u8 }) |
                                 (if he != hmin { 4u8 } else { 0u8 }) | (if hs != hmin { 2u8 } else { 0u8 }) |
                                 (if hmax - hmin == 2i64 { 16u8 } else { 0u8 })
-                            let slope_offsets: Vec<u8> = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 16u8, 0u8, 0u8, 0u8, 17u8, 0u8, 15u8, 18u8]
-                            let bases: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
+                            let ground = ((t.m5 >> 2u8) & 7u8).to_u64()
                             let density = (t.m5 & 3u8).to_u64()
-                            let sprite_id = bases[density] + slope_offsets[slope.to_u64()].to_u64()
-                            let spr = all_sprites[sprite_id]
-                            let wx2 = tilex * 16i64
-                            let wy2 = tiley * 16i64
-                            let wz2 = hmin * 8i64
-                            let tsx = (wy2 - wx2) * 2i64 * 4i64
-                            let tsy = (wy2 + wx2 - wz2) * 4i64
-                            let sx = tsx + spr.x_offs - dpi_left
-                            let sy = tsy + spr.y_offs - dpi_top
-                            let left_px = unscale_zoom(sx, zoom)
-                            let top_px = unscale_zoom(sy, zoom)
-                            let sw = unscale_zoom(spr.width.to_i64(), zoom)
-                            let sh = unscale_zoom(spr.height.to_i64(), zoom)
-                            let y = 0i64
-                            while y < sh {
-                                let py = top_px + y
-                                if py >= 0i64 && py < h {
-                                    let x = 0i64
-                                    while x < sw {
-                                        let px = left_px + x
-                                        if px >= 0i64 && px < w {
-                                            let src_x = (x * 4i64).to_u64()
-                                            let src_y = (y * 4i64).to_u64()
-                                            let c = spr.pixels[src_y * spr.width + src_x]
-                                            if c != 0u8 {
-                                                buf[(py * w + px).to_u64()] = c
-                                            }
-                                        }
-                                        x += 1i64
-                                    }
+                            let draw_clear = true
+                            let sprite_id = 0u64
+                            if ground == 0u64 {
+                                let bases: Vec<u64> = [3924u64, 3943u64, 3962u64, 3981u64]
+                                sprite_id = bases[density] + slope_offset(slope).to_u64()
+                            } else if ground == 1u64 {
+                                if slope != 0u8 {
+                                    sprite_id = 4000u64 + slope_offset(slope).to_u64()
+                                } else {
+                                    let roughs: Vec<u64> = [4000u64, 4019u64, 4020u64, 4021u64, 4022u64, 4000u64, 4019u64, 4020u64]
+                                    let h = tile_hash((tilex * 16i64).to_u32(), (tiley * 16i64).to_u32())
+                                    sprite_id = roughs[(h & 7u32).to_u64()]
                                 }
-                                y += 1i64
+                            } else if ground == 2u64 {
+                                sprite_id = 4023u64 + slope_offset(slope).to_u64()
+                            } else {
+                                draw_clear = false
+                            }
+                            if draw_clear {
+                                let spr = all_sprites[sprite_id]
+                                let wx2 = tilex * 16i64
+                                let wy2 = tiley * 16i64
+                                let wz2 = hmin * 8i64
+                                let tsx = (wy2 - wx2) * 2i64 * 4i64
+                                let tsy = (wy2 + wx2 - wz2) * 4i64
+                                let sx = tsx + spr.x_offs - dpi_left
+                                let sy = tsy + spr.y_offs - dpi_top
+                                let left_px = unscale_zoom(sx, zoom)
+                                let top_px = unscale_zoom(sy, zoom)
+                                let sw = unscale_zoom(spr.width.to_i64(), zoom)
+                                let sh = unscale_zoom(spr.height.to_i64(), zoom)
+                                let y = 0i64
+                                while y < sh {
+                                    let py = top_px + y
+                                    if py >= 0i64 && py < h {
+                                        let x = 0i64
+                                        while x < sw {
+                                            let px = left_px + x
+                                            if px >= 0i64 && px < w {
+                                                let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                                                if c != 0u8 { buf[(py * w + px).to_u64()] = c }
+                                            }
+                                            x += 1i64
+                                        }
+                                    }
+                                    y += 1i64
+                                }
                             }
                         }
                     }
@@ -393,6 +427,8 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
     while ti < tree_draws.len() {
         let td = tree_draws[ti]
         let spr = all_sprites[td.image]
+        let has_remap = td.pal != 0u64
+        let remap = if has_remap { all_sprites[td.pal] } else { spr }
         let sx = td.x + spr.x_offs - dpi_left
         let sy = td.y + spr.y_offs - dpi_top
         let left_px = unscale_zoom(sx, zoom)
@@ -407,7 +443,8 @@ pub fn render_clear_view(root: str, tx: i64, ty: i64, w: i64, h: i64, out_path: 
                 while x < sw {
                     let px = left_px + x
                     if px >= 0i64 && px < w {
-                        let c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                        let src_c = spr.pixels[(y * 4i64).to_u64() * spr.width + (x * 4i64).to_u64()]
+                        let c = if has_remap { remap.pixels[1u64 + src_c.to_u64()] } else { src_c }
                         if c != 0u8 { buf[(py * w + px).to_u64()] = c }
                     }
                     x += 1i64

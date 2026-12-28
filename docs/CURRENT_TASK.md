@@ -13,8 +13,8 @@
 - `engine/string_consumer.blood` (18 string consumer functions), `tools/fndiff/string_consumer.cpp` + `tools/fndiff/run.py` case, `engine/utf8.blood`, `saveload/table_sl.blood`, `saveload/town_sl.blood`, `tools/game-run/main.blood` (record replay), `tools/record-replay/verify.py`.
 
 ## DONE / IN PROGRESS
-- DONE: M4 milestone (all 11 saves 30d/365d V2 PASS, recorded sessions PASS, AUDIT clean, ADR 0007); `src/core/utf8.cpp` promoted to STATE-VERIFIED via V2 coverage (15/482); `src/core/string_consumer.cpp` ported and V1-verified (`FNDIFF OK case=string_consumer lines=10000`); D1 flat+sloped Clear/Grass, sea water, trees, and stadium house tiles pixel parity (`D1 CLEAR VIEW OK`, `D1 SLOPE VIEW OK`, `D1 WATER VIEW OK`, `D1 TREE VIEW OK`, `D1 TREE4 VIEW OK`, `D1 FOREST VIEW OK`, `D1 HOUSE VIEW OK`, `D1 HOUSE2 VIEW OK`).
-- NEXT: extend D1 to general houses/industries/roads/rail/vehicles, coasts/canals/rivers, foundations, and D3 zoom levels.
+- DONE: M4 milestone (all 11 saves 30d/365d V2 PASS, recorded sessions PASS, AUDIT clean, ADR 0007); `src/core/utf8.cpp` promoted to STATE-VERIFIED via V2 coverage (15/482); `src/core/string_consumer.cpp` ported and V1-verified (`FNDIFF OK case=string_consumer lines=10000`); D1 flat/sloped clear grass+rocks, sea water, trees, stadium houses, and legacy houses 3/6 with palette remap pixel parity (`D1 CLEAR VIEW OK`, `D1 SLOPE VIEW OK`, `D1 WATER VIEW OK`, `D1 TREE VIEW OK`, `D1 TREE4 VIEW OK`, `D1 FOREST VIEW OK`, `D1 HOUSE VIEW OK`, `D1 HOUSE2 VIEW OK`, `D1 GENHOUSE VIEW OK`).
+- NEXT: extend D1 to remaining houses/industries/roads/rail/vehicles, coasts/canals/rivers, foundations, and D3 zoom levels.
 
 ## Exact next command
 `python3 tools/bisect aircraft 365`
